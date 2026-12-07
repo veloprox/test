@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pfotenhain Soundtrack</title>
+<meta name="claude:search" content="Hörseite für den Soundtrack eines gemütlichen Minecraft-Stadtspiels mit Furry-Figuren. Eine 24-Stunden-Himmelsuhr spielt zu jeder Stunde ein eigenes Stück, dazu kommen Wetter, Ambiente-Geräusche, Jingles und Orts-Themen. Unten sprechen die Figuren in der nachgebauten Dialogbox mit Schreibmaschinentext und Brabbelstimmen. Ein Musikplayer für einen Spiel-Soundtrack.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Varela+Round&display=swap">
+<style>
+/* VOICE   occasion: the soundtrack of a cozy game, warm and hushed, something to play with
+   IDEA    the town's 24-hour sky clock: every wedge is the sky at that hour and plays that hour's song
+   PICTURE the dial, large, the playing song in its centre; the whole band takes the chosen hour's sky
+   COLOUR  sky by hour for the band; the dialog box's paper #fbf3e0, wood brown, lantern orange #b4532a; night #111833
+   TYPE    Varela Round (the game's own lettering) for titles and the box, Nunito for text
+   LAYOUT  laptop: dial left and sticky, controls and the 24 hours right; phone: title, dial, controls, list */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3e0,#111833);--card:light-dark(#fffaf0,#1a2346);--ink:light-dark(#3b2a1a,#f4ecdb);--soft:light-dark(#76593f,#bdb5a5);--line:light-dark(#e8d8b8,#2e3863);--accent:light-dark(#b4532a,#f0904f);--on:light-dark(#fff,#1d1206);--sky:#94cff0;--skyink:#2b2015;--h1:light-dark(#9fd0f5,#18214a);--h2:light-dark(#d3eafb,#2c3a6e);--gras:light-dark(#6aa84f,#2d5a2b);--gras2:light-dark(#558f3e,#223f20)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.vr{font-family:"Varela Round",Nunito,system-ui,sans-serif;font-weight:400}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit}
+code{font-size:15px;overflow-wrap:anywhere}
+.px{image-rendering:pixelated}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.lede{max-width:62ch;font-size:17px}
+.klein{font-size:14px;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.himmel{background:var(--sky);color:var(--skyink);transition:background-color 1.2s ease,color .8s ease}
+.kopf{margin-bottom:clamp(18px,3vw,36px)}
+.buehne{display:grid;gap:clamp(20px,3vw,48px);align-items:start}
+#uhr{position:relative;aspect-ratio:1;width:100%;max-width:480px;margin-inline:auto;border-radius:50%}
+#uhr>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.keil{cursor:pointer;stroke:var(--sky);stroke-width:1.5;transition:fill .8s ease,stroke 1.2s ease}
+.keil:hover{filter:brightness(1.07)}
+.keil.sel{stroke:var(--skyink);stroke-width:3}
+.zahl{font:700 13px Nunito,sans-serif;fill:currentColor;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.jetzt-bg{fill:var(--skyink)}
+.zahl.jetzt{fill:var(--sky);font-weight:800}
+.mitte{position:absolute;left:50%;top:50%;width:calc(var(--rin,120px)*2);height:calc(var(--rin,120px)*2);transform:translate(-50%,-50%);border:0;border-radius:50%;cursor:pointer;color:var(--ink);background:radial-gradient(closest-side,var(--card) calc(100% - 8px),transparent calc(100% - 7px)),conic-gradient(var(--accent) calc(var(--p,0)*360deg),var(--line) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:15%;text-align:center}
+.mitte svg{width:clamp(24px,calc(var(--rin,120px)*.2),36px);height:auto;fill:var(--accent)}
+.mitte .zeit{font-size:14px;font-weight:700;color:var(--soft);line-height:1.25}
+.mitte .titel{font-family:"Varela Round",Nunito,sans-serif;font-size:clamp(18px,calc(var(--rin,120px)*.15),30px);line-height:1.12;text-wrap:balance}
+.mitte .meta{font-size:14px;color:var(--soft);white-space:nowrap}
+.transport{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.rund{width:48px;height:48px;border-radius:50%;border:2px solid currentColor;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.rund svg{width:22px;height:22px;fill:currentColor}
+.rund.gross{width:60px;height:60px;border:0;background:var(--skyink);color:var(--sky)}
+.zeitText{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:6.5em;text-align:center}
+.karte{background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(16px,2.2vw,24px);box-shadow:0 1px 0 var(--line),0 10px 24px -16px rgba(30,20,10,.45)}
+.karte+.karte{margin-top:16px}
+.zeile{display:grid;gap:8px;padding-block:12px;border-top:1px solid var(--line)}
+.zeile:first-child{border-top:0;padding-top:0}
+.zeile:last-child{padding-bottom:0}
+.label{font-weight:800;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:15px}
+.chip{min-height:40px;padding:0 12px 0 9px;font-weight:600}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.seg img,.chip img{width:18px;height:18px}
+.regler{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 12px;align-items:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--accent);border:3px solid var(--card)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid var(--card)}
+.gruppe{font-weight:800;font-size:14px;color:var(--soft);margin:16px 10px 4px}
+.gruppe:first-child{margin-top:0}
+.reihe{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:14px;padding:7px 10px;cursor:pointer}
+.reihe:hover{background:color-mix(in srgb,var(--line) 50%,transparent)}
+.reihe[aria-current=true]{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.std{font-family:"Varela Round",Nunito,sans-serif;font-size:17px;width:2.7em;height:2.2em;border-radius:10px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.reihe b{display:block;font-size:17px;line-height:1.25}
+.reihe small{display:block;font-size:14px;color:var(--soft);line-height:1.35}
+.len{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.len em{display:block;font-style:normal;font-weight:800;color:var(--accent)}
+.haupt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 20px;align-items:center;background:var(--card);border-radius:22px;padding:clamp(16px,2.4vw,28px);margin-top:24px;border:1.5px solid var(--line)}
+.haupt img{width:56px;height:56px}
+.haupt .vr{font-size:clamp(24px,3vw,30px);line-height:1.1}
+.haupt .los{grid-column:1/-1;justify-self:start}
+.los{min-height:48px;border-radius:999px;border:0;background:var(--accent);color:var(--on);font-weight:800;padding:0 22px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.los svg{width:18px;height:18px;fill:currentColor}
+.karten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.stueck{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;height:100%}
+.stueck[aria-pressed=true],.haupt.an{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.stueck img{width:32px;height:32px}
+.stueck b{font-size:17px;line-height:1.2}
+.stueck .wo{font-size:14px;color:var(--soft);line-height:1.35}
+.stueck .meta{font-size:13px;color:var(--soft);margin-top:auto;padding-top:6px}
+.pillen{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.pille{min-height:48px;padding:0 16px 0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700}
+.pille img{width:24px;height:24px}
+.pille small{font-weight:400;font-size:13px;color:var(--soft);white-space:nowrap}
+.pille.an{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.wiese{background:linear-gradient(var(--h1),var(--h2));color:var(--ink);padding-bottom:0}
+.figs{display:flex;align-items:flex-end;gap:clamp(12px,2vw,24px);overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 4px 0;margin-top:20px;scrollbar-width:thin}
+.fb{flex:none;scroll-snap-align:center;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+.fb:first-child{margin-left:auto}
+.fb:last-child{margin-right:auto}
+.fb img{height:120px;width:auto;display:block}
+.fb[aria-pressed=true] img{transform:translateY(-6px)}
+.nt{font-family:"Varela Round",Nunito,sans-serif;font-size:14px;padding:1px 8px;border-radius:6px;background:rgba(24,18,10,.5);color:#fff;white-space:nowrap}
+.fb[aria-pressed=true] .nt{background:var(--c)}
+.boden{background:linear-gradient(var(--gras),var(--gras2));color:var(--ink);padding:clamp(24px,3vw,40px) max(5vw,16px) clamp(32px,4vw,56px)}
+.box{max-width:760px;margin:0 auto;container-type:inline-size}
+.panel{--u:calc(100cqw/236);position:relative;aspect-ratio:236/58;margin-top:calc(7*var(--u));background:url(bilder/panel.png) 0 0/100% 100% no-repeat;image-rendering:pixelated;cursor:pointer;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+.plate{position:absolute;left:calc(10*var(--u));top:calc(-7*var(--u));height:calc(13*var(--u));padding:0 calc(6*var(--u));border-radius:calc(5*var(--u));background:var(--c,#e07b39);box-shadow:inset 0 0 0 calc(1*var(--u)) color-mix(in srgb,var(--c,#e07b39) 55%,#000),inset 0 calc(2*var(--u)) 0 rgba(255,255,255,.22);color:#fff;font:calc(10*var(--u))/calc(13*var(--u)) "Varela Round",Nunito,sans-serif;white-space:nowrap}
+.zeilen{position:absolute;left:calc(12*var(--u));top:calc(11.84*var(--u));font:calc(10*var(--u))/calc(12*var(--u)) "Varela Round",Nunito,sans-serif;letter-spacing:calc(var(--ls,.3)*var(--u));color:#4b3621;white-space:nowrap}
+.zeilen div{height:calc(12*var(--u))}
+.zeilen .ic{width:calc(9*var(--u));height:calc(9*var(--u));vertical-align:calc(-1*var(--u));image-rendering:pixelated}
+.pfeil{position:absolute;left:calc(221*var(--u));top:calc(49*var(--u));width:calc(7*var(--u));image-rendering:pixelated;animation:bob .8s steps(1) infinite}
+@keyframes bob{50%{transform:translateY(calc(1*var(--u)))}}
+.info{max-width:760px;margin:18px auto 0;font-size:17px}
+.info+.klein{max-width:760px;margin:6px auto 0;color:inherit}
+.fuss{background:var(--bg)}
+.fuss p+p{margin-top:8px}
+@media(min-width:560px){.zeile{grid-template-columns:8.2em minmax(0,1fr);align-items:start}.zeile .label{padding-top:10px}}
+@media(min-width:600px){.haupt{grid-template-columns:auto minmax(0,1fr) auto}.haupt .los{grid-column:auto;justify-self:end}}
+@media(max-width:420px){.stueck{padding:12px}.stueck b{font-size:16px}}
+@media(min-width:780px){.buehne{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.links{position:sticky;top:16px}}
+@media(min-width:1100px){.karten{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){.reihe{gap:10px;padding:7px 6px}.std{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.himmel,.keil{transition:none}.pfeil{animation:none}}
+</style>
+</head>
+<body>
+<section class="himmel band" id="himmel">
+<div class="wrap">
+<header class="kopf">
+<h1>Pfotenhain Soundtrack</h1>
+<p class="lede">35 eigene Stücke für ein gemütliches Minecraft-Städtchen. Jede Stunde hat ihr eigenes Lied, nachts wird es leiser. Die Uhr steht auf deiner Uhrzeit: Tippe auf die Mitte, um zu hören, was jetzt in der Stadt läuft.</p>
+</header>
+<div class="buehne">
+<div class="links">
+<div id="uhr" tabindex="0" aria-label="Stundenuhr. Pfeiltasten wählen die Stunde.">
+<svg aria-hidden="true"></svg>
+<button class="mitte" id="mitte" aria-label="Abspielen">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path id="mIcon" d="M8 5v14l11-7z"/></svg>
+<span class="zeit" id="mZeit"></span>
+<span class="titel" id="mTitel"></span>
+<span class="meta" id="mMeta"></span>
+</button>
+</div>
+<div class="transport">
+<button class="rund" id="zurueck" aria-label="Vorige Stunde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg></button>
+<button class="rund gross" id="spielen" aria-label="Abspielen"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="tIcon" d="M8 5v14l11-7z"/></svg></button>
+<button class="rund" id="vor" aria-label="Nächste Stunde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+<span class="zeitText" id="zeitText">0:00 / 0:00</span>
+</div>
+</div>
+<div class="rechts">
+<div class="karte">
+<div class="zeile"><span class="label">Wetter</span><div class="seg" id="wetter">
+<button data-w="klar"><img class="px" src="bilder/icon/sonne.png" alt="">Klar</button>
+<button data-w="regen"><img class="px" src="bilder/icon/regen.png" alt="">Regen</button>
+<button data-w="schnee"><img class="px" src="bilder/icon/schnee.png" alt="">Schnee</button>
+</div></div>
+<div class="zeile"><span class="label">Nach dem Stück</span><div class="seg" id="modus">
+<button data-m="weiter"><img class="px" src="bilder/icon/uhr.png" alt="">Nächste Stunde, mit Glocke</button>
+<button data-m="wiederholen">Wiederholen</button>
+</div></div>
+<div class="zeile"><span class="label">Ambiente</span><div>
+<div class="seg"><button id="ambAn" aria-pressed="false">Ambiente an</button><button id="ambAuto" aria-pressed="true">Wie im Spiel</button></div>
+<div class="seg" id="chips" style="margin-top:8px"></div>
+<p class="klein" style="margin-top:8px">Wie im Spiel: morgens und tagsüber Vögel, abends Abendstimmung, nachts Grillen. Bei Regen hörst du Regen, bei Schnee Wind.</p>
+</div></div>
+<div class="zeile"><span class="label">Lautstärke</span><div class="regler">
+<label for="vM">Musik</label><input type="range" id="vM" min="0" max="1" step="0.01">
+<label for="vA">Ambiente</label><input type="range" id="vA" min="0" max="1" step="0.01">
+</div></div>
+</div>
+<div class="karte">
+<h2>Alle 24 Stunden</h2>
+<div id="liste"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="orte">
+<div class="wrap">
+<h2>Orte, Wetter und besondere Momente</h2>
+<p class="lede">Diese Stücke lösen das Stundenstück ab, solange du an einem Ort bist, das Wetter umschlägt oder du gerade angekommen bist. Hier laufen sie in Schleife.</p>
+<div class="haupt" id="haupt"></div>
+<div class="karten" id="karten"></div>
+</div>
+</section>
+
+<section class="band" id="jingles" style="padding-top:0">
+<div class="wrap">
+<h2>Kleine Klänge</h2>
+<p class="lede">Jingles für die schönen Momente. Sie spielen über der Musik, so wie im Spiel.</p>
+<div class="pillen" id="pillen"></div>
+</div>
+</section>
+
+<section class="wiese band" id="figuren">
+<div class="wrap">
+<h2>Wer hier wohnt</h2>
+<p class="lede">Tippe eine Figur an. Sie stellt sich in der Dialogbox vor, mit Schreibmaschinentext und ihrer eigenen Brabbelstimme, genau wie im Spiel.</p>
+<div class="figs" id="figs"></div>
+</div>
+</section>
+<section class="boden" aria-label="Dialogbox">
+<div class="box">
+<div class="panel" id="panel" role="button" tabindex="0" aria-label="Dialog weiter">
+<span class="plate" id="plate"></span>
+<div class="zeilen" id="zeilen" aria-hidden="true"></div>
+<img class="pfeil" id="pfeil" src="bilder/arrow0.png" alt="">
+<span class="sr" id="boxText" aria-live="polite"></span>
+</div>
+</div>
+<p class="info" id="info"></p>
+<p class="klein">Weiter mit Tippen, Leertaste oder Enter. Nova ist ein Beispielname für deine Spielfigur.</p>
+</section>
+
+<footer class="band fuss">
+<div class="wrap klein">
+<p>Alle Stücke, Figuren und Texte sind eigene Werke für Pfotenhain. Die Musik schreibt ein eigenes Komponisten-Programm, gespielt mit dem SoundFont MuseScore_General (MIT-Lizenz). Schrift: Varela Round (SIL Open Font License).</p>
+<p>Diese Seite neu bauen: <code>python -m tools.pack.hoerseite</code></p>
+</div>
+</footer>
+
+<script>
+{
+const D = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const komma = x => String(x).replace('.', ',');
+const pad = h => String(h).padStart(2, '0');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const ico = n => '<img class="px" src="bilder/icon/' + esc(n) + '.png" alt="">';
+const PLAY = 'M8 5v14l11-7z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
+const SKY = ['#172251', '#141d48', '#121a42', '#141d47', '#1f2a5c', '#3e4a86', '#eea585', '#f6cf9c', '#bfe3f2', '#a6d8f2', '#94cff0', '#86c8ee', '#7cc3ec', '#86c8ee', '#94cff0', '#a6d8f2', '#bfe0e6', '#f4d08e', '#f2a76b', '#d9776a', '#4f5b93', '#343c74', '#232c61', '#1a2457'];
+const NIGHT = [21, 22, 23, 1, 2, 3, 4];
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+const mix = (a, b, t) => { const B = rgb(b); return '#' + rgb(a).map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+const lum = h => { const c = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const INK_D = '#2b2015', INK_L = '#fdf6e6';
+const inkFor = bg => { const L = lum(bg); return (L + .05) / (lum(INK_D) + .05) >= (lum(INK_L) + .05) / (L + .05) ? INK_D : INK_L; };
+
+const KEY = 'pfotenhain-hoerseite';
+const st = {h: new Date().getHours(), wetter: 'klar', modus: 'weiter', extra: null, amb: false, ambAuto: true, ambManuell: [], vM: .8, vA: .5, glocke: false, laedt: false};
+try {
+  const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+  if (['klar', 'regen', 'schnee'].includes(s.wetter)) st.wetter = s.wetter;
+  if (['weiter', 'wiederholen'].includes(s.modus)) st.modus = s.modus;
+  for (const k of ['vM', 'vA']) if (typeof s[k] === 'number' && s[k] >= 0 && s[k] <= 1) st[k] = s[k];
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({wetter: st.wetter, modus: st.modus, vM: st.vM, vA: st.vA})); } catch (e) {} };
+
+const T = {};
+for (const t of D.stunden.concat(D.extra)) T[t.id] = t;
+const trackFor = (h, w) => w === 'schnee' ? 'schnee' : w === 'regen' ? (h >= 6 && h < 19 ? 'regen_tag' : 'regen_nacht') : 'stunde_' + pad(h);
+const curId = () => st.extra || trackFor(st.h, st.wetter);
+const tint = c => st.wetter === 'regen' ? mix(c, '#6f7d8c', .5) : st.wetter === 'schnee' ? mix(c, '#e4eaf1', .45) : c;
+const meta = t => t.ton + ' · ' + t.bpm + ' bpm' + (t.takt === 3 ? ' · Walzer' : '');
+
+/* ---------- Web Audio: Ambiente-Schichten und Brabbelstimmen ---------- */
+let ctx = null, ambBus = null, voiceBus = null;
+function ensureCtx() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    ambBus = ctx.createGain(); ambBus.gain.value = st.vA; ambBus.connect(ctx.destination);
+    voiceBus = ctx.createGain(); voiceBus.gain.value = .85; voiceBus.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+const buffers = {};
+const getBuf = url => buffers[url] || (buffers[url] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))));
+const loops = {};
+function loopable(b) {
+  const x = Math.floor(Math.min(1, b.duration / 4) * b.sampleRate), n = b.length - x;
+  const out = ctx.createBuffer(b.numberOfChannels, n, b.sampleRate);
+  for (let c = 0; c < b.numberOfChannels; c++) {
+    const src = b.getChannelData(c), dst = out.getChannelData(c);
+    dst.set(src.subarray(0, n));
+    for (let i = 0; i < x; i++) { const k = i / x * Math.PI / 2; dst[i] = src[i] * Math.sin(k) + src[n + i] * Math.cos(k); }
+  }
+  return out;
+}
+const layers = {};
+function startLayer(id) {
+  const L = layers[id] = {on: true, g: ctx.createGain(), src: null};
+  L.g.gain.value = 0; L.g.connect(ambBus); L.g.gain.setTargetAtTime(1, ctx.currentTime, .6);
+  (loops[id] || (loops[id] = getBuf('ambiente/' + id + '.mp3').then(loopable))).then(b => {
+    if (!L.on) return;
+    L.src = ctx.createBufferSource(); L.src.buffer = b; L.src.loop = true; L.src.connect(L.g); L.src.start();
+  }).catch(() => {});
+}
+function stopLayer(id) {
+  const L = layers[id];
+  if (!L) return;
+  L.on = false; delete layers[id];
+  L.g.gain.setTargetAtTime(0, ctx.currentTime, .35);
+  setTimeout(() => { try { if (L.src) L.src.stop(); } catch (e) {} L.g.disconnect(); }, 1800);
+}
+const phase = h => h >= 5 && h < 9 ? 'voegel_morgen' : h >= 9 && h < 17 ? 'voegel_tag' : h >= 17 && h < 21 ? 'abend' : 'grillen';
+const autoAmb = () => st.wetter === 'regen' ? ['regen'] : st.wetter === 'schnee' ? ['wind'] : [phase(st.h)];
+const wantAmb = () => !st.amb ? [] : st.ambAuto ? autoAmb() : st.ambManuell;
+function syncAmb() {
+  if (!ctx) return;
+  const want = new Set(wantAmb());
+  for (const id of Object.keys(layers)) if (!want.has(id)) stopLayer(id);
+  for (const id of want) if (!layers[id]) startLayer(id);
+}
+
+/* ---------- Musik ---------- */
+const au = new Audio();
+au.preload = 'none';
+let loaded = null, chime = null;
+function stopChime() { if (chime) { chime.pause(); chime = null; } st.glocke = false; }
+function setTrack(play) {
+  stopChime();
+  const id = curId();
+  if (loaded !== id) { au.src = 'musik/' + id + '.mp3'; loaded = id; }
+  au.loop = st.modus === 'wiederholen' || !!st.extra;
+  au.volume = st.vM;
+  if (play) au.play().catch(() => {});
+  render();
+}
+function toggle() {
+  ensureCtx();
+  if (st.glocke) { stopChime(); render(); return; }
+  if (!loaded) setTrack(false);
+  if (au.paused) au.play().catch(() => {}); else au.pause();
+}
+function pickHour(h, play) { st.extra = null; st.h = (h + 24) % 24; ensureCtx(); setTrack(play); }
+function pickExtra(id) {
+  ensureCtx();
+  if (st.extra === id) { toggle(); return; }
+  st.extra = id; setTrack(true);
+}
+au.addEventListener('play', render);
+au.addEventListener('pause', render);
+au.addEventListener('waiting', () => { st.laedt = true; render(); });
+au.addEventListener('playing', () => { st.laedt = false; render(); });
+au.addEventListener('timeupdate', progress);
+au.addEventListener('loadedmetadata', progress);
+au.addEventListener('ended', () => {
+  if (st.extra || st.modus !== 'weiter') return;
+  st.glocke = true; render();
+  const next = () => { if (!st.glocke) return; st.glocke = false; chime = null; st.h = (st.h + 1) % 24; setTrack(true); };
+  chime = new Audio('jingle/stunde.mp3'); chime.volume = st.vM;
+  chime.addEventListener('ended', next);
+  chime.play().catch(next);
+});
+
+/* ---------- Uhr ---------- */
+const uhr = $('#uhr'), svg = $('#uhr svg'), mitte = $('#mitte'), himmel = $('#himmel');
+function drawDial() {
+  const S = uhr.clientWidth;
+  if (!S) return;
+  const c = S / 2, small = S < 420, m = small ? 24 : 32, R = c - m, r1 = R * .64, pop = small ? 4 : 5;
+  const now = new Date().getHours();
+  const P = (r, a) => (c + r * Math.cos(a)).toFixed(1) + ' ' + (c + r * Math.sin(a)).toFixed(1);
+  const rad = d => d * Math.PI / 180;
+  let s = '';
+  for (let h = 0; h < 24; h++) {
+    const sel = !st.extra && h === st.h, ro = sel ? R + pop : R;
+    const a0 = rad(h * 15 - 97.5), a1 = rad(h * 15 - 82.5);
+    s += '<path data-h="' + h + '" class="keil' + (sel ? ' sel' : '') + '" fill="' + (sel ? mix(tint(SKY[h]), '#ffffff', .28) : tint(SKY[h])) + '" d="M' + P(r1, a0) + 'L' + P(ro, a0) + 'A' + ro + ' ' + ro + ' 0 0 1 ' + P(ro, a1) + 'L' + P(r1, a1) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + P(r1, a0) + 'Z"/>';
+  }
+  const mid = (r1 + R) / 2, iz = Math.round((R - r1) * .4);
+  for (const [h, n] of [[12, 'sonne'], [0, 'mond']]) {
+    const a = rad(h * 15 - 90);
+    s += '<image href="bilder/icon/' + n + '.png" class="px" style="pointer-events:none" width="' + iz + '" height="' + iz + '" x="' + (c + mid * Math.cos(a) - iz / 2).toFixed(1) + '" y="' + (c + mid * Math.sin(a) - iz / 2).toFixed(1) + '"/>';
+  }
+  for (const h of NIGHT) {
+    for (const [fa, fr] of [[.3, .35], [.7, .62], [.45, .85]]) {
+      const a = rad(h * 15 - 97.5 + 15 * fa), r = r1 + (R - r1) * fr;
+      s += '<circle cx="' + (c + r * Math.cos(a)).toFixed(1) + '" cy="' + (c + r * Math.sin(a)).toFixed(1) + '" r="' + (small ? 1.1 : 1.5) + '" fill="#fff" opacity=".8" style="pointer-events:none"/>';
+    }
+  }
+  const rl = R + m * .6;
+  for (let h = 0; h < 24; h++) {
+    const a = rad(h * 15 - 90), x = (c + rl * Math.cos(a)).toFixed(1), y = (c + rl * Math.sin(a)).toFixed(1);
+    if (h === now) s += '<rect class="jetzt-bg" x="' + (x - 13) + '" y="' + (y - 10) + '" width="26" height="20" rx="10"/>';
+    s += '<text class="zahl' + (h === now ? ' jetzt' : '') + '" x="' + x + '" y="' + y + '">' + h + '</text>';
+  }
+  svg.setAttribute('viewBox', '0 0 ' + S + ' ' + S);
+  svg.innerHTML = s;
+  uhr.style.setProperty('--rin', (r1 - 5).toFixed(1) + 'px');
+}
+svg.addEventListener('click', e => { const k = e.target.closest('.keil'); if (k) pickHour(+k.dataset.h, true); });
+uhr.addEventListener('keydown', e => {
+  if (e.target !== uhr) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); pickHour(st.h + 1, !au.paused); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); pickHour(st.h - 1, !au.paused); }
+});
+const dialObserver = new ResizeObserver(drawDial);
+dialObserver.observe(uhr);
+
+function progress() {
+  const t = T[curId()], d = loaded === curId() && au.duration ? au.duration : t.dauer, pos = loaded === curId() ? au.currentTime : 0;
+  mitte.style.setProperty('--p', Math.min(1, pos / d).toFixed(4));
+  $('#zeitText').textContent = fmt(pos) + ' / ' + fmt(d);
+}
+
+/* ---------- Listen und Karten ---------- */
+const MOOD = {night: 'Nacht', morning: 'Morgen', day: 'Tag', evening: 'Abend'};
+let html = '', last = null;
+for (const t of D.stunden) {
+  if (t.mood !== last) {
+    let end = t.h;
+    while (end < 23 && D.stunden[end + 1].mood === t.mood) end++;
+    html += '<p class="gruppe">' + (MOOD[t.mood] || '') + ', ' + t.h + (end > t.h ? ' bis ' + end : '') + ' Uhr</p>';
+    last = t.mood;
+  }
+  const bg = SKY[t.h];
+  html += '<button class="reihe" data-h="' + t.h + '"><span class="std" style="background:' + bg + ';color:' + inkFor(bg) + '">' + pad(t.h) + '</span><span><b>' + esc(t.titel) + '</b><small>' + esc(t.inst) + ' · ' + esc(meta(t)) + '</small></span><span class="len"><em hidden>jetzt</em>' + fmt(t.dauer) + '</span></button>';
+}
+$('#liste').innerHTML = html;
+$('#liste').addEventListener('click', e => { const r = e.target.closest('.reihe'); if (r) pickHour(+r.dataset.h, true); });
+
+const [haupt, ...rest] = D.extra;
+$('#haupt').innerHTML = ico(haupt.icon) + '<div><p class="vr">' + esc(haupt.titel) + '</p><p class="klein">Das Leitmotiv kehrt mittags in „Mittagssonne“, bei der Ankunft und im Gute-Nacht-Lied um 23 Uhr wieder. ' + esc(meta(haupt)) + ' · ' + fmt(haupt.dauer) + '</p></div><button class="los" data-x="' + esc(haupt.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PLAY + '"/></svg><span>Anhören</span></button>';
+$('#karten').innerHTML = rest.map(t => '<button class="stueck" data-x="' + esc(t.id) + '" aria-pressed="false">' + ico(t.icon) + '<b>' + esc(t.titel) + '</b><span class="wo">' + esc(cap(t.wo)) + '</span><span class="meta">' + esc(meta(t)) + ' · ' + fmt(t.dauer) + '</span></button>').join('');
+$('#orte').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) pickExtra(b.dataset.x); });
+
+$('#pillen').innerHTML = D.jingles.map(j => '<button class="pille" data-j="' + esc(j.id) + '">' + ico(j.icon) + esc(j.titel) + ' <small>' + komma(j.dauer.toFixed(1)) + ' s</small></button>').join('');
+$('#pillen').addEventListener('click', e => {
+  const b = e.target.closest('.pille');
+  if (!b) return;
+  const a = new Audio('jingle/' + b.dataset.j + '.mp3');
+  a.volume = st.vM; b.classList.add('an');
+  a.addEventListener('ended', () => b.classList.remove('an'));
+  a.play().catch(() => b.classList.remove('an'));
+});
+
+$('#chips').innerHTML = D.ambiente.map(a => '<button class="chip" data-a="' + esc(a.id) + '" aria-pressed="false">' + ico(a.icon) + esc(a.titel) + '</button>').join('');
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  ensureCtx();
+  if (st.ambAuto || !st.amb) { st.ambManuell = st.amb ? autoAmb() : []; st.ambAuto = false; }
+  const id = b.dataset.a, i = st.ambManuell.indexOf(id);
+  if (i >= 0) st.ambManuell.splice(i, 1); else st.ambManuell.push(id);
+  st.amb = st.ambManuell.length > 0; render();
+});
+$('#ambAn').addEventListener('click', () => { ensureCtx(); st.amb = !st.amb; render(); });
+$('#ambAuto').addEventListener('click', () => { ensureCtx(); st.ambAuto = true; st.amb = true; render(); });
+$('#wetter').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { st.wetter = b.dataset.w; save(); if (st.extra && /^(regen|schnee)/.test(st.extra)) st.extra = null; setTrack(!au.paused); } });
+$('#modus').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { st.modus = b.dataset.m; save(); au.loop = st.modus === 'wiederholen' || !!st.extra; render(); } });
+const vM = $('#vM'), vA = $('#vA');
+vM.value = st.vM; vA.value = st.vA;
+vM.addEventListener('input', () => { st.vM = +vM.value; au.volume = st.vM; if (chime) chime.volume = st.vM; save(); });
+vA.addEventListener('input', () => { st.vA = +vA.value; if (ambBus) ambBus.gain.setTargetAtTime(st.vA, ctx.currentTime, .05); save(); });
+mitte.addEventListener('click', toggle);
+$('#spielen').addEventListener('click', toggle);
+$('#vor').addEventListener('click', () => pickHour(st.h + 1, !au.paused || st.glocke));
+$('#zurueck').addEventListener('click', () => pickHour(st.h - 1, !au.paused || st.glocke));
+try {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler('play', () => au.play().catch(() => {}));
+  ms.setActionHandler('pause', () => au.pause());
+  ms.setActionHandler('nexttrack', () => pickHour(st.h + 1, true));
+  ms.setActionHandler('previoustrack', () => pickHour(st.h - 1, true));
+} catch (e) {}
+
+function render() {
+  const id = curId(), t = T[id], sky = tint(SKY[st.h]), now = new Date().getHours(), playing = !au.paused || st.glocke;
+  himmel.style.setProperty('--sky', sky);
+  himmel.style.setProperty('--skyink', inkFor(sky));
+  drawDial();
+  let zeit = st.h + ' Uhr' + (st.h === now ? ' · jetzt' : '');
+  if (st.extra) zeit = cap(t.wo);
+  else if (st.wetter !== 'klar') zeit = st.h + ' Uhr · ' + (st.wetter === 'regen' ? 'Regen' : 'Schnee');
+  if (st.glocke) zeit = 'Ding, dong … gleich ' + ((st.h + 1) % 24) + ' Uhr';
+  else if (st.laedt && !au.paused) zeit = 'lädt …';
+  $('#mZeit').textContent = zeit;
+  $('#mTitel').textContent = t.titel;
+  $('#mMeta').textContent = meta(t);
+  for (const p of ['#mIcon', '#tIcon']) $(p).setAttribute('d', playing ? PAUSE : PLAY);
+  const lab = (playing ? 'Pause: ' : 'Abspielen: ') + t.titel;
+  mitte.setAttribute('aria-label', lab);
+  $('#spielen').setAttribute('aria-label', lab);
+  for (const r of document.querySelectorAll('.reihe')) {
+    const h = +r.dataset.h;
+    r.setAttribute('aria-current', !st.extra && h === st.h ? 'true' : 'false');
+    r.querySelector('em').hidden = h !== now;
+  }
+  for (const b of document.querySelectorAll('#karten .stueck')) b.setAttribute('aria-pressed', st.extra === b.dataset.x ? 'true' : 'false');
+  $('#haupt').classList.toggle('an', st.extra === haupt.id);
+  for (const b of document.querySelectorAll('#wetter button')) b.setAttribute('aria-pressed', b.dataset.w === st.wetter ? 'true' : 'false');
+  for (const b of document.querySelectorAll('#modus button')) b.setAttribute('aria-pressed', b.dataset.m === st.modus ? 'true' : 'false');
+  $('#ambAn').setAttribute('aria-pressed', st.amb ? 'true' : 'false');
+  $('#ambAn').textContent = st.amb ? 'Ambiente an' : 'Ambiente aus';
+  $('#ambAuto').setAttribute('aria-pressed', st.ambAuto ? 'true' : 'false');
+  const want = st.ambAuto ? autoAmb() : st.ambManuell;
+  for (const b of document.querySelectorAll('#chips .chip')) b.setAttribute('aria-pressed', st.amb && want.includes(b.dataset.a) ? 'true' : 'false');
+  progress();
+  syncAmb();
+  try { navigator.mediaSession.metadata = new MediaMetadata({title: t.titel, artist: 'Pfotenhain', album: 'Soundtrack'}); } catch (e) {}
+}
+
+/* ---------- Dialogbox mit Brabbelstimmen (wie DialogEngine und Babble im Plugin) ---------- */
+const figs = D.figuren, panel = $('#panel'), zeilen = $('#zeilen'), plate = $('#plate'), pfeil = $('#pfeil');
+panel.style.setProperty('--ls', D.ls);
+const SYL = ['ba', 'be', 'bi', 'bo', 'mu', 'na', 'ne', 'po', 'ta', 'ki', 'so', 'la', 'wu', 'hi', 'da', 'mi'];
+const mod = (a, n) => ((a % n) + n) % n;
+function syllable(ch, index) {
+  if (!/[\p{L}\p{N}]/u.test(ch)) return -1;
+  let c = ch.toLowerCase();
+  c = {'ä': 'e', 'ö': 'o', 'ü': 'u', 'ß': 's'}[c] || c;
+  const k = c.charAt(0), code = c.charCodeAt(0);
+  if ('aeiou'.includes(k)) {
+    const idx = [];
+    SYL.forEach((s, i) => { if (s[1] === k) idx.push(i); });
+    return idx[mod(index * 7 + code, idx.length)];
+  }
+  const j = SYL.findIndex(s => s[0] === k);
+  return j >= 0 ? j : mod(code * 31 + index * 5, 16);
+}
+const pitch = (base, i, q, nearEnd) => Math.max(.5, Math.min(2, base * (1 + .055 * Math.sin(i * 1.73) + .025 * Math.sin(i * .61)) * (q && nearEnd ? 1.12 : 1)));
+const box = {f: 0, s: 0, rev: 0, total: 0, pause: 0, typing: false, timer: 0, chars: []};
+function babble(f, ch, i) {
+  if (i % 2 || !ctx) return;
+  const k = syllable(ch, i);
+  if (k < 0) return;
+  const p = pitch(f.pitch, i, box.chars[box.total - 1] === '?', i > box.total - 8), sp = D.stimmen[f.stimme][k];
+  getBuf('stimme/' + f.stimme + '.wav').then(b => {
+    const s = ctx.createBufferSource();
+    s.buffer = b; s.playbackRate.value = p; s.connect(voiceBus); s.start(0, sp[0], sp[1]);
+  }).catch(() => {});
+}
+function tick() {
+  if (box.pause > 0) { box.pause--; return; }
+  const f = figs[box.f], before = Math.floor(box.rev);
+  box.rev = Math.min(box.total, box.rev + Math.max(.1, f.tempo));
+  const after = Math.floor(box.rev);
+  for (let i = before; i < after; i++) {
+    const ch = box.chars[i];
+    babble(f, ch, i);
+    if (i < box.total - 1 && /[.!?…,;:]/.test(ch)) { box.pause = /[,;:]/.test(ch) ? 3 : 7; box.rev = i + 1; break; }
+  }
+  if (box.rev >= box.total) { box.typing = false; clearInterval(box.timer); }
+  drawBox();
+}
+function drawBox() {
+  const f = figs[box.f], lines = f.screens[box.s];
+  let left = Math.floor(box.rev), out = '';
+  for (const line of lines) {
+    const cs = Array.from(line), n = Math.max(0, Math.min(cs.length, left));
+    left -= cs.length;
+    out += '<div>' + cs.slice(0, n).map(c => D.icons[c] ? '<img class="ic" src="bilder/icon/' + esc(D.icons[c]) + '.png" alt="">' : esc(c)).join('') + '</div>';
+  }
+  zeilen.innerHTML = out;
+  pfeil.hidden = box.typing;
+}
+function startScreen(speak) {
+  clearInterval(box.timer);
+  const f = figs[box.f];
+  box.chars = Array.from(f.screens[box.s].join(''));
+  box.total = box.chars.length; box.pause = 0;
+  box.typing = speak; box.rev = speak ? 0 : box.total;
+  if (speak) { getBuf('stimme/' + f.stimme + '.wav').catch(() => {}); box.timer = setInterval(tick, 50); }
+  $('#boxText').textContent = f.name + ': ' + f.screens[box.s].join(' ').replace(/[-]/g, '');
+  drawBox();
+}
+function showFig(i, speak) {
+  box.f = i; box.s = 0;
+  const f = figs[i];
+  panel.style.setProperty('--c', f.farbe);
+  plate.textContent = f.name;
+  const zahl = x => komma(x % 1 === 0 ? x.toFixed(1) : String(x));
+  $('#info').innerHTML = '<b>' + esc(f.name) + '</b>, ' + esc(f.art) + '. ' + esc(cap(f.rolle)) + '.<br><span class="klein" style="color:inherit">Stimme: ' + esc(f.stimme) + ' · Tonhöhe ' + zahl(f.pitch) + ' · Sprechtempo ' + zahl(f.tempo) + '</span>';
+  for (const b of document.querySelectorAll('.fb')) b.setAttribute('aria-pressed', +b.dataset.i === i ? 'true' : 'false');
+  if (speak) ensureCtx();
+  startScreen(speak);
+}
+function advance() {
+  ensureCtx();
+  if (box.typing) { clearInterval(box.timer); box.typing = false; box.rev = box.total; drawBox(); return; }
+  if (box.s < figs[box.f].screens.length - 1) { box.s++; startScreen(true); }
+  else showFig((box.f + 1) % figs.length, true);
+}
+$('#figs').innerHTML = figs.map((f, i) => '<button class="fb" data-i="' + i + '" style="--c:' + esc(f.farbe) + '" aria-pressed="false" aria-label="' + esc(f.name + ', ' + f.art) + '"><span class="nt">' + esc(f.name) + '</span><img class="px" src="bilder/figur/' + esc(f.id) + '.png" alt=""></button>').join('');
+$('#figs').addEventListener('click', e => { const b = e.target.closest('.fb'); if (b) showFig(+b.dataset.i, true); });
+panel.addEventListener('click', advance);
+panel.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); } });
+
+showFig(0, false);
+render();
+setInterval(render, 60000);
+}
+</script>
+</body>
+</html>

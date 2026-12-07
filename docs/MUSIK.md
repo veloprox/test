@@ -81,3 +81,20 @@ python -m tools.music.build
 
 Der erste Befehl baut nur zwei Stücke und legt MP3-Vorschauen nach `dist/vorschau/`. Der zweite baut
 alles neu: 144 Klänge, das dauert einige Minuten. Danach `python -m tools.pack.build` für die Pakete.
+
+## Hörseite
+
+Alle Stücke kann man ohne Minecraft anhören. Dieser Befehl baut eine kleine Webseite nach `dist/hoerseite/`:
+
+```bash
+python -m tools.pack.hoerseite
+```
+
+Die Seite hat eine 24-Stunden-Uhr, die wie im Spiel nach der vollen Stunde mit der Glocke ins nächste Stück
+wechselt. Wetter und Ambiente lassen sich zuschalten, so wie der Musik-Director sie wählt. Unten stellen
+sich die Figuren in der nachgebauten Dialogbox vor, mit Schreibmaschinentext und Brabbelstimmen.
+Zum Öffnen reicht ein beliebiger statischer Webserver:
+
+```bash
+python -m http.server -d dist/hoerseite 8000
+```

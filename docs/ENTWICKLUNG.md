@@ -42,6 +42,7 @@ pip install -r tools/requirements.txt
 | Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json` |
 | Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Datapack, `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
 | Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox in `dist/vorschau/`, `hud-golden.json` |
+| Hörseite | `python -m tools.pack.hoerseite` | Webseite mit allen Stücken, Jingles, Ambiente und der Dialogbox zum Ausprobieren in `dist/hoerseite/` |
 | Plugin | `./gradlew build` | `plugin/build/libs/Pfotenhain-<version>.jar`, Tests |
 
 Die generierten Dateien liegen im Git, damit das Plugin auch ohne Python-Werkzeuge gebaut werden
