@@ -1,0 +1,626 @@
+# Pfotenhain – Gesamtplan
+
+> Arbeitstitel: **Pfotenhain** (EN: *Pawhaven*). Der Name ist nur ein Platzhalter.
+> Ein gemütliches Stadtaufbau- und Lebenssimulations-Spiel mit Furry-Figuren für Minecraft
+> (Paper 26.3, später 26.4), spielbar mit Java und mit Bedrock (über Geyser).
+
+---
+
+## 0. Rechtliches vorweg (wichtig!)
+
+Spielmechaniken sind nicht urheberrechtlich geschützt: Echtzeit-Uhr, Stadt aufbauen, Bewohner,
+Fische und Insekten sammeln, Museum, Möbel. Geschützt sind dagegen **Namen, Figuren, Grafiken,
+Musik, Sounds, Texte, Logos und der unverwechselbare Look**. Furry-Figuren allein machen das Spiel
+noch nicht eigenständig. Entscheidend ist, dass **nichts übernommen wird**.
+
+**Verbindliche Regeln für das ganze Projekt:**
+
+| Nicht erlaubt | Stattdessen |
+|---|---|
+| Namen wie „Animal Crossing“, „Crossing“, „New Leaf“, „Nook“, „Melinda/Isabelle“, „Sternis/Bells“ usw. | Eigene Namen (siehe Figuren und Währung unten) |
+| Figuren, die nur umbenannt sind: Waschbär-Makler, Shih-Tzu-Sekretärin, Eulen-Museum, Igel-Schneiderei, Hund mit Gitarre, Schildkröten-Bürgermeister, Fuchs-Kunsthändler, Pelikan-Post, Kappa-Bootsfahrer | Eigene Tierarten **und** eigene Persönlichkeiten und Rollen |
+| Gerippte Texturen, Modelle, Musik, Sounds, Schriftarten, UI-Grafiken | Alles selbst erstellt oder mit klarer Lizenz (CC0/CC-BY, gekauft) |
+| UI, die die Vorlage 1:1 nachbaut (Sprechblasen-Form, Icons, Farbschema) | Eigenes UI-Design (z. B. Holz-/Papier-Look, eigene Icons) |
+| Wort für Wort übernommene Features: „Rübenbörse“, „Traumsuite“, „Insekten-Turnier“ | Eigene Abwandlungen mit eigenem Twist (siehe Abschnitt 3) |
+
+Außerdem gilt die **Minecraft-EULA bzw. die Usage Guidelines**: Verkauft werden dürfen nur
+kosmetische Dinge. Kein Pay-to-Win, keine bezahlten Spielvorteile.
+
+*(Das ist keine Rechtsberatung. Vor einem großen öffentlichen Launch lohnt sich ein kurzer
+Blick von jemandem mit Ahnung.)*
+
+---
+
+## 1. Vision
+
+> „Du kommst mit einem Rucksack und einem Zelt in einer leeren Waldlichtung an. Aus der
+> Lichtung wird mit der Zeit dein eigenes kleines Dorf voller flauschiger Nachbarn. Jeden Tag
+> gibt es etwas Neues, und deine Freunde können dich jederzeit besuchen.“
+
+**Säulen des Designs**
+
+1. **Gemütlich statt stressig**: kein PvP, kein Sterben, keine Monster in der Stadt.
+2. **Jeden Tag ein bisschen**: Die Echtzeit-Uhr bringt tägliche Aufgaben, Jahreszeiten und Feiertage.
+3. **Deine Stadt, dein Ausdruck**: Häuser, Möbel, Kleidung, Muster und Stadtgestaltung.
+4. **Nachbarn mit Herz**: Furry-Bewohner mit Persönlichkeit, Erinnerungen und Freundschaft.
+5. **Gemeinsam**: Besuche, Geschenke, Briefe, gemeinsame Events. Jeder Spieler bleibt Herr
+   seiner eigenen Stadt.
+6. **Java und Bedrock gleichwertig**: Jedes Feature muss auf beiden Plattformen spielbar sein.
+
+---
+
+## 2. Gameplay-Loop
+
+### Täglicher Loop (15–45 Minuten)
+1. Einloggen, deine Stadt lädt, Begrüßung, Briefkasten prüfen.
+2. **Tagesneuigkeiten** am Rathaus-Brett: Wer ist zu Besuch, welche Angebote gibt es, welches Event?
+3. Sammeln: Früchte, Muscheln, Fossilien ausgraben (4 pro Tag), Fische, Insekten, Steine schlagen.
+4. Verkaufen, Geld verdienen, Kredit abzahlen und Möbel kaufen.
+5. Mit Nachbarn reden, Gefallen erfüllen und Geschenke geben.
+6. Stadt verschönern: Blumen, Bäume, Wege, Stadtprojekte.
+7. Freunde besuchen und tauschen.
+
+### Mittelfristiger Loop (Wochen)
+- Haus ausbauen (Kredite, Räume, Stockwerke).
+- Museum füllen (Fische, Insekten, Fossilien, Kunst, Meerestiere).
+- Neue Bewohner gewinnen und Freundschaften vertiefen.
+- Stadtprojekte freischalten und die Stadt-Bewertung erhöhen.
+- Läden der Einkaufsstraße ausbauen (die Läden werden besser).
+
+### Langfristiger Loop (Monate)
+- Jahreszeiten und Feiertage, saisonale Fische und Insekten.
+- Komplette Kataloge (Möbel, Kleidung).
+- „Perfekte Stadt“-Status, Sammelalben, Errungenschaften.
+
+---
+
+## 3. Inhalte und Systeme
+
+### 3.1 Die Stadt (pro Spieler)
+- Jeder Spieler hat eine **eigene Stadt-Welt**, ca. **5×4 Acre**. Ein Acre entspricht 32×32 Blöcken,
+  das ergibt etwa 160×128 nutzbare Blöcke plus Rand.
+- Generiert wird die Stadt aus **Templates**: mehrere handgebaute Grundlayouts (Fluss, Klippen,
+  Strand, Wasserfall), zufällig kombiniert und variiert.
+- Zu Beginn: Fluss, Strand, Klippen, Bäume, ein **Bahnhof** (Ankunft und Abreise, Besuche).
+  Rathaus und Einkaufsstraße schaltet man frei.
+- **Stadtgrenze**: unsichtbare Barrieren und Meer/Klippen, damit kein Spieler aus der Karte fällt.
+- **Rolle**: Der Spieler ist **„Gründer:in“** der Siedlung (eigene Rolle, kein kopierter
+  „Bürgermeister-Amtsantritt“).
+
+### 3.2 Haus
+- Start mit **Zelt**, dann kleines Haus, dann Ausbau: Räume links, rechts, hinten, Obergeschoss, Keller.
+- Jeder Ausbau kostet einen **Baukredit**. Der wird ohne Zinsen und ohne Druck abbezahlt.
+- Innenräume liegen in einem **separaten Innenbereich** derselben Welt (z. B. unter Y=0 oder weit
+  außerhalb). Die Tür teleportiert hinein. Das ist einfacher als echte Innenräume und erlaubt
+  feste Raumgrößen.
+- **Raster-Möbelsystem**: Möbel stehen auf einem Raster, lassen sich drehen und stapeln,
+  Wandobjekte und Teppiche inklusive.
+- **Haus-Bewertung** (eigener Name, z. B. „Gemütlichkeits-Punkte“): Punkte für Sets, Themen und Farben.
+
+### 3.3 Möbel und Items
+- **Katalog-System**: Jedes einmal besessene Item landet im Katalog und kann später nachbestellt werden.
+- Möbel sind **Display-Entities** mit eigenem Modell, dazu Interaction-Entity oder Barrier als Hitbox
+  (Details in Abschnitt 6).
+- Kategorien: Möbel, Wand-Deko, Tapeten, Böden, Teppiche, Kleidung, Werkzeuge, Pflanzen, Sammelobjekte.
+- **Werkzeuge** (eigene Modelle): Angel, Netz, Schaufel, Axt, Gießkanne, Schleuder, Mal-Set.
+  Die Werkzeuge nutzen sich ab, es gibt sie aber auch als stabile Versionen.
+
+### 3.4 Sammeln und Museum
+- **Fische** (~60), **Insekten** (~60), **Meerestiere** (~25), **Fossilien** (~50 Teile),
+  **Kunst** (~30, mit echten und gefälschten Werken).
+- Jedes Tier hat Monate, Uhrzeiten, Orte (Fluss, Teich, Meer, Bäume, Blumen) und Wetterbedingungen.
+- Fische zeigen sich als **Schatten** im Wasser (Display-Entity). Angeln ist ein Minigame mit Timing.
+- Insekten sitzen als Display-Entities auf Blumen und Bäumen und fliehen bei Sprint oder Lärm.
+- **Museum** mit einer eigenen Kuratorin, z. B. **Dr. Tamsin, ein Gürteltier**. Die Ausstellung
+  füllt sich sichtbar.
+- Datengetrieben: Alle Arten stehen in `content/creatures/*.yml`.
+
+### 3.5 Wirtschaft
+- Währung: **Eicheln** (Symbol: eigenes Eichel-Icon in der Schrift).
+- Zweitwährung für Engagement: **Pfotenstempel**. Man verdient sie für tägliche Ziele und gibt sie
+  für Spezial-Items aus. Es gibt **kein** Echtgeld.
+- Verkaufen am Laden oder in der Verkaufsbox (Erlös am nächsten Morgen).
+- **Bank/Sparbuch** mit kleinen Zinsen.
+- **Eigene Börsen-Variante: „Honighandel“**. Sonntags kauft man Waben bei einer Imkerin, z. B.
+  **Wilma, ein Honigdachs**. Der Preis folgt Wochenmustern, die von **Wetter und Blumen in deiner
+  Stadt** beeinflusst werden. So bekommt die Mechanik einen eigenen Twist.
+- **Inflationskontrolle**: Preise werden zentral konfiguriert, es gibt Tageslimits für bestimmte
+  Verkäufe und Senken (Kredite, Projekte, Spenden).
+
+### 3.6 Bewohner (Furry-NPCs)
+- Pro Stadt **max. 10 Bewohner**. Sie ziehen ein, wohnen in eigenen Häusern und ziehen manchmal
+  aus (mit Vorwarnung, und man kann sie überreden zu bleiben).
+- **Persönlichkeiten** (eigene Archetypen, ~8): z. B. *Gemütlich, Sportlich, Verträumt, Grummelig,
+  Schick, Nerdig, Abenteuerlustig, Schüchtern*. Jede Persönlichkeit hat eigene Dialog-Sets.
+- **Pool** von zunächst ~40 Bewohnern, später 100+. Tierarten: Wolf, Fuchs, Hase, Katze, Drache,
+  Hyäne, Otter, Luchs, Waschbär… Als *Bewohner* ist jede Art in Ordnung. Nur die Spezial-NPCs
+  dürfen keine Kopien sein.
+- **Freundschafts-System** (0–255 Punkte, versteckt) mit Stufen. Beste Freunde schenken Fotos
+  bzw. Porträts.
+- **Tagesablauf**: Bewohner laufen herum, gehen schlafen, sitzen auf Bänken, gehen bei Regen mit
+  Schirm. Gesteuert wird das über einfache Zustandsmaschinen und Pfade, keine Vanilla-KI.
+- **Gefallen und Quests**: „Bring mir einen Fisch“, „Liefere dieses Paket“, „Spiel Verstecken“.
+- **Erinnerungen**: Bewohner merken sich Geschenke und Gespräche („Danke nochmal für die Lampe!“).
+- **Gerüchte und Catchphrases**: Spieler können Bewohnern Spitznamen und Sprüche beibringen (mit Filter!).
+
+### 3.7 Spezial-NPCs (Vorschläge, alle original)
+
+| Rolle | Figur | Anmerkung |
+|---|---|---|
+| Tutorial und Rathaus | **Mira**, Fennek-Füchsin | Fröhlich und übereifrig, verliert ständig Akten |
+| Bau und Kredite | **Bruno**, Dachs | Gemütlicher Handwerker, kein Geschäftsmann-Klischee |
+| Gemischtwarenladen | **Kiko & Momo**, Rote-Panda-Geschwister | Der Laden wächst mit der Stadt |
+| Museum | **Dr. Tamsin**, Gürteltier | Rollt sich bei Insekten ängstlich ein |
+| Kleidung und Muster | **Sasha**, Schneeleopardin | Mode-Atelier, Muster-Ausstellung |
+| Post und Briefe | **Otto**, Krähe | Sammelt glänzende Dinge, Briefe kommen manchmal zu spät |
+| Bank | **Penny**, Hamster | Hortet alles |
+| Honighandel | **Wilma**, Honigdachs | Sonntags unterwegs |
+| Musik (Samstagabend) | **Rowan**, Hirsch-Barde | Lagerfeuer-Konzerte, man bekommt Musik-Items |
+| Ausflüge zur Insel | **Greta**, Gans | Fährt den Heißluftballon zur Wolkeninsel |
+| Gärtnerei | **Juniper**, Schildkrötenfrosch | Pflanzen, Saatgut, redet sehr langsam |
+| Wandernder Händler | **Zara**, Hyäne | Seltene Waren, manchmal gefälscht |
+
+> Vor dem Festlegen prüfen: Gibt es die Tierart **in derselben Rolle** schon in bekannten Spielen?
+> Wenn ja, ändern.
+
+### 3.8 Einkaufsstraße („Lindengasse“)
+- Ein **gemeinsamer Hub**, getrennt von den Spieler-Städten. Alle Spieler treffen sich hier.
+  Er ist das soziale Zentrum.
+- Läden: Kleidung, Möbel-Spezialist, Gärtnerei, Friseur oder Fell-Stylist (Fellfarbe, Ohren,
+  Schweif als Cosmetics!), Café, Fotostudio.
+- Läden werden **serverweit oder pro Spieler** freigeschaltet. Empfehlung: pro Spieler, über den
+  Fortschritt.
+
+### 3.9 Stadtprojekte und Stadt-Charta
+- **Stadtprojekte**: Brücken, Bänke, Laternen, Brunnen, Leuchtturm, Windmühle… Man platziert eine
+  Baustelle, spendet Eicheln (auch Freunde können spenden!), und am nächsten Tag steht das Objekt.
+  Die Bauwerke liegen als **Schematics** vor.
+- **Stadt-Charta**: genau eine aktive Regel, z. B. „Frühaufsteher“ (Läden öffnen früher),
+  „Nachteulen“, „Wohlstand“ (bessere Preise), „Blütenpracht“ (Blumen verwelken nicht).
+- **Stadt-Bewertung**: Bäume, Blumen, Müll, Projekte. Wird von Mira täglich kommentiert.
+
+### 3.10 Zeit, Wetter und Jahreszeiten
+- **Echtzeit-Uhr** pro Spieler in seiner Zeitzone (Abfrage beim Onboarding, Default Europe/Berlin).
+  Da jede Stadt eine eigene Welt ist, kann die **Weltzeit an die Uhr des Besitzers gekoppelt**
+  werden. Besucher sehen die Zeit des Gastgebers.
+- **Tageswechsel um 5:00 Uhr** (Reset von Fossilien, Steinen, Angeboten und Bewohner-Aktionen).
+- **Jahreszeiten**: Gras- und Laubfarben über **Biome aus dem Datapack** (siehe 7.3), Schnee im Winter,
+  Kirschblüten im Frühling, buntes Laub im Herbst.
+- **Wetter** pro Stadt deterministisch aus Seed und Datum, damit es reproduzierbar ist.
+- **Feiertage und Events** (eigene!): Neujahrsfeuerwerk, Frühlingsfest (Blütenblätter),
+  Sommer-Sternschnuppen, Herbst-Erntefest, Laternenfest, Winter-Geschenketag, Geburtstage von
+  Spieler und Bewohnern.
+- **Wettbewerbe** (eigene Formate): „Großer Angelpokal“, „Glühwürmchen-Nacht“, „Kürbis-Wettrennen“.
+
+### 3.11 Wolkeninsel (Endgame-Ausflüge)
+- Mit Greta im Heißluftballon zu einer kleinen Insel mit tropischen Fischen und Insekten,
+  Minispielen und Koop-Aufgaben für 1–4 Spieler.
+- Eigener, temporärer Welten-Typ (Instanzen).
+
+### 3.12 Muster-Designer
+- 32×32-Pixelmuster für Kleidung, Schilder, Böden und Flaggen.
+- **Umsetzung**: Map-Items oder dynamisch generierte Texturen sind schwer. Empfehlung:
+  Muster werden als **Map-Art** angezeigt. Maps rendern bei Java und Bedrock (Geyser übersetzt Maps).
+  Auf dem Boden liegen sie über Item-Frames bzw. Glow-Item-Frames mit Map.
+  Für Kleidung als Phase-2-Feature: begrenzte Palette über einen Shader. Das ist nur auf Java
+  möglich und damit **optional**.
+- Editor: Java über In-Game-Leinwand (Blöcke anklicken) oder **Web-Editor** (Link per Chat,
+  Code eingeben). Der Web-Editor funktioniert auch für Bedrock und ist deshalb die Empfehlung.
+- **Moderation**: Muster, die geteilt werden, kommen in eine Prüf-Warteschlange.
+
+### 3.13 Mehrspieler und Soziales
+- **Besuche**: Am Bahnhof „Tore öffnen“ (für Freunde, für alle oder geschlossen). Besucher reisen in
+  die Stadt-Welt des Gastgebers.
+- **Gastrechte**: Besucher dürfen nicht graben, fällen oder Blumen pflücken, außer der Gastgeber
+  erlaubt es („Bestfreund-Rechte“).
+- **Freundesliste**, **Briefe** (mit Anhang-Geschenken), **Geschenke**, **Spenden** für Stadtprojekte.
+- **„Postkarten-Besuche“** (eigene Variante der Traumbesuche): Ein Spieler kann eine **Kopie**
+  seiner Stadt veröffentlichen. Andere können sie offline besuchen, ohne dass etwas verändert
+  wird. Technisch ist das einfach eine schreibgeschützte Kopie der Welt.
+- **Hub-Events**: gemeinsame Feiertage in der Lindengasse.
+- Chat-Filter und Report-System (wichtig bei einer Furry-Community mit jungen Spielern).
+
+### 3.14 Spieler-Charakter
+- Minecraft-Skin bleibt die Basis. Dazu kommen **Furry-Cosmetics** als Display-Entities oder
+  Kleidungs-Items: Ohren, Schweife, Hüte, Brillen, Rucksäcke.
+- Für Bedrock: Cosmetics als Rüstungs-/Kopf-Items mit Geyser-Custom-Items (Schweife sind schwierig,
+  siehe Risiken).
+- Optional: eigener „Spezies-Pass“ im Onboarding (rein kosmetisch).
+
+### 3.15 Fortschritt und Belohnungen
+- **Tagebuch/Errungenschaften** (z. B. über Advancements aus dem Datapack, siehe 7.3) mit Titeln
+  („Angelprofi“, „Fossilienjäger“).
+- **Pfotenstempel-Aufgaben**: tägliche und wöchentliche Ziele.
+- Saisonale Sammelalben.
+
+---
+
+## 4. Dialog-System
+
+Das Herz des Spiels. Es muss **datengetrieben**, **plattformunabhängig** und **lokalisierbar** sein.
+
+### 4.1 Datenformat (`content/dialogs/*.yml`)
+```yaml
+id: mira.morning_greeting
+speaker: mira
+conditions:
+  - time_between: [05:00, 11:00]
+  - flag_not_set: tutorial.done
+nodes:
+  start:
+    text: "dialog.mira.morning.1"          # Lokalisierungs-Key
+    emotion: happy                          # steuert Portrait und Sound
+    next: ask
+  ask:
+    text: "dialog.mira.morning.2"
+    choices:
+      - label: "dialog.choice.yes"
+        actions: [ { give_item: "tool.shovel" }, { set_flag: "got_shovel" } ]
+        next: thanks
+      - label: "dialog.choice.later"
+        next: end
+  thanks:
+    text: "dialog.mira.morning.3"
+    next: end
+```
+- **Bedingungen**: Uhrzeit, Datum, Flags, Freundschaft, Inventar, Wetter, Persönlichkeit, Zufall.
+- **Aktionen**: Items geben und nehmen, Geld, Flags, Freundschaft ±, Quest starten, Sound,
+  Kamera, Teleport.
+- **Platzhalter**: `{player}`, `{town}`, `{nickname}`, `{catchphrase}`, `{item}`.
+- **Persönlichkeits-Varianten**: Derselbe Dialog-Key wird pro Persönlichkeit anders formuliert.
+- Hot-Reload per `/pfote reload dialogs`.
+
+### 4.2 Darstellung Java
+- **Dialogbox unten** im Holz-/Papier-Look über eine **Resourcepack-Schrift** (Bitmap-Glyphen für den
+  Rahmen plus Negative-Space-Font). Angezeigt wird sie als Title/Subtitle oder Actionbar,
+  zusätzlich ein Portrait-Glyph des Sprechers.
+- **Schreibmaschinen-Effekt**: Text wird Zeichen für Zeichen jeden Tick neu gesendet.
+  Mit Klick oder Shift geht es weiter bzw. wird übersprungen.
+- **Brabbel-Stimmen**: eigene, **selbst erzeugte** Silben-Sounds pro Figur (Tonhöhe je Figur),
+  pro Buchstabe abgespielt.
+- **Auswahlmöglichkeiten**: Paper **Dialog API** (seit 1.21.6 vorhanden) für Auswahlbuttons, oder
+  eine Hotbar-Auswahl (Scrollen und Klicken). Beides wird getestet, das bessere Gefühl gewinnt.
+- Während des Dialogs: Spieler einfrieren, Kamera leicht auf den NPC ausrichten, NPC schaut den Spieler an.
+
+### 4.3 Darstellung Bedrock
+- Bedrock kann die Java-Font-Tricks und die Java-Dialog-API nicht zuverlässig darstellen.
+- Lösung: **Floodgate Forms (Cumulus)**: `SimpleForm` mit Text und Buttons für Auswahl,
+  `ModalForm` für Ja/Nein.
+- Text kommt zusätzlich in Abschnitten in die Actionbar, damit es sich lebendiger anfühlt.
+- Später optional: Bedrock-Resourcepack mit eigenem Form-Styling (JSON-UI) für den gleichen Look.
+
+### 4.4 Architektur
+```
+DialogEngine (Logik, plattformunabhängig)
+   └── DialogRenderer (Interface)
+         ├── JavaDialogRenderer    (Font-UI + Dialog API)
+         └── BedrockDialogRenderer (Floodgate Cumulus Forms)
+```
+Welche Implementierung greift, entscheidet `FloodgateApi.isFloodgatePlayer(uuid)`.
+
+### 4.5 Lokalisierung
+- Sprachdateien `lang/de_de.yml` und `lang/en_us.yml`. Deutsch zuerst, Englisch gleich mitdenken.
+- Die Sprache kommt aus dem Client-Locale, mit Override per Befehl.
+
+---
+
+## 5. Technische Architektur
+
+### 5.1 Plattform
+| Komponente | Wahl |
+|---|---|
+| Server | **Paper 26.3**, Upgrade auf 26.4. Nur Paper-API nutzen, NMS vermeiden, damit Updates leicht bleiben |
+| Java | **Java 25** (Pflicht ab Minecraft/Paper 26.1) |
+| Build | Gradle (Kotlin DSL), Multi-Modul, `paperweight-userdev` nur falls zwingend nötig |
+| Proxy | **Velocity**, von Anfang an. Spätere Skalierung auf mehrere Backends wird dadurch einfach |
+| Bedrock | **Geyser + Floodgate** auf Velocity, Floodgate zusätzlich auf Paper (für die API) |
+| Datenbank | **PostgreSQL** oder MariaDB über HikariCP. Für lokale Entwicklung SQLite |
+| Cache / Sync | Redis (erst nötig bei mehreren Backends) |
+| Welten | Siehe 5.3 |
+| NPCs | Eigenes Packet-basiertes NPC-System oder **FancyNpcs**. Spieler-Skins im Furry-Look funktionieren auch auf Bedrock |
+| Modelle | Blockbench. Für animierte Modelle evtl. **BetterModel** (Bedrock-Kompatibilität prüfen!) |
+| Schematics | **FastAsyncWorldEdit** API (Templates, Stadtprojekte, Häuser) |
+| Plugin-Format | Paper-Plugin (`paper-plugin.yml`) mit Bootstrapper. Datapack-Registrierung über die Lifecycle-API |
+
+### 5.2 Modul-Struktur (Gradle)
+```
+pfotenhain/
+├── api/            # öffentliche Interfaces, Events (für spätere Addons)
+├── core/           # Plugin-Hauptklasse, DI, Config, Scheduler, Zeit-System
+├── data/           # DB-Zugriff, Repositories, Migrationen (Flyway)
+├── world/          # Stadt-Welten: Laden, Speichern, Templates, Besuche
+├── npc/            # NPC-Rendering, Pfade, Tagesablauf, Bewohner-Logik
+├── dialog/         # Dialog-Engine + Java/Bedrock-Renderer
+├── items/          # Custom Items, Möbel, Katalog, Werkzeuge
+├── gameplay/       # Angeln, Insekten, Graben, Bäume, Blumen, Museum, Wirtschaft
+├── social/         # Freunde, Besuche, Briefe, Moderation
+├── events/         # Feiertage, Wettbewerbe, Saisons
+├── bedrock/        # Floodgate-Integration, Fallbacks
+├── content/        # YAML-Daten (Items, Kreaturen, Dialoge, NPCs, Preise)
+├── resourcepack/   # Quell-Assets + Build-Skripte (Java- und Bedrock-Pack)
+├── datapack/       # Biome (Jahreszeiten), Advancements, Dimension-Types
+└── web/ (später)   # Muster-Editor, Stadt-Karte, Admin-Panel
+```
+
+### 5.3 Welten-System (deine Frage zur „Schematic beim Joinen“)
+
+**Kurz gesagt:** Eine Schematic **bei jedem Join** neu einzufügen wäre langsam und würde Änderungen
+verlieren. Besser ist: **Jede Stadt ist eine eigene kleine, persistente Welt**, die beim Join aus
+der Datenbank bzw. vom Speicher geladen und beim Verlassen entladen wird.
+Schematics dienen nur zum **Erzeugen** (Templates) und für Bauwerke.
+
+**Option A (Empfehlung, falls verfügbar): Slime-Welten über Advanced Slime Paper (ASP)**
+- ASP ist ein Paper-Fork mit Hypixels Slime-Format. Kleine Welten werden als eine Datei bzw. ein
+  DB-Eintrag gespeichert und laden in Millisekunden. Das ist ideal für „eine Welt pro Spieler“.
+- **Risiko:** ASP ist ein **Fork** und hinkt Paper-Updates hinterher. Ein offizieller Build für die
+  26er-Versionen ist **nicht bestätigt**, das muss vor Projektstart auf GitHub (InfernalSuite)
+  geprüft werden.
+
+**Option B (Fallback, nur Paper): normale Welten pro Spieler**
+- `WorldCreator` mit leerem Generator (Void), Stadt aus Template einfügen, danach normal gespeichert.
+- Laden und Entladen beim Join/Quit. Das ist langsamer (Weltladen ist teilweise synchron), daher
+  **Ladebildschirm-Raum**: Der Spieler wartet kurz im Bahnhof-Interieur im Hub, eine Animation läuft,
+  dann folgt der Teleport.
+- Welten so klein wie möglich halten (WorldBorder, nur nötige Chunks).
+
+**Option C (Fallback, skaliert am einfachsten): eine große „Städte-Welt“ mit Plot-Raster**
+- Jede Stadt ist ein fester Bereich (z. B. 256×256 mit 512 Blöcken Abstand) in einer gemeinsamen Welt.
+- Nichts muss geladen werden. Nachteil: keine eigene Zeit und kein eigenes Wetter pro Stadt
+  (Workaround: `player.setPlayerTime()` / `setPlayerWeather()`, funktioniert pro Spieler!).
+
+**Entscheidung in Phase 0**: Zuerst wird ASP für 26.3 geprüft. Gibt es keinen Build, wird
+**Option C** gewählt (stabil, reines Paper, Zeit und Wetter pro Spieler sind trotzdem möglich).
+Der `world`-Code wird hinter ein Interface `TownWorldProvider` gelegt, damit ein Wechsel später
+möglich bleibt.
+
+**Ablauf beim Join (unabhängig von der Option):**
+1. Spieler joint über den Velocity-Proxy auf den Server und landet im **Bahnhof-Raum** (Hub).
+2. Das Plugin lädt Spielerdaten aus der DB (asynchron).
+3. Neuer Spieler: **Onboarding** (Name, Zeitzone, Stadtname, Auswahl aus 4 Stadt-Layouts als
+   Vorschau). Danach wird die Stadt aus dem Template erzeugt.
+4. Bekannter Spieler: Stadt laden bzw. Bereich vorbereiten, Tageswechsel-Logik ausführen
+   (verpasste Tage simulieren: Unkraut, Bewohner-Umzüge, Blumen).
+5. Teleport in die Stadt, Begrüßungs-Dialog.
+
+**Speichern**: Blöcke speichert die Welt selbst. Spiel-Zustand (Inventar, Möbel-Metadaten,
+Bewohner, Flags) liegt in der DB und wird bei Änderungen plus alle 5 Minuten und beim Quit gesichert.
+**Backups** täglich.
+
+### 5.4 Datenmodell (Auszug)
+```
+player(uuid, name, locale, timezone, platform, created_at, last_seen, currency, stamps, flags jsonb)
+town(id, owner_uuid, name, template_id, seed, rating, charter, gate_mode, created_at)
+town_villager(town_id, villager_id, house_pos, moved_in_at, friendship jsonb, memory jsonb)
+town_project(town_id, project_id, pos, rotation, funded, completed_at)
+house(owner_uuid, size_level, rooms jsonb, loan_remaining)
+placed_furniture(id, town_id, item_id, world, x, y, z, rotation, room, data jsonb)
+inventory(player_uuid, slot, item_id, amount, data jsonb)   # eigenes Inventar, nicht Vanilla
+catalog(player_uuid, item_id, first_obtained)
+museum(town_id, entry_id, donor_uuid, donated_at)
+encyclopedia(player_uuid, creature_id, caught_count, best_size)
+mail(id, to_uuid, from_uuid, subject, body, attachment jsonb, read, sent_at)
+friend(player_a, player_b, best_friend, since)
+pattern(id, owner_uuid, pixels bytea, palette, status, created_at)
+quest_state(player_uuid, quest_id, state jsonb)
+```
+
+### 5.5 Eigenes Inventar?
+Das Vanilla-Inventar ist für dieses Spiel ungeeignet (Stacks, Crafting, Rüstungsslots).
+**Empfehlung:** Das Vanilla-Inventar wird zur **Taschen-Ansicht** umgebaut:
+- Hotbar: Werkzeuge plus Schnellzugriff.
+- Das Hauptinventar ist ein GUI (Chest-Menü mit Resourcepack-Hintergrund). Auf Bedrock bleibt es
+  ein Chest-Menü, das funktioniert über Geyser.
+- Crafting, Rüstungsslots und Offhand werden gesperrt. Kein Hunger, kein Schaden, kein Abbauen von
+  Vanilla-Blöcken (alles läuft über eigene Logik).
+
+### 5.6 Vanilla deaktivieren
+- Gamerules: kein Mob-Spawning, kein Feuer, kein Mob-Griefing, kein Tageslichtzyklus
+  (wir setzen die Zeit selbst), kein Wetterzyklus.
+- Kein Hunger, kein Fallschaden. Blöcke sind nur über Werkzeug-Logik veränderbar (Adventure Mode +
+  eigene Interaktionen).
+
+---
+
+## 6. Resourcepack-Pipeline (Java und Bedrock aus einer Quelle)
+
+### 6.1 Quelle
+```
+resourcepack/src/
+├── models/        # Blockbench-Projekte (.bbmodel)
+├── textures/
+├── fonts/         # Dialogbox, Icons, Portraits, Negative-Space
+├── sounds/        # Brabbel-Silben, Musik, SFX (alles selbst gemacht/lizenziert)
+├── lang/
+└── items.yml      # Item-Definitionen: id, Modell, Material, Bedrock-Mapping
+```
+
+### 6.2 Build (Gradle-Task oder Skript)
+1. **Java-Pack**: Modelle exportieren, Item-Definitionen über die `item_model`-Komponente
+   (moderner Weg ohne CustomModelData), `assets/pfotenhain/items/*.json`, Fonts, Sounds.
+   Ergebnis: ZIP und SHA-1.
+2. **Bedrock-Pack**: Konvertierung (z. B. mit java2bedrock-Konverter bzw. eigenem Skript),
+   Bedrock-Geometrie, Attachables, Texturen, Sounds.
+3. **Geyser-Mappings**: `custom_mappings/pfotenhain.json` (Custom Items, Custom Blocks, falls genutzt).
+4. Die Packs werden **automatisch ausgeliefert**:
+   - Java: Das Plugin startet einen kleinen HTTP-Server oder nutzt CDN-Upload und sendet
+     `player.setResourcePack(url, hash, required=true)` mit eigenem Prompt-Text.
+   - Bedrock: Das Pack liegt im `packs/`-Ordner von Geyser.
+5. CI (GitHub Actions) baut beide Packs bei jedem Push und prüft sie (z. B. fehlende Texturen).
+
+### 6.3 Möbel technisch
+- **Java**: `ItemDisplay`-Entity mit Custom-Modell plus `Interaction`-Entity (Klick/Hitbox) und
+  optional Barrier-Blöcke für Kollision.
+- **Bedrock**: Die Unterstützung für Display-Entities in Geyser ist **eingeschränkt**. Das ist ein
+  **Tech-Spike in Phase 0!** Mögliche Fallbacks:
+  1. Möbel als **Custom Blocks** (Geyser kann eigene Block-Mappings, Java nutzt dafür ungenutzte
+     Blockstates wie Note-Block- oder Pilz-Block-Zustände).
+  2. Möbel über Rüstungsständer mit Kopf-Item (alt, aber Bedrock-freundlich).
+  Ergebnis des Spikes legt fest, welcher Weg **für beide Plattformen** genommen wird.
+
+### 6.4 NPC-Modelle
+- **Phase 1**: NPCs als **Spieler-Entities mit Furry-Skins** (64×64-Skins im anthro Stil). Das ist
+  extrem kompatibel (Java und Bedrock), Skins sind leicht zu erstellen, Animationen bleiben einfach.
+- **Phase 3 (optional)**: Echte 3D-Modelle (z. B. BetterModel) mit Ohren, Schweif und Animationen.
+  Für Bedrock dann Skin-Fallback.
+
+### 6.5 Asset-Mengen (grobe Schätzung bis Release 1.0)
+| Asset | Anzahl |
+|---|---|
+| Möbel-Modelle | 200–300 (Sets à 8–12 Teile) |
+| Kleidung / Cosmetics | 100+ |
+| Kreaturen (Fische, Insekten, Meerestiere) als Modelle/Icons | ~145 |
+| Fossilien / Kunst | ~80 |
+| NPC-Skins | 12 Spezial + 40 Bewohner |
+| UI-Glyphen (Fonts, Icons, Portraits mit Emotionen) | ~300 |
+| Musik-Tracks (stündlich wechselnd, eigene!) | 24 + Event-Tracks |
+| Brabbel-Stimmen-Silben | ~30 Grundsilben, per Pitch variiert |
+
+> Das ist der **größte Aufwand** des Projekts, nicht der Code. Künstler:innen aus der
+> Furry-Community gewinnen (Credits, Bezahlung oder Revenue-Share für Cosmetics).
+
+---
+
+## 7. Datapacks
+
+### 7.1 Wozu?
+Datapacks erledigen, was Daten statt Code ist, und werden über die **Paper Lifecycle-API**
+(Datapack-Discovery im Plugin-Bootstrap) direkt mit dem Plugin ausgeliefert. Ein manuelles
+Kopieren entfällt.
+
+### 7.2 Inhalte
+- **Jahreszeiten-Biome**: `pfotenhain:town_spring`, `..._summer`, `..._autumn`, `..._winter`
+  (plus Strand- und Fluss-Varianten) mit eigenen **Gras-, Laub-, Wasser-, Himmels- und Nebelfarben**,
+  eigenen Partikeln (Blütenblätter im Frühling, Schnee im Winter) und Hintergrund-Musik.
+  Beim Saisonwechsel setzt das Plugin das Biom der Stadt (`setBiome`) und sendet die Chunks neu.
+- **Advancements** für Errungenschaften und Tagebuch (eigener Reiter mit Icons).
+- **Dimension-Type** für Städte (kein Bett-Explodieren, feste Umgebungslicht-Werte für Innenräume).
+- **Tags** und Loot-Tables, wo sinnvoll.
+
+### 7.3 Bedrock-Hinweis
+Geyser stellt eigene Biome auf Bedrock nur eingeschränkt dar (Farben können abweichen).
+Jahreszeiten auf Bedrock zusätzlich über **Blöcke** sichtbar machen (Schnee-Layer, Laub-Varianten).
+Gameplay hängt nie nur an Biom-Farben.
+
+---
+
+## 8. Bedrock-Support: Checkliste pro Feature
+
+Jedes Feature braucht vor dem Merge ein Häkchen bei:
+- [ ] Funktioniert mit Touch-Steuerung (kein Shift+Rechtsklick-Zwang, keine Pixel-genauen Klicks)
+- [ ] UI hat einen Forms- oder Chest-Menü-Fallback
+- [ ] Modelle und Texturen sind im Bedrock-Pack und den Geyser-Mappings
+- [ ] Sounds funktionieren (Sound-Namen in beiden Packs)
+- [ ] Getestet mit einem echten Bedrock-Client (Handy + Konsole/PC)
+
+Bekannte Problemzonen: Display-Entities, Java-Font-Tricks (negative Spaces), Dialog-API, Shader,
+Biom-Farben, Inventar-Titel-Grafiken.
+
+---
+
+## 9. Server und Betrieb
+- **Hosting**: Für den Anfang ein Root-Server/VPS mit 8–16 GB RAM. Velocity plus ein Paper-Backend
+  reicht für ~50–100 gleichzeitige Spieler (abhängig vom Welten-Modell).
+- **Skalierung später**: mehrere Paper-Backends. Jede Stadt „wohnt“ auf einem Backend, der Proxy
+  leitet Besucher dorthin. Das funktioniert nur sauber mit Slime-Welten bzw. Option C mit Sharding.
+  Daher DB von Anfang an zentral und Redis für Cross-Server-Nachrichten (Briefe, Freundesstatus).
+- **Monitoring**: Spark-Profiler, Prometheus und Grafana (TPS, Speicher, Ladezeit der Städte).
+- **Backups**: DB-Dumps und Welt-Snapshots täglich, 14 Tage aufbewahrt.
+- **Moderation**: Chat-Filter, Report-Befehl, Admin-Panel (später web), Muster-Prüfung.
+- **Update-Strategie Paper 26.3 → 26.4**: Nur Paper-API und keine NMS-Abhängigkeiten. Bei Updates
+  zuerst einen Test-Server mit Welt-Kopie aufsetzen (Paper warnt: Welten lassen sich nach einem
+  Upgrade **nicht** downgraden!).
+
+---
+
+## 10. Roadmap
+
+### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
+Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.
+1. ASP für 26.3 verfügbar? Wenn nicht: Option C (Plot-Raster) prototypen. Ladezeiten messen.
+2. Möbel-Darstellung auf Bedrock: Display-Entity vs. Custom-Block vs. Rüstungsständer.
+3. Dialogbox auf Java (Font-UI + Schreibmaschine + Sounds) und Bedrock (Cumulus Forms).
+4. Resourcepack-Pipeline: **ein** Möbelstück und **ein** Werkzeug automatisch für beide Plattformen bauen.
+5. NPC mit Furry-Skin, der läuft, schaut und auf Klick einen Dialog startet, auf beiden Plattformen.
+6. Saison-Biom aus dem Datapack, zur Laufzeit wechselbar.
+
+**Ergebnis:** Entscheidungsdokument plus lauffähiger Prototyp.
+
+### Phase 1: Vertical Slice / MVP (2–3 Monate)
+- Onboarding, eigene Stadt aus **1 Template**, Zelt, dann Haus Stufe 1.
+- Mira (Tutorial), Kiko & Momo (Laden), 3 Bewohner.
+- Eicheln, Verkaufen, Kaufen, Kredit.
+- Angeln (10 Fische), Insekten (10), Graben (Fossilien, 5).
+- Möbel platzieren (20 Möbel), Katalog.
+- Echtzeit-Uhr und Tageswechsel.
+- Besuche bei Freunden (Gast-Modus).
+- Java **und** Bedrock spielbar.
+- **Geschlossene Alpha** mit 10–20 Testern.
+
+### Phase 2: Inhalt und Tiefe (3–4 Monate)
+- Museum, 4 Templates, Bewohner-Pool 20, Freundschaft, Gefallen, Umzüge.
+- Lindengasse-Hub mit 3 Läden, Post/Briefe, Bank.
+- Jahreszeiten und Wetter, die ersten 3 Feiertage.
+- Stadtprojekte (10) und Charta.
+- Haus-Ausbau komplett, Haus-Bewertung.
+- **Offene Beta**.
+
+### Phase 3: Release 1.0 (2–3 Monate)
+- Volle Kreaturen-Liste, 40 Bewohner, alle Spezial-NPCs.
+- Wolkeninsel, Honighandel, Wettbewerbe.
+- Muster-Designer (Web-Editor + Map-Anzeige).
+- Postkarten-Besuche.
+- Polishing, Balancing, Performance, Moderations-Tools.
+
+### Phase 4: Live-Betrieb
+- Saisonale Events, neue Möbel-Sets und Bewohner.
+- Optional: 3D-NPC-Modelle, Cosmetic-Shop (EULA-konform), Web-Stadtkarte.
+
+> Zeiten gelten für ein kleines Team (1–2 Devs, 2–3 Artists). Alleine dauert es entsprechend länger.
+> Am wichtigsten ist **Phase 0 nicht zu überspringen**.
+
+---
+
+## 11. Team und Rollen (ideal)
+- **Plugin-Dev (Java)**: Kernsysteme.
+- **Technical Artist**: Resourcepack-Pipeline, Bedrock-Konvertierung, Fonts/UI.
+- **3D-Artist / Pixel-Artist**: Blockbench-Modelle, Texturen, Skins.
+- **Builder**: Stadt-Templates, Lindengasse, Stadtprojekte (Schematics).
+- **Writer**: Dialoge, Persönlichkeiten, Lokalisierung.
+- **Sound/Musik**: Brabbel-Stimmen, Musik.
+- **Community/Moderation**.
+
+---
+
+## 12. Risiken
+
+| Risiko | Wahrscheinlichkeit | Gegenmaßnahme |
+|---|---|---|
+| ASP nicht für 26.x verfügbar | mittel | Option C (Plot-Raster, reines Paper) |
+| Display-Entities auf Bedrock unzureichend | hoch | Spike in Phase 0, Custom-Blocks als Fallback |
+| Asset-Menge überfordert das Team | hoch | MVP klein halten, Möbel in Sets, Community-Artists |
+| Minecraft-Update bricht Resourcepack-Format | mittel | Pipeline generiert Packs, Formatversion zentral pflegen |
+| IP-Probleme | niedrig, wenn Abschnitt 0 befolgt wird | Namen, Figuren und Assets regelmäßig gegenprüfen |
+| Wirtschaft inflationiert | mittel | Zentrale Preis-Config, Senken, Telemetrie |
+| Moderation (junge Community, Muster, Chat) | mittel | Filter, Reports, Prüf-Queue von Anfang an |
+| Performance bei vielen Städten | mittel | Welten entladen, Entities sparsam, Spark-Profiling |
+
+---
+
+## 13. Offene Entscheidungen (für dich)
+1. **Name des Spiels**: „Pfotenhain“ behalten oder etwas anderes?
+2. **Welten-Modell**: Erst nach dem Phase-0-Spike entscheiden (siehe 5.3).
+3. **Sprache**: nur Deutsch, oder von Anfang an Deutsch und Englisch? (Empfehlung: beide)
+4. **Server-Größe**: privater Freundeskreis oder öffentlicher Server? Davon hängen Skalierung,
+   Moderation und Monetarisierung ab.
+5. **Altersfreigabe / Zielgruppe**: SFW-only (dringende Empfehlung, auch wegen Minecraft-Richtlinien).
+6. **Team**: Wer macht Art, Builds und Musik?
+7. **Open Source oder closed?**
+
+---
+
+## 14. Nächste konkrete Schritte
+1. Gradle-Projekt mit Modul-Skelett anlegen (Paper 26.3 API, Java 25).
+2. Lokale Testumgebung: Velocity, Paper, Geyser, Floodgate per Docker Compose.
+3. Phase-0-Spikes 1–6 abarbeiten, Ergebnisse in `docs/spikes/` dokumentieren.
+4. Figuren-Steckbriefe (Abschnitt 3.7) ausarbeiten und erste Skins in Auftrag geben.
+5. Stil-Guide für Art (Farbpalette, Proportionen, UI-Look) festlegen. Bewusst **eigener** Stil!
