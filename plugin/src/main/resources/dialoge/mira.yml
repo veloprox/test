@@ -1,0 +1,247 @@
+# Mira, Fennek-Füchsin im Rathaus. Fröhlich, übereifrig und verliert ständig Akten.
+#
+# So findet eine Figur ihre Begrüßung (Beispiel: dialog: mira.gruss):
+#   1. erstes Gespräch überhaupt:      erstes-treffen aus npcs.yml
+#   2. feste Termine (haben Vorrang):  mira.gruss.<wochentag>.<tageszeit>, dann mira.gruss.<wochentag>
+#   3. sonst zufällig, gewichtet:      mira.gruss.regen/.schnee/.kirschbluete (x3), .morgen/.tag/.abend/.nacht (x2),
+#                                      .fruehling/.sommer/.herbst/.winter (x1), mira.gruss (x1)
+#      Jede Variante darf Nummern haben (mira.gruss.tag.2, .3, ...). Dieselbe kommt nie zweimal hintereinander.
+#
+# Platzhalter: {spieler} {stadt} {npc} {gruss} {abschied} {uhrzeit} {wochentag} {datum} {jahreszeit}
+#              {wetter} {vorhersage} {steuerung}
+# Icons:       {eichel} {pfote} {herz} {stern} {note} {sonne} {wolke} {regen} {schnee} {blatt} {blume}
+#              {fisch} {kaefer} {muschel} {geschenk} {brief} {haus} {mond} {stempel} {uhr}
+# Aktionen:    jingle:<name>  klang:<id>  musik:<stück> (einmal)  musik:<stück> dauerhaft  musik:auto
+#              flag:<name>  flag:-<name>  nachricht:<text>  befehl:<befehl mit {spieler}>  ende
+# weiter/danach dürfen Listen sein, dann geht es zufällig bei einem davon weiter.
+
+# ---- Willkommen (startet beim ersten Betreten der Stadt) -----------------------------------------
+
+mira.willkommen:
+  sprecher: mira
+  seiten:
+    - text: "Oh! Oh, hallo! Du musst {spieler} sein! Herzlich willkommen in {stadt}! {pfote}"
+      aktion: ["flag:willkommen", "jingle:willkommen"]
+    - "Ich bin Mira! Ich kümmere mich im Rathaus um alles, was so anfällt. Und um die Akten. Sehr, sehr viele Akten."
+    - "Deine Anmeldung hatte ich gerade noch in der Pfote … Hm. Unter der Teetasse? Nein … In meinem Schweif? Auch nicht."
+    - text: "Ach, egal, ich trag dich einfach nochmal ein! Sag mal, wie gefällt dir {stadt} bis jetzt?"
+      auswahl:
+        - text: "Wunderschön hier!"
+          weiter: mira.willkommen.schoen
+        - text: "Ganz schön ruhig."
+          weiter: mira.willkommen.ruhig
+        - text: "Wo bin ich?!"
+          weiter: mira.willkommen.wo
+
+mira.willkommen.schoen:
+  sprecher: mira
+  seiten:
+    - "Oh, das freut mich so! {herz} Ich hab heute extra die Blumen gegossen. Und die Laternen. Aus Versehen."
+  danach: mira.willkommen.tipps
+
+mira.willkommen.ruhig:
+  sprecher: mira
+  seiten:
+    - "Ruhig? Warte, bis Rowan samstagabends am Lagerfeuer spielt! Dann ist hier richtig was los. Also … gemütlich was los."
+  danach: mira.willkommen.tipps
+
+mira.willkommen.wo:
+  sprecher: mira
+  seiten:
+    - "In {stadt}! Dem gemütlichsten Ort zwischen Fluss und Meer! Keine Sorge, hier hat sich noch niemand verlaufen. Außer mir. Zweimal."
+  danach: mira.willkommen.tipps
+
+mira.willkommen.tipps:
+  sprecher: mira
+  seiten:
+    - "Hier tickt die Uhr genau wie bei dir zu Hause. Morgens singen die Vögel, und nachts zirpen die Grillen."
+    - "Zu jeder vollen Stunde spielt die Stadt ein neues Lied {note} Hör mal genau hin, jedes klingt ein bisschen anders!"
+    - "Ach ja, und beim Reden gilt: {steuerung}"
+    - "Mit /pfote zeit siehst du Uhrzeit und Wetter. Mit /pfote musik schaltest du die Musik an oder aus."
+  danach: mira.fragen
+
+# ---- Rathaus-Fragen ------------------------------------------------------------------------------
+
+mira.fragen:
+  sprecher: mira
+  seiten:
+    - text: "Was kann ich für dich tun?"
+      auswahl:
+        - text: "Wer wohnt hier?"
+          weiter: mira.bewohner
+        - text: "Was kann ich machen?"
+          weiter: mira.machen
+        - text: "Wie ist das Wetter?"
+          weiter: mira.wetter
+        - text: "Nichts, tschüss!"
+          weiter: mira.tschuess
+
+mira.fragen.noch:
+  sprecher: mira
+  seiten:
+    - text: "Kann ich sonst noch helfen?"
+      auswahl:
+        - text: "Erzähl was!"
+          weiter: [mira.geplauder.1, mira.geplauder.2, mira.geplauder.3, mira.geplauder.4, mira.geplauder.5]
+        - text: "Wer wohnt hier?"
+          weiter: mira.bewohner
+        - text: "Wie ist das Wetter?"
+          weiter: mira.wetter
+        - text: "Nein, danke!"
+          weiter: mira.tschuess
+
+mira.bewohner:
+  sprecher: mira
+  seiten:
+    - "Kiko und Momo führen den Laden. Otto bringt die Post, wenn er nicht gerade etwas Glänzendes gefunden hat."
+    - "Juniper kümmert sich um die Gärtnerei. Sie redet sehr langsam, aber ihre Tomaten sind die besten der Welt!"
+    - "Und Rowan spielt samstagabends am Lagerfeuer. Hör unbedingt mal zu! {note}"
+  danach: mira.fragen.noch
+
+mira.machen:
+  sprecher: mira
+  seiten:
+    - "Oh, so vieles! Bau dir ein gemütliches Zuhause, pflanz Blumen {blume} oder angle ein bisschen am Fluss {fisch}"
+    - "Oder lern einfach alle kennen! Hier freut sich jeder über Besuch. Besonders, wenn man Kekse mitbringt."
+    - "Bald öffnen auch der Laden, die Post und das Museum. Die Pläne hab ich hier irgendwo … irgendwo …"
+  danach: mira.fragen.noch
+
+mira.wetter:
+  sprecher: mira
+  seiten:
+    - "Es ist {uhrzeit} Uhr, und draußen ist es {wetter}. {vorhersage}"
+  danach: mira.fragen.noch
+
+mira.geplauder.1:
+  sprecher: mira
+  seiten:
+    - "Wusstest du, dass Otto jeden Knopf in der Stadt kennt? Er hat sie alle gezählt. Und dann eingesammelt."
+  danach: mira.fragen.noch
+
+mira.geplauder.2:
+  sprecher: mira
+  seiten:
+    - "Momo sortiert die Regale im Laden nach Farben. Das Werkzeugregal ist jetzt … sehr blau. Kiko sucht seit Tagen seinen Hammer."
+  danach: mira.fragen.noch
+
+mira.geplauder.3:
+  sprecher: mira
+  seiten:
+    - "Juniper hat mir mal erklärt, wie man Rosen pflanzt. Ich glaube, sie ist noch nicht ganz fertig. Das war im Frühling."
+  danach: mira.fragen.noch
+
+mira.geplauder.4:
+  sprecher: mira
+  seiten:
+    - "Rowan hat ein Lied über den Mond geschrieben. Es ist so schön, dass sogar die Grillen kurz still waren. {mond}"
+  danach: mira.fragen.noch
+
+mira.geplauder.5:
+  sprecher: mira
+  seiten:
+    - "Weißt du, warum Fenneks so große Ohren haben? Damit wir hören, wo die Akten hingefallen sind! … Klappt nur leider nie."
+  danach: mira.fragen.noch
+
+mira.tschuess:
+  sprecher: mira
+  seiten:
+    - "{abschied}, {spieler}! Und wenn du eine Akte findest, die nach Pfefferminztee riecht: Die ist von mir! {herz}"
+
+# ---- Begrüßungen ---------------------------------------------------------------------------------
+
+mira.gruss:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! Schön, dich zu sehen! {pfote}"
+  danach: mira.fragen
+
+mira.gruss.2:
+  sprecher: mira
+  seiten:
+    - "Oh, {spieler}! Gut, dass du da bist! Ich hab dich gesucht. Glaube ich. Oder die Akte mit deinem Namen."
+  danach: mira.fragen
+
+mira.gruss.morgen:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! Ich bin schon seit fünf Uhr wach. Drei Tassen Tee, null Akten gefunden. Guter Start!"
+  danach: mira.fragen
+
+mira.gruss.morgen.2:
+  sprecher: mira
+  seiten:
+    - "Morgenstund hat Gold im Mund, sagt man. Ich hab heute eher Kekskrümel im Mund. Psst, nicht weitersagen!"
+  danach: mira.fragen
+
+mira.gruss.montag.morgen:
+  sprecher: mira
+  seiten:
+    - "Montagmorgen! Der allerbeste Tag, um neue Akten anzulegen. Und um die alten endlich wiederzufinden!"
+  danach: mira.fragen
+
+mira.gruss.tag:
+  sprecher: mira
+  seiten:
+    - "Hallo {spieler}! Im Rathaus ist heute sooo viel los. Also, eigentlich nicht. Aber es fühlt sich so an!"
+  danach: mira.fragen
+
+mira.gruss.abend:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! Gleich gehen die Laternen an. Ich mag diese Uhrzeit, da leuchtet alles so golden."
+  danach: mira.fragen
+
+mira.gruss.nacht:
+  sprecher: mira
+  seiten:
+    - "Huch! {spieler}! Hast du mich erschreckt! Ich wollte nur kurz eine Akte suchen. Seit drei Stunden. Kurz."
+  danach: mira.fragen
+
+mira.gruss.nacht.2:
+  sprecher: mira
+  seiten:
+    - "*gähn* Oh … {gruss}, {spieler}. Ich bin gar nicht müde. Ich mach nur ganz kurz die Augen zu …"
+    - "… Hm? Ach so, ja! Bin wach! Hellwach! {mond}"
+  danach: mira.fragen
+
+mira.gruss.regen:
+  sprecher: mira
+  seiten:
+    - "So ein Regenwetter! {regen} Perfekt, um drinnen Tee zu trinken und … äh … Akten zu sortieren. Natürlich."
+  danach: mira.fragen
+
+mira.gruss.schnee:
+  sprecher: mira
+  seiten:
+    - "Schnee! {schnee} Hast du schon einen Schneefuchs gebaut? Meiner sieht aus wie eine Kartoffel mit Ohren."
+  danach: mira.fragen
+
+mira.gruss.fruehling:
+  sprecher: mira
+  seiten:
+    - "Frühling! Alles blüht, alles summt! Ich musste heute schon dreimal niesen. Hatschi! {blume}"
+  danach: mira.fragen
+
+mira.gruss.sommer:
+  sprecher: mira
+  seiten:
+    - "Endlich Sommer! Als Wüstenfuchs fühl ich mich jetzt wie im Urlaub. Nur mit mehr Akten. {sonne}"
+  danach: mira.fragen
+
+mira.gruss.herbst:
+  sprecher: mira
+  seiten:
+    - "Hast du die bunten Blätter gesehen? {blatt} Ich hab eins in eine Akte gelegt. Jetzt ist die Akte weg. Und das Blatt auch."
+  danach: mira.fragen
+
+mira.gruss.winter:
+  sprecher: mira
+  seiten:
+    - "Brr! Als Wüstenfuchs bin ich für den Winter echt nicht gemacht. Meine Ohren sind zwei Eiszapfen! {schnee}"
+  danach: mira.fragen
+
+mira.gruss.kirschbluete:
+  sprecher: mira
+  seiten:
+    - "Die Kirschbäume blühen! {blume} Nur ein paar Tage im Jahr ist {stadt} so rosa. Ich hab zwölf Fotos gemacht. Alle verwackelt."
+  danach: mira.fragen

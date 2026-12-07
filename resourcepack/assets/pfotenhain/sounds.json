@@ -1,0 +1,1587 @@
+{
+  "ambiente.abend": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/abend",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.fluss": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/fluss",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.grillen": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/grillen",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.kamin": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/kamin",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.meer": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/meer",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.regen": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/regen",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.voegel_morgen": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/voegel_morgen",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.voegel_tag": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/voegel_tag",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.wind": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/wind",
+        "stream": true
+      }
+    ]
+  },
+  "jingle.ausbau": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/ausbau",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.brief": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/brief",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.erfolg": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/erfolg",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.fang": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/fang",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.geburtstag": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/geburtstag",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.gegenstand": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/gegenstand",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.museum": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/museum",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.neuer_tag": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/neuer_tag",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.schade": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/schade",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.stunde": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/stunde",
+        "stream": false
+      }
+    ]
+  },
+  "jingle.willkommen": {
+    "sounds": [
+      {
+        "name": "pfotenhain:jingle/willkommen",
+        "stream": false
+      }
+    ]
+  },
+  "musik.ankunft": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/ankunft",
+        "stream": true
+      }
+    ]
+  },
+  "musik.laden": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/laden",
+        "stream": true
+      }
+    ]
+  },
+  "musik.lagerfeuer": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/lagerfeuer",
+        "stream": true
+      }
+    ]
+  },
+  "musik.lindengasse": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/lindengasse",
+        "stream": true
+      }
+    ]
+  },
+  "musik.museum": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/museum",
+        "stream": true
+      }
+    ]
+  },
+  "musik.rathaus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/rathaus",
+        "stream": true
+      }
+    ]
+  },
+  "musik.regen_nacht": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/regen_nacht",
+        "stream": true
+      }
+    ]
+  },
+  "musik.regen_tag": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/regen_tag",
+        "stream": true
+      }
+    ]
+  },
+  "musik.schnee": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/schnee",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_00": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_00",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_01": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_01",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_02": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_02",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_03": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_03",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_04": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_04",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_05": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_05",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_06": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_06",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_07": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_07",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_08": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_08",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_09": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_09",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_10": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_10",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_11": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_11",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_12": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_12",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_13": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_13",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_14": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_14",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_15": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_15",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_16": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_16",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_17": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_17",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_18": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_18",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_19": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_19",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_20": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_20",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_21": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_21",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_22": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_22",
+        "stream": true
+      }
+    ]
+  },
+  "musik.stunde_23": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/stunde_23",
+        "stream": true
+      }
+    ]
+  },
+  "musik.titel": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/titel",
+        "stream": true
+      }
+    ]
+  },
+  "musik.wolkeninsel": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/wolkeninsel",
+        "stream": true
+      }
+    ]
+  },
+  "stille": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stille",
+        "stream": false
+      }
+    ]
+  },
+  "stimme.hell": {
+    "subtitle": "subtitles.pfotenhain.stimme",
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_0",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_1",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_10",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_11",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_12",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_13",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_14",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_15",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_2",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_3",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_4",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_5",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_6",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_7",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_8",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/hell_9",
+        "stream": false
+      }
+    ]
+  },
+  "stimme.hell.0": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.1": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.10": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_10",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.11": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_11",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.12": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_12",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.13": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_13",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.14": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_14",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.15": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_15",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.2": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.3": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.4": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.5": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_5",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.6": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_6",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.7": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_7",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.8": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_8",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.hell.9": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/hell_9",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel": {
+    "subtitle": "subtitles.pfotenhain.stimme",
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_0",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_1",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_10",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_11",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_12",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_13",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_14",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_15",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_2",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_3",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_4",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_5",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_6",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_7",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_8",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/mittel_9",
+        "stream": false
+      }
+    ]
+  },
+  "stimme.mittel.0": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.1": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.10": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_10",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.11": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_11",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.12": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_12",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.13": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_13",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.14": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_14",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.15": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_15",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.2": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.3": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.4": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.5": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_5",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.6": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_6",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.7": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_7",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.8": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_8",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.mittel.9": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/mittel_9",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig": {
+    "subtitle": "subtitles.pfotenhain.stimme",
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_0",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_1",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_10",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_11",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_12",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_13",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_14",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_15",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_2",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_3",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_4",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_5",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_6",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_7",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_8",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/piepsig_9",
+        "stream": false
+      }
+    ]
+  },
+  "stimme.piepsig.0": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.1": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.10": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_10",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.11": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_11",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.12": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_12",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.13": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_13",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.14": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_14",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.15": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_15",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.2": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.3": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.4": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.5": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_5",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.6": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_6",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.7": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_7",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.8": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_8",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.piepsig.9": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/piepsig_9",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau": {
+    "subtitle": "subtitles.pfotenhain.stimme",
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_0",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_1",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_10",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_11",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_12",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_13",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_14",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_15",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_2",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_3",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_4",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_5",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_6",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_7",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_8",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/rau_9",
+        "stream": false
+      }
+    ]
+  },
+  "stimme.rau.0": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.1": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.10": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_10",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.11": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_11",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.12": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_12",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.13": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_13",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.14": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_14",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.15": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_15",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.2": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.3": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.4": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.5": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_5",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.6": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_6",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.7": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_7",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.8": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_8",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.rau.9": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/rau_9",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief": {
+    "subtitle": "subtitles.pfotenhain.stimme",
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_0",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_1",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_10",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_11",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_12",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_13",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_14",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_15",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_2",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_3",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_4",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_5",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_6",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_7",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_8",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:stimme/tief_9",
+        "stream": false
+      }
+    ]
+  },
+  "stimme.tief.0": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.1": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.10": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_10",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.11": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_11",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.12": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_12",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.13": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_13",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.14": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_14",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.15": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_15",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.2": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.3": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.4": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.5": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_5",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.6": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_6",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.7": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_7",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.8": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_8",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "stimme.tief.9": {
+    "sounds": [
+      {
+        "name": "pfotenhain:stimme/tief_9",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.pfotenhain.stimme"
+  },
+  "ui.auswahl": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ui/auswahl",
+        "stream": false
+      }
+    ]
+  },
+  "ui.bestaetigen": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ui/bestaetigen",
+        "stream": false
+      }
+    ]
+  },
+  "ui.dialog_oeffnen": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ui/dialog_oeffnen",
+        "stream": false
+      }
+    ]
+  },
+  "ui.dialog_schliessen": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ui/dialog_schliessen",
+        "stream": false
+      }
+    ]
+  },
+  "ui.dialog_weiter": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ui/dialog_weiter",
+        "stream": false
+      }
+    ]
+  },
+  "ui.fehler": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ui/fehler",
+        "stream": false
+      }
+    ]
+  },
+  "ui.kaufen": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ui/kaufen",
+        "stream": false
+      }
+    ]
+  },
+  "ui.muenze": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ui/muenze",
+        "stream": false
+      }
+    ]
+  },
+  "ui.seite": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ui/seite",
+        "stream": false
+      }
+    ]
+  }
+}

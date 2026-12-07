@@ -1,0 +1,143 @@
+# Rowan, Hirsch und wandernder Barde. Ruhig, poetisch, sammelt Geschichten und macht Lieder daraus.
+# Samstagabends spielt er am Lagerfeuer (Begrüßung rowan.gruss.samstag.abend und .nacht).
+# Tipp: Ein Ort mit "musik: lagerfeuer" und "wochentag: samstag" in config.yml macht das Lagerfeuer
+# für alle in der Nähe hörbar. Rowans Lieder hier spielen für den Zuhörer einmal ganz.
+
+rowan.kennenlernen:
+  sprecher: rowan
+  seiten:
+    - "Ah … ein neues Gesicht. Willkommen, Wanderer. Ich bin Rowan. Ich sammle Geschichten und mache Lieder daraus."
+    - "Jeden Samstagabend spiele ich am Lagerfeuer. Bring eine Decke mit. Und deine Geschichten. {note}"
+    - text: "Möchtest du jetzt schon etwas hören?"
+      auswahl:
+        - text: "Ja, bitte!"
+          weiter: rowan.lied.klein
+        - text: "Bis Samstag!"
+          weiter: rowan.tschuess
+
+rowan.lied.klein:
+  sprecher: rowan
+  seiten:
+    - text: "Dann hör gut zu. Es ist noch nicht fertig … aber die schönsten Lieder sind es nie. {note}"
+      aktion: ["musik:titel"]
+    - "Wenn es vorbei ist, spielt die Stadt einfach weiter. Sie ist die beste Musikerin von uns allen."
+
+rowan.gruss:
+  sprecher: rowan
+  seiten:
+    - "{gruss}, {spieler}. Ich stimme gerade meine Laute. Sie klingt heute ein bisschen verträumt."
+  danach: rowan.fragen
+
+rowan.gruss.2:
+  sprecher: rowan
+  seiten:
+    - "Hörst du das? Der Wind summt heute in Moll. Daraus mache ich heute Abend ein Lied."
+  danach: rowan.fragen
+
+rowan.gruss.3:
+  sprecher: rowan
+  seiten:
+    - "Weißt du, warum ich ein Geweih habe? … Um meinen Hut daran aufzuhängen. Aber ich hab gar keinen Hut. Es bleibt ein Rätsel."
+  danach: rowan.fragen
+
+rowan.gruss.morgen:
+  sprecher: rowan
+  seiten:
+    - "{gruss}. Ich bin früh aufgestanden, um den Vögeln zuzuhören. Sie haben mir zwei neue Takte geschenkt."
+  danach: rowan.fragen
+
+rowan.gruss.abend:
+  sprecher: rowan
+  seiten:
+    - "Der Abend ist die beste Zeit für Musik. Alles wird leiser. Nur die Herzen nicht. {note}"
+  danach: rowan.fragen
+
+rowan.gruss.nacht:
+  sprecher: rowan
+  seiten:
+    - "Die Sterne sind so klar heute … Jedes Sternbild ist eine Melodie. Man muss sie nur lesen können. {stern}"
+  danach: rowan.fragen
+
+rowan.gruss.regen:
+  sprecher: rowan
+  seiten:
+    - "Regen ist das älteste Lied der Welt. Hör mal: Tropf … tropf, tropf … tropf. Was für ein Rhythmus. {regen}"
+  danach: rowan.fragen
+
+rowan.gruss.winter:
+  sprecher: rowan
+  seiten:
+    - "Im Winter klingt alles anders. Der Schnee schluckt die Töne und gibt nur die schönsten zurück. {schnee}"
+  danach: rowan.fragen
+
+rowan.fragen:
+  sprecher: rowan
+  seiten:
+    - text: "Was führt dich zu mir?"
+      auswahl:
+        - text: "Spiel etwas!"
+          weiter: rowan.konzert
+        - text: "Erzähl eine Geschichte."
+          weiter: [rowan.geschichte.1, rowan.geschichte.2, rowan.geschichte.3]
+        - text: "Nur Hallo sagen."
+          weiter: rowan.tschuess
+
+# ---- Samstagabend am Lagerfeuer ------------------------------------------------------------------
+
+rowan.gruss.samstag.abend:
+  sprecher: rowan
+  seiten:
+    - "Willkommen am Lagerfeuer, {spieler}! Setz dich, das Holz ist warm und die Nacht ist jung. {note}"
+  danach: rowan.konzert
+
+rowan.gruss.samstag.nacht:
+  sprecher: rowan
+  seiten:
+    - "Ah, eine Nachteule! Das Feuer brennt noch. Für ein Lied ist es nie zu spät. {mond}"
+  danach: rowan.konzert
+
+rowan.konzert:
+  sprecher: rowan
+  seiten:
+    - text: "Was möchtest du hören?"
+      auswahl:
+        - text: "Ein Lagerfeuerlied"
+          weiter: rowan.konzert.los
+          aktion: ["musik:lagerfeuer"]
+        - text: "Etwas Verträumtes"
+          weiter: rowan.konzert.los
+          aktion: ["musik:wolkeninsel"]
+        - text: "Ein Regenlied"
+          weiter: rowan.konzert.los
+          aktion: ["musik:regen_nacht"]
+        - text: "Lieber reden."
+          weiter: [rowan.geschichte.1, rowan.geschichte.2, rowan.geschichte.3]
+
+rowan.konzert.los:
+  sprecher: rowan
+  seiten:
+    - "Lehn dich zurück, schließ die Augen … und hör dem Feuer zu. Es singt immer mit. {note}"
+    - "Wenn das Lied vorbei ist, übernimmt wieder die Stadt. Sie kennt die Melodie der Stunde besser als ich."
+
+rowan.geschichte.1:
+  sprecher: rowan
+  seiten:
+    - "Es war einmal ein kleiner Stern, der Angst vor der Dunkelheit hatte. Jede Nacht leuchtete er ein bisschen heller."
+    - "Bis er merkte: Er selbst war das Licht, nach dem er gesucht hatte. … Ende. Ich arbeite noch an der Melodie."
+
+rowan.geschichte.2:
+  sprecher: rowan
+  seiten:
+    - "Juniper hat mir einmal erzählt, dass jeder Baum ein Lied summt. Ganz langsam. Ein Ton pro Jahr."
+    - "Ich warte jetzt seit drei Jahren auf den vierten Ton der alten Eiche. Ich glaube, es wird ein Ohrwurm."
+
+rowan.geschichte.3:
+  sprecher: rowan
+  seiten:
+    - "Vor langer Zeit gab es hier nur eine Wiese und einen Fluss. Dann kam die erste Pfote und baute eine Bank."
+    - "Nur eine Bank, um den Sonnenuntergang anzuschauen. Und so begann {stadt}. Mit einem gemütlichen Platz. {pfote}"
+
+rowan.tschuess:
+  sprecher: rowan
+  seiten:
+    - "{abschied}, {spieler}. Möge dein Weg so sanft sein wie ein Lied in der Dämmerung."

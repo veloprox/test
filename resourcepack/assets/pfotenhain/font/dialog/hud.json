@@ -1,0 +1,103 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\uf800": -1,
+    "\uf801": -2,
+    "\uf802": -4,
+    "\uf803": -8,
+    "\uf804": -16,
+    "\uf805": -32,
+    "\uf806": -64,
+    "\uf807": -128,
+    "\uf808": -256,
+    "\uf809": -512,
+    "\uf80a": -1024,
+    "\uf820": 1,
+    "\uf821": 2,
+    "\uf822": 4,
+    "\uf823": 8,
+    "\uf824": 16,
+    "\uf825": 32,
+    "\uf826": 64,
+    "\uf827": 128,
+    "\uf828": 256,
+    "\uf829": 512,
+    "\uf82a": 1024
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/panel.png",
+   "height": 58,
+   "ascent": 21,
+   "chars": [
+    "\ue000\ue001"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/plate.png",
+   "height": 28,
+   "ascent": 28,
+   "chars": [
+    "\ue002\ue003\ue004\ue005\ue006\ue007\ue008\ue009"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/choice1.png",
+   "height": 33,
+   "ascent": 33,
+   "chars": [
+    "\ue00a\ue00b\ue00c\ue00d\ue00e\ue00f\ue010\ue011"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/choice2.png",
+   "height": 45,
+   "ascent": 45,
+   "chars": [
+    "\ue012\ue013\ue014\ue015\ue016\ue017\ue018\ue019"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/choice3.png",
+   "height": 57,
+   "ascent": 57,
+   "chars": [
+    "\ue01a\ue01b\ue01c\ue01d\ue01e\ue01f\ue020\ue021"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/choice4.png",
+   "height": 69,
+   "ascent": 69,
+   "chars": [
+    "\ue022\ue023\ue024\ue025\ue026\ue027\ue028\ue029"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/arrow0.png",
+   "height": 6,
+   "ascent": -28,
+   "chars": [
+    "\ue02a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/arrow1.png",
+   "height": 6,
+   "ascent": -29,
+   "chars": [
+    "\ue02b"
+   ]
+  }
+ ]
+}

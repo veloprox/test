@@ -1,0 +1,116 @@
+# Otto, Krähe und Postvogel. Stolz, ein bisschen dramatisch, sammelt alles, was glänzt.
+# Briefe kommen manchmal etwas später an, weil er unterwegs noch etwas Glänzendes anschauen musste.
+
+otto.kennenlernen:
+  sprecher: otto
+  seiten:
+    - "Krr! Ein neuer Briefkasten in {stadt}! Gestatten: Otto, Postvogel. Schnell, zuverlässig und meistens pünktlich."
+    - "Falls deine Post mal später kommt: Ich hab nur kurz etwas Glänzendes angeschaut. Das gehört zum Service."
+    - text: "Sag mal … hast du zufällig etwas Glänzendes dabei?"
+      auswahl:
+        - text: "Leider nein."
+          weiter: otto.glanz.nein
+        - text: "Nur meine Augen."
+          weiter: otto.glanz.augen
+        - text: "Was krieg ich dafür?"
+          weiter: otto.glanz.handel
+
+otto.glanz.nein:
+  sprecher: otto
+  seiten:
+    - "Schade. Aber ich hab Geduld. Sehr viel Geduld. Ich sammle ja auch schon seit neunzehn Jahren Knöpfe."
+
+otto.glanz.augen:
+  sprecher: otto
+  seiten:
+    - "Krr! Sehr charmant! Die glänzen wirklich wunderschön. Aber die behältst du besser. {stern}"
+
+otto.glanz.handel:
+  sprecher: otto
+  seiten:
+    - "Meine ewige Dankbarkeit! Und vielleicht einen Brief, der ausnahmsweise pünktlich kommt. Vielleicht. {brief}"
+
+otto.gruss:
+  sprecher: otto
+  seiten:
+    - "Krr! {gruss}, {spieler}! Leider keine Post für dich heute. Aber ich hab einen sehr schönen Kronkorken gefunden!"
+  danach: otto.fragen
+
+otto.gruss.2:
+  sprecher: otto
+  seiten:
+    - "Ich habe heute einen Löffel gefunden. Silbern. Wunderschön. Ich hab ihn Gerhard genannt."
+  danach: otto.fragen
+
+otto.gruss.3:
+  sprecher: otto
+  seiten:
+    - "Neue Erkenntnis: Briefe kommen schneller an, wenn man sie nicht erst auf dem Kirchturm sortiert. Probier ich nächste Woche aus."
+  danach: otto.fragen
+
+otto.gruss.morgen:
+  sprecher: otto
+  seiten:
+    - "{gruss}! Erste Runde schon geschafft: drei Briefe, zwei Murmeln und eine Büroklammer. Erfolgreicher Morgen!"
+  danach: otto.fragen
+
+otto.gruss.abend:
+  sprecher: otto
+  seiten:
+    - "Feierabend für die Post! Jetzt wird meine Sammlung poliert. Jeder Knopf einzeln. Das dauert bis Mitternacht."
+  danach: otto.fragen
+
+otto.gruss.nacht:
+  sprecher: otto
+  seiten:
+    - "Krr … Ich kann nicht schlafen. Der Mond glänzt heute so. Ich würde ihn sooo gern einsammeln. {mond}"
+
+otto.gruss.regen:
+  sprecher: otto
+  seiten:
+    - "Regen ist das Schlimmste für Briefe! Ich trage sie unter dem Flügel. Deshalb riechen sie manchmal nach Feder. {regen}"
+  danach: otto.fragen
+
+otto.gruss.winter:
+  sprecher: otto
+  seiten:
+    - "Im Winter glänzt einfach alles! Eiszapfen, Raureif, Schneekristalle … Ich weiß gar nicht, wo ich anfangen soll!"
+  danach: otto.fragen
+
+otto.gruss.sonntag:
+  sprecher: otto
+  seiten:
+    - "Sonntag! Keine Post! Ich hab frei und laufe ganz zufällig an allen Brunnen vorbei. Da liegt manchmal was Glänzendes."
+
+otto.fragen:
+  sprecher: otto
+  seiten:
+    - text: "Kann ich dir sonst helfen?"
+      auswahl:
+        - text: "Post für mich?"
+          weiter: [otto.post.1, otto.post.2]
+        - text: "Was sammelst du?"
+          weiter: otto.sammlung
+        - text: "Tschüss, Otto!"
+          weiter: otto.tschuess
+
+otto.post.1:
+  sprecher: otto
+  seiten:
+    - "Heute nicht. Aber wenn, dann bringe ich sie dir persönlich. Ehrenwort. Fast pünktlich. {brief}"
+
+otto.post.2:
+  sprecher: otto
+  seiten:
+    - "Moment, ich schau mal … Knopf, Knopf, Murmel, Schlüssel … Nein, leider kein Brief. Aber ein sehr hübscher Schlüssel!"
+
+otto.sammlung:
+  sprecher: otto
+  seiten:
+    - "Knöpfe, Murmeln, Kronkorken, Schlüssel, ein Löffel namens Gerhard … und ein Stein, der nur fast glänzt."
+    - "Den Stein hab ich aus Mitleid mitgenommen. Er hat sich so viel Mühe gegeben."
+
+otto.tschuess:
+  sprecher: otto
+  seiten:
+    - "Krr! {abschied}, {spieler}! Und halt die Augen offen. Nach allem, was glänzt!"

@@ -1,0 +1,90 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – Grundeinstellungen
+#  Nach Änderungen: /pfote neuladen
+# ──────────────────────────────────────────────────────────────────────────────
+
+stadt:
+  name: "Pfotenhain"
+  # Welten, in denen Uhrzeit, Wetter, Musik und Ambiente von Pfotenhain gelten
+  welten: ["world"]
+  # Welten der Wolkeninsel-Ausflüge (eigene Musik)
+  inselwelten: []
+
+zeit:
+  # Standard-Zeitzone. Spieler können mit /pfote zeitzone <Zone> ihre eigene setzen.
+  zeitzone: "Europe/Berlin"
+  # true = Spielzeit folgt der echten Uhrzeit (wie im Genre üblich)
+  echtzeit: true
+  # Jahreszeiten für die Südhalbkugel spiegeln
+  suedhalbkugel: false
+
+wetter:
+  # Gleicher Seed = gleiche Vorhersage für alle Spieler
+  seed: 20261207
+  # Faktor auf die Regen-/Schneewahrscheinlichkeit der Jahreszeit (1.0 = normal)
+  haeufigkeit: 1.0
+
+jahreszeiten:
+  # Färbt Gras, Laub, Wasser und Himmel passend zur Jahreszeit (mit Kirschblüte im April).
+  # Im Winter fällt dann Schnee statt Regen. Dafür werden die Biome im Bereich DAUERHAFT auf
+  # pfotenhain:stadt_<jahreszeit> gesetzt. Deshalb nur für die Stadt und erst nach dem Setzen aktiv.
+  # Am einfachsten im Spiel: /pfote jahreszeiten bereich <radius>
+  welt: "world"
+  # [minX, minZ, maxX, maxZ], leer = aus
+  bereich: []
+  # So viele Chunks werden pro Tick umgefärbt (mehr = schneller, aber mehr Last)
+  chunks-pro-tick: 2
+
+musik:
+  aktiv: true
+  # Pause zwischen zwei Durchläufen desselben Stücks (Sekunden)
+  pause: 2.5
+  # Glockenspiel zur vollen Stunde, bevor das neue Stundenstück beginnt
+  stundenglocke: true
+  # So lange nach dem ersten Besuch läuft das Ankunftsthema (Minuten)
+  ankunft-minuten: 8
+
+ambiente:
+  aktiv: true
+  lautstaerke: 0.55
+  # Wasser in der Nähe erkennen (Meer/Fluss-Rauschen)
+  wasser-erkennung: true
+
+dialog:
+  # Zeichen pro Tick beim Schreibmaschinen-Effekt (1.0 = 20 Zeichen pro Sekunde)
+  zeichen-pro-tick: 1.0
+  brabbeln: true
+  stimme-lautstaerke: 0.85
+  # Spieler während eines Gesprächs festhalten
+  festhalten: true
+
+willkommen:
+  # Wird beim allerersten Besuch automatisch gestartet (leer = aus)
+  dialog: "mira.willkommen"
+  npc: "mira"
+
+ressourcenpaket:
+  aktiv: true
+  # Datei im Plugin-Ordner (aus dist/ kopieren, erzeugt mit: python -m tools.pack.build)
+  datei: "Pfotenhain-Java.zip"
+  pflicht: true
+  # Feste URL (z. B. CDN). Leer = eingebauter Webserver.
+  url: ""
+  webserver:
+    host: "0.0.0.0"
+    port: 8163
+    # Adresse, unter der Spieler den Server erreichen, z. B. http://mein-server.de:8163
+    oeffentliche-adresse: ""
+  hinweis: "Pfotenhain braucht sein Ressourcenpaket für Musik, Stimmen und die Dialogbox."
+
+# Orte mit eigener Musik/Ambiente. Einfach mit /pfote ort setzen <id> <radius> <musik> anlegen.
+#  beispiel:
+#    welt: world
+#    min: [0, 60, 0]
+#    max: [10, 70, 10]
+#    musik: laden          # Stück ohne "musik."-Präfix, leer = normale Stundenmusik
+#    ambiente: kamin       # Ambiente ohne "ambiente."-Präfix
+#    wochentag: samstag    # optional: nur an diesem Tag …
+#    von: 20               # … ab dieser Stunde
+#    bis: 24               # … bis zu dieser Stunde
+orte: {}

@@ -1,0 +1,67 @@
+package dev.pfotenhain.npc;
+
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/** Alle NPC-Definitionen aus npcs.yml (inklusive gespeicherter Positionen). */
+public final class NpcRegistry {
+
+    private final File file;
+    private final Map<String, NpcDefinition> npcs = new LinkedHashMap<>();
+
+    public NpcRegistry(File file) {
+        this.file = file;
+    }
+
+    public void load() {
+        npcs.clear();
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
+        for (String id : y.getKeys(false)) {
+            ConfigurationSection s = y.getConfigurationSection(id);
+            if (s == null) continue;
+            NpcDefinition.NpcPosition pos = null;
+            ConfigurationSection p = s.getConfigurationSection("position");
+            if (p != null) {
+                pos = new NpcDefinition.NpcPosition(p.getString("welt", "world"), p.getDouble("x"), p.getDouble("y"),
+                        p.getDouble("z"), (float) p.getDouble("yaw"));
+            }
+            npcs.put(id, new NpcDefinition(id, s.getString("name", id), s.getString("art", ""),
+                    s.getString("farbe", "#e07b39"), s.getString("stimme", "mittel"), (float) s.getDouble("tonhoehe", 1.0),
+                    (float) s.getDouble("tempo", 1.0),
+                    s.getString("skin", ""), s.getBoolean("schmal", false), s.getString("dialog", id + ".gruss"),
+                    s.getString("erstes-treffen", ""), pos));
+        }
+    }
+
+    public Optional<NpcDefinition> get(String id) {
+        return Optional.ofNullable(npcs.get(id));
+    }
+
+    public Collection<NpcDefinition> all() {
+        return npcs.values();
+    }
+
+    /** Speichert eine neue Position (Rest der Datei bleibt erhalten). */
+    public void savePosition(String id, NpcDefinition.NpcPosition pos) throws IOException {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
+        String base = id + ".position.";
+        y.set(base + "welt", pos.world());
+        y.set(base + "x", round(pos.x()));
+        y.set(base + "y", round(pos.y()));
+        y.set(base + "z", round(pos.z()));
+        y.set(base + "yaw", round(pos.yaw()));
+        y.save(file);
+        npcs.computeIfPresent(id, (k, d) -> d.withPosition(pos));
+    }
+
+    private static double round(double v) {
+        return Math.round(v * 100.0) / 100.0;
+    }
+}

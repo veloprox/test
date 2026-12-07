@@ -1,0 +1,203 @@
+# Weitere Figuren. Ihre Läden und Aufgaben kommen in späteren Versionen, bis dahin plaudern sie.
+#   Bruno (Dachs): Handwerker, Bau und Kredite      Dr. Tamsin (Gürteltier): Museum
+#   Sasha (Schneeleopardin): Mode und Muster         Penny (Hamster): Bank, hortet alles
+#   Wilma (Honigdachs): Honighandel am Sonntag      Greta (Gans): Heißluftballon zur Wolkeninsel
+#   Zara (Hyäne): wandernde Händlerin, seltene (manchmal fast echte) Waren
+
+# ---- Bruno ---------------------------------------------------------------------------------------
+
+bruno.kennenlernen:
+  sprecher: bruno
+  seiten:
+    - "Na, wen haben wir denn da? Ich bin Bruno. Handwerker. Wenn in {stadt} was gebaut wird, hab ich meine Pfoten im Spiel."
+    - "Wenn du mal ein Haus willst, eine Brücke oder nur ein Vogelhäuschen: Komm vorbei. Kuchen gibt's auch. {haus}"
+
+bruno.gruss:
+  sprecher: bruno
+  seiten:
+    - "{gruss}, {spieler}! Ich hab heute ein Regal gebaut. Es steht schief. Aber mit Charakter."
+
+bruno.gruss.2:
+  sprecher: bruno
+  seiten:
+    - "Weißt du, was das Wichtigste an einem Haus ist? … Die Bank davor. Zum Ausruhen. Der Rest ist Beiwerk."
+
+bruno.gruss.morgen:
+  sprecher: bruno
+  seiten:
+    - "{gruss}! Frühstück ist die wichtigste Baustelle des Tages. Heute: Apfelkuchen. Gestern auch."
+
+bruno.gruss.regen:
+  sprecher: bruno
+  seiten:
+    - "Bei Regen wird nicht gebaut. Da wird Tee getrunken und Pläne gezeichnet. Hauptsächlich Tee. {regen}"
+
+bruno.gruss.nacht:
+  sprecher: bruno
+  seiten:
+    - "Psst. Ich ruh mich nur kurz auf dieser Bank aus. Seit dem Abendessen. Gute Bank. Hab ich selbst gebaut. {mond}"
+
+# ---- Dr. Tamsin ----------------------------------------------------------------------------------
+
+tamsin.kennenlernen:
+  sprecher: tamsin
+  seiten:
+    - "Oh! Ein Besuch! Guten Tag! Dr. Tamsin, Kuratorin des Museums von {stadt}. Sehr erfreut!"
+    - "Das Museum ist noch leer. Aber sehr ordentlich leer! Bald zeigen wir Fossilien, Fische und Kunst."
+    - "Nur eine Bitte: Bring mir keine Käfer. Wenn ich Käfer sehe, rolle ich mich ein. Rein wissenschaftlich gesehen."
+
+tamsin.gruss:
+  sprecher: tamsin
+  seiten:
+    - "{gruss}, {spieler}! Wussten Sie, dass Gürteltiere sich zu einer Kugel rollen können? Ich mache es nur im Notfall."
+
+tamsin.gruss.2:
+  sprecher: tamsin
+  seiten:
+    - "Ich habe heute ein Fossil katalogisiert! Es war ein Stein. Aber ein sehr alter Stein. Das zählt."
+
+tamsin.gruss.sommer:
+  sprecher: tamsin
+  seiten:
+    - "Sommer … Die Zeit der Insekten. Überall summt es. Ich bleibe drinnen. Bei den Fossilien. Die summen nicht. {kaefer}"
+
+tamsin.gruss.nacht:
+  sprecher: tamsin
+  seiten:
+    - "Nachts ist das Museum am schönsten. Ganz still. Nur die Ausstellungsstücke und ich. Und die Uhr. Tick. Tack. {uhr}"
+
+# ---- Sasha ---------------------------------------------------------------------------------------
+
+sasha.kennenlernen:
+  sprecher: sasha
+  seiten:
+    - "Ah. Hallo. Ich bin Sasha. Ich entwerfe Muster für Stoffe, Tapeten und Fahnen."
+    - "Meine Lehrer sind die Schneeflocken. Keine zwei sind gleich. Deine Muster sollten das auch nicht sein. {schnee}"
+
+sasha.gruss:
+  sprecher: sasha
+  seiten:
+    - "{gruss}, {spieler}. Dein Fell sieht heute fantastisch aus. Ganz ehrlich. Ich merke mir die Farbe."
+
+sasha.gruss.2:
+  sprecher: sasha
+  seiten:
+    - "Ich arbeite an einem neuen Muster: Mondlicht auf Wasser. Es ist fast fertig. Es fehlt nur noch … das Mondlicht."
+
+sasha.gruss.winter:
+  sprecher: sasha
+  seiten:
+    - "Winter. Endlich. Ich liebe die Kälte. Alle anderen tragen drei Schals, und ich trage gute Laune. {schnee}"
+
+sasha.gruss.herbst:
+  sprecher: sasha
+  seiten:
+    - "Die Farben im Herbst sind das schönste Musterbuch der Welt. Rost, Honig, Zimt … Ich könnte stundenlang schauen. {blatt}"
+
+# ---- Penny ---------------------------------------------------------------------------------------
+
+penny.kennenlernen:
+  sprecher: penny
+  seiten:
+    - "Hallihallo! Ich bin Penny! Ich verwalte die Bank von {stadt}. Und ein paar Sonnenblumenkerne. Viele Sonnenblumenkerne."
+    - "Sparen ist wie Hamsterbacken füllen: Erst langsam, dann richtig! Bald kannst du hier deine {eichel} anlegen. Mit Zinsen!"
+
+penny.gruss:
+  sprecher: penny
+  seiten:
+    - "{gruss}, {spieler}! Mmpf … Entschuldigung, ich hab gerade den Mund voll. Vorrat für den Winter. Und für den nächsten."
+
+penny.gruss.2:
+  sprecher: penny
+  seiten:
+    - "Ich hab nachgezählt: 1.284 Kerne! Gestern waren es 1.290. Ich muss im Schlaf gegessen haben."
+
+penny.gruss.herbst:
+  sprecher: penny
+  seiten:
+    - "Herbst! Die beste Zeit des Jahres! Alles fällt vom Baum, und ich muss es nur noch einsammeln! {eichel}"
+
+penny.gruss.nacht:
+  sprecher: penny
+  seiten:
+    - "Ich bin nachts am wachsten! Hamstersache. Soll ich dir meine Kernsammlung zeigen? Es dauert nur drei Stunden."
+
+# ---- Wilma ---------------------------------------------------------------------------------------
+
+wilma.kennenlernen:
+  sprecher: wilma
+  seiten:
+    - "Wilma. Honig. Sonntags. Fragen?"
+    - "… Gut. Ich mag Leute, die nicht so viel fragen. Sonntagmorgen gibt's frische Waben. Sei pünktlich. {blume}"
+
+wilma.gruss:
+  sprecher: wilma
+  seiten:
+    - "Heute kein Honig. Sonntag wieder. Dann aber richtig."
+
+wilma.gruss.2:
+  sprecher: wilma
+  seiten:
+    - "Die Bienen hier mögen dich. Sagen sie. Ich glaub ihnen. Bienen lügen nicht."
+
+wilma.gruss.sonntag:
+  sprecher: wilma
+  seiten:
+    - "Sonntag! Frische Waben, direkt von den Blumen in {stadt}. Je mehr Blumen, desto besser der Honig. Merk dir das."
+    - "Der Honighandel startet bald richtig. Bis dahin: Pflanz Blumen. Viele Blumen. Die Bienen danken es dir. {blume}"
+
+wilma.gruss.regen:
+  sprecher: wilma
+  seiten:
+    - "Regen. Die Bienen bleiben im Stock. Ich auch. Mit Honigbrot. Ich bin nur zum Plaudern rausgekommen. Fertig geplaudert."
+
+# ---- Greta ---------------------------------------------------------------------------------------
+
+greta.kennenlernen:
+  sprecher: greta
+  seiten:
+    - "Ahoi! Greta, Kapitänin der Lüfte! Mein Heißluftballon bringt dich bald zur Wolkeninsel! {wolke}"
+    - "Sobald ich das kleine Loch geflickt hab. Und das andere kleine Loch. Und meine Höhenangst. Kleinigkeiten!"
+
+greta.gruss:
+  sprecher: greta
+  seiten:
+    - "{gruss}, {spieler}! Perfektes Flugwetter heute! Also theoretisch. Praktisch flicke ich noch."
+
+greta.gruss.2:
+  sprecher: greta
+  seiten:
+    - "Weißt du, warum Gänse in V-Form fliegen? Weil es gut aussieht! Glaube ich. Ich fliege lieber mit Ballon."
+
+greta.gruss.regen:
+  sprecher: greta
+  seiten:
+    - "Regen! Heute wird nicht geflogen. Heute wird gewatschelt. Durch alle Pfützen! {regen}"
+
+greta.gruss.abend:
+  sprecher: greta
+  seiten:
+    - "Siehst du die rosa Wolken da oben? Genau da liegt die Wolkeninsel. Fast. Ungefähr. Irgendwo da. {wolke}"
+
+# ---- Zara ----------------------------------------------------------------------------------------
+
+zara.kennenlernen:
+  sprecher: zara
+  seiten:
+    - "Hihi! Ein neuer Kunde! Ich bin Zara, reisende Händlerin für seltene, wertvolle und fast echte Schätze!"
+    - "Fast echt heißt: Sie sehen echt aus. Sie fühlen sich echt an. Und manchmal sind sie es sogar! Hihi! {stern}"
+
+zara.gruss:
+  sprecher: zara
+  seiten:
+    - "Psst, {spieler}! Ich hab da was ganz Besonderes. Ein echtes Gemälde! … Das Echteste, das ich habe. Hihi!"
+
+zara.gruss.2:
+  sprecher: zara
+  seiten:
+    - "Mein Wagen ist bald wieder in der Stadt. Mit Waren aus fernen Ländern! Und ein paar aus dem Nachbardorf."
+
+zara.gruss.nacht:
+  sprecher: zara
+  seiten:
+    - "Nachts sind die Sterne meine Kundschaft. Die kaufen aber nie was. Hihi! Du vielleicht? {mond}"

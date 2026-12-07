@@ -1,0 +1,163 @@
+# Die Figuren von Pfotenhain.
+#
+# Eine Figur erscheint erst, wenn sie eine Position hat. Stell dich an die gewünschte Stelle und
+# tippe /pfote npc setzen <id>. Die Position landet dann unten bei der Figur.
+#
+#   name            Anzeigename (über dem Kopf und im Namensschild der Dialogbox)
+#   art             Tierart (steht klein unter dem Namen)
+#   farbe           Farbe von Namen und Namensschild
+#   stimme          Brabbelstimme: piepsig, hell, mittel, tief, rau
+#   tonhoehe        Tonhöhe der Stimme (1.0 = normal)
+#   tempo           Sprechtempo (1.0 = normal, 0.5 = sehr gemütlich)
+#   skin            Skin aus dem Ressourcenpaket: pfotenhain:entity/npc/<name>
+#                   = assets/pfotenhain/textures/entity/npc/<name>.png
+#   schmal          schmale Arme
+#   dialog          Begrüßung. Varianten werden automatisch gefunden, siehe dialoge/mira.yml
+#   erstes-treffen  Dialog beim allerersten Gespräch
+
+mira:
+  name: Mira
+  art: Fennek-Füchsin
+  farbe: "#e07b39"
+  stimme: hell
+  tonhoehe: 1.15
+  skin: pfotenhain:entity/npc/mira
+  schmal: true
+  dialog: mira.gruss
+  erstes-treffen: mira.willkommen
+
+kiko:
+  name: Kiko
+  art: Roter Panda
+  farbe: "#c0533a"
+  stimme: piepsig
+  tonhoehe: 1.0
+  tempo: 1.2
+  skin: pfotenhain:entity/npc/kiko
+  dialog: kiko.gruss
+  erstes-treffen: kiko.kennenlernen
+
+momo:
+  name: Momo
+  art: Roter Panda
+  farbe: "#d9744a"
+  stimme: piepsig
+  tonhoehe: 1.15
+  tempo: 0.8
+  skin: pfotenhain:entity/npc/momo
+  schmal: true
+  dialog: momo.gruss
+  erstes-treffen: momo.kennenlernen
+
+otto:
+  name: Otto
+  art: Krähe
+  farbe: "#4a4f6a"
+  stimme: rau
+  tonhoehe: 0.95
+  skin: pfotenhain:entity/npc/otto
+  dialog: otto.gruss
+  erstes-treffen: otto.kennenlernen
+
+rowan:
+  name: Rowan
+  art: Hirsch
+  farbe: "#5a7bb5"
+  stimme: tief
+  tonhoehe: 1.0
+  tempo: 0.85
+  skin: pfotenhain:entity/npc/rowan
+  dialog: rowan.gruss
+  erstes-treffen: rowan.kennenlernen
+
+juniper:
+  name: Juniper
+  art: Schildkrötenfrosch
+  farbe: "#5a8f4e"
+  stimme: tief
+  tonhoehe: 0.85
+  tempo: 0.5
+  skin: pfotenhain:entity/npc/juniper
+  schmal: true
+  dialog: juniper.gruss
+  erstes-treffen: juniper.kennenlernen
+
+bruno:
+  name: Bruno
+  art: Dachs
+  farbe: "#6b6f78"
+  stimme: tief
+  tonhoehe: 1.05
+  skin: pfotenhain:entity/npc/bruno
+  dialog: bruno.gruss
+  erstes-treffen: bruno.kennenlernen
+
+tamsin:
+  name: Dr. Tamsin
+  art: Gürteltier
+  farbe: "#a0785a"
+  stimme: mittel
+  tonhoehe: 1.1
+  tempo: 1.1
+  skin: pfotenhain:entity/npc/tamsin
+  schmal: true
+  dialog: tamsin.gruss
+  erstes-treffen: tamsin.kennenlernen
+
+sasha:
+  name: Sasha
+  art: Schneeleopardin
+  farbe: "#7d8da6"
+  stimme: mittel
+  tonhoehe: 1.05
+  tempo: 0.9
+  skin: pfotenhain:entity/npc/sasha
+  schmal: true
+  dialog: sasha.gruss
+  erstes-treffen: sasha.kennenlernen
+
+penny:
+  name: Penny
+  art: Hamster
+  farbe: "#d8a24a"
+  stimme: piepsig
+  tonhoehe: 1.25
+  tempo: 1.25
+  skin: pfotenhain:entity/npc/penny
+  schmal: true
+  dialog: penny.gruss
+  erstes-treffen: penny.kennenlernen
+
+wilma:
+  name: Wilma
+  art: Honigdachs
+  farbe: "#c9971c"
+  stimme: rau
+  tonhoehe: 1.1
+  skin: pfotenhain:entity/npc/wilma
+  schmal: true
+  dialog: wilma.gruss
+  erstes-treffen: wilma.kennenlernen
+
+greta:
+  name: Greta
+  art: Gans
+  farbe: "#e0902a"
+  stimme: hell
+  tonhoehe: 0.95
+  skin: pfotenhain:entity/npc/greta
+  schmal: true
+  dialog: greta.gruss
+  erstes-treffen: greta.kennenlernen
+
+zara:
+  name: Zara
+  art: Hyäne
+  farbe: "#9a6fb0"
+  stimme: mittel
+  tonhoehe: 1.2
+  tempo: 1.1
+  skin: pfotenhain:entity/npc/zara
+  schmal: true
+  dialog: zara.gruss
+  erstes-treffen: zara.kennenlernen

@@ -1,0 +1,137 @@
+# Juniper, Schildkrötenfrosch und Gärtnerin. Spricht sehr langsam (tempo: 0.5 in npcs.yml),
+# denkt in Samen und Jahreszeiten. Gräbt sich im Sommer gern in die kühle Erde ein.
+
+juniper.kennenlernen:
+  sprecher: juniper
+  seiten:
+    - "Oh … hallo. … Ich bin … Juniper."
+    - "Ich kümmere mich … um die Gärtnerei. … Und um alles … was wächst. {blatt}"
+    - "Weißt du … Worte sind wie Samen. … Man sollte sie gut auswählen … bevor man sie pflanzt."
+    - text: "Hm. … Hast du … eine Frage?"
+      auswahl:
+        - text: "Wie gärtnert man?"
+          weiter: juniper.gaertnern
+        - text: "Du sprichst langsam."
+          weiter: juniper.langsam
+        - text: "Bis bald!"
+          weiter: juniper.tschuess
+
+juniper.gaertnern:
+  sprecher: juniper
+  seiten:
+    - "Geduld. … Erde unter den Füßen. … Und nicht zu viel gießen."
+    - "Das ist … das ganze Geheimnis. … Fast. … Ein bisschen Singen hilft auch. {blume}"
+
+juniper.langsam:
+  sprecher: juniper
+  seiten:
+    - "Hm. … Findest du? … Ich finde … du sprichst schnell."
+    - "Aber das ist … in Ordnung. … Jede Blume … blüht in ihrem eigenen Tempo. {blume}"
+
+juniper.tschuess:
+  sprecher: juniper
+  seiten:
+    - "{abschied} … {spieler}. … Und denk dran … zu gießen."
+
+juniper.gruss:
+  sprecher: juniper
+  seiten:
+    - "{gruss} … {spieler}. … Schön … dass du da bist."
+  danach: juniper.fragen
+
+juniper.gruss.2:
+  sprecher: juniper
+  seiten:
+    - "Ich habe gestern … einem Samen beim Keimen zugesehen. … Den ganzen Tag. … Sehr spannend."
+  danach: juniper.fragen
+
+juniper.gruss.3:
+  sprecher: juniper
+  seiten:
+    - "Weißt du … was Pflanzen am liebsten mögen? … Ruhe. … Und Regen. … Und … Ruhe."
+  danach: juniper.fragen
+
+juniper.gruss.morgen:
+  sprecher: juniper
+  seiten:
+    - "Der Morgentau … ist das Frühstück … der Blumen. … Und meins. {blatt}"
+  danach: juniper.fragen
+
+juniper.gruss.nacht:
+  sprecher: juniper
+  seiten:
+    - "Psst. … Die Pflanzen schlafen schon. … Ganz leise. … Hörst du sie … atmen? {mond}"
+
+juniper.gruss.regen:
+  sprecher: juniper
+  seiten:
+    - "Ah … Regen. … Hörst du … wie die Erde lächelt? {regen}"
+  danach: juniper.fragen
+
+juniper.gruss.fruehling:
+  sprecher: juniper
+  seiten:
+    - "Frühling. … Alles wacht auf. … Sogar ich. … Ein bisschen. {blume}"
+  danach: juniper.fragen
+
+juniper.gruss.sommer:
+  sprecher: juniper
+  seiten:
+    - "Im Sommer … grabe ich mich gern ein. … In der Erde … ist es schön kühl. … Probier's mal."
+  danach: juniper.fragen
+
+juniper.gruss.herbst:
+  sprecher: juniper
+  seiten:
+    - "Die Blätter fallen … damit die Bäume … ausruhen können. … Kluge Bäume. {blatt}"
+  danach: juniper.fragen
+
+juniper.gruss.winter:
+  sprecher: juniper
+  seiten:
+    - "Im Winter … schläft der Garten. … Ich wache für ihn. … Mit Tee. {schnee}"
+  danach: juniper.fragen
+
+juniper.gruss.kirschbluete:
+  sprecher: juniper
+  seiten:
+    - "Die Kirschblüten … blühen nur … ein paar Tage. … Deshalb … sind sie so schön. {blume}"
+  danach: juniper.fragen
+
+juniper.fragen:
+  sprecher: juniper
+  seiten:
+    - text: "Hm? …"
+      auswahl:
+        - text: "Hast du einen Tipp?"
+          weiter: [juniper.tipp.1, juniper.tipp.2, juniper.tipp.3, juniper.tipp.4]
+        - text: "Wie wird das Wetter?"
+          weiter: juniper.wetter
+        - text: "Bis bald!"
+          weiter: juniper.tschuess
+
+juniper.tipp.1:
+  sprecher: juniper
+  seiten:
+    - "Blumen mögen … Nachbarn. … Pflanz sie nie … ganz allein. {blume}"
+
+juniper.tipp.2:
+  sprecher: juniper
+  seiten:
+    - "Knochenmehl … hilft. … Aber Geduld … hilft mehr. … Und kostet nichts."
+
+juniper.tipp.3:
+  sprecher: juniper
+  seiten:
+    - "Unter Laternen … wachsen Pflanzen … auch nachts. … Sie mögen Licht … genau wie wir."
+
+juniper.tipp.4:
+  sprecher: juniper
+  seiten:
+    - "Ein Garten … ist nie fertig. … Das ist … das Schönste daran."
+
+juniper.wetter:
+  sprecher: juniper
+  seiten:
+    - "Meine Zehen sagen … es ist {wetter}. … {vorhersage}"
+    - "… Meine Zehen … irren sich selten."

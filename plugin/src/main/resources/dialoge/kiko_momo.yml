@@ -1,0 +1,192 @@
+# Kiko & Momo, Rote-Panda-Geschwister. Der Laden wächst mit der Stadt.
+# Kiko: der Große, flink, liebt Preisschilder und gute Angebote.
+# Momo: die Kleine, verträumt, sortiert alles nach Farben und schläft gern im Kissenregal.
+
+# ---- Kennenlernen --------------------------------------------------------------------------------
+
+kiko.kennenlernen:
+  sprecher: kiko
+  seiten:
+    - "Ein neues Gesicht! Willkommen, willkommen! Ich bin Kiko, und das hier wird bald der beste Laden von {stadt}!"
+    - "Na gut, der einzige Laden. Aber der beste! Gerade packen wir noch Kisten aus. Sehr viele Kisten."
+  danach: momo.kennenlernen
+
+momo.kennenlernen:
+  sprecher: momo
+  seiten:
+    - "… Oh. Hallo. Ich bin Momo. Ich sortiere die Regale. Nach Farben. Gerade sind die blauen Sachen dran."
+    - text: "Magst du Blau?"
+      auswahl:
+        - text: "Ich liebe Blau!"
+          weiter: momo.blau.ja
+        - text: "Lieber Grün."
+          weiter: momo.blau.gruen
+        - text: "Mir egal."
+          weiter: momo.blau.egal
+
+momo.blau.ja:
+  sprecher: momo
+  seiten:
+    - "Ich auch. Dann sind wir jetzt Blau-Freunde. {herz}"
+  danach: kiko.kennenlernen.ende
+
+momo.blau.gruen:
+  sprecher: momo
+  seiten:
+    - "Grün ist auch schön. Wie Blätter. Ich räume dir ein grünes Regal ein. Irgendwann. {blatt}"
+  danach: kiko.kennenlernen.ende
+
+momo.blau.egal:
+  sprecher: momo
+  seiten:
+    - "Oh. Okay. … Ich sortiere dich trotzdem unter Blau ein."
+  danach: kiko.kennenlernen.ende
+
+kiko.kennenlernen.ende:
+  sprecher: kiko
+  seiten:
+    - "Momo! Wir sortieren doch keine Kundschaft ein! … Komm bald wieder, {spieler}! Dann haben wir hoffentlich schon geöffnet!"
+
+# ---- Kiko ----------------------------------------------------------------------------------------
+
+kiko.gruss:
+  sprecher: kiko
+  seiten:
+    - "{gruss}, {spieler}! Willkommen im Laden! Heute im Angebot: gute Laune. Kostenlos! {stern}"
+  danach: kiko.fragen
+
+kiko.gruss.2:
+  sprecher: kiko
+  seiten:
+    - "Ah, {spieler}! Ich hab gerade alle Preisschilder neu geschrieben. Jetzt muss ich mir nur noch Preise ausdenken."
+  danach: kiko.fragen
+
+kiko.gruss.morgen:
+  sprecher: kiko
+  seiten:
+    - "{gruss}! Frisch geöffnet! Also, die Tür. Der Laden noch nicht ganz. Aber die Tür ist offen!"
+  danach: kiko.fragen
+
+kiko.gruss.abend:
+  sprecher: kiko
+  seiten:
+    - "{gruss}, {spieler}! Wir schließen gleich. Momo schläft schon im Kissenregal. Psst!"
+  danach: kiko.fragen
+
+kiko.gruss.nacht:
+  sprecher: kiko
+  seiten:
+    - "Psst! Momo schläft! … Und ich eigentlich auch. Komm morgen wieder, ja? {mond}"
+
+kiko.gruss.regen:
+  sprecher: kiko
+  seiten:
+    - "Regen ist super fürs Geschäft! Alle kommen rein, um sich unterzustellen. Gekauft hat noch keiner was. {regen}"
+  danach: kiko.fragen
+
+kiko.gruss.winter:
+  sprecher: kiko
+  seiten:
+    - "Unsere Schals sind ausverkauft! Na ja, Momo und ich tragen sie. Aber sie sind ausverkauft!"
+  danach: kiko.fragen
+
+kiko.gruss.samstag:
+  sprecher: kiko
+  seiten:
+    - "Samstag! Da kommen alle in den Laden. Und abends gehen alle zum Lagerfeuer. Ich auch! Mit Marshmallows!"
+  danach: kiko.fragen
+
+kiko.fragen:
+  sprecher: kiko
+  seiten:
+    - text: "Kann ich dir helfen?"
+      auswahl:
+        - text: "Was gibt es hier?"
+          weiter: kiko.waren
+        - text: "Wo ist Momo?"
+          weiter: [kiko.wo_momo.1, kiko.wo_momo.2]
+        - text: "Nur umschauen."
+          weiter: kiko.tschuess
+
+kiko.waren:
+  sprecher: kiko
+  seiten:
+    - "Bald? Alles! Werkzeug, Samen, Möbel, Tapeten {haus} Und alles für ein paar {eichel}!"
+    - "Gerade gibt es allerdings nur Kisten. Und Momo. Momo ist aber nicht zu verkaufen."
+  danach: kiko.tschuess
+
+kiko.wo_momo.1:
+  sprecher: kiko
+  seiten:
+    - "Hinten im Lager. Sie sortiert die Kekse nach Farben. Es gibt nur braune Kekse. Sie ist trotzdem sehr beschäftigt."
+  danach: kiko.tschuess
+
+kiko.wo_momo.2:
+  sprecher: kiko
+  seiten:
+    - "Sie wollte nur kurz ins oberste Regal klettern. Das war vor einer Stunde. Ich glaube, sie schläft da oben."
+  danach: kiko.tschuess
+
+kiko.tschuess:
+  sprecher: kiko
+  seiten:
+    - "{abschied}, {spieler}! Beehre uns bald wieder! Das sagt man im Laden so. Ich üb noch."
+
+# ---- Momo ----------------------------------------------------------------------------------------
+
+momo.gruss:
+  sprecher: momo
+  seiten:
+    - "… Oh. Hallo {spieler}. Ich hab gerade ein Regal nur für Sachen gemacht, die nach Regen riechen."
+
+momo.gruss.2:
+  sprecher: momo
+  seiten:
+    - "Weißt du, was die schönste Farbe ist? … Ich auch nicht. Deshalb sortiere ich jeden Tag neu."
+
+momo.gruss.3:
+  sprecher: momo
+  seiten:
+    - text: "Wenn du eine Farbe wärst … welche wärst du?"
+      auswahl:
+        - text: "Sonnengelb!"
+          weiter: momo.farbe.gelb
+        - text: "Nachtblau."
+          weiter: momo.blau.ja
+        - text: "Alle Farben!"
+          weiter: momo.farbe.alle
+
+momo.farbe.gelb:
+  sprecher: momo
+  seiten:
+    - "Gelb wie Honig. Oder wie Löwenzahn. Das passt zu dir. {sonne}"
+
+momo.farbe.alle:
+  sprecher: momo
+  seiten:
+    - "Alle? … Dann muss ich ein Regal in Regenbogenform bauen. … Ich frag Kiko."
+
+momo.gruss.morgen:
+  sprecher: momo
+  seiten:
+    - "*gähn* … {gruss}. Ich bin wach. Fast. Mein Schweif schläft noch."
+
+momo.gruss.nacht:
+  sprecher: momo
+  seiten:
+    - "Zzz … Blau … Grün … noch ein bisschen Blau … Zzz … {mond}"
+
+momo.gruss.herbst:
+  sprecher: momo
+  seiten:
+    - "Die Blätter draußen sind rotbraun. Wie Kiko und ich. Ich glaube, der Herbst ist unsere Jahreszeit. {blatt}"
+
+momo.gruss.schnee:
+  sprecher: momo
+  seiten:
+    - "Schnee ist weiß. Weiß passt zu allem. Ich hab etwas Schnee ins Regal gelegt. … Er ist weg. {schnee}"
+
+momo.gruss.regen:
+  sprecher: momo
+  seiten:
+    - "Ich mag das Geräusch, wenn Regen aufs Ladendach tropft. Wie ganz viele kleine Kunden. {regen}"

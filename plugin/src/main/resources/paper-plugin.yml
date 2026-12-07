@@ -1,0 +1,17 @@
+name: Pfotenhain
+version: '${version}'
+main: dev.pfotenhain.PfotenhainPlugin
+bootstrapper: dev.pfotenhain.PfotenhainBootstrap
+api-version: '26.3'
+description: Gemütliches Dorfleben mit Furry-Nachbarn – für Java und Bedrock (Geyser).
+authors: [Pfotenhain]
+dependencies:
+  server:
+    floodgate:
+      load: BEFORE
+      required: false
+      join-classpath: true
+permissions:
+  pfotenhain.admin:
+    description: Verwaltung von Pfotenhain (NPCs setzen, Orte, Musik erzwingen, neu laden)
+    default: op

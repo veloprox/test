@@ -1,0 +1,383 @@
+"""Baut alle Pakete von Pfotenhain aus einer Quelle.
+
+    python -m tools.pack.build                 # Java- und Bedrock-Pack, Datapack, Dialog-HUD
+    python -m tools.pack.build --vanilla-hud   # Herzen/Hunger/Rüstung nicht ausblenden
+
+Voraussetzung: die Klänge wurden mit `python -m tools.music.build` erzeugt
+(resourcepack/klang-manifest.json).
+
+Ausgabe:
+    resourcepack/                      Java-Pack (Quelle, eingecheckt)
+    dist/Pfotenhain-Java.zip           Java-Pack zum Ausliefern (+ .sha1)
+    dist/Pfotenhain-Bedrock.mcpack     Bedrock-Pack für Geyser (packs/-Ordner)
+    plugin/src/main/resources/datapack Datapack (wird vom Plugin beim Start registriert)
+    plugin/src/main/resources/hud-layout.json
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import uuid
+import zipfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter
+
+from . import hud, icons, skins
+
+ROOT = Path(__file__).resolve().parents[2]
+RP = ROOT / "resourcepack"
+ASSETS = RP / "assets"
+MANIFEST = RP / "klang-manifest.json"
+PLUGIN_RES = ROOT / "plugin" / "src" / "main" / "resources"
+DATAPACK = PLUGIN_RES / "datapack"
+DIST = ROOT / "dist"
+VANILLA_MUSIC = Path(__file__).resolve().parent / "vendor" / "vanilla-music-events-26.3.json"
+
+NS = "pfotenhain"
+VERSION = (0, 1, 0)
+# Paper 26.3 = Ressourcenformat 97.1 / Datenformat 121; 26.4 (RC) = 104 / 129
+RESOURCE_FORMAT = {"min_format": [97, 1], "max_format": 104}
+DATA_FORMAT = {"min_format": [121, 0], "max_format": 129}
+
+DESCRIPTION = [{"text": "Pfotenhain", "color": "#e07b39", "bold": True},
+               {"text": " – gemütliches Dorfleben", "color": "#7a5236"}]
+
+# Java-Kategorien aus dem Manifest → Bedrock-Kategorien
+BEDROCK_CATEGORY = {"music": "music", "record": "record", "master": "ui", "ambient": "ambient",
+                    "neutral": "neutral", "voice": "neutral", "weather": "weather", "block": "block",
+                    "player": "player"}
+
+SUBTITLES = {
+    "de_de": {"stimme": "Jemand plappert", "jingle": "Melodie erklingt"},
+    "en_us": {"stimme": "Someone babbles", "jingle": "Jingle plays"},
+}
+
+
+# ---- Hilfen -----------------------------------------------------------------------------------
+def dump(path: Path, obj, ascii_only=False):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=ascii_only, indent=2) + "\n", "utf-8")
+
+
+def load_manifest() -> dict:
+    if not MANIFEST.exists():
+        raise SystemExit("klang-manifest.json fehlt – zuerst `python -m tools.music.build` ausführen.")
+    return json.loads(MANIFEST.read_text("utf-8"))["sounds"]
+
+
+def make_silence(path: Path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        return
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+                    "-t", "0.1", "-c:a", "libvorbis", "-q:a", "0", str(path)], check=True)
+
+
+# ---- Java: Sounds ----------------------------------------------------------------------------
+def java_sounds(manifest: dict):
+    events = {}
+    voices: dict[str, list[str]] = {}
+    for key, info in manifest.items():
+        entry = {"sounds": [{"name": f"{NS}:{info['file']}", "stream": bool(info.get("stream"))}]}
+        if key.startswith("stimme."):
+            entry["subtitle"] = f"subtitles.{NS}.stimme"
+            voices.setdefault(key.split(".")[1], []).append(f"{NS}:{info['file']}")
+        events[key] = entry
+    for voice, files in sorted(voices.items()):
+        events[f"stimme.{voice}"] = {"subtitle": f"subtitles.{NS}.stimme",
+                                     "sounds": [{"name": f, "stream": False} for f in files]}
+    events["stille"] = {"sounds": [{"name": f"{NS}:stille", "stream": False}]}
+    dump(ASSETS / NS / "sounds.json", dict(sorted(events.items())))
+    make_silence(ASSETS / NS / "sounds" / "stille.ogg")
+    return events
+
+
+def silence_vanilla_music() -> list[str]:
+    """Ersetzt die Vanilla-Hintergrundmusik durch Stille (Menü- und Abspannmusik bleiben)."""
+    vanilla = json.loads(VANILLA_MUSIC.read_text("utf-8"))  # Liste der music.*-Events aus 26.3
+    keep = {"music.menu", "music.credits"}
+    silenced = sorted(k for k in vanilla if k not in keep)
+    events = {k: {"replace": True, "sounds": [{"name": f"{NS}:stille", "stream": False}]} for k in silenced}
+    dump(ASSETS / "minecraft" / "sounds.json", events)
+    return silenced
+
+
+def java_lang():
+    for lang, t in SUBTITLES.items():
+        dump(ASSETS / NS / "lang" / f"{lang}.json", {
+            f"subtitles.{NS}.stimme": t["stimme"],
+            f"subtitles.{NS}.jingle": t["jingle"],
+        })
+
+
+# ---- Java: gemütliches HUD -------------------------------------------------------------------
+HEART_KINDS = ["container", "full", "half", "hardcore_full", "hardcore_half", "poisoned_full", "poisoned_half",
+               "poisoned_hardcore_full", "poisoned_hardcore_half", "withered_full", "withered_half",
+               "withered_hardcore_full", "withered_hardcore_half", "absorbing_full", "absorbing_half",
+               "absorbing_hardcore_full", "absorbing_hardcore_half", "frozen_full", "frozen_half",
+               "frozen_hardcore_full", "frozen_hardcore_half", "container_hardcore"]
+HUD_SPRITES = ([f"hud/heart/{k}" for k in HEART_KINDS] + [f"hud/heart/{k}_blinking" for k in HEART_KINDS]
+               + ["hud/food_empty", "hud/food_half", "hud/food_full", "hud/food_empty_hunger",
+                  "hud/food_half_hunger", "hud/food_full_hunger", "hud/armor_empty", "hud/armor_half",
+                  "hud/armor_full"])
+
+
+def cozy_hud(enabled: bool):
+    base = ASSETS / "minecraft" / "textures" / "gui" / "sprites"
+    if not enabled:
+        if (base / "hud").exists():
+            shutil.rmtree(base / "hud")
+        return 0
+    blank = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
+    for sprite in HUD_SPRITES:
+        p = base / f"{sprite}.png"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        blank.save(p)
+    return len(HUD_SPRITES)
+
+
+# ---- Icons -----------------------------------------------------------------------------------
+def pack_icon(size: int) -> Image.Image:
+    k = 4
+    S = size * k
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    pad = S * 0.04
+    d.rounded_rectangle((pad, pad, S - pad, S - pad), radius=S * 0.2, fill=(110, 74, 47, 255))
+    d.rounded_rectangle((pad + S * 0.04, pad + S * 0.04, S - pad - S * 0.04, S - pad - S * 0.04),
+                        radius=S * 0.17, fill=(252, 245, 228, 255))
+    # sanfter Hügel, auf die Papierfläche zugeschnitten
+    inner = (pad + S * 0.04, pad + S * 0.04, S - pad - S * 0.04, S - pad - S * 0.04)
+    mask = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(inner, radius=S * 0.17, fill=255)
+    hill = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(hill).ellipse((-S * 0.2, S * 0.62, S * 1.2, S * 1.4), fill=(150, 200, 110, 255))
+    hill.putalpha(Image.composite(hill.getchannel("A"), Image.new("L", (S, S), 0), mask))
+    img.alpha_composite(hill)
+    d.rounded_rectangle(inner, radius=S * 0.17, outline=(110, 74, 47, 255), width=int(S * 0.012))
+    # große Pfote
+    c = icons.Canvas(9.0, 1)
+    c.k = S * 0.62 / 9.0
+    c.n = S
+    c.img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    c.d = ImageDraw.Draw(c.img)
+    icons._pfote(c, col=(224, 123, 57, 255), dark=(122, 66, 30, 255))
+    paw = c.img
+    img.alpha_composite(paw, (int(S * 0.19), int(S * 0.15)))
+    img = img.resize((size, size), Image.Resampling.LANCZOS)
+    return img
+
+
+# ---- Bedrock ---------------------------------------------------------------------------------
+BEDROCK_MUSIC_KEYS = ["game", "creative", "nether", "end", "endboss", "credits", "water",
+                      "basalt_deltas", "crimson_forest", "nether_wastes", "soulsand_valley", "warped_forest",
+                      "bamboo_jungle", "cherry_grove", "deep_dark", "desert", "dripstone_caves", "flower_forest",
+                      "forest", "frozen_peaks", "grove", "jagged_peaks", "jungle", "lush_caves", "meadow",
+                      "old_growth_taiga", "snowy_slopes", "sparse_jungle", "stony_peaks", "swamp",
+                      "mangrove_swamp", "badlands", "pale_garden", "sulfur_caves"]
+
+
+def bedrock_pack(manifest: dict, silenced_java: list[str]) -> Path:
+    out = DIST / "bedrock"
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "sounds" / NS).mkdir(parents=True)
+    defs = {}
+    for key, info in manifest.items():
+        src = ASSETS / NS / "sounds" / f"{info['file']}.ogg"
+        dst = out / "sounds" / NS / f"{info['file']}.ogg"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        cat = BEDROCK_CATEGORY.get(info.get("category", "master"), "ui")
+        entry = {"category": cat, "sounds": [{"name": f"sounds/{NS}/{info['file']}",
+                                              "stream": bool(info.get("stream")),
+                                              "load_on_low_memory": True}]}
+        if key.startswith("stimme."):
+            entry["max_distance"] = 24.0
+        else:
+            entry["min_distance"] = 512.0
+            entry["max_distance"] = 1024.0
+        # Geyser reicht eigene Sounds je nach Version mit oder ohne Namespace weiter
+        defs[f"{NS}:{key}"] = entry
+        defs[key] = entry
+    shutil.copy2(ASSETS / NS / "sounds" / "stille.ogg", out / "sounds" / NS / "stille.ogg")
+    silent = {"category": "music", "sounds": [{"name": f"sounds/{NS}/stille", "stream": False}]}
+    defs[f"{NS}.stille"] = silent
+    bedrock_events = set()
+    for k in silenced_java:
+        bedrock_events.add(k)
+        if k.startswith("music.nether."):
+            bedrock_events.add("music.game." + k.split(".")[-1])
+    bedrock_events |= {"music.game", "music.game.creative", "music.game.nether", "music.game.end",
+                       "music.game.endboss", "music.game.water", "music.game.crimson_forest",
+                       "music.game.soulsand_valley", "music.game.basalt_deltas", "music.game.warped_forest",
+                       "music.game.nether_wastes"}
+    for ev in sorted(bedrock_events):
+        defs.setdefault(ev, silent)
+    dump(out / "sounds" / "sound_definitions.json", {"format_version": "1.14.0", "sound_definitions": defs})
+    dump(out / "sounds" / "music_definitions.json",
+         {k: {"event_name": f"{NS}.stille", "min_delay": 99999, "max_delay": 99999} for k in BEDROCK_MUSIC_KEYS})
+    ns_uuid = uuid.uuid5(uuid.NAMESPACE_URL, "https://pfotenhain.invalid/bedrock")
+    dump(out / "manifest.json", {
+        "format_version": 2,
+        "header": {"name": "Pfotenhain", "description": "Gemütliches Dorfleben – Musik, Klänge und Stimmen",
+                   "uuid": str(uuid.uuid5(ns_uuid, "header")), "version": list(VERSION),
+                   "min_engine_version": [1, 21, 0]},
+        "modules": [{"type": "resources", "uuid": str(uuid.uuid5(ns_uuid, "resources")),
+                     "version": list(VERSION)}],
+    })
+    pack_icon(256).save(out / "pack_icon.png")
+    return out
+
+
+# ---- Datapack --------------------------------------------------------------------------------
+EMPTY_SPAWNS = {"argument": {"spawn_costs": {}, "spawns_by_category": {
+    c: [] for c in ("ambient", "axolotls", "creature", "misc", "monster", "underground_water_creature",
+                    "water_ambient", "water_creature")}}, "modifier": "overlay"}
+
+# Name: (Temperatur, Niederschlag, Himmel, Wasser, Wassernebel, Gras, Laub, trockenes Laub)
+SEASON_BIOMES = {
+    "stadt_fruehling": (0.7, 0.7, "#8fc2ff", "#4fb4e6", "#3c9ad0", "#86d36a", "#72c457", "#b8a072"),
+    "stadt_kirschbluete": (0.7, 0.6, "#9cc8ff", "#5db7ef", "#4aa6d8", "#a2d870", "#f2a7c6", "#c9a37e"),
+    "stadt_sommer": (0.85, 0.5, "#78a7ff", "#3f9fe4", "#2f86c4", "#6cc24a", "#57b236", "#a8955f"),
+    "stadt_herbst": (0.6, 0.6, "#a2b9e2", "#4a86b8", "#3a6c96", "#c2ad52", "#e08a35", "#b0702c"),
+    "stadt_winter": (-0.3, 0.6, "#b7cbe8", "#5d8fc2", "#4a77a6", "#9fbea8", "#8faf9f", "#a09a8a"),
+}
+
+
+def datapack():
+    if DATAPACK.exists():
+        shutil.rmtree(DATAPACK)
+    dump(DATAPACK / "pack.mcmeta", {"pack": {"description": "Pfotenhain: Jahreszeiten-Biome ohne Vanilla-Musik",
+                                             **DATA_FORMAT}})
+    for name, (temp, down, sky, water, wfog, grass, foliage, dry) in SEASON_BIOMES.items():
+        dump(DATAPACK / "data" / NS / "worldgen" / "biome" / f"{name}.json", {
+            "attributes": {
+                "minecraft:audio/background_music": {},
+                "minecraft:gameplay/natural_mob_spawns": EMPTY_SPAWNS,
+                "minecraft:visual/sky_color": sky,
+                "minecraft:visual/water_fog_color": wfog,
+            },
+            "carvers": [],
+            "downfall": down,
+            "effects": {"dry_foliage_color": dry, "foliage_color": foliage, "grass_color": grass,
+                        "water_color": water},
+            "features": [[] for _ in range(11)],
+            "has_precipitation": True,
+            "temperature": temp,
+        })
+    return list(SEASON_BIOMES)
+
+
+# ---- Zip -------------------------------------------------------------------------------------
+def deterministic_zip(src_files: list[tuple[Path, str]], out: Path) -> str:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for path, arc in sorted(src_files, key=lambda t: t[1]):
+            info = zipfile.ZipInfo(arc, date_time=(2026, 1, 1, 0, 0, 0))
+            info.external_attr = 0o644 << 16
+            data = path.read_bytes()
+            ctype = zipfile.ZIP_STORED if arc.endswith((".ogg", ".png")) else zipfile.ZIP_DEFLATED
+            z.writestr(info, data, compress_type=ctype)
+    sha1 = hashlib.sha1(out.read_bytes()).hexdigest()
+    out.with_suffix(out.suffix + ".sha1").write_text(sha1 + "\n")
+    return sha1
+
+
+def files_under(base: Path, prefix: str = "") -> list[tuple[Path, str]]:
+    return [(p, prefix + p.relative_to(base).as_posix()) for p in base.rglob("*") if p.is_file()]
+
+
+CREDITS = """Pfotenhain - Ressourcenpaket
+===========================
+
+Musik, Jingles, Geräusche, Brabbelstimmen, Icons, Dialogbox, Paket-Icon und Figuren-Skins sind
+eigene Werke des Pfotenhain-Projekts. Sie werden mit den Werkzeugen in tools/music und tools/pack
+erzeugt.
+
+Fremdmaterial
+-------------
+1. Schrift der Dialogbox
+   Die Bitmap-Glyphen (assets/pfotenhain/textures/font/text*.png) sind aus der Schrift
+   "Varela Round" gerendert: Copyright 2023 The Varela Round Project Authors
+   (https://github.com/alefalefalef/Varela-Round-Hebrew/). Sie stehen wie das Original unter der
+   SIL Open Font License 1.1 (siehe OFL-VarelaRound.txt). Die Schrift im Paket heißt
+   "pfotenhain:dialog" und trägt keinen der reservierten Namen "Varela" oder "Varela Round".
+
+2. Instrumentenklänge
+   Die Musik wurde mit dem SoundFont "MuseScore_General" gerendert:
+   Copyright (c) 2018-2021 S. Christian Collins, enthält Fluid (R3) GM SoundFont
+   Copyright (c) 2000-2002, 2008 Frank Wen sowie gemeinfreie bzw. CC0-Samples.
+   MIT-Lizenz, siehe MIT-MuseScoreGeneral.txt.
+"""
+
+MIT_SOUNDFONT = """MuseScore_General SoundFont
+Copyright (c) 2018-2021 S. Christian Collins
+Fluid (R3) GM SoundFont: Copyright (c) 2000-2002, 2008 Frank Wen; Mono version Copyright (c) 2014-2017
+Michael Cowgill. Some samples are in the public domain or CC0.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+"""
+
+
+def licenses(dst: Path) -> list[Path]:
+    """Lizenz- und Quellenhinweise, die in jedes Paket gehören."""
+    dst.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(Path(__file__).parent / "vendor" / "OFL-VarelaRound.txt", dst / "OFL-VarelaRound.txt")
+    (dst / "LIESMICH.txt").write_text(CREDITS, "utf-8")
+    (dst / "MIT-MuseScoreGeneral.txt").write_text(MIT_SOUNDFONT, "utf-8")
+    return sorted(dst.iterdir())
+
+
+# ---- main ------------------------------------------------------------------------------------
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--vanilla-hud", action="store_true", help="Herzen/Hunger/Rüstung sichtbar lassen")
+    a = ap.parse_args(argv)
+
+    manifest = load_manifest()
+    events = java_sounds(manifest)
+    silenced = silence_vanilla_music()
+    java_lang()
+    layout = hud.build(ASSETS, PLUGIN_RES)
+    n_hud = cozy_hud(not a.vanilla_hud)
+    figuren = skins.build()
+    dump(RP / "pack.mcmeta", {"pack": {"description": DESCRIPTION, **RESOURCE_FORMAT}})
+    pack_icon(128).save(RP / "pack.png")
+    biomes = datapack()
+
+    licenses(RP / "LIZENZEN")
+    java_files = [(RP / "pack.mcmeta", "pack.mcmeta"), (RP / "pack.png", "pack.png")]
+    java_files += files_under(RP / "LIZENZEN", "LIZENZEN/")
+    java_files += files_under(ASSETS, "assets/")
+    sha_java = deterministic_zip(java_files, DIST / "Pfotenhain-Java.zip")
+    bedrock_dir = bedrock_pack(manifest, silenced)
+    licenses(bedrock_dir / "LIZENZEN")
+    sha_bedrock = deterministic_zip(files_under(bedrock_dir), DIST / "Pfotenhain-Bedrock.mcpack")
+
+    size = lambda p: f"{p.stat().st_size / 1e6:.1f} MB"
+    print(f"Java-Pack:    dist/Pfotenhain-Java.zip ({size(DIST / 'Pfotenhain-Java.zip')}, sha1 {sha_java})")
+    print(f"Bedrock-Pack: dist/Pfotenhain-Bedrock.mcpack ({size(DIST / 'Pfotenhain-Bedrock.mcpack')}, sha1 {sha_bedrock})")
+    print(f"Sound-Events: {len(events)}, Vanilla-Musik stumm: {len(silenced)}, HUD-Sprites ausgeblendet: {n_hud}")
+    print(f"Schrift: {len(layout['advances'])} Zeichen, Biome: {', '.join(biomes)}, Figuren-Skins: {len(figuren)}")
+
+
+if __name__ == "__main__":
+    main()

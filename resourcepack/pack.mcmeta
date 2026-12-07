@@ -1,0 +1,20 @@
+{
+  "pack": {
+    "description": [
+      {
+        "text": "Pfotenhain",
+        "color": "#e07b39",
+        "bold": true
+      },
+      {
+        "text": " – gemütliches Dorfleben",
+        "color": "#7a5236"
+      }
+    ],
+    "min_format": [
+      97,
+      1
+    ],
+    "max_format": 104
+  }
+}

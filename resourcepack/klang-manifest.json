@@ -1,0 +1,1498 @@
+{
+  "version": 1,
+  "sounds": {
+    "ambiente.abend": {
+      "file": "ambiente/abend",
+      "category": "ambient",
+      "stream": true,
+      "duration_ms": 26000,
+      "title": "abend"
+    },
+    "ambiente.fluss": {
+      "file": "ambiente/fluss",
+      "category": "ambient",
+      "stream": true,
+      "duration_ms": 20000,
+      "title": "fluss"
+    },
+    "ambiente.grillen": {
+      "file": "ambiente/grillen",
+      "category": "ambient",
+      "stream": true,
+      "duration_ms": 22000,
+      "title": "grillen"
+    },
+    "ambiente.kamin": {
+      "file": "ambiente/kamin",
+      "category": "ambient",
+      "stream": true,
+      "duration_ms": 20000,
+      "title": "kamin"
+    },
+    "ambiente.meer": {
+      "file": "ambiente/meer",
+      "category": "ambient",
+      "stream": true,
+      "duration_ms": 24000,
+      "title": "meer"
+    },
+    "ambiente.regen": {
+      "file": "ambiente/regen",
+      "category": "ambient",
+      "stream": true,
+      "duration_ms": 20000,
+      "title": "regen"
+    },
+    "ambiente.voegel_morgen": {
+      "file": "ambiente/voegel_morgen",
+      "category": "ambient",
+      "stream": true,
+      "duration_ms": 26000,
+      "title": "voegel_morgen"
+    },
+    "ambiente.voegel_tag": {
+      "file": "ambiente/voegel_tag",
+      "category": "ambient",
+      "stream": true,
+      "duration_ms": 26000,
+      "title": "voegel_tag"
+    },
+    "ambiente.wind": {
+      "file": "ambiente/wind",
+      "category": "ambient",
+      "stream": true,
+      "duration_ms": 20000,
+      "title": "wind"
+    },
+    "jingle.ausbau": {
+      "file": "jingle/ausbau",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 3981,
+      "peak_db": -6.51,
+      "lufs": -17.0,
+      "title": "Das Haus wächst!"
+    },
+    "jingle.brief": {
+      "file": "jingle/brief",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 2347,
+      "peak_db": -8.7,
+      "lufs": -18.0,
+      "title": "Post ist da"
+    },
+    "jingle.erfolg": {
+      "file": "jingle/erfolg",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 3708,
+      "peak_db": -6.86,
+      "lufs": -17.0,
+      "title": "Geschafft!"
+    },
+    "jingle.fang": {
+      "file": "jingle/fang",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 2534,
+      "peak_db": -6.0,
+      "lufs": -17.0,
+      "title": "Gefangen!"
+    },
+    "jingle.geburtstag": {
+      "file": "jingle/geburtstag",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 6884,
+      "peak_db": -5.6,
+      "lufs": -17.0,
+      "title": "Alles Gute!"
+    },
+    "jingle.gegenstand": {
+      "file": "jingle/gegenstand",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 1991,
+      "peak_db": -5.33,
+      "lufs": -18.0,
+      "title": "Etwas gefunden"
+    },
+    "jingle.museum": {
+      "file": "jingle/museum",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 4717,
+      "peak_db": -8.59,
+      "lufs": -19.0,
+      "title": "Spende ans Museum"
+    },
+    "jingle.neuer_tag": {
+      "file": "jingle/neuer_tag",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 5480,
+      "peak_db": -8.47,
+      "lufs": -19.0,
+      "title": "Ein neuer Tag"
+    },
+    "jingle.schade": {
+      "file": "jingle/schade",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 2916,
+      "peak_db": -6.31,
+      "lufs": -19.0,
+      "title": "Entwischt …"
+    },
+    "jingle.stunde": {
+      "file": "jingle/stunde",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 3508,
+      "peak_db": -10.19,
+      "lufs": -20.0,
+      "title": "Stundenglocke"
+    },
+    "jingle.willkommen": {
+      "file": "jingle/willkommen",
+      "category": "record",
+      "stream": false,
+      "duration_ms": 4455,
+      "peak_db": -11.04,
+      "lufs": -19.0,
+      "title": "Willkommen daheim"
+    },
+    "musik.ankunft": {
+      "file": "musik/ankunft",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 62051,
+      "peak_db": -9.1,
+      "lufs": -18.99,
+      "title": "Ankunft",
+      "bpm": 80,
+      "key": "D major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 27,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 49
+      },
+      "seconds_to_render": 25.6
+    },
+    "musik.laden": {
+      "file": "musik/laden",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 101810,
+      "peak_db": -5.23,
+      "lufs": -18.0,
+      "title": "Kiko & Momos Laden",
+      "bpm": 124,
+      "key": "Bb major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 72,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 215
+      },
+      "seconds_to_render": 32.0
+    },
+    "musik.lagerfeuer": {
+      "file": "musik/lagerfeuer",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 99661,
+      "peak_db": -6.67,
+      "lufs": -19.0,
+      "title": "Rowans Lagerfeuer",
+      "bpm": 88,
+      "key": "G major",
+      "mood": "evening",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 32,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 88
+      },
+      "seconds_to_render": 47.6
+    },
+    "musik.lindengasse": {
+      "file": "musik/lindengasse",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 113016,
+      "peak_db": -6.43,
+      "lufs": -18.0,
+      "title": "Lindengasse (Einkaufsstraße)",
+      "bpm": 112,
+      "key": "F major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 78,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 205
+      },
+      "seconds_to_render": 39.0
+    },
+    "musik.museum": {
+      "file": "musik/museum",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 124220,
+      "peak_db": -6.71,
+      "lufs": -21.0,
+      "title": "Im Museum",
+      "bpm": 70,
+      "key": "D dorian",
+      "mood": "night",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 47,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 93
+      },
+      "seconds_to_render": 44.2
+    },
+    "musik.rathaus": {
+      "file": "musik/rathaus",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 95604,
+      "peak_db": -8.32,
+      "lufs": -19.0,
+      "title": "Im Rathaus",
+      "bpm": 92,
+      "key": "G major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 49,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 105
+      },
+      "seconds_to_render": 34.5
+    },
+    "musik.regen_nacht": {
+      "file": "musik/regen_nacht",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 132879,
+      "peak_db": -7.01,
+      "lufs": -21.0,
+      "title": "Regen in der Nacht",
+      "bpm": 66,
+      "key": "A major",
+      "mood": "night",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 55,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 86
+      },
+      "seconds_to_render": 45.4
+    },
+    "musik.regen_tag": {
+      "file": "musik/regen_tag",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 110235,
+      "peak_db": -8.07,
+      "lufs": -20.0,
+      "title": "Regentropfen am Fenster",
+      "bpm": 80,
+      "key": "C major",
+      "mood": "rain",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 54,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 116
+      },
+      "seconds_to_render": 46.7
+    },
+    "musik.schnee": {
+      "file": "musik/schnee",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 104673,
+      "peak_db": -5.29,
+      "lufs": -19.5,
+      "title": "Schneeflocken",
+      "bpm": 84,
+      "key": "F major",
+      "mood": "snow",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 48,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 98
+      },
+      "seconds_to_render": 47.3
+    },
+    "musik.stunde_00": {
+      "file": "musik/stunde_00",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 129516,
+      "peak_db": -6.42,
+      "lufs": -20.0,
+      "title": "Mitternachtstee",
+      "bpm": 68,
+      "key": "Eb major",
+      "mood": "night",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 38,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 85
+      },
+      "seconds_to_render": 64.5
+    },
+    "musik.stunde_01": {
+      "file": "musik/stunde_01",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 87416,
+      "peak_db": -6.51,
+      "lufs": -21.0,
+      "title": "Glühwürmchen-Wiegenlied",
+      "bpm": 76,
+      "key": "F lydian",
+      "mood": "night",
+      "meter": 3,
+      "melody": {
+        "strong_notes": 34,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 78
+      },
+      "seconds_to_render": 49.7
+    },
+    "musik.stunde_02": {
+      "file": "musik/stunde_02",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 135983,
+      "peak_db": -6.03,
+      "lufs": -21.0,
+      "title": "Sternenstaub",
+      "bpm": 64,
+      "key": "D major",
+      "mood": "night",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 41,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 89
+      },
+      "seconds_to_render": 50.2
+    },
+    "musik.stunde_03": {
+      "file": "musik/stunde_03",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 122390,
+      "peak_db": -8.23,
+      "lufs": -20.0,
+      "title": "Mondschein-Spaziergang",
+      "bpm": 72,
+      "key": "D dorian",
+      "mood": "night",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 47,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 114
+      },
+      "seconds_to_render": 46.8
+    },
+    "musik.stunde_04": {
+      "file": "musik/stunde_04",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 112674,
+      "peak_db": -4.51,
+      "lufs": -20.0,
+      "title": "Frühe Füchse",
+      "bpm": 78,
+      "key": "G major",
+      "mood": "night",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 49,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 109
+      },
+      "seconds_to_render": 46.4
+    },
+    "musik.stunde_05": {
+      "file": "musik/stunde_05",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 104846,
+      "peak_db": -9.03,
+      "lufs": -19.0,
+      "title": "Morgentau",
+      "bpm": 84,
+      "key": "A major",
+      "mood": "morning",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 49,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 106
+      },
+      "seconds_to_render": 53.2
+    },
+    "musik.stunde_06": {
+      "file": "musik/stunde_06",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 95724,
+      "peak_db": -6.8,
+      "lufs": -18.5,
+      "title": "Erste Sonnenstrahlen",
+      "bpm": 92,
+      "key": "D major",
+      "mood": "morning",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 49,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 106
+      },
+      "seconds_to_render": 43.9
+    },
+    "musik.stunde_07": {
+      "file": "musik/stunde_07",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 87979,
+      "peak_db": -3.93,
+      "lufs": -18.0,
+      "title": "Frühstück im Grünen",
+      "bpm": 100,
+      "key": "G major",
+      "mood": "morning",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 41,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 142
+      },
+      "seconds_to_render": 38.5
+    },
+    "musik.stunde_08": {
+      "file": "musik/stunde_08",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 116494,
+      "peak_db": -3.1,
+      "lufs": -17.49,
+      "title": "Pfoten hoch!",
+      "bpm": 108,
+      "key": "C major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 98,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 226
+      },
+      "seconds_to_render": 45.7
+    },
+    "musik.stunde_09": {
+      "file": "musik/stunde_09",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 121025,
+      "peak_db": -2.47,
+      "lufs": -18.0,
+      "title": "Gießkannen-Groove",
+      "bpm": 104,
+      "key": "F major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 64,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 154
+      },
+      "seconds_to_render": 46.4
+    },
+    "musik.stunde_10": {
+      "file": "musik/stunde_10",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 113117,
+      "peak_db": -7.83,
+      "lufs": -18.0,
+      "title": "Sonnige Lichtung",
+      "bpm": 112,
+      "key": "Bb major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 33,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 152
+      },
+      "seconds_to_render": 66.2
+    },
+    "musik.stunde_11": {
+      "file": "musik/stunde_11",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 109076,
+      "peak_db": -4.96,
+      "lufs": -17.5,
+      "title": "Kleine Pause",
+      "bpm": 116,
+      "key": "D major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 65,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 217
+      },
+      "seconds_to_render": 46.9
+    },
+    "musik.stunde_12": {
+      "file": "musik/stunde_12",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 104923,
+      "peak_db": -2.15,
+      "lufs": -17.49,
+      "title": "Mittagssonne",
+      "bpm": 120,
+      "key": "G major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 51,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 120
+      },
+      "seconds_to_render": 47.4
+    },
+    "musik.stunde_13": {
+      "file": "musik/stunde_13",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 90015,
+      "peak_db": -4.1,
+      "lufs": -18.5,
+      "title": "Hängematte",
+      "bpm": 98,
+      "key": "E major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 51,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 116
+      },
+      "seconds_to_render": 39.6
+    },
+    "musik.stunde_14": {
+      "file": "musik/stunde_14",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 93094,
+      "peak_db": -5.35,
+      "lufs": -18.5,
+      "title": "Nachmittagskaffee",
+      "bpm": 94,
+      "key": "F major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 42,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 109
+      },
+      "seconds_to_render": 43.6
+    },
+    "musik.stunde_15": {
+      "file": "musik/stunde_15",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 100454,
+      "peak_db": -6.47,
+      "lufs": -19.0,
+      "title": "Wolkenzählen",
+      "bpm": 88,
+      "key": "C lydian",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 35,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 86
+      },
+      "seconds_to_render": 55.1
+    },
+    "musik.stunde_16": {
+      "file": "musik/stunde_16",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 121537,
+      "peak_db": -7.44,
+      "lufs": -18.0,
+      "title": "Bienen und Blüten",
+      "bpm": 104,
+      "key": "A major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 82,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 217
+      },
+      "seconds_to_render": 36.1
+    },
+    "musik.stunde_17": {
+      "file": "musik/stunde_17",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 97753,
+      "peak_db": -6.24,
+      "lufs": -18.5,
+      "title": "Heimweg",
+      "bpm": 90,
+      "key": "D major",
+      "mood": "evening",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 55,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 106
+      },
+      "seconds_to_render": 45.6
+    },
+    "musik.stunde_18": {
+      "file": "musik/stunde_18",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 102294,
+      "peak_db": -4.11,
+      "lufs": -19.0,
+      "title": "Goldene Stunde",
+      "bpm": 86,
+      "key": "Bb major",
+      "mood": "evening",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 49,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 107
+      },
+      "seconds_to_render": 45.4
+    },
+    "musik.stunde_19": {
+      "file": "musik/stunde_19",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 107592,
+      "peak_db": -7.64,
+      "lufs": -19.5,
+      "title": "Laternen an",
+      "bpm": 82,
+      "key": "Eb major",
+      "mood": "evening",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 49,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 110
+      },
+      "seconds_to_render": 52.3
+    },
+    "musik.stunde_20": {
+      "file": "musik/stunde_20",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 112410,
+      "peak_db": -3.96,
+      "lufs": -20.0,
+      "title": "Abendbrot",
+      "bpm": 78,
+      "key": "G major",
+      "mood": "evening",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 45,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 92
+      },
+      "seconds_to_render": 41.3
+    },
+    "musik.stunde_21": {
+      "file": "musik/stunde_21",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 82584,
+      "peak_db": -4.86,
+      "lufs": -20.0,
+      "title": "Kaminfeuer-Walzer",
+      "bpm": 80,
+      "key": "C major",
+      "mood": "night",
+      "meter": 3,
+      "melody": {
+        "strong_notes": 34,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 84
+      },
+      "seconds_to_render": 32.4
+    },
+    "musik.stunde_22": {
+      "file": "musik/stunde_22",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 125415,
+      "peak_db": -6.45,
+      "lufs": -21.0,
+      "title": "Federleicht",
+      "bpm": 70,
+      "key": "F major",
+      "mood": "night",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 48,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 86
+      },
+      "seconds_to_render": 46.0
+    },
+    "musik.stunde_23": {
+      "file": "musik/stunde_23",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 132847,
+      "peak_db": -7.98,
+      "lufs": -21.0,
+      "title": "Gute Nacht, Pfotenhain",
+      "bpm": 66,
+      "key": "D major",
+      "mood": "night",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 54,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 121
+      },
+      "seconds_to_render": 48.7
+    },
+    "musik.titel": {
+      "file": "musik/titel",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 88320,
+      "peak_db": -5.96,
+      "lufs": -17.5,
+      "title": "Pfotenhain (Hauptthema)",
+      "bpm": 100,
+      "key": "C major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 39,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 92
+      },
+      "seconds_to_render": 59.1
+    },
+    "musik.wolkeninsel": {
+      "file": "musik/wolkeninsel",
+      "category": "music",
+      "stream": true,
+      "duration_ms": 121631,
+      "peak_db": -4.7,
+      "lufs": -18.0,
+      "title": "Wolkeninsel",
+      "bpm": 104,
+      "key": "A major",
+      "mood": "day",
+      "meter": 4,
+      "melody": {
+        "strong_notes": 58,
+        "outside_chord": 0,
+        "ratio": 0.0,
+        "notes": 140
+      },
+      "seconds_to_render": 34.6
+    },
+    "stimme.hell.0": {
+      "file": "stimme/hell_0",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 97,
+      "title": "hell 'ba'"
+    },
+    "stimme.hell.1": {
+      "file": "stimme/hell_1",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 116,
+      "title": "hell 'be'"
+    },
+    "stimme.hell.10": {
+      "file": "stimme/hell_10",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 128,
+      "title": "hell 'so'"
+    },
+    "stimme.hell.11": {
+      "file": "stimme/hell_11",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 123,
+      "title": "hell 'la'"
+    },
+    "stimme.hell.12": {
+      "file": "stimme/hell_12",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 121,
+      "title": "hell 'wu'"
+    },
+    "stimme.hell.13": {
+      "file": "stimme/hell_13",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 129,
+      "title": "hell 'hi'"
+    },
+    "stimme.hell.14": {
+      "file": "stimme/hell_14",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 116,
+      "title": "hell 'da'"
+    },
+    "stimme.hell.15": {
+      "file": "stimme/hell_15",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 126,
+      "title": "hell 'mi'"
+    },
+    "stimme.hell.2": {
+      "file": "stimme/hell_2",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 112,
+      "title": "hell 'bi'"
+    },
+    "stimme.hell.3": {
+      "file": "stimme/hell_3",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 103,
+      "title": "hell 'bo'"
+    },
+    "stimme.hell.4": {
+      "file": "stimme/hell_4",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 132,
+      "title": "hell 'mu'"
+    },
+    "stimme.hell.5": {
+      "file": "stimme/hell_5",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 131,
+      "title": "hell 'na'"
+    },
+    "stimme.hell.6": {
+      "file": "stimme/hell_6",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 134,
+      "title": "hell 'ne'"
+    },
+    "stimme.hell.7": {
+      "file": "stimme/hell_7",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 101,
+      "title": "hell 'po'"
+    },
+    "stimme.hell.8": {
+      "file": "stimme/hell_8",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 113,
+      "title": "hell 'ta'"
+    },
+    "stimme.hell.9": {
+      "file": "stimme/hell_9",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 110,
+      "title": "hell 'ki'"
+    },
+    "stimme.mittel.0": {
+      "file": "stimme/mittel_0",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 105,
+      "title": "mittel 'ba'"
+    },
+    "stimme.mittel.1": {
+      "file": "stimme/mittel_1",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 114,
+      "title": "mittel 'be'"
+    },
+    "stimme.mittel.10": {
+      "file": "stimme/mittel_10",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 134,
+      "title": "mittel 'so'"
+    },
+    "stimme.mittel.11": {
+      "file": "stimme/mittel_11",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 121,
+      "title": "mittel 'la'"
+    },
+    "stimme.mittel.12": {
+      "file": "stimme/mittel_12",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 121,
+      "title": "mittel 'wu'"
+    },
+    "stimme.mittel.13": {
+      "file": "stimme/mittel_13",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 125,
+      "title": "mittel 'hi'"
+    },
+    "stimme.mittel.14": {
+      "file": "stimme/mittel_14",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 104,
+      "title": "mittel 'da'"
+    },
+    "stimme.mittel.15": {
+      "file": "stimme/mittel_15",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 121,
+      "title": "mittel 'mi'"
+    },
+    "stimme.mittel.2": {
+      "file": "stimme/mittel_2",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 108,
+      "title": "mittel 'bi'"
+    },
+    "stimme.mittel.3": {
+      "file": "stimme/mittel_3",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 99,
+      "title": "mittel 'bo'"
+    },
+    "stimme.mittel.4": {
+      "file": "stimme/mittel_4",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 124,
+      "title": "mittel 'mu'"
+    },
+    "stimme.mittel.5": {
+      "file": "stimme/mittel_5",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 127,
+      "title": "mittel 'na'"
+    },
+    "stimme.mittel.6": {
+      "file": "stimme/mittel_6",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 121,
+      "title": "mittel 'ne'"
+    },
+    "stimme.mittel.7": {
+      "file": "stimme/mittel_7",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 108,
+      "title": "mittel 'po'"
+    },
+    "stimme.mittel.8": {
+      "file": "stimme/mittel_8",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 99,
+      "title": "mittel 'ta'"
+    },
+    "stimme.mittel.9": {
+      "file": "stimme/mittel_9",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 114,
+      "title": "mittel 'ki'"
+    },
+    "stimme.piepsig.0": {
+      "file": "stimme/piepsig_0",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 116,
+      "title": "piepsig 'ba'"
+    },
+    "stimme.piepsig.1": {
+      "file": "stimme/piepsig_1",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 104,
+      "title": "piepsig 'be'"
+    },
+    "stimme.piepsig.10": {
+      "file": "stimme/piepsig_10",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 127,
+      "title": "piepsig 'so'"
+    },
+    "stimme.piepsig.11": {
+      "file": "stimme/piepsig_11",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 129,
+      "title": "piepsig 'la'"
+    },
+    "stimme.piepsig.12": {
+      "file": "stimme/piepsig_12",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 123,
+      "title": "piepsig 'wu'"
+    },
+    "stimme.piepsig.13": {
+      "file": "stimme/piepsig_13",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 137,
+      "title": "piepsig 'hi'"
+    },
+    "stimme.piepsig.14": {
+      "file": "stimme/piepsig_14",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 116,
+      "title": "piepsig 'da'"
+    },
+    "stimme.piepsig.15": {
+      "file": "stimme/piepsig_15",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 124,
+      "title": "piepsig 'mi'"
+    },
+    "stimme.piepsig.2": {
+      "file": "stimme/piepsig_2",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 104,
+      "title": "piepsig 'bi'"
+    },
+    "stimme.piepsig.3": {
+      "file": "stimme/piepsig_3",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 102,
+      "title": "piepsig 'bo'"
+    },
+    "stimme.piepsig.4": {
+      "file": "stimme/piepsig_4",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 119,
+      "title": "piepsig 'mu'"
+    },
+    "stimme.piepsig.5": {
+      "file": "stimme/piepsig_5",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 124,
+      "title": "piepsig 'na'"
+    },
+    "stimme.piepsig.6": {
+      "file": "stimme/piepsig_6",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 117,
+      "title": "piepsig 'ne'"
+    },
+    "stimme.piepsig.7": {
+      "file": "stimme/piepsig_7",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 103,
+      "title": "piepsig 'po'"
+    },
+    "stimme.piepsig.8": {
+      "file": "stimme/piepsig_8",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 101,
+      "title": "piepsig 'ta'"
+    },
+    "stimme.piepsig.9": {
+      "file": "stimme/piepsig_9",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 97,
+      "title": "piepsig 'ki'"
+    },
+    "stimme.rau.0": {
+      "file": "stimme/rau_0",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 100,
+      "title": "rau 'ba'"
+    },
+    "stimme.rau.1": {
+      "file": "stimme/rau_1",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 113,
+      "title": "rau 'be'"
+    },
+    "stimme.rau.10": {
+      "file": "stimme/rau_10",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 125,
+      "title": "rau 'so'"
+    },
+    "stimme.rau.11": {
+      "file": "stimme/rau_11",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 133,
+      "title": "rau 'la'"
+    },
+    "stimme.rau.12": {
+      "file": "stimme/rau_12",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 130,
+      "title": "rau 'wu'"
+    },
+    "stimme.rau.13": {
+      "file": "stimme/rau_13",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 127,
+      "title": "rau 'hi'"
+    },
+    "stimme.rau.14": {
+      "file": "stimme/rau_14",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 115,
+      "title": "rau 'da'"
+    },
+    "stimme.rau.15": {
+      "file": "stimme/rau_15",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 115,
+      "title": "rau 'mi'"
+    },
+    "stimme.rau.2": {
+      "file": "stimme/rau_2",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 111,
+      "title": "rau 'bi'"
+    },
+    "stimme.rau.3": {
+      "file": "stimme/rau_3",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 97,
+      "title": "rau 'bo'"
+    },
+    "stimme.rau.4": {
+      "file": "stimme/rau_4",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 116,
+      "title": "rau 'mu'"
+    },
+    "stimme.rau.5": {
+      "file": "stimme/rau_5",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 126,
+      "title": "rau 'na'"
+    },
+    "stimme.rau.6": {
+      "file": "stimme/rau_6",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 129,
+      "title": "rau 'ne'"
+    },
+    "stimme.rau.7": {
+      "file": "stimme/rau_7",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 98,
+      "title": "rau 'po'"
+    },
+    "stimme.rau.8": {
+      "file": "stimme/rau_8",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 114,
+      "title": "rau 'ta'"
+    },
+    "stimme.rau.9": {
+      "file": "stimme/rau_9",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 104,
+      "title": "rau 'ki'"
+    },
+    "stimme.tief.0": {
+      "file": "stimme/tief_0",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 101,
+      "title": "tief 'ba'"
+    },
+    "stimme.tief.1": {
+      "file": "stimme/tief_1",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 99,
+      "title": "tief 'be'"
+    },
+    "stimme.tief.10": {
+      "file": "stimme/tief_10",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 138,
+      "title": "tief 'so'"
+    },
+    "stimme.tief.11": {
+      "file": "stimme/tief_11",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 130,
+      "title": "tief 'la'"
+    },
+    "stimme.tief.12": {
+      "file": "stimme/tief_12",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 125,
+      "title": "tief 'wu'"
+    },
+    "stimme.tief.13": {
+      "file": "stimme/tief_13",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 139,
+      "title": "tief 'hi'"
+    },
+    "stimme.tief.14": {
+      "file": "stimme/tief_14",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 110,
+      "title": "tief 'da'"
+    },
+    "stimme.tief.15": {
+      "file": "stimme/tief_15",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 115,
+      "title": "tief 'mi'"
+    },
+    "stimme.tief.2": {
+      "file": "stimme/tief_2",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 102,
+      "title": "tief 'bi'"
+    },
+    "stimme.tief.3": {
+      "file": "stimme/tief_3",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 116,
+      "title": "tief 'bo'"
+    },
+    "stimme.tief.4": {
+      "file": "stimme/tief_4",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 119,
+      "title": "tief 'mu'"
+    },
+    "stimme.tief.5": {
+      "file": "stimme/tief_5",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 132,
+      "title": "tief 'na'"
+    },
+    "stimme.tief.6": {
+      "file": "stimme/tief_6",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 124,
+      "title": "tief 'ne'"
+    },
+    "stimme.tief.7": {
+      "file": "stimme/tief_7",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 115,
+      "title": "tief 'po'"
+    },
+    "stimme.tief.8": {
+      "file": "stimme/tief_8",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 105,
+      "title": "tief 'ta'"
+    },
+    "stimme.tief.9": {
+      "file": "stimme/tief_9",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 108,
+      "title": "tief 'ki'"
+    },
+    "ui.auswahl": {
+      "file": "ui/auswahl",
+      "category": "master",
+      "stream": false,
+      "duration_ms": 931,
+      "peak_db": -6.69,
+      "lufs": null
+    },
+    "ui.bestaetigen": {
+      "file": "ui/bestaetigen",
+      "category": "master",
+      "stream": false,
+      "duration_ms": 1311,
+      "peak_db": -5.62,
+      "lufs": -18.0
+    },
+    "ui.dialog_oeffnen": {
+      "file": "ui/dialog_oeffnen",
+      "category": "master",
+      "stream": false,
+      "duration_ms": 1097,
+      "peak_db": -7.51,
+      "lufs": -18.0
+    },
+    "ui.dialog_schliessen": {
+      "file": "ui/dialog_schliessen",
+      "category": "master",
+      "stream": false,
+      "duration_ms": 1186,
+      "peak_db": -11.15,
+      "lufs": -18.0
+    },
+    "ui.dialog_weiter": {
+      "file": "ui/dialog_weiter",
+      "category": "master",
+      "stream": false,
+      "duration_ms": 1031,
+      "peak_db": -5.68,
+      "lufs": -18.0
+    },
+    "ui.fehler": {
+      "file": "ui/fehler",
+      "category": "master",
+      "stream": false,
+      "duration_ms": 1239,
+      "peak_db": -2.69,
+      "lufs": -18.0
+    },
+    "ui.kaufen": {
+      "file": "ui/kaufen",
+      "category": "master",
+      "stream": false,
+      "duration_ms": 1237,
+      "peak_db": -6.62,
+      "lufs": -18.0
+    },
+    "ui.muenze": {
+      "file": "ui/muenze",
+      "category": "master",
+      "stream": false,
+      "duration_ms": 1092,
+      "peak_db": -1.77,
+      "lufs": -18.04
+    },
+    "ui.seite": {
+      "file": "ui/seite",
+      "category": "master",
+      "stream": false,
+      "duration_ms": 280,
+      "title": "Papier"
+    }
+  }
+}

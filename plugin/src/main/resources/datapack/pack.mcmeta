@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Pfotenhain: Jahreszeiten-Biome ohne Vanilla-Musik",
+    "min_format": [
+      121,
+      0
+    ],
+    "max_format": 129
+  }
+}

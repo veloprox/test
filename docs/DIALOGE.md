@@ -1,0 +1,118 @@
+# Dialoge und Figuren schreiben
+
+Alle Texte liegen nach dem ersten Start in `plugins/Pfotenhain/`:
+
+- `npcs.yml`: die Figuren (Name, Tierart, Stimme, Skin, Begrüßung)
+- `dialoge/*.yml`: die Gespräche. Jede `.yml`-Datei im Ordner wird geladen, auch in Unterordnern.
+
+Nach Änderungen `/pfote neuladen`. Fehler (fehlende Ziele, kaputtes YAML) stehen in der Konsole.
+Mit `/pfote dialog <id>` startest du jeden Dialog direkt zum Testen.
+
+## Eine Figur anlegen
+
+```yaml
+# npcs.yml
+mira:
+  name: Mira
+  art: Fennek-Füchsin       # steht klein unter dem Namen
+  farbe: "#e07b39"          # Namensschild in der Dialogbox
+  stimme: hell              # piepsig, hell, mittel, tief, rau
+  tonhoehe: 1.15            # 1.0 = normal
+  tempo: 1.0                # Sprechtempo: 0.5 = sehr gemütlich, 1.25 = flott
+  skin: pfotenhain:entity/npc/mira   # = assets/pfotenhain/textures/entity/npc/mira.png im Paket
+  schmal: true              # schmale Arme
+  dialog: mira.gruss        # Begrüßung (Varianten siehe unten)
+  erstes-treffen: mira.willkommen    # nur beim allerersten Gespräch
+```
+
+Die Position setzt du im Spiel mit `/pfote npc setzen <id>`. Die Figur schaut dann Spieler in der Nähe
+an, kann nicht verletzt werden und spricht nach einem Rechtsklick.
+
+## Ein Dialog
+
+```yaml
+mira.fragen:
+  sprecher: mira
+  seiten:
+    - "Eine einfache Seite. Lange Texte werden automatisch umgebrochen und aufgeteilt."
+    - text: "Eine Seite mit Antworten?"
+      aktion: ["klang:ui.muenze"]          # passiert, sobald die Seite erscheint
+      auswahl:                              # höchstens 4 Antworten, kurz halten
+        - text: "Ja!"
+          weiter: mira.ja                   # springt zu einem anderen Dialog
+        - text: "Erzähl was!"
+          weiter: [mira.witz.1, mira.witz.2]   # Liste = zufällig einer davon
+        - text: "Tschüss!"
+          aktion: ["jingle:schade"]
+  danach: mira.tschuess        # nach der letzten Seite (auch als Liste möglich)
+  aktion: ["flag:mira_gefragt"]   # nach der letzten Seite
+```
+
+Der `sprecher` bestimmt Namensschild, Farbe und Stimme. Wechselt der Sprecher mitten im Gespräch
+(Kiko gibt an Momo ab), ändert sich das Namensschild automatisch.
+
+## Begrüßungen mit Varianten
+
+Steht bei einer Figur `dialog: mira.gruss`, sucht das Plugin in dieser Reihenfolge:
+
+1. **Erstes Treffen**: `erstes-treffen` aus `npcs.yml`, solange der Spieler die Figur noch nie
+   gesprochen hat.
+2. **Feste Termine** (haben Vorrang): `mira.gruss.samstag.abend`, dann `mira.gruss.samstag`.
+3. **Zufall mit Gewichtung** unter allen vorhandenen Varianten:
+
+| Variante | Gewicht | Wann |
+|---|---|---|
+| `mira.gruss.regen`, `.schnee` | 3 | bei Regen oder Schnee |
+| `mira.gruss.kirschbluete` | 3 | 1. bis 10. April |
+| `mira.gruss.morgen`, `.tag`, `.abend`, `.nacht` | 2 | 5–10, 10–17, 17–21 und 21–5 Uhr |
+| `mira.gruss.fruehling`, `.sommer`, `.herbst`, `.winter` | 1 | je nach Jahreszeit |
+| `mira.gruss` | 1 | immer |
+
+Jede Variante darf Geschwister mit Nummern haben (`mira.gruss.tag.2`, `.3` … bis `.9`), die sich das
+Gewicht ihrer Gruppe teilen. Dieselbe Begrüßung kommt nie zweimal direkt hintereinander.
+
+## Platzhalter
+
+| Platzhalter | Beispiel |
+|---|---|
+| `{spieler}` | Lena |
+| `{stadt}` | Pfotenhain |
+| `{npc}` | Mira |
+| `{gruss}` | Guten Morgen / Hallo / Guten Abend |
+| `{abschied}` | Einen schönen Tag noch / Bis später / Schönen Abend noch / Schlaf gut |
+| `{uhrzeit}` | 21:30 |
+| `{wochentag}` | Donnerstag |
+| `{datum}` | 10. Dezember |
+| `{jahreszeit}` | Winter |
+| `{wetter}` | sonnig / sternenklar / regnerisch / verschneit |
+| `{vorhersage}` | Gegen 14 Uhr soll es anfangen zu schneien! |
+| `{steuerung}` | erklärt die Steuerung (auf Java und Bedrock jeweils passend) |
+
+**Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
+`{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
+`{haus}` `{mond}` `{stempel}` `{uhr}`. Bedrock bekommt passende Zeichen (♥ ★ ☀ …) oder Wörter
+(`{eichel}` → „Eicheln“). Schreib deshalb „für 100 {eichel}“ und nicht „für 100 {eichel} Eicheln“.
+
+## Aktionen
+
+| Aktion | Wirkung |
+|---|---|
+| `jingle:<name>` | Kurzes Musikstück, z. B. `jingle:willkommen`, `jingle:erfolg`, `jingle:schade` |
+| `klang:<id>` | Beliebiger Klang aus dem Paket, z. B. `klang:ui.muenze` |
+| `musik:<stück>` | Spielt ein Stück einmal ganz, danach geht die normale Musik weiter (z. B. `musik:lagerfeuer`) |
+| `musik:<stück> dauerhaft` | Bleibt, bis `musik:auto` kommt |
+| `musik:auto` | Zurück zur automatischen Musik |
+| `flag:<name>` / `flag:-<name>` | Merkt sich etwas pro Spieler bzw. vergisst es wieder |
+| `nachricht:<text>` | Chatnachricht an den Spieler |
+| `befehl:<befehl>` | Konsolenbefehl, `{spieler}` wird ersetzt (z. B. `befehl:give {spieler} cookie 3`) |
+| `ende` | Gespräch sofort beenden |
+
+## Was die Tests prüfen
+
+`./gradlew test` lädt alle mitgelieferten Dialoge und meldet einen Fehler, wenn:
+
+- ein Ziel (`weiter`, `danach`) oder ein Sprecher fehlt,
+- ein Platzhalter unbekannt ist oder ein Zeichen nicht in der Dialogschrift existiert,
+- eine Antwort breiter als 150 Pixel ist oder eine Seite mehr als drei Bildschirme füllt,
+- eine Aktion auf einen Klang oder ein Musikstück zeigt, das es nicht gibt,
+- ein Dialog nirgends erreichbar ist.
