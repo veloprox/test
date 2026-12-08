@@ -1,0 +1,94 @@
+# Die Läden von Pfotenhain. Alle Preise in Eicheln.
+#
+# Ein Angebot ist entweder ein Pfotenhain-Gegenstand (item: netz) oder ein Minecraft-Material
+# (material: LANTERN). "menge" = so viele gibt es pro Kauf. Jeden Tag wählt der Laden "taeglich"
+# Angebote aus "auswahl" aus. Am nächsten Tag (echter Kalendertag) gibt es neue.
+#
+# Geöffnet wird ein Laden über eine Dialog-Aktion: laden:kaufen <id>, z. B. laden:kaufen kiko
+
+laeden:
+  kiko:
+    titel: "Kikos Laden"
+    immer:
+      - {item: netz, preis: 400}
+      - {material: FISHING_ROD, preis: 400}
+      - {material: STONE_SHOVEL, preis: 400}
+    taeglich: 6
+    auswahl:
+      - {material: LANTERN, preis: 350}
+      - {material: CAMPFIRE, preis: 600}
+      - {material: BARREL, preis: 400}
+      - {material: CHEST, preis: 300}
+      - {material: FLOWER_POT, preis: 150}
+      - {material: BOOKSHELF, preis: 900}
+      - {material: LECTERN, preis: 600}
+      - {material: PAINTING, preis: 700}
+      - {material: ITEM_FRAME, preis: 250}
+      - {material: BELL, preis: 2400}
+      - {material: JUKEBOX, preis: 1800}
+      - {material: LOOM, preis: 500}
+      - {material: CANDLE, menge: 4, preis: 200}
+      - {material: OAK_FENCE, menge: 8, preis: 200}
+      - {material: WHITE_WOOL, menge: 8, preis: 160}
+      - {material: PINK_CARPET, menge: 8, preis: 200}
+      - {material: LIGHT_BLUE_CARPET, menge: 8, preis: 200}
+      - {material: LIME_CARPET, menge: 8, preis: 200}
+      - {material: ORANGE_CARPET, menge: 8, preis: 200}
+      - {material: GLASS, menge: 16, preis: 300}
+      - {material: OAK_PLANKS, menge: 32, preis: 250}
+      - {material: CHERRY_PLANKS, menge: 32, preis: 350}
+      - {material: BRICKS, menge: 16, preis: 500}
+      - {material: TERRACOTTA, menge: 16, preis: 300}
+      - {material: BAMBOO, menge: 16, preis: 200}
+
+  juniper:
+    titel: "Junipers Gärtnerei"
+    immer:
+      - {material: OAK_SAPLING, preis: 200}
+      - {material: BIRCH_SAPLING, preis: 200}
+      - {material: BONE_MEAL, menge: 8, preis: 250}
+    taeglich: 6
+    auswahl:
+      - {material: CHERRY_SAPLING, preis: 320}
+      - {material: SPRUCE_SAPLING, preis: 200}
+      - {material: AZALEA, preis: 400}
+      - {material: FLOWERING_AZALEA, preis: 500}
+      - {material: DANDELION, menge: 4, preis: 80}
+      - {material: POPPY, menge: 4, preis: 80}
+      - {material: CORNFLOWER, menge: 4, preis: 100}
+      - {material: ALLIUM, menge: 4, preis: 100}
+      - {material: AZURE_BLUET, menge: 4, preis: 100}
+      - {material: OXEYE_DAISY, menge: 4, preis: 100}
+      - {material: LILY_OF_THE_VALLEY, menge: 4, preis: 120}
+      - {material: PINK_TULIP, menge: 4, preis: 120}
+      - {material: RED_TULIP, menge: 4, preis: 120}
+      - {material: ORANGE_TULIP, menge: 4, preis: 120}
+      - {material: WHITE_TULIP, menge: 4, preis: 120}
+      - {material: SUNFLOWER, menge: 2, preis: 160}
+      - {material: PEONY, menge: 2, preis: 160}
+      - {material: LILAC, menge: 2, preis: 160}
+      - {material: ROSE_BUSH, menge: 2, preis: 160}
+      - {material: LILY_PAD, menge: 4, preis: 120}
+      - {material: SWEET_BERRIES, menge: 4, preis: 200}
+      - {material: PUMPKIN_SEEDS, menge: 4, preis: 300}
+      - {material: MELON_SEEDS, menge: 4, preis: 300}
+
+# Was Kiko außer Pfotenhain-Gegenständen ankauft (Preis pro Stück)
+ankauf:
+  APPLE: 40
+  SWEET_BERRIES: 10
+  PUMPKIN: 80
+  MELON_SLICE: 10
+  WHEAT: 15
+  CARROT: 15
+  POTATO: 15
+  BEETROOT: 15
+  HONEYCOMB: 60
+  HONEY_BOTTLE: 120
+  COD: 30
+  SALMON: 40
+  TROPICAL_FISH: 80
+  NAUTILUS_SHELL: 500
+  AMETHYST_SHARD: 50
+  EMERALD: 200
+  DIAMOND: 600

@@ -1,0 +1,166 @@
+# Dr. Tamsin, Gürteltier und Kuratorin des Museums. Siezt alle, liebt Schildchen, Ordnung und
+# sehr alte Steine. Vor Insekten rollt sie sich ein, nimmt sie aber tapfer als Spende an.
+#
+# Das Museum gehört allen auf dem Server: Jede Art wird einmal ausgestellt, mit dem Namen der Person,
+# die sie gespendet hat. Die Aktionen museum:spenden, museum:bestimmen und museum:stand springen je
+# nach Spielstand zu den passenden Dialogen weiter unten (tamsin.spenden.*, tamsin.bestimmen.*,
+# tamsin.stand.*). Deren Platzhalter setzt das Plugin: {fossilien}, {fossil_text}, {museum_*}.
+
+# ---- Kennenlernen --------------------------------------------------------------------------------
+
+tamsin.kennenlernen:
+  sprecher: tamsin
+  seiten:
+    - "Oh! Ein Besuch! Guten Tag! Dr. Tamsin, Kuratorin des Museums von {stadt}. Sehr erfreut!"
+    - "Unser Museum hat gerade erst eröffnet. Die Säle sind noch leer. Sehr ordentlich leer! Aber mit Ihrer Hilfe füllen wir sie."
+    - "Bringen Sie mir Fische, Insekten und Fossilien. Jede Art stellen wir einmal aus, mit Ihrem Namen auf dem Schildchen. {stern}"
+    - "Fossilien schlummern in Ihrer Stadt im Boden. Achten Sie auf kleine Erdhügel und graben Sie mit einer Schaufel. Ich bestimme die Funde dann für Sie."
+    - "Insekten nehme ich übrigens auch. Tapfer. Mit geschlossenen Augen. Wenn ich mich dabei einrolle, ist das rein wissenschaftlich. {kaefer}"
+  danach: tamsin.fragen
+
+# ---- Begrüßungen ---------------------------------------------------------------------------------
+
+tamsin.gruss:
+  sprecher: tamsin
+  seiten:
+    - "{gruss}, {spieler}! Wussten Sie, dass Gürteltiere sich zu einer Kugel rollen können? Ich mache es nur im Notfall."
+  danach: tamsin.fragen
+
+tamsin.gruss.2:
+  sprecher: tamsin
+  seiten:
+    - "Ich habe heute ein Fossil katalogisiert! Es war ein Stein. Aber ein sehr alter Stein. Das zählt."
+  danach: tamsin.fragen
+
+tamsin.gruss.3:
+  sprecher: tamsin
+  seiten:
+    - "Ich habe alle Schildchen neu ausgerichtet. Jetzt stehen sie exakt parallel. Niemandem wird es auffallen. Mir schon. {stempel}"
+  danach: tamsin.fragen
+
+tamsin.gruss.morgen:
+  sprecher: tamsin
+  seiten:
+    - "{gruss}, {spieler}! Ich poliere gerade die Vitrinen. Jeden Morgen. Man sieht sich darin so schön. Rein beruflich, versteht sich."
+  danach: tamsin.fragen
+
+tamsin.gruss.nacht:
+  sprecher: tamsin
+  seiten:
+    - "Nachts ist das Museum am schönsten. Ganz still. Nur die Ausstellungsstücke und ich. Und die Uhr. Tick. Tack. {uhr}"
+  danach: tamsin.fragen
+
+tamsin.gruss.regen:
+  sprecher: tamsin
+  seiten:
+    - "Regenwetter! Perfekt für einen Museumsbesuch. Und für Regenwürmer. Die stellen wir aber nicht aus. Ich habe gefragt. {regen}"
+  danach: tamsin.fragen
+
+tamsin.gruss.sommer:
+  sprecher: tamsin
+  seiten:
+    - "Sommer … Die Zeit der Insekten. Überall summt es. Ich bleibe drinnen. Bei den Fossilien. Die summen nicht. {kaefer}"
+  danach: tamsin.fragen
+
+tamsin.gruss.winter:
+  sprecher: tamsin
+  seiten:
+    - "Im Winter kommen viele zu uns, um sich aufzuwärmen. Dabei schauen sie sogar die Fossilien an. Manchmal. {schnee}"
+  danach: tamsin.fragen
+
+# ---- Was darf es sein? ---------------------------------------------------------------------------
+
+tamsin.fragen:
+  sprecher: tamsin
+  seiten:
+    - text: "Was darf es sein? Eine Spende? Ein Fund zum Bestimmen?"
+      auswahl:
+        - text: "Etwas spenden"
+          aktion: museum:spenden
+        - text: "Funde bestimmen"
+          aktion: museum:bestimmen
+        - text: "Wie weit sind wir?"
+          aktion: museum:stand
+        - text: "Nur schauen."
+          weiter: tamsin.tschuess
+
+tamsin.tschuess:
+  sprecher: tamsin
+  seiten:
+    - "{abschied}, {spieler}! Und schauen Sie beim Spazierengehen ruhig öfter auf den Boden. Dort liegt Geschichte! {stern}"
+
+# ---- Spenden -------------------------------------------------------------------------------------
+
+tamsin.spenden.nichts:
+  sprecher: tamsin
+  seiten:
+    - "Hm. Ich sehe nichts, was dem Museum noch fehlt. Was wir schon ausstellen, behalten Sie am besten. Oder Sie verkaufen es bei Kiko!"
+    - "Und unbestimmte Fossilien muss ich erst bestimmen. Dann wissen wir, ob sie uns noch fehlen."
+  danach: tamsin.fragen
+
+tamsin.spenden.danke:
+  sprecher: tamsin
+  seiten:
+    - "Wunderbar! Vielen herzlichen Dank! Ich richte die neuen Stücke sofort ein. Mit Schildchen. Und Ihrem Namen darauf! {stern}"
+    - "Schauen Sie sich die Ausstellung ruhig gleich an. Nur bitte nicht an die Vitrinen tippen. Ich habe sie heute schon poliert."
+
+tamsin.spenden.danke.kaefer:
+  sprecher: tamsin
+  seiten:
+    - "Vielen Dank! Wirklich! Auch für das … Insekt. Ich habe es ganz ruhig in seine Vitrine gesetzt. {kaefer}"
+    - "Und mich danach nur ganz kurz eingerollt. Ganz kurz! Das zählt nicht. Ihr Name steht natürlich auf dem Schildchen. {stern}"
+
+# ---- Fossilien bestimmen -------------------------------------------------------------------------
+
+tamsin.bestimmen.nichts:
+  sprecher: tamsin
+  seiten:
+    - "Sie haben gar kein unbestimmtes Fossil dabei. Fossilien schlummern in Ihrer Stadt im Boden: Achten Sie auf kleine Erdhügel und nehmen Sie eine Schaufel mit."
+    - "Jeden Tag liegen woanders neue. Die Erde ist da sehr großzügig. {blatt}"
+  danach: tamsin.fragen
+
+tamsin.bestimmen.eins:
+  sprecher: tamsin
+  seiten:
+    - "Einen Moment … Lupe … Pinsel … Aha! Sie haben {fossilien} gefunden!"
+    - "{fossil_text}"
+    - "Sie dürfen es behalten. Oder Sie spenden es dem Museum. Ich würde mich sehr freuen! {stern}"
+  danach: tamsin.fragen
+
+tamsin.bestimmen.viele:
+  sprecher: tamsin
+  seiten:
+    - "So viele Funde! Einen Moment … Lupe … Pinsel … Bürstchen … So! Sie haben {fossilien} gefunden!"
+    - "Sie dürfen alles behalten. Oder spenden! Gerade über die Stücke, die uns noch fehlen, würde ich mich sehr freuen. {stern}"
+  danach: tamsin.fragen
+
+# ---- Wie weit ist das Museum? --------------------------------------------------------------------
+
+tamsin.stand.leer:
+  sprecher: tamsin
+  seiten:
+    - "Noch steht kein einziges Stück in den Vitrinen. Nur Schildchen. Sehr schöne Schildchen! Mit Ausstellungsstücken wären sie aber noch schöner."
+    - "Wenn Sie etwas fangen oder ausgraben: Bringen Sie es mir! Jede Art stellen wir einmal aus. {stern}"
+  danach: tamsin.fragen
+
+tamsin.stand:
+  sprecher: tamsin
+  seiten:
+    - "Unser Museum zeigt schon {museum_gesamt} Stücke! Fische: {museum_fische}. Insekten: {museum_insekten}. Fossilien: {museum_fossilien}."
+    - text: "Es fehlen noch {museum_fehlt}. Für jedes fehlende Stück habe ich schon ein Schildchen geschrieben. Für alle Fälle."
+      auswahl:
+        - text: "Sammlung ansehen"
+          aktion: museum:sammlung
+        - text: "Weiter so!"
+          weiter: tamsin.tschuess
+
+tamsin.stand.komplett:
+  sprecher: tamsin
+  seiten:
+    - "Alle {museum_gesamt} Stücke! Jeder Fisch, jedes Insekt, jedes Fossil! Unser Museum ist vollständig!"
+    - text: "Ich … ich muss mich kurz einrollen. Vor Freude! Danke, {spieler}. Danke an alle in {stadt}! {herz}"
+      auswahl:
+        - text: "Sammlung ansehen"
+          aktion: museum:sammlung
+        - text: "Gern geschehen!"
+          weiter: tamsin.tschuess

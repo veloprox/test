@@ -1,11 +1,13 @@
 # Juniper, Schildkrötenfrosch und Gärtnerin. Spricht sehr langsam (tempo: 0.5 in npcs.yml),
 # denkt in Samen und Jahreszeiten. Gräbt sich im Sommer gern in die kühle Erde ein.
+# Verkauft Setzlinge, Blumen und Samen (laden.yml, Laden "juniper"), jeden Tag andere.
 
 juniper.kennenlernen:
   sprecher: juniper
   seiten:
     - "Oh … hallo. … Ich bin … Juniper."
     - "Ich kümmere mich … um die Gärtnerei. … Und um alles … was wächst. {blatt}"
+    - "Setzlinge … Blumen … Samen. … Du bekommst sie bei mir. … Jeden Tag … blüht etwas anderes."
     - "Weißt du … Worte sind wie Samen. … Man sollte sie gut auswählen … bevor man sie pflanzt."
     - text: "Hm. … Hast du … eine Frage?"
       auswahl:
@@ -103,12 +105,21 @@ juniper.fragen:
   seiten:
     - text: "Hm? …"
       auswahl:
+        - text: "Ich möchte pflanzen!"
+          weiter: juniper.laden
         - text: "Hast du einen Tipp?"
           weiter: [juniper.tipp.1, juniper.tipp.2, juniper.tipp.3, juniper.tipp.4]
         - text: "Wie wird das Wetter?"
           weiter: juniper.wetter
         - text: "Bis bald!"
           weiter: juniper.tschuess
+
+juniper.laden:
+  sprecher: juniper
+  seiten:
+    - "Ah … du möchtest … etwas pflanzen. … Das freut mich. {blume}"
+    - "Schau dich um. … In Ruhe. … Die Pflanzen … haben auch keine Eile."
+  aktion: laden:kaufen juniper
 
 juniper.tipp.1:
   sprecher: juniper

@@ -1,0 +1,115 @@
+# Gegenstände von Pfotenhain (Fische und Insekten stehen in kreaturen.yml).
+#
+#   name    Anzeigename
+#   genus   m / f / n
+#   preis   So viele Eicheln zahlt Kiko dafür (0 = kauft er nicht an)
+#   stapel  So viele passen auf einen Stapel (Standard 16)
+#   text    Fossilien: Das erzählt Dr. Tamsin beim Bestimmen. Sonst: Beschreibung im Tooltip.
+#
+# Jeder Gegenstand braucht ein Bild im Ressourcenpaket (pfotenhain:item/<id>), gezeichnet von
+# tools/pack/items.py. Für Bedrock gibt es dazu eine Geyser-Zuordnung (dist/geyser/).
+
+fossilien:
+  ammonit:
+    name: Ammonit
+    genus: m
+    preis: 1100
+    text: "Ein Ammonit! Ein Meerestier mit Spiralhaus. Es schwamm hier herum, lange bevor es Wiesen gab."
+  trilobit:
+    name: Trilobit
+    genus: m
+    preis: 1300
+    text: "Ein Trilobit! Er krabbelte vor 500 Millionen Jahren über den Meeresboden. Er hatte mehr Beine als ich Socken."
+  bernstein:
+    name: Bernstein
+    genus: m
+    preis: 1200
+    text: "Bernstein! Versteinertes Baumharz. Und da drin steckt ein winziger Käfer … Ich schaue lieber nicht so genau hin."
+  haizahn:
+    name: Haizahn
+    genus: m
+    preis: 1000
+    text: "Ein Haizahn! Haie verlieren ständig Zähne und bekommen einfach neue. Das hätte ich auch gern."
+  saurierspur:
+    name: Saurierspur
+    genus: f
+    preis: 2500
+    text: "Eine Saurierspur! Hier ist vor sehr langer Zeit ein Saurier entlanggestapft. Schuhgröße 58, schätze ich."
+  farnabdruck:
+    name: Farnabdruck
+    genus: m
+    preis: 900
+    text: "Ein Farnabdruck! Farne gab es schon, als Saurier durch die Wälder liefen. Sie haben sich kaum verändert. Sehr beständig."
+  seeigel:
+    name: Versteinerter Seeigel
+    genus: m
+    preis: 800
+    text: "Ein versteinerter Seeigel! Manche nennen ihn Donnerstein. Mit Donner hat er aber gar nichts zu tun."
+  saebelzahn:
+    name: Säbelzahnschädel
+    genus: m
+    preis: 5000
+    text: "Ein Säbelzahnschädel! Eine Großkatze mit sehr langen Eckzähnen. Gut, dass sie heute nur noch im Museum wohnt."
+  mammutzahn:
+    name: Mammutzahn
+    genus: m
+    preis: 3000
+    text: "Ein Mammutzahn! Mammuts waren zottelige Riesen der Eiszeit. Dieser Zahn hat sicher viele Wiesen zermahlen."
+  urvogelfeder:
+    name: Urvogelfeder
+    genus: f
+    preis: 4000
+    text: "Eine Urvogelfeder! Halb Saurier, halb Vogel. Man sieht ihr das Abenteuer richtig an."
+
+kram:
+  fossil_unbestimmt:
+    name: Unbestimmtes Fossil
+    genus: n
+    preis: 0
+    text: "Was das wohl ist? Dr. Tamsin im Museum weiß es bestimmt."
+  stiefel:
+    name: Alter Stiefel
+    genus: m
+    preis: 10
+    text: "Wo wohl der zweite ist?"
+  dose:
+    name: Leere Dose
+    genus: f
+    preis: 10
+    text: "Gehört eigentlich in den Müll."
+  seetang:
+    name: Seetang
+    genus: m
+    preis: 60
+    text: "Riecht nach Meer."
+
+werkzeug:
+  netz:
+    name: Kescher
+    genus: m
+    preis: 100
+    stapel: 1
+    text: "Zum Insektenfangen: anvisieren und klicken. Nicht rennen, sonst fliegen sie weg!"
+
+# Bilder für Menüs und Markierungen in der Welt (nicht zum Verkaufen)
+gui:
+  eichelbeutel:
+    name: Geldbeutel
+  knopf_ok:
+    name: Bestätigen
+  knopf_nein:
+    name: Abbrechen
+  unbekannt:
+    name: Unbekannt
+  pfeil_links:
+    name: Zurück
+  pfeil_rechts:
+    name: Weiter
+  haus:
+    name: Nach Hause
+  dorf:
+    name: Nach Pfotenhain
+  fahrkarte:
+    name: Fahrkarte
+  grabstelle:
+    name: Grabstelle

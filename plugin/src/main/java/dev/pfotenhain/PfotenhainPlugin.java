@@ -6,23 +6,47 @@ import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.dialog.DialogListener;
 import dev.pfotenhain.dialog.DialogLoader;
 import dev.pfotenhain.dialog.hud.HudLayout;
+import dev.pfotenhain.gui.MenueListener;
+import dev.pfotenhain.item.ItemCatalog;
+import dev.pfotenhain.item.ItemDef;
+import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.klang.SoundCatalog;
+import dev.pfotenhain.museum.MuseumService;
 import dev.pfotenhain.musik.AmbienceDirector;
 import dev.pfotenhain.musik.MusicDirector;
+import dev.pfotenhain.natur.AngelService;
+import dev.pfotenhain.natur.Fang;
+import dev.pfotenhain.natur.FossilService;
+import dev.pfotenhain.natur.InsektenService;
+import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.npc.NpcRegistry;
 import dev.pfotenhain.npc.NpcService;
 import dev.pfotenhain.ort.PlaceRegistry;
 import dev.pfotenhain.pack.ResourcePackService;
 import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.spieler.PlayerPrefs;
+import dev.pfotenhain.spieler.SpielstandService;
+import dev.pfotenhain.stadt.Gemuetlich;
+import dev.pfotenhain.stadt.Stadt;
+import dev.pfotenhain.stadt.StadtSchutz;
+import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.wirtschaft.Eicheln;
+import dev.pfotenhain.wirtschaft.Geldbeutel;
+import dev.pfotenhain.wirtschaft.Laden;
+import dev.pfotenhain.wirtschaft.LadenService;
 import dev.pfotenhain.zeit.GameClock;
 import dev.pfotenhain.zeit.PlayerClockService;
+import dev.pfotenhain.zeit.Season;
 import dev.pfotenhain.zeit.SeasonPainter;
 import dev.pfotenhain.zeit.TimeService;
 import dev.pfotenhain.zeit.WeatherForecast;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,24 +55,36 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
+import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Pfotenhain – gemütliches Dorfleben für Paper 26.3/26.4, Java und Bedrock. */
 public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private static final List<String> DEFAULT_DIALOGS = List.of("dialoge/mira.yml", "dialoge/kiko_momo.yml",
-            "dialoge/rowan.yml", "dialoge/otto.yml", "dialoge/juniper.yml", "dialoge/nebenfiguren.yml");
+            "dialoge/rowan.yml", "dialoge/otto.yml", "dialoge/juniper.yml", "dialoge/nebenfiguren.yml",
+            "dialoge/tamsin.yml");
+    private static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml");
 
     private PfotenhainConfig config;
     private SoundCatalog sounds;
@@ -64,13 +100,25 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private NpcService npcs;
     private DialogEngine dialogs;
     private SeasonPainter seasons;
+    private SpielstandService staende;
+    private ItemCatalog catalog;
+    private ItemFactory items;
+    private Geldbeutel geldbeutel;
+    private LadenService laeden;
+    private Fang fang;
+    private StadtService staedte;
+    private InsektenService insekten;
+    private FossilService fossilien;
+    private MuseumService museum;
     private final List<BukkitTask> tasks = new ArrayList<>();
+    private final List<Listener> listeners = new ArrayList<>();
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         saveIfMissing("npcs.yml");
         DEFAULT_DIALOGS.forEach(this::saveIfMissing);
+        INHALTE.forEach(this::saveIfMissing);
         try (InputStream manifest = getResource("klang-manifest.json"); InputStream layout = getResource("hud-layout.json")) {
             sounds = SoundCatalog.load(manifest);
             hud = HudLayout.load(layout);
@@ -81,13 +129,18 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         }
         prefs = new PlayerPrefs(this);
         platform = new Platform(getLogger());
+        staende = new SpielstandService(this, getDataFolder().toPath().resolve("spieler"));
+        getServer().getPluginManager().registerEvents(staende, this);
+        geyserZuordnung();
         startServices();
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new DialogListener(this::dialogs, this::npcs), this);
+        getServer().getPluginManager().registerEvents(new MenueListener(this), this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
-                event.registrar().register(PfoteCommand.build(this), "Pfotenhain: Zeit, Musik, Dialoge", List.of("pf")));
+                event.registrar().register(PfoteCommand.build(this), "Pfotenhain: Stadt, Zeit, Musik, Dialoge", List.of("pf")));
         getLogger().info("Pfotenhain ist bereit: " + sounds.musicIds().size() + " Musikstücke, "
-                + dialogs.dialogs().size() + " Dialoge, " + npcs.registry().all().size() + " Figuren.");
+                + dialogs.dialogs().size() + " Dialoge, " + npcs.registry().all().size() + " Figuren, "
+                + catalog.items().size() + " Gegenstände, " + staedte.alle().size() + " Städte.");
     }
 
     private void startServices() {
@@ -96,9 +149,6 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         time = new TimeService(new GameClock(Clock.systemUTC(), config.zone()),
                 new WeatherForecast(config.weatherSeed(), config.weatherFactor()), prefs, config);
         clockService = new PlayerClockService(time, config);
-        seasons = new SeasonPainter(this, config, time.clock());
-        getServer().getPluginManager().registerEvents(seasons, this);
-        seasons.start();
         packs = new ResourcePackService(config.pack(), getDataFolder().toPath(), platform, getLogger());
         packs.start();
         music = new MusicDirector(sounds, places, prefs, time, config, packs::ready);
@@ -110,26 +160,73 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         dialogs.setActionHandler(this::extraAction);
         loadDialogs();
 
+        // Gegenstände, Geld, Läden
+        catalog = ladeKatalog();
+        items = new ItemFactory(this, catalog);
+        geldbeutel = new Geldbeutel(staende, sounds, dialogs::inDialog);
+        laeden = new LadenService(items, geldbeutel, ladeLaeden(), this::heute);
+        laeden.nachVerkauf(this::nachVerkauf);
+        fang = new Fang(staende, dialogs);
+        boolean sued = config.southernHemisphere();
+
+        // Eigene Städte (vor den Jahreszeiten, damit das Biom der Stadtwelt gleich stimmt)
+        staedte = new StadtService(this, items, this::heute);
+        staedte.start(Season.biomeFor(heute(), sued));
+        staedte.nachGruendung(this::nachGruendung);
+        seasons = new SeasonPainter(this, config, time.clock(), StadtService.WELT::equals, staedte::jahreszeit);
+        seasons.start();
+
+        // Natur und Museum
+        java.util.function.Predicate<World> pfotenhainWelt = w -> config.isTownWorld(w.getName());
+        AngelService angel = new AngelService(catalog, items, time, fang, pfotenhainWelt, staedte::gewaesser, sued);
+        insekten = new InsektenService(this, catalog, items, time, fang, platform, pfotenhainWelt, dialogs::inDialog, sued);
+        int proTag = Math.max(0, Math.min(8, getConfig().getInt("staedte.fossilien-pro-tag", 4)));
+        fossilien = new FossilService(this, staedte, catalog, items, fang, platform, this::heute, proTag);
+        museum = new MuseumService(this, catalog, items, staende, dialogs, sounds, time, sued);
+        museum.sprich((p, id) -> mitFigur(p, id, "tamsin", Map.of()));
+        dialogs.setVariableProvider(this::platzhalter);
+
+        registrieren(seasons, items, angel, insekten, fossilien, staedte,
+                new StadtSchutz(staedte, this::eigeneFigur),
+                new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
+                        getConfig().getBoolean("gemuetlich.kein-schaden", true)));
+
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, clockService, 20L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, music, 40L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, ambience, 60L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, dialogs, 1L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, npcs, 20L, 2L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, seasons, 40L, 1L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, insekten, 80L, 5L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, fossilien, 60L, 10L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, museum, 100L, 100L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, staende, 2400L, 2400L));
+    }
+
+    private void registrieren(Listener... neue) {
+        for (Listener l : neue) {
+            getServer().getPluginManager().registerEvents(l, this);
+            listeners.add(l);
+        }
     }
 
     private void stopServices() {
         tasks.forEach(BukkitTask::cancel);
         tasks.clear();
+        listeners.forEach(HandlerList::unregisterAll);
+        listeners.clear();
         if (dialogs != null) dialogs.endAll();
         if (music != null) music.stopAll();
         if (ambience != null) ambience.stopAll();
         if (npcs != null) npcs.removeAll();
         if (packs != null) packs.stop();
-        if (seasons != null) {
-            seasons.stop();
-            HandlerList.unregisterAll(seasons);
-        }
+        if (seasons != null) seasons.stop();
+        if (insekten != null) insekten.entfernenAlle();
+        if (fossilien != null) fossilien.entfernenAlle();
+        if (museum != null) museum.entfernenAlle();
+        if (staedte != null) staedte.stop();
+        if (staende != null) staende.saveAll();
     }
 
     @Override
@@ -138,10 +235,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         for (Player p : Bukkit.getOnlinePlayers()) {
             p.resetPlayerTime();
             p.resetPlayerWeather();
+            if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof dev.pfotenhain.gui.Menue) p.closeInventory();
         }
     }
 
     public void reloadEverything() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof dev.pfotenhain.gui.Menue) p.closeInventory();
+        }
         stopServices();
         reloadConfig();
         startServices();
@@ -149,6 +250,18 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             if (packs.active()) packs.send(p);
         }
     }
+
+    /** Für bukkit.yml oder Multiverse: {@code generator: Pfotenhain} erzeugt die Stadtwelt. */
+    @Override
+    public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
+        return StadtService.neuerGenerator(getLogger(), Season.biomeFor(LocalDate.now(), getConfig().getBoolean("zeit.suedhalbkugel")));
+    }
+
+    private LocalDate heute() {
+        return time.clock().now().toLocalDate();
+    }
+
+    // ---- Inhalte laden ------------------------------------------------------------------------------
 
     private void loadDialogs() {
         List<String> problems = new ArrayList<>();
@@ -161,25 +274,228 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         problems.forEach(p -> getLogger().warning("Dialoge: " + p));
     }
 
-    private void extraAction(Player p, String action) {
-        if (action.startsWith("musik:")) {
-            String[] arg = action.substring(6).trim().split("\\s+");
-            String id = arg[0];
-            if (id.isEmpty() || id.equals("auto")) {
-                music.force(p, null);
-            } else if (!sounds.has("musik." + id)) {
-                getLogger().warning("Dialog-Aktion: unbekanntes Musikstück " + id);
-            } else if (arg.length > 1 && arg[1].equals("dauerhaft")) {
-                music.force(p, id);
-            } else {
-                music.playOnce(p, id);
-            }
-        } else if (action.startsWith("befehl:")) {
-            String cmd = action.substring(7).trim().replace("{spieler}", p.getName());
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
-        } else {
-            getLogger().warning("Unbekannte Dialog-Aktion: " + action);
+    private YamlConfiguration yaml(String datei) {
+        File f = new File(getDataFolder(), datei);
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        if (y.getKeys(false).isEmpty() && getResource(datei) != null) {
+            getLogger().warning(datei + " ist leer oder kaputt, nehme die eingebaute Fassung.");
+            y = YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(datei), StandardCharsets.UTF_8));
         }
+        return y;
+    }
+
+    private ItemCatalog ladeKatalog() {
+        List<String> probleme = new ArrayList<>();
+        ItemCatalog k = ItemCatalog.load(yaml("items.yml"), yaml("kreaturen.yml"), probleme);
+        probleme.forEach(p -> getLogger().warning("Gegenstände: " + p));
+        return k;
+    }
+
+    private Laden.Katalog ladeLaeden() {
+        List<String> probleme = new ArrayList<>();
+        Laden.Katalog k = Laden.Katalog.load(yaml("laden.yml"), id -> catalog.item(id).isPresent(), probleme);
+        probleme.forEach(p -> getLogger().warning("Läden: " + p));
+        return k;
+    }
+
+    /** Legt die Geyser-Zuordnung der eigenen Gegenstände in Geysers Ordner, falls Geyser da ist. */
+    private void geyserZuordnung() {
+        for (String ordner : List.of("Geyser-Spigot", "Geyser-Paper", "Geyser")) {
+            Path geyser = getDataFolder().toPath().getParent().resolve(ordner);
+            if (!Files.isDirectory(geyser)) continue;
+            Path ziel = geyser.resolve("custom_mappings").resolve("pfotenhain_items.json");
+            try (InputStream in = getResource("geyser/pfotenhain_items.json")) {
+                if (in == null) return;
+                byte[] neu = in.readAllBytes();
+                if (Files.exists(ziel) && Arrays.equals(Files.readAllBytes(ziel), neu)) return;
+                Files.createDirectories(ziel.getParent());
+                Path tmp = ziel.resolveSibling("pfotenhain_items.json.tmp");
+                Files.write(tmp, neu);
+                Files.move(tmp, ziel, StandardCopyOption.REPLACE_EXISTING);
+                getLogger().info("Geyser-Zuordnung der Gegenstände nach " + ziel + " kopiert. Geyser einmal neu starten, damit Bedrock sie sieht.");
+            } catch (IOException e) {
+                getLogger().warning("Konnte die Geyser-Zuordnung nicht kopieren: " + e.getMessage());
+            }
+            return;
+        }
+    }
+
+    // ---- Dialog-Anbindung ---------------------------------------------------------------------------
+
+    private Map<String, String> platzhalter(Player p) {
+        Map<String, String> v = new HashMap<>();
+        v.put("eicheln", Eicheln.format(geldbeutel.stand(p)));
+        v.put("meine_stadt", staedte.stadt(p.getUniqueId()).map(Stadt::name).orElse("deiner Stadt"));
+        return v;
+    }
+
+    /** Startet einen Dialog mit einer Figur, samt Figur, falls sie in der Welt steht. */
+    private void mitFigur(Player p, String dialogId, String npcId, Map<String, String> vars) {
+        NpcDefinition npc = npcs.registry().get(npcId).orElse(null);
+        Entity entity = npc == null ? null : npcs.entity(npc.id());
+        if (entity != null && !entity.getWorld().equals(p.getWorld())) entity = null;
+        dialogs.start(p, dialogId, npc, entity, vars);
+    }
+
+    private void nachVerkauf(Player p, long erloes) {
+        Bukkit.getScheduler().runTask(this, () -> {
+            if (p.isOnline() && !dialogs.inDialog(p)) {
+                mitFigur(p, "kiko.verkauft", "kiko", Map.of("erloes", Eicheln.format(erloes)));
+            }
+        });
+    }
+
+    private void nachGruendung(Player p, Stadt s) {
+        long startgeld = umzugsgeschenk(p, s);
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (p.isOnline()) {
+                mitFigur(p, "mira.stadt.gegruendet", "mira",
+                        Map.of("meine_stadt", s.name(), "startgeld", Eicheln.format(startgeld)));
+            }
+        }, 30L);
+    }
+
+    /**
+     * Legt das Umzugsgeschenk (config.yml: staedte.umzugsgeschenk) in die Truhe im neuen Haus und
+     * steckt das Startgeld in den Geldbeutel. Was nicht in die Truhe passt, bekommt der Spieler direkt.
+     *
+     * @return das ausgezahlte Startgeld
+     */
+    private long umzugsgeschenk(Player p, Stadt s) {
+        ConfigurationSection c = getConfig().getConfigurationSection("staedte.umzugsgeschenk");
+        if (c == null) return 0;
+        Inventory truhe = staedte.truhe(s).orElse(null);
+        for (String eintrag : c.getStringList("gegenstaende")) {
+            ItemStack st = geschenk(eintrag);
+            if (st == null) {
+                getLogger().warning("staedte.umzugsgeschenk: unbekannter Gegenstand \"" + eintrag + "\"");
+                continue;
+            }
+            if (truhe == null) geben(p, st);
+            else truhe.addItem(st).values().forEach(rest -> geben(p, rest));
+        }
+        long startgeld = Math.max(0, c.getLong("eicheln", 0));
+        geldbeutel.geben(p, startgeld);
+        return startgeld;
+    }
+
+    /** "netz", "FISHING_ROD" oder "bread 8": erst Pfotenhain-Gegenstände, dann Minecraft-Materialien. */
+    private ItemStack geschenk(String eintrag) {
+        String[] t = eintrag.trim().split("\\s+");
+        if (t.length == 0 || t[0].isEmpty()) return null;
+        int menge = 1;
+        if (t.length > 1) {
+            try {
+                menge = Math.max(1, Math.min(64, Integer.parseInt(t[1])));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        if (catalog.item(t[0]).isPresent()) return items.create(t[0], menge);
+        Material m = Material.matchMaterial(t[0]);
+        return m == null || !m.isItem() || m.isAir() ? null : new ItemStack(m, menge);
+    }
+
+    /** Führt etwas aus, sobald der Spieler sein Gespräch beendet hat (z. B. Reisen nach "Bis bald!"). */
+    private void nachDialog(Player p, Runnable r) {
+        new org.bukkit.scheduler.BukkitRunnable() {
+            int runden;
+
+            @Override
+            public void run() {
+                if (!p.isOnline() || ++runden > 24 * 60 * 2) {
+                    cancel();
+                } else if (!dialogs.inDialog(p)) {
+                    cancel();
+                    r.run();
+                }
+            }
+        }.runTaskTimer(this, 2L, 5L);
+    }
+
+    private void extraAction(Player p, String action) {
+        int doppelpunkt = action.indexOf(':');
+        String art = doppelpunkt < 0 ? action : action.substring(0, doppelpunkt);
+        String arg = doppelpunkt < 0 ? "" : action.substring(doppelpunkt + 1).trim();
+        String[] teile = arg.isEmpty() ? new String[0] : arg.split("\\s+");
+        switch (art) {
+            case "musik" -> musikAktion(p, teile);
+            case "befehl" -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), arg.replace("{spieler}", p.getName()));
+            case "laden" -> {
+                dialogs.end(p, true);
+                if (teile.length >= 1 && teile[0].equals("verkaufen")) {
+                    Bukkit.getScheduler().runTask(this, () -> laeden.verkaufen(p));
+                } else if (teile.length >= 2 && teile[0].equals("kaufen")) {
+                    Bukkit.getScheduler().runTask(this, () -> laeden.kaufen(p, teile[1]));
+                } else {
+                    getLogger().warning("Dialog-Aktion laden: erwartet \"verkaufen\" oder \"kaufen <laden>\": " + action);
+                }
+            }
+            case "museum" -> {
+                switch (teile.length == 0 ? "" : teile[0]) {
+                    case "spenden" -> museum.spenden(p);
+                    case "bestimmen" -> museum.bestimmen(p);
+                    case "stand" -> museum.stand(p);
+                    case "sammlung" -> {
+                        dialogs.end(p, true);
+                        Bukkit.getScheduler().runTask(this, () -> museum.sammlung(p, ItemDef.Gruppe.FISCH));
+                    }
+                    default -> getLogger().warning("Dialog-Aktion museum: unbekannt: " + action);
+                }
+            }
+            case "stadt" -> {
+                switch (teile.length == 0 ? "" : teile[0]) {
+                    case "pruefen" -> dialogs.redirect(p, !staedte.aktiv() ? "mira.stadt.aus"
+                            : staedte.stadt(p.getUniqueId()).isPresent() ? "mira.stadt.da" : "mira.stadt.keine");
+                    case "angebot" -> {
+                        if (staedte.aktiv() && staedte.stadt(p.getUniqueId()).isEmpty()) dialogs.redirect(p, "mira.stadt.angebot");
+                    }
+                    case "gruenden" -> nachDialog(p, () -> staedte.gruenden(p));
+                    case "heim" -> nachDialog(p, () -> staedte.heim(p));
+                    case "dorf" -> nachDialog(p, () -> staedte.insDorf(p));
+                    case "reise" -> nachDialog(p, () -> staedte.reiseMenue(p));
+                    default -> getLogger().warning("Dialog-Aktion stadt: unbekannt: " + action);
+                }
+            }
+            case "item" -> {
+                if (teile.length == 0 || catalog.item(teile[0]).isEmpty()) {
+                    getLogger().warning("Dialog-Aktion item: unbekannter Gegenstand in " + action);
+                    return;
+                }
+                int menge = teile.length > 1 ? Math.max(1, Math.min(64, Integer.parseInt(teile[1]))) : 1;
+                geben(p, items.create(teile[0], menge));
+            }
+            case "eicheln" -> {
+                try {
+                    geldbeutel.geben(p, Long.parseLong(arg));
+                } catch (NumberFormatException e) {
+                    getLogger().warning("Dialog-Aktion eicheln: keine Zahl in " + action);
+                }
+            }
+            default -> getLogger().warning("Unbekannte Dialog-Aktion: " + action);
+        }
+    }
+
+    private void musikAktion(Player p, String[] arg) {
+        String id = arg.length == 0 ? "" : arg[0];
+        if (id.isEmpty() || id.equals("auto")) {
+            music.force(p, null);
+        } else if (!sounds.has("musik." + id)) {
+            getLogger().warning("Dialog-Aktion: unbekanntes Musikstück " + id);
+        } else if (arg.length > 1 && arg[1].equals("dauerhaft")) {
+            music.force(p, id);
+        } else {
+            music.playOnce(p, id);
+        }
+    }
+
+    /** Gibt einen Gegenstand; was nicht ins Inventar passt, fällt vor die Füße. */
+    public void geben(Player p, ItemStack st) {
+        p.getInventory().addItem(st).values().forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
+    }
+
+    private boolean eigeneFigur(Entity e) {
+        return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || fossilien.istGrabstelle(e);
     }
 
     private void saveIfMissing(String resource) {
@@ -288,5 +604,37 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public NpcService npcs() {
         return npcs;
+    }
+
+    public ItemCatalog catalog() {
+        return catalog;
+    }
+
+    public ItemFactory items() {
+        return items;
+    }
+
+    public Geldbeutel geldbeutel() {
+        return geldbeutel;
+    }
+
+    public LadenService laeden() {
+        return laeden;
+    }
+
+    public StadtService staedte() {
+        return staedte;
+    }
+
+    public MuseumService museum() {
+        return museum;
+    }
+
+    public SpielstandService staende() {
+        return staende;
+    }
+
+    public Optional<Stadt> stadt(Player p) {
+        return staedte.stadt(p.getUniqueId());
     }
 }

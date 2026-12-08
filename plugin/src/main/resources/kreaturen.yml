@@ -1,0 +1,500 @@
+# Fische und Insekten von Pfotenhain.
+#
+#   name        Anzeigename
+#   genus       m / f / n (für "einen Hecht", "eine Qualle", "ein Seepferdchen")
+#   ort         Fische:   fluss, teich, meer
+#               Insekten: blumen, baum, boden, wasser, luft, licht (Laternen, Fackeln)
+#   monate      Monate auf der Nordhalbkugel (Südhalbkugel wird automatisch um 6 Monate verschoben)
+#   zeit        [von, bis] in Stunden, "bis" zählt nicht mehr mit. Über Mitternacht: [19, 4].
+#               Mehrere Zeitfenster: [[4, 9], [16, 21]]. Fehlt die Angabe: den ganzen Tag.
+#   wetter      alle (Standard), regen (nur bei Regen oder Schnee), trocken
+#   groesse     [min, max] in Zentimetern (nur Fische)
+#   preis       So viele Eicheln zahlt Kiko dafür
+#   seltenheit  Gewicht beim Auswürfeln: 100 = sehr häufig, 1 = sehr selten
+#   satz        Was du beim Fangen sagst
+#   fliegt      Insekt flattert herum (Standard: ja bei blumen, luft, wasser, licht)
+
+fische:
+
+  # ---- Fluss ------------------------------------------------------------------------------------
+  bitterling:
+    name: Bitterling
+    genus: m
+    ort: fluss
+    monate: [11, 12, 1, 2, 3]
+    groesse: [4, 8]
+    preis: 900
+    seltenheit: 40
+    satz: "Klein, silbrig und gar nicht bitter!"
+  stichling:
+    name: Stichling
+    genus: m
+    ort: fluss
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    groesse: [4, 8]
+    preis: 100
+    seltenheit: 60
+    satz: "Vorsicht, der piekst! Klein, aber wehrhaft."
+  doebel:
+    name: Döbel
+    genus: m
+    ort: fluss
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    zeit: [9, 16]
+    groesse: [25, 50]
+    preis: 200
+    seltenheit: 60
+    satz: "Der war bestimmt gerade auf dem Weg zum Bäcker."
+  rotfeder:
+    name: Rotfeder
+    genus: f
+    ort: fluss
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    groesse: [15, 30]
+    preis: 160
+    seltenheit: 70
+    satz: "Rote Flossen! Die hat sich extra schick gemacht."
+  bachforelle:
+    name: Bachforelle
+    genus: f
+    ort: fluss
+    monate: [3, 4, 5, 6, 9, 10, 11]
+    zeit: [16, 9]
+    groesse: [25, 50]
+    preis: 1200
+    seltenheit: 25
+    satz: "Gepunktet wie ein Sommerkleid!"
+  flussbarsch:
+    name: Flussbarsch
+    genus: m
+    ort: fluss
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    groesse: [15, 40]
+    preis: 300
+    seltenheit: 50
+    satz: "Mit der Rückenflosse sieht er aus wie ein kleiner Drache."
+  hecht:
+    name: Hecht
+    genus: m
+    ort: fluss
+    monate: [9, 10, 11, 12]
+    groesse: [50, 120]
+    preis: 1800
+    seltenheit: 15
+    satz: "Der hat mehr Zähne als ich Ideen!"
+  wels:
+    name: Wels
+    genus: m
+    ort: fluss
+    monate: [5, 6, 7, 8, 9, 10]
+    zeit: [16, 9]
+    groesse: [60, 160]
+    preis: 4000
+    seltenheit: 8
+    satz: "Mit dem Schnurrbart sieht er aus wie ein alter Professor."
+  aal:
+    name: Aal
+    genus: m
+    ort: fluss
+    monate: [6, 7, 8, 9]
+    wetter: regen
+    groesse: [40, 90]
+    preis: 2000
+    seltenheit: 12
+    satz: "Ganz schön glitschig! Fast wäre er mir wie Spaghetti entwischt."
+  lachs:
+    name: Lachs
+    genus: m
+    ort: fluss
+    monate: [9]
+    groesse: [50, 100]
+    preis: 700
+    seltenheit: 30
+    satz: "Der ist bestimmt den ganzen Fluss hinaufgesprungen!"
+
+  # ---- Teich ------------------------------------------------------------------------------------
+  goldfisch:
+    name: Goldfisch
+    genus: m
+    ort: teich
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    groesse: [5, 15]
+    preis: 1300
+    seltenheit: 10
+    satz: "Er hat sich bestimmt gewünscht, dass ich ihn fange."
+  karpfen:
+    name: Karpfen
+    genus: m
+    ort: teich
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    groesse: [30, 70]
+    preis: 300
+    seltenheit: 60
+    satz: "Er guckt, als hätte ich ihn beim Mittagsschlaf gestört."
+  koi:
+    name: Koi
+    genus: m
+    ort: teich
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    zeit: [16, 9]
+    groesse: [30, 70]
+    preis: 4000
+    seltenheit: 8
+    satz: "So elegant! Der gehört eigentlich in ein Gemälde."
+  kaulquappe:
+    name: Kaulquappe
+    genus: f
+    ort: teich
+    monate: [3, 4, 5, 6, 7]
+    groesse: [2, 5]
+    preis: 100
+    seltenheit: 60
+    satz: "So klein! Aus dir wird mal ein ganz großer Frosch."
+  frosch:
+    name: Frosch
+    genus: m
+    ort: teich
+    monate: [5, 6, 7, 8]
+    groesse: [5, 12]
+    preis: 120
+    seltenheit: 50
+    satz: "Quak! … Moment, das war ich."
+  schleie:
+    name: Schleie
+    genus: f
+    ort: teich
+    monate: [4, 5, 6, 7, 8, 9, 10]
+    zeit: [16, 9]
+    groesse: [20, 45]
+    preis: 400
+    seltenheit: 40
+    satz: "So grün und so gemütlich. Wie ein Sofa mit Flossen."
+
+  # ---- Meer -------------------------------------------------------------------------------------
+  hering:
+    name: Hering
+    genus: m
+    ort: meer
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    groesse: [20, 35]
+    preis: 150
+    seltenheit: 70
+    satz: "Ein Hering! Jetzt fehlt nur noch das Zelt dazu."
+  makrele:
+    name: Makrele
+    genus: f
+    ort: meer
+    monate: [5, 6, 7, 8, 9, 10]
+    groesse: [25, 40]
+    preis: 250
+    seltenheit: 55
+    satz: "Die glänzt wie frisch poliert!"
+  scholle:
+    name: Scholle
+    genus: f
+    ort: meer
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    groesse: [25, 50]
+    preis: 300
+    seltenheit: 50
+    satz: "Platt wie ein Pfannkuchen. Und mindestens genauso hübsch!"
+  seepferdchen:
+    name: Seepferdchen
+    genus: n
+    ort: meer
+    monate: [4, 5, 6, 7, 8, 9, 10, 11]
+    groesse: [6, 15]
+    preis: 1100
+    seltenheit: 15
+    satz: "Hü! … Hm, zum Reiten ist es ein bisschen klein."
+  kugelfisch:
+    name: Kugelfisch
+    genus: m
+    ort: meer
+    monate: [7, 8, 9]
+    zeit: [21, 4]
+    groesse: [15, 30]
+    preis: 5000
+    seltenheit: 6
+    satz: "Bloß nicht aufregen, sonst pustet er sich auf!"
+  tintenfisch:
+    name: Tintenfisch
+    genus: m
+    ort: meer
+    monate: [12, 1, 2, 3, 4, 5, 6, 7, 8]
+    groesse: [20, 40]
+    preis: 500
+    seltenheit: 35
+    satz: "Er hat mir zur Begrüßung Tinte auf die Pfote gekleckst."
+  seebarsch:
+    name: Seebarsch
+    genus: m
+    ort: meer
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    groesse: [40, 90]
+    preis: 400
+    seltenheit: 45
+    satz: "Der guckt so grimmig, dabei hab ich nur Hallo gesagt."
+  thunfisch:
+    name: Thunfisch
+    genus: m
+    ort: meer
+    monate: [11, 12, 1, 2, 3, 4]
+    groesse: [100, 250]
+    preis: 7000
+    seltenheit: 3
+    satz: "Ein riesiger Thunfisch! Mir zittern die Pfoten!"
+  qualle:
+    name: Qualle
+    genus: f
+    ort: meer
+    monate: [8, 9]
+    groesse: [10, 30]
+    preis: 100
+    seltenheit: 40
+    satz: "Wabbelig! Gut, dass ich nur die Angel anfasse."
+
+insekten:
+
+  # ---- Falter -----------------------------------------------------------------------------------
+  kohlweissling:
+    name: Kohlweißling
+    genus: m
+    ort: blumen
+    monate: [3, 4, 5, 6, 7, 8, 9, 10]
+    zeit: [4, 19]
+    preis: 160
+    seltenheit: 70
+    satz: "Er flattert wie ein kleiner Brief im Wind."
+  zitronenfalter:
+    name: Zitronenfalter
+    genus: m
+    ort: blumen
+    monate: [2, 3, 4, 5, 6, 7, 8, 9, 10]
+    zeit: [6, 18]
+    preis: 200
+    seltenheit: 50
+    satz: "Gelb wie Zitroneneis. Aber bitte nicht anlecken."
+  tagpfauenauge:
+    name: Tagpfauenauge
+    genus: n
+    ort: blumen
+    monate: [3, 4, 5, 6, 7, 8, 9, 10]
+    zeit: [6, 18]
+    preis: 250
+    seltenheit: 45
+    satz: "Die Augen auf den Flügeln gucken mich an!"
+  admiral:
+    name: Admiral
+    genus: m
+    ort: blumen
+    monate: [5, 6, 7, 8, 9, 10]
+    zeit: [8, 18]
+    preis: 300
+    seltenheit: 35
+    satz: "Zu Befehl, Herr Admiral!"
+  schwalbenschwanz:
+    name: Schwalbenschwanz
+    genus: m
+    ort: blumen
+    monate: [4, 5, 6, 7, 8]
+    zeit: [8, 17]
+    preis: 2500
+    seltenheit: 10
+    satz: "So elegant! Er trägt seine Flügel wie einen Frack."
+  nachtpfauenauge:
+    name: Nachtpfauenauge
+    genus: n
+    ort: licht
+    monate: [4, 5, 6]
+    zeit: [19, 4]
+    preis: 1200
+    seltenheit: 15
+    satz: "Ein Nachtfalter, fast so groß wie meine Pfote!"
+  frostspanner:
+    name: Frostspanner
+    genus: m
+    ort: licht
+    monate: [11, 12, 1]
+    zeit: [17, 7]
+    preis: 400
+    seltenheit: 35
+    satz: "Ein Falter im Winter! Dem ist die Kälte ganz egal."
+
+  # ---- Käfer ------------------------------------------------------------------------------------
+  marienkaefer:
+    name: Marienkäfer
+    genus: m
+    ort: blumen
+    fliegt: false
+    monate: [3, 4, 5, 6, 10]
+    zeit: [8, 17]
+    preis: 200
+    seltenheit: 55
+    satz: "Sieben Punkte! Das bringt bestimmt Glück."
+  maikaefer:
+    name: Maikäfer
+    genus: m
+    ort: baum
+    monate: [4, 5, 6]
+    zeit: [17, 23]
+    preis: 500
+    seltenheit: 35
+    satz: "Pünktlich wie ein Kalender!"
+  hirschkaefer:
+    name: Hirschkäfer
+    genus: m
+    ort: baum
+    monate: [6, 7, 8]
+    zeit: [17, 8]
+    preis: 8000
+    seltenheit: 5
+    satz: "Mit dem Geweih könnte er glatt bei Rowan einziehen!"
+  nashornkaefer:
+    name: Nashornkäfer
+    genus: m
+    ort: baum
+    monate: [7, 8]
+    zeit: [23, 8]
+    preis: 2000
+    seltenheit: 12
+    satz: "Klein, aber mit eingebautem Horn!"
+  rosenkaefer:
+    name: Rosenkäfer
+    genus: m
+    ort: blumen
+    fliegt: false
+    monate: [5, 6, 7, 8, 9]
+    zeit: [8, 17]
+    preis: 900
+    seltenheit: 20
+    satz: "Er schimmert wie ein Edelstein!"
+
+  # ---- Summen, Zirpen, Krabbeln -----------------------------------------------------------------
+  hummel:
+    name: Hummel
+    genus: f
+    ort: blumen
+    monate: [3, 4, 5, 6, 7, 8, 9]
+    zeit: [6, 19]
+    preis: 350
+    seltenheit: 45
+    satz: "Brumm! Ganz schön flauschig, die Kleine."
+  grashuepfer:
+    name: Grashüpfer
+    genus: m
+    ort: boden
+    monate: [7, 8, 9, 10, 11]
+    zeit: [8, 17]
+    preis: 160
+    seltenheit: 60
+    satz: "Hüpf nicht weg! … Ach so, ich hab dich ja schon."
+  grille:
+    name: Grille
+    genus: f
+    ort: boden
+    monate: [9, 10, 11]
+    zeit: [17, 8]
+    preis: 130
+    seltenheit: 60
+    satz: "Du hast mich jede Nacht in den Schlaf gezirpt!"
+  zikade:
+    name: Zikade
+    genus: f
+    ort: baum
+    monate: [7, 8]
+    zeit: [8, 17]
+    preis: 300
+    seltenheit: 45
+    satz: "Eben hat sie noch gesungen. Jetzt ist es plötzlich ganz still."
+  gluehwuermchen:
+    name: Glühwürmchen
+    genus: n
+    ort: luft
+    monate: [6]
+    zeit: [19, 4]
+    preis: 1600
+    seltenheit: 25
+    satz: "Ein kleines Licht für die Hosentasche!"
+  libelle:
+    name: Libelle
+    genus: f
+    ort: wasser
+    monate: [5, 6, 7, 8, 9, 10]
+    zeit: [8, 19]
+    preis: 230
+    seltenheit: 50
+    satz: "Sie kann sogar rückwärts fliegen. Ich kann nicht mal rückwärts laufen."
+  prachtlibelle:
+    name: Prachtlibelle
+    genus: f
+    ort: wasser
+    monate: [6, 7, 8]
+    zeit: [8, 17]
+    preis: 1800
+    seltenheit: 12
+    satz: "Blau wie der Abendhimmel. Wirklich prachtvoll!"
+  wasserlaeufer:
+    name: Wasserläufer
+    genus: m
+    ort: wasser
+    fliegt: false
+    monate: [5, 6, 7, 8, 9]
+    zeit: [8, 19]
+    preis: 130
+    seltenheit: 50
+    satz: "Er läuft übers Wasser wie über einen Teppich!"
+  weinbergschnecke:
+    name: Weinbergschnecke
+    genus: f
+    ort: boden
+    monate: [4, 5, 6, 7, 8, 9, 10]
+    wetter: regen
+    preis: 250
+    seltenheit: 50
+    satz: "Sie hat ihr Haus immer dabei. Wie praktisch!"
+  kreuzspinne:
+    name: Kreuzspinne
+    genus: f
+    ort: baum
+    monate: [8, 9, 10, 11]
+    zeit: [19, 8]
+    preis: 480
+    seltenheit: 30
+    satz: "Ein Kreuz auf dem Rücken. Hoffentlich heißt das nicht Halt!"
+  ameise:
+    name: Ameise
+    genus: f
+    ort: boden
+    monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    preis: 80
+    seltenheit: 50
+    satz: "Sie trägt das Fünffache ihres Gewichts. Ich nicht mal meinen Rucksack gern."
+  gottesanbeterin:
+    name: Gottesanbeterin
+    genus: f
+    ort: blumen
+    fliegt: false
+    monate: [8, 9, 10]
+    zeit: [8, 17]
+    preis: 2400
+    seltenheit: 10
+    satz: "Sie faltet die Ärmchen. Bestimmt wünscht sie sich gutes Wetter."
+  schneefloh:
+    name: Schneefloh
+    genus: m
+    ort: boden
+    monate: [12, 1, 2]
+    zeit: [10, 16]
+    preis: 600
+    seltenheit: 35
+    satz: "Ein Floh, der im Schnee hüpft! Hast du keine kalten Füße?"
+  wintermuecke:
+    name: Wintermücke
+    genus: f
+    ort: luft
+    monate: [11, 12, 1, 2, 3]
+    zeit: [10, 16]
+    preis: 300
+    seltenheit: 40
+    satz: "Eine Mücke im Winter? Die hat wohl den Kalender verlegt."

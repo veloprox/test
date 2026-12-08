@@ -34,6 +34,12 @@ public final class DialogSession {
     int lastArrow = -1;
     boolean awaitingForm;
     final Deque<int[]> bedrockBabble = new ArrayDeque<>();
+    /** Ziel, zu dem nach den laufenden Aktionen gesprungen wird (siehe DialogEngine#redirect). */
+    String redirect;
+    /** Platzhalter nur für dieses Gespräch. */
+    final java.util.Map<String, String> extraVars = new java.util.HashMap<>();
+    /** Überschrift für Gespräche ohne Sprecher (Bedrock-Formular). */
+    String title;
 
     DialogSession(Player player, boolean bedrock) {
         this.player = player;

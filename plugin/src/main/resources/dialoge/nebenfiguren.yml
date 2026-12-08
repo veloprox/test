@@ -1,5 +1,6 @@
 # Weitere Figuren. Ihre Läden und Aufgaben kommen in späteren Versionen, bis dahin plaudern sie.
-#   Bruno (Dachs): Handwerker, Bau und Kredite      Dr. Tamsin (Gürteltier): Museum
+# (Dr. Tamsin führt schon das Museum, ihre Dialoge stehen in tamsin.yml.)
+#   Bruno (Dachs): Handwerker, Bau und Kredite
 #   Sasha (Schneeleopardin): Mode und Muster         Penny (Hamster): Bank, hortet alles
 #   Wilma (Honigdachs): Honighandel am Sonntag      Greta (Gans): Heißluftballon zur Wolkeninsel
 #   Zara (Hyäne): wandernde Händlerin, seltene (manchmal fast echte) Waren
@@ -36,35 +37,6 @@ bruno.gruss.nacht:
   sprecher: bruno
   seiten:
     - "Psst. Ich ruh mich nur kurz auf dieser Bank aus. Seit dem Abendessen. Gute Bank. Hab ich selbst gebaut. {mond}"
-
-# ---- Dr. Tamsin ----------------------------------------------------------------------------------
-
-tamsin.kennenlernen:
-  sprecher: tamsin
-  seiten:
-    - "Oh! Ein Besuch! Guten Tag! Dr. Tamsin, Kuratorin des Museums von {stadt}. Sehr erfreut!"
-    - "Das Museum ist noch leer. Aber sehr ordentlich leer! Bald zeigen wir Fossilien, Fische und Kunst."
-    - "Nur eine Bitte: Bring mir keine Käfer. Wenn ich Käfer sehe, rolle ich mich ein. Rein wissenschaftlich gesehen."
-
-tamsin.gruss:
-  sprecher: tamsin
-  seiten:
-    - "{gruss}, {spieler}! Wussten Sie, dass Gürteltiere sich zu einer Kugel rollen können? Ich mache es nur im Notfall."
-
-tamsin.gruss.2:
-  sprecher: tamsin
-  seiten:
-    - "Ich habe heute ein Fossil katalogisiert! Es war ein Stein. Aber ein sehr alter Stein. Das zählt."
-
-tamsin.gruss.sommer:
-  sprecher: tamsin
-  seiten:
-    - "Sommer … Die Zeit der Insekten. Überall summt es. Ich bleibe drinnen. Bei den Fossilien. Die summen nicht. {kaefer}"
-
-tamsin.gruss.nacht:
-  sprecher: tamsin
-  seiten:
-    - "Nachts ist das Museum am schönsten. Ganz still. Nur die Ausstellungsstücke und ich. Und die Uhr. Tick. Tack. {uhr}"
 
 # ---- Sasha ---------------------------------------------------------------------------------------
 

@@ -373,6 +373,12 @@ Schematics dienen nur zum **Erzeugen** (Templates) und für Bauwerke.
 Der `world`-Code wird hinter ein Interface `TownWorldProvider` gelegt, damit ein Wechsel später
 möglich bleibt.
 
+> **Umgesetzt in Version 0.2: Option C.** Alle Städte liegen in der Welt `pfotenhain_staedte`, jede
+> in einer eigenen Zelle von 1024 × 1024 Blöcken. Statt Schematics erzeugt ein eigener
+> Chunk-Generator jede Stadt aus ihrem Seed (Fluss, Wasserfälle, Teiche, Strand, Platz, Bahnhof).
+> Nur Haus und Bahnhof werden beim Gründen gebaut; ein eigenes Haus geht als Strukturblock-Datei.
+> Beim Join wacht der Spieler direkt vor seiner Haustür auf. Details: [STADT.md](STADT.md).
+
 **Ablauf beim Join (unabhängig von der Option):**
 1. Spieler joint über den Velocity-Proxy auf den Server und landet im **Bahnhof-Raum** (Hub).
 2. Das Plugin lädt Spielerdaten aus der DB (asynchron).
@@ -533,6 +539,11 @@ Biom-Farben, Inventar-Titel-Grafiken.
 ---
 
 ## 10. Roadmap
+
+> **Stand (Dezember 2026):** Version 0.1 (Echtzeit, Jahreszeiten, Wetter, Musik, Ambiente, Dialoge,
+> 13 Figuren) und Version 0.2 (eigene Städte, Angeln, Insekten, Fossilien, Eicheln, zwei Läden,
+> Museum) sind umgesetzt. Als Nächstes stehen Möbel und Hauseinrichtung, Bewohner in der eigenen
+> Stadt, Post und Bank an.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.

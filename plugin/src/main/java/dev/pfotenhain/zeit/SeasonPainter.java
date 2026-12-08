@@ -19,13 +19,15 @@ import org.bukkit.plugin.Plugin;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 /**
  * Färbt die Stadt passend zur Jahreszeit: Die Biome im eingestellten Bereich werden auf
  * {@code pfotenhain:stadt_<jahreszeit>} gesetzt (Gras, Laub, Wasser, Himmel; im Winter fällt Schnee
  * statt Regen). Jeder Chunk merkt sich, welche Jahreszeit er schon trägt. Gemalt wird nach und nach,
- * ein paar Chunks pro Tick, und nur, wenn der Admin einen Bereich gesetzt hat.
+ * ein paar Chunks pro Tick: im Bereich, den der Admin gesetzt hat, und in der ganzen Stadtwelt.
  */
 public final class SeasonPainter implements Listener, Runnable {
 
@@ -37,13 +39,22 @@ public final class SeasonPainter implements Listener, Runnable {
     private final GameClock clock;
     private final Logger log;
     private final NamespacedKey marker;
+    private final Predicate<String> ganzeWelt;
+    private final Consumer<String> beiWechsel;
     private final ArrayDeque<ChunkRef> queue = new ArrayDeque<>();
     private final Set<ChunkRef> queued = new HashSet<>();
     private String current;
     private Biome biome;
     private long ticks;
 
-    public SeasonPainter(Plugin plugin, PfotenhainConfig config, GameClock clock) {
+    /**
+     * @param ganzeWelt  Welten, die vollständig gefärbt werden (die Stadtwelt)
+     * @param beiWechsel wird mit der Biom-ID aufgerufen, sobald eine neue Jahreszeit beginnt
+     */
+    public SeasonPainter(Plugin plugin, PfotenhainConfig config, GameClock clock, Predicate<String> ganzeWelt,
+                         Consumer<String> beiWechsel) {
+        this.ganzeWelt = ganzeWelt;
+        this.beiWechsel = beiWechsel;
         this.settings = config.seasons();
         this.south = config.southernHemisphere();
         this.clock = clock;
@@ -53,8 +64,7 @@ public final class SeasonPainter implements Listener, Runnable {
 
     public void start() {
         if (!settings.active()) {
-            log.info("Jahreszeiten-Farben: kein Bereich gesetzt (/pfote jahreszeiten bereich <radius>).");
-            return;
+            log.info("Jahreszeiten-Farben im Dorf: kein Bereich gesetzt (/pfote jahreszeiten bereich <radius>).");
         }
         switchTo(target());
     }
@@ -79,13 +89,15 @@ public final class SeasonPainter implements Listener, Runnable {
             log.warning("Biom pfotenhain:" + id + " fehlt. Ist das Datapack \"jahreszeiten\" aktiv? (/datapack list)");
             return;
         }
-        World w = Bukkit.getWorld(settings.world());
-        if (w == null) {
+        beiWechsel.accept(id);
+        if (settings.active() && Bukkit.getWorld(settings.world()) == null) {
             log.warning("Jahreszeiten-Farben: Welt " + settings.world() + " nicht gefunden");
-            return;
         }
-        for (Chunk c : w.getLoadedChunks()) {
-            consider(c);
+        for (World w : Bukkit.getWorlds()) {
+            if (!ganzeWelt.test(w.getName()) && !(settings.active() && w.getName().equals(settings.world()))) continue;
+            for (Chunk c : w.getLoadedChunks()) {
+                consider(c);
+            }
         }
     }
 
@@ -96,15 +108,20 @@ public final class SeasonPainter implements Listener, Runnable {
 
     private void consider(Chunk c) {
         String world = c.getWorld().getName();
-        if (!settings.touchesChunk(world, c.getX(), c.getZ())) return;
+        boolean ganz = ganzeWelt.test(world);
+        if (!ganz && !settings.touchesChunk(world, c.getX(), c.getZ())) return;
         if (current.equals(c.getPersistentDataContainer().get(marker, PersistentDataType.STRING))) return;
+        if (ganz && biome.equals(c.getWorld().getBiome((c.getX() << 4) + 8, 64, (c.getZ() << 4) + 8))) {
+            // frisch erzeugt, schon im richtigen Biom
+            c.getPersistentDataContainer().set(marker, PersistentDataType.STRING, current);
+            return;
+        }
         ChunkRef ref = new ChunkRef(world, c.getX(), c.getZ());
         if (queued.add(ref)) queue.add(ref);
     }
 
     @Override
     public void run() {
-        if (!settings.active()) return;
         if (++ticks % 1200 == 0) { // jede Minute: neuer Tag, neue Jahreszeit?
             String t = target();
             if (!t.equals(current)) {
@@ -127,9 +144,10 @@ public final class SeasonPainter implements Listener, Runnable {
         if (current.equals(c.getPersistentDataContainer().get(marker, PersistentDataType.STRING))) return;
         int bx = r.x() << 4;
         int bz = r.z() << 4;
+        boolean ganz = ganzeWelt.test(r.world());
         for (int x = 0; x < 16; x += 4) {
             for (int z = 0; z < 16; z += 4) {
-                if (!settings.contains(r.world(), bx + x + 2, bz + z + 2)) continue;
+                if (!ganz && !settings.contains(r.world(), bx + x + 2, bz + z + 2)) continue;
                 for (int y = w.getMinHeight(); y < w.getMaxHeight(); y += 4) {
                     w.setBiome(bx + x, y, bz + z, biome);
                 }

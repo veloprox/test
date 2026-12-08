@@ -1,5 +1,6 @@
 # Kiko & Momo, Rote-Panda-Geschwister. Der Laden wächst mit der Stadt.
-# Kiko: der Große, flink, liebt Preisschilder und gute Angebote.
+# Kiko: der Große, flink, liebt Preisschilder und gute Angebote. Verkauft Werkzeug, Möbel und
+#       Kleinkram (laden.yml) und kauft alles an, was man fängt, findet oder erntet.
 # Momo: die Kleine, verträumt, sortiert alles nach Farben und schläft gern im Kissenregal.
 
 # ---- Kennenlernen --------------------------------------------------------------------------------
@@ -8,7 +9,7 @@ kiko.kennenlernen:
   sprecher: kiko
   seiten:
     - "Ein neues Gesicht! Willkommen, willkommen! Ich bin Kiko, und das hier wird bald der beste Laden von {stadt}!"
-    - "Na gut, der einzige Laden. Aber der beste! Gerade packen wir noch Kisten aus. Sehr viele Kisten."
+    - "Na gut, der einzige Laden. Aber der beste! Werkzeug, Laternen, Möbel: Jeden Tag gibt es etwas anderes. Und alles für ein paar {eichel}!"
   danach: momo.kennenlernen
 
 momo.kennenlernen:
@@ -45,7 +46,8 @@ momo.blau.egal:
 kiko.kennenlernen.ende:
   sprecher: kiko
   seiten:
-    - "Momo! Wir sortieren doch keine Kundschaft ein! … Komm bald wieder, {spieler}! Dann haben wir hoffentlich schon geöffnet!"
+    - "Momo! Wir sortieren doch keine Kundschaft ein! … Also, {spieler}: Brauchst du was, kauf es bei uns. Hast du was übrig, verkauf es uns! Ganz einfach."
+  danach: kiko.fragen
 
 # ---- Kiko ----------------------------------------------------------------------------------------
 
@@ -64,7 +66,7 @@ kiko.gruss.2:
 kiko.gruss.morgen:
   sprecher: kiko
   seiten:
-    - "{gruss}! Frisch geöffnet! Also, die Tür. Der Laden noch nicht ganz. Aber die Tür ist offen!"
+    - "{gruss}! Frisch geöffnet! Die Angebote des Tages liegen schon aus. Momo hat sie nach Farben sortiert. Natürlich."
   danach: kiko.fragen
 
 kiko.gruss.abend:
@@ -101,8 +103,10 @@ kiko.fragen:
   seiten:
     - text: "Kann ich dir helfen?"
       auswahl:
-        - text: "Was gibt es hier?"
+        - text: "Was gibt es heute?"
           weiter: kiko.waren
+        - text: "Ich will verkaufen."
+          aktion: laden:verkaufen
         - text: "Wo ist Momo?"
           weiter: [kiko.wo_momo.1, kiko.wo_momo.2]
         - text: "Nur umschauen."
@@ -111,9 +115,22 @@ kiko.fragen:
 kiko.waren:
   sprecher: kiko
   seiten:
-    - "Bald? Alles! Werkzeug, Samen, Möbel, Tapeten {haus} Und alles für ein paar {eichel}!"
-    - "Gerade gibt es allerdings nur Kisten. Und Momo. Momo ist aber nicht zu verkaufen."
-  danach: kiko.tschuess
+    - "Netze, Angeln und Schaufeln gibt es immer! Dazu jeden Tag neue Angebote: Laternen, Möbel, Teppiche, Kleinkram {haus}"
+    - text: "Und Fische, Insekten, Fossilien oder Obst kaufe ich dir ab! Nur Momo ist nicht zu verkaufen. Na, was darf's sein?"
+      auswahl:
+        - text: "Zeig mal her!"
+          aktion: laden:kaufen kiko
+        - text: "Ich will verkaufen."
+          aktion: laden:verkaufen
+        - text: "Später vielleicht."
+          weiter: kiko.tschuess
+
+# Nach dem Verkaufen ({erloes} = Erlös dieses Verkaufs, {eicheln} = neuer Stand im Geldbeutel)
+kiko.verkauft:
+  sprecher: kiko
+  seiten:
+    - "Macht zusammen {erloes} {eichel}! Ein Vergnügen, mit dir Geschäfte zu machen!"
+    - "Jetzt hast du {eicheln} {eichel} im Geldbeutel. Gib sie nicht alle auf einmal aus! … Oder doch. Am besten bei uns!"
 
 kiko.wo_momo.1:
   sprecher: kiko

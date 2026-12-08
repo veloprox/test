@@ -63,6 +63,39 @@ willkommen:
   dialog: "mira.willkommen"
   npc: "mira"
 
+staedte:
+  # Jeder Spieler bekommt seine eigene Stadt mit Fluss, Wasserfällen, Strand, Haus und Bahnhof.
+  # Alle Städte liegen nebeneinander in der Welt "pfotenhain_staedte", die das Plugin selbst anlegt.
+  # Diese Welt NICHT mit Multiverse o. Ä. laden, sonst fehlt ihr der Stadtgenerator.
+  # Gegründet wird bei Mira im Rathaus oder mit /pfote stadt gruenden.
+  aktiv: true
+  # Beim Betreten des Servers zu Hause aufwachen (false = dort, wo man zuletzt war)
+  heim-beim-beitreten: true
+  # Wer eine neue Stadt besuchen darf: offen (alle), freunde oder zu (niemand).
+  # Jeder kann das für seine Stadt mit /pfote stadt tor ändern.
+  tor: freunde
+  # So viele Erdhügel mit Fossilien liegen jeden Tag in jeder Stadt (0 bis 8)
+  fossilien-pro-tag: 4
+  # Eigenes Haus statt des eingebauten: eine Strukturblock-Datei als plugins/Pfotenhain/vorlagen/haus.nbt
+  # (höchstens 13 × 13 Blöcke). Sie wird beim Gründen mittig aufs Grundstück gesetzt. Der Versatz
+  # schiebt sie nach oben oder unten, z. B. -1, wenn die Vorlage ein Fundament unter dem Boden hat.
+  vorlage-versatz: 0
+  # Liegt beim Gründen in der Truhe im neuen Haus: Pfotenhain-Gegenstände (items.yml) oder
+  # Minecraft-Materialien, optional mit Anzahl. Mira erwähnt im Dialog Angel, Netz und Schaufel.
+  umzugsgeschenk:
+    eicheln: 1000
+    gegenstaende: ["netz", "FISHING_ROD", "STONE_SHOVEL", "BREAD 8"]
+  # Das Dorf mit Rathaus, Laden und Museum: Ziel von /pfote dorf und vom Bahnhof aus.
+  # Leer = Spawn der Hauptwelt. Im Spiel setzen mit /pfote dorf setzen. Eine Glocke in der Nähe
+  # (bis 8 Blöcke) öffnet beim Läuten den Fahrplan, genau wie die Glocke am Bahnhof jeder Stadt.
+  dorf: {}
+
+gemuetlich:
+  # In den Pfotenhain-Welten (stadt.welten und die Stadtwelt) gibt es keinen Hunger …
+  kein-hunger: true
+  # … und keinen Schaden durch Fallen, Ertrinken oder Feuer. Nur die Leere zählt weiter.
+  kein-schaden: true
+
 ressourcenpaket:
   aktiv: true
   # Datei im Plugin-Ordner (aus dist/ kopieren, erzeugt mit: python -m tools.pack.build)

@@ -7,8 +7,14 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.pfotenhain.PfotenhainPlugin;
+import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.klang.Klang;
+import dev.pfotenhain.museum.MuseumService;
 import dev.pfotenhain.npc.NpcDefinition;
+import dev.pfotenhain.stadt.Stadt;
+import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.wirtschaft.Eicheln;
+import dev.pfotenhain.wirtschaft.Geldbeutel;
 import dev.pfotenhain.zeit.Moment;
 import dev.pfotenhain.zeit.WeatherForecast;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -16,12 +22,17 @@ import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 import java.time.DateTimeException;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
@@ -189,6 +200,9 @@ public final class PfoteCommand {
                             return 1;
                         }).orElse(0)))));
 
+        stadtBefehle(plugin, root);
+        sammelBefehle(plugin, root);
+
         root.then(Commands.literal("neuladen").requires(PfoteCommand::admin).executes(ctx -> {
             plugin.reloadEverything();
             ctx.getSource().getSender().sendMessage(Component.text("✿ Pfotenhain neu geladen.", ACCENT));
@@ -198,9 +212,215 @@ public final class PfoteCommand {
         return root.build();
     }
 
+    // ---- Eigene Stadt ---------------------------------------------------------------------------------
+
+    private static void stadtBefehle(PfotenhainPlugin plugin, LiteralArgumentBuilder<CommandSourceStack> root) {
+        root.then(Commands.literal("stadt")
+                .executes(ctx -> player(ctx).map(p -> stadtInfo(plugin, p)).orElse(0))
+                .then(Commands.literal("gruenden").executes(ctx -> player(ctx).map(p -> {
+                    plugin.staedte().gruenden(p);
+                    return 1;
+                }).orElse(0)))
+                .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString())
+                        .executes(ctx -> player(ctx).map(p -> eigeneStadt(plugin, p).map(s -> {
+                            String name = StringArgumentType.getString(ctx, "name");
+                            if (!plugin.staedte().umbenennen(s, name)) {
+                                p.sendMessage(Component.text("Der Name braucht 3 bis 20 Buchstaben (Leerzeichen und Bindestriche gehen auch).", NamedTextColor.RED));
+                                return 0;
+                            }
+                            p.sendMessage(Component.text("✿ Deine Stadt heißt jetzt " + s.name() + "!", ACCENT));
+                            return 1;
+                        }).orElse(0)).orElse(0))))
+                .then(Commands.literal("freund").then(Commands.argument("spieler", StringArgumentType.word())
+                        .suggests((c, b) -> suggest(b, freundVorschlaege(plugin, c.getSource())))
+                        .executes(ctx -> player(ctx).map(p -> eigeneStadt(plugin, p).map(s -> {
+                            String name = StringArgumentType.getString(ctx, "spieler");
+                            OfflinePlayer o = Bukkit.getOfflinePlayerIfCached(name);
+                            if (o == null || o.getUniqueId().equals(p.getUniqueId())) {
+                                p.sendMessage(Component.text("Unbekannter Spieler: " + name, NamedTextColor.RED));
+                                return 0;
+                            }
+                            boolean jetzt = s.freundUmschalten(o.getUniqueId());
+                            plugin.staedte().speichern();
+                            String wer = o.getName() == null ? name : o.getName();
+                            p.sendMessage(Component.text(jetzt ? "✿ " + wer + " ist jetzt dein Freund und darf in " + s.name() + " bauen und graben."
+                                    : "✿ " + wer + " ist nicht mehr auf deiner Freundesliste.", ACCENT));
+                            Player f = o.getPlayer();
+                            if (f != null && jetzt) f.sendMessage(Component.text("✿ " + p.getName() + " hat dich zum Freund gemacht! Besuch: /pfote besuchen " + p.getName(), ACCENT));
+                            return 1;
+                        }).orElse(0)).orElse(0))))
+                .then(Commands.literal("tor").then(Commands.argument("zustand", StringArgumentType.word())
+                        .suggests((c, b) -> suggest(b, List.of("offen", "freunde", "zu")))
+                        .executes(ctx -> player(ctx).map(p -> eigeneStadt(plugin, p).map(s -> {
+                            String z = StringArgumentType.getString(ctx, "zustand").toLowerCase(Locale.ROOT);
+                            if (!List.of("offen", "freunde", "zu").contains(z)) {
+                                p.sendMessage(Component.text("Tor: offen, freunde oder zu", NamedTextColor.RED));
+                                return 0;
+                            }
+                            s.tor(Stadt.Tor.of(z));
+                            plugin.staedte().speichern();
+                            p.sendMessage(Component.text("✿ Tor von " + s.name() + ": " + s.tor().text() + ".", ACCENT));
+                            return 1;
+                        }).orElse(0)).orElse(0)))));
+
+        root.then(Commands.literal("heim").executes(ctx -> player(ctx).map(p -> {
+            plugin.staedte().heim(p);
+            return 1;
+        }).orElse(0)));
+
+        root.then(Commands.literal("dorf")
+                .executes(ctx -> player(ctx).map(p -> {
+                    plugin.staedte().insDorf(p);
+                    return 1;
+                }).orElse(0))
+                .then(Commands.literal("setzen").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> {
+                    plugin.staedte().dorfSetzen(p.getLocation());
+                    p.sendMessage(Component.text("✿ Hier kommt man jetzt im Dorf an. Eine Glocke in der Nähe öffnet das Reisemenü.", ACCENT));
+                    return 1;
+                }).orElse(0))));
+
+        root.then(Commands.literal("besuchen").then(Commands.argument("wen", StringArgumentType.greedyString())
+                .suggests((c, b) -> suggest(b, besuchsziele(plugin, c.getSource())))
+                .executes(ctx -> player(ctx).map(p -> {
+                    String wen = StringArgumentType.getString(ctx, "wen");
+                    var s = plugin.staedte().suchen(wen);
+                    if (s.isEmpty()) {
+                        p.sendMessage(Component.text("Keine Stadt gefunden: " + wen, NamedTextColor.RED));
+                        return 0;
+                    }
+                    plugin.staedte().besuchen(p, s.get());
+                    return 1;
+                }).orElse(0))));
+    }
+
+    private static int stadtInfo(PfotenhainPlugin plugin, Player p) {
+        var s = plugin.staedte().stadt(p.getUniqueId());
+        if (s.isEmpty()) {
+            p.sendMessage(Component.text("✿ Du hast noch keine eigene Stadt.", ACCENT));
+            p.sendMessage(Component.text("  Sprich mit Mira im Rathaus oder nutze /pfote stadt gruenden", SOFT));
+            return 1;
+        }
+        Stadt st = s.get();
+        List<String> freunde = new ArrayList<>();
+        for (UUID id : st.freunde()) {
+            String n = Bukkit.getOfflinePlayer(id).getName();
+            freunde.add(n == null ? id.toString().substring(0, 8) : n);
+        }
+        p.sendMessage(Component.text("✿ " + st.name(), ACCENT).append(Component.text(" · gegründet am "
+                + st.gegruendet().format(DateTimeFormatter.ofPattern("d.M.yyyy")), SOFT)));
+        p.sendMessage(Component.text("  Tor: " + st.tor().text(), SOFT));
+        p.sendMessage(Component.text("  Freunde: " + (freunde.isEmpty() ? "noch keine" : String.join(", ", freunde)), SOFT));
+        p.sendMessage(Component.text("  /pfote stadt name <Name> · freund <Spieler> · tor offen|freunde|zu", SOFT));
+        return 1;
+    }
+
+    private static java.util.Optional<Stadt> eigeneStadt(PfotenhainPlugin plugin, Player p) {
+        var s = plugin.staedte().stadt(p.getUniqueId());
+        if (s.isEmpty()) p.sendMessage(Component.text("Du hast noch keine eigene Stadt (/pfote stadt gruenden).", NamedTextColor.RED));
+        return s;
+    }
+
+    private static List<String> freundVorschlaege(PfotenhainPlugin plugin, CommandSourceStack src) {
+        List<String> namen = new ArrayList<>();
+        Bukkit.getOnlinePlayers().forEach(o -> namen.add(o.getName()));
+        if (src.getExecutor() instanceof Player p) {
+            plugin.staedte().stadt(p.getUniqueId()).ifPresent(s -> s.freunde().forEach(id -> {
+                String n = Bukkit.getOfflinePlayer(id).getName();
+                if (n != null && !namen.contains(n)) namen.add(n);
+            }));
+            namen.remove(p.getName());
+        }
+        return namen;
+    }
+
+    private static List<String> besuchsziele(PfotenhainPlugin plugin, CommandSourceStack src) {
+        UUID ich = src.getExecutor() instanceof Player p ? p.getUniqueId() : null;
+        List<String> ziele = new ArrayList<>();
+        for (Stadt s : plugin.staedte().alle()) {
+            if (ich != null && (s.besitzer().equals(ich) || !s.darfBesuchen(ich)) && !src.getSender().hasPermission(StadtService.ADMIN)) continue;
+            ziele.add(s.besitzerName());
+        }
+        return ziele;
+    }
+
+    // ---- Geld, Sammlung, Verwaltung ------------------------------------------------------------------
+
+    private static void sammelBefehle(PfotenhainPlugin plugin, LiteralArgumentBuilder<CommandSourceStack> root) {
+        root.then(Commands.literal("geldbeutel").executes(ctx -> player(ctx).map(p -> {
+            p.sendMessage(Component.text("✿ Im Geldbeutel: ", ACCENT)
+                    .append(Component.text(Eicheln.text(plugin.geldbeutel().stand(p)), Geldbeutel.FARBE)));
+            return 1;
+        }).orElse(0)));
+
+        root.then(Commands.literal("sammlung").executes(ctx -> player(ctx).map(p -> {
+            plugin.museum().sammlung(p, ItemDef.Gruppe.FISCH);
+            return 1;
+        }).orElse(0)));
+
+        root.then(Commands.literal("eicheln").requires(PfoteCommand::admin)
+                .then(Commands.argument("spieler", io.papermc.paper.command.brigadier.argument.ArgumentTypes.player())
+                        .then(Commands.argument("betrag", com.mojang.brigadier.arguments.LongArgumentType.longArg(-1_000_000_000L, 1_000_000_000L))
+                                .executes(ctx -> {
+                                    Player ziel = ctx.getArgument("spieler", io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver.class)
+                                            .resolve(ctx.getSource()).getFirst();
+                                    long betrag = com.mojang.brigadier.arguments.LongArgumentType.getLong(ctx, "betrag");
+                                    if (betrag >= 0) plugin.geldbeutel().geben(ziel, betrag);
+                                    else plugin.geldbeutel().bezahlen(ziel, -betrag);
+                                    ctx.getSource().getSender().sendMessage(Component.text("✿ " + ziel.getName() + " hat jetzt "
+                                            + Eicheln.text(plugin.geldbeutel().stand(ziel)) + ".", ACCENT));
+                                    return 1;
+                                }))));
+
+        root.then(Commands.literal("item").requires(PfoteCommand::admin)
+                .then(Commands.argument("id", StringArgumentType.word())
+                        .suggests((c, b) -> suggest(b, plugin.catalog().items().keySet()))
+                        .executes(ctx -> gibItem(plugin, ctx, 1))
+                        .then(Commands.argument("anzahl", IntegerArgumentType.integer(1, 64))
+                                .executes(ctx -> gibItem(plugin, ctx, IntegerArgumentType.getInteger(ctx, "anzahl"))))));
+
+        root.then(Commands.literal("museum").requires(PfoteCommand::admin)
+                .then(Commands.literal("wand").then(Commands.argument("art", StringArgumentType.word())
+                        .suggests((c, b) -> suggest(b, MuseumService.WAENDE))
+                        .executes(ctx -> player(ctx).map(p -> {
+                            String art = StringArgumentType.getString(ctx, "art");
+                            if (!MuseumService.gueltigeWand(art)) {
+                                p.sendMessage(Component.text("Wände: " + String.join(", ", MuseumService.WAENDE), NamedTextColor.RED));
+                                return 0;
+                            }
+                            plugin.museum().wandSetzen(art, p);
+                            p.sendMessage(Component.text("✿ Die Ausstellungswand \"" + art + "\" steht jetzt einen Block vor dir: 8 Stücke pro Reihe nach rechts, die Reihen stapeln sich nach oben.", ACCENT));
+                            return 1;
+                        }).orElse(0)))));
+
+        root.then(Commands.literal("laden").requires(PfoteCommand::admin)
+                .then(Commands.argument("id", StringArgumentType.word())
+                        .suggests((c, b) -> suggest(b, plugin.laeden().katalog().laeden().keySet()))
+                        .executes(ctx -> player(ctx).map(p -> plugin.laeden().kaufen(p, StringArgumentType.getString(ctx, "id")) ? 1 : 0).orElse(0))));
+
+        root.then(Commands.literal("verkaufen").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> {
+            plugin.laeden().verkaufen(p);
+            return 1;
+        }).orElse(0)));
+    }
+
+    private static int gibItem(PfotenhainPlugin plugin, CommandContext<CommandSourceStack> ctx, int anzahl) {
+        return player(ctx).map(p -> {
+            String id = StringArgumentType.getString(ctx, "id");
+            if (plugin.catalog().item(id).isEmpty()) {
+                p.sendMessage(Component.text("Unbekannter Gegenstand: " + id, NamedTextColor.RED));
+                return 0;
+            }
+            plugin.geben(p, plugin.items().create(id, anzahl));
+            return 1;
+        }).orElse(0);
+    }
+
     private static int help(CommandSourceStack src) {
         src.getSender().sendMessage(Component.text("✿ Pfotenhain", ACCENT));
-        for (String line : List.of("/pfote zeit – Uhrzeit, Jahreszeit, Wetter",
+        for (String line : List.of("/pfote stadt – deine Stadt (Name, Freunde, Tor)",
+                "/pfote heim · /pfote dorf · /pfote besuchen <Spieler>",
+                "/pfote geldbeutel – deine Eicheln", "/pfote sammlung – dein Sammlungsbuch",
+                "/pfote zeit – Uhrzeit, Jahreszeit, Wetter",
                 "/pfote musik [an|aus] – Musik", "/pfote ambiente an|aus – Naturgeräusche",
                 "/pfote zeitzone <Zone> – eigene Zeitzone", "/pfote pack – Ressourcenpaket neu laden")) {
             src.getSender().sendMessage(Component.text("  " + line, SOFT));

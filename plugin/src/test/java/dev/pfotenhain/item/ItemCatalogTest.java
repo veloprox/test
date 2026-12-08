@@ -1,0 +1,76 @@
+package dev.pfotenhain.item;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.pfotenhain.natur.Kreatur;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Jeder Gegenstand braucht Grafik, Item-Definition, Modell und einen Geyser-Eintrag für Bedrock. */
+class ItemCatalogTest {
+
+    static final Path RES = Path.of("src", "main", "resources");
+    static final Path ASSETS = Path.of("..", "resourcepack", "assets", "pfotenhain");
+    private static ItemCatalog catalog;
+
+    @BeforeAll
+    static void load() {
+        List<String> problems = new ArrayList<>();
+        catalog = ItemCatalog.load(YamlConfiguration.loadConfiguration(RES.resolve("items.yml").toFile()),
+                YamlConfiguration.loadConfiguration(RES.resolve("kreaturen.yml").toFile()), problems);
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void thereIsEnoughToCollect() {
+        assertTrue(catalog.kreaturen(Kreatur.Art.FISCH).size() >= 20);
+        assertTrue(catalog.kreaturen(Kreatur.Art.INSEKT).size() >= 20);
+        assertTrue(catalog.gruppe(ItemDef.Gruppe.FOSSIL).size() >= 8);
+        // Was das Museum ausstellt, muss Tamsin auch beschreiben können.
+        for (ItemDef d : catalog.items().values()) {
+            if (d.gruppe().museal()) assertTrue(d.text() != null && d.text().length() > 10, d.id());
+        }
+    }
+
+    @Test
+    void everyItemHasArtModelAndDefinition() {
+        List<String> fehlt = new ArrayList<>();
+        for (String id : catalog.items().keySet()) {
+            for (Path p : List.of(ASSETS.resolve("textures/item/" + id + ".png"), ASSETS.resolve("items/" + id + ".json"),
+                    ASSETS.resolve("models/item/" + id + ".json"))) {
+                if (!Files.isRegularFile(p)) fehlt.add(p.toString());
+            }
+        }
+        assertEquals(List.of(), fehlt);
+    }
+
+    @Test
+    void geyserKnowsEveryItem() throws Exception {
+        JsonObject root = JsonParser.parseString(Files.readString(RES.resolve("geyser/pfotenhain_items.json"))).getAsJsonObject();
+        Set<String> gemappt = new HashSet<>();
+        for (var e : root.getAsJsonObject("items").entrySet()) {
+            JsonArray liste = e.getValue().getAsJsonArray();
+            for (JsonElement el : liste) {
+                JsonObject o = el.getAsJsonObject();
+                String model = o.get("model").getAsString();
+                assertTrue(model.startsWith("pfotenhain:"), model);
+                assertEquals(model, o.get("bedrock_identifier").getAsString());
+                gemappt.add(model.substring("pfotenhain:".length()));
+            }
+        }
+        assertEquals(catalog.items().keySet(), gemappt);
+    }
+}

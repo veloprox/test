@@ -2,7 +2,11 @@ package dev.pfotenhain.dialog;
 
 import dev.pfotenhain.dialog.hud.HudLayout;
 import dev.pfotenhain.dialog.hud.TextLayout;
+import dev.pfotenhain.item.ItemCatalog;
+import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.klang.SoundCatalog;
+import dev.pfotenhain.natur.Fang;
+import dev.pfotenhain.natur.Kreatur;
 import dev.pfotenhain.zeit.Moment;
 import dev.pfotenhain.zeit.Season;
 import dev.pfotenhain.zeit.WeatherForecast;
@@ -17,12 +21,14 @@ import java.nio.file.Path;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,6 +44,10 @@ class DialogContentTest {
     /** Eine Dialogseite darf höchstens so viele Bildschirme (je 3 Zeilen) füllen. */
     private static final int MAX_SCREENS = 3;
     private static final Set<String> VOICES = Set.of("piepsig", "hell", "mittel", "tief", "rau");
+    /** Unterbefehle der Dialog-Aktionen museum: und stadt: (siehe PfotenhainPlugin#extraAction). */
+    private static final Set<String> MUSEUM = Set.of("spenden", "bestimmen", "stand", "sammlung");
+    private static final Set<String> STADT = Set.of("pruefen", "angebot", "gruenden", "heim", "dorf", "reise");
+    private static final Pattern LITERAL = Pattern.compile("\"([a-z_]+(?:\\.[a-z_0-9]+)+)\"");
 
     private static HudLayout layout;
     private static SoundCatalog sounds;
@@ -45,6 +55,10 @@ class DialogContentTest {
     private static YamlConfiguration npcs;
     private static Map<String, String> vars;
     private static Map<String, String> varsBedrock;
+    private static Set<String> shops;
+    private static ItemCatalog catalog;
+    /** Dialoge, die das Plugin selbst startet oder per Weiterleitung ansteuert (z. B. "tamsin.stand"). */
+    private static Set<String> codeDialogs;
 
     @BeforeAll
     static void load() throws Exception {
@@ -62,8 +76,38 @@ class DialogContentTest {
         ZonedDateTime t = ZonedDateTime.of(2026, 12, 10, 21, 30, 0, 0, ZoneId.of("Europe/Berlin"));
         Moment m = new Moment(t, t.toLocalDate(), Season.WINTER, WeatherForecast.Weather.KLAR, false);
         String forecast = DialogEngine.forecastSentence(m, 14);
-        vars = DialogEngine.variables("WWWWWWWWWWWWWWWW", "Pfotenhain", null, m, forecast, false);
-        varsBedrock = DialogEngine.variables("Lena", "Pfotenhain", null, m, forecast, true);
+        vars = new HashMap<>(DialogEngine.variables("WWWWWWWWWWWWWWWW", "Pfotenhain", null, m, forecast, false));
+        vars.putAll(Platzhalter.BEISPIELE);
+        varsBedrock = new HashMap<>(DialogEngine.variables("Lena", "Pfotenhain", null, m, forecast, true));
+        varsBedrock.putAll(Platzhalter.BEISPIELE);
+        ConfigurationSection laeden = YamlConfiguration.loadConfiguration(RES.resolve("laden.yml").toFile())
+                .getConfigurationSection("laeden");
+        shops = laeden == null ? Set.of() : laeden.getKeys(false);
+        catalog = ItemCatalog.load(YamlConfiguration.loadConfiguration(RES.resolve("items.yml").toFile()),
+                YamlConfiguration.loadConfiguration(RES.resolve("kreaturen.yml").toFile()), new ArrayList<>());
+        codeDialogs = codeDialogs();
+    }
+
+    /** String-Literale im Plugin-Code, die mit einer Figur beginnen ("kiko.verkauft") = Dialog-IDs. */
+    private static Set<String> codeDialogs() throws Exception {
+        Set<String> out = new HashSet<>();
+        try (Stream<Path> files = Files.walk(Path.of("src", "main", "java"))) {
+            for (Path f : files.filter(x -> x.toString().endsWith(".java")).toList()) {
+                Matcher m = LITERAL.matcher(Files.readString(f));
+                while (m.find()) {
+                    String id = m.group(1);
+                    if (npcs.contains(id.substring(0, id.indexOf('.')))) out.add(id);
+                }
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void dialogsStartedByCodeExist() {
+        assertTrue(codeDialogs.size() >= 10, "zu wenige gefunden: " + codeDialogs);
+        List<String> missing = codeDialogs.stream().filter(id -> !dialogs.containsKey(id)).sorted().toList();
+        assertEquals(List.of(), missing, "Im Code verwendet, aber in keiner Dialogdatei");
     }
 
     @Test
@@ -114,6 +158,33 @@ class DialogContentTest {
         assertEquals(List.of(), errors, String.join("\n", errors));
     }
 
+    /** Fang-Meldungen, Kram aus dem Wasser und Tamsins Fossil-Beschreibungen müssen in die Box passen. */
+    @Test
+    void catchAndFindTextsFit() {
+        List<String> errors = new ArrayList<>();
+        List<Kreatur> alle = new ArrayList<>(catalog.kreaturen(Kreatur.Art.FISCH));
+        alle.addAll(catalog.kreaturen(Kreatur.Art.INSEKT));
+        for (Kreatur k : alle) {
+            List<Dialog.Page> pages = new ArrayList<>(Fang.seiten(k, 999, true, false));
+            pages.addAll(Fang.seiten(k, 999, false, true));
+            for (Dialog.Page p : pages) {
+                checkPage("fang." + k.id(), p.text(), errors);
+                p.actions().forEach(a -> checkAction("fang." + k.id(), a, errors));
+            }
+        }
+        for (ItemDef d : catalog.items().values()) {
+            if (d.gruppe() == ItemDef.Gruppe.KRAM) checkPage("kram." + d.id(), "Oh … " + d.mitArtikel() + ". " + d.text(), errors);
+            if (d.gruppe() == ItemDef.Gruppe.FOSSIL) checkPage("fossil." + d.id(), d.text(), errors);
+        }
+        assertEquals(List.of(), errors, String.join("\n", errors));
+    }
+
+    private static void checkPage(String from, String text, List<String> errors) {
+        checkText(from, text, errors);
+        int lines = TextLayout.wrap(layout, TextTokens.apply(text, vars, layout.icons(), false), layout.textWidth()).size();
+        if (lines > MAX_SCREENS * layout.lines()) errors.add(from + ": zu lang (" + lines + " Zeilen): " + text);
+    }
+
     @Test
     void everyFigureIsComplete() throws Exception {
         List<String> errors = new ArrayList<>();
@@ -159,6 +230,7 @@ class DialogContentTest {
             reachable.add(npcs.getString(id + ".erstes-treffen", ""));
         }
         reachable.add(YamlConfiguration.loadConfiguration(RES.resolve("config.yml").toFile()).getString("willkommen.dialog"));
+        reachable.addAll(codeDialogs);
         List<String> orphans = dialogs.keySet().stream()
                 .filter(id -> !reachable.contains(id))
                 .filter(id -> starts.stream().noneMatch(b -> id.equals(b) || id.startsWith(b + ".")))
@@ -192,6 +264,17 @@ class DialogContentTest {
             case "flag" -> !arg.isBlank() && !arg.equals("-");
             case "nachricht", "befehl" -> !arg.isBlank();
             case "ende" -> true;
+            case "laden" -> {
+                String[] a = arg.split("\\s+");
+                yield (a.length == 1 && a[0].equals("verkaufen")) || (a.length == 2 && a[0].equals("kaufen") && shops.contains(a[1]));
+            }
+            case "museum" -> MUSEUM.contains(arg);
+            case "stadt" -> STADT.contains(arg);
+            case "item" -> {
+                String[] a = arg.split("\\s+");
+                yield catalog.item(a[0]).isPresent() && (a.length == 1 || (a.length == 2 && a[1].matches("[1-9][0-9]?")));
+            }
+            case "eicheln" -> arg.matches("[1-9][0-9]{0,8}");
             default -> false;
         };
         if (!ok) errors.add(from + ": ungültige Aktion '" + action + "'");

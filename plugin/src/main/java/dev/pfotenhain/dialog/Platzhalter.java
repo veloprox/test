@@ -1,0 +1,28 @@
+package dev.pfotenhain.dialog;
+
+import java.util.Map;
+
+/**
+ * Platzhalter, die nicht die Dialog-Engine selbst kennt, sondern die Spielsysteme liefern
+ * (Geldbeutel, Stadt, Museum, Laden). Die Werte hier sind absichtlich lang: Die Inhaltstests
+ * prüfen damit, ob jede Seite auch im schlimmsten Fall in die Dialogbox passt.
+ */
+public final class Platzhalter {
+
+    public static final Map<String, String> BEISPIELE = Map.ofEntries(
+            Map.entry("eicheln", "1.234.567"),
+            Map.entry("meine_stadt", "Wwwwwwwwwwwwwwwwhain"),
+            Map.entry("erloes", "123.456"),
+            Map.entry("startgeld", "12.345"),
+            Map.entry("fossilien", "einen Säbelzahnschädel, eine Urvogelfeder und noch 3 weitere"),
+            Map.entry("fossil_text", "Ein Farnabdruck! Farne gab es schon, als Saurier durch die Wälder liefen. "
+                    + "Sie haben sich kaum verändert. Sehr beständig."),
+            Map.entry("museum_fische", "25 von 25"),
+            Map.entry("museum_insekten", "26 von 26"),
+            Map.entry("museum_fossilien", "10 von 10"),
+            Map.entry("museum_gesamt", "61"),
+            Map.entry("museum_fehlt", "61"));
+
+    private Platzhalter() {
+    }
+}

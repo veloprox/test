@@ -1,0 +1,843 @@
+{
+  "format_version": 2,
+  "items": {
+    "minecraft:flint": [
+      {
+        "type": "definition",
+        "model": "pfotenhain:aal",
+        "bedrock_identifier": "pfotenhain:aal",
+        "display_name": "Aal",
+        "bedrock_options": {
+          "icon": "pfotenhain.aal",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:admiral",
+        "bedrock_identifier": "pfotenhain:admiral",
+        "display_name": "Admiral",
+        "bedrock_options": {
+          "icon": "pfotenhain.admiral",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:ameise",
+        "bedrock_identifier": "pfotenhain:ameise",
+        "display_name": "Ameise",
+        "bedrock_options": {
+          "icon": "pfotenhain.ameise",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:ammonit",
+        "bedrock_identifier": "pfotenhain:ammonit",
+        "display_name": "Ammonit",
+        "bedrock_options": {
+          "icon": "pfotenhain.ammonit",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:bachforelle",
+        "bedrock_identifier": "pfotenhain:bachforelle",
+        "display_name": "Bachforelle",
+        "bedrock_options": {
+          "icon": "pfotenhain.bachforelle",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:bernstein",
+        "bedrock_identifier": "pfotenhain:bernstein",
+        "display_name": "Bernstein",
+        "bedrock_options": {
+          "icon": "pfotenhain.bernstein",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:bitterling",
+        "bedrock_identifier": "pfotenhain:bitterling",
+        "display_name": "Bitterling",
+        "bedrock_options": {
+          "icon": "pfotenhain.bitterling",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:doebel",
+        "bedrock_identifier": "pfotenhain:doebel",
+        "display_name": "Döbel",
+        "bedrock_options": {
+          "icon": "pfotenhain.doebel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:dorf",
+        "bedrock_identifier": "pfotenhain:dorf",
+        "display_name": "Nach Pfotenhain",
+        "bedrock_options": {
+          "icon": "pfotenhain.dorf",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:dose",
+        "bedrock_identifier": "pfotenhain:dose",
+        "display_name": "Leere Dose",
+        "bedrock_options": {
+          "icon": "pfotenhain.dose",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:eichelbeutel",
+        "bedrock_identifier": "pfotenhain:eichelbeutel",
+        "display_name": "Geldbeutel",
+        "bedrock_options": {
+          "icon": "pfotenhain.eichelbeutel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:fahrkarte",
+        "bedrock_identifier": "pfotenhain:fahrkarte",
+        "display_name": "Fahrkarte",
+        "bedrock_options": {
+          "icon": "pfotenhain.fahrkarte",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:farnabdruck",
+        "bedrock_identifier": "pfotenhain:farnabdruck",
+        "display_name": "Farnabdruck",
+        "bedrock_options": {
+          "icon": "pfotenhain.farnabdruck",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:flussbarsch",
+        "bedrock_identifier": "pfotenhain:flussbarsch",
+        "display_name": "Flussbarsch",
+        "bedrock_options": {
+          "icon": "pfotenhain.flussbarsch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:fossil_unbestimmt",
+        "bedrock_identifier": "pfotenhain:fossil_unbestimmt",
+        "display_name": "Unbestimmtes Fossil",
+        "bedrock_options": {
+          "icon": "pfotenhain.fossil_unbestimmt",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:frosch",
+        "bedrock_identifier": "pfotenhain:frosch",
+        "display_name": "Frosch",
+        "bedrock_options": {
+          "icon": "pfotenhain.frosch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:frostspanner",
+        "bedrock_identifier": "pfotenhain:frostspanner",
+        "display_name": "Frostspanner",
+        "bedrock_options": {
+          "icon": "pfotenhain.frostspanner",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:gluehwuermchen",
+        "bedrock_identifier": "pfotenhain:gluehwuermchen",
+        "display_name": "Glühwürmchen",
+        "bedrock_options": {
+          "icon": "pfotenhain.gluehwuermchen",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:goldfisch",
+        "bedrock_identifier": "pfotenhain:goldfisch",
+        "display_name": "Goldfisch",
+        "bedrock_options": {
+          "icon": "pfotenhain.goldfisch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:gottesanbeterin",
+        "bedrock_identifier": "pfotenhain:gottesanbeterin",
+        "display_name": "Gottesanbeterin",
+        "bedrock_options": {
+          "icon": "pfotenhain.gottesanbeterin",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:grabstelle",
+        "bedrock_identifier": "pfotenhain:grabstelle",
+        "display_name": "Grabstelle",
+        "bedrock_options": {
+          "icon": "pfotenhain.grabstelle",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:grashuepfer",
+        "bedrock_identifier": "pfotenhain:grashuepfer",
+        "display_name": "Grashüpfer",
+        "bedrock_options": {
+          "icon": "pfotenhain.grashuepfer",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:grille",
+        "bedrock_identifier": "pfotenhain:grille",
+        "display_name": "Grille",
+        "bedrock_options": {
+          "icon": "pfotenhain.grille",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:haizahn",
+        "bedrock_identifier": "pfotenhain:haizahn",
+        "display_name": "Haizahn",
+        "bedrock_options": {
+          "icon": "pfotenhain.haizahn",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:haus",
+        "bedrock_identifier": "pfotenhain:haus",
+        "display_name": "Nach Hause",
+        "bedrock_options": {
+          "icon": "pfotenhain.haus",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:hecht",
+        "bedrock_identifier": "pfotenhain:hecht",
+        "display_name": "Hecht",
+        "bedrock_options": {
+          "icon": "pfotenhain.hecht",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:hering",
+        "bedrock_identifier": "pfotenhain:hering",
+        "display_name": "Hering",
+        "bedrock_options": {
+          "icon": "pfotenhain.hering",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:hirschkaefer",
+        "bedrock_identifier": "pfotenhain:hirschkaefer",
+        "display_name": "Hirschkäfer",
+        "bedrock_options": {
+          "icon": "pfotenhain.hirschkaefer",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:hummel",
+        "bedrock_identifier": "pfotenhain:hummel",
+        "display_name": "Hummel",
+        "bedrock_options": {
+          "icon": "pfotenhain.hummel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:karpfen",
+        "bedrock_identifier": "pfotenhain:karpfen",
+        "display_name": "Karpfen",
+        "bedrock_options": {
+          "icon": "pfotenhain.karpfen",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:kaulquappe",
+        "bedrock_identifier": "pfotenhain:kaulquappe",
+        "display_name": "Kaulquappe",
+        "bedrock_options": {
+          "icon": "pfotenhain.kaulquappe",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:knopf_nein",
+        "bedrock_identifier": "pfotenhain:knopf_nein",
+        "display_name": "Abbrechen",
+        "bedrock_options": {
+          "icon": "pfotenhain.knopf_nein",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:knopf_ok",
+        "bedrock_identifier": "pfotenhain:knopf_ok",
+        "display_name": "Bestätigen",
+        "bedrock_options": {
+          "icon": "pfotenhain.knopf_ok",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:kohlweissling",
+        "bedrock_identifier": "pfotenhain:kohlweissling",
+        "display_name": "Kohlweißling",
+        "bedrock_options": {
+          "icon": "pfotenhain.kohlweissling",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:koi",
+        "bedrock_identifier": "pfotenhain:koi",
+        "display_name": "Koi",
+        "bedrock_options": {
+          "icon": "pfotenhain.koi",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:kreuzspinne",
+        "bedrock_identifier": "pfotenhain:kreuzspinne",
+        "display_name": "Kreuzspinne",
+        "bedrock_options": {
+          "icon": "pfotenhain.kreuzspinne",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:kugelfisch",
+        "bedrock_identifier": "pfotenhain:kugelfisch",
+        "display_name": "Kugelfisch",
+        "bedrock_options": {
+          "icon": "pfotenhain.kugelfisch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:lachs",
+        "bedrock_identifier": "pfotenhain:lachs",
+        "display_name": "Lachs",
+        "bedrock_options": {
+          "icon": "pfotenhain.lachs",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:libelle",
+        "bedrock_identifier": "pfotenhain:libelle",
+        "display_name": "Libelle",
+        "bedrock_options": {
+          "icon": "pfotenhain.libelle",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:maikaefer",
+        "bedrock_identifier": "pfotenhain:maikaefer",
+        "display_name": "Maikäfer",
+        "bedrock_options": {
+          "icon": "pfotenhain.maikaefer",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:makrele",
+        "bedrock_identifier": "pfotenhain:makrele",
+        "display_name": "Makrele",
+        "bedrock_options": {
+          "icon": "pfotenhain.makrele",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:mammutzahn",
+        "bedrock_identifier": "pfotenhain:mammutzahn",
+        "display_name": "Mammutzahn",
+        "bedrock_options": {
+          "icon": "pfotenhain.mammutzahn",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:marienkaefer",
+        "bedrock_identifier": "pfotenhain:marienkaefer",
+        "display_name": "Marienkäfer",
+        "bedrock_options": {
+          "icon": "pfotenhain.marienkaefer",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:nachtpfauenauge",
+        "bedrock_identifier": "pfotenhain:nachtpfauenauge",
+        "display_name": "Nachtpfauenauge",
+        "bedrock_options": {
+          "icon": "pfotenhain.nachtpfauenauge",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:nashornkaefer",
+        "bedrock_identifier": "pfotenhain:nashornkaefer",
+        "display_name": "Nashornkäfer",
+        "bedrock_options": {
+          "icon": "pfotenhain.nashornkaefer",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:netz",
+        "bedrock_identifier": "pfotenhain:netz",
+        "display_name": "Kescher",
+        "bedrock_options": {
+          "icon": "pfotenhain.netz",
+          "allow_offhand": true,
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:pfeil_links",
+        "bedrock_identifier": "pfotenhain:pfeil_links",
+        "display_name": "Zurück",
+        "bedrock_options": {
+          "icon": "pfotenhain.pfeil_links",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:pfeil_rechts",
+        "bedrock_identifier": "pfotenhain:pfeil_rechts",
+        "display_name": "Weiter",
+        "bedrock_options": {
+          "icon": "pfotenhain.pfeil_rechts",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:prachtlibelle",
+        "bedrock_identifier": "pfotenhain:prachtlibelle",
+        "display_name": "Prachtlibelle",
+        "bedrock_options": {
+          "icon": "pfotenhain.prachtlibelle",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:qualle",
+        "bedrock_identifier": "pfotenhain:qualle",
+        "display_name": "Qualle",
+        "bedrock_options": {
+          "icon": "pfotenhain.qualle",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:rosenkaefer",
+        "bedrock_identifier": "pfotenhain:rosenkaefer",
+        "display_name": "Rosenkäfer",
+        "bedrock_options": {
+          "icon": "pfotenhain.rosenkaefer",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:rotfeder",
+        "bedrock_identifier": "pfotenhain:rotfeder",
+        "display_name": "Rotfeder",
+        "bedrock_options": {
+          "icon": "pfotenhain.rotfeder",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:saebelzahn",
+        "bedrock_identifier": "pfotenhain:saebelzahn",
+        "display_name": "Säbelzahnschädel",
+        "bedrock_options": {
+          "icon": "pfotenhain.saebelzahn",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:saurierspur",
+        "bedrock_identifier": "pfotenhain:saurierspur",
+        "display_name": "Saurierspur",
+        "bedrock_options": {
+          "icon": "pfotenhain.saurierspur",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:schleie",
+        "bedrock_identifier": "pfotenhain:schleie",
+        "display_name": "Schleie",
+        "bedrock_options": {
+          "icon": "pfotenhain.schleie",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:schneefloh",
+        "bedrock_identifier": "pfotenhain:schneefloh",
+        "display_name": "Schneefloh",
+        "bedrock_options": {
+          "icon": "pfotenhain.schneefloh",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:scholle",
+        "bedrock_identifier": "pfotenhain:scholle",
+        "display_name": "Scholle",
+        "bedrock_options": {
+          "icon": "pfotenhain.scholle",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:schwalbenschwanz",
+        "bedrock_identifier": "pfotenhain:schwalbenschwanz",
+        "display_name": "Schwalbenschwanz",
+        "bedrock_options": {
+          "icon": "pfotenhain.schwalbenschwanz",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:seebarsch",
+        "bedrock_identifier": "pfotenhain:seebarsch",
+        "display_name": "Seebarsch",
+        "bedrock_options": {
+          "icon": "pfotenhain.seebarsch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:seeigel",
+        "bedrock_identifier": "pfotenhain:seeigel",
+        "display_name": "Versteinerter Seeigel",
+        "bedrock_options": {
+          "icon": "pfotenhain.seeigel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:seepferdchen",
+        "bedrock_identifier": "pfotenhain:seepferdchen",
+        "display_name": "Seepferdchen",
+        "bedrock_options": {
+          "icon": "pfotenhain.seepferdchen",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:seetang",
+        "bedrock_identifier": "pfotenhain:seetang",
+        "display_name": "Seetang",
+        "bedrock_options": {
+          "icon": "pfotenhain.seetang",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:stichling",
+        "bedrock_identifier": "pfotenhain:stichling",
+        "display_name": "Stichling",
+        "bedrock_options": {
+          "icon": "pfotenhain.stichling",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:stiefel",
+        "bedrock_identifier": "pfotenhain:stiefel",
+        "display_name": "Alter Stiefel",
+        "bedrock_options": {
+          "icon": "pfotenhain.stiefel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:tagpfauenauge",
+        "bedrock_identifier": "pfotenhain:tagpfauenauge",
+        "display_name": "Tagpfauenauge",
+        "bedrock_options": {
+          "icon": "pfotenhain.tagpfauenauge",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:thunfisch",
+        "bedrock_identifier": "pfotenhain:thunfisch",
+        "display_name": "Thunfisch",
+        "bedrock_options": {
+          "icon": "pfotenhain.thunfisch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:tintenfisch",
+        "bedrock_identifier": "pfotenhain:tintenfisch",
+        "display_name": "Tintenfisch",
+        "bedrock_options": {
+          "icon": "pfotenhain.tintenfisch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:trilobit",
+        "bedrock_identifier": "pfotenhain:trilobit",
+        "display_name": "Trilobit",
+        "bedrock_options": {
+          "icon": "pfotenhain.trilobit",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:unbekannt",
+        "bedrock_identifier": "pfotenhain:unbekannt",
+        "display_name": "Unbekannt",
+        "bedrock_options": {
+          "icon": "pfotenhain.unbekannt",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:urvogelfeder",
+        "bedrock_identifier": "pfotenhain:urvogelfeder",
+        "display_name": "Urvogelfeder",
+        "bedrock_options": {
+          "icon": "pfotenhain.urvogelfeder",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:wasserlaeufer",
+        "bedrock_identifier": "pfotenhain:wasserlaeufer",
+        "display_name": "Wasserläufer",
+        "bedrock_options": {
+          "icon": "pfotenhain.wasserlaeufer",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:weinbergschnecke",
+        "bedrock_identifier": "pfotenhain:weinbergschnecke",
+        "display_name": "Weinbergschnecke",
+        "bedrock_options": {
+          "icon": "pfotenhain.weinbergschnecke",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:wels",
+        "bedrock_identifier": "pfotenhain:wels",
+        "display_name": "Wels",
+        "bedrock_options": {
+          "icon": "pfotenhain.wels",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:wintermuecke",
+        "bedrock_identifier": "pfotenhain:wintermuecke",
+        "display_name": "Wintermücke",
+        "bedrock_options": {
+          "icon": "pfotenhain.wintermuecke",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:zikade",
+        "bedrock_identifier": "pfotenhain:zikade",
+        "display_name": "Zikade",
+        "bedrock_options": {
+          "icon": "pfotenhain.zikade",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:zitronenfalter",
+        "bedrock_identifier": "pfotenhain:zitronenfalter",
+        "display_name": "Zitronenfalter",
+        "bedrock_options": {
+          "icon": "pfotenhain.zitronenfalter",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      }
+    ]
+  }
+}

@@ -8,11 +8,15 @@
 #      Jede Variante darf Nummern haben (mira.gruss.tag.2, .3, ...). Dieselbe kommt nie zweimal hintereinander.
 #
 # Platzhalter: {spieler} {stadt} {npc} {gruss} {abschied} {uhrzeit} {wochentag} {datum} {jahreszeit}
-#              {wetter} {vorhersage} {steuerung}
+#              {wetter} {vorhersage} {steuerung} {eicheln} (Geldbeutel) {meine_stadt} (eigene Stadt)
 # Icons:       {eichel} {pfote} {herz} {stern} {note} {sonne} {wolke} {regen} {schnee} {blatt} {blume}
 #              {fisch} {kaefer} {muschel} {geschenk} {brief} {haus} {mond} {stempel} {uhr}
 # Aktionen:    jingle:<name>  klang:<id>  musik:<stück> (einmal)  musik:<stück> dauerhaft  musik:auto
 #              flag:<name>  flag:-<name>  nachricht:<text>  befehl:<befehl mit {spieler}>  ende
+#              laden:kaufen <laden>  laden:verkaufen  museum:spenden|bestimmen|stand|sammlung
+#              stadt:gruenden|heim|dorf|reise  stadt:pruefen (springt zu mira.stadt.keine/.da/.aus)
+#              stadt:angebot (zu mira.stadt.angebot, wenn man noch keine Stadt hat)
+#              item:<id> [anzahl]  eicheln:<anzahl>
 # weiter/danach dürfen Listen sein, dann geht es zufällig bei einem davon weiter.
 
 # ---- Willkommen (startet beim ersten Betreten der Stadt) -----------------------------------------
@@ -58,6 +62,7 @@ mira.willkommen.tipps:
     - "Zu jeder vollen Stunde spielt die Stadt ein neues Lied {note} Hör mal genau hin, jedes klingt ein bisschen anders!"
     - "Ach ja, und beim Reden gilt: {steuerung}"
     - "Mit /pfote zeit siehst du Uhrzeit und Wetter. Mit /pfote musik schaltest du die Musik an oder aus."
+  aktion: stadt:angebot
   danach: mira.fragen
 
 # ---- Rathaus-Fragen ------------------------------------------------------------------------------
@@ -71,8 +76,9 @@ mira.fragen:
           weiter: mira.bewohner
         - text: "Was kann ich machen?"
           weiter: mira.machen
-        - text: "Wie ist das Wetter?"
-          weiter: mira.wetter
+        - text: "Meine eigene Stadt"
+          aktion: stadt:pruefen
+          weiter: mira.stadt.keine
         - text: "Nichts, tschüss!"
           weiter: mira.tschuess
 
@@ -95,6 +101,7 @@ mira.bewohner:
   seiten:
     - "Kiko und Momo führen den Laden. Otto bringt die Post, wenn er nicht gerade etwas Glänzendes gefunden hat."
     - "Juniper kümmert sich um die Gärtnerei. Sie redet sehr langsam, aber ihre Tomaten sind die besten der Welt!"
+    - "Dr. Tamsin leitet das Museum. Sie freut sich über jeden Fisch und jedes Fossil. Über Käfer … na ja. Sie gibt sich Mühe."
     - "Und Rowan spielt samstagabends am Lagerfeuer. Hör unbedingt mal zu! {note}"
   danach: mira.fragen.noch
 
@@ -103,7 +110,8 @@ mira.machen:
   seiten:
     - "Oh, so vieles! Bau dir ein gemütliches Zuhause, pflanz Blumen {blume} oder angle ein bisschen am Fluss {fisch}"
     - "Oder lern einfach alle kennen! Hier freut sich jeder über Besuch. Besonders, wenn man Kekse mitbringt."
-    - "Bald öffnen auch der Laden, die Post und das Museum. Die Pläne hab ich hier irgendwo … irgendwo …"
+    - "Bei Kiko kaufst du Werkzeug und Möbel, und er kauft dir ab, was du fängst. Juniper hat Blumen und Setzlinge. Alles für ein paar {eichel}!"
+    - "Und Dr. Tamsin sucht Ausstellungsstücke fürs Museum. Nur die Post hat noch zu. Die Pläne hab ich hier irgendwo … irgendwo …"
   danach: mira.fragen.noch
 
 mira.wetter:
@@ -146,6 +154,102 @@ mira.tschuess:
   sprecher: mira
   seiten:
     - "{abschied}, {spieler}! Und wenn du eine Akte findest, die nach Pfefferminztee riecht: Die ist von mir! {herz}"
+
+# ---- Die eigene Stadt -----------------------------------------------------------------------------
+
+mira.stadt.angebot:
+  sprecher: mira
+  seiten:
+    - text: "Und das Allerschönste: Hier bekommt jeder seine eigene Stadt! Mit Fluss, Strand und einem gemütlichen Häuschen. Soll ich dich eintragen?"
+      auswahl:
+        - text: "Ja, sehr gern!"
+          weiter: mira.stadt.gruenden
+        - text: "Erst umschauen."
+          weiter: mira.stadt.spaeter
+
+mira.stadt.keine:
+  sprecher: mira
+  seiten:
+    - "Eine eigene Stadt! Mit Fluss, Wasserfällen, Strand und einem gemütlichen Häuschen. Hier bekommt jeder sein eigenes Fleckchen Land."
+    - text: "Du musst nur unterschreiben. Soll ich dich eintragen?"
+      auswahl:
+        - text: "Ja, sehr gern!"
+          weiter: mira.stadt.gruenden
+        - text: "Noch nicht."
+          weiter: mira.stadt.spaeter
+
+mira.stadt.gruenden:
+  sprecher: mira
+  seiten:
+    - "Wunderbar! Das Formular hab ich hier … irgendwo … Ah! Unter meinem Schweif. Wie immer. {stempel}"
+    - "Unterschrieben, abgestempelt, eingetragen! Der Zug bringt dich gleich hin. Gute Reise, {spieler}! {stern}"
+  aktion: stadt:gruenden
+
+mira.stadt.spaeter:
+  sprecher: mira
+  seiten:
+    - "Kein Problem! Schau dich erst in Ruhe um. Wenn du so weit bist, komm einfach zu mir. Ich hab das Formular immer dabei. Meistens."
+  danach: mira.fragen.noch
+
+mira.stadt.aus:
+  sprecher: mira
+  seiten:
+    - "Eigene Städte? Oh, das Rathaus vergibt gerade leider kein Land. Aber hier in {stadt} ist Platz für alle! {herz}"
+  danach: mira.fragen.noch
+
+mira.stadt.da:
+  sprecher: mira
+  seiten:
+    - text: "Wie geht es {meine_stadt}? Ich hab gehört, dort soll es wunderschön sein! Was möchtest du wissen?"
+      auswahl:
+        - text: "Bring mich heim!"
+          aktion: stadt:heim
+          weiter: mira.stadt.reise
+        - text: "Wie reise ich?"
+          weiter: mira.stadt.besuchen
+        - text: "Tipps zur Stadt"
+          weiter: mira.stadt.tipps
+        - text: "Nichts, danke."
+          weiter: mira.fragen.noch
+
+mira.stadt.reise:
+  sprecher: mira
+  seiten:
+    - "Gute Reise, {spieler}! Grüß {meine_stadt} von mir! {stern}"
+
+mira.stadt.besuchen:
+  sprecher: mira
+  seiten:
+    - "Am Bahnhof jeder Stadt hängt eine Glocke. Läute sie, und der Zug bringt dich, wohin du willst: nach Hause, zu uns ins Dorf oder zu Freunden."
+    - text: "Besuchen kannst du alle, die ihr Stadttor für dich geöffnet haben. Soll ich dir den Fahrplan zeigen?"
+      auswahl:
+        - text: "Ja, zeig her!"
+          aktion: stadt:reise
+        - text: "Nein, danke."
+          weiter: mira.fragen.noch
+
+mira.stadt.tipps:
+  sprecher: mira
+  seiten:
+    - "Deine Stadt gehört dir! Bauen dürfen dort nur du und deine Freunde. Eintragen kannst du sie mit /pfote stadt freund und ihrem Namen."
+    - "Mit /pfote stadt tor offen, freunde oder zu bestimmst du, wer dich besuchen darf. Und mit /pfote stadt name gibst du ihr einen neuen Namen."
+    - "Jeden Tag liegen woanders kleine Erdhügel. Grab sie mit einer Schaufel aus! Was darin steckt, verrät dir Dr. Tamsin im Museum. {stern}"
+    - "Mit /pfote heim kommst du jederzeit nach Hause, mit /pfote dorf zurück zu uns."
+  danach: mira.fragen.noch
+
+# Startet nach der Gründung in der neuen Stadt ({meine_stadt}, {startgeld} aus staedte.umzugsgeschenk)
+mira.stadt.gegruendet:
+  sprecher: mira
+  seiten:
+    - text: "Pssst! Ich bin's, Mira! Ich bin heimlich mitgefahren, um dir alles zu zeigen. Willkommen in {meine_stadt}! {pfote}"
+      aktion: jingle:willkommen
+    - "Den Namen hab ich mir ausgedacht. Gefällt er dir nicht, schreib einfach /pfote stadt name und dahinter einen neuen."
+    - "Das hier ist dein Haus! Drinnen warten ein Bett, eine Werkbank und eine Truhe mit einem kleinen Umzugsgeschenk von uns allen. {geschenk}"
+    - "Damit kannst du gleich angeln, Insekten fangen und graben. Und {startgeld} {eichel} Startgeld hab ich dir in den Geldbeutel gesteckt!"
+    - "Im Norden, oben auf der Anhöhe, ist dein Bahnhof. Läute dort die Glocke, wenn du verreisen willst: zu uns ins Dorf oder zu Freunden."
+    - "Bauen dürfen hier nur du und deine Freunde. Eintragen kannst du sie mit /pfote stadt freund und ihrem Namen."
+    - "Und halt die Augen offen: Jeden Tag liegen woanders kleine Erdhügel. Grab sie aus und bring die Funde zu Dr. Tamsin ins Museum! {stern}"
+    - "So, ich nehm den nächsten Zug zurück, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"
 
 # ---- Begrüßungen ---------------------------------------------------------------------------------
 

@@ -87,6 +87,17 @@ Gewicht ihrer Gruppe teilen. Dieselbe Begrüßung kommt nie zweimal direkt hinte
 | `{wetter}` | sonnig / sternenklar / regnerisch / verschneit |
 | `{vorhersage}` | Gegen 14 Uhr soll es anfangen zu schneien! |
 | `{steuerung}` | erklärt die Steuerung (auf Java und Bedrock jeweils passend) |
+| `{eicheln}` | 1.234 (Stand im Geldbeutel) |
+| `{meine_stadt}` | Fuchshain (eigene Stadt, sonst „deiner Stadt“) |
+
+Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
+
+| Platzhalter | Wo |
+|---|---|
+| `{erloes}` | `kiko.verkauft`: Eicheln für den letzten Verkauf |
+| `{startgeld}` | `mira.stadt.gegruendet`: Startgeld aus `staedte.umzugsgeschenk` |
+| `{fossilien}`, `{fossil_text}` | `tamsin.bestimmen.*`: „einen Ammonit und eine Urvogelfeder“, Beschreibung des ersten Funds |
+| `{museum_fische}`, `{museum_insekten}`, `{museum_fossilien}`, `{museum_gesamt}`, `{museum_fehlt}` | `tamsin.stand*`: „12 von 25“, Summen |
 
 **Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
 `{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
@@ -106,6 +117,20 @@ Gewicht ihrer Gruppe teilen. Dieselbe Begrüßung kommt nie zweimal direkt hinte
 | `nachricht:<text>` | Chatnachricht an den Spieler |
 | `befehl:<befehl>` | Konsolenbefehl, `{spieler}` wird ersetzt (z. B. `befehl:give {spieler} cookie 3`) |
 | `ende` | Gespräch sofort beenden |
+| `laden:kaufen <laden>` | Beendet das Gespräch und öffnet einen Laden aus `laden.yml`, z. B. `laden:kaufen kiko` |
+| `laden:verkaufen` | Beendet das Gespräch und öffnet Kikos Ankauf |
+| `museum:spenden` | Spendenfenster; ohne passende Stücke weiter zu `tamsin.spenden.nichts` |
+| `museum:bestimmen` | Bestimmt alle unbestimmten Fossilien; weiter zu `tamsin.bestimmen.eins`, `.viele` oder `.nichts` |
+| `museum:stand` | Setzt die `{museum_*}`-Platzhalter; weiter zu `tamsin.stand`, `.leer` oder `.komplett` |
+| `museum:sammlung` | Beendet das Gespräch und öffnet das Sammelbuch |
+| `stadt:gruenden` / `stadt:heim` / `stadt:dorf` / `stadt:reise` | Nach dem Gespräch: Stadt gründen, nach Hause, ins Dorf, Fahrplan öffnen |
+| `stadt:pruefen` | Weiter zu `mira.stadt.keine`, `mira.stadt.da` oder `mira.stadt.aus` (Städte abgeschaltet) |
+| `stadt:angebot` | Weiter zu `mira.stadt.angebot`, aber nur, wer noch keine Stadt hat |
+| `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` |
+| `eicheln:<anzahl>` | Gibt Eicheln |
+
+Aktionen, die „weiter zu“ einem Dialog springen, haben Vorrang vor `weiter`. Ein `weiter` an derselben
+Antwort gilt nur, falls die Aktion nicht springt.
 
 ## Was die Tests prüfen
 
@@ -114,5 +139,6 @@ Gewicht ihrer Gruppe teilen. Dieselbe Begrüßung kommt nie zweimal direkt hinte
 - ein Ziel (`weiter`, `danach`) oder ein Sprecher fehlt,
 - ein Platzhalter unbekannt ist oder ein Zeichen nicht in der Dialogschrift existiert,
 - eine Antwort breiter als 150 Pixel ist oder eine Seite mehr als drei Bildschirme füllt,
-- eine Aktion auf einen Klang oder ein Musikstück zeigt, das es nicht gibt,
-- ein Dialog nirgends erreichbar ist.
+- eine Aktion auf einen Klang, ein Musikstück, einen Laden oder einen Gegenstand zeigt, den es nicht gibt,
+- ein Dialog nirgends erreichbar ist (Dialoge, die der Java-Code startet, zählen als erreichbar),
+- eine Dialog-ID im Java-Code steht, die es in keiner Datei gibt.

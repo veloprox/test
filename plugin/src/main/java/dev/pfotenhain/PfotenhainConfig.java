@@ -34,6 +34,9 @@ public record PfotenhainConfig(
         Pack pack,
         Seasons seasons) {
 
+    /** Name der Welt mit den Städten der Spieler (siehe StadtService). */
+    public static final String STAEDTE_WELT = "pfotenhain_staedte";
+
     public record Pack(boolean enabled, String file, boolean required, String url, String host, int port,
                        String publicAddress, String prompt) {
     }
@@ -107,8 +110,9 @@ public record PfotenhainConfig(
                 seasons);
     }
 
+    /** Gelten hier Uhrzeit, Wetter, Musik und Ambiente von Pfotenhain? Die Stadtwelt immer. */
     public boolean isTownWorld(String world) {
-        return townWorlds.isEmpty() || townWorlds.contains(world);
+        return townWorlds.isEmpty() || townWorlds.contains(world) || STAEDTE_WELT.equals(world);
     }
 
     public boolean isIslandWorld(String world) {

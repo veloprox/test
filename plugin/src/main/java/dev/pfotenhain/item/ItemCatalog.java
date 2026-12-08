@@ -1,0 +1,122 @@
+package dev.pfotenhain.item;
+
+import dev.pfotenhain.natur.Kreatur;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** Alle Gegenstände und Kreaturen aus items.yml und kreaturen.yml. */
+public final class ItemCatalog {
+
+    private final Map<String, ItemDef> items = new LinkedHashMap<>();
+    private final Map<String, Kreatur> kreaturen = new LinkedHashMap<>();
+
+    public static ItemCatalog load(YamlConfiguration itemsYml, YamlConfiguration kreaturenYml, List<String> problems) {
+        ItemCatalog c = new ItemCatalog();
+        c.readKreaturen(kreaturenYml.getConfigurationSection("fische"), Kreatur.Art.FISCH, problems);
+        c.readKreaturen(kreaturenYml.getConfigurationSection("insekten"), Kreatur.Art.INSEKT, problems);
+        c.readItems(itemsYml.getConfigurationSection("fossilien"), ItemDef.Gruppe.FOSSIL, problems);
+        c.readItems(itemsYml.getConfigurationSection("kram"), ItemDef.Gruppe.KRAM, problems);
+        c.readItems(itemsYml.getConfigurationSection("werkzeug"), ItemDef.Gruppe.WERKZEUG, problems);
+        c.readItems(itemsYml.getConfigurationSection("gui"), ItemDef.Gruppe.GUI, problems);
+        return c;
+    }
+
+    private void readKreaturen(ConfigurationSection sec, Kreatur.Art art, List<String> problems) {
+        if (sec == null) return;
+        for (String id : sec.getKeys(false)) {
+            ConfigurationSection s = sec.getConfigurationSection(id);
+            if (s == null) continue;
+            try {
+                Kreatur.Ort ort = Kreatur.Ort.of(s.getString("ort", art == Kreatur.Art.FISCH ? "fluss" : "luft"));
+                if (ort.art() != art) {
+                    problems.add(id + ": Ort " + ort + " passt nicht zu " + art);
+                }
+                int maske = 0;
+                for (int m : s.getIntegerList("monate")) {
+                    if (m < 1 || m > 12) problems.add(id + ": ungültiger Monat " + m);
+                    else maske |= 1 << m;
+                }
+                if (maske == 0) problems.add(id + ": keine Monate");
+                List<int[]> zeiten = zeiten(s.getList("zeit"), id, problems);
+                List<Integer> g = s.getIntegerList("groesse");
+                int min = g.size() == 2 ? g.get(0) : 0;
+                int max = g.size() == 2 ? g.get(1) : 0;
+                if (art == Kreatur.Art.FISCH && (g.size() != 2 || min <= 0 || max < min)) {
+                    problems.add(id + ": groesse braucht [min, max]");
+                }
+                Kreatur k = new Kreatur(id, s.getString("name", id), Genus.of(s.getString("genus")), art, ort, maske,
+                        zeiten, Kreatur.Wetter.of(s.getString("wetter")), min, max, s.getInt("preis", 0),
+                        Math.max(1, s.getInt("seltenheit", 50)), s.getString("satz", ""),
+                        art == Kreatur.Art.INSEKT && s.getBoolean("fliegt", ort.fliegend()));
+                kreaturen.put(id, k);
+                items.put(id, new ItemDef(id, k.name(), k.genus(),
+                        art == Kreatur.Art.FISCH ? ItemDef.Gruppe.FISCH : ItemDef.Gruppe.INSEKT,
+                        k.preis(), s.getInt("stapel", 16), k.satz()));
+            } catch (IllegalArgumentException e) {
+                problems.add(id + ": " + e.getMessage());
+            }
+        }
+    }
+
+    private static List<int[]> zeiten(List<?> raw, String id, List<String> problems) {
+        if (raw == null || raw.isEmpty()) return List.of();
+        List<int[]> out = new ArrayList<>();
+        if (raw.getFirst() instanceof Number) {
+            out.add(fenster(raw, id, problems));
+        } else {
+            for (Object o : raw) {
+                if (o instanceof List<?> l) out.add(fenster(l, id, problems));
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    private static int[] fenster(List<?> l, String id, List<String> problems) {
+        if (l.size() != 2 || !(l.get(0) instanceof Number a) || !(l.get(1) instanceof Number b)) {
+            problems.add(id + ": zeit braucht [von, bis]");
+            return new int[]{0, 0};
+        }
+        int von = a.intValue();
+        int bis = b.intValue();
+        if (von < 0 || von > 24 || bis < 0 || bis > 24) problems.add(id + ": Stunde außerhalb 0..24");
+        return new int[]{von % 24, bis % 24};
+    }
+
+    private void readItems(ConfigurationSection sec, ItemDef.Gruppe gruppe, List<String> problems) {
+        if (sec == null) return;
+        for (String id : sec.getKeys(false)) {
+            ConfigurationSection s = sec.getConfigurationSection(id);
+            if (s == null) continue;
+            if (items.containsKey(id)) problems.add("doppelte ID " + id);
+            items.put(id, new ItemDef(id, s.getString("name", id), Genus.of(s.getString("genus")), gruppe,
+                    s.getInt("preis", 0), Math.max(1, Math.min(99, s.getInt("stapel", 16))), s.getString("text", "")));
+        }
+    }
+
+    public Optional<ItemDef> item(String id) {
+        return Optional.ofNullable(items.get(id));
+    }
+
+    public Optional<Kreatur> kreatur(String id) {
+        return Optional.ofNullable(kreaturen.get(id));
+    }
+
+    public Map<String, ItemDef> items() {
+        return Collections.unmodifiableMap(items);
+    }
+
+    public List<Kreatur> kreaturen(Kreatur.Art art) {
+        return kreaturen.values().stream().filter(k -> k.art() == art).toList();
+    }
+
+    public List<ItemDef> gruppe(ItemDef.Gruppe g) {
+        return items.values().stream().filter(d -> d.gruppe() == g).toList();
+    }
+}

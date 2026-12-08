@@ -14,10 +14,19 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     pack/               eingebauter Webserver für das Ressourcenpaket
     plattform/          Bedrock-Erkennung und Formulare über Floodgate (optional)
     befehl/             /pfote
-  src/main/resources/   config.yml, npcs.yml, dialoge/, Datapack (Jahreszeiten-Biome),
-                        hud-layout.json und klang-manifest.json (beide generiert)
+    stadt/              eigene Städte: Parzellen, Layout-Generator, Chunk-Generator, Baupläne,
+                        Schutz, Reisen, gemütliche Regeln
+    natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
+    item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
+    wirtschaft/         Eicheln, Geldbeutel, Läden (laden.yml)
+    museum/             Spenden, Fossilien bestimmen, Ausstellungswände, Sammelbuch
+    spieler/            Spielstand pro Spieler (plugins/Pfotenhain/spieler/<uuid>.yml)
+    gui/                Truhen-Menüs (gehen auch auf Bedrock)
+  src/main/resources/   config.yml, npcs.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
+                        Datapack (Jahreszeiten-Biome), geyser/pfotenhain_items.json,
+                        hud-layout.json und klang-manifest.json (die letzten drei generiert)
   src/test/             JUnit-Tests und hud-golden.json (generiert)
-resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skins, HUD)
+resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skins, HUD, Gegenstände)
 tools/music/            Komponist und Klang-Synthese (Python)
 tools/pack/             Schrift, Icons, Dialogbox, Skins, Pakete (Python)
 dist/                   Ausgabe: Pakete und Vorschauen (nicht im Git)
@@ -40,7 +49,7 @@ pip install -r tools/requirements.txt
 | Schritt | Befehl | Ergebnis |
 |---|---|---|
 | Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json` |
-| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Datapack, `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
+| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Datapack, Geyser-Zuordnung, `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
 | Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox in `dist/vorschau/`, `hud-golden.json` |
 | Hörseite | `python -m tools.pack.hoerseite` | Webseite mit allen Stücken, Jingles, Ambiente und der Dialogbox zum Ausprobieren in `dist/hoerseite/` |
 | Plugin | `./gradlew build` | `plugin/build/libs/Pfotenhain-<version>.jar`, Tests |
@@ -66,7 +75,22 @@ der Golden-Test fehl.
 - Brabbelsilben: identisch mit `tools/music/sfx.py`, Vokale klingen nach ihrem Vokal
 - Begrüßungsauswahl: Gewichtung und keine direkte Wiederholung
 - **Dialoginhalte**: alle Verweise, Sprecher, Platzhalter, Schriftzeichen, Antwortbreiten,
-  Seitenlängen, Klänge, Skins und erreichbare Dialoge
+  Seitenlängen, Klänge, Skins und erreichbare Dialoge. Aktionen wie `laden:kaufen kiko` oder
+  `item:netz` müssen auf echte Läden und Gegenstände zeigen. Dialog-IDs im Java-Code
+  (`"tamsin.stand"`) müssen existieren. Fang-Meldungen und Fossil-Texte passen in die Box.
+- **Stadt-Layout**: gleicher Seed = gleiche Stadt, alle Bestandteile vorhanden (Brücken, Rampen,
+  Teiche, Wasserfälle …), Fluss von der Quelle bis ins Meer, vom Bahnhof zu Fuß zum Haus und an den
+  Strand, Grabstellen jeden Tag woanders. Schreibt Kartenvorschauen nach `plugin/build/stadt/`.
+- **Parzellen**: Spirale ohne Lücken und Doppelte, keine Zelle teilt einen Chunk, jede Zelle hat
+  einen eigenen Seed
+- **Baupläne**: Tür und Ankunftspunkt passen zusammen, alle Blöcke gibt es für jedes Dach und jede Wand
+- **Stadt**: Namensvorschläge, gültige Namen, Freunde und Stadttor, Grabstellen pro Tag
+- **Läden**: alle Angebote bekannt, Tagesauswahl gleich für alle und abwechslungsreich, kein
+  Gegenstand wird teurer angekauft als verkauft
+- **Gegenstände**: jedes Item hat Bild, Modell, Item-Definition und einen Geyser-Eintrag
+- **Verfügbarkeit**: Zeitfenster über Mitternacht, Südhalbkugel, und zu jeder Stunde jedes Monats
+  beißt im Fluss und im Meer etwas an
+- **Spielstand**: Speichern und Laden ergibt denselben Stand
 
 ## Update auf Paper 26.4
 
@@ -94,4 +118,15 @@ der Golden-Test fehl.
   im eingestellten Bereich die Biome der geladenen Chunks (alle 4×4×4-Zellen) und schickt die
   Chunks neu. Im Chunk-PDC steht, welche Jahreszeit schon gemalt ist. So kostet ein Chunk nur
   einmal pro Jahreszeitwechsel Arbeit. Im Winter-Biom ist es kalt genug, dass Niederschlag als
-  Schnee erscheint.
+  Schnee erscheint. Die Stadtwelt bekommt ihr Biom direkt vom `BiomeProvider` und wird als ganze
+  Welt umgefärbt.
+- **Stadtwelt**: Jede Stadt liegt in einer Zelle von 1024 × 1024 Blöcken (Zellgrenzen bei
+  512 + 1024·k, also nie mitten durch einen Chunk). `StadtLayout` rechnet die ganze Stadt aus dem
+  Zell-Seed vorab aus (rein, ohne Bukkit, testbar). `StadtGenerator` füllt daraus nur die Chunks,
+  `StadtPopulator` pflanzt die Bäume. Haus und Bahnhof setzt erst das Gründen über die Welt-API,
+  damit Truhen, Schilder und Betten echte Block-Entities werden. Alle `BlockData` entstehen beim
+  Start im Hauptthread, weil der Generator auf Worker-Threads läuft.
+- **Grenzen pro Spieler**: Jeder Spieler bekommt eine eigene `WorldBorder` um die Stadt, in der er
+  gerade steht (`Player#setWorldBorder`).
+- **Fossilien**: flache `ItemDisplay`s auf dem Gras, nur in Sichtweite und nicht gespeichert. Für
+  Bedrock zusätzlich ein falscher Block (`sendBlockChange`) und Partikel.

@@ -5,11 +5,28 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
+- Eigene Stadt, Läden und Museum: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
-## Was schon drin ist (Version 0.1: Atmosphäre und Figuren)
+## Was schon drin ist
+
+### Version 0.2: Die eigene Stadt
+
+![Drei zufällige Städte](docs/bilder/staedte.png)
+
+| Bereich | Was es kann |
+|---|---|
+| **Eigene Stadt** | Jeder bekommt seine eigene Stadt mit Wald, Anhöhe, Quelle, Fluss mit zwei Wasserfällen und Brücken, Teichen, Dorfplatz, Strand und Meer. Jede sieht anders aus. Dazu ein Häuschen (zufällige Dach- und Wandfarben) und ein Bahnhof. Beim Betreten des Servers wacht man zu Hause auf. |
+| **Reisen und Besuche** | Die Glocke am Bahnhof öffnet den Fahrplan: nach Hause, ins Dorf oder zu Freunden. Jeder bestimmt selbst, wer bauen darf (Freunde) und wer zu Besuch kommen darf (Stadttor). |
+| **Sammeln** | 25 Fische, 26 Insekten und 10 Fossilien, je nach Monat, Uhrzeit, Wetter und Ort. Angeln im Fluss, im Teich und im Meer, Insekten mit dem Kescher fangen, jeden Tag neue Erdhügel zum Ausgraben. Mit Sammelbuch und Größenrekorden. |
+| **Eicheln und Läden** | Eigene Währung. Kiko kauft alles an, was man fängt und findet, und verkauft Werkzeug und Möbel. Juniper hat Blumen und Setzlinge. Die Angebote wechseln täglich. |
+| **Museum** | Dr. Tamsin bestimmt Fossilien und nimmt Spenden an. Jede Art wird einmal ausgestellt, mit dem Namen der Person, die sie gespendet hat. |
+| **Gemütlich** | Kein Hunger, kein Schaden, keine Monster in den Städten. Ein Umzugsgeschenk zum Start. |
+| **Bedrock** | Eigene Gegenstandsbilder über Geyser, alle Menüs als Truhen-Fenster. |
+
+### Version 0.1: Atmosphäre und Figuren
 
 | Bereich | Was es kann |
 |---|---|
@@ -27,21 +44,21 @@ Die Figuren:
 | | Figur | Rolle |
 |---|---|---|
 | ![](docs/bilder/mira.png) | **Mira**, Fennek-Füchsin | Rathaus und Begrüßung neuer Spieler, verliert ständig Akten |
-| ![](docs/bilder/kiko.png) | **Kiko**, Roter Panda | Laden (zusammen mit seiner Schwester) |
+| ![](docs/bilder/kiko.png) | **Kiko**, Roter Panda | Laden: kauft an und verkauft (zusammen mit seiner Schwester) |
 | ![](docs/bilder/momo.png) | **Momo**, Roter Panda | Sortiert die Regale nach Farben |
 | ![](docs/bilder/otto.png) | **Otto**, Krähe | Post, sammelt alles, was glänzt |
 | ![](docs/bilder/rowan.png) | **Rowan**, Hirsch | Barde am Lagerfeuer |
-| ![](docs/bilder/juniper.png) | **Juniper**, Schildkrötenfrosch | Gärtnerei, spricht sehr langsam |
+| ![](docs/bilder/juniper.png) | **Juniper**, Schildkrötenfrosch | Gärtnerei mit Blumen und Setzlingen, spricht sehr langsam |
 | ![](docs/bilder/bruno.png) | **Bruno**, Dachs | Handwerker, Bau |
-| ![](docs/bilder/tamsin.png) | **Dr. Tamsin**, Gürteltier | Museum, hat Angst vor Käfern |
+| ![](docs/bilder/tamsin.png) | **Dr. Tamsin**, Gürteltier | Museum: bestimmt Fossilien, nimmt Spenden an, hat Angst vor Käfern |
 | ![](docs/bilder/sasha.png) | **Sasha**, Schneeleopardin | Mode und Muster |
 | ![](docs/bilder/penny.png) | **Penny**, Hamster | Bank, hortet Sonnenblumenkerne |
 | ![](docs/bilder/wilma.png) | **Wilma**, Honigdachs | Honighandel am Sonntag |
 | ![](docs/bilder/greta.png) | **Greta**, Gans | Heißluftballon zur Wolkeninsel |
 | ![](docs/bilder/zara.png) | **Zara**, Hyäne | Reisende Händlerin für „fast echte“ Schätze |
 
-Läden, Wirtschaft, Häuser, Museum und Inseln sind geplant und folgen in den nächsten Phasen
-(siehe [docs/PLAN.md](docs/PLAN.md)).
+Häuser zum Einrichten und Ausbauen, Post, Bewohner in der eigenen Stadt und die Wolkeninsel folgen
+in den nächsten Phasen (siehe [docs/PLAN.md](docs/PLAN.md)).
 
 ## Installation auf dem Server
 
@@ -56,7 +73,8 @@ Läden, Wirtschaft, Häuser, Museum und Inseln sind geplant und folgen in den n�
      eintragen.
 4. **Bedrock (optional)**: Geyser installieren und `Pfotenhain-Bedrock.mcpack` nach
    `plugins/Geyser-Spigot/packs/` legen. Mit **Floodgate** erscheinen die Dialoge als Formulare;
-   ohne Floodgate gibt es eine Textfassung im Chat.
+   ohne Floodgate gibt es eine Textfassung im Chat. Die Zuordnung der Gegenstandsbilder kopiert
+   das Plugin selbst nach `custom_mappings/`; danach den Server einmal neu starten.
 5. Im Spiel an die gewünschten Stellen gehen und die Figuren setzen:
    `/pfote npc setzen mira`, `/pfote npc setzen kiko` … (`/pfote npc liste` zeigt alle).
 6. Orte mit eigener Musik anlegen, z. B. ein Lagerfeuer mit 12 Blöcken Radius:
@@ -65,8 +83,12 @@ Läden, Wirtschaft, Häuser, Museum und Inseln sind geplant und folgen in den n�
 7. Jahreszeiten-Farben für die Stadt einschalten, z. B. 200 Blöcke um die Mitte:
    `/pfote jahreszeiten bereich 200`. Dabei werden die Biome in diesem Bereich **dauerhaft**
    ersetzt. Nimm deshalb nur den Stadtbereich und nicht eine ganze Survival-Welt.
+8. Für die eigenen Städte: das Dorf mit `/pfote dorf setzen` festlegen und die Museumswände
+   einrichten. Die Stadtwelt legt das Plugin selbst an; sie darf nicht von Multiverse geladen
+   werden. Details: [docs/STADT.md](docs/STADT.md).
 
-Neue Spieler werden beim ersten Betreten automatisch von Mira begrüßt.
+Neue Spieler werden beim ersten Betreten automatisch von Mira begrüßt. Sie bietet ihnen auch gleich
+eine eigene Stadt an.
 
 ## Befehle
 
@@ -77,11 +99,19 @@ Neue Spieler werden beim ersten Betreten automatisch von Mira begrüßt.
 | `/pfote ambiente an` · `aus` | alle | Umgebungsgeräusche an- oder ausschalten |
 | `/pfote zeitzone <Zone>` · `zuruecksetzen` | alle | Eigene Zeitzone, z. B. `Europe/Vienna` |
 | `/pfote pack` | alle | Ressourcenpaket erneut senden |
+| `/pfote stadt` · `gruenden` | alle | Infos zur eigenen Stadt; Stadt gründen |
+| `/pfote stadt name <Name>` | alle | Stadt umbenennen |
+| `/pfote stadt freund <Spieler>` | alle | Freund eintragen oder austragen (darf bauen und immer besuchen) |
+| `/pfote stadt tor offen` · `freunde` · `zu` | alle | Wer zu Besuch kommen darf |
+| `/pfote heim` · `/pfote dorf` · `/pfote besuchen <Name>` | alle | Reisen |
+| `/pfote geldbeutel` · `/pfote sammlung` | alle | Eicheln; Sammelbuch mit Fischen, Insekten und Fossilien |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
 | `/pfote npc liste` · `setzen <id>` | Admin | Figuren anzeigen und platzieren |
 | `/pfote ort setzen <id> <radius> <musik>` | Admin | Ort mit eigener Musik anlegen |
 | `/pfote jahreszeiten` · `bereich <radius>` | Admin | Stand der Jahreszeiten-Farben; Bereich um dich herum festlegen |
+| `/pfote dorf setzen` · `museum wand <art>` | Admin | Dorf festlegen; Ausstellungswand fürs Museum einrichten |
+| `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
 
 Die Kurzform `/pf` funktioniert auch. Admin heißt: Berechtigung `pfotenhain.admin` (standardmäßig OPs).
@@ -110,8 +140,10 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   deshalb mit Standard-Skin.
 - Geyser übersetzt eigene Klänge nach Namen. Das Bedrock-Paket enthält jeden Klang daher unter
   zwei Namen; im echten Zusammenspiel ist das noch nicht getestet.
-- Ein Test mit echtem Server und Client steht noch aus. Automatisch geprüft sind Logik, Dialoginhalte
-  und die Dialogbox (32 Tests).
+- Ein Test mit echtem Server und Client steht noch aus. Automatisch geprüft sind Logik, Dialoginhalte,
+  Dialogbox, Stadtgenerator, Läden und Gegenstände (63 Tests).
+- Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
+  in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 
 ## Quellen und Lizenzen
 

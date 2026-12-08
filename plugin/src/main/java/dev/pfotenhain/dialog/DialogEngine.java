@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.logging.Logger;
 
 /**
@@ -71,6 +72,7 @@ public final class DialogEngine implements Runnable {
     private Map<String, Dialog> dialogs = Map.of();
     private BiConsumer<Player, String> actionHandler = (p, a) -> {
     };
+    private Function<Player, Map<String, String>> variableProvider = p -> Map.of();
 
     public DialogEngine(Plugin plugin, HudLayout layout, SoundCatalog sounds, Platform platform, NpcRegistry npcs,
                         NpcService npcService, PlayerPrefs prefs, TimeService time, PfotenhainConfig config) {
@@ -94,6 +96,26 @@ public final class DialogEngine implements Runnable {
 
     public Map<String, Dialog> dialogs() {
         return dialogs;
+    }
+
+    /** Zusätzliche Platzhalter aus den Spielsystemen, z. B. {eicheln} oder {meine_stadt}. */
+    public void setVariableProvider(Function<Player, Map<String, String>> provider) {
+        this.variableProvider = provider;
+    }
+
+    /**
+     * Springt nach den gerade laufenden Aktionen zu einem anderen Dialog. Für Aktionen, die je nach
+     * Spielstand unterschiedlich weitergehen (z. B. "Du hast nichts zum Spenden dabei").
+     */
+    public void redirect(Player p, String dialogId) {
+        DialogSession s = sessions.get(p.getUniqueId());
+        if (s != null) s.redirect = dialogId;
+    }
+
+    /** Setzt einen Platzhalter nur für das laufende Gespräch. */
+    public void setVar(Player p, String key, String value) {
+        DialogSession s = sessions.get(p.getUniqueId());
+        if (s != null) s.extraVars.put(key, value);
     }
 
     /** Zusätzliche Aktionen (Musik, Befehle …), die nicht in der Engine selbst stecken. */
@@ -182,13 +204,32 @@ public final class DialogEngine implements Runnable {
     }
 
     public boolean start(Player p, String dialogId, NpcDefinition npc, Entity npcEntity) {
+        return start(p, dialogId, npc, npcEntity, Map.of());
+    }
+
+    /** Wie {@link #start(Player, String, NpcDefinition, Entity)}, mit Platzhaltern nur für dieses Gespräch. */
+    public boolean start(Player p, String dialogId, NpcDefinition npc, Entity npcEntity, Map<String, String> vars) {
         Dialog d = dialogs.get(dialogId);
         if (d == null) {
             log.warning("Dialog nicht gefunden: " + dialogId);
             return false;
         }
+        return begin(p, d, npc, npcEntity, null, vars);
+    }
+
+    /**
+     * Ein Gespräch, das nicht in den Dialogdateien steht (z. B. "Ich hab einen Hecht gefangen!").
+     * Ohne Sprecher erscheint kein Namensschild; {@code title} ist die Überschrift auf Bedrock.
+     */
+    public boolean startInline(Player p, Dialog d, String title, Map<String, String> vars) {
+        return begin(p, d, null, null, title, vars);
+    }
+
+    private boolean begin(Player p, Dialog d, NpcDefinition npc, Entity npcEntity, String title, Map<String, String> vars) {
         end(p, true);
         DialogSession s = new DialogSession(p, platform.isBedrock(p));
+        s.title = title;
+        s.extraVars.putAll(vars);
         s.npc = npc != null ? npc : npcs.get(d.speaker()).orElse(null);
         s.npcEntity = npcEntity == null ? null : npcEntity.getUniqueId();
         s.dialog = d;
@@ -214,6 +255,8 @@ public final class DialogEngine implements Runnable {
         s.pageIndex = index;
         Dialog.Page page = s.page();
         for (String a : page.actions()) runAction(s.player, a);
+        if (sessions.get(s.player.getUniqueId()) != s) return; // Aktion hat beendet
+        if (followRedirect(s)) return;
         String text = TextTokens.apply(page.text(), vars(s), layout.icons(), s.bedrock);
         if (s.bedrock) {
             showForm(s, text);
@@ -369,7 +412,8 @@ public final class DialogEngine implements Runnable {
         Dialog.Choice c = page.choices().get(index);
         ui(s.player, "ui.bestaetigen");
         for (String a : c.actions()) runAction(s.player, a);
-        if (!sessions.containsKey(s.player.getUniqueId())) return; // Aktion hat beendet
+        if (sessions.get(s.player.getUniqueId()) != s) return; // Aktion hat beendet
+        if (followRedirect(s)) return;
         if (c.next() != null) {
             switchDialog(s, c.next());
         } else {
@@ -383,12 +427,21 @@ public final class DialogEngine implements Runnable {
             return;
         }
         for (String a : s.dialog.actions()) runAction(s.player, a);
-        if (!sessions.containsKey(s.player.getUniqueId())) return;
+        if (sessions.get(s.player.getUniqueId()) != s) return;
+        if (followRedirect(s)) return;
         if (s.dialog.next() != null) {
             switchDialog(s, s.dialog.next());
         } else {
             end(s.player, false);
         }
+    }
+
+    private boolean followRedirect(DialogSession s) {
+        if (s.redirect == null) return false;
+        String target = s.redirect;
+        s.redirect = null;
+        switchDialog(s, target);
+        return true;
     }
 
     private void switchDialog(DialogSession s, String target) {
@@ -438,7 +491,8 @@ public final class DialogEngine implements Runnable {
             boolean last = s.pageIndex + 1 >= s.dialog.pages().size() && s.dialog.next() == null;
             buttons.add(last ? "Tschüss!" : "Weiter ▸");
         }
-        String title = s.npc == null ? config.townName() : s.npc.name() + (s.npc.species().isBlank() ? "" : " · " + s.npc.species());
+        String title = s.npc == null ? (s.title != null ? s.title : config.townName())
+                : s.npc.name() + (s.npc.species().isBlank() ? "" : " · " + s.npc.species());
         s.awaitingForm = true;
         Player p = s.player;
         boolean sent = platform.showForm(p, title, text, buttons,
@@ -509,7 +563,10 @@ public final class DialogEngine implements Runnable {
     private Map<String, String> vars(DialogSession s) {
         Moment m = time.moment(s.player);
         int change = time.forecast().nextChange(m.time().toLocalDate(), m.hour(), m.season());
-        return variables(s.player.getName(), config.townName(), s.npc, m, forecastSentence(m, change), s.bedrock);
+        Map<String, String> v = variables(s.player.getName(), config.townName(), s.npc, m, forecastSentence(m, change), s.bedrock);
+        v.putAll(variableProvider.apply(s.player));
+        v.putAll(s.extraVars);
+        return v;
     }
 
     /** Alle Platzhalter für Dialogtexte (ohne Icons). */
