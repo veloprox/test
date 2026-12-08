@@ -118,6 +118,27 @@ bank:
   # Höchstens so viele Eicheln Zinsen pro Monat
   zinsen-hoechstens: 10000
 
+post:
+  # Briefkasten vor jedem Haus, Ottos Postamt im Dorf, Briefe von Spielern, Figuren und Nachbarn
+  aktiv: true
+  # Wann Otto die Post bringt (Stunden in der Zeitzone von zeit.zone); sonntags nur diese Runden.
+  # Leere Liste [] bei runden und runden-sonntag: Briefe kommen sofort an.
+  runden: [9, 13, 18]
+  runden-sonntag: [13]
+  # Porto für einen Brief und der Preis für Briefpapier (ein Buch mit Feder) bei Otto, in Eicheln
+  porto: 50
+  papier-preis: 20
+  # So oft (in Prozent) schaut Otto unterwegs etwas Glänzendes an, und der Brief kommt eine Runde später
+  verspaetung-prozent: 10
+  # So oft (in Prozent) schreibt ein Nachbar nach einem tollen oder guten Geschenk einen Dankesbrief
+  dankesbrief-prozent: 30
+
+feste:
+  # Feste aus feste.yml feiern: Ankündigung, Briefe, Begrüßungen, Kirschblüten und Laternen
+  aktiv: true
+  # Neujahrsfeuerwerk: Raketen über allen, die unter freiem Himmel stehen (der Countdown kommt immer)
+  feuerwerk: true
+
 sitzen:
   # In den Pfotenhain-Welten mit leerer Hand auf Treppen und Stufen setzen (Rechtsklick, auf Bedrock
   # antippen). Aufstehen mit Schleichen.

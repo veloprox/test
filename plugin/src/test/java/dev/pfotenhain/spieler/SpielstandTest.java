@@ -79,6 +79,27 @@ class SpielstandTest {
     }
 
     @Test
+    void birthdayAndLettersSurviveSaving() throws Exception {
+        UUID id = UUID.randomUUID();
+        LocalDate heute = LocalDate.of(2026, 12, 8);
+        Spielstand s = new Spielstand(id, "x");
+        assertNull(s.geburtstag());
+        assertFalse(s.hatGeburtstag(heute));
+        s.geburtstag("02-29");
+        s.beziehung("knorz").geschrieben(heute);
+
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(s.toYaml().saveToString());
+        Spielstand t = Spielstand.from(id, y);
+        assertEquals("02-29", t.geburtstag());
+        assertTrue(t.hatGeburtstag(LocalDate.of(2028, 2, 29)));
+        assertTrue(t.hatGeburtstag(LocalDate.of(2027, 2, 28)), "ohne 29. Februar am 28.");
+        assertFalse(t.hatGeburtstag(LocalDate.of(2028, 2, 28)));
+        assertTrue(t.beziehung("knorz").heuteGeschrieben(heute));
+        assertFalse(t.beziehung("knorz").heuteGeschrieben(heute.plusDays(1)));
+    }
+
+    @Test
     void friendshipPointsNeverGoNegative() {
         Spielstand.Beziehung b = new Spielstand(UUID.randomUUID(), "x").beziehung("knorz");
         b.plus(3);

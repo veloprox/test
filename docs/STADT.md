@@ -1,11 +1,13 @@
-# Eigene Stadt, Nachbarn, Zuhause, Läden und Museum (Version 0.2 bis 0.4)
+# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post und Feste (Version 0.2 bis 0.5)
 
 Mit Version 0.2 wird Pfotenhain zum Spiel: Jeder bekommt seine eigene kleine Stadt, sammelt Fische,
 Insekten und Fossilien, verdient damit Eicheln und füllt gemeinsam mit den anderen das Museum.
 Mit Version 0.3 ziehen Nachbarn ein, die in der Stadt leben, plaudern, sich über Geschenke freuen
 und mit der Zeit gute Freunde werden. Mit Version 0.4 wird das eigene Haus zum Zuhause: Man kann es
 betreten, einrichten und tapezieren, Bruno baut es in sieben Schritten aus, und bei Penny gibt es
-ein Sparkonto und den Kredit dafür.
+ein Sparkonto und den Kredit dafür. Mit Version 0.5 kommt Post: Vor jedem Haus steht ein
+Briefkasten, Otto bringt Briefe von Freunden, Figuren und Nachbarn, und übers Jahr wird gefeiert,
+an Festen und an Geburtstagen.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -40,6 +42,9 @@ weiße Linie ist die Stadtgrenze.*
    jemand. Sprich jeden Tag mit ihnen, mach ihnen ein Geschenk und erfülle ihre kleinen Wünsche.
 7. **Einrichten und ausbauen.** Durch die Haustür geht es hinein. Dort stellst du Möbel auf und
    tapezierst. Wird es zu eng, baut Bruno an, und den Kredit zahlst du ganz in Ruhe bei Penny ab.
+8. **Briefe schreiben und feiern.** Brennt die Kerze auf dem Briefkasten, ist Post da. Antworten
+   schreibst du in ein Buch mit Feder und gibst sie bei Otto ab. An Festen und an deinem Geburtstag
+   ist im Dorf und in der Stadt etwas los.
 
 Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote geldbeutel`, den
 Stand von Haus, Konto und Kredit mit `/pfote haus`.
@@ -167,6 +172,66 @@ oben (Stufe 8) die Luke in den Keller.*
   die Innenräume entstehen. Möbel und Truheninhalt aus dem alten Häuschen räumt Bruno in die
   Lagerfässer drinnen. Was dort nicht mehr hineinpasst, liegt drinnen vor der Tür.
 
+## Post und Feste (Version 0.5)
+
+### Der Briefkasten
+
+Gleich nach der Gründung steht vor dem Haus ein Briefkasten: ein Fass auf einem Zaunpfahl, zwei
+Blöcke neben dem Weg zur Haustür. Bei Städten aus älteren Versionen stellt das Plugin ihn bei der
+nächsten Ankunft auf, sofern dort Platz ist. Darin ist Platz für 20 Briefe. Wer noch keine Stadt
+hat, holt die Post bei Otto im Dorf ab („Post abholen“); das geht auch mit Stadt.
+
+- **Post da?** Dann brennt obendrauf eine rote Kerze. Beim Einloggen und sobald neue Post ankommt,
+  gibt es eine kurze Nachricht mit den Absendern und dem Klang der Post.
+- **Öffnen:** Rechtsklick (auf Bedrock antippen). Jeder Brief ist ein Umschlag; ein Klick nimmt ihn
+  heraus. Er wird zum Buch mit Titel und Absender, und ein beigelegtes Geschenk kommt gleich mit.
+  „Alle herausnehmen“ leert den Kasten, solange im Inventar Platz ist.
+- Fremde Briefkästen kann man nicht öffnen und nicht abbauen.
+
+### Briefe schreiben bei Otto
+
+1. Ein Buch mit Feder beschreiben (bis zu fünf Seiten). Briefpapier gibt es bei Otto für 20 Eicheln,
+   jedes andere Buch mit Feder geht auch.
+2. Das Buch in die Hand nehmen, mit Otto im Dorf reden und „Brief verschicken“ wählen.
+3. Empfänger wählen: deine Nachbarn, deine Freunde, Spieler, die dich als Freund eingetragen haben,
+   und alle, die gerade online sind.
+4. An Spieler kann ein Geschenk beiliegen: einfach ins freie Feld legen. Dann „Abschicken“; das
+   Porto kostet 50 Eicheln.
+
+Otto bringt die Post um 9, 13 und 18 Uhr, sonntags nur um 13 Uhr (Serverzeit, einstellbar). Ein
+Brief, der vor einer Runde abgegeben wird, ist mit ihr da. In jedem zehnten Fall kommt er eine Runde
+später: Otto musste unterwegs etwas Glänzendes anschauen.
+
+**Briefe an Nachbarn:** Der erste Brief am Tag an einen Nachbarn bringt einen Freundschaftspunkt,
+und der Nachbar antwortet mit der übernächsten Runde. Nach einem tollen oder guten Geschenk schreibt
+ein Nachbar manchmal von selbst (in drei von zehn Fällen), oft mit etwas aus seiner Dankeschön-Liste
+als Beilage.
+
+### Feste
+
+| Fest | Wann | Was passiert |
+|---|---|---|
+| Kirschblütenfest | 1. bis 10. April | Rosa Blüten wehen durch die Luft, Juniper schickt einen Kirschbaum |
+| Laternenfest | 11. November ab 16 Uhr | Figuren und Nachbarn tragen Laternen, die Nachbarn treffen sich auf dem Platz, Mira schickt eine Laterne |
+| Winter-Geschenketag | 24. Dezember | Päckchen von allen Nachbarn ab „Bekannte“ und Kekse von Mira |
+| Neujahrsfeuerwerk | 31. Dezember ab 18 Uhr | Raketen am Himmel, Countdown um Mitternacht, acht Raketen von Mira zum Selberzünden |
+
+Zum Beginn eines Festes gibt es einen Titel mit kurzer Ankündigung. Die Briefe kommen sofort und
+nur einmal pro Fest und Jahr. Figuren und Nachbarn begrüßen dich am Festtag mit eigenen Sätzen.
+Feste richten sich nach der eigenen Zeitzone (`/pfote zeitzone`), die Laternen der Figuren nach
+der Serverzeit, weil alle sie gleichzeitig sehen.
+
+### Geburtstage
+
+Mit `/pfote geburtstag 24.12.` trägt jeder einmal seinen Geburtstag ein (ändern können ihn danach nur
+Admins). An dem Tag gibt es einen Glückwunsch auf dem Bildschirm, Mira schickt einen Kuchen,
+Nachbarn ab „Bekannte“ schreiben, und die Figuren im Dorf gratulieren. Wer am 29. Februar Geburtstag hat,
+feiert in anderen Jahren am 28.
+
+Auch die zwölf Nachbarn haben Geburtstag (`/pfote bewohner` zeigt ihn). Beim ersten Gespräch an dem
+Tag erzählen sie davon, und ein Geschenk (außer einem ungeliebten) bringt zwei Freundschaftspunkte
+extra.
+
 ## Für Admins
 
 ### Einrichten
@@ -202,6 +267,15 @@ oben (Stufe 8) die Luke in den Keller.*
 | `haus.preise` | `[0, 25000, 60000, 120000, 200000, 300000, 420000, 560000]` | Preis jeder Hausstufe (die erste ist immer gratis) |
 | `bank.zinsen-prozent` | `0.5` | Zinsen pro Monat in Prozent (0 = keine) |
 | `bank.zinsen-hoechstens` | `10000` | Höchstens so viele Eicheln Zinsen pro Monat (0 = ohne Grenze) |
+| `post.aktiv` | `true` | Briefkästen, Otto und alle Briefe an oder aus |
+| `post.runden` | `[9, 13, 18]` | Wann Otto die Post bringt (Stunden, Serverzeit); `[]` = Briefe kommen sofort |
+| `post.runden-sonntag` | `[13]` | Die Runden am Sonntag |
+| `post.porto` | `50` | Porto pro Brief in Eicheln |
+| `post.papier-preis` | `20` | Briefpapier (ein Buch mit Feder) bei Otto |
+| `post.verspaetung-prozent` | `10` | So oft kommt ein Brief eine Runde später |
+| `post.dankesbrief-prozent` | `30` | So oft schreibt ein Nachbar nach einem tollen oder guten Geschenk |
+| `feste.aktiv` | `true` | Feste und Geburtstage feiern |
+| `feste.feuerwerk` | `true` | Raketen in der Neujahrsnacht (der Countdown kommt immer) |
 | `sitzen.aktiv` | `true` | Auf Treppen und Stufen sitzen |
 | `gemuetlich.kein-hunger` | `true` | Kein Hunger in den Pfotenhain-Welten |
 | `gemuetlich.kein-schaden` | `true` | Kein Schaden (außer durch die Leere) |
@@ -229,6 +303,21 @@ Arme (`schmal`), Lieblingswort (`spruch`) sowie Dach-, Wand- und Teppichfarbe de
 liegt im Ressourcenpaket unter `pfotenhain:entity/npc/<id>`. Die Gespräche stehen nach Charakter in
 `dialoge/bewohner/<charakter>.yml`. Wer einen neuen Charakter anlegt, braucht dort alle Gespräche,
 die das Plugin startet (siehe [DIALOGE.md](DIALOGE.md)). Fehler in der Datei stehen beim Start im Log.
+
+### Briefe (`briefe.yml`) und Feste (`feste.yml`)
+
+In `briefe.yml` stehen die Briefe der Figuren (`figuren.<figur>.<anlass>`) und der Nachbarn
+(`bewohner.<charakter>.<anlass>`), jeweils als Liste von Fassungen, aus der eine zufällig gewählt
+wird. Eine Fassung hat bis zu drei `seiten`, optional einen `titel` und optional ein `geschenk`:
+ein Minecraft-Material (`"CAKE"`, `"COOKIE 6"`), `"feuerwerk 8"`, einen Pfotenhain-Gegenstand
+(`"netz"`) oder `dankeschoen` (etwas aus der Dankeschön-Liste des Charakters). Welche Anlässe es
+gibt und welche Platzhalter gehen, steht oben in der Datei.
+
+In `feste.yml` steht jedes Fest mit `name`, `von` und `bis` (`"MM-TT"` oder `"MM-TT HH:MM"`, auch
+über den Jahreswechsel), `effekt` (`blueten`, `laternen`, `feuerwerk` oder leer) und dem `text` der
+Ankündigung. Ein neues Fest braucht nur einen Eintrag; Briefe dazu heißen `fest.<id>`, Begrüßungen
+`<figur>.gruss.fest.<id>` (siehe [DIALOGE.md](DIALOGE.md)). `/pfote fest test <id>` lässt ein Fest
+zehn Minuten lang laufen. Die Briefe dazu kommen auch beim Ausprobieren nur einmal im Jahr.
 
 ### Läden (`laden.yml`)
 
@@ -259,6 +348,10 @@ Geöffnet wird ein Laden aus einem Dialog mit der Aktion `laden:kaufen <id>`, ve
 | `/pfote haus stufe <1–8>` | Das Haus der Stadt, in der du stehst (sonst deins), sofort auf eine Stufe bringen, ohne Kredit. Zurückbauen geht nur außen, die Zimmer bleiben. |
 | `/pfote haus fertig` | Brunos Baustelle sofort fertig bauen |
 | `/pfote haus rein` | In die Innenräume der Stadt, in der du stehst |
+| `/pfote post zustellen` | Alle Briefe, die gerade unterwegs sind, sofort zustellen |
+| `/pfote post briefkasten` | Den eigenen Briefkasten von überall öffnen |
+| `/pfote fest test <id>` | Ein Fest zehn Minuten lang ausprobieren |
+| `/pfote geburtstag TT.MM. <Spieler>` | Den Geburtstag von jemandem setzen oder ändern |
 
 Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten.
 
@@ -274,5 +367,7 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
   Kopieren Geyser bzw. den Server einmal neu starten).
 - Die Nachbarn sind dieselben Figuren wie im Dorf. Bedrock-Spieler sehen sie mit Standard-Skin, und
   die Gespräche erscheinen als Formulare (mit Floodgate).
+- Briefkasten und Otto funktionieren mit denselben Truhen-Menüs. Briefe werden als Bücher mit Feder
+  geschrieben, die es auf Bedrock auch gibt; mit echten Bedrock-Spielern ausprobiert ist das noch nicht.
 - Bedrock zeigt keine flachen Item-Anzeigen auf dem Boden. Erdhügel mit Fossilien erscheinen dort
   deshalb als Wurzelerde und werfen zusätzlich Erdkrümel. Insekten glitzern grün.

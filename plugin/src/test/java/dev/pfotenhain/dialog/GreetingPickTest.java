@@ -42,6 +42,22 @@ class GreetingPickTest {
     }
 
     @Test
+    void festivalsAndBirthdaysWinMostOfTheTimeButNotTwiceInARow() {
+        Map<String, Integer> g = groups();
+        g.put("mira.gruss.fest.neujahr", 50);
+        Set<String> exists = Set.of("mira.gruss", "mira.gruss.tag", "mira.gruss.fest.neujahr");
+        SplittableRandom rng = new SplittableRandom(3);
+        int fest = 0;
+        int n = 10_000;
+        for (int i = 0; i < n; i++) {
+            if (DialogEngine.pickGreeting(g, exists::contains, null, rng).orElseThrow().equals("mira.gruss.fest.neujahr")) fest++;
+        }
+        assertEquals(50 / 53.0, fest / (double) n, 0.02);
+        assertNotEquals("mira.gruss.fest.neujahr",
+                DialogEngine.pickGreeting(g, exists::contains, "mira.gruss.fest.neujahr", rng).orElseThrow());
+    }
+
+    @Test
     void neverTheSameTwiceInARow() {
         Set<String> exists = Set.of("mira.gruss", "mira.gruss.regen");
         SplittableRandom rng = new SplittableRandom(7);

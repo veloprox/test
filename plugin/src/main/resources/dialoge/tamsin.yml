@@ -68,6 +68,24 @@ tamsin.gruss.winter:
     - "Im Winter kommen viele zu uns, um sich aufzuwärmen. Dabei schauen sie sogar die Fossilien an. Manchmal. {schnee}"
   danach: tamsin.fragen
 
+tamsin.gruss.geburtstag:
+  sprecher: tamsin
+  seiten:
+    - "Herzlichen Glückwunsch zum Geburtstag, {spieler}! Wussten Sie, dass manche Muscheln über hundert Jahre alt werden? Sie haben also noch viel vor. {muschel}"
+  danach: tamsin.fragen
+
+tamsin.gruss.fest.laternenfest:
+  sprecher: tamsin
+  seiten:
+    - "Ein schönes Laternenfest, {spieler}! Laternen gab es schon vor sehr langer Zeit. Ich hätte gern eine fürs Museum. Mit Schildchen."
+  danach: tamsin.fragen
+
+tamsin.gruss.fest.neujahr:
+  sprecher: tamsin
+  seiten:
+    - "Die Neujahrsnacht! Wussten Sie, dass ein Jahr für einen Stein überhaupt nichts ist? Ich finde das sehr beruhigend. Alles Gute, {spieler}!"
+  danach: tamsin.fragen
+
 # ---- Was darf es sein? ---------------------------------------------------------------------------
 
 tamsin.fragen:

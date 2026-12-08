@@ -1067,6 +1067,28 @@ def draw_gui():
     s.set(11, 9, c("#c8b896"), keep=True)
     out["fahrkarte"] = s
 
+    def umschlag():
+        s = Sprite()
+        papier, falz = c("#f6ecd2"), c("#c8b28a")
+        s.rect(1, 4, 14, 12, papier)
+        s.poly([(1, 4.5), (7.5, 9.2), (14, 4.5)], c("#ebdcb8"))
+        s.line(1, 4, 7, 8, falz, keep=True)
+        s.line(8, 8, 14, 4, falz, keep=True)
+        s.line(1, 12, 5, 9, falz, keep=True)
+        s.line(14, 12, 10, 9, falz, keep=True)
+        s.ellipse(7.5, 8.6, 1.5, 1.5, c("#d0483a"))
+        s.set(7, 8, c("#f08a7a"), keep=True)
+        return s
+
+    out["brief"] = umschlag()
+    s = umschlag()
+    s.rect(9, 9, 15, 15, c("#5a9ad8"))
+    s.rect(11, 9, 12, 15, c("#ffd84a"))
+    s.rect(9, 11, 15, 12, c("#ffd84a"))
+    s.ellipse(10.5, 8.2, 1.2, 0.9, c("#ffd84a"))
+    s.ellipse(13, 8.2, 1.2, 0.9, c("#ffd84a"))
+    out["brief_geschenk"] = s
+
     s = Sprite()
     soil, crack = c("#7a5a3a", 150), c("#3e2a18")
     s.ellipse(8, 8, 4.2, 3.6, soil)

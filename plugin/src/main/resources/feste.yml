@@ -1,0 +1,47 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – Feste im Jahreslauf
+#  Nach Änderungen: /pfote neuladen
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# Jedes Fest hat:
+#   name    Anzeigename
+#   von     Beginn als "MM-TT HH:MM" (ohne Uhrzeit: 05:00, wenn der Spieltag beginnt)
+#   bis     Ende (ausschließlich). Liegt es vor dem Beginn, endet das Fest im Jahr danach.
+#   effekt  feuerwerk (Raketen am Himmel, Countdown um Mitternacht), blueten (Kirschblüten in der
+#           Luft), laternen (Nachbarn und Figuren tragen Laternen und treffen sich am Dorfplatz)
+#           oder leer lassen
+#   text    ein Satz, der zu Beginn des Fests im Chat erscheint (optional)
+#
+# Zeiten gelten in der Zeitzone des Spielers (wie Uhrzeit und Spieltag).
+# Während eines Fests begrüßen Figuren und Nachbarn mit <dialog>.fest.<id>, wenn es den Dialog gibt
+# (z. B. mira.gruss.fest.neujahr). Briefe zu Festen stehen in briefe.yml unter dem Anlass fest.<id>.
+# Zum Ausprobieren: /pfote fest test <id> (Admins).
+
+feste:
+  kirschbluetenfest:
+    name: "Kirschblütenfest"
+    von: "04-01 05:00"
+    bis: "04-11 05:00"
+    effekt: blueten
+    text: "Die Kirschbäume blühen! Zehn Tage lang tanzen rosa Blüten durch die Luft."
+
+  laternenfest:
+    name: "Laternenfest"
+    von: "11-11 16:00"
+    bis: "11-11 21:30"
+    effekt: laternen
+    text: "Heute Abend tragen alle Laternen und treffen sich auf dem Dorfplatz."
+
+  geschenketag:
+    name: "Winter-Geschenketag"
+    von: "12-24 05:00"
+    bis: "12-25 05:00"
+    effekt: ""
+    text: "Heute ist Geschenketag! Schau mal in deinen Briefkasten."
+
+  neujahr:
+    name: "Neujahrsfeuerwerk"
+    von: "12-31 18:00"
+    bis: "01-01 03:00"
+    effekt: feuerwerk
+    text: "Heute Nacht wird das neue Jahr begrüßt! Um Mitternacht gibt es Feuerwerk."

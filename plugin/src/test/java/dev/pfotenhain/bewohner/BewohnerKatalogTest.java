@@ -9,6 +9,8 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -145,6 +147,19 @@ class BewohnerKatalogTest {
     }
 
     @Test
+    void everyNeighbourHasItsOwnBirthday() {
+        Set<MonthDay> tage = new HashSet<>();
+        for (Bewohner b : katalog.alle()) {
+            assertTrue(b.geburtstag() != null, b.id() + " hat keinen Geburtstag");
+            assertTrue(tage.add(b.geburtstag()), b.id() + ": Geburtstag schon vergeben");
+        }
+        Bewohner broesel = katalog.bewohner("broesel").orElseThrow();
+        assertEquals(MonthDay.of(10, 3), broesel.geburtstag());
+        assertTrue(broesel.hatGeburtstag(LocalDate.of(2027, 10, 3)));
+        assertFalse(broesel.hatGeburtstag(LocalDate.of(2027, 10, 4)));
+    }
+
+    @Test
     void namesAreListedLikeInASentence() {
         assertEquals("", BewohnerKatalog.aufzaehlung(List.of()));
         assertEquals("Brösel", BewohnerKatalog.aufzaehlung(List.of("Brösel")));
@@ -170,6 +185,7 @@ class BewohnerKatalogTest {
                     dach: gold
                     teppich: lila
                     farbe: rot
+                    geburtstag: "13-40"
                   y:
                     charakter: unbekannt
                 """);
@@ -177,7 +193,7 @@ class BewohnerKatalogTest {
         BewohnerKatalog k = BewohnerKatalog.laden(y, probleme);
         for (String erwartet : List.of("charaktere.x.wach", "charaktere.x.orte.mond", "charaktere.x.mag",
                 "charaktere.x.dankeschoen", "bewohner.Gross:", "bewohner.Gross.stimme", "bewohner.Gross.dach",
-                "bewohner.Gross.teppich", "bewohner.Gross.farbe", "bewohner.y.charakter")) {
+                "bewohner.Gross.teppich", "bewohner.Gross.farbe", "bewohner.Gross.geburtstag", "bewohner.y.charakter")) {
             assertTrue(probleme.stream().anyMatch(p -> p.startsWith(erwartet)), erwartet + " fehlt in " + probleme);
         }
         assertTrue(k.bewohner("y").isEmpty(), "ohne Charakter kein Einzug");

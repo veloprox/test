@@ -3,9 +3,9 @@
 
 Die Datei listet die Prüfsummen (SHA-256) aller Fassungen der mitgelieferten Dateien, die es in der
 Git-Historie gab: config.yml, npcs.yml, die Inhalte (kreaturen.yml, items.yml, laden.yml,
-bewohner.yml) und alle Dialoge. Das Plugin erkennt damit beim Update, ob eine Datei im Datenordner
-eines Servers noch eine unveränderte alte Fassung ist (dann ersetzt es sie) oder ob der Admin sie
-geändert hat (dann bleibt sie, und die neue Fassung kommt als .neu daneben).
+bewohner.yml, briefe.yml, feste.yml) und alle Dialoge. Das Plugin erkennt damit beim Update, ob eine
+Datei im Datenordner eines Servers noch eine unveränderte alte Fassung ist (dann ersetzt es sie) oder
+ob der Admin sie geändert hat (dann bleibt sie, und die neue Fassung kommt als .neu daneben).
 
 Seit Version 0.4 merkt sich das Plugin die zuletzt mitgebrachte Fassung selbst (inhalte-stand.txt).
 Die Liste braucht es also vor allem für Server, die von 0.1 bis 0.3 kommen. Vor einem Release
@@ -21,7 +21,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RES = "plugin/src/main/resources/"
 ZIEL = ROOT / RES / "inhalte-fassungen.txt"
-FESTE = ["config.yml", "npcs.yml", "kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml"]
+FESTE = ["config.yml", "npcs.yml", "kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml", "briefe.yml",
+         "feste.yml"]
 
 
 def git(*args: str) -> bytes:

@@ -56,15 +56,18 @@ class DialogContentTest {
     /** Unterbefehle von haus: und bank: (siehe HausService#aktion und BankService#aktion). */
     private static final Set<String> HAUS = Set.of("angebot", "ausbauen", "stand");
     private static final Set<String> BANK = Set.of("konto", "stand");
+    private static final Set<String> POST = Set.of("schreiben", "abholen", "papier");
     /** Gespräche, die jeder Charakter braucht, weil das Plugin sie startet oder dorthin weiterleitet. */
     private static final List<String> BEWOHNER_PFLICHT = List.of("kennenlernen", "gruss", "fragen", "fragen.noch",
             "tschuess", "schlaf", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
             "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig", "geschenk.keins", "geschenk.schon",
-            "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh");
+            "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh", "geburtstag", "gruss.geburtstag",
+            "gruss.fest.laternenfest", "gruss.fest.geschenketag", "gruss.fest.neujahr");
     /** Startet das Plugin direkt, ohne dass ein anderer Dialog dorthin führt. */
     private static final List<String> BEWOHNER_CODE = List.of("kennenlernen", "freunde", "schlaf", "schlaf.2",
             "schlaf.3", "wunsch", "wunsch.offen", "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig",
-            "geschenk.keins", "geschenk.schon", "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh");
+            "geschenk.keins", "geschenk.schon", "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh",
+            "geburtstag");
     private static final Pattern LITERAL = Pattern.compile("\"([a-z_]+(?:\\.[a-z_0-9]+)+)\"");
 
     private static HudLayout layout;
@@ -373,6 +376,7 @@ class DialogContentTest {
             case "bewohner" -> BEWOHNER.contains(arg);
             case "haus" -> HAUS.contains(arg);
             case "bank" -> BANK.contains(arg);
+            case "post" -> POST.contains(arg);
             case "item" -> {
                 String[] a = arg.split("\\s+");
                 yield catalog.item(a[0]).isPresent() && (a.length == 1 || (a.length == 2 && a[1].matches("[1-9][0-9]?")));

@@ -98,6 +98,30 @@ kiko.gruss.samstag:
     - "Samstag! Da kommen alle in den Laden. Und abends gehen alle zum Lagerfeuer. Ich auch! Mit Marshmallows!"
   danach: kiko.fragen
 
+kiko.gruss.geburtstag:
+  sprecher: kiko
+  seiten:
+    - "Alles Gute zum Geburtstag, {spieler}! Für Geburtstagskinder gibt es heute ein Extra-Lächeln. Gratis! Wie immer! {stern}"
+  danach: kiko.fragen
+
+kiko.gruss.fest.laternenfest:
+  sprecher: kiko
+  seiten:
+    - "Laternenfest! Mein Laternenregal ist komplett leer gekauft. Ein leeres Regal war noch nie so schön! {stern}"
+  danach: kiko.fragen
+
+kiko.gruss.fest.geschenketag:
+  sprecher: kiko
+  seiten:
+    - "Frohen Geschenketag! Heute packe ich alles gratis ein. Also, das Einpacken ist gratis. Das Geschenk leider nicht. {geschenk}"
+  danach: kiko.fragen
+
+kiko.gruss.fest.neujahr:
+  sprecher: kiko
+  seiten:
+    - "Neujahrsnacht! Eigentlich wollte ich Inventur machen. Das ganze Jahr in einer Liste! … Ach was, ich schau lieber Feuerwerk."
+  danach: kiko.fragen
+
 kiko.fragen:
   sprecher: kiko
   seiten:
@@ -207,3 +231,18 @@ momo.gruss.regen:
   sprecher: momo
   seiten:
     - "Ich mag das Geräusch, wenn Regen aufs Ladendach tropft. Wie ganz viele kleine Kunden. {regen}"
+
+momo.gruss.geburtstag:
+  sprecher: momo
+  seiten:
+    - "… Du hast Geburtstag? Dann bekommst du heute eine eigene Farbe. Ich nenne sie {spieler}-Gelb. Sie ist sehr warm."
+
+momo.gruss.fest.laternenfest:
+  sprecher: momo
+  seiten:
+    - "… Die Laternen sind alle ein bisschen anders orange. Ich hab sie sortiert. Es gibt mindestens siebzehn Sorten Orange."
+
+momo.gruss.fest.neujahr:
+  sprecher: momo
+  seiten:
+    - "… Feuerwerk hat alle Farben gleichzeitig. Das kann man gar nicht sortieren. Ich versuche es trotzdem. {stern}"

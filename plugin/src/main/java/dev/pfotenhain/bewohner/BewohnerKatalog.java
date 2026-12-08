@@ -74,9 +74,18 @@ public final class BewohnerKatalog {
                 String teppich = auswahl(b.getString("teppich", "red"), Bauplan.FARBEN, pfad + ".teppich", probleme);
                 String farbe = b.getString("farbe", "#e07b39");
                 if (!farbe.matches("#[0-9a-fA-F]{6}")) probleme.add(pfad + ".farbe: #rrggbb erwartet");
+                java.time.MonthDay geburtstag = null;
+                String g = b.getString("geburtstag");
+                if (g != null) {
+                    try {
+                        geburtstag = java.time.MonthDay.parse("--" + g.trim());
+                    } catch (java.time.format.DateTimeParseException e) {
+                        probleme.add(pfad + ".geburtstag: \"MM-TT\" erwartet, z. B. \"04-23\" (" + g + ")");
+                    }
+                }
                 bw.put(id, new Bewohner(id, b.getString("name", id), b.getString("art", ""), c, farbe, stimme,
                         (float) b.getDouble("tonhoehe", 1.0), (float) b.getDouble("tempo", 1.0), b.getBoolean("schmal"),
-                        b.getString("spruch", ""), dach, wand, teppich));
+                        b.getString("spruch", ""), dach, wand, teppich, geburtstag));
             }
         }
         return new BewohnerKatalog(Map.copyOf(ch), java.util.Collections.unmodifiableMap(bw));

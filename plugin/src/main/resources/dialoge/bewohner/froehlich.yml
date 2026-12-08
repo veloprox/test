@@ -64,6 +64,32 @@ bewohner.froehlich.gruss.kirschbluete:
     - "Die Kirschbäume blühen! Alles ist rosa! Ich drehe mich im Kreis, bis mir schwindelig wird, {spruch}! {blume}"
   danach: bewohner.froehlich.fragen
 
+bewohner.froehlich.gruss.geburtstag:
+  seiten:
+    - "{spieler}! Du hast Geburtstag! Ich hab dir ein Lied erfunden! Es geht so: Juhu, juhu, juhuuu! Mehr Text hat es noch nicht, {spruch}! {note}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.fest.laternenfest:
+  seiten:
+    - "Laternenfest! Laternenfest! Ich hab meine Laterne mit Glitzer beklebt! Jetzt glitzert sie UND leuchtet, {spruch}! {stern}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.fest.geschenketag:
+  seiten:
+    - "Frohen Geschenketag! Ich hab für alle in {meine_stadt} ein Bild gemalt! Mit ganz viel Liebe und noch mehr Farbe, {spruch}! {geschenk}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.fest.neujahr:
+  seiten:
+    - "Feuerwerk! Feuerwerk! Ich liebe es, wenn der ganze Himmel bunt wird! Ich bleib die ganze Nacht wach, {spruch}! {stern}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.geburtstag:
+  seiten:
+    - "{spieler}! Rate mal, was heute ist! Na? Na?! Mein GEBURTSTAG! Ich bin schon seit fünf Uhr wach vor Aufregung, {spruch}!"
+    - "Wenn du mir heute was schenkst, freu ich mich doppelt! Ach was, dreifach! Dann tanze ich den ganzen Tag! {geschenk}"
+  danach: bewohner.froehlich.fragen
+
 bewohner.froehlich.fragen:
   seiten:
     - text: "Was machen wir, {spieler}? Alles ist toll mit dir!"

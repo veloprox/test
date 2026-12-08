@@ -64,6 +64,32 @@ bewohner.grummelig.gruss.kirschbluete:
     - "Kirschblüten. Überall Blüten. Im Fell, auf dem Weg, in meinem Tee. … Na gut. Ist schön. {blume}"
   danach: bewohner.grummelig.fragen
 
+bewohner.grummelig.gruss.geburtstag:
+  seiten:
+    - "Hmpf. Du hast Geburtstag, hab ich gehört. … Alles Gute. So. Jetzt hab ich's gesagt. Erzähl's nicht rum, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.fest.laternenfest:
+  seiten:
+    - "Laternenfest. Alle laufen mit Lichtern rum und singen. … Ich hab auch eine Laterne. Nur, damit ich nicht stolpere, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.fest.geschenketag:
+  seiten:
+    - "Geschenketag. Hmpf. Ich mach da nicht mit. … Ich hab nur zufällig ein paar Sachen eingepackt. Zufällig, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.fest.neujahr:
+  seiten:
+    - "Feuerwerk. Laut, hell, und morgen liegt alles voller Papier. … Na gut, es ist schön. Ein bisschen, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.geburtstag:
+  seiten:
+    - "Heute ist mein Geburtstag. Und nein, ich will kein Lied. Keine Party. Keinen Kuchen. … Na gut, Kuchen ginge, {spruch}."
+    - "Wenn du mir was schenken willst … Hmpf. Dann freu ich mich heute vielleicht doppelt. Vielleicht. {herz}"
+  danach: bewohner.grummelig.fragen
+
 bewohner.grummelig.fragen:
   seiten:
     - text: "Also? Mach's kurz."

@@ -73,6 +73,8 @@ public final class DialogEngine implements Runnable {
     private BiConsumer<Player, String> actionHandler = (p, a) -> {
     };
     private Function<Player, Map<String, String>> variableProvider = p -> Map.of();
+    /** Besondere Anlässe eines Spielers ("fest.neujahr", "geburtstag") für die Begrüßung. */
+    private Function<Player, List<String>> anlaesse = p -> List.of();
 
     public DialogEngine(Plugin plugin, HudLayout layout, SoundCatalog sounds, Platform platform, NpcRegistry npcs,
                         NpcService npcService, PlayerPrefs prefs, TimeService time, PfotenhainConfig config) {
@@ -118,6 +120,14 @@ public final class DialogEngine implements Runnable {
         if (s != null) s.extraVars.put(key, value);
     }
 
+    /**
+     * Besondere Anlässe für die Begrüßung, z. B. "fest.neujahr" oder "geburtstag": Gibt es dazu eine
+     * Variante ({@code <dialog>.fest.neujahr}), kommt sie mit Gewicht 50 dazu.
+     */
+    public void setAnlassProvider(Function<Player, List<String>> provider) {
+        this.anlaesse = provider;
+    }
+
     /** Zusätzliche Aktionen (Musik, Befehle …), die nicht in der Engine selbst stecken. */
     public void setActionHandler(BiConsumer<Player, String> handler) {
         this.actionHandler = handler;
@@ -137,9 +147,11 @@ public final class DialogEngine implements Runnable {
      * Passender Gesprächsanfang für einen NPC.
      * <ol>
      *   <li>erstes Treffen ({@code erstes-treffen} in npcs.yml)</li>
-     *   <li>feste Termine: {@code <dialog>.<wochentag>.<tageszeit>}, dann {@code <dialog>.<wochentag>}</li>
+     *   <li>feste Termine: {@code <dialog>.<wochentag>.<tageszeit>}, dann {@code <dialog>.<wochentag>}
+     *       (nicht an Festen und am Geburtstag, wenn es dafür eine Variante gibt)</li>
      *   <li>sonst zufällig, gewichtet: Wetter ({@code .regen}/{@code .schnee}) und {@code .kirschbluete} ×3,
-     *       Tageszeit ({@code .morgen}…{@code .nacht}) ×2, Jahreszeit ({@code .winter}…) ×1, Grundtext ×1.
+     *       Tageszeit ({@code .morgen}…{@code .nacht}) ×2, Jahreszeit ({@code .winter}…) ×1, Grundtext ×1,
+     *       laufende Feste ({@code .fest.<fest>}) und der Geburtstag des Spielers ({@code .geburtstag}) ×50.
      *       Jede Variante darf Nummern haben ({@code mira.gruss.tag.2}); dieselbe kommt nie zweimal direkt
      *       hintereinander.</li>
      * </ol>
@@ -150,9 +162,13 @@ public final class DialogEngine implements Runnable {
         }
         Moment m = time.moment(p);
         String base = npc.dialog();
+        List<String> besonders = anlaesse.apply(p).stream().map(a -> base + "." + a)
+                .filter(id -> dialogs.containsKey(id) || dialogs.containsKey(id + ".2")).toList();
         String day = WOCHENTAGE[m.dayOfWeek().getValue() - 1];
-        for (String id : List.of(base + "." + day + "." + m.phase().id(), base + "." + day)) {
-            if (dialogs.containsKey(id)) return Optional.of(id);
+        if (besonders.isEmpty()) {
+            for (String id : List.of(base + "." + day + "." + m.phase().id(), base + "." + day)) {
+                if (dialogs.containsKey(id)) return Optional.of(id);
+            }
         }
         Map<String, Integer> groups = new LinkedHashMap<>();
         groups.put(base, 1);
@@ -162,6 +178,7 @@ public final class DialogEngine implements Runnable {
             groups.put(base + "." + m.weather().name().toLowerCase(Locale.ROOT), 3);
         }
         if (m.cherryBlossom()) groups.put(base + ".kirschbluete", 3);
+        besonders.forEach(id -> groups.put(id, 50));
         String memory = p.getUniqueId() + "|" + npc.id();
         Optional<String> pick = pickGreeting(groups, dialogs.keySet()::contains, lastGreeting.get(memory),
                 ThreadLocalRandom.current());

@@ -64,6 +64,32 @@ bewohner.fuersorglich.gruss.kirschbluete:
     - "Die Kirschblüten sind so zart. Ich sammle die heruntergefallenen und presse sie in einem Buch, {spruch}. {blume}"
   danach: bewohner.fuersorglich.fragen
 
+bewohner.fuersorglich.gruss.geburtstag:
+  seiten:
+    - "Alles Liebe zum Geburtstag, {spieler}! Hast du heute schon etwas Schönes gegessen? Heute darf es ruhig ein Stück Kuchen mehr sein, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.fest.laternenfest:
+  seiten:
+    - "Ein schönes Laternenfest, {spieler}! Zieh dir heute Abend etwas Warmes an. Und pass auf, dass deine Kerze nicht ausgeht, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.fest.geschenketag:
+  seiten:
+    - "Frohen Geschenketag! Ich habe für alle Tee gemischt. Mit Zimt und Orange. Der wärmt von innen, {spruch}. {geschenk}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.fest.neujahr:
+  seiten:
+    - "Neujahrsnacht! Ich hoffe, das neue Jahr wird freundlich zu dir. Und bleib bitte nicht zu lange auf, {spruch}! {stern}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.geburtstag:
+  seiten:
+    - "Oh, {spieler}! Wie schön, dass du vorbeikommst. Heute ist nämlich mein Geburtstag. Ich habe schon den Tisch gedeckt, {spruch}."
+    - "Du musst mir natürlich nichts schenken! Aber wenn doch … dann freue ich mich heute doppelt. Da bin ich ganz ehrlich, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen
+
 bewohner.fuersorglich.fragen:
   seiten:
     - text: "Was kann ich für dich tun, {spieler}?"

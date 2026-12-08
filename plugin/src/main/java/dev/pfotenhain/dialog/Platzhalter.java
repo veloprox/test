@@ -38,7 +38,12 @@ public final class Platzhalter {
             Map.entry("zinssatz", "12,5 %"),
             Map.entry("haus_name", "Haus mit Hinterzimmer"),
             Map.entry("haus_stufe", "8"),
-            Map.entry("haus_stufen", "8"));
+            Map.entry("haus_stufen", "8"),
+            Map.entry("porto", "12.345"),
+            Map.entry("papier_preis", "12.345"),
+            Map.entry("runden", "um 7, um 9, um 11, um 13, um 16 und um 18 Uhr"),
+            Map.entry("runden_sonntag", "um 11 und um 13 Uhr"),
+            Map.entry("otto_kommt", "am Donnerstag um 18 Uhr"));
 
     private Platzhalter() {
     }

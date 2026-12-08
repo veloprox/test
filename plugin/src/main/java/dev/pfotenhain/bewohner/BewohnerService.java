@@ -113,6 +113,15 @@ public final class BewohnerService implements Runnable {
     /** Wie viele Häuschen pro Stadt gerade gebaut werden (so lange zieht niemand Neues ein). */
     private final Map<UUID, Integer> imUmzug = new HashMap<>();
     private long tick;
+    private GeschenkFolge nachGeschenk = (p, b, r) -> { };
+    /** Laternenfest: Alle tragen eine Laterne und treffen sich gern auf dem Platz. */
+    private java.util.function.BooleanSupplier laternen = () -> false;
+
+    /** Was nach einem Geschenk an einen Nachbarn passiert (z. B. manchmal ein Dankesbrief). */
+    @FunctionalInterface
+    public interface GeschenkFolge {
+        void nachGeschenk(Player p, Bewohner b, Geschmack.Reaktion r);
+    }
 
     public BewohnerService(Plugin plugin, StadtService staedte, DialogEngine dialogs, TimeService zeit,
                            SpielstandService staende, Geldbeutel geld, ItemFactory items, PlayerPrefs prefs,
@@ -149,6 +158,15 @@ public final class BewohnerService implements Runnable {
 
     public BewohnerKatalog katalog() {
         return katalog;
+    }
+
+    public void nachGeschenk(GeschenkFolge f) {
+        this.nachGeschenk = f;
+    }
+
+    /** Ob gerade Laternenfest ist (dann tragen alle eine Laterne und gehen gern zum Platz). */
+    public void laternen(java.util.function.BooleanSupplier s) {
+        this.laternen = s;
     }
 
     // ---- Einzug -------------------------------------------------------------------------------------
@@ -341,12 +359,15 @@ public final class BewohnerService implements Runnable {
         if (f.zustand == Zustand.DAHEIM && !b.charakter().wach(f.leben.moment().hour())) {
             id = zufall(b.dialog("schlaf"), b.dialog("schlaf.2"), b.dialog("schlaf.3"));
         } else {
-            if (!bz.heuteGesprochen(heute)) {
+            boolean ersterBesuch = !bz.heuteGesprochen(heute);
+            if (ersterBesuch) {
                 bz.gesprochen(heute);
                 bz.plus(1);
             }
             String wunsch = bz.wunsch(heute);
-            if (kennt && Freundschaft.stufe(bz.punkte()) > bz.gefeiert()) {
+            if (kennt && ersterBesuch && b.hatGeburtstag(heute) && dialogs.dialogs().containsKey(b.dialog("geburtstag"))) {
+                id = b.dialog("geburtstag");
+            } else if (kennt && Freundschaft.stufe(bz.punkte()) > bz.gefeiert()) {
                 id = b.dialog("freunde");
             } else if (wunsch != null && !bz.wunschErfuellt(heute) && finde(p.getInventory(), wunsch) >= 0) {
                 id = b.dialog("wunsch.fertig");
@@ -419,11 +440,13 @@ public final class BewohnerService implements Runnable {
         p.getInventory().setItemInMainHand(hand.getAmount() <= 0 ? null : hand);
         bz.beschenkt(heute);
         bz.plus(r.punkte);
+        if (b.hatGeburtstag(heute) && r != Geschmack.Reaktion.BAEH) bz.plus(2);
         if (r == Geschmack.Reaktion.TOLL) {
             Entity e = f.entity();
             if (e != null) e.getWorld().spawnParticle(Particle.HEART, e.getLocation().add(0, 2.1, 0), 5, 0.3, 0.2, 0.3);
         }
         dialogs.redirect(p, b.dialog("geschenk." + r.id()));
+        nachGeschenk.nachGeschenk(p, b, r);
     }
 
     private void wunschFragen(Player p, Figur f, Spielstand.Beziehung bz, LocalDate heute) {
@@ -534,7 +557,9 @@ public final class BewohnerService implements Runnable {
         for (Stadt.Nachbar n : s.nachbarn()) {
             katalog.bewohner(n.id()).ifPresent(b -> {
                 int punkte = st.beziehungen().containsKey(b.id()) ? st.beziehung(b.id()).punkte() : 0;
-                zeilen.add(BewohnerKatalog.kurz(b) + "  " + Freundschaft.herzen(punkte) + "  " + Freundschaft.name(punkte));
+                String tag = b.geburtstag() == null ? "" : "  · Geburtstag am " + b.geburtstag().getDayOfMonth() + ". "
+                        + b.geburtstag().getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.GERMAN);
+                zeilen.add(BewohnerKatalog.kurz(b) + "  " + Freundschaft.herzen(punkte) + "  " + Freundschaft.name(punkte) + tag);
             });
         }
         return zeilen;
@@ -678,6 +703,7 @@ public final class BewohnerService implements Runnable {
                 gedankeBis = 0;
                 if (e instanceof Mannequin m) m.setDescription(beschreibung());
             }
+            if (tick % 40 == 0 && e instanceof LivingEntity le && le.getEquipment() != null) laterne(le);
             switch (zustand) {
                 case DAHEIM -> daheim(e);
                 case STEHT -> {
@@ -687,6 +713,13 @@ public final class BewohnerService implements Runnable {
                 }
                 case GEHT -> gehen(e);
             }
+        }
+
+        private void laterne(LivingEntity le) {
+            boolean soll = laternen.getAsBoolean();
+            Material hand = le.getEquipment().getItemInMainHand().getType();
+            if (soll && hand != Material.LANTERN) le.getEquipment().setItemInMainHand(new ItemStack(Material.LANTERN));
+            else if (!soll && hand == Material.LANTERN) le.getEquipment().setItemInMainHand(null);
         }
 
         private void daheim(Entity e) {
@@ -725,7 +758,7 @@ public final class BewohnerService implements Runnable {
                 losgehen(leben.layout.grundstueckTuer(grundstueck), Ziel.PAUSE);
                 return;
             }
-            String ort = gewichtet(b.charakter().orte());
+            String ort = laternen.getAsBoolean() && zufall.nextInt(10) < 7 ? "platz" : gewichtet(b.charakter().orte());
             if (ort.equals("zuhause")) {
                 losgehen(leben.layout.grundstueckTuer(grundstueck), Ziel.PAUSE);
                 return;

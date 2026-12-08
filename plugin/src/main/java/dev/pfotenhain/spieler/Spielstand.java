@@ -21,6 +21,7 @@ public final class Spielstand {
     private long konto;
     private long kredit;
     private String zinsMonat;
+    private String geburtstag;
     private final Map<String, Integer> sammlung = new TreeMap<>();
     private final Map<String, Integer> rekord = new TreeMap<>();
     private final Map<String, Beziehung> beziehungen = new TreeMap<>();
@@ -86,6 +87,26 @@ public final class Spielstand {
     }
 
     /** Zählt einen Fang oder Fund. @return true, wenn es das erste Mal war */
+    /** Geburtstag als "MM-TT" (z. B. "04-23"), sonst null. */
+    public String geburtstag() {
+        return geburtstag;
+    }
+
+    public void geburtstag(String mmtt) {
+        geburtstag = mmtt;
+        dirty = true;
+    }
+
+    /** Hat der Spieler an diesem Tag Geburtstag? (29. Februar: in anderen Jahren am 28.) */
+    public boolean hatGeburtstag(LocalDate tag) {
+        if (geburtstag == null) return false;
+        try {
+            return java.time.MonthDay.parse("--" + geburtstag).atYear(tag.getYear()).equals(tag);
+        } catch (java.time.format.DateTimeParseException e) {
+            return false;
+        }
+    }
+
     public boolean sammeln(String id) {
         int vorher = sammlung.getOrDefault(id, 0);
         sammlung.put(id, vorher + 1);
@@ -140,6 +161,7 @@ public final class Spielstand {
         private int wunschLohn;
         private LocalDate wunschTag;
         private boolean wunschErfuellt;
+        private LocalDate brief;
 
         public int punkte() {
             return punkte;
@@ -166,6 +188,16 @@ public final class Spielstand {
 
         public void gesprochen(LocalDate heute) {
             gesprochen = heute;
+            dirty = true;
+        }
+
+        /** Gab es heute schon einen Freundschaftspunkt für einen Brief? */
+        public boolean heuteGeschrieben(LocalDate heute) {
+            return heute.equals(brief);
+        }
+
+        public void geschrieben(LocalDate heute) {
+            brief = heute;
             dirty = true;
         }
 
@@ -232,6 +264,7 @@ public final class Spielstand {
         if (konto > 0) y.set("bank.konto", konto);
         if (kredit > 0) y.set("bank.kredit", kredit);
         if (zinsMonat != null) y.set("bank.zinsen", zinsMonat);
+        if (geburtstag != null) y.set("geburtstag", geburtstag);
         sammlung.forEach((k, v) -> y.set("sammlung." + k, v));
         rekord.forEach((k, v) -> y.set("rekord." + k, v));
         beziehungen.forEach((k, b) -> {
@@ -240,6 +273,7 @@ public final class Spielstand {
             if (b.gefeiert > 0) y.set(p + "gefeiert", b.gefeiert);
             if (b.gesprochen != null) y.set(p + "gesprochen", b.gesprochen.toString());
             if (b.beschenkt != null) y.set(p + "beschenkt", b.beschenkt.toString());
+            if (b.brief != null) y.set(p + "brief", b.brief.toString());
             if (b.wunschTag != null) {
                 y.set(p + "wunsch.tag", b.wunschTag.toString());
                 y.set(p + "wunsch.key", b.wunsch);
@@ -257,6 +291,7 @@ public final class Spielstand {
         s.konto = Math.max(0, y.getLong("bank.konto", 0));
         s.kredit = Math.max(0, y.getLong("bank.kredit", 0));
         s.zinsMonat = y.getString("bank.zinsen");
+        s.geburtstag = y.getString("geburtstag");
         ConfigurationSection sm = y.getConfigurationSection("sammlung");
         if (sm != null) {
             for (String k : sm.getKeys(false)) s.sammlung.put(k, sm.getInt(k));
@@ -275,6 +310,7 @@ public final class Spielstand {
                 b.gefeiert = c.getInt("gefeiert");
                 b.gesprochen = datum(c.getString("gesprochen"));
                 b.beschenkt = datum(c.getString("beschenkt"));
+                b.brief = datum(c.getString("brief"));
                 b.wunschTag = datum(c.getString("wunsch.tag"));
                 b.wunsch = c.getString("wunsch.key");
                 b.wunschText = c.getString("wunsch.text");

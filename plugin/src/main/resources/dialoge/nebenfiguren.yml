@@ -49,6 +49,24 @@ bruno.gruss.nacht:
     - "Psst. Ich ruh mich nur kurz auf dieser Bank aus. Seit dem Abendessen. Gute Bank. Hab ich selbst gebaut. {mond}"
   danach: bruno.fragen
 
+bruno.gruss.geburtstag:
+  sprecher: bruno
+  seiten:
+    - "Alles Gute zum Geburtstag, {spieler}! Ich wollte dir einen Hocker bauen. Er wackelt noch. Nächstes Jahr dann. Mit Charakter! {herz}"
+  danach: bruno.fragen
+
+bruno.gruss.fest.laternenfest:
+  sprecher: bruno
+  seiten:
+    - "Laternenfest! Meine Laterne hab ich selbst gebaut. Sie leuchtet ein bisschen schief. Aber sie leuchtet!"
+  danach: bruno.fragen
+
+bruno.gruss.fest.neujahr:
+  sprecher: bruno
+  seiten:
+    - "Ein neues Jahr steht vor der Tür! Neue Baustellen, neue Pläne. Manche davon sogar mit Lineal gezeichnet."
+  danach: bruno.fragen
+
 bruno.fragen:
   sprecher: bruno
   seiten:
@@ -206,6 +224,21 @@ sasha.gruss.herbst:
   seiten:
     - "Die Farben im Herbst sind das schönste Musterbuch der Welt. Rost, Honig, Zimt … Ich könnte stundenlang schauen. {blatt}"
 
+sasha.gruss.geburtstag:
+  sprecher: sasha
+  seiten:
+    - "Alles Gute zum Geburtstag, {spieler}! Du strahlst heute regelrecht. Diese Farbe merke ich mir: Geburtstagsglanz."
+
+sasha.gruss.fest.laternenfest:
+  sprecher: sasha
+  seiten:
+    - "Laternenlicht ist das schmeichelhafteste Licht überhaupt. Heute sehen alle fantastisch aus. Wirklich alle."
+
+sasha.gruss.fest.geschenketag:
+  sprecher: sasha
+  seiten:
+    - "Frohen Geschenketag! Ich hab Schals gestrickt. Für alle. Mit Streifen. Streifen sind dieses Jahr das ganz große Ding."
+
 # ---- Penny ---------------------------------------------------------------------------------------
 # Aktionen: bank:konto (öffnet das Bank-Menü), bank:stand (schreibt fällige Zinsen gut und springt zu
 #           penny.zinsen, penny.stand.kredit oder penny.stand)
@@ -240,6 +273,24 @@ penny.gruss.nacht:
   sprecher: penny
   seiten:
     - "Ich bin nachts am wachsten! Hamstersache. Soll ich dir meine Kernsammlung zeigen? Es dauert nur drei Stunden."
+  danach: penny.fragen
+
+penny.gruss.geburtstag:
+  sprecher: penny
+  seiten:
+    - "Alles Gute zum Geburtstag, {spieler}! Ich hab dir eine Nuss aufgehoben. Die beste aus meinem Vorrat. Na ja … die zweitbeste."
+  danach: penny.fragen
+
+penny.gruss.fest.geschenketag:
+  sprecher: penny
+  seiten:
+    - "Frohen Geschenketag! Mmpf … Ich verschenke heute sogar etwas aus meinem Vorrat. Eine ganze Haselnuss! Das ist ein großer Schritt für mich."
+  danach: penny.fragen
+
+penny.gruss.fest.neujahr:
+  sprecher: penny
+  seiten:
+    - "Neues Jahr, neue Zinsen! … Entschuldigung, das sagt man in der Bank so. Ich wünsche dir natürlich auch Glück. Und Zinsen. {eichel}"
   danach: penny.fragen
 
 penny.fragen:
@@ -350,6 +401,11 @@ wilma.gruss.regen:
   seiten:
     - "Regen. Die Bienen bleiben im Stock. Ich auch. Mit Honigbrot. Ich bin nur zum Plaudern rausgekommen. Fertig geplaudert."
 
+wilma.gruss.fest.geschenketag:
+  sprecher: wilma
+  seiten:
+    - "Geschenketag. Honig ist das beste Geschenk. Hält ewig. Klebt überall. Wie Freundschaft."
+
 # ---- Greta ---------------------------------------------------------------------------------------
 
 greta.kennenlernen:
@@ -378,6 +434,11 @@ greta.gruss.abend:
   seiten:
     - "Siehst du die rosa Wolken da oben? Genau da liegt die Wolkeninsel. Fast. Ungefähr. Irgendwo da. {wolke}"
 
+greta.gruss.fest.neujahr:
+  sprecher: greta
+  seiten:
+    - "Feuerwerk von oben wäre fantastisch! Aber mein Ballon und Raketen … das ist keine gute Mischung. Heute gucke ich von unten. {stern}"
+
 # ---- Zara ----------------------------------------------------------------------------------------
 
 zara.kennenlernen:
@@ -400,3 +461,8 @@ zara.gruss.nacht:
   sprecher: zara
   seiten:
     - "Nachts sind die Sterne meine Kundschaft. Die kaufen aber nie was. Hihi! Du vielleicht? {mond}"
+
+zara.gruss.fest.geschenketag:
+  sprecher: zara
+  seiten:
+    - "Psst, {spieler}! Frohen Geschenketag! Ich schenke dir einen Rabatt! … Auf Sachen, die ich gerade nicht habe. Hihi!"

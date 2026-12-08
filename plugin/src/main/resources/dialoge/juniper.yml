@@ -100,6 +100,24 @@ juniper.gruss.kirschbluete:
     - "Die Kirschblüten … blühen nur … ein paar Tage. … Deshalb … sind sie so schön. {blume}"
   danach: juniper.fragen
 
+juniper.gruss.geburtstag:
+  sprecher: juniper
+  seiten:
+    - "{spieler} … du hast … Geburtstag? … Dann wünsche ich dir … ein Jahr … das wächst … wie ein guter Samen. {blume}"
+  danach: juniper.fragen
+
+juniper.gruss.fest.laternenfest:
+  sprecher: juniper
+  seiten:
+    - "Laternen … so viele … Die Pflanzen schlafen schon … aber ich glaube … heute träumen sie … ein bisschen heller."
+  danach: juniper.fragen
+
+juniper.gruss.fest.geschenketag:
+  sprecher: juniper
+  seiten:
+    - "Geschenketag … Ich verschenke … Zwiebeln. … Blumenzwiebeln. … Die sehen nach nichts aus … aber im Frühling … {blume}"
+  danach: juniper.fragen
+
 juniper.fragen:
   sprecher: juniper
   seiten:

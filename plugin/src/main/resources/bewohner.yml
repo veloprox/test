@@ -94,6 +94,8 @@ charaktere:
 #   dach, wand      Holz fürs Häuschen. Dach: mangrove, cherry, warped, dark_oak, acacia, bamboo,
 #                   crimson, spruce. Wand: birch, oak, pale_oak, spruce
 #   teppich         Farbe von Bett und Teppich (eine der 16 Färbefarben, z. B. light_blue)
+#   geburtstag      "MM-TT", z. B. "04-23". An dem Tag gratuliert man beim ersten Gespräch, und
+#                   Geschenke bringen doppelt Freude (2 Freundschaftspunkte extra)
 #   Der Skin liegt im Ressourcenpaket unter pfotenhain:entity/npc/<id>.
 
 bewohner:
@@ -110,6 +112,7 @@ bewohner:
     dach: dark_oak
     wand: spruce
     teppich: brown
+    geburtstag: "10-03"
   bommel:
     name: Bommel
     art: Meerschweinchen
@@ -123,6 +126,7 @@ bewohner:
     dach: acacia
     wand: birch
     teppich: yellow
+    geburtstag: "05-17"
   flitz:
     name: Flitz
     art: Hase
@@ -136,6 +140,7 @@ bewohner:
     dach: spruce
     wand: oak
     teppich: lime
+    geburtstag: "03-21"
   kora:
     name: Kora
     art: Känguru
@@ -149,6 +154,7 @@ bewohner:
     dach: acacia
     wand: oak
     teppich: orange
+    geburtstag: "07-08"
   knorz:
     name: Knorz
     art: Nashorn
@@ -162,6 +168,7 @@ bewohner:
     dach: spruce
     wand: spruce
     teppich: gray
+    geburtstag: "11-26"
   hedda:
     name: Hedda
     art: Igel
@@ -175,6 +182,7 @@ bewohner:
     dach: mangrove
     wand: oak
     teppich: green
+    geburtstag: "02-09"
   viola:
     name: Viola
     art: Katze
@@ -188,6 +196,7 @@ bewohner:
     dach: crimson
     wand: pale_oak
     teppich: purple
+    geburtstag: "06-14"
   odette:
     name: Odette
     art: Pudeldame
@@ -201,6 +210,7 @@ bewohner:
     dach: cherry
     wand: pale_oak
     teppich: pink
+    geburtstag: "09-12"
   funkel:
     name: Funkel
     art: Eichhörnchen
@@ -214,6 +224,7 @@ bewohner:
     dach: cherry
     wand: birch
     teppich: orange
+    geburtstag: "08-01"
   wuschel:
     name: Wuschel
     art: Alpaka
@@ -227,6 +238,7 @@ bewohner:
     dach: bamboo
     wand: birch
     teppich: light_blue
+    geburtstag: "04-27"
   mathilda:
     name: Mathilda
     art: Schaf
@@ -240,6 +252,7 @@ bewohner:
     dach: warped
     wand: birch
     teppich: cyan
+    geburtstag: "01-19"
   linus:
     name: Linus
     art: Otter
@@ -253,3 +266,4 @@ bewohner:
     dach: dark_oak
     wand: oak
     teppich: blue
+    geburtstag: "12-05"

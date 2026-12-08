@@ -68,6 +68,32 @@ bewohner.gemuetlich.gruss.kirschbluete:
     - "Die Kirschblüten sind da! Weißt du, was man darunter am besten machen kann? Picknick! {blume}"
   danach: bewohner.gemuetlich.fragen
 
+bewohner.gemuetlich.gruss.geburtstag:
+  seiten:
+    - "Du hast heute Geburtstag, {spieler}? Dann musst du heute ganz viel Kuchen essen. Das ist Gesetz. Mein Gesetz, {spruch}. {geschenk}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.fest.laternenfest:
+  seiten:
+    - "Laternenfest … Meine Laterne ist ganz warm. Wie ein kleiner Ofen. Ich könnte glatt daneben einschlafen, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.fest.geschenketag:
+  seiten:
+    - "Frohen Geschenketag! Ich hab Plätzchen gebacken. Für alle. Na ja, für fast alle. Ein paar hab ich beim Probieren gegessen, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.fest.neujahr:
+  seiten:
+    - "Neujahrsnacht … So lange war ich noch nie wach. Ich hab extra vorgeschlafen. Dreimal, {spruch}. {mond}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.geburtstag:
+  seiten:
+    - "Weißt du was, {spieler}? Heute ist mein Geburtstag. Ich hab mir einen Kuchen gebacken. Und dann noch einen. Für später, {spruch}."
+    - "Wenn du mir heute etwas schenkst, freue ich mich doppelt. Aber nur, wenn du magst. Kuchen wäre auch schön. {geschenk}"
+  danach: bewohner.gemuetlich.fragen
+
 bewohner.gemuetlich.fragen:
   seiten:
     - text: "Was gibt's denn, {spieler}?"

@@ -64,6 +64,32 @@ bewohner.sportlich.gruss.kirschbluete:
     - "Kirschblütenlauf! Einmal unter allen Kirschbäumen durch. Die Blüten im Fell sind meine Medaillen! {blume}"
   danach: bewohner.sportlich.fragen
 
+bewohner.sportlich.gruss.geburtstag:
+  seiten:
+    - "Alles Gute zum Geburtstag, {spieler}! Für jedes Jahr ein Liegestütz! … Okay, du musst nicht. Ich mach sie für dich, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.fest.laternenfest:
+  seiten:
+    - "Laternenfest! Ich bin die Laternenrunde schon zweimal gelaufen. Mit Laterne! Ohne dass sie ausgeht! Rekord, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.fest.geschenketag:
+  seiten:
+    - "Frohen Geschenketag! Ich schenk allen ein Training! Gratis! … Keiner will. Versteh ich nicht, {spruch}."
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.fest.neujahr:
+  seiten:
+    - "Neues Jahr, neue Rekorde! Mehr laufen, höher springen, schneller schwimmen. Ich hab schon eine Liste, {spruch}! {stern}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.geburtstag:
+  seiten:
+    - "{spieler}! Heute ist mein Geburtstag! Zur Feier des Tages bin ich einmal um ganz {meine_stadt} gelaufen. Zweimal, {spruch}!"
+    - "Und weißt du was? Wenn du mir heute was schenkst, freu ich mich doppelt! Wissenschaftlich bewiesen. Von mir! {geschenk}"
+  danach: bewohner.sportlich.fragen
+
 bewohner.sportlich.fragen:
   seiten:
     - text: "Was steht an, {spieler}? Kurz und knackig, ich hab noch Training!"

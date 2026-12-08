@@ -2,17 +2,21 @@ package dev.pfotenhain.bewohner;
 
 import dev.pfotenhain.npc.NpcDefinition;
 
+import java.time.LocalDate;
+import java.time.MonthDay;
+
 /**
  * Ein Nachbar, der in eine Stadt ziehen kann.
  *
  * @param spruch  Lieblingswort, steht in vielen Sätzen am Ende
  * @param dach    Holz fürs Dach des Häuschens (siehe {@code Bauplan.DAECHER})
  * @param wand    Holz für die Wände (siehe {@code Bauplan.WAENDE})
- * @param teppich Farbe von Bett und Teppich (siehe {@code Bauplan.FARBEN})
+ * @param teppich    Farbe von Bett und Teppich (siehe {@code Bauplan.FARBEN})
+ * @param geburtstag Geburtstag (ohne Jahr) oder {@code null}
  */
 public record Bewohner(String id, String name, String art, Charakter charakter, String farbe, String stimme,
                        float tonhoehe, float tempo, boolean schmal, String spruch, String dach, String wand,
-                       String teppich) {
+                       String teppich, MonthDay geburtstag) {
 
     /** Präfix der NPC-IDs von Bewohnern, z. B. "bewohner.broesel". */
     public static final String PRAEFIX = "bewohner.";
@@ -22,6 +26,11 @@ public record Bewohner(String id, String name, String art, Charakter charakter, 
         String basis = PRAEFIX + charakter.id();
         return new NpcDefinition(PRAEFIX + id, name, art + " · " + charakter.name(), farbe, stimme, tonhoehe, tempo,
                 "pfotenhain:entity/npc/" + id, schmal, basis + ".gruss", basis + ".kennenlernen", null);
+    }
+
+    /** Hat der Nachbar an diesem Tag Geburtstag? (29. Februar: in anderen Jahren am 28.) */
+    public boolean hatGeburtstag(LocalDate tag) {
+        return geburtstag != null && geburtstag.atYear(tag.getYear()).equals(tag);
     }
 
     /** Dialog-ID dieses Charakters, z. B. dialog("fragen") = "bewohner.gemuetlich.fragen". */

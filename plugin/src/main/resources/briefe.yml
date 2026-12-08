@@ -1,0 +1,231 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – Briefe von Figuren und Nachbarn
+#  Nach Änderungen: /pfote neuladen
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# figuren.<figur>.<anlass>     Briefe der Dorffiguren (Figur wie in npcs.yml)
+# bewohner.<charakter>.<anlass> Briefe der Nachbarn, nach Charakter (wie in bewohner.yml)
+#
+# Unter jedem Anlass steht eine Liste von Fassungen; geschickt wird eine davon. Jede Fassung hat
+# seiten (eine Liste, höchstens etwa 200 Zeichen pro Seite), optional einen titel (sonst
+# „Brief von <Name>“, höchstens 32 Zeichen) und optional ein geschenk, das beiliegt:
+#   geschenk: "CAKE"            ein Minecraft-Gegenstand, auch mit Anzahl: "COOKIE 8"
+#   geschenk: "feuerwerk 8"     bunte Raketen
+#   geschenk: "netz"            ein Pfotenhain-Gegenstand aus items.yml
+#   geschenk: dankeschoen       etwas aus der Dankeschön-Liste des Charakters (bewohner.yml)
+#
+# Anlässe, die das Plugin kennt:
+#   figuren.mira.willkommen      nach dem Gründen der eigenen Stadt
+#   figuren.mira.geburtstag      am Geburtstag des Spielers
+#   figuren.<figur>.fest.<fest>  zu einem Fest aus feste.yml (einmal pro Fest und Jahr)
+#   bewohner.<c>.dank            manchmal nach einem tollen oder guten Geschenk
+#   bewohner.<c>.antwort         Antwort auf einen Brief des Spielers
+#   bewohner.<c>.geburtstag      am Geburtstag des Spielers (ab „Bekannte“)
+#   bewohner.<c>.fest.<fest>     zu einem Fest (ab „Bekannte“)
+#
+# Platzhalter: {spieler} {npc} {meine_stadt} {stadt} {jahr} {datum} {spruch} {nachbar}
+#              {runden} {runden_sonntag} (wann Otto kommt, aus config.yml: post)
+# Die Icons der Dialogschrift ({eichel}, {herz} …) gehen in Büchern nicht.
+
+figuren:
+  mira:
+    willkommen:
+      - titel: "Willkommen zu Hause!"
+        seiten:
+          - "Hallo {spieler}!\n\nDas hier ist dein eigener Briefkasten. Ist er nicht hübsch? Ich hab ihn selbst ausgesucht. Also, Bruno hat ihn gebaut. Aber ausgesucht hab ich ihn!"
+          - "Otto bringt die Post {runden}, sonntags {runden_sonntag}.\n\nBriefe an Freunde gibst du bei Otto im Dorf ab. Schreib sie in ein Buch mit Feder."
+          - "Ich freu mich so, dass du jetzt in {meine_stadt} wohnst!\n\nHerzliche Grüße aus dem Rathaus,\nMira\n\nPS: Falls du eine Akte siehst, auf der „Mira“ steht: Die gehört mir."
+    geburtstag:
+      - titel: "Alles Gute!"
+        geschenk: "CAKE"
+        seiten:
+          - "Hallo {spieler},\n\nalles, alles Gute zum Geburtstag! Im ganzen Rathaus hängen Girlanden. Ich habe sie zweimal aufgehängt, weil ich die erste Hälfte verlegt hatte."
+          - "Hier ist ein Kuchen für dich. Kiko sagt, er ist mit extra viel Sahne. Momo sagt, es sind zu viele Kerzen. Ich sage: Man kann nie genug Kerzen haben!\n\nDeine Mira"
+    fest.neujahr:
+      - titel: "Frohes neues Jahr!"
+        geschenk: "feuerwerk 8"
+        seiten:
+          - "Hallo {spieler}!\n\nHeute Nacht wird das Jahr {jahr} verabschiedet, und alle in {stadt} schauen nach oben. Um Mitternacht gibt es das große Feuerwerk!"
+          - "Damit du auch selbst etwas in den Himmel schicken kannst, liegen ein paar Raketen bei. Bitte nicht in der Nähe von Ottos Sammlung zünden. Er hat Angst um seine Knöpfe.\n\nDeine Mira"
+    fest.geschenketag:
+      - titel: "Frohen Geschenketag!"
+        geschenk: "COOKIE 6"
+        seiten:
+          - "Hallo {spieler}!\n\nFrohen Geschenketag aus dem Rathaus! Bei Otto stapeln sich die Päckchen. Er fliegt schon seit dem Morgengrauen Sonderrunden."
+          - "Von mir gibt es Kekse. Selbst gebacken! Na gut, Kiko hat gebacken. Aber ich hab sie selbst eingepackt. Das zählt auch.\n\nDeine Mira"
+    fest.laternenfest:
+      - titel: "Laternenfest!"
+        geschenk: "LANTERN"
+        seiten:
+          - "Hallo {spieler}!\n\nHeute ist Laternenfest! Sobald es dunkel wird, ziehen alle mit Laternen zum Dorfplatz. Auch in {meine_stadt} treffen sich deine Nachbarn."
+          - "Damit du nicht im Dunkeln stehst, liegt eine Laterne bei. Rowan hat mir ein Laternenlied beigebracht. Ich kann leider nur die erste Zeile.\n\nDeine Mira"
+  juniper:
+    fest.kirschbluetenfest:
+      - titel: "Kirschblüten"
+        geschenk: "CHERRY_SAPLING"
+        seiten:
+          - "Hallo {spieler} …\n\ndie Kirschbäume … blühen wieder. Ich habe … ganz lange … zugeschaut. Fast eine Woche. Es war … wunderschön."
+          - "Hier ist … ein kleiner Kirschbaum … für deine Stadt. Pflanz ihn … an einen sonnigen Platz. Und dann … hab Geduld. So wie ich.\n\nJuniper"
+
+bewohner:
+  gemuetlich:
+    dank:
+      - geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler},\n\nich musste dir einfach schreiben. Dein Geschenk war sooo schön! Ich hab es mir angesehen, dann ein Nickerchen gemacht und es mir nochmal angesehen."
+          - "Weil du so lieb bist, leg ich dir auch etwas bei. Nicht alles aufessen auf einmal. Oder doch. Ich würde es auch so machen, {spruch}.\n\nLiebe Grüße\n{npc}"
+      - seiten:
+          - "Hallo {spieler},\n\ndanke für das Geschenk! Es steht jetzt neben meinem Lieblingskissen. Das ist der beste Platz im ganzen Häuschen.\n\nSchläfrige Grüße,\n{npc}"
+    antwort:
+      - seiten:
+          - "Hallo {spieler},\n\nein Brief! Für mich! Ich hab ihn dreimal gelesen. Beim dritten Mal bin ich dabei eingeschlafen, aber nur, weil ich mich so gefreut habe."
+          - "Komm mich doch mal besuchen. Ich hab immer Kekse da. Meistens. Wenn ich sie nicht schon gegessen habe, {spruch}.\n\nLiebe Grüße\n{npc}"
+      - seiten:
+          - "Hallo {spieler},\n\ndanke für deinen Brief! Hier in {meine_stadt} ist alles gemütlich. Heute gab es Suppe, gestern auch, und morgen bestimmt wieder."
+          - "Ich schreibe nicht so oft, weil Schreiben müde macht. Aber für dich mache ich gern eine Ausnahme.\n\nBis bald,\n{npc}"
+    geburtstag:
+      - titel: "Alles Gute!"
+        seiten:
+          - "Hallo {spieler},\n\nalles Gute zum Geburtstag! Ich wollte dir einen Kuchen backen, aber dann hatte ich Hunger. Also hab ich noch einen gebacken. Und der ist jetzt auch weg."
+          - "Darum wünsche ich dir einfach von Herzen einen gemütlichen Tag mit viel Schlaf und noch mehr Kuchen, {spruch}.\n\nLiebe Grüße\n{npc}"
+    fest.geschenketag:
+      - titel: "Ein Päckchen für dich"
+        geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler},\n\nheute ist Geschenketag! Ich hab den ganzen Morgen überlegt, was ich dir schenken soll. Dann hab ich gefrühstückt und es ist mir eingefallen."
+          - "Ich hoffe, es gefällt dir. Mach es dir heute schön warm und kuschelig, {spruch}.\n\nLiebe Grüße\n{npc}"
+
+  sportlich:
+    dank:
+      - geschenk: dankeschoen
+        seiten:
+          - "Hey {spieler}!\n\nDein Geschenk ist der Hammer! Ich hab vor Freude gleich zwanzig Hampelmänner gemacht. Dann noch zwanzig. Zur Sicherheit."
+          - "Hier, ein kleines Dankeschön von mir. Gibt Kraft für den nächsten Lauf! Wir sehen uns auf der Strecke, {spruch}!\n\n{npc}"
+      - seiten:
+          - "Hey {spieler}!\n\nDanke für das Geschenk! Ich trage es jetzt bei jedem Training bei mir. Okay, vielleicht nicht beim Schwimmen.\n\nSportliche Grüße,\n{npc}"
+    antwort:
+      - seiten:
+          - "Hey {spieler}!\n\nCooler Brief! Ich hab ihn beim Joggen gelesen. Bin dabei zweimal gegen einen Baum gelaufen, aber das war es wert!"
+          - "Wollen wir mal zusammen eine Runde um {meine_stadt} drehen? Ich geb dir sogar zehn Meter Vorsprung. Na gut, fünf, {spruch}!\n\n{npc}"
+      - seiten:
+          - "Yo {spieler}!\n\nDanke für deinen Brief! Ich antworte ganz schnell, weil ich gleich wieder raus muss. Dehnen, laufen, Sprints, du weißt schon."
+          - "Bleib in Bewegung und trink genug Wasser! Das sagt mein Trainer. Mein Trainer bin ich.\n\nBis später,\n{npc}"
+    geburtstag:
+      - titel: "Happy Birthday!"
+        seiten:
+          - "Hey {spieler}!\n\nAlles Gute zum Geburtstag! Ich bin heute morgen extra eine Ehrenrunde für dich gelaufen. Und dann noch eine, weil es so schön war."
+          - "Bleib so, wie du bist, und lass dich heute richtig feiern, {spruch}!\n\nSportliche Grüße\n{npc}"
+    fest.geschenketag:
+      - titel: "Für dich!"
+        geschenk: dankeschoen
+        seiten:
+          - "Hey {spieler}!\n\nFrohen Geschenketag! Ich hab dir was besorgt. Bin dafür quer durch {meine_stadt} gesprintet. Neuer Rekord übrigens!"
+          - "Ich hoffe, es gefällt dir. Und vergiss nicht: Auch an Feiertagen wird gedehnt, {spruch}!\n\n{npc}"
+
+  grummelig:
+    dank:
+      - geschenk: dankeschoen
+        seiten:
+          - "{spieler},\n\nich schreibe nur, weil man das so macht. Dein Geschenk war … in Ordnung. Mehr als in Ordnung. Na gut: Es war wirklich schön."
+          - "Ich lege dir etwas bei. Erzähl es bloß niemandem. Ich hab einen Ruf zu verlieren, {spruch}.\n\n{npc}"
+      - seiten:
+          - "{spieler},\n\ndanke. Für das Geschenk. Ich hab ihm einen Ehrenplatz im Regal gegeben. Zwischen zwei Büchern, die ich niemals verleihe.\n\n{npc}"
+    antwort:
+      - seiten:
+          - "{spieler},\n\ndein Brief ist angekommen. Ich habe ihn gelesen. Zweimal. Das heißt nichts. Ich lese alles zweimal."
+          - "Falls du wieder schreibst: Ich habe nichts dagegen. Nur nicht zu oft. Und nicht zu selten, {spruch}.\n\n{npc}"
+      - seiten:
+          - "{spieler},\n\nnetter Brief. Wirklich. Die Handschrift könnte besser sein, aber der Inhalt war … angenehm."
+          - "Ich sitze gerade mit Tee am Fenster. Es regnet nicht. Schade eigentlich. Regen ist das einzig Vernünftige am Wetter.\n\nGruß,\n{npc}"
+    geburtstag:
+      - titel: "Geburtstag. Na gut."
+        seiten:
+          - "{spieler},\n\nman hat mir gesagt, dass du heute Geburtstag hast. Also: Alles Gute. Ich meine das ernst. Auch wenn es nicht so klingt."
+          - "Werd nicht zu laut beim Feiern. Oder doch. Ist dein Tag. Nur heute, {spruch}.\n\n{npc}"
+    fest.geschenketag:
+      - titel: "Geschenk. Für dich."
+        geschenk: dankeschoen
+        seiten:
+          - "{spieler},\n\nGeschenketag. Ich halte nicht viel von solchen Tagen. Trotzdem liegt hier etwas für dich. Zufällig. Hatte es gerade da."
+          - "Wenn du dich bedanken willst: lieber nicht. Ein Nicken reicht, {spruch}.\n\n{npc}"
+
+  schick:
+    dank:
+      - geschenk: dankeschoen
+        seiten:
+          - "Bonjour, {spieler},\n\nwelch exquisiter Geschmack! Dein Geschenk hat mein Häuschen um mindestens drei Stufen eleganter gemacht."
+          - "Als kleines Zeichen meiner Wertschätzung lege ich dir etwas bei. Trag es mit Stil, {spruch}.\n\nIn Verbundenheit,\n{npc}"
+      - seiten:
+          - "Ma chère âme {spieler},\n\nmerci für das wundervolle Geschenk! Ich habe es sofort neu dekoriert. Zweimal. Jetzt ist es perfekt.\n\nBisous,\n{npc}"
+    antwort:
+      - seiten:
+          - "Bonjour, {spieler},\n\nwas für ein charmanter Brief! Ich habe ihn bei Kerzenschein gelesen, mit einer Tasse Tee und meinem besten Seidentuch."
+          - "Du hast wirklich ein Händchen für Worte. Fast so sehr wie ich für Accessoires, {spruch}.\n\nIn aller Freundschaft,\n{npc}"
+      - seiten:
+          - "Ma chère âme {spieler},\n\nmerci für deine Zeilen! Hier in {meine_stadt} ist es heute ganz entzückend. Ich habe meine Gardinen passend zum Himmel gewählt."
+          - "Schreib mir bald wieder. Briefe sind schließlich die eleganteste Art, sich zu unterhalten.\n\nBisous,\n{npc}"
+    geburtstag:
+      - titel: "Bon anniversaire!"
+        seiten:
+          - "Bonjour, {spieler},\n\nalles Gute zu deinem Ehrentag! Ein Geburtstag ist wie ein schönes Kleid: Man sollte ihn mit Stolz tragen."
+          - "Ich wünsche dir Glanz, Glück und eine Torte mit mindestens drei Etagen, {spruch}.\n\nIn Verbundenheit,\n{npc}"
+    fest.geschenketag:
+      - titel: "Un petit cadeau"
+        geschenk: dankeschoen
+        seiten:
+          - "Ma chère âme {spieler},\n\nzum Geschenketag habe ich etwas ganz Besonderes für dich ausgesucht. Natürlich hübsch verpackt. Die Schleife allein hat eine Stunde gedauert."
+          - "Möge dein Tag so funkelnd sein wie meine Perlenkette, {spruch}.\n\nBisous,\n{npc}"
+
+  froehlich:
+    dank:
+      - geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler}!!!\n\nDANKE für das Geschenk! Ich hab vor Freude im ganzen Häuschen getanzt. Und dann auf der Wiese. Und dann vor {nachbar}s Tür!"
+          - "Hier ist auch was für dich! Damit du genauso fröhlich bist wie ich gerade, {spruch}!\n\nLiebe Grüße\n{npc}"
+      - seiten:
+          - "Hallo {spieler}!\n\nDein Geschenk ist toll, toll, TOLL! Ich hab es allen gezeigt. Sogar den Wolken. Die fanden es auch schön!\n\nLiebe Grüße\n{npc}"
+    antwort:
+      - seiten:
+          - "Hallo {spieler}!!!\n\nPOST! Für MICH! Ich hab den Brief gleich auf meinen Hut gesteckt, damit alle sehen, dass ich Post bekommen hab!"
+          - "Schreib mir ganz bald wieder! Oder komm vorbei, dann machen wir Musik! Oder beides, {spruch}!\n\nLiebe Grüße\n{npc}"
+      - seiten:
+          - "Huhu {spieler}!\n\nDanke für deinen Brief! Hier in {meine_stadt} ist heute ein Supertag. Eigentlich ist jeder Tag ein Supertag. Aber heute ganz besonders!"
+          - "Weißt du, was ich gerade mache? Ich male Blumen auf meinen Briefkasten. Er ist jetzt der fröhlichste Briefkasten der Welt!\n\nLiebe Grüße\n{npc}"
+    geburtstag:
+      - titel: "HAPPY BIRTHDAY!!!"
+        seiten:
+          - "Hallo {spieler}!!!\n\nALLES GUTE ZUM GEBURTSTAG! Ich hab ein Lied für dich gedichtet. Es geht so: „Hurra, hurra, {spieler} ist da!“ Das ist schon das ganze Lied."
+          - "Feier ganz doll und iss ganz viel Kuchen! Ich feiere hier einfach mit, {spruch}!\n\nLiebe Grüße\n{npc}"
+    fest.geschenketag:
+      - titel: "Überraschung!"
+        geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler}!!!\n\nFrohen Geschenketag! Ich hab dir was eingepackt! Das Einpacken hat Spaß gemacht. Das Auspacken macht bestimmt noch mehr Spaß!"
+          - "Ich hoffe, du freust dich so sehr, wie ich mich gefreut habe, als ich es gefunden hab, {spruch}!\n\nLiebe Grüße\n{npc}"
+
+  fuersorglich:
+    dank:
+      - geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler},\n\nvielen Dank für dein liebes Geschenk! Du machst dir immer so viele Gedanken um andere. Pass aber auch gut auf dich auf, ja?"
+          - "Ich lege dir eine Kleinigkeit bei. Damit du immer etwas Schönes hast, wenn du an mich denkst, {spruch}.\n\nAlles Liebe,\n{npc}"
+      - seiten:
+          - "Hallo {spieler},\n\ndanke für das schöne Geschenk! Ich habe es gleich neben das Fenster gestellt, damit die Sonne es sieht.\n\nAlles Liebe,\n{npc}"
+    antwort:
+      - seiten:
+          - "Hallo {spieler},\n\nwie schön, von dir zu hören! Isst du auch genug? Schläfst du gut? Du kannst mir immer schreiben, wenn dich etwas bedrückt."
+          - "Ich habe heute für alle in {meine_stadt} Tee gekocht. Für dich steht auch eine Tasse bereit, {spruch}.\n\nAlles Liebe,\n{npc}"
+      - seiten:
+          - "Hallo {spieler},\n\ndanke für deinen Brief! Ich habe mich so gefreut. Gestern habe ich {nachbar} beim Aufräumen geholfen. Heute stricke ich Schals für den Winter."
+          - "Möchtest du auch einen? Ich mache ihn in deiner Lieblingsfarbe. Sag mir nur, welche das ist, {spruch}.\n\nAlles Liebe,\n{npc}"
+    geburtstag:
+      - titel: "Alles Liebe!"
+        seiten:
+          - "Hallo {spieler},\n\nalles Liebe zum Geburtstag! Ich wünsche dir Gesundheit, warme Socken und Freunde, die immer für dich da sind."
+          - "Wenn du heute vorbeikommst, gibt es Tee und frisch gebackene Kekse. Für dich immer, {spruch}.\n\nAlles Liebe,\n{npc}"
+    fest.geschenketag:
+      - titel: "Von Herzen"
+        geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler},\n\nzum Geschenketag schicke ich dir eine Kleinigkeit. Ich hoffe, sie hält dich warm und macht dich froh."
+          - "Pass gut auf dich auf und genieße die freien Tage. Ich denke an dich, {spruch}.\n\nAlles Liebe,\n{npc}"

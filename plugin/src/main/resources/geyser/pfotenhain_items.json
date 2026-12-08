@@ -81,6 +81,28 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:brief",
+        "bedrock_identifier": "pfotenhain:brief",
+        "display_name": "Brief",
+        "bedrock_options": {
+          "icon": "pfotenhain.brief",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:brief_geschenk",
+        "bedrock_identifier": "pfotenhain:brief_geschenk",
+        "display_name": "Brief mit Geschenk",
+        "bedrock_options": {
+          "icon": "pfotenhain.brief_geschenk",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:doebel",
         "bedrock_identifier": "pfotenhain:doebel",
         "display_name": "Döbel",

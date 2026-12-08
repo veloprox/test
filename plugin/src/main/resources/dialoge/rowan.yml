@@ -96,6 +96,30 @@ rowan.gruss.samstag.nacht:
     - "Ah, eine Nachteule! Das Feuer brennt noch. Für ein Lied ist es nie zu spät. {mond}"
   danach: rowan.konzert
 
+rowan.gruss.geburtstag:
+  sprecher: rowan
+  seiten:
+    - "{spieler}, heute ist dein Tag. Ich hab dir ein kleines Lied geschrieben. Es hat nur vier Zeilen, aber jede davon meint es ernst. {note}"
+  danach: rowan.fragen
+
+rowan.gruss.fest.laternenfest:
+  sprecher: rowan
+  seiten:
+    - "Laternenfest. So viele kleine Lichter, die durch die Dämmerung wandern. Daraus wird ein Lied, ganz bestimmt. {note}"
+  danach: rowan.fragen
+
+rowan.gruss.fest.geschenketag:
+  sprecher: rowan
+  seiten:
+    - "Frohen Geschenketag. Ich verschenke heute Geschichten. Die passen in jede Tasche und gehen nie kaputt."
+  danach: rowan.fragen
+
+rowan.gruss.fest.neujahr:
+  sprecher: rowan
+  seiten:
+    - "Die Nacht zwischen zwei Jahren mag ich am liebsten. Das Alte darf gehen, und das Neue ist noch ganz leise. {mond}"
+  danach: rowan.fragen
+
 rowan.konzert:
   sprecher: rowan
   seiten:

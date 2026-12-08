@@ -1,10 +1,18 @@
 # Otto, Krähe und Postvogel. Stolz, ein bisschen dramatisch, sammelt alles, was glänzt.
 # Briefe kommen manchmal etwas später an, weil er unterwegs noch etwas Glänzendes anschauen musste.
+#
+# Aktionen: post:schreiben (Buch mit Feder in der Hand → Empfänger wählen, Geschenk beilegen, Porto;
+#           ohne Buch springt es zu otto.schreiben.keinbuch, bei mehr als 5 Seiten zu
+#           otto.schreiben.zulang, ohne Empfänger zu otto.schreiben.niemand),
+#           post:abholen (öffnet den Briefkasten; ist nichts da: otto.abholen.leer mit {otto_kommt}),
+#           post:papier (verkauft Briefpapier: otto.papier.danke oder otto.papier.pleite).
+#           Ist die Post in config.yml ausgeschaltet, springen alle zu otto.post.aus.
+# Platzhalter: {porto} {papier_preis} {runden} {runden_sonntag} (aus config.yml: post)
 
 otto.kennenlernen:
   sprecher: otto
   seiten:
-    - "Krr! Ein neuer Briefkasten in {stadt}! Gestatten: Otto, Postvogel. Schnell, zuverlässig und meistens pünktlich."
+    - "Krr! Ein neues Gesicht in {stadt}! Gestatten: Otto, Postvogel. Schnell, zuverlässig und meistens pünktlich."
     - "Falls deine Post mal später kommt: Ich hab nur kurz etwas Glänzendes angeschaut. Das gehört zum Service."
     - text: "Sag mal … hast du zufällig etwas Glänzendes dabei?"
       auswahl:
@@ -19,21 +27,26 @@ otto.glanz.nein:
   sprecher: otto
   seiten:
     - "Schade. Aber ich hab Geduld. Sehr viel Geduld. Ich sammle ja auch schon seit neunzehn Jahren Knöpfe."
+  danach: otto.fragen
 
 otto.glanz.augen:
   sprecher: otto
   seiten:
     - "Krr! Sehr charmant! Die glänzen wirklich wunderschön. Aber die behältst du besser. {stern}"
+  danach: otto.fragen
 
 otto.glanz.handel:
   sprecher: otto
   seiten:
     - "Meine ewige Dankbarkeit! Und vielleicht einen Brief, der ausnahmsweise pünktlich kommt. Vielleicht. {brief}"
+  danach: otto.fragen
+
+# ---- Begrüßung --------------------------------------------------------------------------------
 
 otto.gruss:
   sprecher: otto
   seiten:
-    - "Krr! {gruss}, {spieler}! Leider keine Post für dich heute. Aber ich hab einen sehr schönen Kronkorken gefunden!"
+    - "Krr! {gruss}, {spieler}! Ich hab heute einen sehr schönen Kronkorken gefunden. Willst du ihn sehen? Nein? Auch gut."
   danach: otto.fragen
 
 otto.gruss.2:
@@ -57,13 +70,14 @@ otto.gruss.morgen:
 otto.gruss.abend:
   sprecher: otto
   seiten:
-    - "Feierabend für die Post! Jetzt wird meine Sammlung poliert. Jeder Knopf einzeln. Das dauert bis Mitternacht."
+    - "Die letzte Runde ist geschafft! Jetzt wird meine Sammlung poliert. Jeder Knopf einzeln. Das dauert bis Mitternacht."
   danach: otto.fragen
 
 otto.gruss.nacht:
   sprecher: otto
   seiten:
     - "Krr … Ich kann nicht schlafen. Der Mond glänzt heute so. Ich würde ihn sooo gern einsammeln. {mond}"
+  danach: otto.fragen
 
 otto.gruss.regen:
   sprecher: otto
@@ -80,35 +94,144 @@ otto.gruss.winter:
 otto.gruss.sonntag:
   sprecher: otto
   seiten:
-    - "Sonntag! Keine Post! Ich hab frei und laufe ganz zufällig an allen Brunnen vorbei. Da liegt manchmal was Glänzendes."
+    - "Sonntag! Heute fliege ich nur eine Runde, {runden_sonntag}. Den Rest des Tages laufe ich ganz zufällig an allen Brunnen vorbei."
+  danach: otto.fragen
+
+otto.gruss.geburtstag:
+  sprecher: otto
+  seiten:
+    - "Krr! Heute hast du Geburtstag! Ich hab extra meinen glänzendsten Knopf poliert. Anschauen darfst du ihn. Behalten nicht. {herz}"
+  danach: otto.fragen
+
+otto.gruss.fest.neujahr:
+  sprecher: otto
+  seiten:
+    - "Feuerwerk! Das ist das Glänzendste, was es gibt! Leider kann man es nicht einsammeln. Ich hab es letztes Jahr versucht. {stern}"
+  danach: otto.fragen
+
+otto.gruss.fest.geschenketag:
+  sprecher: otto
+  seiten:
+    - "Geschenketag! Hochsaison bei der Post! Päckchen, Päckchen, Päckchen. Und so viel glänzendes Geschenkpapier … Krr!"
+  danach: otto.fragen
+
+otto.gruss.fest.laternenfest:
+  sprecher: otto
+  seiten:
+    - "Laternenfest! Hunderte kleine Lichter, und alle glänzen! Ich fliege heute Abend extra tief. Nur zum Gucken, versprochen."
+  danach: otto.fragen
+
+# ---- Postamt ----------------------------------------------------------------------------------
 
 otto.fragen:
   sprecher: otto
   seiten:
-    - text: "Kann ich dir sonst helfen?"
+    - text: "Was darf's sein?"
       auswahl:
-        - text: "Post für mich?"
-          weiter: [otto.post.1, otto.post.2]
-        - text: "Was sammelst du?"
-          weiter: otto.sammlung
+        - text: "Brief verschicken"
+          aktion: post:schreiben
+        - text: "Post abholen"
+          aktion: post:abholen
+        - text: "Briefpapier und mehr"
+          weiter: otto.fragen.mehr
         - text: "Tschüss, Otto!"
           weiter: otto.tschuess
 
-otto.post.1:
+otto.fragen.noch:
   sprecher: otto
   seiten:
-    - "Heute nicht. Aber wenn, dann bringe ich sie dir persönlich. Ehrenwort. Fast pünktlich. {brief}"
+    - text: "Sonst noch was?"
+      auswahl:
+        - text: "Brief verschicken"
+          aktion: post:schreiben
+        - text: "Post abholen"
+          aktion: post:abholen
+        - text: "Briefpapier und mehr"
+          weiter: otto.fragen.mehr
+        - text: "Nein, danke!"
+          weiter: otto.tschuess
 
-otto.post.2:
+otto.fragen.mehr:
   sprecher: otto
   seiten:
-    - "Moment, ich schau mal … Knopf, Knopf, Murmel, Schlüssel … Nein, leider kein Brief. Aber ein sehr hübscher Schlüssel!"
+    - text: "Krr? Frag nur!"
+      auswahl:
+        - text: "Briefpapier kaufen"
+          weiter: otto.papier
+        - text: "Wie geht das mit der Post?"
+          weiter: otto.erklaerung
+        - text: "Was sammelst du?"
+          weiter: otto.sammlung
+        - text: "Nichts, tschüss!"
+          weiter: otto.tschuess
+
+otto.erklaerung:
+  sprecher: otto
+  seiten:
+    - "Post ist ganz einfach! Schreib in ein Buch mit Feder, was du sagen willst. Höchstens fünf Seiten, sonst wird meine Tasche zu schwer."
+    - "Dann halt das Buch in der Hand und sag mir, an wen es geht: an Freunde, an alle, die gerade da sind, oder an deine Nachbarn. Porto: {porto} {eichel}."
+    - "Ich bringe die Post {runden}, sonntags nur {runden_sonntag}. Manchmal etwas später. Wenn unterwegs etwas glänzt. Du verstehst."
+    - "Deine Post liegt im Briefkasten vor deinem Haus. Brennt die rote Kerze darauf, ist was drin! Oder du holst sie hier bei mir ab. {brief}"
+  danach: otto.fragen.noch
+
+otto.papier:
+  sprecher: otto
+  seiten:
+    - text: "Briefpapier! Ein Buch mit Feder, frisch aus der Druckerei. Kostet {papier_preis} {eichel}. Möchtest du eins?"
+      auswahl:
+        - text: "Ja, bitte!"
+          aktion: post:papier
+        - text: "Lieber nicht."
+          weiter: otto.fragen.noch
+
+otto.papier.danke:
+  sprecher: otto
+  seiten:
+    - "Bitteschön! Schreib hinein, was du magst, und bring es mir. Ich bring es dann hin. Fast pünktlich. {brief}"
+  danach: otto.fragen.noch
+
+otto.papier.pleite:
+  sprecher: otto
+  seiten:
+    - "Krr … Da fehlen dir ein paar Eicheln. Ich würde ja auch Knöpfe nehmen. Aber Penny sagt, das geht nicht."
+  danach: otto.fragen.noch
+
+otto.schreiben.keinbuch:
+  sprecher: otto
+  seiten:
+    - "Krr? Ich sehe gar keinen Brief! Halt ein Buch mit Feder in der Hand, in dem schon etwas steht. Briefpapier gibt's bei mir."
+  danach: otto.fragen.noch
+
+otto.schreiben.zulang:
+  sprecher: otto
+  seiten:
+    - "Uff, so ein dicker Brief! Mehr als fünf Seiten trage ich nicht. Meine Flügel sind für Knöpfe gebaut, nicht für Romane."
+  danach: otto.fragen.noch
+
+otto.schreiben.niemand:
+  sprecher: otto
+  seiten:
+    - "An wen soll der Brief denn gehen? Gerade ist niemand da, und Nachbarn oder Freunde hast du noch nicht."
+    - "Freunde trägst du mit /pfote stadt freund ein. Dann bringe ich ihnen Post, auch wenn sie gerade nicht da sind."
+  danach: otto.fragen.noch
+
+otto.abholen.leer:
+  sprecher: otto
+  seiten:
+    - "Moment, ich schau mal … Knopf, Knopf, Murmel, Schlüssel … Nein, gerade ist nichts für dich da. Ich komme wieder {otto_kommt}."
+  danach: otto.fragen.noch
+
+otto.post.aus:
+  sprecher: otto
+  seiten:
+    - "Die Post macht gerade Pause. Ich auch! Endlich Zeit, meine Knöpfe zu sortieren. Nach Glanz, natürlich."
 
 otto.sammlung:
   sprecher: otto
   seiten:
     - "Knöpfe, Murmeln, Kronkorken, Schlüssel, ein Löffel namens Gerhard … und ein Stein, der nur fast glänzt."
     - "Den Stein hab ich aus Mitleid mitgenommen. Er hat sich so viel Mühe gegeben."
+  danach: otto.fragen.noch
 
 otto.tschuess:
   sprecher: otto

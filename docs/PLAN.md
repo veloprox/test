@@ -561,10 +561,11 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > 13 Figuren), Version 0.2 (eigene Städte, Angeln, Insekten, Fossilien, Eicheln, zwei Läden,
 > Museum), Version 0.3 (12 Nachbarn mit Häuschen, Tagesablauf, Geschenken, Wünschen und
 > Freundschaft) und Version 0.4 (Innenräume zum Einrichten und Tapezieren, Hausausbau in acht
-> Stufen mit Kredit, Pennys Bank mit Zinsen, Sitzen, Abgleich der Dateien bei Updates) sind
-> umgesetzt. Als Nächstes kommen Version 0.5 (Post und Feste) und Version 0.6 (Stadtprojekte
-> als Gründer:in). Danach folgt der Weg zu 1.0 mit eigenen Möbeln, mehr Nachbarn und der
-> Wolkeninsel.
+> Stufen mit Kredit, Pennys Bank mit Zinsen, Sitzen, Abgleich der Dateien bei Updates) und
+> Version 0.5 (Briefkasten, Ottos Post mit Briefen an Spieler und Nachbarn, Kirschblütenfest,
+> Laternenfest, Geschenketag, Neujahrsfeuerwerk, Geburtstage) sind umgesetzt. Als Nächstes kommt
+> Version 0.6 (Stadtprojekte als Gründer:in). Danach folgt der Weg zu 1.0 mit eigenen Möbeln, mehr
+> Nachbarn und der Wolkeninsel.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.

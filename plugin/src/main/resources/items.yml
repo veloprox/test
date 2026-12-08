@@ -113,3 +113,7 @@ gui:
     name: Fahrkarte
   grabstelle:
     name: Grabstelle
+  brief:
+    name: Brief
+  brief_geschenk:
+    name: Brief mit Geschenk

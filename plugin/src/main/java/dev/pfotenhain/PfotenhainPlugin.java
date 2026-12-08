@@ -8,6 +8,8 @@ import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.dialog.DialogListener;
 import dev.pfotenhain.dialog.DialogLoader;
 import dev.pfotenhain.dialog.hud.HudLayout;
+import dev.pfotenhain.fest.FestService;
+import dev.pfotenhain.fest.Festkalender;
 import dev.pfotenhain.gui.MenueListener;
 import dev.pfotenhain.haus.BankService;
 import dev.pfotenhain.haus.HausService;
@@ -30,6 +32,8 @@ import dev.pfotenhain.npc.NpcService;
 import dev.pfotenhain.ort.PlaceRegistry;
 import dev.pfotenhain.pack.ResourcePackService;
 import dev.pfotenhain.plattform.Platform;
+import dev.pfotenhain.post.BriefVorlagen;
+import dev.pfotenhain.post.PostService;
 import dev.pfotenhain.spieler.PlayerPrefs;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Gemuetlich;
@@ -95,7 +99,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             "dialoge/tamsin.yml", "dialoge/bewohner/gemuetlich.yml", "dialoge/bewohner/sportlich.yml",
             "dialoge/bewohner/grummelig.yml", "dialoge/bewohner/schick.yml", "dialoge/bewohner/froehlich.yml",
             "dialoge/bewohner/fuersorglich.yml");
-    private static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml");
+    private static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml",
+            "briefe.yml", "feste.yml");
 
     private PfotenhainConfig config;
     private SoundCatalog sounds;
@@ -125,6 +130,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private HausService haus;
     private BankService bank;
     private SitzService sitze;
+    private PostService post;
+    private FestService feste;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
@@ -205,11 +212,25 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         // Zuhause: Innenräume, Ausbau bei Bruno, Bank bei Penny
         haus = new HausService(this, staedte, staende, geldbeutel, dialogs, () -> GameClock.gameDay(time.clock().now()));
         bank = new BankService(this, staende, geldbeutel, items, dialogs, () -> YearMonth.from(time.clock().now()));
-        staedte.nachAnkunft(haus::nachAnkunft);
         ambience.drinnen(haus::drinnen);
+
+        // Post: Briefkasten vor dem Haus, Otto im Dorf, Briefe von Figuren und Nachbarn
+        post = new PostService(this, staende, staedte, bewohner.katalog(), geldbeutel, dialogs, items, time.clock()::now,
+                p -> time.moment(p).gameDay(), ladeBriefe(), this::figurName, this::geschenk, this::geben, config.townName());
+        bewohner.nachGeschenk(post::nachGeschenk);
+
+        // Feste und Geburtstage
+        feste = new FestService(this, ladeFeste(), time, post, staende, prefs, npcs, geldbeutel, pfotenhainWelt,
+                haus::drinnen, dialogs::inDialog);
+        dialogs.setAnlassProvider(feste::anlaesse);
+        bewohner.laternen(feste::laternen);
+        staedte.nachAnkunft((p, s) -> {
+            haus.nachAnkunft(p, s);
+            post.nachAnkunft(p, s);
+        });
         sitze = new SitzService(this, pfotenhainWelt, dialogs::inDialog);
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus,
+        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post,
                 new StadtSchutz(staedte, this::eigeneFigur),
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
@@ -226,6 +247,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, museum, 100L, 100L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, bewohner, 60L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, haus, 200L, 200L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, post, 200L, 400L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, feste, 100L, 20L));
         if (getConfig().getBoolean("sitzen.aktiv", true)) {
             registrieren(sitze);
             tasks.add(Bukkit.getScheduler().runTaskTimer(this, sitze, 20L, 20L));
@@ -257,6 +280,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (bewohner != null) bewohner.entfernenAlle();
         if (sitze != null) sitze.alleAufstehen();
         if (staedte != null) staedte.stop();
+        if (post != null) post.stop();
+        if (feste != null) feste.stop();
         if (staende != null) staende.saveAll();
     }
 
@@ -396,6 +421,26 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         return k;
     }
 
+    private BriefVorlagen ladeBriefe() {
+        List<String> probleme = new ArrayList<>();
+        BriefVorlagen v = BriefVorlagen.laden(yaml("briefe.yml"), probleme);
+        probleme.forEach(p -> getLogger().warning("Briefe: " + p));
+        return v;
+    }
+
+    private Festkalender ladeFeste() {
+        List<String> probleme = new ArrayList<>();
+        Festkalender k = Festkalender.laden(yaml("feste.yml"), probleme);
+        probleme.forEach(p -> getLogger().warning("Feste: " + p));
+        return k;
+    }
+
+    /** "mira" → "Mira" (Name aus npcs.yml). */
+    private String figurName(String id) {
+        return npcs.registry().get(id).map(NpcDefinition::name)
+                .orElse(id.isEmpty() ? id : Character.toUpperCase(id.charAt(0)) + id.substring(1));
+    }
+
     private Laden.Katalog ladeLaeden() {
         List<String> probleme = new ArrayList<>();
         Laden.Katalog k = Laden.Katalog.load(yaml("laden.yml"), id -> catalog.item(id).isPresent(), probleme);
@@ -435,6 +480,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         v.put("konto", Eicheln.format(stand.konto()));
         v.put("kredit", Eicheln.format(stand.kredit()));
         v.put("zinssatz", bank.zinssatz());
+        v.putAll(post.platzhalter());
         return v;
     }
 
@@ -457,6 +503,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private void nachGruendung(Player p, Stadt s) {
         long startgeld = umzugsgeschenk(p, s);
         bewohner.nachGruendung(p, s);
+        post.nachGruendung(p, s);
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (p.isOnline()) {
                 mitFigur(p, "mira.stadt.gegruendet", "mira",
@@ -588,6 +635,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             case "bewohner" -> bewohner.aktion(p, arg);
             case "haus" -> haus.aktion(p, arg);
             case "bank" -> bank.aktion(p, arg);
+            case "post" -> post.aktion(p, arg);
             case "eicheln" -> {
                 try {
                     geldbeutel.geben(p, Long.parseLong(arg));
@@ -767,6 +815,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public BankService bank() {
         return bank;
+    }
+
+    public PostService post() {
+        return post;
+    }
+
+    public FestService feste() {
+        return feste;
     }
 
     public Optional<Stadt> stadt(Player p) {

@@ -5,12 +5,22 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
-- Eigene Stadt, Nachbarn, Zuhause, Läden und Museum: [docs/STADT.md](docs/STADT.md)
+- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post und Feste: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Was schon drin ist
+
+### Version 0.5: Post und Feste
+
+| Bereich | Was es kann |
+|---|---|
+| **Briefkasten** | Vor jedem Haus steht ein Briefkasten. Wartet Post darin, brennt obendrauf eine rote Kerze. Ein Rechtsklick öffnet ihn: Briefe kommen als Bücher heraus, und was beiliegt, gleich mit. |
+| **Otto und die Post** | Briefe schreibst du in ein Buch mit Feder und gibst sie bei Otto im Dorf ab: an Freunde, an andere Spieler oder an deine Nachbarn. Ein Geschenk kann beiliegen. Otto fliegt dreimal am Tag, sonntags einmal. Manchmal kommt er eine Runde später, weil er unterwegs etwas Glänzendes anschauen musste. |
+| **Briefe der Nachbarn** | Nachbarn antworten auf deine Briefe, und ein Brief am Tag bringt einen Freundschaftspunkt. Nach einem schönen Geschenk schreibt manchmal jemand zurück und legt ein kleines Dankeschön bei. |
+| **Feste** | Das Kirschblütenfest (rosa Blüten in der Luft), das Laternenfest am 11. November (alle tragen Laternen, die Nachbarn treffen sich auf dem Platz), der Winter-Geschenketag am 24. Dezember und das Neujahrsfeuerwerk mit Countdown. Zu jedem Fest gibt es eine Ankündigung, Briefe mit Geschenken und eigene Begrüßungen. Die Termine stehen in `feste.yml`. |
+| **Geburtstage** | Mit `/pfote geburtstag 24.12.` trägst du deinen Geburtstag ein. An dem Tag gratulieren die Figuren, Mira schickt einen Kuchen, und Nachbarn, die dich kennen, schreiben dir. Auch die Nachbarn haben Geburtstag, und ein Geschenk bringt dann zwei Freundschaftspunkte extra. |
 
 ### Version 0.4: Zuhause
 
@@ -101,7 +111,7 @@ Die Figuren:
 | ![](docs/bilder/greta.png) | **Greta**, Gans | Heißluftballon zur Wolkeninsel |
 | ![](docs/bilder/zara.png) | **Zara**, Hyäne | Reisende Händlerin für „fast echte“ Schätze |
 
-Post, Feste, Stadtprojekte als Gründer:in und die Wolkeninsel folgen in den nächsten Phasen
+Stadtprojekte als Gründer:in, eigene Möbel und die Wolkeninsel folgen in den nächsten Phasen
 (siehe [docs/PLAN.md](docs/PLAN.md)).
 
 ## Installation auf dem Server
@@ -109,7 +119,8 @@ Post, Feste, Stadtprojekte als Gründer:in und die Wolkeninsel folgen in den nä
 1. **Paper 26.3** mit Java 25 installieren.
 2. Die Datei `Pfotenhain-<version>.jar` nach `plugins/` legen und den Server einmal starten.
    Dabei entsteht `plugins/Pfotenhain/` mit `config.yml`, `npcs.yml`, `dialoge/` und den
-   Inhaltsdateien (`items.yml`, `kreaturen.yml`, `laden.yml`, `bewohner.yml`).
+   Inhaltsdateien (`items.yml`, `kreaturen.yml`, `laden.yml`, `bewohner.yml`, `briefe.yml`,
+   `feste.yml`).
    - **Update:** Einfach die neue `.jar` einlegen. Beim Start bringt das Plugin seine Dateien selbst
      auf den neuen Stand. Was du nicht verändert hast, wird ersetzt. Hast du eine Datei geändert,
      bleibt sie, wie sie ist, und die neue Fassung liegt als `<datei>.neu` daneben. Übernimm daraus,
@@ -159,6 +170,9 @@ eine eigene Stadt an.
 | `/pfote geldbeutel` · `/pfote sammlung` | alle | Eicheln (mit Konto und Kredit); Sammelbuch mit Fischen, Insekten und Fossilien |
 | `/pfote haus` | alle | Dein Haus (Stufe, Zimmer, nächster Ausbau), dein Konto und der Kredit |
 | `/pfote bewohner` | alle | Die Nachbarn der Stadt, in der du stehst (sonst deiner), mit euren Freundschaftsherzen |
+| `/pfote post` | alle | Wie viele Briefe warten und wann Otto das nächste Mal kommt |
+| `/pfote fest` | alle | Die Feste im Jahr und welches gerade läuft |
+| `/pfote geburtstag TT.MM.` | alle | Deinen Geburtstag eintragen (einmal; ohne Datum: zeigt ihn) |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
 | `/pfote npc liste` · `setzen <id>` | Admin | Figuren anzeigen und platzieren |
@@ -166,11 +180,17 @@ eine eigene Stadt an.
 | `/pfote jahreszeiten` · `bereich <radius>` | Admin | Stand der Jahreszeiten-Farben; Bereich um dich herum festlegen |
 | `/pfote dorf setzen` · `museum wand <art>` | Admin | Dorf festlegen; Ausstellungswand fürs Museum einrichten |
 | `/pfote bewohner liste` · `einziehen [id]` · `ausziehen <id>` | Admin | Alle Nachbarn; jemanden (bestimmten) in die Stadt ziehen lassen, in der du stehst; ausziehen lassen (das Häuschen wird abgerissen) |
+| `/pfote post zustellen` · `briefkasten` | Admin | Alle Briefe, die unterwegs sind, sofort zustellen; den eigenen Briefkasten von überall öffnen |
+| `/pfote fest test <id>` | Admin | Ein Fest zehn Minuten lang ausprobieren (Briefe dazu einmal im Jahr) |
+| `/pfote geburtstag TT.MM. <Spieler>` | Admin | Den Geburtstag von jemandem setzen oder ändern |
 | `/pfote haus stufe <1–8>` · `fertig` · `rein` | Admin | Das Haus der Stadt, in der du stehst, sofort auf eine Stufe bringen; Brunos Baustelle fertig bauen; hineingehen |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
 
 Die Kurzform `/pf` funktioniert auch. Admin heißt: Berechtigung `pfotenhain.admin` (standardmäßig OPs).
+
+**Post:** Rechtsklick auf den Briefkasten vor deinem Haus öffnet ihn. Zum Schreiben ein Buch mit
+Feder beschreiben (bis zu fünf Seiten), in die Hand nehmen und mit Otto reden.
 
 **Im Haus:** Mit einem Block in der Hand schleichen und auf Wand, Boden oder Decke rechtsklicken,
 schon ist neu tapeziert. Mit leerer Hand auf eine Treppe oder Stufe rechtsklicken, um dich zu setzen.
@@ -202,10 +222,12 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   zwei Namen; im echten Zusammenspiel ist das noch nicht getestet.
 - Ein Test mit echtem Server und Client steht noch aus. Automatisch geprüft sind Logik, Dialoginhalte,
   Dialogbox, Stadtgenerator, Wege der Nachbarn, Freundschaft, Geschenke, Läden, Gegenstände,
-  Hausstufen, Innenräume, Bank und der Abgleich der Dateien bei Updates (120 Tests).
+  Hausstufen, Innenräume, Bank, Briefe, Briefkasten-Speicher, Festkalender, Geburtstage und der
+  Abgleich der Dateien bei Updates (136 Tests).
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.
-- Hinsetzen und Tapezieren sind mit Bedrock-Spielern noch nicht ausprobiert.
+- Hinsetzen, Tapezieren und Briefe schreiben sind mit Bedrock-Spielern noch nicht ausprobiert.
+  Bedrock kennt Bücher mit Feder auch; ob Geyser den Text sauber herüberreicht, ist noch nicht geprüft.
 - Die Freundschaft gilt pro Nachbar, nicht pro Stadt: Wohnt Brösel auch bei einer Freundin, kennt er
   dich dort schon.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur

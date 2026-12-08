@@ -359,3 +359,27 @@ mira.gruss.kirschbluete:
   seiten:
     - "Die Kirschbäume blühen! {blume} Nur ein paar Tage im Jahr ist {stadt} so rosa. Ich hab zwölf Fotos gemacht. Alle verwackelt."
   danach: mira.fragen
+
+mira.gruss.geburtstag:
+  sprecher: mira
+  seiten:
+    - "{spieler}! Alles Gute zum Geburtstag! Ich hab's mir extra in den Kalender geschrieben. Und den Kalender hab ich heute sogar wiedergefunden! {geschenk}"
+  danach: mira.fragen
+
+mira.gruss.fest.laternenfest:
+  sprecher: mira
+  seiten:
+    - "Laternenfest! Heute Abend treffen sich alle auf dem Platz. Meine Laterne brennt schon seit Mittag. Zur Sicherheit! {stern}"
+  danach: mira.fragen
+
+mira.gruss.fest.geschenketag:
+  sprecher: mira
+  seiten:
+    - "Frohen Geschenketag, {spieler}! Schon in den Briefkasten geschaut? Ich verrate nichts. Aber es könnten Kekse sein. {geschenk}"
+  danach: mira.fragen
+
+mira.gruss.fest.neujahr:
+  sprecher: mira
+  seiten:
+    - "Neujahrsnacht! Ich hab mir drei Wecker gestellt, damit ich das Feuerwerk nicht verpasse. Zwei davon finde ich gerade nicht. {stern}"
+  danach: mira.fragen

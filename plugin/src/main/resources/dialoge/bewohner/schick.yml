@@ -64,6 +64,32 @@ bewohner.schick.gruss.kirschbluete:
     - "Kirschblüten! Endlich ist die Natur so elegant wie ich. Na ja. Fast, {spruch}. {blume}"
   danach: bewohner.schick.fragen
 
+bewohner.schick.gruss.geburtstag:
+  seiten:
+    - "Joyeux anniversaire, {spieler}! Ein Geburtstag ist wie ein guter Hut: Man muss ihn mit Haltung tragen, {spruch}. {stern}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.fest.laternenfest:
+  seiten:
+    - "Meine Laterne passt zu meinem Schal. Und der Schal passt zum Mond. Man hat ja Ansprüche, {spruch}. {mond}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.fest.geschenketag:
+  seiten:
+    - "Frohen Geschenketag, {spieler}! Ich verpacke Geschenke nur in Gold. Silber ist so … letztes Jahr, {spruch}. {geschenk}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.fest.neujahr:
+  seiten:
+    - "Bonne année! Oder beinahe. Ich habe heute drei Outfits: eins für vor Mitternacht, eins für danach und eins für alle Fälle, {spruch}."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.geburtstag:
+  seiten:
+    - "Ah, {spieler}! Du weißt es sicher schon: Heute ist mein Geburtstag. Ganz {meine_stadt} spricht davon. Also, ich spreche davon, {spruch}."
+    - "Ein kleines Geschenk wäre heute très charmant. Ich freue mich heute doppelt, versprochen. Mit Stil, versteht sich. {geschenk}"
+  danach: bewohner.schick.fragen
+
 bewohner.schick.fragen:
   seiten:
     - text: "Nun, {spieler}? Was kann ich für dich tun?"

@@ -20,6 +20,11 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Wünsche, Freundschaft
     haus/               eigenes Haus: Hausstufen, Fassaden, Raumplan der Innenräume, Ausbau,
                         Tapezieren, Pennys Bank (Konto, Zinsen, Kredit), Sitzen
+    post/               Post: Briefkasten vor dem Haus, Postfach pro Spieler
+                        (plugins/Pfotenhain/post/<uuid>.yml), Ottos Runden, Briefvorlagen (briefe.yml),
+                        Schreiben und Abholen bei Otto
+    fest/               Festkalender (feste.yml), Ankündigungen, Blüten, Laternen, Neujahrsfeuerwerk
+                        und Geburtstage
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
     natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
@@ -28,6 +33,7 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     spieler/            Spielstand pro Spieler (plugins/Pfotenhain/spieler/<uuid>.yml)
     gui/                Truhen-Menüs (gehen auch auf Bedrock)
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
+                        briefe.yml, feste.yml,
                         Datapack (Jahreszeiten-Biome), geyser/pfotenhain_items.json,
                         hud-layout.json, klang-manifest.json und inhalte-fassungen.txt (die letzten
                         vier generiert)
@@ -82,12 +88,13 @@ der Golden-Test fehl.
   Python-Vorschau. Das gilt auch für den Zeilenumbruch.
 - Zeilenumbruch, Seiten und Schreibmaschinen-Effekt
 - Brabbelsilben: identisch mit `tools/music/sfx.py`, Vokale klingen nach ihrem Vokal
-- Begrüßungsauswahl: Gewichtung und keine direkte Wiederholung
+- Begrüßungsauswahl: Gewichtung und keine direkte Wiederholung, Feste und Geburtstage haben Vorrang
 - **Dialoginhalte**: alle Verweise, Sprecher, Platzhalter, Schriftzeichen, Antwortbreiten,
   Seitenlängen, Klänge, Skins und erreichbare Dialoge. Aktionen wie `laden:kaufen kiko` oder
   `item:netz` müssen auf echte Läden und Gegenstände zeigen. Dialog-IDs im Java-Code
   (`"tamsin.stand"`) müssen existieren. Fang-Meldungen und Fossil-Texte passen in die Box. Jeder
-  Charakter der Nachbarn hat alle Gespräche, die das Plugin startet, auch mit dem längsten Wunschtext.
+  Charakter der Nachbarn hat alle Gespräche, die das Plugin startet, auch mit dem längsten Wunschtext,
+  dazu Begrüßungen für jedes Fest und den Geburtstag.
 - **Stadt-Layout**: gleicher Seed = gleiche Stadt, alle Bestandteile vorhanden (Brücken, Rampen,
   Teiche, Wasserfälle …), Fluss von der Quelle bis ins Meer, vom Bahnhof zu Fuß zum Haus und an den
   Strand, Grabstellen jeden Tag woanders. Schreibt Kartenvorschauen nach `plugin/build/stadt/`.
@@ -100,7 +107,7 @@ der Golden-Test fehl.
   Wege machen nur Schritte von höchstens einem Block, sind geglättet und gehen um Hindernisse herum.
 - **Nachbarn**: `bewohner.yml` ohne Fehler, zwölf Nachbarn mit je zwei pro Charakter, keine Tierart
   doppelt (auch nicht mit den Dorffiguren), Skins im richtigen Format (schmal oder breit), Hobby-Blöcke
-  und Dankeschöns gibt es wirklich, Wachzeiten über Mitternacht
+  und Dankeschöns gibt es wirklich, Wachzeiten über Mitternacht, jeder hat einen eigenen Geburtstag
 - **Geschmack**: Einordnung von Gegenständen, jeder Name in den Listen ist ein echtes Material,
   Reaktionen je nach Vorlieben und Wert
 - **Freundschaft, Wünsche, Spaziergänge**: Stufen und Herzen, Belohnungen, Wunsch-Gewichte,
@@ -112,7 +119,16 @@ der Golden-Test fehl.
 - **Gegenstände**: jedes Item hat Bild, Modell, Item-Definition und einen Geyser-Eintrag
 - **Verfügbarkeit**: Zeitfenster über Mitternacht, Südhalbkugel, und zu jeder Stunde jedes Monats
   beißt im Fluss und im Meer etwas an
-- **Spielstand**: Speichern und Laden ergibt denselben Stand, auch Freundschaften und Wünsche
+- **Spielstand**: Speichern und Laden ergibt denselben Stand, auch Freundschaften, Wünsche, Geburtstag
+  (29. Februar in anderen Jahren am 28.) und der Brief des Tages an einen Nachbarn
+- **Post**: Ottos Runden (auch sonntags, über Mitternacht und ohne Runden), Briefe überstehen Speichern
+  und Laden, ein voller Briefkasten nimmt nichts mehr an, Anlässe werden nur einmal bedient, Admins
+  können sofort zustellen. Alle mitgelieferten Briefe haben bekannte Platzhalter, passen mit den
+  längsten Werten auf ihre Seiten und legen nur Geschenke bei, die es gibt.
+- **Feste**: Neujahr läuft über Mitternacht und gehört zum alten Jahr, die anderen Feste bleiben an
+  ihren Tagen, der 29. Februar fällt in anderen Jahren auf den 28., kaputte Einträge werden gemeldet,
+  jedes Fest hat einen Ankündigungstext, und jede Fest-Begrüßung und jeder Festbrief gehört zu einem
+  Fest aus `feste.yml`
 - **Haus**: Stufen werden teurer und verlieren nie ein Zimmer, jede Fassade passt aufs Grundstück und
   hat die Tür in der Mitte, das Häuschen sieht aus wie vor 0.4, jedes Zimmer ist rundum geschlossen,
   Tür, Lagerfässer, Leitern, Luken und Fenster sitzen richtig, beim Wachsen bleibt Eingerichtetes
@@ -134,7 +150,7 @@ der Golden-Test fehl.
 
 Beim Start gleicht `inhalt/Inhalte` die Dateien im Datenordner mit denen im Plugin ab
 (`config.yml`, `npcs.yml`, `dialoge/**`, `items.yml`, `kreaturen.yml`, `laden.yml`,
-`bewohner.yml`). Das Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe
+`bewohner.yml`, `briefe.yml`, `feste.yml`). Das Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe
 dessen, was es zuletzt hineingelegt hat. Damit entscheidet es:
 
 | Datei im Datenordner | Was passiert |

@@ -8,6 +8,8 @@ Fassung liegt als `<datei>.neu` daneben (Details im [README](../README.md#instal
 - `bewohner.yml`: die Nachbarn in den Städten der Spieler (siehe [STADT.md](STADT.md))
 - `dialoge/*.yml`: die Gespräche. Jede `.yml`-Datei im Ordner wird geladen, auch in Unterordnern.
   Die Gespräche der Nachbarn liegen in `dialoge/bewohner/`, eine Datei pro Charakter.
+- `briefe.yml`: Briefe von Figuren und Nachbarn (siehe [Briefe](#briefe) weiter unten)
+- `feste.yml`: die Feste im Jahr (siehe [STADT.md](STADT.md#briefe-briefeyml-und-feste-festeyml))
 
 Nach Änderungen `/pfote neuladen`. Fehler (fehlende Ziele, kaputtes YAML) stehen in der Konsole.
 Mit `/pfote dialog <id>` startest du jeden Dialog direkt zum Testen.
@@ -62,10 +64,14 @@ Steht bei einer Figur `dialog: mira.gruss`, sucht das Plugin in dieser Reihenfol
 1. **Erstes Treffen**: `erstes-treffen` aus `npcs.yml`, solange der Spieler die Figur noch nie
    gesprochen hat.
 2. **Feste Termine** (haben Vorrang): `mira.gruss.samstag.abend`, dann `mira.gruss.samstag`.
+   An einem Fest oder am Geburtstag des Spielers gilt das nur, wenn die Figur dafür keine eigene
+   Begrüßung hat.
 3. **Zufall mit Gewichtung** unter allen vorhandenen Varianten:
 
 | Variante | Gewicht | Wann |
 |---|---|---|
+| `mira.gruss.fest.<fest>` | 50 | solange ein Fest aus `feste.yml` läuft, z. B. `mira.gruss.fest.laternenfest` |
+| `mira.gruss.geburtstag` | 50 | am Geburtstag des Spielers (`/pfote geburtstag`) |
 | `mira.gruss.regen`, `.schnee` | 3 | bei Regen oder Schnee |
 | `mira.gruss.kirschbluete` | 3 | 1. bis 10. April |
 | `mira.gruss.morgen`, `.tag`, `.abend`, `.nacht` | 2 | 5–10, 10–17, 17–21 und 21–5 Uhr |
@@ -73,7 +79,10 @@ Steht bei einer Figur `dialog: mira.gruss`, sucht das Plugin in dieser Reihenfol
 | `mira.gruss` | 1 | immer |
 
 Jede Variante darf Geschwister mit Nummern haben (`mira.gruss.tag.2`, `.3` … bis `.9`), die sich das
-Gewicht ihrer Gruppe teilen. Dieselbe Begrüßung kommt nie zweimal direkt hintereinander.
+Gewicht ihrer Gruppe teilen. Dieselbe Begrüßung kommt nie zweimal direkt hintereinander. Am Festtag
+wechseln sich deshalb die Festbegrüßung und die anderen ab, bis es mehrere Fassungen gibt
+(`mira.gruss.fest.neujahr.2`). Für das Kirschblütenfest reicht `.kirschbluete`, das in dieser Zeit
+ohnehin kommt.
 
 ## Platzhalter
 
@@ -93,6 +102,8 @@ Gewicht ihrer Gruppe teilen. Dieselbe Begrüßung kommt nie zweimal direkt hinte
 | `{steuerung}` | erklärt die Steuerung (auf Java und Bedrock jeweils passend) |
 | `{eicheln}` | 1.234 (Stand im Geldbeutel) |
 | `{meine_stadt}` | Fuchshain (eigene Stadt, sonst „deiner Stadt“) |
+| `{porto}`, `{papier_preis}` | 50, 20 (Eicheln, aus `config.yml`: `post`) |
+| `{runden}`, `{runden_sonntag}` | „um 9, um 13 und um 18 Uhr“, „um 13 Uhr“ (wann Otto die Post bringt) |
 
 Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 
@@ -110,6 +121,7 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{ausbau_name}`, `{ausbau_neu}`, `{ausbau_preis}` | `bruno.haus.*` nach `haus:angebot`: „Haus mit Dachboden“, „einen Dachboden über dem großen Zimmer, mit Leiter und Luke“ (Akkusativ), „120.000“ |
 | `{haus_name}`, `{haus_stufe}`, `{haus_stufen}` | `bruno.haus.stand*` nach `haus:stand`: „Großes Haus“, „3“, „8“ |
 | `{konto}`, `{kredit}`, `{zinsen}`, `{zinssatz}` | `penny.*` nach `bank:stand`: „12.500“, „60.000“, „62“, „0,5 %“ (`{kredit}` auch in `bruno.haus.kredit`) |
+| `{otto_kommt}` | `otto.abholen.leer` nach `post:abholen`: „heute um 13 Uhr“, „am Montag um 9 Uhr“ |
 
 **Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
 `{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
@@ -148,11 +160,15 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `haus:stand` | Setzt die `{haus_*}`-Platzhalter; weiter zu `bruno.haus.stand.baustelle`, `.stand.fertig` oder `.keinestadt`, sonst gilt das `weiter` der Antwort |
 | `bank:konto` | Beendet das Gespräch und öffnet Pennys Bank (Kisten-Menü) |
 | `bank:stand` | Schreibt fällige Zinsen gut, setzt `{konto}`, `{kredit}`, `{zinsen}`, `{zinssatz}`; weiter zu `penny.zinsen` (gerade Zinsen bekommen), `penny.stand.kredit` oder `penny.stand` |
+| `post:schreiben` | Buch mit Feder in der Hand: beendet das Gespräch und öffnet Ottos Empfänger-Auswahl. Sonst weiter zu `otto.schreiben.keinbuch` (kein Buch), `.zulang` (mehr als fünf Seiten) oder `.niemand` (keine Empfänger) |
+| `post:abholen` | Beendet das Gespräch und öffnet den eigenen Briefkasten; ist er leer, weiter zu `otto.abholen.leer` |
+| `post:papier` | Verkauft Briefpapier (ein Buch mit Feder); weiter zu `otto.papier.danke` oder `otto.papier.pleite` |
 | `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` |
 | `eicheln:<anzahl>` | Gibt Eicheln |
 
 Aktionen, die „weiter zu“ einem Dialog springen, haben Vorrang vor `weiter`. Ein `weiter` an derselben
-Antwort gilt nur, falls die Aktion nicht springt.
+Antwort gilt nur, falls die Aktion nicht springt. Ist die Post in `config.yml` ausgeschaltet, springen
+alle `post:`-Aktionen zu `otto.post.aus`.
 
 ## Gespräche der Nachbarn
 
@@ -172,9 +188,35 @@ Bommel. Sie haben **keinen** `sprecher`: Das Plugin gibt beim Start mit, wer ger
 | `geschenk.toll`, `.gut`, `.naja`, `.baeh`, `.keins`, `.schon` | Antworten auf Geschenke |
 | `wunsch`, `wunsch.ja`, `wunsch.vielleicht`, `wunsch.offen`, `wunsch.keiner`, `wunsch.erledigt` | Rund um Wünsche |
 | `wunsch.fertig` | Du hast das Gewünschte dabei (mit `aktion: bewohner:wunsch-abgeben`) |
+| `gruss.geburtstag` | Begrüßung am Geburtstag des Spielers |
+| `gruss.fest.laternenfest`, `gruss.fest.geschenketag`, `gruss.fest.neujahr` | Begrüßungen an den Festen (für ein neues Fest kommt eine neue Variante dazu) |
+| `geburtstag` | Der eigene Geburtstag des Nachbarn: beim ersten Gespräch an dem Tag, sobald man sich kennt |
 
 Schreib die Texte so, dass sie zu beiden Nachbarn eines Charakters passen und niemanden auf ein
 Geschlecht festlegen.
+
+## Briefe
+
+Briefe stehen in `briefe.yml`, nicht bei den Dialogen: Sie landen als Buch im Briefkasten und können
+deshalb keine Icons und keine Auswahl haben. Jeder Anlass hat eine Liste von Fassungen:
+
+```yaml
+figuren:
+  mira:
+    fest.laternenfest:
+      - titel: "Laternenfest!"         # höchstens 32 Zeichen, sonst „Brief von Mira“
+        geschenk: "LANTERN"            # optional: Material ("COOKIE 6"), "feuerwerk 8", "netz" oder dankeschoen
+        seiten:                        # höchstens drei, je etwa 200 Zeichen; \n für neue Zeilen
+          - "Hallo {spieler}!\n\nHeute ist Laternenfest! …"
+          - "… \n\nDeine Mira"
+bewohner:
+  gemuetlich:
+    antwort:                           # Antwort auf einen Brief des Spielers
+      - seiten: ["…"]
+```
+
+Die Anlässe und Platzhalter stehen oben in `briefe.yml`. Wie bei den Dialogen gilt: Niemanden auf ein
+Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut, „Lieber {spieler}“ nicht.
 
 ## Was die Tests prüfen
 
@@ -187,4 +229,8 @@ Geschlecht festlegen.
 - ein Dialog nirgends erreichbar ist (Dialoge, die der Java-Code startet, zählen als erreichbar),
 - eine Dialog-ID im Java-Code steht, die es in keiner Datei gibt,
 - einem Charakter aus `bewohner.yml` eines der Pflicht-Gespräche fehlt,
-- der längste mögliche Wunschtext (Fisch, Insekt, Blume, Essen) eine Seite zu lang macht.
+- der längste mögliche Wunschtext (Fisch, Insekt, Blume, Essen) eine Seite zu lang macht,
+- ein Brief einen unbekannten Platzhalter hat, mit den längsten Werten zu lang wird (230 Zeichen,
+  zwölf Zeilen pro Seite, drei Seiten, 32 Zeichen Titel) oder ein Geschenk beilegt, das es nicht gibt,
+- eine Begrüßung `….fest.<fest>` oder ein Brief `fest.<fest>` zu einem Fest gehört, das nicht in
+  `feste.yml` steht.

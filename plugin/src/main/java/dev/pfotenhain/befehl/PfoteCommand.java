@@ -204,6 +204,7 @@ public final class PfoteCommand {
         stadtBefehle(plugin, root);
         bewohnerBefehle(plugin, root);
         hausBefehle(plugin, root);
+        postUndFeste(plugin, root);
         sammelBefehle(plugin, root);
 
         root.then(Commands.literal("neuladen").requires(PfoteCommand::admin).executes(ctx -> {
@@ -336,6 +337,117 @@ public final class PfoteCommand {
                                     p.sendMessage(Component.text("✿ " + id + " ist aus " + s.name() + " ausgezogen.", ACCENT));
                                     return 1;
                                 }).orElse(0)).orElse(0)))));
+    }
+
+    // ---- Post, Feste, Geburtstag ------------------------------------------------------------------------
+
+    private static final DateTimeFormatter TAG_MONAT = DateTimeFormatter.ofPattern("d. MMMM", Locale.GERMAN);
+
+    private static void postUndFeste(PfotenhainPlugin plugin, LiteralArgumentBuilder<CommandSourceStack> root) {
+        root.then(Commands.literal("post")
+                .executes(ctx -> player(ctx).map(p -> {
+                    p.sendMessage(Component.text("✉ Deine Post", ACCENT));
+                    plugin.post().stand(p).forEach(z -> p.sendMessage(Component.text("  " + z, SOFT)));
+                    p.sendMessage(Component.text("  Briefe schreibst du in ein Buch mit Feder und gibst sie bei Otto im Dorf ab.", SOFT));
+                    return 1;
+                }).orElse(0))
+                .then(Commands.literal("zustellen").requires(PfoteCommand::admin).executes(ctx -> {
+                    int n = plugin.post().sofortZustellen();
+                    ctx.getSource().getSender().sendMessage(Component.text("✉ " + n + " Briefe sofort zugestellt.", ACCENT));
+                    return 1;
+                }))
+                .then(Commands.literal("briefkasten").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> {
+                    plugin.post().oeffnen(p);
+                    return 1;
+                }).orElse(0))));
+
+        root.then(Commands.literal("fest")
+                .executes(ctx -> player(ctx).map(p -> {
+                    var laufend = plugin.feste().laufend(p).stream().map(l -> l.fest().id()).toList();
+                    p.sendMessage(Component.text("✿ Feste im Jahr", ACCENT));
+                    for (var f : plugin.feste().kalender().feste()) {
+                        p.sendMessage(Component.text("  " + f.name() + " – " + festZeit(f) + (laufend.contains(f.id()) ? "  (jetzt!)" : ""),
+                                laufend.contains(f.id()) ? ACCENT : SOFT));
+                    }
+                    return 1;
+                }).orElse(0))
+                .then(Commands.literal("test").requires(PfoteCommand::admin)
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests((c, b) -> suggest(b, plugin.feste().kalender().feste().stream().map(f -> f.id()).toList()))
+                                .executes(ctx -> {
+                                    String id = StringArgumentType.getString(ctx, "id");
+                                    var f = plugin.feste().ausprobieren(id, java.time.Duration.ofMinutes(10));
+                                    if (f.isEmpty()) {
+                                        ctx.getSource().getSender().sendMessage(Component.text("Unbekanntes Fest: " + id, NamedTextColor.RED));
+                                        return 0;
+                                    }
+                                    ctx.getSource().getSender().sendMessage(Component.text("✿ " + f.get().name()
+                                            + " läuft jetzt 10 Minuten lang zum Ausprobieren (Briefe dazu einmal im Jahr).", ACCENT));
+                                    return 1;
+                                }))));
+
+        root.then(Commands.literal("geburtstag")
+                .executes(ctx -> player(ctx).map(p -> {
+                    String g = plugin.staende().get(p).geburtstag();
+                    if (g == null) {
+                        p.sendMessage(Component.text("✿ Trag deinen Geburtstag ein, dann wird an dem Tag im Dorf gefeiert: ", ACCENT)
+                                .append(Component.text("/pfote geburtstag TT.MM. (z. B. 24.12.)", SOFT)));
+                    } else {
+                        p.sendMessage(Component.text("✿ Dein Geburtstag: " + java.time.MonthDay.parse("--" + g).atYear(2000).format(TAG_MONAT), ACCENT));
+                    }
+                    return 1;
+                }).orElse(0))
+                .then(Commands.argument("datum", StringArgumentType.word())
+                        .executes(ctx -> player(ctx).map(p -> geburtstag(plugin, p, p, StringArgumentType.getString(ctx, "datum"))).orElse(0))
+                        .then(Commands.argument("spieler", io.papermc.paper.command.brigadier.argument.ArgumentTypes.player())
+                                .requires(PfoteCommand::admin)
+                                .executes(ctx -> {
+                                    Player ziel = ctx.getArgument("spieler", io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver.class)
+                                            .resolve(ctx.getSource()).getFirst();
+                                    return geburtstag(plugin, ctx.getSource().getSender(), ziel, StringArgumentType.getString(ctx, "datum"));
+                                }))));
+    }
+
+    /** "am 11. November ab 16 Uhr", "1. April bis 10. April" (ein Abend über Mitternacht zählt als ein Tag). */
+    static String festZeit(dev.pfotenhain.fest.Fest f) {
+        java.time.LocalDateTime b = f.beginn(2001);
+        java.time.LocalDateTime e = f.ende(2001);
+        java.time.LocalTime fuenf = java.time.LocalTime.of(5, 0);
+        java.time.LocalDate letzter = e.toLocalTime().isAfter(fuenf) ? e.toLocalDate() : e.toLocalDate().minusDays(1);
+        if (!letzter.isAfter(b.toLocalDate())) {
+            java.time.LocalTime ab = b.toLocalTime();
+            String zeit = ab.equals(fuenf) ? "" : " ab " + ab.getHour() + (ab.getMinute() == 0 ? "" : String.format(":%02d", ab.getMinute())) + " Uhr";
+            return "am " + b.format(TAG_MONAT) + zeit;
+        }
+        return b.format(TAG_MONAT) + " bis " + letzter.format(TAG_MONAT);
+    }
+
+    /** "24.12." oder "24.12" → Geburtstag von p; nur einmal, Admins dürfen ändern (auch für andere). */
+    private static int geburtstag(PfotenhainPlugin plugin, org.bukkit.command.CommandSender wer, Player p, String eingabe) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,2})\\.(\\d{1,2})\\.?").matcher(eingabe.trim());
+        if (!m.matches()) {
+            wer.sendMessage(Component.text("Bitte so: /pfote geburtstag 24.12.", NamedTextColor.RED));
+            return 0;
+        }
+        java.time.MonthDay tag;
+        try {
+            tag = java.time.MonthDay.of(Integer.parseInt(m.group(2)), Integer.parseInt(m.group(1)));
+        } catch (DateTimeException e) {
+            wer.sendMessage(Component.text("Dieses Datum gibt es nicht.", NamedTextColor.RED));
+            return 0;
+        }
+        var st = plugin.staende().get(p);
+        if (st.geburtstag() != null && !wer.hasPermission("pfotenhain.admin")) {
+            wer.sendMessage(Component.text("Dein Geburtstag steht schon fest: "
+                    + java.time.MonthDay.parse("--" + st.geburtstag()).atYear(2000).format(TAG_MONAT)
+                    + ". Falls er nicht stimmt, kann ein Admin ihn ändern.", NamedTextColor.RED));
+            return 0;
+        }
+        st.geburtstag(String.format("%02d-%02d", tag.getMonthValue(), tag.getDayOfMonth()));
+        String datum = tag.atYear(2000).format(TAG_MONAT);
+        if (wer != p) wer.sendMessage(Component.text("✿ Geburtstag von " + p.getName() + ": " + datum, ACCENT));
+        p.sendMessage(Component.text("✿ Gemerkt! Am " + datum + " wird im Dorf an dich gedacht.", ACCENT));
+        return 1;
     }
 
     // ---- Haus -----------------------------------------------------------------------------------------
@@ -555,6 +667,8 @@ public final class PfoteCommand {
         for (String line : List.of("/pfote stadt – deine Stadt (Name, Freunde, Tor)",
                 "/pfote bewohner – deine Nachbarn und eure Freundschaft",
                 "/pfote haus – dein Haus, dein Konto und der Kredit",
+                "/pfote post – deine Post · /pfote fest – Feste im Jahr",
+                "/pfote geburtstag TT.MM. – deinen Geburtstag eintragen",
                 "/pfote heim · /pfote dorf · /pfote besuchen <Spieler>",
                 "/pfote geldbeutel – deine Eicheln", "/pfote sammlung – dein Sammlungsbuch",
                 "/pfote zeit – Uhrzeit, Jahreszeit, Wetter",
