@@ -10,6 +10,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpielstandTest {
@@ -97,6 +98,25 @@ class SpielstandTest {
         assertFalse(t.hatGeburtstag(LocalDate.of(2028, 2, 28)));
         assertTrue(t.beziehung("knorz").heuteGeschrieben(heute));
         assertFalse(t.beziehung("knorz").heuteGeschrieben(heute.plusDays(1)));
+    }
+
+    @Test
+    void furnitureCatalogSurvivesSaving() throws Exception {
+        UUID id = UUID.randomUUID();
+        Spielstand s = new Spielstand(id, "x");
+        assertTrue(s.moebelKatalog().isEmpty());
+        assertTrue(s.moebelEntdecken("kirsch_stuhl"));
+        assertFalse(s.moebelEntdecken("kirsch_stuhl"), "nur einmal neu");
+        assertTrue(s.moebelEntdecken("globus"));
+
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(s.toYaml().saveToString());
+        Spielstand t = Spielstand.from(id, y);
+        assertTrue(t.kenntMoebel("kirsch_stuhl"));
+        assertTrue(t.kenntMoebel("globus"));
+        assertFalse(t.kenntMoebel("kaktus"));
+        assertEquals(2, t.moebelKatalog().size());
+        assertThrows(UnsupportedOperationException.class, () -> t.moebelKatalog().add("kaktus"));
     }
 
     @Test

@@ -51,7 +51,7 @@ public final class ItemFactory implements Listener {
         ItemStack st = ItemStack.of(BASIS, Math.max(1, Math.min(amount, def.stapel())));
         st.editMeta(meta -> {
             meta.itemName(Component.text(def.name()));
-            meta.setItemModel(new NamespacedKey(NS, id));
+            meta.setItemModel(new NamespacedKey(NS, def.modell()));
             meta.setMaxStackSize(def.stapel());
             meta.lore(lore(def));
             meta.getPersistentDataContainer().set(idKey, PersistentDataType.STRING, id);
@@ -59,7 +59,11 @@ public final class ItemFactory implements Listener {
         return st;
     }
 
-    /** Ein Symbol für Menüs: eigener Name und Tooltip, nicht stapelbar mit echten Gegenständen. */
+    /**
+     * Ein Symbol für Menüs: eigener Name und Tooltip, nicht stapelbar mit echten Gegenständen.
+     *
+     * @param id Item-Modell im Namensraum pfotenhain ("knopf_ok", "moebel/kirsch_stuhl")
+     */
     public ItemStack icon(String id, Component name, List<Component> lore) {
         ItemStack st = ItemStack.of(BASIS);
         st.editMeta(meta -> {
@@ -118,6 +122,9 @@ public final class ItemFactory implements Listener {
             out.add(plain(Component.text(def.gruppe().anzeige() + " · " + k.get().ort().anzeige(), GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.FOSSIL) {
             out.add(plain(Component.text("Fossil · bestimmt von Dr. Tamsin", GRAU)));
+        } else if (def.gruppe() == ItemDef.Gruppe.MOEBEL) {
+            out.add(plain(Component.text(def.text(), GRAU)));
+            out.add(plain(Component.text("Möbel · Rechtsklick stellt es auf", GRAU)));
         } else if (!def.text().isBlank()) {
             out.add(plain(Component.text(def.text(), GRAU)));
         }

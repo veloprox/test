@@ -5,12 +5,25 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
-- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste und Stadtprojekte: [docs/STADT.md](docs/STADT.md)
+- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte und Möbel: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Was schon drin ist
+
+### Version 0.7: Eigene Möbel
+
+![Die 39 Möbel in acht Sets](docs/bilder/moebel.png)
+
+| Bereich | Was es kann |
+|---|---|
+| **Möbel** | 39 eigene Möbel mit 3D-Modellen in acht Sets: Kirschgarten, Waldhütte, Strandhaus, Bücherstube, Landküche, Grünzeug, Teppiche sowie Wand und Decke. Stühle, Sofa, Bett, Tische, Regale, Herd, Pflanzen, Bilder, Uhren und Lampen. |
+| **Einrichten** | Möbel in die Hand nehmen, hinschauen, rechtsklicken: Sie stehen auf dem Blockraster, drinnen und draußen. Ein grüner oder roter Umriss zeigt vorher, ob es passt. Kleines kommt auf Tische und Regale, Teppiche liegen unter den Möbeln, Bilder hängen an der Wand und Lampen an der Decke. Schleichen und rechtsklicken dreht, ein Linksklick packt ein. |
+| **Benutzen** | Auf Stühle, Sessel, Sofa, Bett und Liegestuhl setzen, Lampen, Laternen und den Kaminofen an- und ausschalten (mit echtem Licht), an der Standuhr die Uhrzeit ablesen, im Bücherregal blättern und den Globus drehen, bis er auf eine Stadt zum Besuchen zeigt. |
+| **Momos Möbelecke** | Momo verkauft im Dorf jeden Tag acht Möbel. Zum Start liegen ein Baumstammhocker und eine Sturmlaterne im Umzugsgeschenk. |
+| **Möbelkatalog** | Was man einmal gekauft, aufgestellt oder eingepackt hat, steht im Katalog, dazu alles, was man sich in anderen Städten abgeguckt hat. Mit `/pfote katalog` bestellt man nach: Momo baut es, und Otto bringt das Paket mit der nächsten Post. |
+| **Bedrock** | Dieselben Modelle als eigene Bedrock-Blöcke über Geyser (mit Floodgate). |
 
 ### Version 0.6: Stadtprojekte als Gründer:in
 
@@ -86,7 +99,7 @@ Die Nachbarn:
 | **Eigene Stadt** | Jeder bekommt seine eigene Stadt mit Wald, Anhöhe, Quelle, Fluss mit zwei Wasserfällen und Brücken, Teichen, Dorfplatz, Strand und Meer. Jede sieht anders aus. Dazu ein Häuschen (zufällige Dach- und Wandfarben) und ein Bahnhof. Beim Betreten des Servers wacht man zu Hause auf. |
 | **Reisen und Besuche** | Die Glocke am Bahnhof öffnet den Fahrplan: nach Hause, ins Dorf oder zu Freunden. Jeder bestimmt selbst, wer bauen darf (Freunde) und wer zu Besuch kommen darf (Stadttor). |
 | **Sammeln** | 25 Fische, 26 Insekten und 10 Fossilien, je nach Monat, Uhrzeit, Wetter und Ort. Angeln im Fluss, im Teich und im Meer, Insekten mit dem Kescher fangen, jeden Tag neue Erdhügel zum Ausgraben. Mit Sammelbuch und Größenrekorden. |
-| **Eicheln und Läden** | Eigene Währung. Kiko kauft alles an, was man fängt und findet, und verkauft Werkzeug und Möbel. Juniper hat Blumen und Setzlinge. Die Angebote wechseln täglich. |
+| **Eicheln und Läden** | Eigene Währung. Kiko kauft alles an, was man fängt und findet, und verkauft Werkzeug, Laternen und Kleinkram. Juniper hat Blumen und Setzlinge. Die Angebote wechseln täglich. |
 | **Museum** | Dr. Tamsin bestimmt Fossilien und nimmt Spenden an. Jede Art wird einmal ausgestellt, mit dem Namen der Person, die sie gespendet hat. |
 | **Gemütlich** | Kein Hunger, kein Schaden, keine Monster in den Städten. Ein Umzugsgeschenk zum Start. |
 | **Bedrock** | Eigene Gegenstandsbilder über Geyser, alle Menüs als Truhen-Fenster. |
@@ -110,7 +123,7 @@ Die Figuren:
 |---|---|---|
 | ![](docs/bilder/mira.png) | **Mira**, Fennek-Füchsin | Rathaus und Begrüßung neuer Spieler, verliert ständig Akten |
 | ![](docs/bilder/kiko.png) | **Kiko**, Roter Panda | Laden: kauft an und verkauft (zusammen mit seiner Schwester) |
-| ![](docs/bilder/momo.png) | **Momo**, Roter Panda | Sortiert die Regale nach Farben |
+| ![](docs/bilder/momo.png) | **Momo**, Roter Panda | Möbelecke: baut Möbel nach dem Katalog, sortiert alles nach Farben |
 | ![](docs/bilder/otto.png) | **Otto**, Krähe | Post, sammelt alles, was glänzt |
 | ![](docs/bilder/rowan.png) | **Rowan**, Hirsch | Barde am Lagerfeuer |
 | ![](docs/bilder/juniper.png) | **Juniper**, Schildkrötenfrosch | Gärtnerei mit Blumen und Setzlingen, spricht sehr langsam |
@@ -122,8 +135,8 @@ Die Figuren:
 | ![](docs/bilder/greta.png) | **Greta**, Gans | Heißluftballon zur Wolkeninsel |
 | ![](docs/bilder/zara.png) | **Zara**, Hyäne | Reisende Händlerin für „fast echte“ Schätze |
 
-Stadtprojekte als Gründer:in, eigene Möbel und die Wolkeninsel folgen in den nächsten Phasen
-(siehe [docs/PLAN.md](docs/PLAN.md)).
+Mehr Nachbarn, die Einkaufsstraße Lindengasse, die Wolkeninsel und der Muster-Designer folgen in den
+nächsten Phasen (siehe [docs/PLAN.md](docs/PLAN.md)).
 
 ## Installation auf dem Server
 
@@ -131,7 +144,7 @@ Stadtprojekte als Gründer:in, eigene Möbel und die Wolkeninsel folgen in den n
 2. Die Datei `Pfotenhain-<version>.jar` nach `plugins/` legen und den Server einmal starten.
    Dabei entsteht `plugins/Pfotenhain/` mit `config.yml`, `npcs.yml`, `dialoge/` und den
    Inhaltsdateien (`items.yml`, `kreaturen.yml`, `laden.yml`, `bewohner.yml`, `briefe.yml`,
-   `feste.yml`).
+   `feste.yml`, `projekte.yml`, `moebel.yml`).
    - **Update:** Einfach die neue `.jar` einlegen. Beim Start bringt das Plugin seine Dateien selbst
      auf den neuen Stand. Was du nicht verändert hast, wird ersetzt. Hast du eine Datei geändert,
      bleibt sie, wie sie ist, und die neue Fassung liegt als `<datei>.neu` daneben. Übernimm daraus,
@@ -147,8 +160,9 @@ Stadtprojekte als Gründer:in, eigene Möbel und die Wolkeninsel folgen in den n
      eintragen.
 4. **Bedrock (optional)**: Geyser installieren und `Pfotenhain-Bedrock.mcpack` nach
    `plugins/Geyser-Spigot/packs/` legen. Mit **Floodgate** erscheinen die Dialoge als Formulare;
-   ohne Floodgate gibt es eine Textfassung im Chat. Die Zuordnung der Gegenstandsbilder kopiert
-   das Plugin selbst nach `custom_mappings/`; danach den Server einmal neu starten.
+   ohne Floodgate gibt es eine Textfassung im Chat, und die Möbel bleiben unsichtbar. Die
+   Zuordnungen für Gegenstände und Möbel kopiert das Plugin selbst nach `custom_mappings/`; danach
+   den Server einmal neu starten.
 5. Im Spiel an die gewünschten Stellen gehen und die Figuren setzen:
    `/pfote npc setzen mira`, `/pfote npc setzen kiko` … (`/pfote npc liste` zeigt alle).
 6. Orte mit eigener Musik anlegen, z. B. ein Lagerfeuer mit 12 Blöcken Radius:
@@ -184,6 +198,7 @@ eine eigene Stadt an.
 | `/pfote post` | alle | Wie viele Briefe warten und wann Otto das nächste Mal kommt |
 | `/pfote fest` | alle | Die Feste im Jahr und welches gerade läuft |
 | `/pfote geburtstag TT.MM.` | alle | Deinen Geburtstag eintragen (einmal; ohne Datum: zeigt ihn) |
+| `/pfote katalog` | alle | Dein Möbelkatalog: alles nachbestellen, was du schon kennst |
 | `/pfote stadt mappe` · `projekte` · `charta` · `bericht` · `bauwerke` | alle | Stadtmappe, Baukatalog, Stadt-Charta, Stadtbericht oder die fertigen Bauwerke der Stadt, in der du stehst (sonst deiner) |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
@@ -197,6 +212,7 @@ eine eigene Stadt an.
 | `/pfote geburtstag TT.MM. <Spieler>` | Admin | Den Geburtstag von jemandem setzen oder ändern |
 | `/pfote haus stufe <1–8>` · `fertig` · `rein` | Admin | Das Haus der Stadt, in der du stehst, sofort auf eine Stufe bringen; Brunos Baustelle fertig bauen; hineingehen |
 | `/pfote stadt bauen` · `zaehlen` · `treibgut` · `tafel` · `regel <id>` | Admin | In der Stadt, in der du stehst: Baustelle sofort fertig bauen; Mira nachzählen lassen; Treibgut anspülen; Stadttafel aufstellen; eine Charta-Regel sofort gelten lassen |
+| `/pfote moebel geben <id> [Anzahl]` · `alle` · `zaehlen` · `pruefen` | Admin | Ein Möbel nehmen; von jedem eines (alle kommen in den Katalog); die Möbel der Stadt zählen, in der du stehst; Möbel, die nicht mehr stehen können, in die Lagerfässer räumen |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
 
@@ -211,6 +227,11 @@ rechtsklicken. Gespendet wird mit Rechtsklick auf die Spendenkasse an der Bauste
 
 **Im Haus:** Mit einem Block in der Hand schleichen und auf Wand, Boden oder Decke rechtsklicken,
 schon ist neu tapeziert. Mit leerer Hand auf eine Treppe oder Stufe rechtsklicken, um dich zu setzen.
+
+**Möbel:** Ein Möbel in die Hand nehmen und hinschauen: Der Umriss zeigt, wo es hinkommt (grün heißt,
+es passt). Rechtsklick stellt es auf, Schleichen und Rechtsklick dreht es, ein Linksklick packt es
+ein. Ein Rechtsklick auf ein aufgestelltes Möbel setzt dich hin, schaltet das Licht oder zeigt Uhr,
+Buch oder Globus.
 
 **Steuerung im Gespräch (Java):** Rechtsklick auf eine Figur oder einen Nachbarn startet das Gespräch.
 Ein Geschenk hältst du dabei einfach in der Hand.
@@ -240,14 +261,21 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Ein Test mit echtem Server und Client steht noch aus. Automatisch geprüft sind Logik, Dialoginhalte,
   Dialogbox, Stadtgenerator, Wege der Nachbarn, Freundschaft, Geschenke, Läden, Gegenstände,
   Hausstufen, Innenräume, Bank, Briefe, Briefkasten-Speicher, Festkalender, Geburtstage, Bauplätze
-  und Baupläne der Stadtprojekte, Spenden, Charta, Stadtbericht, Treibgut und der Abgleich der
-  Dateien bei Updates (182 Tests). Wie die 15 Bauwerke in der echten Welt aussehen, hat noch niemand
-  angeschaut.
+  und Baupläne der Stadtprojekte, Spenden, Charta, Stadtbericht, Treibgut, Möbelkatalog, Raster und
+  Aufstellregeln der Möbel, Einrichtung, Bestellungen und der Abgleich der Dateien bei Updates
+  (207 Tests). Wie die 15 Bauwerke und die 39 Möbel in der echten Welt aussehen, hat noch niemand
+  angeschaut; die Möbelbilder oben stammen aus dem Paketbau.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.
-- Hinsetzen, Tapezieren, Briefe schreiben und das Abstecken von Bauprojekten (die Vorschau sind
-  farbige Funken) sind mit Bedrock-Spielern noch nicht ausprobiert.
+- Hinsetzen, Tapezieren, Briefe schreiben, das Abstecken von Bauprojekten und das Aufstellen von
+  Möbeln (die Vorschau sind dort farbige Funken) sind mit Bedrock-Spielern noch nicht ausprobiert.
   Bedrock kennt Bücher mit Feder auch; ob Geyser den Text sauber herüberreicht, ist noch nicht geprüft.
+- Möbel auf Bedrock: Ohne Floodgate erkennt das Plugin Bedrock-Spieler nicht, und sie sehen die Möbel
+  nicht (stoßen aber an sie). Steht ein Möbel auf einem Teppich, fehlt auf Bedrock das Stück Teppich
+  darunter. Echte Notenblöcke mit einem Kopf darauf oder mit Trompetenklang können für
+  Bedrock-Spieler wie ein Möbelstück aussehen, wenn sie zufällig dieselbe Tonhöhe haben.
+- Möbel gehen nur in den Städten, nicht im Dorf. Jedes Möbel braucht ein Item-Display und eine
+  Klickfläche pro Block, deshalb stehen höchstens 400 in einer Stadt (`moebel.hoechstens`).
 - Die Freundschaft gilt pro Nachbar, nicht pro Stadt: Wohnt Brösel auch in einer befreundeten Stadt,
   kennt er dich dort schon.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur

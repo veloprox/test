@@ -31,6 +31,7 @@ public final class LadenService {
     private final Laden.Katalog katalog;
     private final Supplier<LocalDate> heute;
     private BiConsumer<Player, Long> nachVerkauf = (p, n) -> { };
+    private BiConsumer<Player, Laden.Angebot> nachKauf = (p, a) -> { };
 
     public LadenService(ItemFactory items, Geldbeutel beutel, Laden.Katalog katalog, Supplier<LocalDate> heute) {
         this.items = items;
@@ -46,6 +47,11 @@ public final class LadenService {
     /** Wird nach einem Verkauf aufgerufen, wenn die Kiste zu ist (z. B. für Kikos Dankeschön). */
     public void nachVerkauf(BiConsumer<Player, Long> handler) {
         this.nachVerkauf = handler;
+    }
+
+    /** Wird nach einem Kauf aufgerufen (z. B. damit Momo ein Möbel in ihren Katalog zeichnet). */
+    public void nachKauf(BiConsumer<Player, Laden.Angebot> handler) {
+        this.nachKauf = handler;
     }
 
     /** Ankaufspreis pro Stück, 0 = kauft Kiko nicht. */
@@ -184,6 +190,8 @@ public final class LadenService {
                 if (gekauft == 0) {
                     long fehlt = a.preis() - beutel.stand(p);
                     beutel.toast(p, "Dafür reichen deine Eicheln nicht. Es fehlen " + Eicheln.text(fehlt) + ".");
+                } else {
+                    nachKauf.accept(p, a);
                 }
                 geldbeutelIcon(p, m, unten);
             });

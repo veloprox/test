@@ -104,6 +104,7 @@ ohnehin kommt.
 | `{meine_stadt}` | Fuchshain (eigene Stadt, sonst „deiner Stadt“) |
 | `{porto}`, `{papier_preis}` | 50, 20 (Eicheln, aus `config.yml`: `post`) |
 | `{runden}`, `{runden_sonntag}` | „um 9, um 13 und um 18 Uhr“, „um 13 Uhr“ (wann Otto die Post bringt) |
+| `{moebel_katalog}` | „12 von 39“ (so viele Möbel stehen im eigenen Möbelkatalog) |
 
 Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 
@@ -142,7 +143,7 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `nachricht:<text>` | Chatnachricht an den Spieler |
 | `befehl:<befehl>` | Konsolenbefehl, `{spieler}` wird ersetzt (z. B. `befehl:give {spieler} cookie 3`) |
 | `ende` | Gespräch sofort beenden |
-| `laden:kaufen <laden>` | Beendet das Gespräch und öffnet einen Laden aus `laden.yml`, z. B. `laden:kaufen kiko` |
+| `laden:kaufen <laden>` | Beendet das Gespräch und öffnet einen Laden aus `laden.yml`, z. B. `laden:kaufen kiko`. `laden:kaufen moebelecke` öffnet Momos Möbelecke, die das Plugin selbst aus dem Möbelkatalog zusammenstellt |
 | `laden:verkaufen` | Beendet das Gespräch und öffnet Kikos Ankauf |
 | `museum:spenden` | Spendenfenster; ohne passende Stücke weiter zu `tamsin.spenden.nichts` |
 | `museum:bestimmen` | Bestimmt alle unbestimmten Fossilien; weiter zu `tamsin.bestimmen.eins`, `.viele` oder `.nichts` |
@@ -167,7 +168,8 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `post:schreiben` | Buch mit Feder in der Hand: beendet das Gespräch und öffnet Ottos Empfänger-Auswahl. Sonst weiter zu `otto.schreiben.keinbuch` (kein Buch), `.zulang` (mehr als fünf Seiten) oder `.niemand` (keine Empfänger) |
 | `post:abholen` | Beendet das Gespräch und öffnet den eigenen Briefkasten; ist er leer, weiter zu `otto.abholen.leer` |
 | `post:papier` | Verkauft Briefpapier (ein Buch mit Feder); weiter zu `otto.papier.danke` oder `otto.papier.pleite` |
-| `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` |
+| `moebel:katalog` | Beendet das Gespräch und öffnet den eigenen Möbelkatalog zum Nachbestellen |
+| `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` (auch Möbel: `item:kirsch_stuhl`) |
 | `eicheln:<anzahl>` | Gibt Eicheln |
 
 Aktionen, die „weiter zu“ einem Dialog springen, haben Vorrang vor `weiter`. Ein `weiter` an derselben
@@ -220,7 +222,10 @@ bewohner:
 ```
 
 Die Anlässe und Platzhalter stehen oben in `briefe.yml`. Zum Stadtbericht schreibt Mira
-`stadtnote.4` und `stadtnote.5`, wenn die eigene Stadt zum ersten Mal 4 bzw. 5 Pfoten hat. Wie bei
+`stadtnote.4` und `stadtnote.5`, wenn die eigene Stadt zum ersten Mal 4 bzw. 5 Pfoten hat. Eine
+Bestellung aus dem Möbelkatalog kommt als Paket mit einem Brief `figuren.momo.bestellung`: `{moebel}`
+steht dort für das, was beiliegt („Kirschholzstuhl“ oder „4× Kirschholzstuhl“). Das Möbel legt das
+Plugin selbst bei, ein `geschenk` braucht diese Vorlage deshalb nicht. Wie bei
 den Dialogen gilt: Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut, „Lieber {spieler}“ nicht.
 
 ## Was die Tests prüfen

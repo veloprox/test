@@ -1,4 +1,4 @@
-# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste und Stadtprojekte (Version 0.2 bis 0.6)
+# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte und Möbel (Version 0.2 bis 0.7)
 
 Mit Version 0.2 wird Pfotenhain zum Spiel: Jeder bekommt seine eigene kleine Stadt, sammelt Fische,
 Insekten und Fossilien, verdient damit Eicheln und füllt gemeinsam mit den anderen das Museum.
@@ -10,7 +10,10 @@ Briefkasten, Otto bringt Briefe von Freunden, Figuren und Nachbarn, und übers J
 an Festen und an Geburtstagen. Mit Version 0.6 gestaltet die Gründer:in die Stadt: An der Stadttafel
 steckt sie Bauprojekte ab, alle spenden Eicheln dafür, und am nächsten Tag steht die Brücke, der
 Brunnen oder die Laterne. Eine Stadt-Charta gibt der Stadt eine Regel, und Mira zählt jeden Morgen
-nach, wie schön die Stadt geworden ist.
+nach, wie schön die Stadt geworden ist. Mit Version 0.7 kommen eigene Möbel: 39 Stücke in acht Sets
+mit eigenen 3D-Modellen, die man aufstellt, dreht, an- und ausschaltet und auf die man sich setzt.
+Was man einmal hatte oder bei anderen gesehen hat, steht in Momos Möbelkatalog und lässt sich
+nachbestellen.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -25,8 +28,8 @@ weiße Linie ist die Stadtgrenze.*
    eigene Stadt eintragen soll. Später geht das über „Meine eigene Stadt“ im Rathaus oder mit
    `/pfote stadt gruenden`.
 2. **Umziehen.** Der Zug bringt dich in deine neue Stadt. Mira ist heimlich mitgefahren und zeigt dir
-   alles. In der Truhe in deinem Haus liegt ein Umzugsgeschenk: Angel, Netz, Schaufel und etwas Brot.
-   Dazu kommen 1.000 Eicheln Startgeld. Beides lässt sich in der `config.yml` einstellen.
+   alles. In der Truhe in deinem Haus liegt ein Umzugsgeschenk: Angel, Netz, Schaufel, etwas Brot und
+   die ersten Möbel, ein Baumstammhocker und eine Sturmlaterne. Dazu kommen 1.000 Eicheln Startgeld. Beides lässt sich in der `config.yml` einstellen.
 3. **Sammeln.**
    - **Angeln** mit der Angel in Fluss, Teich oder Meer. Was anbeißt, hängt vom Gewässer, vom Monat,
      von der Uhrzeit und vom Wetter ab. Manchmal hängt auch nur ein alter Stiefel am Haken.
@@ -36,15 +39,17 @@ weiße Linie ist die Stadtgrenze.*
    - **Fossilien** liegen jeden Tag an anderen Stellen in deiner Stadt unter kleinen Erdhügeln.
      Ausgraben kannst du sie mit der Schaufel (Rechts- oder Linksklick).
 4. **Verkaufen und einkaufen.** Kiko kauft dir Fische, Insekten, Fossilien, Obst und mehr ab. Bei ihm
-   gibt es Werkzeug, Laternen, Möbel und Kleinkram, bei Juniper Setzlinge, Blumen und Samen. Netz,
-   Angel und Schaufel sind immer im Angebot, der Rest wechselt jeden Tag.
+   gibt es Werkzeug, Laternen, Baustoffe und Kleinkram, bei Momo nebenan Möbel, bei Juniper
+   Setzlinge, Blumen und Samen. Netz, Angel und Schaufel sind immer im Angebot, der Rest wechselt
+   jeden Tag.
 5. **Das Museum füllen.** Dr. Tamsin bestimmt deine Fossilien und nimmt Spenden an. Jede Art wird
    einmal ausgestellt, mit dem Namen der Person, die sie gespendet hat. Das Museum gehört allen auf
    dem Server.
 6. **Nachbarn kennenlernen.** Drei Nachbarn ziehen gleich mit dir ein, danach alle paar Tage noch
    jemand. Sprich jeden Tag mit ihnen, mach ihnen ein Geschenk und erfülle ihre kleinen Wünsche.
 7. **Einrichten und ausbauen.** Durch die Haustür geht es hinein. Dort stellst du Möbel auf und
-   tapezierst. Wird es zu eng, baut Bruno an, und den Kredit zahlst du ganz in Ruhe bei Penny ab.
+   tapezierst. Was du einmal hattest, bestellst du in Momos Möbelkatalog nach. Wird es zu eng, baut
+   Bruno an, und den Kredit zahlst du ganz in Ruhe bei Penny ab.
 8. **Briefe schreiben und feiern.** Brennt die Kerze auf dem Briefkasten, ist Post da. Antworten
    schreibst du in ein Buch mit Feder und gibst sie bei Otto ab. An Festen und an deinem Geburtstag
    ist im Dorf und in der Stadt etwas los.
@@ -53,7 +58,7 @@ weiße Linie ist die Stadtgrenze.*
    wo es noch fehlt, und mehr Pfoten bringen größere Bauprojekte.
 
 Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote geldbeutel`, den
-Stand von Haus, Konto und Kredit mit `/pfote haus`.
+Stand von Haus, Konto und Kredit mit `/pfote haus` und den Möbelkatalog mit `/pfote katalog`.
 
 ## Die eigene Stadt
 
@@ -147,8 +152,9 @@ oben (Stufe 8) die Luke in den Keller.*
   Stein, von außen ist das Haus nur eine Hülle mit Vorhängen hinter den Fenstern. Hinter den
   Fenstern drinnen sieht man Himmel und Hecke. Die Tür drinnen bringt dich wieder vor das Haus.
   Gäste dürfen auch hinein (wer in die Stadt darf, darf ins Haus) und sehen „Zu Besuch bei …“.
-- **Einrichten:** Zwischen Boden, Wänden und Decke ist alles frei: Möbel, Truhen, Teppiche, Lampen,
-  was du magst. Bauen dürfen drinnen dieselben wie draußen, also du und deine Freunde.
+- **Einrichten:** Zwischen Boden, Wänden und Decke ist alles frei: Pfotenhain-Möbel (siehe
+  [Möbel](#möbel-version-07)), Truhen, Blöcke, was du magst. Bauen dürfen drinnen dieselben wie
+  draußen, also du und deine Freunde.
 - **Tapezieren:** Wände, Boden und Decke gehören zum Haus und lassen sich nicht abbauen. Stattdessen
   gestaltest du sie neu: einen ganzen, festen Block in die Hand nehmen (Holz, Stein, Wolle, Ziegel,
   Beton …), schleichen und auf die Wand, den Boden oder die Decke rechtsklicken. Dann bekommt die
@@ -156,8 +162,9 @@ oben (Stufe 8) die Luke in den Keller.*
   einen einzigen Block. Nicht geht alles, was herunterfällt, sich öffnen lässt oder etwas aufbewahrt
   (Sand, Truhen, Öfen …). Bruno erklärt das auch im Gespräch („Tipps zum Einrichten“).
 - **Lagerfässer:** Links und rechts neben der Tür stehen zwei Fässer. Was beim Ausbau einer neuen
-  Wand, Leiter oder Luke im Weg steht, packt Bruno dort hinein (samt Truheninhalt). Was nicht mehr
-  passt, liegt drinnen vor der Tür auf dem Boden und verschwindet nicht.
+  Wand, Leiter oder Luke im Weg steht, packt Bruno dort hinein (samt Truheninhalt). Das gilt auch für
+  Möbel, die danach nicht mehr stehen können, etwa ein Bild an einer Wand, die es nicht mehr gibt.
+  Was nicht mehr passt, liegt drinnen vor der Tür auf dem Boden und verschwindet nicht.
 - **Ausbauen mit Bruno:** Bruno (im Dorf) bietet immer die nächste Stufe an und sagt, was sie kostet.
   Sagst du ja, stellt er ein Gerüst ums Haus und baut über Nacht: Ab 5 Uhr am nächsten Spieltag ist
   alles fertig. Bist du dann nicht in der Stadt, erfährst du es bei der nächsten Ankunft. Was drinnen
@@ -318,6 +325,66 @@ Stiefel und leere Dosen. Ein Klick darauf sammelt es ein (das dürfen die Gründ
 und es landet im Inventar. Was über Nacht liegen bleibt, drückt im Stadtbericht die Ordnung. Mehr
 als acht Stück liegen nie herum (`stadtprojekte.treibgut-hoechstens`; 0 schaltet Treibgut ab).
 
+## Möbel (Version 0.7)
+
+![Die 39 Möbel in acht Sets](bilder/moebel.png)
+
+*Alle 39 Möbel in ihren acht Sets, so wie das Ressourcenpaket sie zeigt (Vorschau aus dem Paketbau).*
+
+Eingerichtet wird mit eigenen Möbeln: 39 Stücke in acht Sets, vom Kirschholzstuhl bis zur
+Hängelampe, jedes mit eigenem 3D-Modell. Sie stehen auf dem Blockraster, drinnen im Haus und draußen
+in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
+
+### Aufstellen, drehen, einpacken
+
+- **Aufstellen:** Das Möbel in die Hand nehmen und hinschauen. Ein Umriss zeigt, wohin es käme: grün,
+  wenn es passt, rot, wenn nicht, und die Aktionsleiste sagt, warum. Ein Rechtsklick stellt es auf,
+  mit der Vorderseite zu dir. Bilder hängen sich an die Wand, auf die du klickst.
+- **Drehen:** Schleichen und rechtsklicken dreht es um eine Vierteldrehung, wenn dafür Platz ist.
+- **Einpacken:** Ein Linksklick packt es wieder ein, samt allem, was darauf steht.
+- **Benutzen:** Ein Rechtsklick. Auf Stühlen, Sesseln, Sofa, Bett, Hocker und Liegestuhl sitzt du
+  dann (mit leerer Hand; Schleichen zum Aufstehen), Lampen, Laternen und der Kaminofen gehen an und aus, die
+  Uhren sagen die Zeit, im Bücherregal und im Bücherstapel blätterst du in einem Buch, und der Globus
+  dreht sich und zeigt auf eine Stadt, in die du gleich reisen kannst.
+- **Wer darf:** Aufstellen, drehen, einpacken und das Licht schalten dürfen die Gründer:in und ihre
+  Freunde. Gäste dürfen sich setzen, auf die Uhr schauen, blättern und den Globus drehen.
+
+| Art | Wohin | Möbel |
+|---|---|---|
+| Bodenmöbel (19) | auf festen Boden, auch auf einen Teppich | Stühle, Sessel, Sofa, Bett, Tische, Kommode, Bücherregal, Herd, Schrank, Kaminofen, Leselampe, Standuhr, Fensterblatt |
+| Kleines (10) | auf den Boden oder auf Tische, Kommode, Bücherregal, Herd und Küchenschrank | Blütenvase, Teekanne, Brotkorb, Globus, Bücherstapel, Buddelschiff, Sturmlaterne, Muschellampe, Kaktus, Tulpentopf |
+| Teppiche (3) | flach auf den Boden; Möbel passen obendrauf | Flickenteppich und Pfotenteppich (2 × 2), Läufer (3 × 1) |
+| Wandschmuck (5) | an eine feste Wand | Landschaftsbild, Pfotenbild, Wanduhr, Rettungsring, Lichterkette |
+| Deckenlampen (2) | an die Decke | Hängelampe, Blumenampel |
+
+- **Raster:** Jedes Möbel belegt ganze Blöcke. Sofa, Hüttentisch, Schreibtisch, Landschaftsbild und
+  Lichterkette sind zwei Blöcke breit, Bett und Liegestuhl zwei lang, Bücherregal, Kaminofen,
+  Leselampe, Standuhr und Fensterblatt zwei hoch. Bodenmöbel sind fest, durch sie läuft man nicht
+  hindurch. Kleines, Teppiche, Wandschmuck und Deckenlampen sind es nicht, ebenso der Schirm der
+  Leselampe und die Blätter des Fensterblatts.
+- **Licht:** Sechs Möbel leuchten richtig, von der Lichterkette (Stufe 9) bis zur Hängelampe (14).
+  Ausgeschaltet zeigen sie eine dunkle Fassung ihres Modells.
+- **Geschützt:** Möbel lassen sich nicht abbauen, wegsprengen oder mit Kolben verschieben, und Wasser
+  läuft nicht hinein. Auch der Boden darunter und die Wand dahinter bleiben, solange etwas darauf
+  steht oder daran hängt. Wer die Möbel anfassen darf, packt sie mit einem Linksklick ein.
+- **Draußen:** Auf einer abgesteckten Baustelle stellt man keine Möbel auf, und wo Möbel stehen,
+  lässt sich kein Bauprojekt abstecken.
+- **Höchstens 400 Möbel pro Stadt** (einstellbar, siehe unten).
+
+### Momos Möbelecke und der Möbelkatalog
+
+- **Momos Möbelecke:** Momo im Dorf hat jeden Tag acht Möbel aus allen Sets im Angebot; die Auswahl
+  wechselt um Mitternacht. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein
+  Viertel des Preises wieder an.
+- **Der Katalog:** Jedes Möbel, das du kaufst, aufstellst oder einpackst, kommt in deinen
+  Möbelkatalog. Möbel aus anderen Städten auch: Ein Rechtsklick auf ein Stück, das du noch nicht
+  kennst, und schon hast du es dir „abgeguckt“. Im Chat steht dann, wie viele der 39 du schon hast.
+- **Nachbestellen:** `/pfote katalog` oder bei Momo „Mein Möbelkatalog“. Jedes Set hat eine Seite,
+  unbekannte Möbel sind Fragezeichen. Ein Klick auf ein Möbel bestellt 1, 2 oder 4 Stück zum
+  Ladenpreis, dazu kommt einmal Porto. Momo baut es nach, und Otto bringt das Paket mit der nächsten
+  Postrunde in den Briefkasten, zusammen mit einem Brief von Momo. Ist die Post ausgeschaltet, reicht
+  Momo es dir sofort.
+
 ## Für Admins
 
 ### Einrichten
@@ -344,7 +411,7 @@ als acht Stück liegen nie herum (`stadtprojekte.treibgut-hoechstens`; 0 schalte
 | `staedte.tor` | `freunde` | Wer neue Städte besuchen darf: `offen`, `freunde`, `zu` |
 | `staedte.fossilien-pro-tag` | `4` | Erdhügel pro Stadt und Tag (0 bis 8) |
 | `staedte.vorlage-versatz` | `0` | Höhenversatz für ein eigenes Haus (siehe unten) |
-| `staedte.umzugsgeschenk` | Angel, Netz, Schaufel, 8 Brot, 1.000 Eicheln | Inhalt der Truhe im neuen Haus und Startgeld |
+| `staedte.umzugsgeschenk` | Angel, Netz, Schaufel, 8 Brot, Baumstammhocker, Sturmlaterne, 1.000 Eicheln | Inhalt der Truhe im neuen Haus und Startgeld |
 | `staedte.dorf` | Spawn | Wird von `/pfote dorf setzen` geschrieben |
 | `bewohner.aktiv` | `true` | Nachbarn an oder aus |
 | `bewohner.start` | `3` | So viele ziehen gleich bei der Gründung ein |
@@ -364,7 +431,8 @@ als acht Stück liegen nie herum (`stadtprojekte.treibgut-hoechstens`; 0 schalte
 | `feste.feuerwerk` | `true` | Raketen in der Neujahrsnacht (der Countdown kommt immer) |
 | `stadtprojekte.hoechstens` | `40` | Höchstens so viele Bauwerke pro Stadt |
 | `stadtprojekte.treibgut-hoechstens` | `8` | Höchstens so viel Treibgut liegt gleichzeitig herum (0 = kein Treibgut) |
-| `sitzen.aktiv` | `true` | Auf Treppen und Stufen sitzen |
+| `sitzen.aktiv` | `true` | Auf Treppen, Stufen und Sitzmöbeln sitzen |
+| `moebel.hoechstens` | `400` | Höchstens so viele Möbel pro Stadt (Display-Entities kosten Leistung) |
 | `gemuetlich.kein-hunger` | `true` | Kein Hunger in den Pfotenhain-Welten |
 | `gemuetlich.kein-schaden` | `true` | Kein Schaden (außer durch die Leere) |
 
@@ -420,6 +488,22 @@ den Plan samt Treppen, Türen, Zäunen und Schildern. `Y` ist die Stiftertafel, 
 werden Wegweiser. Höchstens 15 × 15 × 24 Blöcke. Ein Projekt mit einem Fehler fehlt im Katalog, und
 der Grund steht beim Start im Log. Blöcke, die Minecraft nicht kennt, prüft das Plugin beim Start.
 
+### Möbel (`moebel.yml`)
+
+Unter `sets` stehen die acht Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
+Möbel mit `nr` (Reihenfolge im Katalog), `name` (bis 20 Zeichen), `genus` (`m`, `f`, `n`), `set`,
+`preis` in Eicheln, einem `text` (bis 60 Zeichen) und optional `aktion` (`uhr`, `globus`, `buch`).
+Unter `buecher` stehen die Buchtitel, in denen man im Regal blättert. Name, Preis, Text und Bücher
+lassen sich hier ändern. Neue Möbel dagegen brauchen ein Modell: Form, Sitze, Ablagen und Licht
+stehen in `tools/pack/moebel.py`, und der Paketbau schreibt daraus `moebel-modelle.json` ins Plugin
+(siehe [ENTWICKLUNG.md](ENTWICKLUNG.md)). Ein Möbel mit einem Fehler fehlt, und der Grund steht beim
+Start im Log.
+
+Die Möbel einer Stadt stehen in `staedte.yml` unter `einrichtung` (Nummer, Möbel, Ort, Drehung, Licht
+an oder aus), die Kataloge der Spieler in `spieler/<uuid>.yml`. Die Modelle in der Welt entstehen
+beim Laden eines Chunks neu aus diesen Daten; in den Welt-Dateien selbst stehen nur Barrieren und
+Lichtblöcke.
+
 ### Läden (`laden.yml`)
 
 Jeder Laden hat ein festes Angebot (`immer`) und eine Auswahl, aus der er jeden Tag `taeglich`
@@ -431,7 +515,9 @@ aus `items.yml` bzw. `kreaturen.yml`. Ein Test stellt sicher, dass nichts teurer
 es im Laden kostet.
 
 Geöffnet wird ein Laden aus einem Dialog mit der Aktion `laden:kaufen <id>`, verkauft wird mit
-`laden:verkaufen` (siehe [DIALOGE.md](DIALOGE.md)).
+`laden:verkaufen` (siehe [DIALOGE.md](DIALOGE.md)). Momos Möbelecke (`moebelecke`) stellt das Plugin
+selbst aus dem Möbelkatalog zusammen: acht Möbel am Tag zum Preis aus `moebel.yml`. Wer sie anders
+haben möchte, legt in `laden.yml` einen eigenen Laden `moebelecke` an; der hat dann Vorrang.
 
 ### Admin-Befehle
 
@@ -458,6 +544,10 @@ Geöffnet wird ein Laden aus einem Dialog mit der Aktion `laden:kaufen <id>`, ve
 | `/pfote stadt treibgut` | Sofort Treibgut anspülen lassen |
 | `/pfote stadt tafel` | Die Stadttafel aufstellen (falls sie fehlt) |
 | `/pfote stadt regel <id>` | Eine Charta-Regel sofort gelten lassen: `fundgrube`, `anglerglueck`, `nachbarschaft`, `fleiss`, `wildblumen` |
+| `/pfote moebel geben <id> [Anzahl]` | Ein Möbel nehmen (bis 16 Stück), z. B. `kirsch_stuhl` |
+| `/pfote moebel alle` | Von jedem Möbel eines nehmen; alle kommen in den eigenen Katalog |
+| `/pfote moebel zaehlen` | Wie viele Möbel in der Stadt stehen, in der du stehst, und welche |
+| `/pfote moebel pruefen` | Möbel, die nicht mehr richtig stehen, in die Lagerfässer räumen |
 
 Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten.
 
@@ -480,3 +570,12 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
   auf Bedrock aus wie ein vertrockneter Busch.
 - Stadtmappe, Baukatalog, Spendenkasse und Charta sind Truhen-Menüs. Die Vorschau beim Abstecken
   besteht aus farbigen Funken; ob Geyser sie auf Bedrock genauso zeigt, ist noch nicht ausprobiert.
+- **Möbel:** Bedrock kann die Modelle der Java-Seite (Item-Anzeigen) nicht darstellen. Deshalb schickt
+  das Plugin Bedrock-Spielern an jeder Möbelstelle einen eigenen Notenblock-Zustand, und Geyser zeigt
+  dafür einen eigenen Bedrock-Block mit demselben Modell, derselben Textur und demselben Licht. Die
+  Zuordnung `pfotenhain_moebel.json` kopiert das Plugin wie die Gegenstände nach `custom_mappings/`,
+  die Modelle liegen im Bedrock-Paket. Angeklickt wird über dieselben unsichtbaren Klickflächen wie
+  auf Java. Dafür muss das Plugin Bedrock-Spieler erkennen, also braucht es **Floodgate**. Ohne
+  Floodgate sehen Bedrock-Spieler die Möbel nicht, stoßen aber an die Barrieren. Die Vorschau beim
+  Aufstellen sind dort grüne oder rote Funken. Mit echten Bedrock-Spielern ausprobiert ist das alles
+  noch nicht.

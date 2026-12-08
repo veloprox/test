@@ -61,16 +61,27 @@ class ItemCatalogTest {
     void geyserKnowsEveryItem() throws Exception {
         JsonObject root = JsonParser.parseString(Files.readString(RES.resolve("geyser/pfotenhain_items.json"))).getAsJsonObject();
         Set<String> gemappt = new HashSet<>();
+        Set<String> moebel = new HashSet<>();
         for (var e : root.getAsJsonObject("items").entrySet()) {
             JsonArray liste = e.getValue().getAsJsonArray();
             for (JsonElement el : liste) {
                 JsonObject o = el.getAsJsonObject();
                 String model = o.get("model").getAsString();
                 assertTrue(model.startsWith("pfotenhain:"), model);
+                String id = model.substring("pfotenhain:".length());
+                if (id.startsWith("moebel/")) {
+                    // Bedrock-Namen haben keinen Schrägstrich: pfotenhain:moebel_kirsch_stuhl
+                    assertEquals("pfotenhain:" + id.replace('/', '_'), o.get("bedrock_identifier").getAsString());
+                    moebel.add(id.substring("moebel/".length()));
+                    continue;
+                }
                 assertEquals(model, o.get("bedrock_identifier").getAsString());
-                gemappt.add(model.substring("pfotenhain:".length()));
+                gemappt.add(id);
             }
         }
         assertEquals(catalog.items().keySet(), gemappt);
+        // Jedes Möbel aus moebel.yml hat ein Bild im Bedrock-Inventar
+        assertEquals(YamlConfiguration.loadConfiguration(RES.resolve("moebel.yml").toFile())
+                .getConfigurationSection("moebel").getKeys(false), moebel);
     }
 }

@@ -176,6 +176,16 @@ public final class PostService implements Listener, Runnable {
         return zustellung;
     }
 
+    /** Porto für einen Brief oder ein Paket, in Eicheln. */
+    public long porto() {
+        return porto;
+    }
+
+    /** Wann Otto das nächste Mal kommt: "heute um 13 Uhr". */
+    public String naechsteRunde() {
+        return wann(zustellung.naechste(uhr.get()));
+    }
+
     private Instant jetzt() {
         return uhr.get().toInstant();
     }
@@ -378,6 +388,34 @@ public final class PostService implements Listener, Runnable {
         if (!aktiv || (r != Geschmack.Reaktion.TOLL && r != Geschmack.Reaktion.GUT)) return;
         if (ThreadLocalRandom.current().nextInt(100) >= dankProzent) return;
         bewohnerBrief(p, b, "dank", uhr.get().getYear(), zustellung.naechste(uhr.get()).toInstant());
+    }
+
+    /** Kann Otto diesem Spieler gerade etwas bringen? (Post an und Briefkasten nicht voll) */
+    public boolean nimmtAn(UUID spieler) {
+        return aktiv && !fach(spieler).voll();
+    }
+
+    /**
+     * Ein Paket von einer Figur: ein Brief aus der Vorlage {@code figuren.<figur>.<anlass>} mit
+     * {@code inhalt} als Beilage. Otto bringt es mit der nächsten Runde.
+     *
+     * @param extra weitere Platzhalter, z. B. {@code moebel}
+     * @return wann es ankommt; leer, wenn die Post aus ist, die Vorlage fehlt oder der Briefkasten voll ist
+     */
+    public Optional<ZonedDateTime> paket(Player p, String figur, String anlass, Map<String, String> extra, ItemStack inhalt) {
+        if (!aktiv) return Optional.empty();
+        Optional<BriefVorlagen.Vorlage> v = vorlagen.figur(figur, anlass, ThreadLocalRandom.current());
+        if (v.isEmpty()) {
+            log.warning("briefe.yml: figuren." + figur + "." + anlass + " fehlt, das Paket bleibt bei der Post");
+            return Optional.empty();
+        }
+        String name = figurName.apply(figur);
+        Map<String, String> w = werte(p.getUniqueId(), p.getName(), name, null, uhr.get().getYear());
+        w.putAll(extra);
+        BriefVorlagen.Vorlage f = v.get().fuellen(w);
+        ZonedDateTime ankunft = zustellung.naechste(uhr.get());
+        Brief b = new Brief(neueId(), name, null, f.titel(), f.seiten(), verpacken(inhalt), jetzt(), ankunft.toInstant(), false);
+        return einwerfen(p.getUniqueId(), b) ? Optional.of(ankunft) : Optional.empty();
     }
 
     /** Für Admins: Alles, was unterwegs ist, kommt sofort an. @return wie viele Briefe */
@@ -767,7 +805,7 @@ public final class PostService implements Listener, Runnable {
     }
 
     /** "heute um 13 Uhr", "morgen um 9 Uhr", "am Montag um 9 Uhr" */
-    private String wann(ZonedDateTime t) {
+    public String wann(ZonedDateTime t) {
         LocalDate heute = uhr.get().toLocalDate();
         String tag = t.toLocalDate().equals(heute) ? "heute" : t.toLocalDate().equals(heute.plusDays(1)) ? "morgen"
                 : "am " + t.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.GERMAN);

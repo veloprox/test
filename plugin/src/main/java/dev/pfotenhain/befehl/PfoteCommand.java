@@ -11,6 +11,7 @@ import dev.pfotenhain.gemeinde.Charta;
 import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.klang.Klang;
+import dev.pfotenhain.moebel.Moebel;
 import dev.pfotenhain.museum.MuseumService;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.stadt.Stadt;
@@ -676,6 +677,40 @@ public final class PfoteCommand {
             return 1;
         }).orElse(0)));
 
+        root.then(Commands.literal("katalog").executes(ctx -> player(ctx).map(p -> {
+            plugin.moebelMenue().oeffnen(p);
+            return 1;
+        }).orElse(0)));
+
+        root.then(Commands.literal("moebel").requires(PfoteCommand::admin)
+                .then(Commands.literal("geben").then(Commands.argument("id", StringArgumentType.word())
+                        .suggests((c, b) -> suggest(b, plugin.moebel().katalog().alle().stream().map(Moebel::id).toList()))
+                        .executes(ctx -> gibMoebel(plugin, ctx, 1))
+                        .then(Commands.argument("anzahl", IntegerArgumentType.integer(1, 16))
+                                .executes(ctx -> gibMoebel(plugin, ctx, IntegerArgumentType.getInteger(ctx, "anzahl"))))))
+                .then(Commands.literal("alle").executes(ctx -> player(ctx).map(p -> {
+                    var stand = plugin.staende().get(p);
+                    for (Moebel m : plugin.moebel().katalog().alle()) {
+                        plugin.geben(p, plugin.items().create(m.id(), 1));
+                        stand.moebelEntdecken(m.id());
+                    }
+                    p.sendMessage(Component.text("✿ Je ein Stück von allen " + plugin.moebel().katalog().groesse()
+                            + " Möbeln, und alle stehen jetzt in deinem Katalog.", ACCENT));
+                    return 1;
+                }).orElse(0)))
+                .then(Commands.literal("zaehlen").executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> {
+                    var n = plugin.moebel().zaehlen(s);
+                    p.sendMessage(Component.text("✿ " + s.name() + ": " + s.einrichtung().anzahl() + " von höchstens "
+                            + plugin.moebel().hoechstens() + " Möbeln", ACCENT));
+                    n.forEach((id, k) -> p.sendMessage(Component.text("  " + k + "× " + plugin.moebel().katalog().moebel(id)
+                            .map(Moebel::name).orElse(id + " (unbekannt)"), SOFT)));
+                })).orElse(0)))
+                .then(Commands.literal("pruefen").executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> {
+                    int weg = plugin.moebel().pruefen(s);
+                    p.sendMessage(Component.text(weg == 0 ? "✿ " + s.name() + ": Alle Möbel stehen richtig."
+                            : "✿ " + s.name() + ": " + weg + " Möbel standen falsch und liegen jetzt im Lager.", ACCENT));
+                })).orElse(0))));
+
         root.then(Commands.literal("eicheln").requires(PfoteCommand::admin)
                 .then(Commands.argument("spieler", io.papermc.paper.command.brigadier.argument.ArgumentTypes.player())
                         .then(Commands.argument("betrag", com.mojang.brigadier.arguments.LongArgumentType.longArg(-1_000_000_000L, 1_000_000_000L))
@@ -734,6 +769,19 @@ public final class PfoteCommand {
         }).orElse(0);
     }
 
+    private static int gibMoebel(PfotenhainPlugin plugin, CommandContext<CommandSourceStack> ctx, int anzahl) {
+        return player(ctx).map(p -> {
+            String id = StringArgumentType.getString(ctx, "id");
+            var m = plugin.moebel().katalog().moebel(id);
+            if (m.isEmpty()) {
+                p.sendMessage(Component.text("Unbekanntes Möbel: " + id, NamedTextColor.RED));
+                return 0;
+            }
+            plugin.geben(p, plugin.items().create(id, anzahl));
+            return 1;
+        }).orElse(0);
+    }
+
     private static int help(CommandSourceStack src) {
         src.getSender().sendMessage(Component.text("✿ Pfotenhain", ACCENT));
         for (String line : List.of("/pfote stadt – deine Stadt (Name, Freunde, Tor)",
@@ -744,6 +792,7 @@ public final class PfoteCommand {
                 "/pfote geburtstag TT.MM. – deinen Geburtstag eintragen",
                 "/pfote heim · /pfote dorf · /pfote besuchen <Spieler>",
                 "/pfote geldbeutel – deine Eicheln", "/pfote sammlung – dein Sammlungsbuch",
+                "/pfote katalog – dein Möbelkatalog: bei Momo nachbestellen",
                 "/pfote zeit – Uhrzeit, Jahreszeit, Wetter",
                 "/pfote musik [an|aus] – Musik", "/pfote ambiente an|aus – Naturgeräusche",
                 "/pfote zeitzone <Zone> – eigene Zeitzone", "/pfote pack – Ressourcenpaket neu laden")) {

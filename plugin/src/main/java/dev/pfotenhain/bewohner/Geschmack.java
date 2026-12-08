@@ -12,7 +12,7 @@ import java.util.Set;
 public final class Geschmack {
 
     public enum Art {
-        FISCH, INSEKT, FOSSIL, BLUME, ESSEN, SCHMUCK, MUSIK, STOFF, PFLANZE, WERKZEUG, BAU, MUELL, SONSTIGES
+        FISCH, INSEKT, FOSSIL, BLUME, ESSEN, SCHMUCK, MUSIK, STOFF, PFLANZE, WERKZEUG, BAU, MOEBEL, MUELL, SONSTIGES
     }
 
     /** Wie sehr sich jemand freut; {@code punkte} zählen für die Freundschaft. */
@@ -76,6 +76,7 @@ public final class Geschmack {
             case INSEKT -> Art.INSEKT;
             case FOSSIL -> Art.FOSSIL;
             case WERKZEUG -> Art.WERKZEUG;
+            case MOEBEL -> Art.MOEBEL;
             case KRAM -> def.id().startsWith("fossil") ? Art.FOSSIL : Art.MUELL;
             case GUI -> Art.SONSTIGES;
         };

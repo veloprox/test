@@ -1,0 +1,351 @@
+# Möbel von Pfotenhain. Die 3D-Modelle zeichnet tools/pack/moebel.py, mit denselben IDs.
+#
+#   nr     feste Nummer im Katalog. Nicht ändern; neue Möbel bekommen neue Nummern.
+#   name   Anzeigename
+#   genus  m / f / n (für Artikel in Texten)
+#   set    zu welchem Set es gehört (siehe sets)
+#   preis  Preis in Momos Möbelecke und im Katalog. Kiko kauft für ein Viertel an.
+#   text   Beschreibung im Tooltip
+#   aktion optional, was ein Rechtsklick macht: uhr (zeigt die Uhrzeit), globus (dreht sich und zeigt
+#          auf eine Stadt zum Besuchen), buch (ein Buch aus der Liste „buecher“ herausziehen)
+#
+# Größe, Sitzplätze, Licht, Ablageflächen und die Bedrock-Darstellung stehen im Modell und kommen
+# beim Bauen der Pakete nach moebel-modelle.json (python -m tools.pack.build).
+
+sets:
+  kirschgarten:
+    name: Kirschgarten
+    text: "Kirschholz und rosa Polster, wie ein Frühlingsmorgen."
+  waldhuette:
+    name: Waldhütte
+    text: "Dunkle Fichte, Karostoff und ein knisternder Ofen."
+  strandhaus:
+    name: Strandhaus
+    text: "Helle Birke, Korbgeflecht und Streifen in Meerblau."
+  buecherstube:
+    name: Bücherstube
+    text: "Eiche, grünes Leder und Messing, für lange Leseabende."
+  landkueche:
+    name: Landküche
+    text: "Mintgrüner Lack, Keramik und frisches Brot."
+  gruenzeug:
+    name: Grünzeug
+    text: "Pflanzen für drinnen. Gießen nicht vergessen!"
+  teppiche:
+    name: Teppiche
+    text: "Weich unter den Pfoten, und Möbel passen obendrauf."
+  wand_decke:
+    name: Wand und Decke
+    text: "Bilder, Uhren und Lichter für Wände und Decken."
+
+moebel:
+  # ---- Kirschgarten ----------------------------------------------------------------------------
+  kirsch_stuhl:
+    nr: 1
+    name: Kirschholzstuhl
+    genus: m
+    set: kirschgarten
+    preis: 1200
+    text: "Mit rosa Sitzkissen. Hält auch lange Teepausen aus."
+  kirsch_tisch:
+    nr: 2
+    name: Kirschholztisch
+    genus: m
+    set: kirschgarten
+    preis: 1800
+    text: "Ein kleiner Tisch für Tee, Vasen und Briefe."
+  kirsch_sofa:
+    nr: 3
+    name: Kirschholzsofa
+    genus: n
+    set: kirschgarten
+    preis: 3800
+    text: "Zwei Plätze, viele Kissen und ein Hauch von Frühling."
+  kirsch_bett:
+    nr: 4
+    name: Kirschholzbett
+    genus: n
+    set: kirschgarten
+    preis: 4200
+    text: "Mit Flickendecke und einem extraweichen Kopfkissen."
+  kirsch_kommode:
+    nr: 5
+    name: Kirschholzkommode
+    genus: f
+    set: kirschgarten
+    preis: 2400
+    text: "Drei Schubladen für Socken, Schätze und Geheimnisse."
+  bluetenvase:
+    nr: 6
+    name: Blütenvase
+    genus: f
+    set: kirschgarten
+    preis: 900
+    text: "Ein blühender Kirschzweig, der nie verwelkt."
+
+  # ---- Waldhütte -------------------------------------------------------------------------------
+  ohrensessel:
+    nr: 7
+    name: Ohrensessel
+    genus: m
+    set: waldhuette
+    preis: 3200
+    text: "Kariert, gemütlich und mit Ohren gegen Zugluft."
+  stammhocker:
+    nr: 8
+    name: Baumstammhocker
+    genus: m
+    set: waldhuette
+    preis: 800
+    text: "Ein Stück Baumstamm mit Jahresringen zum Zählen."
+  huettentisch:
+    nr: 9
+    name: Hüttentisch
+    genus: m
+    set: waldhuette
+    preis: 2600
+    text: "Ein langer Tisch aus Fichte. Platz für alle!"
+  buecherregal:
+    nr: 10
+    name: Bücherregal
+    genus: n
+    set: waldhuette
+    preis: 4400
+    text: "Voller Bücher. Ganz oben ist noch Platz für Deko."
+    aktion: buch
+  kaminofen:
+    nr: 11
+    name: Kaminofen
+    genus: m
+    set: waldhuette
+    preis: 5200
+    text: "Knistert gemütlich und wärmt das ganze Zimmer."
+  sturmlaterne:
+    nr: 12
+    name: Sturmlaterne
+    genus: f
+    set: waldhuette
+    preis: 1100
+    text: "Warmes Licht für Tisch, Regal oder Boden."
+
+  # ---- Strandhaus ------------------------------------------------------------------------------
+  liegestuhl:
+    nr: 13
+    name: Liegestuhl
+    genus: m
+    set: strandhaus
+    preis: 1900
+    text: "Gestreift wie ein Sommertag. Füße hoch!"
+  korbsessel:
+    nr: 14
+    name: Korbsessel
+    genus: m
+    set: strandhaus
+    preis: 2700
+    text: "Geflochten und luftig, mit blau-weißem Kissen."
+  strandtischchen:
+    nr: 15
+    name: Strandtischchen
+    genus: n
+    set: strandhaus
+    preis: 1400
+    text: "Rund, hell und gerade groß genug für eine Muschel."
+  muschellampe:
+    nr: 16
+    name: Muschellampe
+    genus: f
+    set: strandhaus
+    preis: 1500
+    text: "Leuchtet wie Sonnenuntergang am Meer."
+  rettungsring:
+    nr: 17
+    name: Rettungsring
+    genus: m
+    set: strandhaus
+    preis: 1300
+    text: "Für die Wand. Schwimmen gehen wir lieber draußen."
+  buddelschiff:
+    nr: 18
+    name: Buddelschiff
+    genus: n
+    set: strandhaus
+    preis: 1600
+    text: "Wie es da hineingekommen ist, verrät niemand."
+
+  # ---- Bücherstube -----------------------------------------------------------------------------
+  schreibtisch:
+    nr: 19
+    name: Schreibtisch
+    genus: m
+    set: buecherstube
+    preis: 3400
+    text: "Mit grüner Schreibunterlage. Perfekt für Briefe an Nachbarn."
+  leselampe:
+    nr: 20
+    name: Leselampe
+    genus: f
+    set: buecherstube
+    preis: 2100
+    text: "Eine Stehlampe mit weichem Licht für lange Kapitel."
+  globus:
+    nr: 21
+    name: Globus
+    genus: m
+    set: buecherstube
+    preis: 1800
+    text: "Dreh ihn und zeig auf einen Ort, an den du reisen willst."
+    aktion: globus
+  buecherstapel:
+    nr: 22
+    name: Bücherstapel
+    genus: m
+    set: buecherstube
+    preis: 700
+    text: "Vier Bücher, die alle als Nächstes gelesen werden wollen."
+    aktion: buch
+  standuhr:
+    nr: 23
+    name: Standuhr
+    genus: f
+    set: buecherstube
+    preis: 3900
+    text: "Tickt ganz leise. Geht fast immer richtig."
+    aktion: uhr
+
+  # ---- Landküche -------------------------------------------------------------------------------
+  herd:
+    nr: 24
+    name: Küchenherd
+    genus: m
+    set: landkueche
+    preis: 3600
+    text: "Mit Backofen und zwei Kochplatten. Riecht nach Kuchen."
+  kuechenschrank:
+    nr: 25
+    name: Küchenschrank
+    genus: m
+    set: landkueche
+    preis: 2200
+    text: "Mintgrün mit Holzplatte. Mehrere ergeben eine Küchenzeile."
+  teekanne:
+    nr: 26
+    name: Teekanne
+    genus: f
+    set: landkueche
+    preis: 800
+    text: "Blaue Keramik. Der Tee darin bleibt immer warm."
+  brotkorb:
+    nr: 27
+    name: Brotkorb
+    genus: m
+    set: landkueche
+    preis: 600
+    text: "Frisches Brot vom Morgen. Nur gucken, nicht naschen!"
+
+  # ---- Grünzeug --------------------------------------------------------------------------------
+  fensterblatt:
+    nr: 28
+    name: Fensterblatt
+    genus: n
+    set: gruenzeug
+    preis: 1700
+    text: "Eine große Zimmerpflanze mit Löchern in den Blättern."
+  kaktus:
+    nr: 29
+    name: Kaktus
+    genus: m
+    set: gruenzeug
+    preis: 500
+    text: "Pflegeleicht und ein bisschen piksig. Blüht sogar!"
+  tulpentopf:
+    nr: 30
+    name: Tulpentopf
+    genus: m
+    set: gruenzeug
+    preis: 600
+    text: "Drei Tulpen in Rot, Gelb und Rosa."
+  blumenampel:
+    nr: 31
+    name: Blumenampel
+    genus: f
+    set: gruenzeug
+    preis: 1200
+    text: "Hängt an der Decke und lässt Ranken herunter."
+
+  # ---- Teppiche --------------------------------------------------------------------------------
+  flickenteppich:
+    nr: 32
+    name: Flickenteppich
+    genus: m
+    set: teppiche
+    preis: 2600
+    text: "Aus bunten Resten genäht. Jeder Flicken erzählt etwas."
+  pfotenteppich:
+    nr: 33
+    name: Pfotenteppich
+    genus: m
+    set: teppiche
+    preis: 3000
+    text: "Ein Teppich in Pfotenform. Ganz schön flauschig!"
+  laeufer:
+    nr: 34
+    name: Läufer
+    genus: m
+    set: teppiche
+    preis: 1400
+    text: "Lang und schmal, für Flure und Wege durchs Zimmer."
+
+  # ---- Wand und Decke --------------------------------------------------------------------------
+  landschaftsbild:
+    nr: 35
+    name: Landschaftsbild
+    genus: n
+    set: wand_decke
+    preis: 2500
+    text: "Hügel, Sonne und ein einzelner Baum. Gemalt in der Stadt."
+  pfotenbild:
+    nr: 36
+    name: Pfotenbild
+    genus: n
+    set: wand_decke
+    preis: 1200
+    text: "Ein echter Pfotenabdruck in Orange. Wessen Pfote wohl?"
+  wanduhr:
+    nr: 37
+    name: Wanduhr
+    genus: f
+    set: wand_decke
+    preis: 1600
+    text: "Rund und aus Eiche. Zeigt die Zeit von Pfotenhain."
+    aktion: uhr
+  lichterkette:
+    nr: 38
+    name: Lichterkette
+    genus: f
+    set: wand_decke
+    preis: 1300
+    text: "Bunte Lämpchen für die Wand. Macht jeden Abend festlich."
+  haengelampe:
+    nr: 39
+    name: Hängelampe
+    genus: f
+    set: wand_decke
+    preis: 2000
+    text: "Eine grüne Emaillelampe für die Decke."
+
+# Bücher in Regal und Stapel (aktion: buch): Rechtsklick zieht eins davon heraus.
+buecher:
+  - "Die Möwe, die nicht fliegen wollte"
+  - "Hundert Rezepte mit Eicheln"
+  - "Kleine Wolkenkunde für unterwegs"
+  - "Das Geheimnis der Kieselbucht"
+  - "Igel kämmen – und warum lieber nicht"
+  - "Lieder für lange Winterabende"
+  - "Atlas der Pfotenwege"
+  - "Der Fuchs und die Laterne"
+  - "Moos, Farn und Flechte"
+  - "Briefe an den Mond"
+  - "Tee für drei und einen Gast"
+  - "Das große Buch der Knoten"
+  - "Wohin die Blätter im Herbst fliegen"
+  - "Sternbilder für Frühaufstehende"

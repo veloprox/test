@@ -10,7 +10,9 @@ Ausgabe:
     resourcepack/                      Java-Pack (Quelle, eingecheckt)
     dist/Pfotenhain-Java.zip           Java-Pack zum Ausliefern (+ .sha1)
     dist/Pfotenhain-Bedrock.mcpack     Bedrock-Pack für Geyser (packs/-Ordner)
-    dist/geyser/pfotenhain_items.json  Geyser-Zuordnung der Gegenstände (custom_mappings/-Ordner)
+    dist/geyser/pfotenhain_items.json  Geyser-Zuordnung der Gegenstände und Möbel (custom_mappings/-Ordner)
+    dist/geyser/pfotenhain_moebel.json Geyser-Zuordnung der Möbelblöcke für Bedrock (custom_mappings/-Ordner)
+    plugin/src/main/resources/moebel-modelle.json  Zellen, Sitze, Licht und Bedrock-Träger der Möbel
     plugin/src/main/resources/datapack Datapack (wird vom Plugin beim Start registriert)
     plugin/src/main/resources/hud-layout.json
 """
@@ -27,7 +29,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import bewohner_skins, hud, icons, items, skins
+from . import bewohner_skins, hud, icons, items, moebel, skins
 
 ROOT = Path(__file__).resolve().parents[2]
 RP = ROOT / "resourcepack"
@@ -239,7 +241,7 @@ def bedrock_pack(manifest: dict, silenced_java: list[str]) -> Path:
     ns_uuid = uuid.uuid5(uuid.NAMESPACE_URL, "https://pfotenhain.invalid/bedrock")
     dump(out / "manifest.json", {
         "format_version": 2,
-        "header": {"name": "Pfotenhain", "description": "Gemütliches Dorfleben – Musik, Klänge, Stimmen und Gegenstände",
+        "header": {"name": "Pfotenhain", "description": "Gemütliches Dorfleben – Musik, Klänge, Stimmen, Gegenstände und Möbel",
                    "uuid": str(uuid.uuid5(ns_uuid, "header")), "version": list(VERSION),
                    "min_engine_version": [1, 21, 0]},
         "modules": [{"type": "resources", "uuid": str(uuid.uuid5(ns_uuid, "resources")),
@@ -374,7 +376,8 @@ def main(argv=None):
     layout = hud.build(ASSETS, PLUGIN_RES)
     n_hud = cozy_hud(not a.vanilla_hud)
     figuren = skins.build() + bewohner_skins.build()
-    gegenstaende = items.build(ASSETS, None, DIST)
+    moebel_erg = moebel.build(ASSETS, DIST)
+    gegenstaende = items.build(ASSETS, None, DIST, moebel_erg.geyser_items)
     dump(RP / "pack.mcmeta", {"pack": {"description": DESCRIPTION, **RESOURCE_FORMAT}})
     pack_icon(128).save(RP / "pack.png")
     biomes = datapack()
@@ -385,7 +388,8 @@ def main(argv=None):
     java_files += files_under(ASSETS, "assets/")
     sha_java = deterministic_zip(java_files, DIST / "Pfotenhain-Java.zip")
     bedrock_dir = bedrock_pack(manifest, silenced)
-    items.write_bedrock(bedrock_dir, gegenstaende)
+    items.write_bedrock(bedrock_dir, {**gegenstaende, **moebel_erg.symbole})
+    n_bloecke = moebel.write_bedrock(bedrock_dir, moebel_erg.daten)
     licenses(bedrock_dir / "LIZENZEN")
     sha_bedrock = deterministic_zip(files_under(bedrock_dir), DIST / "Pfotenhain-Bedrock.mcpack")
 
@@ -395,6 +399,8 @@ def main(argv=None):
     print(f"Sound-Events: {len(events)}, Vanilla-Musik stumm: {len(silenced)}, HUD-Sprites ausgeblendet: {n_hud}")
     print(f"Schrift: {len(layout['advances'])} Zeichen, Biome: {', '.join(biomes)}, Figuren-Skins: {len(figuren)}")
     print(f"Gegenstände: {len(gegenstaende)} Bilder, Geyser-Zuordnung: dist/geyser/pfotenhain_items.json")
+    print(f"Möbel: {len(moebel_erg.daten)} Modelle, Bedrock: {moebel_erg.zustaende} Blockzustände, "
+          f"{n_bloecke} Texturen, Zuordnung: dist/geyser/pfotenhain_moebel.json")
 
 
 if __name__ == "__main__":

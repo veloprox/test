@@ -25,6 +25,7 @@ public final class Spielstand {
     private final Map<String, Integer> sammlung = new TreeMap<>();
     private final Map<String, Integer> rekord = new TreeMap<>();
     private final Map<String, Beziehung> beziehungen = new TreeMap<>();
+    private final java.util.Set<String> moebel = new java.util.TreeSet<>();
     private boolean dirty;
 
     public Spielstand(UUID uuid, String name) {
@@ -142,6 +143,22 @@ public final class Spielstand {
     }
 
     /** Wie gut man sich mit einem Nachbarn versteht (wird beim ersten Zugriff angelegt). */
+    /** Möbelkatalog: Trägt ein Möbel ein, das man einmal besessen hat. @return true, wenn es neu ist */
+    public boolean moebelEntdecken(String id) {
+        if (!moebel.add(id)) return false;
+        dirty = true;
+        return true;
+    }
+
+    public boolean kenntMoebel(String id) {
+        return moebel.contains(id);
+    }
+
+    /** Alle Möbel im Katalog (einmal besessen, darf nachbestellt werden). */
+    public java.util.Set<String> moebelKatalog() {
+        return Collections.unmodifiableSet(moebel);
+    }
+
     public Beziehung beziehung(String bewohner) {
         return beziehungen.computeIfAbsent(bewohner, k -> new Beziehung());
     }
@@ -267,6 +284,7 @@ public final class Spielstand {
         if (geburtstag != null) y.set("geburtstag", geburtstag);
         sammlung.forEach((k, v) -> y.set("sammlung." + k, v));
         rekord.forEach((k, v) -> y.set("rekord." + k, v));
+        if (!moebel.isEmpty()) y.set("moebel", new java.util.ArrayList<>(moebel));
         beziehungen.forEach((k, b) -> {
             String p = "beziehung." + k + ".";
             y.set(p + "punkte", b.punkte);
@@ -299,6 +317,9 @@ public final class Spielstand {
         ConfigurationSection r = y.getConfigurationSection("rekord");
         if (r != null) {
             for (String k : r.getKeys(false)) s.rekord.put(k, r.getInt(k));
+        }
+        for (String m : y.getStringList("moebel")) {
+            if (!m.isBlank()) s.moebel.add(m);
         }
         ConfigurationSection bz = y.getConfigurationSection("beziehung");
         if (bz != null) {

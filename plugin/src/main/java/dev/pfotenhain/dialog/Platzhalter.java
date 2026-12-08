@@ -48,7 +48,8 @@ public final class Platzhalter {
             Map.entry("baeume", "12.345"),
             Map.entry("blumen", "12.345"),
             Map.entry("treibgut", "123"),
-            Map.entry("bauwerke", "123"));
+            Map.entry("bauwerke", "123"),
+            Map.entry("moebel_katalog", "399 von 399"));
 
     private Platzhalter() {
     }

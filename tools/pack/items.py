@@ -1161,6 +1161,22 @@ def draw_gui():
     s.ellipse(7.5, 4, 3.4, 1.4, wasser)
     s.dots([(3, 6), (12, 6), (4, 8), (11, 8)], light(wasser, 0.2))
     out["bauwerke"] = s
+
+    # Möbelkatalog: Momos Heft mit einem kleinen Sofa auf dem Umschlag
+    s = Sprite()
+    deckel, seiten = c("#d9744a"), c("#f6ecd2")
+    s.rect(3, 2, 13, 13, deckel)
+    s.rect(4, 13, 13, 14, seiten)
+    s.rect(2, 2, 3, 14, dark(deckel, 0.25))
+    polster, kissen = c("#fbf6ea"), c("#f4b6c2")
+    s.rect(6, 5, 10, 7, polster)
+    s.rect(5, 7, 5, 10, polster)
+    s.rect(11, 7, 11, 10, polster)
+    s.rect(6, 8, 10, 9, kissen)
+    s.rect(6, 10, 10, 10, dark(polster, 0.15))
+    s.set(5, 11, c("#6a4226"))
+    s.set(11, 11, c("#6a4226"))
+    out["katalog"] = s
     return {k: finish(v, shade=k not in ("grabstelle",), outline=k != "grabstelle") for k, v in out.items()}
 
 
@@ -1194,7 +1210,8 @@ def write_java(assets: Path, imgs: dict[str, Image.Image], cat: dict[str, dict])
     for d in (tex, models, defs):
         if d.exists():
             for f in d.iterdir():
-                f.unlink()
+                if f.is_file():                # Unterordner (moebel/) schreibt tools/pack/moebel.py
+                    f.unlink()
         d.mkdir(parents=True, exist_ok=True)
     for key, img in sorted(imgs.items()):
         img.save(tex / f"{key}.png")
@@ -1216,8 +1233,10 @@ def write_bedrock(out: Path, imgs: dict[str, Image.Image]):
         {"resource_pack_name": NS, "texture_name": "atlas.items", "texture_data": data}, indent=2) + "\n", "utf-8")
 
 
-def geyser_mapping(cat: dict[str, dict]) -> dict:
-    """Geyser Custom Items, Mapping-Format 2: ein Eintrag pro Item-Modell auf dem Grundgegenstand."""
+def geyser_mapping(cat: dict[str, dict], extra: list[dict] = ()) -> dict:
+    """Geyser Custom Items, Mapping-Format 2: ein Eintrag pro Item-Modell auf dem Grundgegenstand.
+
+    extra: weitere fertige Einträge, z. B. die Möbel aus tools/pack/moebel.py."""
     defs = []
     for key in sorted(cat):
         entry = {
@@ -1229,11 +1248,11 @@ def geyser_mapping(cat: dict[str, dict]) -> dict:
                                 "display_handheld": cat[key]["gruppe"] == "werkzeug"},
         }
         defs.append(entry)
-    return {"format_version": 2, "items": {BASE_ITEM: defs}}
+    return {"format_version": 2, "items": {BASE_ITEM: defs + list(extra)}}
 
 
-def write_geyser(dist: Path, cat: dict[str, dict]) -> Path:
-    mapping = json.dumps(geyser_mapping(cat), ensure_ascii=False, indent=2) + "\n"
+def write_geyser(dist: Path, cat: dict[str, dict], extra: list[dict] = ()) -> Path:
+    mapping = json.dumps(geyser_mapping(cat, extra), ensure_ascii=False, indent=2) + "\n"
     out = dist / "geyser" / "pfotenhain_items.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(mapping, "utf-8")
@@ -1287,8 +1306,8 @@ def preview(imgs: dict[str, Image.Image], cat: dict[str, dict], out: Path, scale
     img.convert("RGB").save(out)
 
 
-def build(assets: Path, bedrock_out: Path | None, dist: Path) -> dict[str, Image.Image]:
-    """Wird von tools.pack.build aufgerufen."""
+def build(assets: Path, bedrock_out: Path | None, dist: Path, extra_geyser: list[dict] = ()) -> dict[str, Image.Image]:
+    """Wird von tools.pack.build aufgerufen. extra_geyser: Möbel-Einträge für die Geyser-Zuordnung."""
     cat = catalog()
     imgs = draw_all()
     missing = sorted(set(cat) - set(imgs))
@@ -1300,7 +1319,7 @@ def build(assets: Path, bedrock_out: Path | None, dist: Path) -> dict[str, Image
     write_java(assets, imgs, cat)
     if bedrock_out is not None:
         write_bedrock(bedrock_out, imgs)
-    write_geyser(dist, cat)
+    write_geyser(dist, cat, extra_geyser)
     preview(imgs, cat, ROOT / "docs" / "bilder" / "gegenstaende.png")
     return imgs
 

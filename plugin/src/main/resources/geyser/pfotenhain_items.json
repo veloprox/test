@@ -400,6 +400,17 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:katalog",
+        "bedrock_identifier": "pfotenhain:katalog",
+        "display_name": "Möbelkatalog",
+        "bedrock_options": {
+          "icon": "pfotenhain.katalog",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:kaulquappe",
         "bedrock_identifier": "pfotenhain:kaulquappe",
         "display_name": "Kaulquappe",
@@ -911,6 +922,435 @@
         "display_name": "Zitronenfalter",
         "bedrock_options": {
           "icon": "pfotenhain.zitronenfalter",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/bluetenvase",
+        "bedrock_identifier": "pfotenhain:moebel_bluetenvase",
+        "display_name": "Blütenvase",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_bluetenvase",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/blumenampel",
+        "bedrock_identifier": "pfotenhain:moebel_blumenampel",
+        "display_name": "Blumenampel",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_blumenampel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/brotkorb",
+        "bedrock_identifier": "pfotenhain:moebel_brotkorb",
+        "display_name": "Brotkorb",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_brotkorb",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/buddelschiff",
+        "bedrock_identifier": "pfotenhain:moebel_buddelschiff",
+        "display_name": "Buddelschiff",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_buddelschiff",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/buecherregal",
+        "bedrock_identifier": "pfotenhain:moebel_buecherregal",
+        "display_name": "Bücherregal",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_buecherregal",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/buecherstapel",
+        "bedrock_identifier": "pfotenhain:moebel_buecherstapel",
+        "display_name": "Bücherstapel",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_buecherstapel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/fensterblatt",
+        "bedrock_identifier": "pfotenhain:moebel_fensterblatt",
+        "display_name": "Fensterblatt",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_fensterblatt",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/flickenteppich",
+        "bedrock_identifier": "pfotenhain:moebel_flickenteppich",
+        "display_name": "Flickenteppich",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_flickenteppich",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/globus",
+        "bedrock_identifier": "pfotenhain:moebel_globus",
+        "display_name": "Globus",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_globus",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/haengelampe",
+        "bedrock_identifier": "pfotenhain:moebel_haengelampe",
+        "display_name": "Hängelampe",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_haengelampe",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/herd",
+        "bedrock_identifier": "pfotenhain:moebel_herd",
+        "display_name": "Küchenherd",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_herd",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/huettentisch",
+        "bedrock_identifier": "pfotenhain:moebel_huettentisch",
+        "display_name": "Hüttentisch",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_huettentisch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kaktus",
+        "bedrock_identifier": "pfotenhain:moebel_kaktus",
+        "display_name": "Kaktus",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kaktus",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kaminofen",
+        "bedrock_identifier": "pfotenhain:moebel_kaminofen",
+        "display_name": "Kaminofen",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kaminofen",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kirsch_bett",
+        "bedrock_identifier": "pfotenhain:moebel_kirsch_bett",
+        "display_name": "Kirschholzbett",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kirsch_bett",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kirsch_kommode",
+        "bedrock_identifier": "pfotenhain:moebel_kirsch_kommode",
+        "display_name": "Kirschholzkommode",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kirsch_kommode",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kirsch_sofa",
+        "bedrock_identifier": "pfotenhain:moebel_kirsch_sofa",
+        "display_name": "Kirschholzsofa",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kirsch_sofa",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kirsch_stuhl",
+        "bedrock_identifier": "pfotenhain:moebel_kirsch_stuhl",
+        "display_name": "Kirschholzstuhl",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kirsch_stuhl",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kirsch_tisch",
+        "bedrock_identifier": "pfotenhain:moebel_kirsch_tisch",
+        "display_name": "Kirschholztisch",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kirsch_tisch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/korbsessel",
+        "bedrock_identifier": "pfotenhain:moebel_korbsessel",
+        "display_name": "Korbsessel",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_korbsessel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kuechenschrank",
+        "bedrock_identifier": "pfotenhain:moebel_kuechenschrank",
+        "display_name": "Küchenschrank",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kuechenschrank",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/laeufer",
+        "bedrock_identifier": "pfotenhain:moebel_laeufer",
+        "display_name": "Läufer",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_laeufer",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/landschaftsbild",
+        "bedrock_identifier": "pfotenhain:moebel_landschaftsbild",
+        "display_name": "Landschaftsbild",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_landschaftsbild",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/leselampe",
+        "bedrock_identifier": "pfotenhain:moebel_leselampe",
+        "display_name": "Leselampe",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_leselampe",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/lichterkette",
+        "bedrock_identifier": "pfotenhain:moebel_lichterkette",
+        "display_name": "Lichterkette",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_lichterkette",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/liegestuhl",
+        "bedrock_identifier": "pfotenhain:moebel_liegestuhl",
+        "display_name": "Liegestuhl",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_liegestuhl",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/muschellampe",
+        "bedrock_identifier": "pfotenhain:moebel_muschellampe",
+        "display_name": "Muschellampe",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_muschellampe",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/ohrensessel",
+        "bedrock_identifier": "pfotenhain:moebel_ohrensessel",
+        "display_name": "Ohrensessel",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_ohrensessel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/pfotenbild",
+        "bedrock_identifier": "pfotenhain:moebel_pfotenbild",
+        "display_name": "Pfotenbild",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_pfotenbild",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/pfotenteppich",
+        "bedrock_identifier": "pfotenhain:moebel_pfotenteppich",
+        "display_name": "Pfotenteppich",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_pfotenteppich",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/rettungsring",
+        "bedrock_identifier": "pfotenhain:moebel_rettungsring",
+        "display_name": "Rettungsring",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_rettungsring",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/schreibtisch",
+        "bedrock_identifier": "pfotenhain:moebel_schreibtisch",
+        "display_name": "Schreibtisch",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_schreibtisch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/stammhocker",
+        "bedrock_identifier": "pfotenhain:moebel_stammhocker",
+        "display_name": "Baumstammhocker",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_stammhocker",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/standuhr",
+        "bedrock_identifier": "pfotenhain:moebel_standuhr",
+        "display_name": "Standuhr",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_standuhr",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/strandtischchen",
+        "bedrock_identifier": "pfotenhain:moebel_strandtischchen",
+        "display_name": "Strandtischchen",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_strandtischchen",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/sturmlaterne",
+        "bedrock_identifier": "pfotenhain:moebel_sturmlaterne",
+        "display_name": "Sturmlaterne",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_sturmlaterne",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/teekanne",
+        "bedrock_identifier": "pfotenhain:moebel_teekanne",
+        "display_name": "Teekanne",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_teekanne",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/tulpentopf",
+        "bedrock_identifier": "pfotenhain:moebel_tulpentopf",
+        "display_name": "Tulpentopf",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_tulpentopf",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/wanduhr",
+        "bedrock_identifier": "pfotenhain:moebel_wanduhr",
+        "display_name": "Wanduhr",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_wanduhr",
           "allow_offhand": true,
           "display_handheld": false
         }

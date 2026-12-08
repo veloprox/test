@@ -20,6 +20,8 @@
 #   figuren.mira.stadtnote.4     wenn die eigene Stadt im Stadtbericht zum ersten Mal 4 Pfoten hat
 #   figuren.mira.stadtnote.5     … und wenn sie zum ersten Mal 5 Pfoten hat
 #   figuren.<figur>.fest.<fest>  zu einem Fest aus feste.yml (einmal pro Fest und Jahr)
+#   figuren.momo.bestellung      Paket mit Möbeln aus Momos Katalog ({moebel}: „Kirschholzstuhl“ oder
+#                                „4× Kirschholzstuhl“); das Möbel legt das Plugin selbst bei
 #   bewohner.<c>.dank            manchmal nach einem tollen oder guten Geschenk
 #   bewohner.<c>.antwort         Antwort auf einen Brief des Spielers
 #   bewohner.<c>.geburtstag      am Geburtstag des Spielers (ab „Bekannte“)
@@ -27,6 +29,7 @@
 #
 # Platzhalter: {spieler} {npc} {meine_stadt} {stadt} {jahr} {datum} {spruch} {nachbar}
 #              {runden} {runden_sonntag} (wann Otto kommt, aus config.yml: post)
+#              {moebel} (nur in figuren.momo.bestellung)
 # Die Icons der Dialogschrift ({eichel}, {herz} …) gehen in Büchern nicht.
 
 figuren:
@@ -80,6 +83,20 @@ figuren:
         seiten:
           - "Hallo {spieler} …\n\ndie Kirschbäume … blühen wieder. Ich habe … ganz lange … zugeschaut. Fast eine Woche. Es war … wunderschön."
           - "Hier ist … ein kleiner Kirschbaum … für deine Stadt. Pflanz ihn … an einen sonnigen Platz. Und dann … hab Geduld. So wie ich.\n\nJuniper"
+  momo:
+    bestellung:
+      - titel: "Ein Paket von Momo"
+        seiten:
+          - "Hallo {spieler} …\n\nhier ist deine Bestellung: {moebel}. Ich hab alles selbst gebaut. Kiko hat das Packpapier ausgesucht. Er sagt, es ist braun. Ich finde, es ist eher Haselnuss."
+          - "Stell es dorthin, wo morgens die Sonne hinfällt. Möbel mögen das.\n\nSteht es schief: schleichen und Rechtsklick, dann dreht es sich.\n\nLiebe Grüße,\ndeine Momo"
+      - titel: "Aus der Möbelecke"
+        seiten:
+          - "Hallo {spieler}.\n\nIn diesem Paket: {moebel}. Ich hab beim Bauen ganz leise gesummt, damit es gemütlich wird. Kiko sagt, das macht keinen Unterschied. Ich glaube schon."
+          - "Willst du umräumen? Ein Linksklick packt es wieder ein. Ich räume auch oft um. Meistens nachts, wenn Kiko schläft.\n\nLiebe Grüße,\ndeine Momo"
+      - titel: "Frisch aus der Werkstatt"
+        seiten:
+          - "Hallo {spieler} …\n\nOtto wollte wissen, warum das Paket so gut riecht. Das ist frisches Holz. Und ein bisschen Kekse. Drin ist: {moebel}."
+          - "Bevor ich es eingepackt hab, hab ich es nach Farben sortiert. Es war nur eine Farbe. Aber man weiß ja nie.\n\nLiebe Grüße,\ndeine Momo"
 
 bewohner:
   gemuetlich:

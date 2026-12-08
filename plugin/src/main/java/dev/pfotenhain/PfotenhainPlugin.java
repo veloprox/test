@@ -25,6 +25,10 @@ import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.klang.SoundCatalog;
+import dev.pfotenhain.moebel.Moebel;
+import dev.pfotenhain.moebel.MoebelKatalog;
+import dev.pfotenhain.moebel.MoebelMenue;
+import dev.pfotenhain.moebel.MoebelService;
 import dev.pfotenhain.museum.MuseumService;
 import dev.pfotenhain.musik.AmbienceDirector;
 import dev.pfotenhain.musik.MusicDirector;
@@ -91,6 +95,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -106,7 +111,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             "dialoge/bewohner/grummelig.yml", "dialoge/bewohner/schick.yml", "dialoge/bewohner/froehlich.yml",
             "dialoge/bewohner/fuersorglich.yml");
     private static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml",
-            "briefe.yml", "feste.yml", "projekte.yml");
+            "briefe.yml", "feste.yml", "projekte.yml", "moebel.yml");
+    /** Geyser-Zuordnungen im Plugin (Gegenstände und Möbel-Blöcke für Bedrock). */
+    private static final List<String> GEYSER = List.of("pfotenhain_items.json", "pfotenhain_moebel.json");
     /** Miras Kommentar zum Stadtbericht, je nach Pfoten (1 bis 5). */
     private static final List<String> BERICHT = List.of("mira.bericht.1", "mira.bericht.2", "mira.bericht.3",
             "mira.bericht.4", "mira.bericht.5");
@@ -150,6 +157,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private ProjektService projekte;
     private TafelService tafel;
     private BerichtService berichte;
+    private MoebelKatalog moebelKatalog = MoebelKatalog.leer();
+    private MoebelService moebel;
+    private MoebelMenue moebelMenue;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
@@ -199,10 +209,12 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
         // Gegenstände, Geld, Läden
         catalog = ladeKatalog();
+        moebelKatalog = ladeMoebel();
         items = new ItemFactory(this, catalog);
         geldbeutel = new Geldbeutel(staende, sounds, dialogs::inDialog);
         laeden = new LadenService(items, geldbeutel, ladeLaeden(), this::heute);
         laeden.nachVerkauf(this::nachVerkauf);
+        laeden.nachKauf(this::nachKauf);
         fang = new Fang(staende, dialogs);
         boolean sued = config.southernHemisphere();
 
@@ -266,8 +278,19 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             tafel.nachAnkunft(p, s);
         });
         sitze = new SitzService(this, pfotenhainWelt, dialogs::inDialog);
+        boolean sitzen = getConfig().getBoolean("sitzen.aktiv", true);
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte,
+        // Eigene Möbel: aufstellen, drehen, sitzen, Lampen; Momos Katalog mit Bestellung per Post
+        moebel = new MoebelService(this, staedte, moebelKatalog, items, geldbeutel, platform, staende, sitzen ? sitze : null,
+                p -> time.moment(p).time(), dialogs::inDialog,
+                getConfig().getInt("moebel.hoechstens", MoebelService.HOECHSTENS));
+        moebelMenue = new MoebelMenue(moebel, items, geldbeutel, staende, staedte, post);
+        haus.nachUmbau(moebel::pruefen);
+        // Möbel und Bauprojekte kommen sich nicht in die Quere
+        moebel.baustelle(projekte::baustelleOderBauwerk);
+        projekte.moebelImWeg(moebel::geschuetzt);
+
+        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
                 new StadtSchutz(staedte, this::eigeneFigur, b -> projekte.istKasse(b) || tafel.istTafel(b)),
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
@@ -288,7 +311,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, feste, 100L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, projekte, 80L, 4L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, berichte, 100L, 20L));
-        if (getConfig().getBoolean("sitzen.aktiv", true)) {
+        moebel.start();
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, moebel, 20L, 2L));
+        if (sitzen) {
             registrieren(sitze);
             tasks.add(Bukkit.getScheduler().runTaskTimer(this, sitze, 20L, 20L));
         }
@@ -319,6 +344,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (museum != null) museum.entfernenAlle();
         if (bewohner != null) bewohner.entfernenAlle();
         if (sitze != null) sitze.alleAufstehen();
+        if (moebel != null) moebel.stop();
         if (staedte != null) staedte.stop();
         if (post != null) post.stop();
         if (feste != null) feste.stop();
@@ -459,6 +485,27 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         return k;
     }
 
+    /** Möbel aus moebel.yml mit den Modelldaten aus dem Plugin; jedes Möbel ist auch ein Gegenstand. */
+    private MoebelKatalog ladeMoebel() {
+        List<String> probleme = new ArrayList<>();
+        MoebelKatalog k;
+        try (InputStream in = getResource("moebel-modelle.json")) {
+            if (in == null) {
+                getLogger().warning("moebel-modelle.json fehlt im Plugin: Es gibt keine Möbel.");
+                return MoebelKatalog.leer();
+            }
+            k = MoebelKatalog.laden(yaml("moebel.yml"), new InputStreamReader(in, StandardCharsets.UTF_8), probleme);
+        } catch (IOException | RuntimeException e) {
+            getLogger().warning("Möbel: " + e.getMessage());
+            return MoebelKatalog.leer();
+        }
+        for (Moebel m : k.alle()) {
+            catalog.hinzufuegen(new ItemDef(m.id(), m.name(), m.genus(), ItemDef.Gruppe.MOEBEL, m.ankauf(), 16, m.text()), probleme);
+        }
+        probleme.forEach(p -> getLogger().warning("Möbel: " + p));
+        return k;
+    }
+
     private BewohnerKatalog ladeBewohner() {
         List<String> probleme = new ArrayList<>();
         BewohnerKatalog k = BewohnerKatalog.laden(yaml("bewohner.yml"), probleme);
@@ -497,26 +544,40 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         List<String> probleme = new ArrayList<>();
         Laden.Katalog k = Laden.Katalog.load(yaml("laden.yml"), id -> catalog.item(id).isPresent(), probleme);
         probleme.forEach(p -> getLogger().warning("Läden: " + p));
-        return k;
+        // Momos Möbelecke: jeden Tag andere Möbel aus moebel.yml (laden.yml darf sie überschreiben)
+        if (moebelKatalog.groesse() == 0 || k.laeden().containsKey(MoebelService.LADEN)) return k;
+        Map<String, Laden> mit = new LinkedHashMap<>(k.laeden());
+        mit.put(MoebelService.LADEN, MoebelService.moebelecke(moebelKatalog));
+        return new Laden.Katalog(Collections.unmodifiableMap(mit), k.ankauf());
     }
 
-    /** Legt die Geyser-Zuordnung der eigenen Gegenstände in Geysers Ordner, falls Geyser da ist. */
+    /**
+     * Legt die Geyser-Zuordnungen (Gegenstände und Möbel-Blöcke) in Geysers Ordner custom_mappings,
+     * falls Geyser da ist.
+     */
     private void geyserZuordnung() {
         for (String ordner : List.of("Geyser-Spigot", "Geyser-Paper", "Geyser")) {
             Path geyser = getDataFolder().toPath().getParent().resolve(ordner);
             if (!Files.isDirectory(geyser)) continue;
-            Path ziel = geyser.resolve("custom_mappings").resolve("pfotenhain_items.json");
-            try (InputStream in = getResource("geyser/pfotenhain_items.json")) {
-                if (in == null) return;
-                byte[] neu = in.readAllBytes();
-                if (Files.exists(ziel) && Arrays.equals(Files.readAllBytes(ziel), neu)) return;
-                Files.createDirectories(ziel.getParent());
-                Path tmp = ziel.resolveSibling("pfotenhain_items.json.tmp");
-                Files.write(tmp, neu);
-                Files.move(tmp, ziel, StandardCopyOption.REPLACE_EXISTING);
-                getLogger().info("Geyser-Zuordnung der Gegenstände nach " + ziel + " kopiert. Geyser einmal neu starten, damit Bedrock sie sieht.");
-            } catch (IOException e) {
-                getLogger().warning("Konnte die Geyser-Zuordnung nicht kopieren: " + e.getMessage());
+            List<String> kopiert = new ArrayList<>();
+            for (String datei : GEYSER) {
+                Path ziel = geyser.resolve("custom_mappings").resolve(datei);
+                try (InputStream in = getResource("geyser/" + datei)) {
+                    if (in == null) continue;
+                    byte[] neu = in.readAllBytes();
+                    if (Files.exists(ziel) && Arrays.equals(Files.readAllBytes(ziel), neu)) continue;
+                    Files.createDirectories(ziel.getParent());
+                    Path tmp = ziel.resolveSibling(datei + ".tmp");
+                    Files.write(tmp, neu);
+                    Files.move(tmp, ziel, StandardCopyOption.REPLACE_EXISTING);
+                    kopiert.add(datei);
+                } catch (IOException e) {
+                    getLogger().warning("Konnte die Geyser-Zuordnung " + datei + " nicht kopieren: " + e.getMessage());
+                }
+            }
+            if (!kopiert.isEmpty()) {
+                getLogger().info("Geyser-Zuordnung " + String.join(" und ", kopiert) + " nach " + geyser.resolve("custom_mappings")
+                        + " kopiert. Geyser einmal neu starten, damit Bedrock sie sieht.");
             }
             return;
         }
@@ -533,6 +594,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         v.put("kredit", Eicheln.format(stand.kredit()));
         v.put("zinssatz", bank.zinssatz());
         v.putAll(post.platzhalter());
+        long moebelBekannt = moebelKatalog.alle().stream().filter(m -> stand.kenntMoebel(m.id())).count();
+        v.put("moebel_katalog", moebelBekannt + " von " + moebelKatalog.groesse());
         return v;
     }
 
@@ -550,6 +613,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 mitFigur(p, "kiko.verkauft", "kiko", Map.of("erloes", Eicheln.format(erloes)));
             }
         });
+    }
+
+    /** Nach einem Kauf im Laden: Möbel kommen in den Katalog. */
+    private void nachKauf(Player p, Laden.Angebot a) {
+        if (moebel != null && a.item() != null) moebelKatalog.moebel(a.item()).ifPresent(m -> moebel.entdecken(p, m));
     }
 
     private void nachGruendung(Player p, Stadt s) {
@@ -713,6 +781,16 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             case "haus" -> haus.aktion(p, arg);
             case "bank" -> bank.aktion(p, arg);
             case "post" -> post.aktion(p, arg);
+            case "moebel" -> {
+                if (teile.length >= 1 && teile[0].equals("katalog")) {
+                    dialogs.end(p, true);
+                    Bukkit.getScheduler().runTask(this, () -> {
+                        if (p.isOnline()) moebelMenue.oeffnen(p);
+                    });
+                } else {
+                    getLogger().warning("Dialog-Aktion moebel: erwartet \"katalog\": " + action);
+                }
+            }
             case "eicheln" -> {
                 try {
                     geldbeutel.geben(p, Long.parseLong(arg));
@@ -744,7 +822,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private boolean eigeneFigur(Entity e) {
         return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || fossilien.istGrabstelle(e) || bewohner.istBewohner(e)
-                || berichte.istTreibgut(e);
+                || berichte.istTreibgut(e) || (moebel != null && moebel.istMoebel(e));
     }
 
     private void saveIfMissing(String resource) {
@@ -913,6 +991,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public BerichtService berichte() {
         return berichte;
+    }
+
+    public MoebelService moebel() {
+        return moebel;
+    }
+
+    public MoebelMenue moebelMenue() {
+        return moebelMenue;
     }
 
     public Optional<Stadt> stadt(Player p) {

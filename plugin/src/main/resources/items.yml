@@ -131,3 +131,5 @@ gui:
     name: Stadtbericht
   bauwerke:
     name: Bauwerke
+  katalog:
+    name: Möbelkatalog

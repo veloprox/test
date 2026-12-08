@@ -67,6 +67,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -108,6 +109,7 @@ public final class ProjektService implements Listener, Runnable {
     private final Map<UUID, Map<Long, String>> schutz = new HashMap<>();
     private BiConsumer<Player, Stadt> zurMappe = (p, s) -> { };
     private Consumer<Stadt> geaendert = s -> { };
+    private Predicate<Block> moebelImWeg = b -> false;
     private long ticks;
 
     /** Ein Versuch, mit dem Bauschild abzustecken: wo, und wenn es nicht geht, warum. */
@@ -160,6 +162,16 @@ public final class ProjektService implements Listener, Runnable {
     }
 
     /** Wird aufgerufen, wenn sich Baustelle oder Bauwerke einer Stadt ändern (z. B. für die Tafel). */
+    /** Steht an diesem Block ein Möbel (oder hängt eines daran)? Dann geht dort keine Baustelle hin. */
+    public void moebelImWeg(Predicate<Block> p) {
+        this.moebelImWeg = p;
+    }
+
+    /** Gehört der Block zu einem Bauwerk, zur Tafel oder zur Baustelle, auf der Bruno bald baut? */
+    public boolean baustelleOderBauwerk(Block b) {
+        return staedte.istStadtwelt(b.getWorld()) && (geschuetzt(b) != null || aufBaustelle(b));
+    }
+
     public void beiAenderung(Consumer<Stadt> r) {
         this.geaendert = r;
     }
@@ -263,6 +275,7 @@ public final class ProjektService implements Listener, Runnable {
             if (!w.isChunkLoaded(wx >> 4, wz >> 4)) return "Komm etwas näher heran.";
             Block b = w.getBlockAt(wx, e.y() + c[1], wz);
             if (b.getState(false) instanceof TileState) return "Da steht etwas im Weg.";
+            if (moebelImWeg.test(b)) return "Da steht ein Möbelstück im Weg.";
             if (c[1] == 0) {
                 boolean fluss = l.feld(rx, rz) == StadtLayout.Feld.FLUSS;
                 if (!fluss && !b.getType().isSolid()) return "Der Boden ist dort nicht eben.";

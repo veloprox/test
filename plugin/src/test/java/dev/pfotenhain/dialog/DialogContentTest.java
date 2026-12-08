@@ -58,6 +58,8 @@ class DialogContentTest {
     private static final Set<String> HAUS = Set.of("angebot", "ausbauen", "stand");
     private static final Set<String> BANK = Set.of("konto", "stand");
     private static final Set<String> POST = Set.of("schreiben", "abholen", "papier");
+    /** Unterbefehle von moebel: (siehe PfotenhainPlugin#extraAction). */
+    private static final Set<String> MOEBEL = Set.of("katalog");
     /** Gespräche, die jeder Charakter braucht, weil das Plugin sie startet oder dorthin weiterleitet. */
     private static final List<String> BEWOHNER_PFLICHT = List.of("kennenlernen", "gruss", "fragen", "fragen.noch",
             "tschuess", "schlaf", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
@@ -105,7 +107,9 @@ class DialogContentTest {
         varsBedrock.putAll(Platzhalter.BEISPIELE);
         ConfigurationSection laeden = YamlConfiguration.loadConfiguration(RES.resolve("laden.yml").toFile())
                 .getConfigurationSection("laeden");
-        shops = laeden == null ? Set.of() : laeden.getKeys(false);
+        shops = new java.util.HashSet<>(laeden == null ? Set.of() : laeden.getKeys(false));
+        // Momos Möbelecke legt das Plugin selbst an (aus moebel.yml)
+        shops.add(dev.pfotenhain.moebel.MoebelService.LADEN);
         catalog = ItemCatalog.load(YamlConfiguration.loadConfiguration(RES.resolve("items.yml").toFile()),
                 YamlConfiguration.loadConfiguration(RES.resolve("kreaturen.yml").toFile()), new ArrayList<>());
         codeDialogs = codeDialogs();
@@ -378,6 +382,7 @@ class DialogContentTest {
             case "haus" -> HAUS.contains(arg);
             case "bank" -> BANK.contains(arg);
             case "post" -> POST.contains(arg);
+            case "moebel" -> MOEBEL.contains(arg);
             case "item" -> {
                 String[] a = arg.split("\\s+");
                 yield catalog.item(a[0]).isPresent() && (a.length == 1 || (a.length == 2 && a[1].matches("[1-9][0-9]?")));

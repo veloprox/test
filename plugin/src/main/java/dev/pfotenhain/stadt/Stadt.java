@@ -3,6 +3,7 @@ package dev.pfotenhain.stadt;
 import dev.pfotenhain.gemeinde.Gemeinde;
 import dev.pfotenhain.haus.Ausstattung;
 import dev.pfotenhain.haus.Hausstufe;
+import dev.pfotenhain.moebel.Einrichtung;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -77,6 +78,7 @@ public final class Stadt {
     private boolean hausNeuigkeit;
     private Ausstattung ausstattung = new Ausstattung();
     private final Gemeinde gemeinde = new Gemeinde();
+    private final Einrichtung einrichtung = new Einrichtung();
 
     public Stadt(UUID besitzer, String besitzerName, String name, Parzellen.Zelle zelle, LocalDate gegruendet,
                  Tor tor, String dach, String wand) {
@@ -169,6 +171,11 @@ public final class Stadt {
     /** Bauwerke, Charta, Stadtbericht, Treibgut und Stadttafel (seit 0.6). */
     public Gemeinde gemeinde() {
         return gemeinde;
+    }
+
+    /** Die aufgestellten Möbel, drinnen und draußen (seit 0.7). */
+    public Einrichtung einrichtung() {
+        return einrichtung;
     }
 
     public boolean darfBesuchen(UUID id) {

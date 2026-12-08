@@ -49,6 +49,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -73,6 +74,7 @@ public final class HausService implements Listener, Runnable {
     private final long[] preise;
     private final Set<UUID> imBau = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
+    private Consumer<Stadt> nachUmbau = s -> { };
 
     public HausService(Plugin plugin, StadtService staedte, SpielstandService staende, Geldbeutel beutel,
                        DialogEngine dialogs, Supplier<LocalDate> spieltag) {
@@ -84,6 +86,19 @@ public final class HausService implements Listener, Runnable {
         this.dialogs = dialogs;
         this.spieltag = spieltag;
         this.preise = Hausstufe.preise(plugin.getConfig().getLongList("haus.preise"));
+    }
+
+    /** Wird nach jedem Umbau der Innenräume aufgerufen (z. B. damit Möbel, die im Weg sind, ins Lager kommen). */
+    public void nachUmbau(Consumer<Stadt> c) {
+        this.nachUmbau = c;
+    }
+
+    private void umgebaut(Stadt s) {
+        try {
+            nachUmbau.accept(s);
+        } catch (RuntimeException ex) {
+            log.log(Level.WARNING, "Nach dem Umbau bei " + s.besitzerName() + " ging etwas schief", ex);
+        }
     }
 
     public long preis(Hausstufe s) {
@@ -209,6 +224,7 @@ public final class HausService implements Listener, Runnable {
                 }
                 boolean sachen = !fund.isEmpty();
                 staedte.innenraumBauen(s, s.hausStufe(), fund);
+                umgebaut(s);
                 staedte.speichern();
                 Player besitzer = Bukkit.getPlayer(s.besitzer());
                 if (umzug && sachen && besitzer != null) {
@@ -420,6 +436,7 @@ public final class HausService implements Listener, Runnable {
                 int draussen = staedte.innenraumBauen(s, innen, fund);
                 s.ausgebaut(nach);
                 s.innenStufe(innen);
+                umgebaut(s);
                 Player besitzer = Bukkit.getPlayer(s.besitzer());
                 s.hausNeuigkeit(besitzer == null || !staedte.istStadtwelt(besitzer.getWorld()));
                 staedte.speichern();

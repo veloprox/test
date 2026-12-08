@@ -82,11 +82,12 @@ staedte:
   # Vorlage führt in die Innenräume. Stufen ohne Datei nehmen das eingebaute Haus. Der Versatz
   # schiebt die Vorlagen nach oben oder unten, z. B. -1, wenn sie ein Fundament unter dem Boden haben.
   vorlage-versatz: 0
-  # Liegt beim Gründen in der Truhe im neuen Haus: Pfotenhain-Gegenstände (items.yml) oder
-  # Minecraft-Materialien, optional mit Anzahl. Mira erwähnt im Dialog Angel, Netz und Schaufel.
+  # Liegt beim Gründen in der Truhe im neuen Haus: Pfotenhain-Gegenstände (items.yml), Möbel
+  # (moebel.yml) oder Minecraft-Materialien, optional mit Anzahl. Mira erwähnt im Dialog Angel, Netz
+  # und Schaufel.
   umzugsgeschenk:
     eicheln: 1000
-    gegenstaende: ["netz", "FISHING_ROD", "STONE_SHOVEL", "BREAD 8"]
+    gegenstaende: ["netz", "FISHING_ROD", "STONE_SHOVEL", "BREAD 8", "stammhocker", "sturmlaterne"]
   # Das Dorf mit Rathaus, Laden und Museum: Ziel von /pfote dorf und vom Bahnhof aus.
   # Leer = Spawn der Hauptwelt. Im Spiel setzen mit /pfote dorf setzen. Eine Glocke in der Nähe
   # (bis 8 Blöcke) öffnet beim Läuten den Fahrplan, genau wie die Glocke am Bahnhof jeder Stadt.
@@ -151,6 +152,11 @@ sitzen:
   # In den Pfotenhain-Welten mit leerer Hand auf Treppen und Stufen setzen (Rechtsklick, auf Bedrock
   # antippen). Aufstehen mit Schleichen.
   aktiv: true
+
+moebel:
+  # Eigene Möbel aus moebel.yml, drinnen und draußen in der eigenen Stadt: Rechtsklick stellt auf,
+  # Linksklick packt ein, Schleichen + Rechtsklick dreht. Höchstens so viele Möbel pro Stadt.
+  hoechstens: 400
 
 gemuetlich:
   # In den Pfotenhain-Welten (stadt.welten und die Stadtwelt) gibt es keinen Hunger …

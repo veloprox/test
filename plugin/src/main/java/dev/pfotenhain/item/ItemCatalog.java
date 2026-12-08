@@ -100,6 +100,20 @@ public final class ItemCatalog {
         }
     }
 
+    /**
+     * Fügt einen Gegenstand hinzu, der nicht aus items.yml kommt (Möbel aus moebel.yml).
+     *
+     * @return false, wenn die ID schon vergeben ist
+     */
+    public boolean hinzufuegen(ItemDef def, List<String> problems) {
+        if (items.containsKey(def.id())) {
+            problems.add("doppelte ID " + def.id());
+            return false;
+        }
+        items.put(def.id(), def);
+        return true;
+    }
+
     public Optional<ItemDef> item(String id) {
         return Optional.ofNullable(items.get(id));
     }

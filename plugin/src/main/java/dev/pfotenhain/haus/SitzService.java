@@ -30,13 +30,14 @@ import org.bukkit.plugin.Plugin;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 /**
- * Hinsetzen: Rechtsklick mit leerer Hand auf eine untere Treppe oder Stufe, aufstehen mit Schleichen.
- * Der Sitz ist ein unsichtbarer Rüstungsständer ohne Größe (den kennt auch Bedrock über Geyser).
- * Minecraft setzt Reiter so, dass sie genau auf der Höhe des Reittiers sitzen; der Sitz steht deshalb
- * auf der Sitzfläche (eine halbe Blockhöhe).
+ * Hinsetzen: Rechtsklick mit leerer Hand auf eine untere Treppe oder Stufe (oder auf ein Möbel mit
+ * Sitzfläche, siehe {@link #sitzen}), aufstehen mit Schleichen. Der Sitz ist ein unsichtbarer
+ * Rüstungsständer ohne Größe (den kennt auch Bedrock über Geyser). Minecraft setzt Reiter so, dass sie
+ * genau auf der Höhe des Reittiers sitzen; der Sitz steht deshalb auf der Sitzfläche.
  */
 public final class SitzService implements Listener, Runnable {
 
@@ -50,7 +51,11 @@ public final class SitzService implements Listener, Runnable {
     private final NamespacedKey sitzKey;
     private final Map<UUID, Sitz> sitze = new HashMap<>();
 
-    private record Sitz(ArmorStand stand, Block block, Location zurueck) {
+    /**
+     * @param platz   was besetzt ist: der Block einer Treppe oder ein Schlüssel für einen Möbelsitz
+     * @param gueltig gibt es den Sitz noch? (Treppe abgebaut, Möbel weggeräumt)
+     */
+    private record Sitz(ArmorStand stand, Object platz, Location zurueck, BooleanSupplier gueltig) {
     }
 
     /**
@@ -104,17 +109,36 @@ public final class SitzService implements Listener, Runnable {
         if (!sitzflaeche(d)) return;
         if (p.getEyeLocation().distanceSquared(b.getLocation().add(0.5, 0.5, 0.5)) > REICHWEITE * REICHWEITE) return;
         if (!b.getRelative(BlockFace.UP).isPassable()) return;
-        if (sitze.values().stream().anyMatch(s -> s.block().equals(b))) return;
+        if (besetzt(b)) return;
         e.setCancelled(true);
-        setzen(p, b, d);
+        setzen(p, b.getLocation().add(0.5, 0.5, 0.5), blickrichtung(d), b, () -> sitzflaeche(b.getBlockData()));
     }
 
-    private void setzen(Player p, Block b, BlockData d) {
-        Location ort = b.getLocation().add(0.5, 0.5, 0.5);
-        Float blick = blickrichtung(d);
+    /** Sitzt dort schon jemand? */
+    public boolean besetzt(Object platz) {
+        return sitze.values().stream().anyMatch(s -> s.platz().equals(platz));
+    }
+
+    /**
+     * Setzt einen Spieler auf einen Möbelsitz.
+     *
+     * @param ort     Mitte der Sitzfläche
+     * @param blick   Blickrichtung (yaw) im Sitzen
+     * @param platz   Schlüssel des Sitzes (zwei Spieler können nicht auf demselben sitzen)
+     * @param gueltig gibt es das Möbel noch?
+     * @return false, wenn der Sitz besetzt ist oder der Spieler gerade nicht kann
+     */
+    public boolean sitzen(Player p, Location ort, float blick, Object platz, BooleanSupplier gueltig) {
+        if (!erlaubt.test(ort.getWorld()) || beschaeftigt.test(p) || sitzt(p) || besetzt(platz)) return false;
+        if (p.isInsideVehicle() || p.isGliding()) return false;
+        return setzen(p, ort, blick, platz, gueltig);
+    }
+
+    private boolean setzen(Player p, Location sitz, Float blick, Object platz, BooleanSupplier gueltig) {
+        Location ort = sitz.clone();
         ort.setYaw(blick != null ? blick : p.getLocation().getYaw());
         Location zurueck = p.getLocation();
-        ArmorStand stand = b.getWorld().spawn(ort, ArmorStand.class, a -> {
+        ArmorStand stand = ort.getWorld().spawn(ort, ArmorStand.class, a -> {
             a.setMarker(true);
             a.setInvisible(true);
             a.setGravity(false);
@@ -127,15 +151,16 @@ public final class SitzService implements Listener, Runnable {
         });
         if (!stand.addPassenger(p)) {
             stand.remove();
-            return;
+            return false;
         }
-        sitze.put(p.getUniqueId(), new Sitz(stand, b, zurueck));
+        sitze.put(p.getUniqueId(), new Sitz(stand, platz, zurueck, gueltig));
         if (blick != null) {
             // auf Treppen nach vorn schauen, weg von der Lehne (Augen sitzend etwa 1 Block über dem Sitz)
             double rad = Math.toRadians(blick);
             p.lookAt(ort.getX() - Math.sin(rad) * 4, ort.getY() + 1.0, ort.getZ() + Math.cos(rad) * 4, LookAnchor.EYES);
         }
         p.sendActionBar(Component.text("Aufstehen: Schleichen", HINWEIS));
+        return true;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -174,6 +199,20 @@ public final class SitzService implements Listener, Runnable {
         p.teleport(s.zurueck());
     }
 
+    /** Alle, die auf einem dieser Plätze sitzen, stehen auf (z. B. weil das Möbel weggeräumt wird). */
+    public void aufstehen(Predicate<Object> plaetze) {
+        for (Map.Entry<UUID, Sitz> eintrag : Map.copyOf(sitze).entrySet()) {
+            if (!plaetze.test(eintrag.getValue().platz())) continue;
+            Player p = plugin.getServer().getPlayer(eintrag.getKey());
+            if (p != null) {
+                aufstehen(p);
+            } else {
+                sitze.remove(eintrag.getKey());
+                eintrag.getValue().stand().remove();
+            }
+        }
+    }
+
     /** Jede Sekunde: Ist der Sitz weg (abgebaut, Spieler abgestiegen), aufräumen. */
     @Override
     public void run() {
@@ -181,7 +220,7 @@ public final class SitzService implements Listener, Runnable {
             Sitz s = eintrag.getValue();
             Player p = plugin.getServer().getPlayer(eintrag.getKey());
             boolean ok = p != null && s.stand().isValid() && s.stand().getPassengers().contains(p)
-                    && sitzflaeche(s.block().getBlockData());
+                    && s.gueltig().getAsBoolean();
             if (ok) continue;
             if (p != null) {
                 aufstehen(p);

@@ -1,7 +1,8 @@
 # Kiko & Momo, Rote-Panda-Geschwister. Der Laden wächst mit der Stadt.
 # Kiko: der Große, flink, liebt Preisschilder und gute Angebote. Verkauft Werkzeug, Möbel und
 #       Kleinkram (laden.yml) und kauft alles an, was man fängt, findet oder erntet.
-# Momo: die Kleine, verträumt, sortiert alles nach Farben und schläft gern im Kissenregal.
+# Momo: die Kleine, verträumt, sortiert alles nach Farben und schläft gern im Kissenregal. Baut in
+#       ihrer Möbelecke Möbel (moebel.yml) und malt alles, was man einmal hatte, in den Katalog.
 
 # ---- Kennenlernen --------------------------------------------------------------------------------
 
@@ -139,7 +140,7 @@ kiko.fragen:
 kiko.waren:
   sprecher: kiko
   seiten:
-    - "Netze, Angeln und Schaufeln gibt es immer! Dazu jeden Tag neue Angebote: Laternen, Möbel, Teppiche, Kleinkram {haus}"
+    - "Netze, Angeln und Schaufeln gibt es immer! Dazu jeden Tag neue Angebote: Laternen, Baustoffe, Kleinkram {haus} Richtige Möbel baut Momo in ihrer Möbelecke."
     - text: "Und Fische, Insekten, Fossilien oder Obst kaufe ich dir ab! Nur Momo ist nicht zu verkaufen. Na, was darf's sein?"
       auswahl:
         - text: "Zeig mal her!"
@@ -179,11 +180,13 @@ momo.gruss:
   sprecher: momo
   seiten:
     - "… Oh. Hallo {spieler}. Ich hab gerade ein Regal nur für Sachen gemacht, die nach Regen riechen."
+  danach: momo.fragen
 
 momo.gruss.2:
   sprecher: momo
   seiten:
     - "Weißt du, was die schönste Farbe ist? … Ich auch nicht. Deshalb sortiere ich jeden Tag neu."
+  danach: momo.fragen
 
 momo.gruss.3:
   sprecher: momo
@@ -193,7 +196,7 @@ momo.gruss.3:
         - text: "Sonnengelb!"
           weiter: momo.farbe.gelb
         - text: "Nachtblau."
-          weiter: momo.blau.ja
+          weiter: momo.farbe.blau
         - text: "Alle Farben!"
           weiter: momo.farbe.alle
 
@@ -201,16 +204,25 @@ momo.farbe.gelb:
   sprecher: momo
   seiten:
     - "Gelb wie Honig. Oder wie Löwenzahn. Das passt zu dir. {sonne}"
+  danach: momo.fragen
+
+momo.farbe.blau:
+  sprecher: momo
+  seiten:
+    - "Nachtblau ist die Farbe von Kissen, wenn das Licht schon aus ist. Sehr gemütlich. {mond}"
+  danach: momo.fragen
 
 momo.farbe.alle:
   sprecher: momo
   seiten:
     - "Alle? … Dann muss ich ein Regal in Regenbogenform bauen. … Ich frag Kiko."
+  danach: momo.fragen
 
 momo.gruss.morgen:
   sprecher: momo
   seiten:
     - "*gähn* … {gruss}. Ich bin wach. Fast. Mein Schweif schläft noch."
+  danach: momo.fragen
 
 momo.gruss.nacht:
   sprecher: momo
@@ -221,28 +233,63 @@ momo.gruss.herbst:
   sprecher: momo
   seiten:
     - "Die Blätter draußen sind rotbraun. Wie Kiko und ich. Ich glaube, der Herbst ist unsere Jahreszeit. {blatt}"
+  danach: momo.fragen
 
 momo.gruss.schnee:
   sprecher: momo
   seiten:
     - "Schnee ist weiß. Weiß passt zu allem. Ich hab etwas Schnee ins Regal gelegt. … Er ist weg. {schnee}"
+  danach: momo.fragen
 
 momo.gruss.regen:
   sprecher: momo
   seiten:
     - "Ich mag das Geräusch, wenn Regen aufs Ladendach tropft. Wie ganz viele kleine Kunden. {regen}"
+  danach: momo.fragen
 
 momo.gruss.geburtstag:
   sprecher: momo
   seiten:
     - "… Du hast Geburtstag? Dann bekommst du heute eine eigene Farbe. Ich nenne sie {spieler}-Gelb. Sie ist sehr warm."
+  danach: momo.fragen
 
 momo.gruss.fest.laternenfest:
   sprecher: momo
   seiten:
     - "… Die Laternen sind alle ein bisschen anders orange. Ich hab sie sortiert. Es gibt mindestens siebzehn Sorten Orange."
+  danach: momo.fragen
 
 momo.gruss.fest.neujahr:
   sprecher: momo
   seiten:
     - "… Feuerwerk hat alle Farben gleichzeitig. Das kann man gar nicht sortieren. Ich versuche es trotzdem. {stern}"
+  danach: momo.fragen
+
+# ---- Momos Möbelecke -----------------------------------------------------------------------------
+
+momo.fragen:
+  sprecher: momo
+  seiten:
+    - text: "… Möchtest du Möbel sehen? Ich hab sie nach Farben sortiert. Und nach Gemütlichkeit."
+      auswahl:
+        - text: "Zeig mir die Möbel!"
+          aktion: laden:kaufen moebelecke
+        - text: "Mein Möbelkatalog"
+          aktion: moebel:katalog
+        - text: "Wie stelle ich Möbel auf?"
+          weiter: momo.moebel.hilfe
+        - text: "Bis bald!"
+          weiter: momo.tschuess
+
+momo.moebel.hilfe:
+  sprecher: momo
+  seiten:
+    - "Nimm das Möbel in die Pfote und klick mit rechts auf den Boden. Dann steht es da. Bilder und Uhren klickst du an eine Wand, Lampen auch an die Decke."
+    - "Linksklick packt es wieder ein. Schleichen und Rechtsklick dreht es. Kleine Sachen wie die Teekanne passen auf Tische, Kommoden und Regale."
+    - "Alles, was du einmal hattest oder in einer anderen Stadt angeklickt hast, male ich in deinen Katalog. Gerade sind es {moebel_katalog}. Daraus baue ich dir alles nach, und Otto bringt es."
+  danach: momo.fragen
+
+momo.tschuess:
+  sprecher: momo
+  seiten:
+    - "Bis bald. Ich sortiere so lange weiter. Gerade sind die grünen Sachen dran. {blatt}"

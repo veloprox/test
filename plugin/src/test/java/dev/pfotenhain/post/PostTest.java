@@ -144,6 +144,7 @@ class PostTest {
         laengste.put("nachbar", "Mathilda");
         laengste.put("runden", "um 7, um 9, um 11, um 13, um 16 und um 18 Uhr");
         laengste.put("runden_sonntag", "um 11 und um 13 Uhr");
+        laengste.put("moebel", "16× Kirschholzkommode");
         for (Map.Entry<String, List<BriefVorlagen.Vorlage>> e : v.alle().entrySet()) {
             for (BriefVorlagen.Vorlage f : e.getValue()) {
                 assertFalse(f.seiten().isEmpty(), e.getKey());
@@ -168,6 +169,12 @@ class PostTest {
         }
         for (String anlass : List.of("willkommen", "geburtstag", "fest.neujahr", "fest.laternenfest")) {
             assertTrue(v.hatFigur("mira", anlass), "mira." + anlass);
+        }
+        // Momos Pakete aus dem Möbelkatalog: das Möbel legt das Plugin bei, nicht die Vorlage
+        assertTrue(v.hatFigur("momo", "bestellung"));
+        for (BriefVorlagen.Vorlage f : v.alle().get("figuren.momo.bestellung")) {
+            assertTrue(f.geschenk().isEmpty());
+            assertTrue(String.join(" ", f.seiten()).contains("{moebel}"));
         }
         // Geschenke: ein Minecraft-Gegenstand (mit Anzahl), Raketen oder etwas aus der Dankeschön-Liste
         for (Map.Entry<String, List<BriefVorlagen.Vorlage>> e : v.alle().entrySet()) {

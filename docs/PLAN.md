@@ -103,8 +103,12 @@ Blick von jemandem mit Ahnung.)*
 > zinslosen Kredit bei Penny, gebaut wird über Nacht. Die Innenräume liegen tief unter dem Haus im
 > Stein derselben Stadtzelle, die Haustür teleportiert hinein. Wände, Boden und Decke sind geschützt
 > und werden mit einem Block tapeziert. Eingerichtet wird vorerst mit normalen Minecraft-Blöcken,
-> dazu kommt Sitzen auf Treppen und Stufen. Noch offen: Raster-Möbelsystem mit eigenen Möbeln,
-> Katalog und Haus-Bewertung.
+> dazu kommt Sitzen auf Treppen und Stufen.
+>
+> **Umgesetzt in Version 0.7:** das Raster-Möbelsystem mit eigenen Möbeln (siehe 3.3). Möbel stehen
+> auf dem Blockraster, drehen sich in Vierteln, Kleines steht auf den Ablagen von Tischen und Regalen,
+> Teppiche liegen unter den Möbeln, Bilder hängen an Wänden und Lampen an Decken. Noch offen: die
+> Haus-Bewertung.
 
 ### 3.3 Möbel und Items
 - **Katalog-System**: Jedes einmal besessene Item landet im Katalog und kann später nachbestellt werden.
@@ -113,6 +117,15 @@ Blick von jemandem mit Ahnung.)*
 - Kategorien: Möbel, Wand-Deko, Tapeten, Böden, Teppiche, Kleidung, Werkzeuge, Pflanzen, Sammelobjekte.
 - **Werkzeuge** (eigene Modelle): Angel, Netz, Schaufel, Axt, Gießkanne, Schleuder, Mal-Set.
   Die Werkzeuge nutzen sich ab, es gibt sie aber auch als stabile Versionen.
+
+> **Umgesetzt in Version 0.7:** 39 Möbel in acht Sets (Kirschgarten, Waldhütte, Strandhaus,
+> Bücherstube, Landküche, Grünzeug, Teppiche, Wand und Decke), alle prozedural aus Quadern gebaut
+> und mit selbst gemalten Pixel-Stoffen. Man kann sitzen, Lampen schalten (echtes Licht), die Uhr
+> fragen, in Büchern blättern und am Globus eine Stadt zum Besuchen auslosen. Momos Möbelecke im Dorf
+> verkauft acht Möbel am Tag. Der Katalog nimmt alles auf, was man gekauft, aufgestellt, eingepackt
+> oder in einer anderen Stadt gesehen hat; Momo baut es nach, und Otto bringt das Paket mit der
+> nächsten Postrunde samt Brief. Kleidung, Tapeten als Gegenstände, Werkzeug-Modelle und weitere
+> Sets kommen später (Muster-Designer, Lindengasse).
 
 ### 3.4 Sammeln und Museum
 - **Fische** (~60), **Insekten** (~60), **Meerestiere** (~25), **Fossilien** (~50 Teile),
@@ -486,6 +499,15 @@ resourcepack/src/
   2. Möbel über Rüstungsständer mit Kopf-Item (alt, aber Bedrock-freundlich).
   Ergebnis des Spikes legt fest, welcher Weg **für beide Plattformen** genommen wird.
 
+> **Entschieden in Version 0.7:** Java bekommt ein `ItemDisplay` mit dem 3D-Modell, je Block eine
+> `Interaction` zum Klicken, Barrieren für feste Teile und Lichtblöcke für Lampen. Bedrock bekommt
+> denselben Inhalt als eigene Blöcke (Fallback 1): Das Plugin schickt Bedrock-Spielern pro Möbelblock
+> einen seltenen Notenblock-Zustand, und Geyser zeigt dafür einen eigenen Block mit der Geometrie
+> dieses Blocks in dieser Drehung (`only_override_states`, damit echte Notenblöcke bleiben, wie sie
+> sind). Die Welt selbst enthält nur Barrieren und Licht; beide Ansichten entstehen aus der
+> gespeicherten Einrichtung der Stadt. Beide Pakete baut `tools/pack/moebel.py` aus derselben
+> Beschreibung.
+
 ### 6.4 NPC-Modelle
 - **Phase 1**: NPCs als **Spieler-Entities mit Furry-Skins** (64×64-Skins im anthro Stil). Das ist
   extrem kompatibel (Java und Bedrock), Skins sind leicht zu erstellen, Animationen bleiben einfach.
@@ -569,10 +591,11 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Freundschaft) und Version 0.4 (Innenräume zum Einrichten und Tapezieren, Hausausbau in acht
 > Stufen mit Kredit, Pennys Bank mit Zinsen, Sitzen, Abgleich der Dateien bei Updates) und
 > Version 0.5 (Briefkasten, Ottos Post mit Briefen an Spieler und Nachbarn, Kirschblütenfest,
-> Laternenfest, Geschenketag, Neujahrsfeuerwerk, Geburtstage) und Version 0.6 (Stadtprojekte mit
-> Spenden und Bauschild, Stadttafel, Stadt-Charta, Miras täglicher Stadtbericht, Treibgut) sind
-> umgesetzt. Danach folgt der Weg zu 1.0: eigene Möbel (vorher der Tech-Spike aus 6.3), mehr
-> Nachbarn, die Einkaufsstraße Lindengasse, die Wolkeninsel mit Greta und der Muster-Designer.
+> Laternenfest, Geschenketag, Neujahrsfeuerwerk, Geburtstage), Version 0.6 (Stadtprojekte mit
+> Spenden und Bauschild, Stadttafel, Stadt-Charta, Miras täglicher Stadtbericht, Treibgut) und
+> Version 0.7 (39 eigene Möbel in acht Sets für Java und Bedrock, Momos Möbelecke, Möbelkatalog mit
+> Bestellung per Post) sind umgesetzt. Danach folgt der Weg zu 1.0: mehr Nachbarn, die
+> Einkaufsstraße Lindengasse, die Wolkeninsel mit Greta und der Muster-Designer.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.

@@ -1,0 +1,2404 @@
+"""Möbel für Pfotenhain: 3D-Modelle aus Quadern, Pixel-Stoffe, Java-Modelle, Bedrock-Blockgeometrien,
+Geyser-Zuordnung, Symbole und Vorschau. Alles wird hier prozedural gebaut, es gibt keine fremden Grafiken.
+
+    python -m tools.pack.moebel            # nur Vorschau (docs/bilder/moebel.png)
+
+Normalerweise ruft `python -m tools.pack.build` das hier mit auf. Erzeugt werden:
+    resourcepack/assets/pfotenhain/textures/item/moebel/<stoff>.png    Java: gemeinsame Stoff-Kacheln
+    resourcepack/assets/pfotenhain/models/moebel/<id>.json             Java: Modell am Ankerblock (Welt)
+    resourcepack/assets/pfotenhain/models/moebel/<id>_inv.json         Java: mittiges Modell fürs Inventar
+    resourcepack/assets/pfotenhain/items/moebel/<id>.json              Java: Item-Definition
+    <bedrock>/models/blocks/pfotenhain/moebel/<id>.geo.json            Bedrock: Geometrie je Zelle und Drehung
+    <bedrock>/textures/blocks/pfotenhain/moebel/<id>.png               Bedrock: Textur je Möbel
+    <bedrock>/textures/terrain_texture.json
+    dist/geyser/pfotenhain_moebel.json                                 Geyser: Blöcke (Format 1)
+    plugin/src/main/resources/geyser/pfotenhain_moebel.json            (das Plugin legt sie bei Geyser ab)
+    plugin/src/main/resources/moebel-modelle.json                      Zellen, Sitze, Licht, Bedrock-Träger
+    docs/bilder/moebel.png                                             Übersicht
+
+So kommen die Möbel ins Spiel (Plugin, Paket dev.pfotenhain.moebel):
+  * Java: ein Item-Display mit dem 3D-Modell am Ankerblock, je Zelle ein Interaction-Wesen zum
+    Anklicken, Barrieren in festen Zellen und ein Lichtblock in der Lampenzelle.
+  * Bedrock kennt keine Display-Wesen. Bedrock-Spieler bekommen deshalb je Zelle einen Schein-Block
+    (sendBlockChange) mit einem seltenen Notenblock-Zustand. Geyser zeichnet diesen Zustand über
+    pfotenhain_moebel.json als eigenen Block mit der Geometrie dieser Zelle (Drehung eingebacken).
+
+Koordinaten: Pixel (16 je Block) ab der unteren Nordwest-Ecke des Ankerblocks. Die Vorderseite zeigt
+bei Drehung 0 nach Süden (+z). Drehung d dreht im Uhrzeigersinn (von oben): 0 Süd, 1 West, 2 Nord,
+3 Ost, wie ProjektService.drehung im Plugin. Ein Schritt bildet (x, z) auf (16 - z, x) ab.
+"""
+from __future__ import annotations
+
+import json
+import math
+import shutil
+import zlib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import yaml
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[2]
+RES = ROOT / "plugin" / "src" / "main" / "resources"
+NS = "pfotenhain"
+
+Color = tuple
+
+
+# ---- Farben ----------------------------------------------------------------------------------
+def c(hexstr: str, a: int = 255) -> Color:
+    h = hexstr.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def mix(a: Color, b: Color, t: float) -> Color:
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3)) + (a[3],)
+
+
+def dunkel(col: Color, t: float = 0.3) -> Color:
+    """Dunkler, mit leichtem Stich ins Violette (wirkt lebendiger als reines Schwarz)."""
+    return mix(col, (38, 24, 48, 255), t)
+
+
+def hell(col: Color, t: float = 0.25) -> Color:
+    """Heller, mit warmem Stich."""
+    return mix(col, (255, 250, 222, 255), t)
+
+
+def rauschen(seed: str, w: int, h: int | None = None) -> np.ndarray:
+    """Gleichmäßiges Rauschen in [0, 1), immer gleich für denselben Namen."""
+    rng = np.random.default_rng(zlib.crc32(seed.encode("utf-8")))
+    return rng.random((h or w, w))
+
+
+# ---- Stoffe: Kacheln von 16 (oder 32) Pixeln --------------------------------------------------
+@dataclass
+class Stoff:
+    name: str
+    bild: np.ndarray            # Höhe × Breite × 4 (uint8), quadratisch
+    leuchtet: bool = False      # glüht im eingeschalteten Zustand (Lampen)
+    aus: str | None = None      # Stoff im ausgeschalteten Zustand
+
+    @property
+    def T(self) -> int:
+        return self.bild.shape[0]
+
+    @property
+    def durchsichtig(self) -> bool:
+        return bool((self.bild[:, :, 3] < 255).any())
+
+
+STOFFE: dict[str, Stoff] = {}
+
+
+def stoff(name: str, leuchtet=False, aus: str | None = None):
+    """Dekorator: registriert eine Zeichenfunktion, die ein Bild liefert."""
+    def reg(fn):
+        bild = np.asarray(fn(), dtype=np.uint8)
+        assert bild.shape[0] == bild.shape[1] and bild.shape[0] in (16, 32), name
+        STOFFE[name] = Stoff(name, bild, leuchtet, aus)
+        return fn
+    return reg
+
+
+def leer(T=16) -> np.ndarray:
+    return np.zeros((T, T, 4), dtype=np.uint8)
+
+
+def palette(werte: np.ndarray, farben: list[Color]) -> np.ndarray:
+    """Werte in [0, 1] auf wenige Farbstufen abbilden: so bleibt es Pixel-Art."""
+    idx = np.clip((werte * len(farben)).astype(int), 0, len(farben) - 1)
+    return np.array(farben, dtype=np.uint8)[idx]
+
+
+def holz(basis: str, seed: str, maser=3.6, ast=True) -> np.ndarray:
+    """Holz mit ruhiger, welliger Maserung längs (waagerecht in der Kachel), wenige Farbstufen."""
+    b = c(basis)
+    farben = [dunkel(b, 0.30), dunkel(b, 0.13), b, hell(b, 0.11)]
+    y, x = np.mgrid[0:16, 0:16].astype(float)
+    phase = zlib.crc32(seed.encode()) % 7
+    welle = y + 0.75 * np.sin(x * 0.42 + phase) + 0.3 * np.sin(x * 1.25 + 1.3 + phase)
+    t = (welle % maser) / maser
+    stufe = np.where(t < 0.17, 0, np.where(t < 0.34, 1, np.where(t < 0.84, 2, 3)))
+    n = rauschen(seed, 16)
+    stufe = np.where(n < 0.05, np.maximum(stufe - 1, 0), np.where(n > 0.95, np.minimum(stufe + 1, 3), stufe))
+    img = np.array(farben, dtype=np.uint8)[stufe]
+    if ast:  # ein kleiner Ast
+        ax, ay = 3 + zlib.crc32((seed + "a").encode()) % 10, 2 + zlib.crc32((seed + "b").encode()) % 11
+        for dx, dy, f in ((0, 0, farben[0]), (1, 0, farben[1]), (-1, 0, farben[1])):
+            img[(ay + dy) % 16, (ax + dx) % 16] = f
+    return img
+
+
+def gewebe(basis: str, seed: str, staerke=0.10, stufen=3) -> np.ndarray:
+    """Weicher Stoff mit feiner Webstruktur."""
+    b = c(basis)
+    farben = [dunkel(b, 0.14), b, hell(b, 0.14)][:stufen] if stufen == 3 else [dunkel(b, 0.2), dunkel(b, 0.08), b, hell(b, 0.12)]
+    y, x = np.mgrid[0:16, 0:16]
+    n = rauschen(seed, 16)
+    v = 0.5 + staerke * (((x + y) % 2) * 2 - 1) + 0.35 * (n - 0.5)
+    return palette(np.clip(v, 0, 0.999), farben)
+
+
+def flaeche(basis: str, seed: str, streu=0.5) -> np.ndarray:
+    """Fast einfarbig mit leichtem Rauschen (Lack, Emaille, Keramik)."""
+    b = c(basis)
+    farben = [dunkel(b, 0.08), b, hell(b, 0.10)]
+    n = rauschen(seed, 16)
+    return palette(np.clip(0.5 + streu * (n - 0.5), 0, 0.999), farben)
+
+
+def metall(basis: str, seed: str) -> np.ndarray:
+    """Gebürstetes Metall mit Glanzstreifen."""
+    b = c(basis)
+    farben = [dunkel(b, 0.3), dunkel(b, 0.12), b, hell(b, 0.25), hell(b, 0.5)]
+    y, x = np.mgrid[0:16, 0:16].astype(float)
+    n = rauschen(seed, 16)
+    glanz = np.exp(-((x - 5.0) ** 2) / 4.0) * 0.45 + np.exp(-((x - 12.0) ** 2) / 1.5) * 0.25
+    v = 0.42 + glanz + 0.16 * (n - 0.5) - 0.06 * (y % 4 == 0)
+    return palette(np.clip(v, 0, 0.999), farben)
+
+
+def mit_kante(img: np.ndarray, farbe: Color, breite=1) -> np.ndarray:
+    out = img.copy()
+    out[:breite, :] = farbe
+    out[-breite:, :] = farbe
+    out[:, :breite] = farbe
+    out[:, -breite:] = farbe
+    return out
+
+
+def male(T: int, fn) -> np.ndarray:
+    """Bild Pixel für Pixel: fn(x, y) liefert eine Farbe oder None (durchsichtig)."""
+    img = leer(T)
+    for yy in range(T):
+        for xx in range(T):
+            col = fn(xx + 0.5, yy + 0.5)
+            if col is not None:
+                img[yy, xx] = col
+    return img
+
+
+# Hölzer
+@stoff("kirschholz")
+def _():
+    return holz("#a9563f", "kirsch")
+
+
+@stoff("kirschholz_hell")
+def _():
+    return holz("#c4714f", "kirsch_hell", ast=False)
+
+
+@stoff("kirschholz_dunkel")
+def _():
+    return holz("#7b3a2c", "kirsch_dunkel", ast=False)
+
+
+@stoff("fichte")
+def _():
+    return holz("#76502f", "fichte", maser=2.6)
+
+
+@stoff("fichte_dunkel")
+def _():
+    return holz("#553821", "fichte_dunkel", maser=2.6, ast=False)
+
+
+@stoff("birke")
+def _():
+    return holz("#e4d2a1", "birke", maser=3.8)
+
+
+@stoff("eiche")
+def _():
+    return holz("#a67b48", "eiche")
+
+
+@stoff("eiche_dunkel")
+def _():
+    return holz("#7a5532", "eiche_dunkel", ast=False)
+
+
+@stoff("nussbaum")
+def _():
+    return holz("#694330", "nussbaum", maser=2.8)
+
+
+@stoff("arbeitsplatte")
+def _():
+    # Leimholz: schmale Lamellen in leicht verschiedenen Tönen
+    b = c("#c8935a")
+    img = holz("#c8935a", "platte", maser=4.0, ast=False)
+    for yy in range(0, 16, 4):
+        img[yy, :] = dunkel(b, 0.25)
+    return img
+
+
+@stoff("rinde")
+def _():
+    b = c("#6c4d33")
+    farben = [dunkel(b, 0.45), dunkel(b, 0.2), b, hell(b, 0.12)]
+    y, x = np.mgrid[0:16, 0:16].astype(float)
+    n = rauschen("rinde", 16)
+    v = 0.5 + 0.35 * np.sin(x * 1.9 + 3 * n[0][x.astype(int)]) * (n * 0.6 + 0.7) - 0.2 * (n < 0.12)
+    return palette(np.clip(v * 0.9 + 0.05, 0, 0.999), farben)
+
+
+@stoff("jahresringe")
+def _():
+    holz_c, rinde_c = c("#d9b27c"), c("#6c4d33")
+    def f(x, y):
+        r = math.hypot(x - 8, y - 8)
+        if r > 6.2:
+            return rinde_c
+        if r > 5.4:
+            return dunkel(holz_c, 0.35)
+        ring = (r + 0.25 * math.sin(math.atan2(y - 8, x - 8) * 3)) % 1.8
+        return dunkel(holz_c, 0.22) if ring < 0.55 else (hell(holz_c, 0.08) if r < 1.2 else holz_c)
+    return male(16, f)
+
+
+# Polster und Stoffe
+@stoff("rosa_polster")
+def _():
+    img = gewebe("#f0a3b9", "rosa", staerke=0.08)
+    # kleine Knöpfe (wie bei gesteppten Polstern)
+    for x, y in ((3, 3), (11, 3), (7, 11), (15, 11)):
+        img[y, x % 16] = dunkel(c("#f0a3b9"), 0.3)
+    return img
+
+
+@stoff("creme")
+def _():
+    return gewebe("#f3e7cf", "creme", staerke=0.06)
+
+
+@stoff("weiss_stoff")
+def _():
+    return gewebe("#faf6ee", "weiss", staerke=0.05)
+
+
+@stoff("flicken")
+def _():
+    farben = [c("#f0a3b9"), c("#a9dcc3"), c("#f5d47a"), c("#a8c7ec"), c("#f3e7cf"), c("#e8b48f")]
+    img = leer()
+    n = rauschen("flicken", 16)
+    for by in range(2):
+        for bx in range(2):
+            f = farben[(bx * 3 + by * 2 + 1) % len(farben)]
+            for yy in range(by * 8, by * 8 + 8):
+                for xx in range(bx * 8, bx * 8 + 8):
+                    img[yy, xx] = dunkel(f, 0.08) if n[yy, xx] < 0.25 else f
+    # Nähte als helle Strichel
+    for i in range(0, 16, 2):
+        img[7, i] = img[i, 7] = c("#fffaf0")
+    # kleines Herz im rosa Flicken
+    for x, y in ((2, 3), (4, 3), (1, 4), (2, 4), (3, 4), (4, 4), (5, 4), (2, 5), (3, 5), (4, 5), (3, 6)):
+        img[y, x] = c("#d9506e")
+    return img
+
+
+@stoff("karo")
+def _():
+    rot, gruen, creme = c("#b4473b"), c("#2f5b3d"), c("#ead6ae")
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            sx, sy = xx % 8 in (2, 3, 4), yy % 8 in (2, 3, 4)
+            f = rot
+            if sx and sy:
+                f = dunkel(gruen, 0.25)
+            elif sx or sy:
+                f = mix(rot, gruen, 0.55)
+            if xx % 8 == 6 or yy % 8 == 6:
+                f = mix(f, creme, 0.6)
+            if (xx + yy) % 2 == 0:
+                f = dunkel(f, 0.06)
+            img[yy, xx] = f
+    return img
+
+
+@stoff("streifen_blau")
+def _():
+    blau, weiss = c("#3a7cbf"), c("#f3f5f7")
+    n = rauschen("streifen", 16)
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            f = blau if (xx // 3) % 2 == 0 else weiss
+            img[yy, xx] = dunkel(f, 0.07) if n[yy, xx] < 0.2 else f
+    return img
+
+
+@stoff("korb")
+def _():
+    b = c("#d3a363")
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            cx, cy = xx // 4, yy // 4
+            if (cx + cy) % 2 == 0:  # waagerechte Halme
+                t = (yy % 4) / 3.0
+            else:                   # senkrechte Halme
+                t = (xx % 4) / 3.0
+            f = hell(b, 0.18) if t < 0.34 else (b if t < 0.7 else dunkel(b, 0.28))
+            img[yy, xx] = f
+    return img
+
+
+@stoff("korb_dunkel")
+def _():
+    img = STOFFE["korb"].bild.astype(int)
+    return np.clip(img * np.array([0.78, 0.72, 0.68, 1.0]), 0, 255).astype(np.uint8)
+
+
+@stoff("leder_gruen")
+def _():
+    """Schreibunterlage: Ziernaht als Rahmen in den ersten 12 × 9 Pixeln der Kachel."""
+    b = c("#3e6b4d")
+    img = gewebe("#3e6b4d", "leder", staerke=0.03)
+    for i in range(1, 11):
+        if i % 2 == 1:
+            img[1, i] = img[7, i] = hell(b, 0.35)
+    for i in range(1, 8):
+        if i % 2 == 1:
+            img[i, 1] = img[i, 10] = hell(b, 0.35)
+    return img
+
+
+@stoff("messing")
+def _():
+    return metall("#d4a548", "messing")
+
+
+@stoff("eisen")
+def _():
+    return metall("#3c3d46", "eisen")
+
+
+@stoff("eisen_hell")
+def _():
+    return metall("#5b5d6a", "eisen_hell")
+
+
+@stoff("kabel")
+def _():
+    return flaeche("#2e4a33", "kabel", streu=0.3)
+
+
+@stoff("seil")
+def _():
+    b = c("#e2d2ab")
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            img[yy, xx] = dunkel(b, 0.25) if (xx + yy) % 4 == 0 else (hell(b, 0.1) if (xx + yy) % 4 == 2 else b)
+    return img
+
+
+# Küche
+@stoff("mint_lack")
+def _():
+    return flaeche("#9cd7c1", "mint")
+
+
+@stoff("mint_hell")
+def _():
+    return flaeche("#b4e4d2", "mint_hell")
+
+
+@stoff("emaille")
+def _():
+    return flaeche("#f1e7d3", "emaille", streu=0.35)
+
+
+@stoff("herdplatte")
+def _():
+    schwarz, ring = c("#2c2b33"), c("#b0392c")
+    def f(x, y):
+        for cx, cy in ((4.5, 6.5), (11.5, 10.5)):
+            r = math.hypot(x - cx, y - cy)
+            if 2.0 < r < 3.1:
+                return ring if r > 2.5 else dunkel(ring, 0.3)
+            if r <= 2.0:
+                return mix(schwarz, ring, 0.15)
+        return schwarz if (int(x) + int(y)) % 5 else hell(schwarz, 0.08)
+    return male(16, f)
+
+
+@stoff("ofenfenster")
+def _():
+    return flaeche("#3a3036", "ofenfenster", streu=0.3)
+
+
+@stoff("keramik_blau")
+def _():
+    b = c("#4a7bc6")
+    img = flaeche("#4a7bc6", "keramik")
+    for x, y in ((2, 2), (10, 2), (6, 6), (14, 6), (2, 10), (10, 10), (6, 14), (14, 14)):
+        img[y, x] = c("#f4f2ec")
+        img[y, (x + 1) % 16] = hell(b, 0.55)
+    return img
+
+
+@stoff("brot")
+def _():
+    b = c("#c98a3d")
+    img = flaeche("#c98a3d", "brot", streu=0.45)
+    for yy in range(16):  # Einschnitte schräg
+        for xx in range(16):
+            if (xx + yy * 2) % 7 == 0:
+                img[yy, xx] = c("#efcf8d")
+            elif (xx + yy * 2) % 7 == 1:
+                img[yy, xx] = dunkel(b, 0.2)
+    return img
+
+
+# Töpfe und Pflanzen
+@stoff("terrakotta")
+def _():
+    img = flaeche("#c4693e", "topf")
+    img[3, :] = dunkel(c("#c4693e"), 0.2)
+    return img
+
+
+@stoff("topf_weiss")
+def _():
+    img = flaeche("#f2eee6", "topf_weiss")
+    img[4:6, :] = c("#6d92cf")
+    return img
+
+
+@stoff("erde")
+def _():
+    return gewebe("#4b3527", "erde", staerke=0.12)
+
+
+@stoff("blatt")
+def _():
+    b = c("#3d8e4a")
+    farben = [dunkel(b, 0.3), b, hell(b, 0.18)]
+    y, x = np.mgrid[0:16, 0:16]
+    n = rauschen("blatt", 16)
+    v = 0.5 + 0.3 * (n - 0.5) + 0.3 * ((x - y) % 6 == 0) - 0.3 * ((x + y) % 9 == 0)
+    return palette(np.clip(v, 0, 0.999), farben)
+
+
+@stoff("stiel")
+def _():
+    return flaeche("#4f9a48", "stiel", streu=0.4)
+
+
+@stoff("kaktus")
+def _():
+    b = c("#5a9b50")
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            f = dunkel(b, 0.2) if xx % 3 == 0 else b
+            if (xx % 3 == 1) and (yy % 4 == (xx // 3) % 4):
+                f = c("#eef4cf")  # Stacheln
+            img[yy, xx] = f
+    return img
+
+
+@stoff("bluete_rosa")
+def _():
+    return flaeche("#f7b4c8", "bluete", streu=0.6)
+
+
+@stoff("bluete_kirsch")
+def _():
+    # Kirschblüten-Büschel: helle Mitte, rosa Blätter
+    img = flaeche("#f5a9c0", "kirschbl", streu=0.5)
+    for x, y in ((3, 3), (11, 5), (6, 11), (14, 13), (1, 9)):
+        img[y, x] = c("#fff1f5")
+    return img
+
+
+@stoff("tulpe_rot")
+def _():
+    return flaeche("#e14b4b", "tulpe_rot")
+
+
+@stoff("tulpe_gelb")
+def _():
+    return flaeche("#f2c84c", "tulpe_gelb")
+
+
+@stoff("tulpe_rosa")
+def _():
+    return flaeche("#f28ab1", "tulpe_rosa")
+
+
+@stoff("zweig")
+def _():
+    return flaeche("#5b3b2b", "zweig", streu=0.4)
+
+
+@stoff("porzellan")
+def _():
+    return flaeche("#f5f2eb", "porzellan", streu=0.25)
+
+
+@stoff("porzellan_blau")
+def _():
+    img = flaeche("#6a8ed0", "porzellan_blau")
+    img[::3, ::3] = c("#f5f2eb")
+    return img
+
+
+@stoff("fensterblatt", )
+def _():
+    """Große Zimmerpflanze als gekreuzte Ebenen (32er Kachel, Zeilen 8–31 = Höhe 24 Pixel)."""
+    T = 32
+    img = leer(T)
+    gruen, dunkel_g, hell_g, stiel_c = c("#3c8c48"), c("#2a6a35"), c("#5aae60"), c("#4f8f44")
+    # Stiele vom Topf (unten, Mitte x=8) zu den Blättern
+    blaetter = [(3.5, 10.0, 4.2, -0.5), (12.5, 8.5, 4.0, 0.5), (8.0, 14.0, 4.6, 0.0), (4.5, 20.5, 3.4, -0.6),
+                (12.0, 19.0, 3.6, 0.6)]
+    def stiel(x0, y0, x1, y1):
+        for i in range(30):
+            t = i / 29
+            xx, yy = int(x0 + (x1 - x0) * t), int(y0 + (y1 - y0) * t)
+            if 0 <= xx < 16 and 8 <= yy < 32:
+                img[yy, xx] = stiel_c
+    for bx, by, r, neig in blaetter:
+        stiel(8, 31, bx, by + r * 0.4)
+    for bx, by, r, neig in blaetter:
+        for yy in range(8, 32):
+            for xx in range(16):
+                dx, dy = xx + 0.5 - bx, yy + 0.5 - by
+                rr = (dx / r) ** 2 + (dy / (r * 0.8)) ** 2
+                if rr > 1:
+                    continue
+                # Schlitze und Löcher (Fensterblatt!)
+                winkel = math.atan2(dy, dx + 1e-6)
+                if rr > 0.45 and abs(math.sin(winkel * 3 + neig)) < 0.22:
+                    continue
+                if 0.25 < rr < 0.4 and abs(math.sin(winkel * 2 + neig + 1)) < 0.25:
+                    continue
+                f = gruen
+                if abs(dx * 0.3 - dy * neig * 0.3) < 0.45 and rr < 0.8:
+                    f = hell_g  # Mittelrippe
+                elif rr > 0.75:
+                    f = dunkel_g
+                img[yy, xx] = f
+    img[:, 16:32] = img[:, 0:16][:, ::-1]  # Rückseite: gespiegelt (gleiches Pixel von beiden Seiten)
+    return img
+
+
+@stoff("ranken")
+def _():
+    """Herabhängende Ranken der Blumenampel (Ebene, durchsichtig)."""
+    img = leer()
+    gruen, hell_g = c("#3f8f4a"), c("#62b466")
+    for strang, (x0, laenge) in enumerate(((2, 14), (6, 10), (9, 15), (13, 12))):
+        for yy in range(0, laenge):
+            xx = int(x0 + 0.8 * math.sin(yy * 0.6 + strang))
+            img[yy, xx % 16] = gruen
+            if yy % 3 == 1:
+                img[yy, (xx + 1) % 16] = hell_g
+                img[yy, (xx - 1) % 16] = hell_g
+    return img
+
+
+# Teppiche
+@stoff("flickenteppich")
+def _():
+    """Flickenteppich 30 × 30 Pixel (32er Kachel): 5 × 5 Flicken mit Nähten und kleinen Mustern."""
+    T = 32
+    img = leer(T)
+    img[:, :] = c("#b9786a")  # ungenutzter Rest: deckend
+    farben = [c("#f0a3b9"), c("#a9dcc3"), c("#f5d47a"), c("#a8c7ec"), c("#f3e7cf"), c("#e9b38c"),
+              c("#c9b3e8"), c("#f7c59f")]
+    n = rauschen("flickenteppich", T)
+    for by in range(5):
+        for bx in range(5):
+            f = farben[(bx * 7 + by * 3 + bx * by) % len(farben)]
+            muster = (bx + by * 2) % 4
+            for yy in range(by * 6, by * 6 + 6):
+                for xx in range(bx * 6, bx * 6 + 6):
+                    lx, ly = xx - bx * 6, yy - by * 6
+                    g = f
+                    if muster == 1 and (lx + ly) % 3 == 0:
+                        g = dunkel(f, 0.15)
+                    elif muster == 2 and lx in (2, 3) and ly in (2, 3):
+                        g = c("#fffaf0")
+                    elif muster == 3 and ly % 2 == 0:
+                        g = hell(f, 0.2)
+                    if n[yy, xx] < 0.12:
+                        g = dunkel(g, 0.08)
+                    img[yy, xx] = g
+    for i in range(30):  # Nähte
+        for k in range(1, 5):
+            if i % 2 == 0:
+                img[k * 6, i] = img[i, k * 6] = c("#fffaf0")
+    img[0:30, 0] = img[0:30, 29] = img[0, 0:30] = img[29, 0:30] = c("#b9786a")
+    return img
+
+
+@stoff("teppichkante")
+def _():
+    return gewebe("#b9786a", "teppichkante")
+
+
+@stoff("fell_orange")
+def _():
+    b = c("#f09a52")
+    farben = [dunkel(b, 0.18), b, hell(b, 0.15), hell(b, 0.35)]
+    n = rauschen("fell", 16)
+    y, x = np.mgrid[0:16, 0:16]
+    v = 0.45 + 0.45 * (n - 0.5) + 0.2 * (((x * 3 + y * 5) % 7) == 0)
+    return palette(np.clip(v, 0, 0.999), farben)
+
+
+@stoff("fell_rosa")
+def _():
+    b = c("#f3a1a6")
+    farben = [dunkel(b, 0.15), b, hell(b, 0.2)]
+    n = rauschen("fell_rosa", 16)
+    return palette(np.clip(0.5 + 0.5 * (n - 0.5), 0, 0.999), farben)
+
+
+@stoff("laeufer")
+def _():
+    """Läufer: Zeilen 0–9 werden benutzt (10 Pixel breit), Muster wiederholt sich alle 16 Pixel."""
+    rot, creme, gold = c("#a63a3c"), c("#f1e2c2"), c("#e2b04c")
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            f = rot
+            if yy in (0, 9):
+                f = creme
+            elif yy in (1, 8):
+                f = dunkel(rot, 0.25)
+            else:
+                d = abs(xx - 7.5) + abs(yy - 4.5)
+                if 2.5 < d < 4.0:
+                    f = creme
+                elif d <= 1.5:
+                    f = gold
+                elif (xx in (0, 15)) and yy in (3, 4, 5, 6):
+                    f = gold
+            if (xx + yy) % 2 == 0 and f == rot:
+                f = dunkel(rot, 0.08)
+            img[yy, xx] = f
+    return img
+
+
+# Bilder und Uhren
+@stoff("landschaft")
+def _():
+    """Gemälde: Hügel, Sonne und ein einzelner Baum. Nutzt Zeilen 21–31, Spalten 0–27 (28 × 11)."""
+    T = 32
+    img = leer(T)
+    img[:, :] = c("#8b5a33")  # ungenutzter Rest der Kachel: deckend (Rahmenfarbe)
+    himmel_o, himmel_u = c("#7fbde8"), c("#cbe7f2")
+    sonne, huegel1, huegel2, huegel3 = c("#ffd86b"), c("#8fcf6a"), c("#5fae5a"), c("#3f8a4c")
+    stamm, krone, krone_h = c("#6a4a2c"), c("#2f7d43"), c("#4c9f55")
+    for yy in range(21, 32):
+        for xx in range(28):
+            ly = yy - 21
+            f = mix(himmel_o, himmel_u, ly / 10)
+            if math.hypot(xx - 21.5, ly - 2.8) < 2.1:
+                f = sonne
+            h1 = 5.5 + 1.6 * math.sin(xx * 0.28 + 0.4)
+            h2 = 7.6 + 1.2 * math.sin(xx * 0.4 + 2.0)
+            if ly > h1:
+                f = huegel1
+            if ly > h2:
+                f = huegel2
+            if ly > 9.5:
+                f = huegel3
+            img[yy, xx] = f
+    # Baum auf dem Hügel
+    for ly in range(4, 8):
+        img[21 + ly, 7] = stamm
+    for xx, ly in ((5, 2), (6, 2), (7, 1), (8, 2), (9, 2), (6, 3), (7, 3), (8, 3), (5, 3), (9, 3), (7, 2), (6, 1),
+                   (8, 1), (7, 0)):
+        img[21 + ly, xx] = krone if (xx + ly) % 3 else krone_h
+    # Vögel
+    img[22, 14] = img[22, 16] = img[21, 15] = c("#4a4a58")
+    return img
+
+
+@stoff("pfotenabdruck")
+def _():
+    papier, pfote = c("#f6eedb"), c("#ee8a3c")
+    def f(x, y):
+        if ((x - 8) / 3.2) ** 2 + ((y - 10) / 2.6) ** 2 <= 1:
+            return pfote
+        for tx, ty in ((4.6, 6.6), (6.7, 4.6), (9.3, 4.6), (11.4, 6.6)):
+            if math.hypot(x - tx, y - ty) <= 1.35:
+                return pfote
+        return papier if (int(x) * 3 + int(y)) % 11 else dunkel(papier, 0.06)
+    return male(16, f)
+
+
+@stoff("ziffernblatt")
+def _():
+    blatt, strich = c("#f6efdc"), c("#3a3440")
+    def f(x, y):
+        r = math.hypot(x - 8, y - 8)
+        if r > 5.8:
+            return c("#c99f52")
+        winkel = math.degrees(math.atan2(y - 8, x - 8)) % 30
+        if r > 4.2 and (winkel < 6 or winkel > 24):
+            return strich
+        return blatt
+    return male(16, f)
+
+
+@stoff("ziffernblatt_klein")
+def _():
+    blatt, strich = c("#f6efdc"), c("#3a3440")
+    def f(x, y):
+        r = math.hypot(x - 8, y - 8)
+        if r > 3.9:
+            return c("#c99f52")
+        if r > 2.6 and (abs(x - 8) < 0.6 or abs(y - 8) < 0.6):
+            return strich
+        return blatt
+    return male(16, f)
+
+
+@stoff("bilderrahmen")
+def _():
+    return holz("#8b5a33", "rahmen", maser=2.0, ast=False)
+
+
+@stoff("gold")
+def _():
+    return metall("#e0b54f", "gold")
+
+
+@stoff("rot_weiss")
+def _():
+    return flaeche("#d8453b", "ring_rot", streu=0.35)
+
+
+@stoff("weiss")
+def _():
+    return flaeche("#f4f3ef", "ring_weiss", streu=0.25)
+
+
+# Bücher
+for _name, _farbe in (("buch_rot", "#b5463c"), ("buch_gruen", "#3f6d4c"), ("buch_blau", "#3f5fa2"),
+                      ("buch_gelb", "#d8a640"), ("buch_lila", "#7b4b8d"), ("buch_braun", "#7a5236")):
+    def _buch(farbe=_farbe):
+        b = c(farbe)
+        img = flaeche(farbe, farbe, streu=0.3)
+        img[9, :] = img[14, :] = dunkel(b, 0.35)
+        img[11:13, :] = c("#e8c76a")
+        return img
+    stoff(_name)(_buch)
+
+
+@stoff("papier")
+def _():
+    b = c("#f3e9cf")
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            img[yy, xx] = dunkel(b, 0.12) if yy % 2 == 0 else b
+    return img
+
+
+@stoff("globus")
+def _():
+    meer, land1, land2 = c("#3f7fc4"), c("#6db46a"), c("#d9c27b")
+    n = rauschen("globus", 16)
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        v = (math.sin(x * 0.9) + math.sin(y * 0.8 + 1.5) + math.sin((x + y) * 0.5)) / 3 + 0.3 * (n[yi, xi] - 0.5)
+        if v > 0.32:
+            return land2 if v > 0.55 else land1
+        return meer if (xi + yi) % 4 else hell(meer, 0.1)
+    return male(16, f)
+
+
+# Lampen und Feuer (mit Aus-Zustand)
+@stoff("feuer_an", leuchtet=True, aus="feuer_aus")
+def _():
+    """Feuer im Ofenfenster: Zeilen 7–12, um Spalte 8."""
+    russ, gelb, orange, rot = c("#3a2a2a"), c("#ffe27a"), c("#ff9a36"), c("#e2552a")
+    def f(x, y):
+        h = 12.6 - y + 1.0 * math.sin(x * 1.6) + 0.6 * math.cos(x * 2.9)
+        if h > 4.3:
+            return russ
+        if h > 3.0:
+            return rot
+        if h > 1.6:
+            return orange
+        return gelb
+    return male(16, f)
+
+
+@stoff("feuer_aus")
+def _():
+    russ, glut = c("#3a3232"), c("#7a3a2a")
+    n = rauschen("asche", 16)
+    def f(x, y):
+        if y > 11 and n[int(y), int(x)] < 0.25:
+            return glut
+        return russ if n[int(y), int(x)] > 0.3 else c("#4a4242")
+    return male(16, f)
+
+
+@stoff("laternenglas_an", leuchtet=True, aus="laternenglas_aus")
+def _():
+    glas, kern, kerze = c("#ffc966"), c("#fff3b8"), c("#f3ead6")
+    def f(x, y):
+        if 7 <= x < 9 and y >= 13:
+            return kerze
+        if math.hypot(x - 8, (y - 11) * 0.8) < 1.6:
+            return kern
+        return glas if (int(x) + int(y)) % 5 else hell(glas, 0.2)
+    return male(16, f)
+
+
+@stoff("laternenglas_aus")
+def _():
+    glas, kerze = c("#8e927c"), c("#f3ead6")
+    def f(x, y):
+        if 7 <= x < 9 and y >= 13:
+            return kerze
+        return glas if (int(x) + int(y)) % 5 else hell(glas, 0.2)
+    return male(16, f)
+
+
+@stoff("muschel_an", leuchtet=True, aus="muschel_aus")
+def _():
+    b = c("#ffd0a8")
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            img[yy, xx] = c("#fff3e2") if xx % 3 == 0 else (b if xx % 3 == 1 else mix(b, c("#f29a7a"), 0.45))
+    return img
+
+
+@stoff("muschel_aus")
+def _():
+    b = c("#e6a885")
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            img[yy, xx] = hell(b, 0.2) if xx % 3 == 0 else (b if xx % 3 == 1 else dunkel(b, 0.2))
+    return img
+
+
+@stoff("sand")
+def _():
+    return gewebe("#e8d6a8", "sand", staerke=0.08)
+
+
+@stoff("schirm_an", leuchtet=True, aus="schirm_aus")
+def _():
+    return gewebe("#ffe6a0", "schirm_an", staerke=0.05)
+
+
+@stoff("schirm_aus")
+def _():
+    return gewebe("#e2cfa0", "schirm_aus", staerke=0.06)
+
+
+@stoff("birne_an", leuchtet=True, aus="birne_aus")
+def _():
+    return flaeche("#fff6c6", "birne_an", streu=0.2)
+
+
+@stoff("birne_aus")
+def _():
+    return flaeche("#d8d7cf", "birne_aus", streu=0.2)
+
+
+@stoff("emaille_gruen")
+def _():
+    img = flaeche("#3f8b5d", "emaille_gruen", streu=0.3)
+    img[0, :] = c("#f2ead2")  # weißer Rand
+    return img
+
+
+for _name, _farbe in (("lichter_rot", "#ff6b6b"), ("lichter_gelb", "#ffd56a"), ("lichter_gruen", "#76e08f"),
+                      ("lichter_blau", "#6fb6ff")):
+    stoff(_name, leuchtet=True, aus=_name + "_aus")(lambda farbe=_farbe: flaeche(farbe, farbe, streu=0.2))
+    stoff(_name + "_aus")(lambda farbe=_farbe: flaeche(
+        "#%02x%02x%02x" % mix(c(farbe), c("#7a7a80"), 0.6)[:3], farbe + "aus", streu=0.2))
+
+
+# Glas: fast ganz durchsichtig, nur Glanzlichter (keine Halbtransparenz, damit es überall gleich aussieht)
+@stoff("glas")
+def _():
+    img = leer()
+    kante, glanz = c("#cdeee0"), c("#ffffff")
+    for i in range(16):
+        img[0, i] = img[15, i] = img[i, 0] = img[i, 15] = kante
+    for i in range(3, 9):
+        img[i, i - 1] = glanz
+    for i in range(5, 8):
+        img[i + 2, i - 1] = glanz
+    return img
+
+
+@stoff("glaskante")
+def _():
+    return flaeche("#cfeee2", "glaskante", streu=0.3)
+
+
+# Schiffchen
+@stoff("schiffsholz")
+def _():
+    return holz("#8a5a33", "schiff", maser=2.0, ast=False)
+
+
+@stoff("segel")
+def _():
+    return flaeche("#f5f1e6", "segel", streu=0.2)
+
+
+@stoff("korken")
+def _():
+    return gewebe("#c79c5b", "korken", staerke=0.12)
+
+
+# ---- Modelle: Quader in Pixeln -----------------------------------------------------------------
+SEITEN = ("north", "south", "east", "west", "up", "down")
+TYPEN = ("boden", "teppich", "wand", "klein", "decke")
+
+
+@dataclass
+class Quader:
+    a: tuple[float, float, float]
+    b: tuple[float, float, float]
+    stoffe: dict[str, str]                 # Seite → Stoff
+    uv: tuple[float, float, float] = (0, 0, 0)  # Ursprung der ebenen Texturabbildung
+
+
+@dataclass
+class Moebel:
+    id: str
+    typ: str
+    quader: list[Quader] = field(default_factory=list)
+    sitze: list[tuple[float, float, float]] = field(default_factory=list)  # Sitzfläche (x, y, z) in Pixeln
+    ablage: list[tuple[int, int, int]] = field(default_factory=list)     # Zellen mit Ablagefläche oben
+    licht: tuple[tuple[int, int, int], int] | None = None                # (Zelle, Stufe 1–15)
+    luftig: set[tuple[int, int, int]] = field(default_factory=set)       # Zellen ohne Barriere (boden)
+
+    def q(self, x1, y1, z1, x2, y2, z2, stoff_name, uv=(0, 0, 0), **seiten):
+        """Ein Quader. Seiten einzeln überschreiben: up="erde"; None blendet eine Seite aus."""
+        assert x1 <= x2 and y1 <= y2 and z1 <= z2, (self.id, x1, y1, z1, x2, y2, z2)
+        stoffe = {s: stoff_name for s in SEITEN}
+        for k, v in seiten.items():
+            assert k in SEITEN, k
+            stoffe[k] = v
+        for v in stoffe.values():
+            assert v is None or v in STOFFE, (self.id, v)
+        self.quader.append(Quader((x1, y1, z1), (x2, y2, z2), stoffe, uv))
+        return self
+
+
+MOEBEL: dict[str, Moebel] = {}
+
+
+def moebel(mid: str, typ: str, sitze=(), ablage=(), licht=None, luftig=()):
+    assert typ in TYPEN, typ
+    def reg(fn):
+        m = Moebel(mid, typ, sitze=list(sitze), ablage=[tuple(a) for a in ablage], licht=licht,
+                   luftig={tuple(z) for z in luftig})
+        fn(m)
+        MOEBEL[mid] = m
+        return fn
+    return reg
+
+
+# ---- Formen ----------------------------------------------------------------------------------
+def beine(m: Moebel, x1, z1, x2, z2, h, d, stoff_name, y0=0.0):
+    """Vier Beine der Dicke d in den Ecken des Rechtecks x1..x2 × z1..z2."""
+    for x in (x1, x2 - d):
+        for z in (z1, z2 - d):
+            m.q(x, y0, z, x + d, h, z + d, stoff_name)
+
+
+def zeilen(mitte: float, r: float, r2: float | None, schritt=1.0):
+    """Zeilen einer Ellipse auf ganze (bzw. halbe) Pixel gerundet: (von, bis, halbe Breite)."""
+    r2 = r if r2 is None else r2
+    out = []
+    t = -r2
+    while t < r2 - 1e-6:
+        t2 = min(t + schritt, r2)
+        mid = (t + t2) / 2
+        halb = r * math.sqrt(max(0.0, 1 - (mid / r2) ** 2))
+        halb = round(halb * 2) / 2
+        if halb > 0:
+            if out and out[-1][2] == halb:
+                out[-1] = (out[-1][0], mitte + t2, halb)
+            else:
+                out.append((mitte + t, mitte + t2, halb))
+        t = t2
+    return out
+
+
+def kreis(m: Moebel, cx, cz, r, y1, y2, stoff_name, rz=None, **seiten):
+    """Liegende Scheibe (Tischplatte, Stamm, Teppich): waagerechte Zeilen entlang z."""
+    for z1, z2, halb in zeilen(cz, r, rz):
+        m.q(cx - halb, y1, z1, cx + halb, y2, z2, stoff_name, **seiten)
+
+
+def scheibe(m: Moebel, cx, cy, r, z1, z2, stoff_name, uv=(0, 0, 0), **seiten):
+    """Stehende Scheibe in der xy-Ebene (Uhr, Bild): Zeilen entlang y."""
+    for y1, y2, halb in zeilen(cy, r, None):
+        m.q(cx - halb, y1, z1, cx + halb, y2, z2, stoff_name, uv=uv, **seiten)
+
+
+def ring(m: Moebel, cx, cy, r_aussen, r_innen, z1, z2, farbe, schritt=1.0):
+    """Stehender Ring in der xy-Ebene; farbe(x_mitte, y_mitte) wählt den Stoff je Stück."""
+    for y1, y2, halb in zeilen(cy, r_aussen, None, schritt):
+        mid = (y1 + y2) / 2 - cy
+        innen = r_innen * math.sqrt(max(0.0, 1 - (mid / r_innen) ** 2)) if abs(mid) < r_innen else 0.0
+        innen = round(innen * 2) / 2
+        stuecke = [(cx - halb, cx + halb)] if innen <= 0 else [(cx - halb, cx - innen), (cx + innen, cx + halb)]
+        for xa, xb in stuecke:
+            # an der senkrechten Achse teilen, damit die Viertel verschiedene Farben haben können
+            teile = [(xa, xb)] if not (xa < cx < xb) else [(xa, cx), (cx, xb)]
+            for x1, x2 in teile:
+                ym = (y1 + y2) / 2
+                if y1 < cy < y2:
+                    for ya, yb in ((y1, cy), (cy, y2)):
+                        m.q(x1, ya, z1, x2, yb, z2, farbe((x1 + x2) / 2, (ya + yb) / 2))
+                else:
+                    m.q(x1, y1, z1, x2, y2, z2, farbe((x1 + x2) / 2, ym))
+
+
+def kugel(m: Moebel, cx, cy, cz, r, stoff_name, schritt=1.0):
+    """Kugel aus liegenden Scheiben."""
+    y = -r
+    while y < r - 1e-6:
+        y2 = min(y + schritt, r)
+        mid = (y + y2) / 2
+        rr = r * math.sqrt(max(0.0, 1 - (mid / r) ** 2))
+        if rr >= 0.75:
+            kreis(m, cx, cz, rr, cy + y, cy + y2, stoff_name)
+        y = y2
+
+
+def rahmen(m: Moebel, x1, y1, x2, y2, z1, z2, breite, stoff_name):
+    """Bilderrahmen in der xy-Ebene."""
+    m.q(x1, y1, z1, x2, y1 + breite, z2, stoff_name)
+    m.q(x1, y2 - breite, z1, x2, y2, z2, stoff_name)
+    m.q(x1, y1 + breite, z1, x1 + breite, y2 - breite, z2, stoff_name)
+    m.q(x2 - breite, y1 + breite, z1, x2, y2 - breite, z2, stoff_name)
+
+
+TEPPICH_RAND = dict(north="teppichkante", south="teppichkante", east="teppichkante", west="teppichkante",
+                    down="teppichkante")
+
+
+# ---- Kirschgarten ------------------------------------------------------------------------------
+K, KH, KD, P = "kirschholz", "kirschholz_hell", "kirschholz_dunkel", "rosa_polster"
+
+
+@moebel("kirsch_stuhl", "boden", sitze=[(8, 10, 9)])
+def _(m):
+    m.q(3, 0, 3, 5, 16, 5, K).q(11, 0, 3, 13, 16, 5, K)              # Hinterbeine bis zur Lehne
+    m.q(3, 0, 11, 5, 7, 13, K).q(11, 0, 11, 13, 7, 13, K)            # Vorderbeine
+    m.q(5, 3, 3.5, 11, 4, 4.5, KD).q(5, 3, 11.5, 11, 4, 12.5, KD)    # Streben
+    m.q(2.5, 7, 3, 13.5, 8.5, 13.5, K)                               # Sitzbrett
+    m.q(3.5, 8.5, 5, 12.5, 10, 13, P)                                # Sitzkissen
+    m.q(5, 9, 3.5, 11, 10, 4.5, KH)                                  # untere Sprosse
+    m.q(4.5, 14, 2.75, 11.5, 15.5, 5.25, KH)                         # Bogen oben, Pfosten ragen darüber
+    m.q(5.5, 10.5, 4.5, 10.5, 13.5, 5.5, P)                          # Lehnenkissen
+
+
+@moebel("kirsch_tisch", "boden", ablage=[(0, 0, 0)])
+def _(m):
+    m.q(0.5, 14, 0.5, 15.5, 16, 15.5, K)                             # Platte
+    m.q(1.5, 12, 1.5, 14.5, 14, 14.5, KD)                            # Zarge
+    beine(m, 2, 2, 14, 14, 12, 2, K)
+    m.q(6.5, 12.5, 14.5, 9.5, 13.5, 15, "messing")                   # Schubladenknauf
+
+
+@moebel("kirsch_sofa", "boden", sitze=[(9.5, 9, 10), (22.5, 9, 10)])
+def _(m):
+    for x in (1.5, 28.5):
+        for z in (2.5, 11.5):
+            m.q(x, 0, z, x + 2, 2, z + 2, KD)                        # Füße
+    m.q(0.5, 2, 2, 31.5, 6, 14.5, K)                                 # Sockel
+    m.q(3, 6, 5, 15.75, 9, 14.5, P).q(16.25, 6, 5, 29, 9, 14.5, P)   # Sitzkissen
+    m.q(2.5, 6, 2.5, 29.5, 15, 5, P)                                 # Rückenpolster
+    m.q(0.5, 15, 1.5, 31.5, 16, 5.5, KH)                             # Rückenleiste
+    m.q(0.5, 6, 2, 3, 11, 14.5, K).q(29, 6, 2, 31.5, 11, 14.5, K)    # Armlehnen
+    m.q(0.25, 11, 1.75, 3.25, 12, 14.75, P).q(28.75, 11, 1.75, 31.75, 12, 14.75, P)
+    m.q(4, 9, 5.5, 8, 13, 7, "flicken").q(24, 9, 5.5, 28, 13, 7, "creme")  # Zierkissen
+
+
+@moebel("kirsch_bett", "boden", sitze=[(8, 9, 6)])
+def _(m):
+    m.q(0.5, 2, -15, 15.5, 6, 15.5, K)                               # Rahmen
+    m.q(2, 2, -16, 14, 14, -14, K)                                   # Kopfteil
+    m.q(0, 0, -16, 2, 16, -14, KD).q(14, 0, -16, 16, 16, -14, KD)    # Pfosten, zugleich Beine
+    m.q(2, 14, -15.75, 14, 15, -14.25, KH)                           # Leiste oben
+    for x, y in ((6, 9), (7, 9), (9, 9), (10, 9), (6, 10), (7, 10), (8, 10), (9, 10), (10, 10),
+                 (7, 11), (8, 11), (9, 11), (8, 12)):                # Herz im Kopfteil
+        m.q(x, 22 - y, -14, x + 1, 23 - y, -13.5, P)
+    m.q(2, 2, 14, 14, 9, 16, K)                                      # Fußteil
+    m.q(0, 0, 14, 2, 10, 16, KD).q(14, 0, 14, 16, 10, 16, KD)
+    m.q(1, 6, -14, 15, 8.5, 14, "weiss_stoff")                       # Matratze
+    m.q(0.75, 5, -5, 15.25, 9, 13.75, "flicken")                     # Decke
+    m.q(3, 8.5, -13.5, 13, 11, -8.5, "weiss_stoff")                  # Kopfkissen
+
+
+@moebel("kirsch_kommode", "boden", ablage=[(0, 0, 0)])
+def _(m):
+    for x in (1.5, 12.5):
+        for z in (3, 11.5):
+            m.q(x, 0, z, x + 2, 2, z + 1.5, KD)
+    m.q(1, 2, 2.5, 15, 15, 14, K)                                    # Korpus
+    m.q(0.5, 15, 2, 15.5, 16, 14.75, KH)                             # Deckplatte
+    for y1, y2 in ((3, 6.5), (7, 10.5), (11, 14.5)):
+        m.q(2, y1, 14, 14, y2, 14.75, KH)                            # Schubladen
+        ym = (y1 + y2) / 2
+        m.q(7, ym - 0.5, 14.75, 9, ym + 0.5, 15.5, "messing")
+
+
+@moebel("bluetenvase", "klein")
+def _(m):
+    m.q(6, 0, 6, 10, 6, 10, "porzellan")
+    m.q(5.5, 1, 6.5, 10.5, 5, 9.5, "porzellan").q(6.5, 1, 5.5, 9.5, 5, 10.5, "porzellan")
+    m.q(5.4, 2.5, 6.4, 10.6, 3.5, 9.6, "porzellan_blau").q(6.4, 2.5, 5.4, 9.6, 3.5, 10.6, "porzellan_blau")
+    m.q(7, 6, 7, 9, 8, 9, "porzellan").q(6.5, 8, 6.5, 9.5, 8.75, 9.5, "porzellan")
+    Z = "zweig"
+    m.q(7.5, 8, 7.5, 8.5, 13, 8.5, Z).q(8.5, 10.5, 7.5, 10.5, 11.5, 8.5, Z).q(10.5, 11.5, 7.5, 11.5, 12.5, 8.5, Z)
+    m.q(5.5, 11.5, 7.5, 7.5, 12.5, 8.5, Z).q(4.5, 12.5, 7.5, 5.5, 13.5, 8.5, Z).q(8, 12, 8.5, 9, 13, 10.5, Z)
+    for x, y, z, s in ((10.25, 12.25, 7.1, 2), (3.75, 13.25, 7.1, 2), (7, 12.75, 7, 2.25), (7.9, 12.5, 9.9, 1.75),
+                       (9.75, 9.75, 7.4, 1.5), (6, 10.25, 8, 1.5), (5.25, 14.75, 7.5, 1.25)):
+        m.q(x, y, z, x + s, y + s, z + s, "bluete_kirsch")
+
+
+# ---- Waldhütte ---------------------------------------------------------------------------------
+F, FD = "fichte", "fichte_dunkel"
+
+
+@moebel("ohrensessel", "boden", sitze=[(8, 9, 9.5)])
+def _(m):
+    KA = "karo"
+    beine(m, 2, 2, 14, 14, 2.5, 2, FD)
+    m.q(1, 2.5, 2, 15, 7, 15, KA)                                    # Sitzkasten
+    m.q(3, 7, 4.5, 13, 9, 14.5, KA)                                  # Sitzkissen
+    m.q(1, 7, 1, 15, 16, 4.5, KA)                                    # Rückenlehne
+    m.q(1, 9.5, 4.5, 3.5, 16, 7.5, KA).q(12.5, 9.5, 4.5, 15, 16, 7.5, KA)  # Ohren
+    m.q(0.5, 2.5, 4.5, 3, 11, 15, KA).q(13, 2.5, 4.5, 15.5, 11, 15, KA)    # Armlehnen
+    m.q(0.25, 10, 13.5, 3.25, 11.5, 15.25, KA).q(12.75, 10, 13.5, 15.75, 11.5, 15.25, KA)
+
+
+@moebel("stammhocker", "boden", sitze=[(8, 9, 8)])
+def _(m):
+    kreis(m, 8, 8, 5.5, 0, 9, "rinde", up="jahresringe", down="jahresringe")
+
+
+@moebel("huettentisch", "boden", ablage=[(0, 0, 0), (1, 0, 0)])
+def _(m):
+    m.q(0, 14, 0.5, 32, 16, 15.5, F)                                 # Platte
+    m.q(1, 12.5, 1.5, 31, 14, 14.5, FD)                              # Zarge
+    for x in (1.5, 27.5):
+        for z in (2, 11):
+            m.q(x, 0, z, x + 3, 12.5, z + 3, F)                      # Beine
+        m.q(x + 0.5, 3, 5, x + 2.5, 5, 11, FD)                       # Querstrebe
+    m.q(4.5, 3, 7, 27.5, 5, 9, FD)                                   # Längsstrebe
+
+
+@moebel("buecherregal", "boden", ablage=[(0, 1, 0)])
+def _(m):
+    m.q(0, 0, 2, 2, 30, 16, F).q(14, 0, 2, 16, 30, 16, F)            # Seiten
+    m.q(2, 0, 2, 14, 30, 3, FD)                                      # Rückwand
+    m.q(2, 0, 3, 14, 2, 16, F)                                       # Boden
+    for y in (10, 20):
+        m.q(2, y, 3, 14, y + 1, 16, F)                               # Fachböden
+    m.q(0, 30, 1.5, 16, 32, 16, F)                                   # Deckel
+    farben = ["buch_rot", "buch_gruen", "buch_blau", "buch_gelb", "buch_lila", "buch_braun"]
+    k = 0
+    for fach, y0 in enumerate((2, 11, 21)):
+        x = 2.5
+        breiten = [1.5, 1, 2, 1.5, 1, 1.5, 2, 1, 1.5]
+        hoehen = [7, 6, 7.5, 6.5, 7, 5.5, 7.5, 6, 6.5]
+        i = 0
+        while True:
+            w = breiten[(i + fach * 3) % len(breiten)]
+            if fach == 1 and x >= 9:     # im mittleren Fach steht ein Kaktus
+                break
+            if x + w > 13.5:
+                break
+            h = hoehen[(i * 2 + fach) % len(hoehen)]
+            buch = farben[k % len(farben)]
+            m.q(x, y0, 4, x + w, y0 + h, 15, buch, uv=(x, y0, 4), up="papier", north="papier")
+            x += w
+            i += 1
+            k += 1
+    m.q(10, 11, 8, 13, 13.5, 11, "terrakotta", up="erde")           # Kaktus im Fach
+    m.q(11, 13.5, 9, 12, 17, 10, "kaktus").q(12, 14.5, 9, 12.75, 16, 10, "kaktus")
+
+
+@moebel("kaminofen", "boden", licht=((0, 1, 0), 13))
+def _(m):
+    E, EH = "eisen", "eisen_hell"
+    m.q(1, 0, 1, 15, 1, 15, EH)                                      # Bodenplatte
+    m.q(2.5, 1, 3, 13.5, 2, 13.5, E)                                 # Fuß
+    m.q(2, 2, 2.5, 14, 13, 13.5, E)                                  # Korpus
+    m.q(1.5, 13, 2, 14.5, 14.5, 14, EH)                              # Deckplatte
+    m.q(4, 3.5, 13.5, 12, 4.5, 14.25, EH).q(4, 9.5, 13.5, 12, 10.5, 14.25, EH)
+    m.q(4, 4.5, 13.5, 5, 9.5, 14.25, EH).q(11, 4.5, 13.5, 12, 9.5, 14.25, EH)
+    m.q(5, 4.5, 13.5, 11, 9.5, 13.75, "feuer_an")                    # Feuer im Fenster
+    m.q(12.5, 6, 13.5, 13.25, 8, 14.75, "messing")                   # Griff
+    m.q(6, 14.5, 6, 10, 27, 10, E)                                   # Ofenrohr
+    m.q(6, 23, 0.75, 10, 27, 6, E)                                   # Knie zur Wand
+    m.q(5, 22, 0, 11, 28, 0.75, EH)                                  # Wandrosette
+    for x in (4, 7.5):                                               # Holzscheite davor? nein: Zierleiste
+        m.q(x, 11, 13.5, x + 4.5, 12, 14, EH)
+
+
+@moebel("sturmlaterne", "klein", licht=((0, 0, 0), 12))
+def _(m):
+    M = "eisen"
+    m.q(5, 0, 5, 11, 1, 11, M)
+    m.q(5.5, 1, 5.5, 10.5, 7, 10.5, "laternenglas_an")
+    for x, z in ((5, 5), (10, 5), (5, 10), (10, 10)):
+        m.q(x, 1, z, x + 1, 7, z + 1, M)
+    m.q(5, 7, 5, 11, 8, 11, M).q(6, 8, 6, 10, 9, 10, M).q(7, 9, 7, 9, 9.5, 9, M)
+    m.q(6, 9.5, 7.5, 6.75, 11.5, 8.5, M).q(9.25, 9.5, 7.5, 10, 11.5, 8.5, M).q(6, 11.5, 7.5, 10, 12.25, 8.5, M)
+
+
+# ---- Strandhaus --------------------------------------------------------------------------------
+B, S = "birke", "streifen_blau"
+
+
+@moebel("liegestuhl", "boden", sitze=[(8, 4, 2)])
+def _(m):
+    # Sitzfläche und Fußteil
+    m.q(2.5, 3, -3, 13.5, 4, 9, S)
+    m.q(2.5, 2.5, 9, 13.5, 3.5, 14, S)
+    # schräge Lehne in Stufen
+    for i in range(7):
+        z2 = -3 - i * 1.75
+        y1 = 4 + i * 1.6
+        m.q(2.5, y1, z2 - 1.75, 13.5, y1 + 1, z2, S)
+        m.q(1.25, y1 - 0.5, z2 - 1.75, 2.5, y1 + 1, z2, B).q(13.5, y1 - 0.5, z2 - 1.75, 14.75, y1 + 1, z2, B)
+    m.q(1.25, 2.5, -3, 2.5, 4, 14.5, B).q(13.5, 2.5, -3, 14.75, 4, 14.5, B)  # Seitenholme
+    m.q(1.25, 0, 12.5, 2.5, 2.5, 14, B).q(13.5, 0, 12.5, 14.75, 2.5, 14, B)  # Vorderbeine
+    m.q(1.25, 0, -15.5, 2.5, 13.5, -14, B).q(13.5, 0, -15.5, 14.75, 13.5, -14, B)  # Hinterbeine
+    m.q(2.5, 1, -15.25, 13.5, 2, -14.25, B)                          # Querholz hinten
+    m.q(5, 14.5, -15.5, 11, 16, -13, "weiss_stoff")                  # Nackenkissen
+
+
+@moebel("korbsessel", "boden", sitze=[(8, 9, 9)])
+def _(m):
+    KO = "korb"
+    m.q(3, 0, 3, 13, 2, 13, "korb_dunkel")
+    m.q(2, 2, 2, 14, 7, 14, KO)                                      # Sitzkorb
+    m.q(1, 7, 1, 15, 14, 4, KO)                                      # Rücken
+    m.q(2.5, 14, 1, 13.5, 15.5, 4, KO).q(4.5, 15.5, 1, 11.5, 16, 4, KO)
+    m.q(1, 7, 4, 3, 11, 14, KO).q(13, 7, 4, 15, 11, 14, KO)          # Armlehnen
+    m.q(3, 7, 4, 13, 9, 13.5, S)                                     # Sitzkissen
+    m.q(4, 9, 4, 12, 13.5, 6, S)                                     # Rückenkissen
+
+
+@moebel("strandtischchen", "boden", ablage=[(0, 0, 0)])
+def _(m):
+    kreis(m, 8, 8, 7, 14.5, 16, B)                                   # runde Platte
+    m.q(7, 2, 7, 9, 14.5, 9, B)                                      # Säule
+    m.q(3, 0, 7, 13, 2, 9, B).q(7, 0, 3, 9, 2, 7, B).q(7, 0, 9, 9, 2, 13, B)  # Kreuzfuß
+    kreis(m, 8, 8, 2.5, 13.5, 14.5, "sand")                          # Zierscheibe unter der Platte
+
+
+@moebel("muschellampe", "klein", licht=((0, 0, 0), 10))
+def _(m):
+    m.q(4.5, 0, 6, 11.5, 1.5, 10, "sand")                            # Sockel
+    for i, h in enumerate((5.5, 5.75, 5.5, 5.25, 4.75, 4, 3, 1.75)):
+        y1 = 1.5 + i * 1.25
+        m.q(8 - h, y1, 7, 8 + h, y1 + 1.25, 9, "muschel_an")
+    m.q(5.5, 1.5, 6.5, 10.5, 3, 9.5, "muschel_an")                   # Muschelohren
+
+
+@moebel("rettungsring", "wand")
+def _(m):
+    def farbe(x, y):
+        return "rot_weiss" if (x < 8) == (y > 9) else "weiss"
+    ring(m, 8, 9, 6.5, 3.25, 0, 2.5, farbe)
+    m.q(7.5, 15.5, 0, 8.5, 16, 1, "eisen")                           # Nagel
+    for x, y in ((1.5, 8.5), (14, 8.5), (7.5, 2.5), (7.5, 15)):     # Seil an den Seiten
+        m.q(x, y, 2.5, x + 0.5 if x > 8 else x + 0.5, y + 1, 2.75, "seil")
+
+
+@moebel("buddelschiff", "klein")
+def _(m):
+    H = "schiffsholz"
+    m.q(3.5, 0, 6.5, 12.5, 1, 9.5, H)                                # Brett
+    m.q(4.5, 1, 6, 6, 2.5, 10, H).q(10, 1, 6, 11.5, 2.5, 10, H)      # Halter
+    m.q(3.05, 2.05, 5.55, 12.45, 7.45, 10.45, "glas")                # Flasche, knapp innerhalb der Kanten
+    G, d = "glaskante", 0.35
+    for y in (2, 7.5 - d):                                           # Kanten längs
+        for z in (5.5, 10.5 - d):
+            m.q(3, y, z, 12.5, y + d, z + d, G)
+    for x in (3, 12.5 - d):                                          # Kanten an den Enden
+        m.q(x, 2 + d, 5.5, x + d, 7.5 - d, 5.5 + d, G).q(x, 2 + d, 10.5 - d, x + d, 7.5 - d, 10.5, G)
+        m.q(x, 2, 5.5 + d, x + d, 2 + d, 10.5 - d, G).q(x, 7.5 - d, 5.5 + d, x + d, 7.5, 10.5 - d, G)
+    m.q(12.45, 3.55, 7.05, 14.45, 5.95, 8.95, "glas")                # Hals
+    m.q(12.5, 5.65, 7, 14.5, 6, 7.35, G).q(12.5, 5.65, 8.65, 14.5, 6, 9, G)
+    m.q(12.5, 3.5, 7, 14.5, 3.85, 7.35, G).q(12.5, 3.5, 8.65, 14.5, 3.85, 9, G)
+    m.q(14.5, 3.75, 7.25, 15.5, 5.75, 8.75, "korken")
+    m.q(4.5, 2.5, 7, 10.5, 3.5, 9, H).q(5, 3.5, 7.25, 10, 4, 8.75, H)  # Rumpf
+    m.q(7.25, 4, 7.75, 7.75, 7.25, 8.25, "zweig")                    # Mast
+    m.q(5.5, 4.25, 7.9, 9.5, 6.5, 8.1, "segel")                      # Segel
+    m.q(7.75, 6.5, 7.9, 9, 7.25, 8.1, "rot_weiss")                   # Wimpel über dem Segel
+
+
+# ---- Bücherstube -------------------------------------------------------------------------------
+E, ED = "eiche", "eiche_dunkel"
+
+
+@moebel("schreibtisch", "boden", ablage=[(0, 0, 0), (1, 0, 0)])
+def _(m):
+    m.q(0, 14, 0.5, 32, 16, 3, E).q(0, 14, 12, 32, 16, 15.5, E)     # Platte hinten/vorne
+    m.q(0, 14, 3, 10, 16, 12, E).q(22, 14, 3, 32, 16, 12, E)         # Platte links/rechts
+    m.q(10, 14, 3, 22, 16, 12, E, uv=(10, 0, 3), up="leder_gruen")   # Schreibunterlage
+    m.q(1, 0, 2, 12, 14, 14, E)                                      # Schubladenblock
+    for y1, y2 in ((1, 5), (5.5, 9.5), (10, 13.5)):
+        m.q(1.75, y1, 14, 11.25, y2, 14.75, ED)
+        ym = (y1 + y2) / 2
+        m.q(5.5, ym - 0.5, 14.75, 7.5, ym + 0.5, 15.5, "messing")
+    m.q(28.5, 0, 2, 31, 14, 4.5, E).q(28.5, 0, 11.5, 31, 14, 14, E)  # Beine rechts
+    m.q(12, 9, 2, 28.5, 14, 3, ED)                                   # Blende hinten
+    m.q(12, 12.5, 13, 28.5, 14, 14, ED)                              # Zarge vorne
+
+
+@moebel("leselampe", "boden", licht=((0, 1, 0), 14))
+def _(m):
+    m.q(4, 0, 4, 12, 1, 12, ED)                                      # Fuß
+    m.q(5.5, 1, 5.5, 10.5, 2, 10.5, "messing")
+    m.q(7.5, 2, 7.5, 8.5, 21, 8.5, "messing")                        # Stange
+    m.q(3, 21, 3, 13, 23.5, 13, "schirm_an")                         # Schirm in Stufen
+    m.q(3.75, 23.5, 3.75, 12.25, 26, 12.25, "schirm_an")
+    m.q(4.5, 26, 4.5, 11.5, 28, 11.5, "schirm_an")
+    m.q(6.5, 28, 6.5, 9.5, 28.75, 9.5, "messing")                    # Kappe
+    m.q(7, 19.75, 7, 9, 21, 9, "birne_an")                           # Birne
+    m.q(10.5, 17.5, 8, 10.75, 21, 8.25, "kabel")                     # Zugschalter
+    m.q(10.25, 16.75, 7.75, 11, 17.5, 8.5, "messing")
+
+
+@moebel("globus", "klein")
+def _(m):
+    m.q(5, 0, 5, 11, 1, 11, ED)                                      # Fuß
+    m.q(7.5, 1, 7.5, 8.5, 3.5, 8.5, "messing")                       # Stiel
+    kugel(m, 8, 8.5, 8, 5, "globus")
+    def bogen(x, y):
+        return "messing"
+    for y1, y2, halb in zeilen(8.5, 6.25, None):                    # Meridian links und oben
+        mid = (y1 + y2) / 2 - 8.5
+        innen = 5.5 * math.sqrt(max(0.0, 1 - (mid / 5.5) ** 2)) if abs(mid) < 5.5 else 0
+        innen = round(innen * 2) / 2
+        if innen <= 0:
+            m.q(8 - halb, y1, 7.5, 8, y2, 8.5, "messing")
+        else:
+            m.q(8 - halb, y1, 7.5, 8 - innen, y2, 8.5, "messing")
+
+
+@moebel("buecherstapel", "klein")
+def _(m):
+    for x1, y1, z1, x2, y2, z2, b in ((3, 0, 4, 13, 2, 12, "buch_rot"), (4, 2, 3.5, 12.5, 3.5, 11, "buch_blau"),
+                                       (3.5, 3.5, 5, 12, 5.5, 12.5, "buch_gruen"),
+                                       (5, 5.5, 4.5, 11, 7, 10.5, "buch_gelb")):
+        m.q(x1, y1, z1, x2, y2, z2, b, uv=(x1, y1 - 7, z1), north="papier", east="papier", west="papier")
+    m.q(7.5, 7, 6, 8.25, 7.25, 11.25, "rot_weiss")                   # Lesezeichen
+
+
+@moebel("standuhr", "boden")
+def _(m):
+    N = "nussbaum"
+    m.q(2, 0, 3, 14, 6, 14, N)                                       # Sockel
+    m.q(1.5, 6, 2.5, 14.5, 7, 14.5, N)                               # Sims
+    m.q(3, 7, 4, 13, 22, 12, N)                                      # Kasten
+    m.q(3, 7, 12, 5, 22, 13, N).q(11, 7, 12, 13, 22, 13, N)          # Front um das Fenster
+    m.q(5, 7, 12, 11, 9, 13, N).q(5, 20, 12, 11, 22, 13, N)
+    m.q(7.75, 10.5, 11, 8.25, 19.5, 11.5, "messing")                 # Pendel
+    m.q(6.75, 10, 10.75, 9.25, 12.5, 11.75, "messing")
+    m.q(2, 22, 3, 14, 23, 14, N)                                     # Sims
+    m.q(2.5, 23, 3.5, 13.5, 30, 13.5, N)                             # Kopf
+    m.q(4, 24, 13.5, 12, 29.5, 14, "ziffernblatt_klein", uv=(0, 18.75, 0))
+    m.q(2, 30, 3, 14, 31, 14, N).q(4, 31, 5, 12, 32, 12, N)          # Krone
+
+
+# ---- Landküche ---------------------------------------------------------------------------------
+@moebel("herd", "boden", ablage=[(0, 0, 0)])
+def _(m):
+    beine(m, 2, 2.5, 14, 13.5, 2, 2, "eisen")
+    m.q(1, 2, 1.5, 15, 15, 14, "emaille")                            # Korpus
+    m.q(0.5, 15, 1, 15.5, 16, 15, "herdplatte")                      # Kochfeld
+    m.q(2.5, 3, 14, 13.5, 11, 14.75, "emaille")                      # Backofentür
+    m.q(4, 5, 14.75, 12, 9, 15, "ofenfenster")
+    m.q(3.5, 11.5, 14.75, 12.5, 12.25, 15.75, "messing")             # Griff
+    for x in (3, 6, 9, 12):
+        m.q(x, 13, 14, x + 1, 14, 15, "eisen")                       # Knöpfe
+    m.q(1, 15, 0.25, 15, 16, 1, "emaille")                           # Rückkante
+
+
+@moebel("kuechenschrank", "boden", ablage=[(0, 0, 0)])
+def _(m):
+    m.q(1, 0, 2, 15, 1, 13.5, "eisen")                               # Sockel
+    m.q(0, 1, 1, 16, 14, 14, "mint_lack")                            # Korpus
+    m.q(0, 14, 0, 16, 16, 16, "arbeitsplatte")                       # Arbeitsplatte
+    for x1, x2 in ((0.75, 7.75), (8.25, 15.25)):
+        m.q(x1, 1.75, 14, x2, 13.25, 14.5, "mint_lack")              # Türen
+        m.q(x1 + 1, 3, 14.5, x2 - 1, 12, 14.75, "mint_hell")         # Füllung
+    m.q(6.25, 10, 14.75, 7, 12, 15.5, "messing").q(9, 10, 14.75, 9.75, 12, 15.5, "messing")
+
+
+@moebel("teekanne", "klein")
+def _(m):
+    T, W = "keramik_blau", "porzellan"
+    kugel(m, 8, 3.75, 8, 3.75, T, schritt=0.75)                     # bauchiger Körper
+    m.q(5.5, 0, 5.5, 10.5, 0.5, 10.5, T)                             # Standring
+    m.q(6.25, 7, 6.25, 9.75, 7.75, 9.75, W)                          # Deckel
+    m.q(7.25, 7.75, 7.25, 8.75, 8.75, 8.75, W)                       # Knauf
+    m.q(11, 2, 7.25, 12.5, 3.25, 8.75, T).q(12, 3, 7.25, 13.25, 4.5, 8.75, T)  # Tülle
+    m.q(12.75, 4.25, 7.4, 14, 5.25, 8.6, T)
+    m.q(3, 2.25, 7.4, 4.5, 3, 8.6, W).q(2.25, 3, 7.4, 3, 5.5, 8.6, W)  # Henkel
+    m.q(3, 5.5, 7.4, 4.75, 6.25, 8.6, W)
+
+
+@moebel("brotkorb", "klein")
+def _(m):
+    m.q(3, 0, 4, 13, 1, 12, "korb_dunkel")                           # Boden
+    m.q(3, 1, 4, 13, 4, 5, "korb").q(3, 1, 11, 13, 4, 12, "korb")    # Wände
+    m.q(3, 1, 5, 4, 4, 11, "korb").q(12, 1, 5, 13, 4, 11, "korb")
+    m.q(4, 1, 5, 12, 2, 11, "karo")                                  # Tuch
+    m.q(4.5, 2, 5.5, 10, 5.5, 9.5, "brot").q(5.5, 5.5, 6.5, 9, 6, 8.5, "brot")  # Laib
+    m.q(6, 4, 8.5, 14.5, 6, 10.5, "brot")                            # Stangenbrot
+    m.q(10, 2, 5.5, 12, 4.5, 7.5, "brot")                            # Brötchen
+
+
+# ---- Grünzeug ----------------------------------------------------------------------------------
+@moebel("fensterblatt", "boden", luftig=[(0, 1, 0)])
+def _(m):
+    T = "terrakotta"
+    m.q(4.5, 0, 4.5, 11.5, 1, 11.5, T)
+    m.q(4, 1, 4, 12, 7, 12, T, up="erde")                            # Topf
+    m.q(3.5, 7, 3.5, 12.5, 8, 4.5, T).q(3.5, 7, 11.5, 12.5, 8, 12.5, T)  # Rand
+    m.q(3.5, 7, 4.5, 4.5, 8, 11.5, T).q(11.5, 7, 4.5, 12.5, 8, 11.5, T)
+    m.q(0, 7.5, 8, 16, 31.5, 8, "fensterblatt", uv=(0, 7.5, 0))     # gekreuzte Ebenen
+    m.q(8, 7.5, 0, 8, 31.5, 16, "fensterblatt", uv=(0, 7.5, 0))
+
+
+@moebel("kaktus", "klein")
+def _(m):
+    T = "terrakotta"
+    m.q(5, 0, 5, 11, 4.5, 11, T, up="erde")
+    m.q(4.5, 4, 4.5, 11.5, 5, 5.5, T).q(4.5, 4, 10.5, 11.5, 5, 11.5, T)  # Rand
+    m.q(4.5, 4, 5.5, 5.5, 5, 10.5, T).q(10.5, 4, 5.5, 11.5, 5, 10.5, T)
+    KA = "kaktus"
+    m.q(6.5, 4.5, 6.5, 9.5, 13, 9.5, KA)
+    m.q(9.5, 7.5, 7, 11.5, 9, 9, KA).q(10, 9, 7, 11.5, 11.5, 9, KA)  # Arm rechts
+    m.q(4.5, 8.5, 7, 6.5, 10, 9, KA).q(4.5, 10, 7, 6, 12, 9, KA)     # Arm links
+    m.q(7, 13, 7, 9, 14, 9, "bluete_rosa").q(7.5, 14, 7.5, 8.5, 14.5, 8.5, "tulpe_gelb")
+
+
+@moebel("tulpentopf", "klein")
+def _(m):
+    m.q(5, 0, 5, 11, 5, 11, "topf_weiss", up="erde")
+    for x, z, h, farbe in ((6.25, 7.5, 11, "tulpe_rot"), (8.5, 6.25, 13, "tulpe_gelb"),
+                           (9.25, 9, 10, "tulpe_rosa")):
+        m.q(x, 5, z, x + 0.75, h, z + 0.75, "stiel")
+        m.q(x - 0.75, h, z - 0.75, x + 1.5, h + 2.5, z + 1.5, farbe)
+        m.q(x - 0.75, h + 2.5, z - 0.75, x - 0.25, h + 3, z - 0.25, farbe)  # Blütenspitzen
+        m.q(x + 1, h + 2.5, z + 1, x + 1.5, h + 3, z + 1.5, farbe)
+    m.q(5.5, 5, 8, 7.5, 8.5, 8.5, "stiel").q(8.75, 5, 9.75, 10.75, 7.5, 10.25, "stiel")  # Blätter
+
+
+@moebel("blumenampel", "decke")
+def _(m):
+    m.q(7.5, 15, 7.5, 8.5, 16, 8.5, "eisen")                         # Haken
+    m.q(7, 13.5, 7, 9, 15, 9, "seil")                                # Knoten
+    for sx, sz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):              # Seile schräg in Stufen
+        for i in range(4):
+            d = 2.6 - i * 0.6
+            x, z = 8 + sx * d, 8 + sz * d
+            m.q(x - 0.4, 9.5 + i, z - 0.4, x + 0.4, 10.5 + i, z + 0.4, "seil")  # überlappen: ein Strang
+    m.q(5, 2, 5, 11, 7, 11, "topf_weiss", up="erde")                 # Topf
+    m.q(5.5, 1.5, 5.5, 10.5, 2, 10.5, "topf_weiss")
+    m.q(4, 7, 4, 12, 8.5, 12, "blatt").q(5, 8.5, 5, 11, 9.5, 11, "blatt")  # Pflanze
+    m.q(4.75, 0, 4.5, 4.75, 7, 11.5, "ranken", uv=(0, -9, 0))        # Ranken
+    m.q(11.25, 0, 4.5, 11.25, 7, 11.5, "ranken", uv=(0, -9, 0))
+    m.q(4.5, 0, 11.25, 11.5, 7, 11.25, "ranken", uv=(0, -9, 0))
+
+
+# ---- Teppiche ----------------------------------------------------------------------------------
+@moebel("flickenteppich", "teppich")
+def _(m):
+    m.q(1, 0, -15, 31, 1, 15, "flickenteppich", uv=(1, 0, -15), **TEPPICH_RAND)
+
+
+@moebel("pfotenteppich", "teppich")
+def _(m):
+    kreis(m, 16, 5, 10, 0, 1, "fell_orange", rz=8)                   # Ballen
+    for cx, cz, r in ((5.5, -6.5, 3.6), (12.25, -11.5, 3.8), (19.75, -11.5, 3.8), (26.5, -6.5, 3.6)):
+        kreis(m, cx, cz, r, 0, 1, "fell_orange", rz=r * 1.15)        # Zehen
+    kreis(m, 16, 6, 5, 1, 1.25, "fell_rosa", rz=3.5)                 # weicher Fleck in der Mitte
+
+
+@moebel("laeufer", "teppich")
+def _(m):
+    m.q(-15, 0, 3, 31, 1, 13, "laeufer", uv=(-16, 0, 3), **TEPPICH_RAND)
+    m.q(-16, 0, 3.5, -15, 0.5, 12.5, "creme").q(31, 0, 3.5, 32, 0.5, 12.5, "creme")  # Fransen
+
+
+# ---- Wand und Decke ----------------------------------------------------------------------------
+@moebel("landschaftsbild", "wand")
+def _(m):
+    rahmen(m, 1, 2, 31, 15, 0, 1.5, 1, "bilderrahmen")
+    m.q(2, 3, 0, 30, 14, 1, "landschaft", uv=(2, 3, 0))
+    m.q(15.5, 15, 0, 16.5, 15.5, 0.5, "eisen")                       # Aufhänger
+
+
+@moebel("pfotenbild", "wand")
+def _(m):
+    rahmen(m, 2, 2, 14, 14, 0, 1.5, 1, "bilderrahmen")
+    m.q(3, 3, 0, 13, 13, 1, "pfotenabdruck")
+
+
+@moebel("wanduhr", "wand")
+def _(m):
+    scheibe(m, 8, 8, 6.5, 0, 2, E)
+    scheibe(m, 8, 8, 5.25, 2, 2.25, "ziffernblatt")
+    m.q(7.5, 7.5, 2.25, 8.5, 11.5, 2.75, "eisen")                    # Stundenzeiger
+    m.q(8, 7.75, 2.25, 12, 8.25, 2.75, "eisen")                      # Minutenzeiger
+    m.q(7.5, 7.5, 2.75, 8.5, 8.5, 3, "messing")
+
+
+@moebel("lichterkette", "wand", licht=((0, 0, 0), 9))
+def _(m):
+    def hoehe(x):
+        return 13 - 3 * math.sin(math.pi * min(max((x - 1) / 30, 0), 1))
+    for i in range(16):                                              # Kabel von Haken zu Haken
+        x1, x2 = 1 + i * 30 / 16, 1 + (i + 1) * 30 / 16
+        y = round(hoehe((x1 + x2) / 2) * 4) / 4
+        m.q(x1, y - 0.25, 0.5, x2, y + 0.25, 1, "kabel")
+    m.q(0, 12.5, 0, 1, 13.75, 1, "eisen").q(31, 12.5, 0, 32, 13.75, 1, "eisen")  # Haken
+    farben = ["lichter_rot", "lichter_gelb", "lichter_gruen", "lichter_blau"]
+    for k in range(8):
+        x = 2.125 + k * 3.75
+        y = round(hoehe(x + 0.75) * 4) / 4
+        m.q(x, y - 2.5, 0.25, x + 1.5, y - 0.25, 1.75, farben[k % 4])
+
+
+@moebel("haengelampe", "decke", licht=((0, 0, 0), 14))
+def _(m):
+    G = "emaille_gruen"
+    m.q(7.75, 10.5, 7.75, 8.25, 15.5, 8.25, "kabel")                 # Kabel
+    m.q(6.5, 15.5, 6.5, 9.5, 16, 9.5, G)                             # Baldachin
+    m.q(7, 9.5, 7, 9, 10.5, 9, G)                                    # Fassung
+    m.q(5.5, 8.5, 5.5, 10.5, 9.5, 10.5, G)
+    m.q(4, 7.25, 4, 12, 8.5, 12, G, down="emaille")                  # Schirm (innen hell)
+    m.q(2.75, 6, 2.75, 13.25, 7.25, 4, G).q(2.75, 6, 12, 13.25, 7.25, 13.25, G)  # Rand unten (Ring)
+    m.q(2.75, 6, 4, 4, 7.25, 12, G).q(12, 6, 4, 13.25, 7.25, 12, G)
+    m.q(7, 5.5, 7, 9, 7.25, 9, "birne_an")                           # Birne
+
+
+# ---- Zerlegen, Verdecken, Texturkoordinaten ----------------------------------------------------
+ACHSE = {"east": (0, 1), "west": (0, -1), "up": (1, 1), "down": (1, -1), "south": (2, 1), "north": (2, -1)}
+EPS = 1e-6
+
+
+@dataclass
+class Stueck:
+    """Ein Quader nach dem Zerlegen: liegt in genau einer Zelle und je Seite in genau einer Kachel."""
+    a: tuple[float, float, float]
+    b: tuple[float, float, float]
+    stoffe: dict[str, str | None]
+    uv: tuple[float, float, float]
+    seiten: dict[str, tuple[float, float, float, float]] = field(default_factory=dict)  # Java-UV in Kachelpixeln
+
+    @property
+    def flach(self) -> int | None:
+        """Achse ohne Dicke (Ebene) oder None."""
+        for i in range(3):
+            if abs(self.b[i] - self.a[i]) < EPS:
+                return i
+        return None
+
+    @property
+    def deckend(self) -> bool:
+        return self.flach is None and all(s is not None and not STOFFE[s].durchsichtig for s in self.stoffe.values())
+
+    def mitte(self, i: int) -> float:
+        return (self.a[i] + self.b[i]) / 2
+
+    def zelle(self) -> tuple[int, int, int]:
+        return tuple(math.floor(self.mitte(i) / 16) for i in range(3))
+
+    def basis(self, stoff_name: str) -> tuple[float, float, float]:
+        """Ursprung der Kachel, in der dieses Stück liegt (je Achse)."""
+        T = STOFFE[stoff_name].T
+        return tuple(self.uv[i] + math.floor((self.mitte(i) - self.uv[i]) / T + EPS) * T for i in range(3))
+
+
+def _schnitte(lo: float, hi: float, ursprung: float, Ts: set[int]) -> list[float]:
+    pts = set()
+    for start, T in [(0.0, 16)] + [(ursprung, t) for t in Ts]:
+        k = math.floor((lo - start) / T) + 1
+        while start + k * T < hi - EPS:
+            p = start + k * T
+            if p > lo + EPS:
+                pts.add(round(p, 6))
+            k += 1
+    return [lo] + sorted(pts) + [hi]
+
+
+def zerlegen(q: Quader) -> list[Stueck]:
+    Ts = {STOFFE[s].T for s in q.stoffe.values() if s}
+    achsen = []
+    for i in range(3):
+        lo, hi = q.a[i], q.b[i]
+        if hi - lo < EPS:
+            achsen.append([(lo, lo)])
+        else:
+            pts = _schnitte(lo, hi, q.uv[i], Ts)
+            achsen.append(list(zip(pts[:-1], pts[1:])))
+    out = []
+    for x1, x2 in achsen[0]:
+        for y1, y2 in achsen[1]:
+            for z1, z2 in achsen[2]:
+                out.append(Stueck((x1, y1, z1), (x2, y2, z2), dict(q.stoffe), q.uv))
+    return out
+
+
+def kachel_uv(st: Stueck, seite: str, p: tuple[float, float, float], stoff_name: str) -> tuple[float, float]:
+    """Kachelkoordinaten (u, v) eines Punkts auf einer Seite, wie Minecraft sie für Blockmodelle setzt."""
+    T = STOFFE[stoff_name].T
+    b = st.basis(stoff_name)
+    ax, ay, az = p[0] - b[0], p[1] - b[1], p[2] - b[2]
+    return {
+        "north": (T - ax, T - ay), "south": (ax, T - ay), "east": (T - az, T - ay), "west": (az, T - ay),
+        "up": (ax, az), "down": (ax, T - az),
+    }[seite]
+
+
+def _ecken(a, b, seite):
+    """Java-Konvention: Ursprungsecke der Seite und die Punkte am Ende von U und V."""
+    x1, y1, z1 = a
+    x2, y2, z2 = b
+    return {
+        "north": ((x2, y2, z1), (x1, y2, z1), (x2, y1, z1)),
+        "south": ((x1, y2, z2), (x2, y2, z2), (x1, y1, z2)),
+        "east": ((x2, y2, z2), (x2, y2, z1), (x2, y1, z2)),
+        "west": ((x1, y2, z1), (x1, y2, z2), (x1, y1, z1)),
+        "up": ((x1, y2, z1), (x2, y2, z1), (x1, y2, z2)),
+        "down": ((x1, y1, z2), (x2, y1, z2), (x1, y1, z1)),
+    }[seite]
+
+
+def verdeckt(st: Stueck, seite: str, alle: list[Stueck]) -> bool:
+    """Liegt direkt vor dieser Seite ein deckender Quader, der sie ganz abdeckt?"""
+    i, richtung = ACHSE[seite]
+    p = st.b[i] if richtung > 0 else st.a[i]
+    andere = [k for k in range(3) if k != i]
+    for o in alle:
+        if o is st or not o.deckend:
+            continue
+        if richtung > 0 and not (o.a[i] <= p + EPS and o.b[i] > p + EPS):
+            continue
+        if richtung < 0 and not (o.b[i] >= p - EPS and o.a[i] < p - EPS):
+            continue
+        if all(o.a[k] <= st.a[k] + EPS and o.b[k] >= st.b[k] - EPS for k in andere):
+            return True
+    return False
+
+
+def stuecke(m: Moebel) -> list[Stueck]:
+    """Alle Stücke eines Möbels mit sichtbaren Seiten und ihren Java-UVs (Kachelpixel)."""
+    alle = [st for q in m.quader for st in zerlegen(q)]
+    for st in alle:
+        flach = st.flach
+        for seite in SEITEN:
+            s = st.stoffe[seite]
+            if s is None:
+                continue
+            i, _ = ACHSE[seite]
+            if flach is not None and i != flach:
+                continue                       # eine Ebene hat nur Vorder- und Rückseite
+            if verdeckt(st, seite, alle):
+                continue
+            o, pu, pv = _ecken(st.a, st.b, seite)
+            u1, v1 = kachel_uv(st, seite, o, s)
+            u2, _ = kachel_uv(st, seite, pu, s)
+            _, v2 = kachel_uv(st, seite, pv, s)
+            st.seiten[seite] = (u1, v1, u2, v2)
+    return [st for st in alle if st.seiten]
+
+
+def flackern(teile: list[Stueck]) -> list[str]:
+    """Deckungsgleiche Seiten verschiedener Quader mit unterschiedlichem Bild flimmern im Spiel (Z-Fighting).
+
+    Gleicher Stoff mit gleichem Kachelraster ist harmlos: Dann liegen dieselben Texel übereinander."""
+    ebenen: dict[tuple[str, float], list[Stueck]] = {}
+    for st in teile:
+        for seite in st.seiten:
+            i, richtung = ACHSE[seite]
+            ebenen.setdefault((seite, round(st.b[i] if richtung > 0 else st.a[i], 4)), []).append(st)
+    out = []
+    for (seite, ebene), liste in ebenen.items():
+        i, _ = ACHSE[seite]
+        j, k = (n for n in range(3) if n != i)
+        for n, s1 in enumerate(liste):
+            for s2 in liste[n + 1:]:
+                lo_j, hi_j = max(s1.a[j], s2.a[j]), min(s1.b[j], s2.b[j])
+                lo_k, hi_k = max(s1.a[k], s2.a[k]), min(s1.b[k], s2.b[k])
+                if hi_j - lo_j < EPS or hi_k - lo_k < EPS:
+                    continue
+                p = [0.0, 0.0, 0.0]
+                p[i], p[j], p[k] = ebene, (lo_j + hi_j) / 2, (lo_k + hi_k) / 2
+                a, b = s1.stoffe[seite], s2.stoffe[seite]
+                if a == b:
+                    ua, ub = kachel_uv(s1, seite, p, a), kachel_uv(s2, seite, p, b)
+                    if abs(ua[0] - ub[0]) < EPS and abs(ua[1] - ub[1]) < EPS:
+                        continue
+                ecke = [0.0, 0.0, 0.0]
+                ecke[i], ecke[j], ecke[k] = ebene, lo_j, lo_k
+                out.append(f"Seite {seite} bei {tuple(r4(v) for v in ecke)}: {a} und {b} liegen aufeinander")
+    return out
+
+
+def zellen(m: Moebel, teile: list[Stueck]) -> list[tuple[int, int, int]]:
+    return sorted({st.zelle() for st in teile}, key=lambda z: (z[1], z[2], z[0]))
+
+
+def grenzen(teile: list[Stueck]) -> tuple[list[float], list[float]]:
+    lo = [min(st.a[i] for st in teile) for i in range(3)]
+    hi = [max(st.b[i] for st in teile) for i in range(3)]
+    return lo, hi
+
+
+def variante(stoff_name: str | None, an: bool) -> str | None:
+    if stoff_name is None or an:
+        return stoff_name
+    return STOFFE[stoff_name].aus or stoff_name
+
+
+def ist_lampe(m: Moebel) -> bool:
+    return m.licht is not None
+
+
+# ---- Drehen (für Bedrock eingebacken) ----------------------------------------------------------
+SEITE_DREHT = {"south": "west", "west": "north", "north": "east", "east": "south", "up": "up", "down": "down"}
+
+
+def drehe_punkt(p, r: int):
+    x, y, z = p
+    for _ in range(r % 4):
+        x, z = 16 - z, x
+    return (x, y, z)
+
+
+def drehe_zelle(zl, r: int):
+    dx, dy, dz = zl
+    for _ in range(r % 4):
+        dx, dz = -dz, dx
+    return (dx, dy, dz)
+
+
+def drehe_seite(seite: str, r: int) -> str:
+    for _ in range(r % 4):
+        seite = SEITE_DREHT[seite]
+    return seite
+
+
+# ---- Java ---------------------------------------------------------------------------------------
+def r4(v: float) -> float:
+    v = round(v, 4)
+    return int(v) if v == int(v) else v
+
+
+def java_modell(m: Moebel, teile: list[Stueck], an=True, verschiebung=(0.0, 0.0, 0.0), display=None) -> dict:
+    texturen: dict[str, int] = {}
+    elemente = []
+    for st in teile:
+        faces = {}
+        leuchtet = False
+        for seite, (u1, v1, u2, v2) in st.seiten.items():
+            s = variante(st.stoffe[seite], an)
+            T = STOFFE[s].T
+            idx = texturen.setdefault(s, len(texturen))
+            faces[seite] = {"uv": [r4(u1 * 16 / T), r4(v1 * 16 / T), r4(u2 * 16 / T), r4(v2 * 16 / T)],
+                            "texture": f"#{idx}"}
+            leuchtet |= an and STOFFE[st.stoffe[seite]].leuchtet
+        el = {"from": [r4(st.a[i] + verschiebung[i]) for i in range(3)],
+              "to": [r4(st.b[i] + verschiebung[i]) for i in range(3)], "faces": faces}
+        for i in range(3):
+            assert -16 <= el["from"][i] <= 32 and -16 <= el["to"][i] <= 32, (m.id, el)
+        if leuchtet:
+            el["light_emission"] = 15
+        elemente.append(el)
+    tex = {str(i): f"{NS}:item/moebel/{s}" for s, i in texturen.items()}
+    tex["particle"] = tex["0"]
+    out = {"textures": tex, "elements": elemente}
+    if display:
+        out["display"] = display
+    return out
+
+
+def ansicht(winkel_y: float, winkel_x: float = 30.0) -> np.ndarray:
+    """Drehung wie bei Minecrafts Anzeige (erst um y, dann um x), für Größe und Vorschau."""
+    ty, tx = math.radians(winkel_y), math.radians(winkel_x)
+    ry = np.array([[math.cos(ty), 0, math.sin(ty)], [0, 1, 0], [-math.sin(ty), 0, math.cos(ty)]])
+    rx = np.array([[1, 0, 0], [0, math.cos(tx), -math.sin(tx)], [0, math.sin(tx), math.cos(tx)]])
+    return rx @ ry
+
+
+def anzeige(lo, hi) -> dict:
+    """Anzeige im Inventar, in der Hand, am Boden und im Rahmen (Modell ist mittig gesetzt)."""
+    groesse = max(hi[i] - lo[i] for i in range(3))
+    ecken = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+    ecken = ecken - (np.array(lo) + np.array(hi)) / 2
+    proj = (ansicht(45) @ ecken.T).T
+    breite = max(proj[:, 0].max() - proj[:, 0].min(), proj[:, 1].max() - proj[:, 1].min())
+    gui = min(1.25, 14.5 / breite)
+    f = min(1.5, 16.0 / groesse)
+    s = lambda k: [r4(k)] * 3
+    return {
+        "gui": {"rotation": [30, 45, 0], "translation": [0, 0, 0], "scale": s(gui)},
+        "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": s(0.3 * f)},
+        "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": s(0.55 * f)},
+        "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": s(0.375 * f)},
+        "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": s(0.375 * f)},
+        "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": s(0.42 * f)},
+        "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 0, 0], "scale": s(0.42 * f)},
+        "head": {"rotation": [0, 0, 0], "translation": [0, 10, 0], "scale": s(0.6 * f)},
+    }
+
+
+def item_definition(welt: str, inventar: str) -> dict:
+    """Im Display-Wesen (Kontext none) das Modell am Ankerblock, sonst das mittige Inventarmodell."""
+    return {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+                      "cases": [{"when": "none", "model": {"type": "minecraft:model", "model": welt}}],
+                      "fallback": {"type": "minecraft:model", "model": inventar}}}
+
+
+def leeren(d: Path):
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+
+
+def schreibe_json(pfad: Path, obj, kompakt=False):
+    pfad.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(obj, ensure_ascii=False, separators=(",", ":")) if kompakt else \
+        json.dumps(obj, ensure_ascii=False, indent=2)
+    pfad.write_text(text + "\n", "utf-8")
+
+
+def write_java(assets: Path, daten: dict[str, list[Stueck]]):
+    tex_dir = assets / NS / "textures" / "item" / "moebel"
+    mod_dir = assets / NS / "models" / "moebel"
+    def_dir = assets / NS / "items" / "moebel"
+    for d in (tex_dir, mod_dir, def_dir):
+        leeren(d)
+    benutzt = set()
+    for mid, teile in daten.items():
+        m = MOEBEL[mid]
+        lo, hi = grenzen(teile)
+        mitte = [(lo[i] + hi[i]) / 2 for i in range(3)]
+        versatz = tuple(8 - mitte[i] for i in range(3))
+        for an in ((True, False) if ist_lampe(m) else (True,)):
+            name = mid if an else f"{mid}_aus"
+            welt = java_modell(m, teile, an)
+            schreibe_json(mod_dir / f"{name}.json", welt, kompakt=True)
+            benutzt |= {t.rsplit("/", 1)[1] for k, t in welt["textures"].items()}
+            if an:
+                inv = java_modell(m, teile, an, versatz, anzeige(lo, hi))
+                schreibe_json(mod_dir / f"{mid}_inv.json", inv, kompakt=True)
+            schreibe_json(def_dir / f"{name}.json",
+                          item_definition(f"{NS}:moebel/{name}", f"{NS}:moebel/{mid}_inv"))
+    for s in sorted(benutzt):
+        Image.fromarray(STOFFE[s].bild, "RGBA").save(tex_dir / f"{s}.png")
+    return benutzt
+
+
+# ---- Bedrock ------------------------------------------------------------------------------------
+@dataclass
+class Atlas:
+    breite: int
+    hoehe: int
+    platz: dict[tuple[str, bool], tuple[int, int]]   # (Stoff, gedreht) → linke obere Ecke
+
+    def bild(self, an: bool) -> Image.Image:
+        img = np.zeros((self.hoehe, self.breite, 4), dtype=np.uint8)
+        for (s, gedreht), (x, y) in self.platz.items():
+            kachel = STOFFE[variante(s, an)].bild
+            if gedreht:
+                kachel = np.transpose(kachel[::-1], (1, 0, 2))
+            T = kachel.shape[0]
+            img[y:y + T, x:x + T] = kachel
+        return Image.fromarray(img, "RGBA")
+
+
+def packe(kacheln: list[tuple[str, bool]]) -> Atlas:
+    """Kacheln (16 oder 32 Pixel) in ein Bild mit Zweierpotenz-Maßen legen."""
+    kacheln = sorted(set(kacheln), key=lambda k: (-STOFFE[k[0]].T, k[0], k[1]))
+    flaeche = sum(STOFFE[s].T ** 2 for s, _ in kacheln)
+    breite = 16
+    while breite * breite < flaeche or breite < max(STOFFE[s].T for s, _ in kacheln):
+        breite *= 2
+    while True:
+        platz, x, y, zeile = {}, 0, 0, 0
+        for s, g in kacheln:
+            T = STOFFE[s].T
+            if x + T > breite:
+                x, y, zeile = 0, y + zeile, 0
+            platz[(s, g)] = (x, y)
+            x += T
+            zeile = max(zeile, T)
+        hoehe = 16
+        while hoehe < y + zeile:
+            hoehe *= 2
+        if hoehe <= breite * 2:
+            return Atlas(breite, hoehe, platz)
+        breite *= 2
+
+
+def bedrock_flaechen(m: Moebel, teile: list[Stueck], r: int):
+    """Alle sichtbaren Seiten in Drehung r: (Zelle, Stück-Ecken, Seite, Stoff, uv, uv_size, gedreht)."""
+    out = []
+    for st in teile:
+        pa, pb = drehe_punkt(st.a, r), drehe_punkt(st.b, r)
+        a = tuple(min(pa[i], pb[i]) for i in range(3))
+        b = tuple(max(pa[i], pb[i]) for i in range(3))
+        zelle = tuple(math.floor((a[i] + b[i]) / 2 / 16) for i in range(3))
+        for seite in st.seiten:
+            s = st.stoffe[seite]
+            T = STOFFE[s].T
+            neu = drehe_seite(seite, r)
+            o, pu, pv = _ecken(a, b, neu)
+            zurueck = lambda p: drehe_punkt(p, 4 - r)
+            u0, v0 = kachel_uv(st, seite, zurueck(o), s)
+            u1, v1 = kachel_uv(st, seite, zurueck(pu), s)
+            u2, v2 = kachel_uv(st, seite, zurueck(pv), s)
+            if abs(v1 - v0) < EPS and abs(u2 - u0) < EPS:
+                uv, groesse, gedreht = [u0, v0], [u1 - u0, v2 - v0], False
+            elif abs(u1 - u0) < EPS and abs(v2 - v0) < EPS:
+                uv, groesse, gedreht = [T - v0, u0], [v0 - v1, u2 - u0], True
+            else:
+                raise AssertionError((m.id, seite, r))
+            if neu in ("up", "down"):  # Bedrock dreht Ober- und Unterseiten gegenüber Java um 180°
+                uv = [uv[0] + groesse[0], uv[1] + groesse[1]]
+                groesse = [-groesse[0], -groesse[1]]
+            out.append((zelle, a, b, neu, s, uv, groesse, gedreht))
+    return out
+
+
+def geo_id(mid: str, i: int, r: int) -> str:
+    return f"geometry.{NS}.moebel.{mid}.z{i}.d{r}"
+
+
+def bedrock_geometrie(m: Moebel, teile: list[Stueck]) -> tuple[dict, Atlas]:
+    zl = zellen(m, teile)
+    alle = {r: bedrock_flaechen(m, teile, r) for r in range(4)}
+    atlas = packe([(f[4], f[7]) for r in range(4) for f in alle[r]])
+    geos = []
+    for r in range(4):
+        for i, z0 in enumerate(zl):
+            ziel = drehe_zelle(z0, r)
+            wuerfel: dict[tuple, dict] = {}
+            for zelle, a, b, seite, s, uv, groesse, gedreht in alle[r]:
+                if zelle != ziel:
+                    continue
+                lx1, ly1, lz1 = (a[k] - 16 * zelle[k] for k in range(3))
+                lx2, ly2, lz2 = (b[k] - 16 * zelle[k] for k in range(3))
+                key = (a, b)
+                w = wuerfel.setdefault(key, {"origin": [r4(8 - lx2), r4(ly1), r4(lz1 - 8)],
+                                             "size": [r4(lx2 - lx1), r4(ly2 - ly1), r4(lz2 - lz1)], "uv": {}})
+                ax, ay = atlas.platz[(s, gedreht)]
+                w["uv"][seite] = {"uv": [r4(ax + uv[0]), r4(ay + uv[1])], "uv_size": [r4(groesse[0]), r4(groesse[1])]}
+            geos.append({
+                "description": {"identifier": geo_id(m.id, i, r), "texture_width": atlas.breite,
+                                "texture_height": atlas.hoehe, "visible_bounds_width": 2,
+                                "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+                "bones": [{"name": "moebel", "pivot": [0, 0, 0], "cubes": list(wuerfel.values())}],
+            })
+    return {"format_version": "1.12.0", "minecraft:geometry": geos}, atlas
+
+
+# ---- Träger: seltene Notenblock-Zustände --------------------------------------------------------
+# Nur Instrumente, die im Spiel fast nie vorkommen: Mob-Köpfe auf dem Notenblock und die Trompeten
+# auf Kupfer. Geyser warnt bei mehr als 16 Werten je Eigenschaft, deshalb nur die Noten 0–15.
+TRAEGER_BLOCK = "minecraft:note_block"
+INSTRUMENTE = ["custom_head", "dragon", "piglin", "wither_skeleton", "creeper", "skeleton", "zombie",
+               "trumpet_weathered", "trumpet_oxidized", "trumpet_exposed", "trumpet"]
+
+
+def traeger_vorrat() -> list[str]:
+    return [f"instrument={inst},note={note},powered={an}" for inst in INSTRUMENTE for an in ("true", "false")
+            for note in range(16)]
+
+
+def zellen_info(m: Moebel, teile: list[Stueck]) -> list[dict]:
+    """Je Zelle: fest (Barriere), Lichtstufe, Umriss in Pixeln (Drehung 0), ändert sich beim Schalten."""
+    out = []
+    licht_zelle = m.licht[0] if m.licht else None
+    for zl in zellen(m, teile):
+        drin = [st for st in teile if st.zelle() == zl]
+        lo = [min(st.a[i] for st in drin) - 16 * zl[i] for i in range(3)]
+        hi = [max(st.b[i] for st in drin) - 16 * zl[i] for i in range(3)]
+        fest = m.typ == "boden" and zl not in m.luftig and zl != licht_zelle
+        leuchtet = any(STOFFE[s].leuchtet for st in drin for s in st.stoffe.values() if s)
+        out.append({"pos": list(zl), "fest": fest, "box": [r4(v) for v in lo + hi],
+                    "licht": m.licht[1] if zl == licht_zelle else 0,
+                    "schaltet": ist_lampe(m) and (leuchtet or zl == licht_zelle)})
+    return out
+
+
+def katalog() -> dict:
+    return yaml.safe_load((RES / "moebel.yml").read_text("utf-8"))
+
+
+def pruefen(kat: dict):
+    """Katalog und Modelle müssen zusammenpassen; Regeln, auf die sich das Plugin verlässt."""
+    fehler = []
+    ids = set(kat["moebel"])
+    if ids != set(MOEBEL):
+        fehler.append(f"moebel.yml und Modelle passen nicht: {sorted(ids ^ set(MOEBEL))}")
+    nummern = [v["nr"] for v in kat["moebel"].values()]
+    if len(set(nummern)) != len(nummern):
+        fehler.append("doppelte Katalognummern")
+    for mid, m in MOEBEL.items():
+        teile = stuecke(m)
+        zl = zellen(m, teile)
+        if (0, 0, 0) not in zl:
+            fehler.append(f"{mid}: der Ankerblock ist leer")
+        if m.typ in ("klein", "decke") and zl != [(0, 0, 0)]:
+            fehler.append(f"{mid}: {m.typ} braucht genau eine Zelle")
+        if m.typ == "teppich" and any(z[1] != 0 for z in zl):
+            fehler.append(f"{mid}: Teppiche liegen flach")
+        if m.typ in ("boden", "teppich", "klein") and min(st.a[1] for st in teile) != 0:
+            fehler.append(f"{mid}: steht nicht auf dem Boden")
+        if m.typ == "decke" and max(st.b[1] for st in teile) != 16:
+            fehler.append(f"{mid}: hängt nicht an der Decke")
+        if m.typ == "wand" and min(st.a[2] for st in teile) != 0:
+            fehler.append(f"{mid}: hängt nicht an der Wand")
+        if m.licht and tuple(m.licht[0]) not in zl:
+            fehler.append(f"{mid}: Lichtzelle gehört nicht zum Möbel")
+        for a in m.ablage:
+            if a not in zl:
+                fehler.append(f"{mid}: Ablage {a} gehört nicht zum Möbel")
+            elif max(st.b[1] for st in teile if st.zelle() == a) != 16 * (a[1] + 1):
+                fehler.append(f"{mid}: Ablage {a} ist nicht oben bündig")
+        for z in zl:
+            if any(abs(z[i]) > 1 for i in range(3)):
+                fehler.append(f"{mid}: Zelle {z} zu weit vom Anker")
+        fehler += [f"{mid}: {f}" for f in flackern(teile)]
+    if fehler:
+        raise SystemExit("Möbel fehlerhaft:\n  " + "\n  ".join(fehler))
+
+
+def build_daten():
+    """Modelle zerlegen, Träger verteilen. Liefert (Stücke je Möbel, Plugin-Daten, Geyser-Zuordnung)."""
+    kat = katalog()
+    pruefen(kat)
+    reihenfolge = sorted(MOEBEL, key=lambda k: kat["moebel"][k]["nr"])
+    vorrat = iter(traeger_vorrat())
+    daten = {mid: stuecke(MOEBEL[mid]) for mid in reihenfolge}
+    plugin = {"format": 1, "traeger": TRAEGER_BLOCK, "moebel": {}}
+    overrides = {}
+    for mid in reihenfolge:
+        m, teile = MOEBEL[mid], daten[mid]
+        name = kat["moebel"][mid]["name"]
+        info = zellen_info(m, teile)
+        lampe = ist_lampe(m)
+        durchsichtig = any(STOFFE[s].durchsichtig for st in teile for s in
+                           (st.stoffe[k] for k in st.seiten))
+        for i, z in enumerate(info):
+            z["traeger"], z["traeger_aus"] = [], []
+            for r in range(4):
+                for an in ((True, False) if z["schaltet"] else (True,)):
+                    try:
+                        zustand = next(vorrat)
+                    except StopIteration:
+                        raise SystemExit("Zu wenige Notenblock-Zustände für alle Möbel (siehe INSTRUMENTE)")
+                    (z["traeger"] if an else z["traeger_aus"]).append(f"{TRAEGER_BLOCK}[{zustand}]")
+                    tex = f"{NS}_moebel_{mid}" + ("" if an or not lampe else "_aus")
+                    komp = {
+                        "geometry": geo_id(mid, i, r),
+                        "material_instances": {"*": {"texture": tex,
+                                                     "render_method": "alpha_test" if durchsichtig else "opaque"}},
+                        "selection_box": {"origin": [-8, 0, -8], "size": [0, 0, 0]},
+                        "collision_box": {"origin": [-8, 0, -8], "size": [16, 16, 16] if z["fest"] else [0, 0, 0]},
+                        "light_dampening": 0,
+                        "display_name": name,
+                    }
+                    if an and z["licht"]:
+                        komp["light_emission"] = z["licht"]
+                    overrides[zustand] = komp
+            if not z["schaltet"]:
+                z["traeger_aus"] = list(z["traeger"])
+            del z["schaltet"]
+        plugin["moebel"][mid] = {
+            "typ": m.typ,
+            "modell": f"{NS}:moebel/{mid}",
+            "modell_aus": f"{NS}:moebel/{mid}_aus" if lampe else f"{NS}:moebel/{mid}",
+            "zellen": info,
+            "sitze": [[r4(v) for v in s] for s in m.sitze],
+            "ablage": [list(a) for a in m.ablage],
+            "licht": m.licht[1] if m.licht else 0,
+        }
+    erster = next(iter(overrides.values()))
+    geyser = {"format_version": 1, "blocks": {TRAEGER_BLOCK: {
+        "name": f"{NS}_moebel", "included_in_creative_inventory": False, "only_override_states": True,
+        **erster, "state_overrides": overrides}}}
+    return daten, plugin, geyser
+
+
+def write_bedrock(out: Path, daten: dict[str, list[Stueck]]) -> int:
+    geo_dir = out / "models" / "blocks" / NS / "moebel"
+    tex_dir = out / "textures" / "blocks" / NS / "moebel"
+    leeren(geo_dir)
+    leeren(tex_dir)
+    terrain = {}
+    for mid, teile in daten.items():
+        m = MOEBEL[mid]
+        geo, atlas = bedrock_geometrie(m, teile)
+        schreibe_json(geo_dir / f"{mid}.geo.json", geo, kompakt=True)
+        for an in ((True, False) if ist_lampe(m) else (True,)):
+            name = mid if an else f"{mid}_aus"
+            atlas.bild(an).save(tex_dir / f"{name}.png")
+            terrain[f"{NS}_moebel_{name}"] = {"textures": f"textures/blocks/{NS}/moebel/{name}"}
+    schreibe_json(out / "textures" / "terrain_texture.json", {
+        "resource_pack_name": NS, "texture_name": "atlas.terrain", "padding": 8, "num_mip_levels": 4,
+        "texture_data": terrain})
+    return len(terrain)
+
+
+def geyser_items(kat: dict) -> list[dict]:
+    """Einträge für pfotenhain_items.json (Format 2): die Möbel als Gegenstände."""
+    out = []
+    for mid in sorted(MOEBEL):
+        out.append({"type": "definition", "model": f"{NS}:moebel/{mid}", "bedrock_identifier": f"{NS}:moebel_{mid}",
+                    "display_name": kat["moebel"][mid]["name"],
+                    "bedrock_options": {"icon": f"{NS}.moebel_{mid}", "allow_offhand": True,
+                                        "display_handheld": False}})
+    return out
+
+
+# ---- Zeichnen: Vorschau und Bedrock-Symbole -----------------------------------------------------
+LICHT_SEITE = {"up": 1.0, "down": 0.55, "north": 0.8, "south": 0.8, "east": 0.64, "west": 0.64}
+NORMALE = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0), "south": (0, 0, 1),
+           "north": (0, 0, -1)}
+
+
+def flaechen_java(teile: list[Stueck], an=True) -> list:
+    """Sichtbare Seiten: (Seite, Ecken, Bild, (u1, v1, u2, v2), leuchtet)."""
+    out = []
+    for st in teile:
+        for seite, uv in st.seiten.items():
+            bild = STOFFE[variante(st.stoffe[seite], an)].bild
+            out.append((seite, _ecken(st.a, st.b, seite), bild, uv, an and STOFFE[st.stoffe[seite]].leuchtet))
+    return out
+
+
+def zeichne_flaechen(flaechen: list, lo, hi, groesse: int, winkel_y=-45.0, winkel_x=30.0, fein=4,
+                     rand=0.06, drehung=0) -> Image.Image:
+    """Orthografisch mit z-Puffer, wie im Inventar: Vorderseite links, Oberseite sichtbar."""
+    R = ansicht(winkel_y, winkel_x)
+    W = groesse * fein
+    ecken = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+    proj = (R @ ecken.T).T
+    sx, sy = proj[:, 0], -proj[:, 1]
+    k = W * (1 - 2 * rand) / max(sx.max() - sx.min(), sy.max() - sy.min())
+    ox = W / 2 - k * (sx.max() + sx.min()) / 2
+    oy = W / 2 - k * (sy.max() + sy.min()) / 2
+    farbe = np.zeros((W, W, 3), dtype=float)
+    alpha = np.zeros((W, W), dtype=bool)
+    tiefe = np.full((W, W), -1e9)
+    for seite, (o, pu, pv), bild, (u1, v1, u2, v2), leuchtet in flaechen:
+        if (R @ np.array(NORMALE[seite]))[2] <= 1e-6:
+            continue                                  # zeigt vom Betrachter weg
+        bh, bw = bild.shape[0], bild.shape[1]
+        o, pu, pv = (np.array(p, dtype=float) for p in (o, pu, pv))
+        q0, q1, q2 = R @ o, R @ pu, R @ pv
+        s0 = np.array([ox + k * q0[0], oy - k * q0[1]])
+        e1 = np.array([k * (q1[0] - q0[0]), -k * (q1[1] - q0[1])])
+        e2 = np.array([k * (q2[0] - q0[0]), -k * (q2[1] - q0[1])])
+        det = e1[0] * e2[1] - e1[1] * e2[0]
+        if abs(det) < 1e-9:
+            continue
+        pts = np.array([s0, s0 + e1, s0 + e2, s0 + e1 + e2])
+        x0, x1 = max(int(math.floor(pts[:, 0].min())), 0), min(int(math.ceil(pts[:, 0].max())), W)
+        y0, y1 = max(int(math.floor(pts[:, 1].min())), 0), min(int(math.ceil(pts[:, 1].max())), W)
+        if x0 >= x1 or y0 >= y1:
+            continue
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(float)
+        dx, dy = xx + 0.5 - s0[0], yy + 0.5 - s0[1]
+        s = (dx * e2[1] - dy * e2[0]) / det
+        t = (e1[0] * dy - e1[1] * dx) / det
+        drin = (s >= 0) & (s <= 1) & (t >= 0) & (t <= 1)
+        if not drin.any():
+            continue
+        d = q0[2] + s * (q1[2] - q0[2]) + t * (q2[2] - q0[2])
+        # Texelmitte: bei absteigender Richtung (negative Größe) das Pixel links/oberhalb der Kante
+        uu, vv = u1 + s * (u2 - u1), v1 + t * (v2 - v1)
+        u = np.clip(np.floor(uu - 1e-7 * np.sign(u2 - u1)), 0, bw - 1).astype(int)
+        v = np.clip(np.floor(vv - 1e-7 * np.sign(v2 - v1)), 0, bh - 1).astype(int)
+        texel = bild[v, u]
+        drin &= texel[:, :, 3] >= 128
+        ausschnitt = tiefe[y0:y1, x0:x1]
+        vorne = drin & (d > ausschnitt)
+        ausschnitt[vorne] = d[vorne]
+        licht = 1.08 if leuchtet else LICHT_SEITE[drehe_seite(seite, drehung)]
+        farbe[y0:y1, x0:x1][vorne] = texel[:, :, :3][vorne] * licht
+        alpha[y0:y1, x0:x1] |= vorne
+    rgba = np.zeros((W, W, 4), dtype=np.uint8)
+    rgba[:, :, :3] = np.clip(farbe, 0, 255).astype(np.uint8)
+    rgba[:, :, 3] = alpha * 255
+    img = Image.fromarray(rgba, "RGBA")
+    return img.resize((groesse, groesse), Image.Resampling.LANCZOS) if fein > 1 else img
+
+
+def zeichne(teile: list[Stueck], groesse: int, an=True, winkel_y=-45.0, winkel_x=30.0, fein=4,
+            rand=0.06) -> Image.Image:
+    lo, hi = grenzen(teile)
+    return zeichne_flaechen(flaechen_java(teile, an), lo, hi, groesse, winkel_y, winkel_x, fein, rand)
+
+
+def flaechen_bedrock(m: Moebel, teile: list[Stueck], r: int, an=True) -> tuple[list, list, list]:
+    """Die Bedrock-Geometrie einer Drehung zurück in Weltkoordinaten (für die Selbstprüfung)."""
+    geo, atlas = bedrock_geometrie(m, teile)
+    bild = np.asarray(atlas.bild(an))
+    zl = zellen(m, teile)
+    out, lo, hi = [], [1e9] * 3, [-1e9] * 3
+    for g in geo["minecraft:geometry"]:
+        ident = g["description"]["identifier"]
+        i, rr = (int(t[1:]) for t in ident.split(".")[-2:])
+        if rr != r:
+            continue
+        zelle = drehe_zelle(zl[i], r)
+        for w in g["bones"][0]["cubes"]:
+            (ox, oy, oz), (sx, sy, sz) = w["origin"], w["size"]
+            x2 = 8 - ox
+            a = (x2 - sx + 16 * zelle[0], oy + 16 * zelle[1], oz + 8 + 16 * zelle[2])
+            b = (x2 + 16 * zelle[0], oy + sy + 16 * zelle[1], oz + 8 + sz + 16 * zelle[2])
+            for k in range(3):
+                lo[k], hi[k] = min(lo[k], a[k]), max(hi[k], b[k])
+            for seite, f in w["uv"].items():
+                (u, v), (du, dv) = f["uv"], f["uv_size"]
+                if seite in ("up", "down"):           # Bedrock-Drehung um 180° wieder aufheben
+                    u, v, du, dv = u + du, v + dv, -du, -dv
+                out.append((seite, _ecken(a, b, seite), bild, (u, v, u + du, v + dv), False))
+    return out, lo, hi
+
+
+def selbstpruefung(mids=None, groesse=96) -> list[str]:
+    """Zeichnet die Bedrock-Geometrie jeder Drehung und vergleicht sie mit dem gedrehten Java-Modell."""
+    probleme = []
+    for mid in (mids or MOEBEL):
+        m = MOEBEL[mid]
+        teile = stuecke(m)
+        for r in range(4):
+            fl, lo, hi = flaechen_bedrock(m, teile, r)
+            bed = np.asarray(zeichne_flaechen(fl, lo, hi, groesse, fein=1)).astype(int)
+            lo_j, hi_j = grenzen(teile)
+            java = [f[:4] + (False,) for f in flaechen_java(teile)]
+            ref = np.asarray(zeichne_flaechen(java, lo_j, hi_j, groesse, winkel_y=-45 - 90 * r, fein=1,
+                                              drehung=r)).astype(int)
+            anders = (np.abs(bed - ref).max(axis=2) > 8).mean()
+            if anders > 0.004:
+                probleme.append(f"{mid} Drehung {r}: {anders:.1%} der Pixel weichen ab")
+    return probleme
+
+
+def symbol(teile: list[Stueck], groesse=64) -> Image.Image:
+    """Bedrock-Symbol: gezeichnetes Möbel mit dunkler Kontur, damit es auf jedem Hintergrund lesbar ist."""
+    img = zeichne(teile, groesse, rand=0.08)
+    a = np.asarray(img)[:, :, 3].astype(float) / 255
+    kontur = np.zeros_like(a)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        kontur = np.maximum(kontur, np.roll(np.roll(a, dx, axis=1), dy, axis=0))
+    unter = np.zeros((groesse, groesse, 4), dtype=np.uint8)
+    unter[:, :, :3] = (42, 28, 34)
+    unter[:, :, 3] = (np.clip(kontur - a, 0, 1) * 200).astype(np.uint8)
+    out = Image.fromarray(unter, "RGBA")
+    out.alpha_composite(img)
+    return out
+
+
+def vorschau(daten: dict[str, list[Stueck]], kat: dict, out: Path, zelle=150):
+    """Übersichtsbild aller Möbel, nach Sets geordnet (docs/bilder/moebel.png)."""
+    from PIL import ImageFont
+    from .hud import FONT_FILE
+    font = ImageFont.truetype(str(FONT_FILE), 14)
+    kopf = ImageFont.truetype(str(FONT_FILE), 19)
+    klein = ImageFont.truetype(str(FONT_FILE), 12)
+    spalten = 6
+    zeilen_liste = []
+    for set_id, set_info in kat["sets"].items():
+        ids = sorted((k for k, v in kat["moebel"].items() if v["set"] == set_id), key=lambda k: kat["moebel"][k]["nr"])
+        if not ids:
+            continue
+        zeilen_liste.append(("titel", set_info))
+        for i in range(0, len(ids), spalten):
+            zeilen_liste.append(("moebel", ids[i:i + spalten]))
+    hoehe = sum(44 if z[0] == "titel" else zelle + 30 for z in zeilen_liste) + 24
+    breite = spalten * zelle + 24
+    img = Image.new("RGBA", (breite, hoehe), (253, 248, 236, 255))
+    d = ImageDraw.Draw(img)
+    y = 12
+    for art, wert in zeilen_liste:
+        if art == "titel":
+            d.text((16, y + 10), wert["name"], font=kopf, fill=(122, 82, 54, 255))
+            w = d.textlength(wert["name"], font=kopf)
+            d.text((28 + w, y + 15), wert["text"], font=klein, fill=(150, 120, 92, 255))
+            y += 44
+            continue
+        for i, mid in enumerate(wert):
+            x = 12 + i * zelle
+            d.rounded_rectangle((x + 5, y, x + zelle - 5, y + zelle + 24), radius=14, fill=(244, 234, 212, 255))
+            bild = zeichne(daten[mid], zelle - 22, fein=3)
+            img.alpha_composite(bild, (x + 11, y + 4))
+            name = kat["moebel"][mid]["name"]
+            w = d.textlength(name, font=font)
+            d.text((x + (zelle - w) / 2, y + zelle - 8), name, font=font, fill=(90, 62, 40, 255))
+        y += zelle + 30
+    out.parent.mkdir(parents=True, exist_ok=True)
+    img.convert("RGB").save(out)
+
+
+# ---- Ablauf -----------------------------------------------------------------------------------
+@dataclass
+class Ergebnis:
+    daten: dict[str, list[Stueck]]
+    symbole: dict[str, Image.Image]
+    geyser_items: list[dict]
+    zustaende: int
+
+
+def build(assets: Path, dist: Path) -> Ergebnis:
+    """Wird von tools.pack.build aufgerufen (vor items.build, das die Gegenstands-Zuordnung schreibt)."""
+    kat = katalog()
+    daten, plugin, geyser = build_daten()
+    write_java(assets, daten)
+    schreibe_json(RES / "moebel-modelle.json", plugin)
+    for ziel in (dist / "geyser" / "pfotenhain_moebel.json", RES / "geyser" / "pfotenhain_moebel.json"):
+        schreibe_json(ziel, geyser)
+    symbole = {f"moebel_{mid}": symbol(teile) for mid, teile in daten.items()}
+    vorschau(daten, kat, ROOT / "docs" / "bilder" / "moebel.png")
+    zustaende = len(geyser["blocks"][TRAEGER_BLOCK]["state_overrides"])
+    return Ergebnis(daten, symbole, geyser_items(kat), zustaende)
+
+
+def main():
+    kat = katalog()
+    daten, _, geyser = build_daten()
+    vorschau(daten, kat, ROOT / "docs" / "bilder" / "moebel.png")
+    print(f"{len(daten)} Möbel, {len(geyser['blocks'][TRAEGER_BLOCK]['state_overrides'])} Bedrock-Zustände, "
+          f"Vorschau: docs/bilder/moebel.png")
+
+
+if __name__ == "__main__":
+    main()

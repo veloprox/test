@@ -28,6 +28,10 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     gemeinde/           Stadtprojekte (projekte.yml): Bauplatz-Prüfung, Bauschild, Spendenkasse,
                         Bruno baut über Nacht, Stiftertafel und Wegweiser; Stadttafel und Stadtmappe,
                         Stadt-Charta, Miras Stadtbericht und Treibgut
+    moebel/             eigene Möbel: Katalog (moebel.yml + moebel-modelle.json), Raster und Drehung,
+                        Aufstellregeln, Einrichtung pro Stadt, Belegung der Blöcke, Vorschau,
+                        Darstellung (Java: Item-Display, Bedrock: Notenblock-Träger), Möbelkatalog
+                        zum Nachbestellen und Momos Möbelecke
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
     natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
@@ -36,15 +40,17 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     spieler/            Spielstand pro Spieler (plugins/Pfotenhain/spieler/<uuid>.yml)
     gui/                Truhen-Menüs (gehen auch auf Bedrock)
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
-                        briefe.yml, feste.yml, projekte.yml,
-                        Datapack (Jahreszeiten-Biome), geyser/pfotenhain_items.json,
-                        hud-layout.json, klang-manifest.json und inhalte-fassungen.txt (die letzten
-                        vier generiert)
+                        briefe.yml, feste.yml, projekte.yml, moebel.yml,
+                        Datapack (Jahreszeiten-Biome), geyser/pfotenhain_items.json und
+                        pfotenhain_moebel.json, moebel-modelle.json, hud-layout.json,
+                        klang-manifest.json und inhalte-fassungen.txt (alles ab den Geyser-Dateien
+                        generiert)
   src/test/             JUnit-Tests und hud-golden.json (generiert)
 resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skins, HUD, Gegenstände)
 tools/music/            Komponist und Klang-Synthese (Python)
 tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Dorf, bewohner_skins.py:
-                        Nachbarn), Pakete (Python)
+                        Nachbarn), Möbel (moebel.py: Modelle aus Quadern für Java und Bedrock),
+                        Pakete (Python)
 tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
 dist/                   Ausgabe: Pakete und Vorschauen (nicht im Git)
 ```
@@ -66,7 +72,7 @@ pip install -r tools/requirements.txt
 | Schritt | Befehl | Ergebnis |
 |---|---|---|
 | Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json` |
-| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Datapack, Geyser-Zuordnung, `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
+| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Möbelmodelle, `moebel-modelle.json`, Datapack, Geyser-Zuordnungen, `docs/bilder/moebel.png`, `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
 | Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox in `dist/vorschau/`, `hud-golden.json` |
 | Hörseite | `python -m tools.pack.hoerseite` | Webseite mit allen Stücken, Jingles, Ambiente und der Dialogbox zum Ausprobieren in `dist/hoerseite/` |
 | Frühere Fassungen | `python tools/inhalte_fassungen.py` | `plugin/src/main/resources/inhalte-fassungen.txt` (vor jedem Release, siehe unten) |
@@ -121,7 +127,8 @@ der Golden-Test fehl.
   Grundstücke, Ein- und Auszug, Speichern der Nachbarn (kaputte Einträge kosten nicht die ganze Stadt)
 - **Läden**: alle Angebote bekannt, Tagesauswahl gleich für alle und abwechslungsreich, kein
   Gegenstand wird teurer angekauft als verkauft
-- **Gegenstände**: jedes Item hat Bild, Modell, Item-Definition und einen Geyser-Eintrag
+- **Gegenstände**: jedes Item hat Bild, Modell, Item-Definition und einen Geyser-Eintrag, jedes Möbel
+  seinen Bedrock-Namen `pfotenhain:moebel_<id>`
 - **Verfügbarkeit**: Zeitfenster über Mitternacht, Südhalbkugel, und zu jeder Stunde jedes Monats
   beißt im Fluss und im Meer etwas an
 - **Spielstand**: Speichern und Laden ergibt denselben Stand, auch Freundschaften, Wünsche, Geburtstag
@@ -162,6 +169,21 @@ der Golden-Test fehl.
   Treibgut liegt nur auf trockenem Strand und direkt am Fluss, ist am selben Tag für alle gleich, hält
   Abstand und häuft sich nie über die Grenze. Wegweiser-Zeilen passen auf ein Schild, und die
   Blickrichtung beim Abstecken dreht die Vorderseite zur Gründer:in.
+- **Möbelkatalog**: 39 Möbel mit lückenlosen Nummern in acht Sets, Namen, Texte und Preise in den
+  Grenzen der Menüs, Ankauf ein Viertel, Sitze nur auf Bodenmöbeln, jede Art kommt vor. Uhren, Globus
+  und Bücher gehören zu den richtigen Möbeln, Buchtitel sind kurz und einmalig. Jede der sechs Lampen
+  hat ein Aus-Modell und eine Lichtzelle ohne Barriere, die beim Schalten wechselt. Jeder
+  Notenblock-Träger steht genau einmal in der Geyser-Zuordnung, und dort steht nichts zu viel. Momos
+  Möbelecke zeigt acht Möbel am Tag, für alle gleich. Kaputte Einträge in `moebel.yml` und
+  `moebel-modelle.json` werden mit Grund gemeldet.
+- **Raster und Aufstellen**: Blickrichtung und Drehung passen zusammen, Zellen, Punkte und Umrisse
+  drehen sich richtig. Bodenmöbel brauchen Boden, Kleines eine Ablage oder Boden, Teppiche liegen
+  unter Möbeln, Bilder brauchen eine echte Wand (keine Standuhr), Deckenlampen eine Decke. Belegte
+  Blöcke werden erkannt, und was auf einem Möbel steht, hält sich daran fest.
+- **Einrichtung**: Nummern werden nie wiederverwendet, Drehen und Schalten behalten die Nummer, alles
+  übersteht Speichern und Laden über YAML, kaputte Einträge kosten nicht die ganze Einrichtung. Der
+  Möbelkatalog des Spielers übersteht Speichern und Laden. Im Menü stehen die Möbel mittig, und eine
+  Bestellung kostet Preis mal Menge plus einmal Porto.
 - **Abgleich bei Updates**: Entscheidungstabelle, unveränderte Dateien werden ersetzt und geänderte
   behalten, frühere Fassungen werden auch ohne `inhalte-stand.txt` erkannt, `config.yml` bekommt
   fehlende Einstellungen mit Kommentaren, ohne dass ein Wert des Admins angefasst wird,
@@ -171,7 +193,7 @@ der Golden-Test fehl.
 
 Beim Start gleicht `inhalt/Inhalte` die Dateien im Datenordner mit denen im Plugin ab
 (`config.yml`, `npcs.yml`, `dialoge/**`, `items.yml`, `kreaturen.yml`, `laden.yml`,
-`bewohner.yml`, `briefe.yml`, `feste.yml`, `projekte.yml`). Das Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe
+`bewohner.yml`, `briefe.yml`, `feste.yml`, `projekte.yml`, `moebel.yml`). Das Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe
 dessen, was es zuletzt hineingelegt hat. Damit entscheidet es:
 
 | Datei im Datenordner | Was passiert |
@@ -267,3 +289,26 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
 - **Treibgut**: wie die Fossilien flache `ItemDisplay`s (nicht gespeichert) und für Bedrock ein
   falscher Block (vertrockneter Busch). Wo es liegt, steht in `staedte.yml`, damit Mira nachzählen
   kann, was über Nacht liegen geblieben ist.
+- **Möbelmodelle**: `tools/pack/moebel.py` baut jedes Möbel aus Quadern in Pixeln (16 je Block, Anker
+  unten in der Nordwest-Ecke, Vorderseite bei Drehung 0 nach Süden). Die Stoffe (Holz, Polster,
+  Korb, Glas …) sind kleine Pixel-Kacheln, die das Skript selbst malt. Daraus entstehen ein
+  Java-Modell am Anker (für die Welt), ein mittiges fürs Inventar, Item-Definitionen (bei Lampen mit
+  Aus-Fassung) und für Bedrock je Zelle und Drehung eine Blockgeometrie mit einer Textur pro Möbel.
+  Das Skript prüft, dass jedes Teil in seiner Zelle bleibt, Ablagen oben bündig sind, Bilder an der
+  Wand anliegen und keine Flächen flackern.
+- **Möbel auf Java**: pro Möbel ein nicht persistentes `ItemDisplay` mit dem Modell am Ankerblock und
+  pro Zelle eine `Interaction` zum Anklicken (PDC `pfotenhain:moebel`: `<Besitzer>/<Nummer>`, bei den
+  Klickflächen mit `/<Zelle>` dahinter). In
+  festen Zellen stehen Barrieren, in der Lampenzelle ein Lichtblock. Die Entities entstehen beim
+  Laden eines Chunks (`EntitiesLoadEvent`) aus der Einrichtung der Stadt und verschwinden beim
+  Entladen; die Welt speichert nur Barrieren und Licht. `Belegung` merkt sich für jeden Block, welches
+  Möbel dort steht (getrennt nach Teppich- und Raum-Ebene), damit Klicks, Schutz und Aufstellregeln
+  nichts in der Welt suchen müssen.
+- **Möbel auf Bedrock**: Geyser übersetzt keine `ItemDisplay`s. Bedrock-Spieler (über Floodgate
+  erkannt) bekommen deshalb pro Möbelzelle per `sendMultiBlockChange` einen Notenblock-Zustand mit
+  Instrument, Note und `powered`, den es in der Welt so kaum gibt. Die Geyser-Zuordnung
+  `pfotenhain_moebel.json` (`only_override_states: true`) macht daraus eigene Bedrock-Blöcke mit der
+  Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 268 Zustände für 39 Möbel
+  in vier Drehungen, Lampenzellen doppelt (an und aus). Die Blöcke werden geschickt, wenn ein Chunk beim
+  Spieler ankommt, nach jeder Änderung und alle zehn Sekunden in der Nähe, falls der Server einen
+  Block neu geschickt hat. Die `Interaction`s übersetzt Geyser, darüber klicken Bedrock-Spieler.
