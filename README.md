@@ -5,12 +5,28 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
-- Eigene Stadt, Nachbarn, Läden und Museum: [docs/STADT.md](docs/STADT.md)
+- Eigene Stadt, Nachbarn, Zuhause, Läden und Museum: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Was schon drin ist
+
+### Version 0.4: Zuhause
+
+![Die acht Hausstufen von vorn und ihre Grundrisse innen](docs/bilder/haeuser.png)
+
+| Bereich | Was es kann |
+|---|---|
+| **Innenräume** | Die Haustür führt hinein, in ein Zuhause zum Einrichten mit Fenstern, Licht und zwei Lagerfässern. Wände, Boden und Decke sind geschützt. Neu tapezieren geht mit einem einzigen Block (schleichen und rechtsklicken), und schon hat die ganze Wand, der Boden oder die Decke des Zimmers den neuen Look. |
+| **Ausbau** | Bruno baut das Haus in sieben Schritten aus: vom Häuschen (7 × 7) übers große Zimmer (11 × 11) bis zu Dachboden, Hinterzimmer, West- und Ostzimmer und Keller. Außen wächst es mit: zweites Stockwerk, Hecken, Vordach, Blumenkästen, Fensterläden. Er baut über Nacht hinter einem Gerüst, und was drinnen steht, bleibt stehen. |
+| **Bank** | Penny führt dein Konto: einzahlen, abheben und jeden Monat Zinsen. Den Kredit für den Ausbau zahlst du ohne Zinsen und ohne Frist ab. |
+| **Hinsetzen** | Mit leerer Hand auf Treppen und Stufen rechtsklicken; Schleichen zum Aufstehen. |
+| **Drinnen** | Im Haus knistert der Kamin statt Vogelgezwitscher und Regen. |
+| **Updates** | Neue Dialoge, Figuren und Inhalte kommen bei einem Plugin-Update von selbst dazu. Selbst geänderte Dateien bleiben, wie sie sind, die neue Fassung liegt als `.neu` daneben. Neue Einstellungen werden in `config.yml` ergänzt. |
+
+Städte aus 0.2 und 0.3 ziehen beim ersten Betreten des Hauses um: Das Häuschen bekommt seine neue
+Fassade, und Möbel und Truheninhalt kommen in die Lagerfässer drinnen.
 
 ### Version 0.3: Nachbarn ziehen ein
 
@@ -77,22 +93,30 @@ Die Figuren:
 | ![](docs/bilder/otto.png) | **Otto**, Krähe | Post, sammelt alles, was glänzt |
 | ![](docs/bilder/rowan.png) | **Rowan**, Hirsch | Barde am Lagerfeuer |
 | ![](docs/bilder/juniper.png) | **Juniper**, Schildkrötenfrosch | Gärtnerei mit Blumen und Setzlingen, spricht sehr langsam |
-| ![](docs/bilder/bruno.png) | **Bruno**, Dachs | Handwerker, Bau |
+| ![](docs/bilder/bruno.png) | **Bruno**, Dachs | Handwerker: baut dein Haus aus und gibt Tipps zum Einrichten |
 | ![](docs/bilder/tamsin.png) | **Dr. Tamsin**, Gürteltier | Museum: bestimmt Fossilien, nimmt Spenden an, hat Angst vor Käfern |
 | ![](docs/bilder/sasha.png) | **Sasha**, Schneeleopardin | Mode und Muster |
-| ![](docs/bilder/penny.png) | **Penny**, Hamster | Bank, hortet Sonnenblumenkerne |
+| ![](docs/bilder/penny.png) | **Penny**, Hamster | Bank: Konto, Zinsen und der Kredit fürs Haus, hortet Sonnenblumenkerne |
 | ![](docs/bilder/wilma.png) | **Wilma**, Honigdachs | Honighandel am Sonntag |
 | ![](docs/bilder/greta.png) | **Greta**, Gans | Heißluftballon zur Wolkeninsel |
 | ![](docs/bilder/zara.png) | **Zara**, Hyäne | Reisende Händlerin für „fast echte“ Schätze |
 
-Häuser zum Einrichten und Ausbauen, Post und die Wolkeninsel folgen in den nächsten Phasen
+Post, Feste, Stadtprojekte als Gründer:in und die Wolkeninsel folgen in den nächsten Phasen
 (siehe [docs/PLAN.md](docs/PLAN.md)).
 
 ## Installation auf dem Server
 
 1. **Paper 26.3** mit Java 25 installieren.
 2. Die Datei `Pfotenhain-<version>.jar` nach `plugins/` legen und den Server einmal starten.
-   Dabei entsteht `plugins/Pfotenhain/` mit `config.yml`, `npcs.yml` und `dialoge/`.
+   Dabei entsteht `plugins/Pfotenhain/` mit `config.yml`, `npcs.yml`, `dialoge/` und den
+   Inhaltsdateien (`items.yml`, `kreaturen.yml`, `laden.yml`, `bewohner.yml`).
+   - **Update:** Einfach die neue `.jar` einlegen. Beim Start bringt das Plugin seine Dateien selbst
+     auf den neuen Stand. Was du nicht verändert hast, wird ersetzt. Hast du eine Datei geändert,
+     bleibt sie, wie sie ist, und die neue Fassung liegt als `<datei>.neu` daneben. Übernimm daraus,
+     was du brauchst, und lösch die `.neu`-Datei. Bis dahin nimmt das Plugin fehlende Dialoge aus
+     der neuen Fassung. In `config.yml` und `npcs.yml` ergänzt es neue Einstellungen und Figuren
+     direkt, deine Werte bleiben. Was es zuletzt mitgeliefert hat, merkt es sich in
+     `inhalte-stand.txt`.
 3. **Ressourcenpaket**: `Pfotenhain-Java.zip` nach `plugins/Pfotenhain/` kopieren.
    - In `config.yml` unter `ressourcenpaket.webserver.oeffentliche-adresse` eintragen, wie
      Spieler den Server erreichen, z. B. `http://mein-server.de:8163`. Den Port 8163 in der
@@ -132,7 +156,8 @@ eine eigene Stadt an.
 | `/pfote stadt freund <Spieler>` | alle | Freund eintragen oder austragen (darf bauen und immer besuchen) |
 | `/pfote stadt tor offen` · `freunde` · `zu` | alle | Wer zu Besuch kommen darf |
 | `/pfote heim` · `/pfote dorf` · `/pfote besuchen <Name>` | alle | Reisen |
-| `/pfote geldbeutel` · `/pfote sammlung` | alle | Eicheln; Sammelbuch mit Fischen, Insekten und Fossilien |
+| `/pfote geldbeutel` · `/pfote sammlung` | alle | Eicheln (mit Konto und Kredit); Sammelbuch mit Fischen, Insekten und Fossilien |
+| `/pfote haus` | alle | Dein Haus (Stufe, Zimmer, nächster Ausbau), dein Konto und der Kredit |
 | `/pfote bewohner` | alle | Die Nachbarn der Stadt, in der du stehst (sonst deiner), mit euren Freundschaftsherzen |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
@@ -141,10 +166,14 @@ eine eigene Stadt an.
 | `/pfote jahreszeiten` · `bereich <radius>` | Admin | Stand der Jahreszeiten-Farben; Bereich um dich herum festlegen |
 | `/pfote dorf setzen` · `museum wand <art>` | Admin | Dorf festlegen; Ausstellungswand fürs Museum einrichten |
 | `/pfote bewohner liste` · `einziehen [id]` · `ausziehen <id>` | Admin | Alle Nachbarn; jemanden (bestimmten) in die Stadt ziehen lassen, in der du stehst; ausziehen lassen (das Häuschen wird abgerissen) |
+| `/pfote haus stufe <1–8>` · `fertig` · `rein` | Admin | Das Haus der Stadt, in der du stehst, sofort auf eine Stufe bringen; Brunos Baustelle fertig bauen; hineingehen |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
 
 Die Kurzform `/pf` funktioniert auch. Admin heißt: Berechtigung `pfotenhain.admin` (standardmäßig OPs).
+
+**Im Haus:** Mit einem Block in der Hand schleichen und auf Wand, Boden oder Decke rechtsklicken,
+schon ist neu tapeziert. Mit leerer Hand auf eine Treppe oder Stufe rechtsklicken, um dich zu setzen.
 
 **Steuerung im Gespräch (Java):** Rechtsklick auf eine Figur oder einen Nachbarn startet das Gespräch.
 Ein Geschenk hältst du dabei einfach in der Hand.
@@ -172,7 +201,11 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Geyser übersetzt eigene Klänge nach Namen. Das Bedrock-Paket enthält jeden Klang daher unter
   zwei Namen; im echten Zusammenspiel ist das noch nicht getestet.
 - Ein Test mit echtem Server und Client steht noch aus. Automatisch geprüft sind Logik, Dialoginhalte,
-  Dialogbox, Stadtgenerator, Wege der Nachbarn, Freundschaft, Geschenke, Läden und Gegenstände (96 Tests).
+  Dialogbox, Stadtgenerator, Wege der Nachbarn, Freundschaft, Geschenke, Läden, Gegenstände,
+  Hausstufen, Innenräume, Bank und der Abgleich der Dateien bei Updates (120 Tests).
+- Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
+  Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.
+- Hinsetzen und Tapezieren sind mit Bedrock-Spielern noch nicht ausprobiert.
 - Die Freundschaft gilt pro Nachbar, nicht pro Stadt: Wohnt Brösel auch bei einer Freundin, kennt er
   dich dort schon.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur

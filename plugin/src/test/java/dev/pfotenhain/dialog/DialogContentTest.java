@@ -5,6 +5,7 @@ import dev.pfotenhain.bewohner.BewohnerKatalog;
 import dev.pfotenhain.bewohner.Wunsch;
 import dev.pfotenhain.dialog.hud.HudLayout;
 import dev.pfotenhain.dialog.hud.TextLayout;
+import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.klang.SoundCatalog;
@@ -52,6 +53,9 @@ class DialogContentTest {
     private static final Set<String> STADT = Set.of("pruefen", "angebot", "gruenden", "heim", "dorf", "reise", "nachbarn");
     /** Unterbefehle der Dialog-Aktion bewohner: (siehe BewohnerService#aktion). */
     private static final Set<String> BEWOHNER = Set.of("geschenk", "wunsch", "wunsch-abgeben", "dankeschoen");
+    /** Unterbefehle von haus: und bank: (siehe HausService#aktion und BankService#aktion). */
+    private static final Set<String> HAUS = Set.of("angebot", "ausbauen", "stand");
+    private static final Set<String> BANK = Set.of("konto", "stand");
     /** Gespräche, die jeder Charakter braucht, weil das Plugin sie startet oder dorthin weiterleitet. */
     private static final List<String> BEWOHNER_PFLICHT = List.of("kennenlernen", "gruss", "fragen", "fragen.noch",
             "tschuess", "schlaf", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
@@ -210,6 +214,27 @@ class DialogContentTest {
         assertEquals(List.of(), errors, String.join("\n", errors));
     }
 
+    /** Brunos Angebot nennt jede Stufe beim Namen: Alle Namen und Beschreibungen müssen in die Box passen. */
+    @Test
+    void everyHouseStageFitsBrunosOffer() {
+        List<String> errors = new ArrayList<>();
+        Map<String, String> vorher = new HashMap<>(vars);
+        try {
+            for (Hausstufe h : Hausstufe.values()) {
+                vars.put("ausbau_name", h.anzeigename());
+                vars.put("ausbau_neu", h.neu());
+                vars.put("haus_name", h.anzeigename());
+                for (String id : dialogs.keySet().stream().filter(k -> k.startsWith("bruno.haus.")).sorted().toList()) {
+                    for (Dialog.Page p : dialogs.get(id).pages()) checkPage(id + " (" + h + ")", p.text(), errors);
+                }
+            }
+        } finally {
+            vars.clear();
+            vars.putAll(vorher);
+        }
+        assertEquals(List.of(), errors, String.join("\n", errors));
+    }
+
     private static void checkPage(String from, String text, List<String> errors) {
         checkText(from, text, errors);
         int lines = TextLayout.wrap(layout, TextTokens.apply(text, vars, layout.icons(), false), layout.textWidth()).size();
@@ -346,6 +371,8 @@ class DialogContentTest {
             case "museum" -> MUSEUM.contains(arg);
             case "stadt" -> STADT.contains(arg);
             case "bewohner" -> BEWOHNER.contains(arg);
+            case "haus" -> HAUS.contains(arg);
+            case "bank" -> BANK.contains(arg);
             case "item" -> {
                 String[] a = arg.split("\\s+");
                 yield catalog.item(a[0]).isPresent() && (a.length == 1 || (a.length == 2 && a[1].matches("[1-9][0-9]?")));

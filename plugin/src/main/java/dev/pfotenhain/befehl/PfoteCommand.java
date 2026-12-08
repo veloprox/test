@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.pfotenhain.PfotenhainPlugin;
+import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.klang.Klang;
 import dev.pfotenhain.museum.MuseumService;
@@ -202,6 +203,7 @@ public final class PfoteCommand {
 
         stadtBefehle(plugin, root);
         bewohnerBefehle(plugin, root);
+        hausBefehle(plugin, root);
         sammelBefehle(plugin, root);
 
         root.then(Commands.literal("neuladen").requires(PfoteCommand::admin).executes(ctx -> {
@@ -336,6 +338,64 @@ public final class PfoteCommand {
                                 }).orElse(0)).orElse(0)))));
     }
 
+    // ---- Haus -----------------------------------------------------------------------------------------
+
+    private static void hausBefehle(PfotenhainPlugin plugin, LiteralArgumentBuilder<CommandSourceStack> root) {
+        root.then(Commands.literal("haus")
+                .executes(ctx -> player(ctx).map(p -> {
+                    var s = plugin.staedte().stadt(p.getUniqueId());
+                    if (s.isEmpty()) {
+                        p.sendMessage(Component.text("✿ Du hast noch kein Haus. Gründe eine Stadt mit /pfote stadt gruenden", ACCENT));
+                        return 0;
+                    }
+                    p.sendMessage(Component.text("✿ Dein Zuhause in " + s.get().name(), ACCENT));
+                    plugin.haus().stand(s.get()).forEach(z -> p.sendMessage(Component.text("  ").append(z)));
+                    plugin.bank().stand(p).forEach(z -> p.sendMessage(Component.text("  ").append(z)));
+                    p.sendMessage(Component.text("  Tapezieren: Schleichen + Rechtsklick mit einem Block auf Wand, Boden oder Decke", SOFT));
+                    return 1;
+                }).orElse(0))
+                .then(Commands.literal("stufe").requires(PfoteCommand::admin)
+                        .then(Commands.argument("stufe", IntegerArgumentType.integer(1, Hausstufe.values().length))
+                                .executes(ctx -> player(ctx).map(p -> {
+                                    Hausstufe ziel = Hausstufe.von(IntegerArgumentType.getInteger(ctx, "stufe") - 1);
+                                    return hausBauen(plugin, p, ziel);
+                                }).orElse(0))))
+                .then(Commands.literal("fertig").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> {
+                    var s = hierOderEigene(plugin, p);
+                    if (s.isEmpty() || s.get().ausbau() == null) {
+                        p.sendMessage(Component.text("Hier baut Bruno gerade nichts.", NamedTextColor.RED));
+                        return 0;
+                    }
+                    return hausBauen(plugin, p, s.get().ausbau());
+                }).orElse(0)))
+                .then(Commands.literal("rein").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> {
+                    var s = hierOderEigene(plugin, p);
+                    if (s.isEmpty() || !s.get().gebaut()) {
+                        p.sendMessage(Component.text("Stell dich in eine Stadt mit Haus.", NamedTextColor.RED));
+                        return 0;
+                    }
+                    plugin.haus().herein(p, s.get());
+                    return 1;
+                }).orElse(0))));
+    }
+
+    /** Admin: Haus der Stadt hier (oder der eigenen) sofort auf eine Stufe bringen. */
+    private static int hausBauen(PfotenhainPlugin plugin, Player p, Hausstufe ziel) {
+        var st = hierOderEigene(plugin, p);
+        if (st.isEmpty() || !st.get().gebaut()) {
+            p.sendMessage(Component.text("Stell dich in eine Stadt mit Haus (oder gründe eine).", NamedTextColor.RED));
+            return 0;
+        }
+        Stadt s = st.get();
+        p.sendMessage(Component.text("✿ Bruno baut das Haus in " + s.name() + " um: " + ziel.anzeigename() + " …", SOFT));
+        plugin.haus().ausbauen(s, ziel).thenAccept(ok -> {
+            if (!p.isOnline()) return;
+            p.sendMessage(ok ? Component.text("✿ Fertig: " + ziel.anzeigename(), ACCENT)
+                    : Component.text("Das ging nicht (wird gerade schon gebaut?). Mehr steht im Server-Log.", NamedTextColor.RED));
+        });
+        return 1;
+    }
+
     private static int einziehen(PfotenhainPlugin plugin, Player p, String id) {
         var s = hierOderEigene(plugin, p);
         if (s.isEmpty()) {
@@ -423,6 +483,7 @@ public final class PfoteCommand {
         root.then(Commands.literal("geldbeutel").executes(ctx -> player(ctx).map(p -> {
             p.sendMessage(Component.text("✿ Im Geldbeutel: ", ACCENT)
                     .append(Component.text(Eicheln.text(plugin.geldbeutel().stand(p)), Geldbeutel.FARBE)));
+            plugin.bank().stand(p).forEach(z -> p.sendMessage(Component.text("  ").append(z)));
             return 1;
         }).orElse(0)));
 
@@ -493,6 +554,7 @@ public final class PfoteCommand {
         src.getSender().sendMessage(Component.text("✿ Pfotenhain", ACCENT));
         for (String line : List.of("/pfote stadt – deine Stadt (Name, Freunde, Tor)",
                 "/pfote bewohner – deine Nachbarn und eure Freundschaft",
+                "/pfote haus – dein Haus, dein Konto und der Kredit",
                 "/pfote heim · /pfote dorf · /pfote besuchen <Spieler>",
                 "/pfote geldbeutel – deine Eicheln", "/pfote sammlung – dein Sammlungsbuch",
                 "/pfote zeit – Uhrzeit, Jahreszeit, Wetter",

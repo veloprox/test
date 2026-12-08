@@ -76,9 +76,11 @@ staedte:
   tor: freunde
   # So viele Erdhügel mit Fossilien liegen jeden Tag in jeder Stadt (0 bis 8)
   fossilien-pro-tag: 4
-  # Eigenes Haus statt des eingebauten: eine Strukturblock-Datei als plugins/Pfotenhain/vorlagen/haus.nbt
-  # (höchstens 13 × 13 Blöcke). Sie wird beim Gründen mittig aufs Grundstück gesetzt. Der Versatz
-  # schiebt sie nach oben oder unten, z. B. -1, wenn die Vorlage ein Fundament unter dem Boden hat.
+  # Eigene Häuser statt der eingebauten: Strukturblock-Dateien in plugins/Pfotenhain/vorlagen/,
+  # eine je Ausbaustufe: haus-1.nbt (Häuschen) bis haus-8.nbt (Haus mit Keller), für das Häuschen
+  # geht auch haus.nbt. Höchstens 13 × 13 Blöcke, mittig aufs Grundstück gesetzt. Jede Tür in der
+  # Vorlage führt in die Innenräume. Stufen ohne Datei nehmen das eingebaute Haus. Der Versatz
+  # schiebt die Vorlagen nach oben oder unten, z. B. -1, wenn sie ein Fundament unter dem Boden haben.
   vorlage-versatz: 0
   # Liegt beim Gründen in der Truhe im neuen Haus: Pfotenhain-Gegenstände (items.yml) oder
   # Minecraft-Materialien, optional mit Anzahl. Mira erwähnt im Dialog Angel, Netz und Schaufel.
@@ -100,6 +102,26 @@ bewohner:
   einzug-alle-tage: 2
   # Höchstens so viele Nachbarn pro Stadt (0 bis 6; jede Stadt hat 5 oder 6 Grundstücke)
   hoechstens: 6
+
+haus:
+  # Was Bruno für jede Ausbaustufe verlangt, in Eicheln. Bezahlt wird mit einem Kredit ohne Zinsen,
+  # den man bei Penny abzahlt; erst danach baut Bruno weiter. Das Häuschen kostet immer 0, fehlende
+  # Zahlen nehmen den Standardpreis.
+  #   1 Häuschen  2 Haus  3 Großes Haus  4 Haus mit Dachboden  5 Haus mit Hinterzimmer
+  #   6 Haus mit Westzimmer  7 Haus mit Ostzimmer  8 Haus mit Keller
+  preise: [0, 25000, 60000, 120000, 200000, 300000, 420000, 560000]
+
+bank:
+  # Zinsen pro Monat auf das Konto bei Penny, in Prozent. Gutgeschrieben wird beim nächsten Besuch
+  # bei Penny, mit Zinseszins und höchstens 12 Monate rückwirkend.
+  zinsen-prozent: 0.5
+  # Höchstens so viele Eicheln Zinsen pro Monat
+  zinsen-hoechstens: 10000
+
+sitzen:
+  # In den Pfotenhain-Welten mit leerer Hand auf Treppen und Stufen setzen (Rechtsklick, auf Bedrock
+  # antippen). Aufstehen mit Schleichen.
+  aktiv: true
 
 gemuetlich:
   # In den Pfotenhain-Welten (stadt.welten und die Stadtwelt) gibt es keinen Hunger …

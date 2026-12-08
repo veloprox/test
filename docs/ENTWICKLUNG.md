@@ -18,6 +18,9 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Schutz, Reisen, gemütliche Regeln, Wege (A*-Wegesuche für die Nachbarn)
     bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
                         Wünsche, Freundschaft
+    haus/               eigenes Haus: Hausstufen, Fassaden, Raumplan der Innenräume, Ausbau,
+                        Tapezieren, Pennys Bank (Konto, Zinsen, Kredit), Sitzen
+    inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
     natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
     wirtschaft/         Eicheln, Geldbeutel, Läden (laden.yml)
@@ -26,12 +29,14 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     gui/                Truhen-Menüs (gehen auch auf Bedrock)
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
                         Datapack (Jahreszeiten-Biome), geyser/pfotenhain_items.json,
-                        hud-layout.json und klang-manifest.json (die letzten drei generiert)
+                        hud-layout.json, klang-manifest.json und inhalte-fassungen.txt (die letzten
+                        vier generiert)
   src/test/             JUnit-Tests und hud-golden.json (generiert)
 resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skins, HUD, Gegenstände)
 tools/music/            Komponist und Klang-Synthese (Python)
 tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Dorf, bewohner_skins.py:
                         Nachbarn), Pakete (Python)
+tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
 dist/                   Ausgabe: Pakete und Vorschauen (nicht im Git)
 ```
 
@@ -55,6 +60,7 @@ pip install -r tools/requirements.txt
 | Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Datapack, Geyser-Zuordnung, `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
 | Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox in `dist/vorschau/`, `hud-golden.json` |
 | Hörseite | `python -m tools.pack.hoerseite` | Webseite mit allen Stücken, Jingles, Ambiente und der Dialogbox zum Ausprobieren in `dist/hoerseite/` |
+| Frühere Fassungen | `python tools/inhalte_fassungen.py` | `plugin/src/main/resources/inhalte-fassungen.txt` (vor jedem Release, siehe unten) |
 | Plugin | `./gradlew build` | `plugin/build/libs/Pfotenhain-<version>.jar`, Tests |
 
 Die generierten Dateien liegen im Git, damit das Plugin auch ohne Python-Werkzeuge gebaut werden
@@ -107,6 +113,49 @@ der Golden-Test fehl.
 - **Verfügbarkeit**: Zeitfenster über Mitternacht, Südhalbkugel, und zu jeder Stunde jedes Monats
   beißt im Fluss und im Meer etwas an
 - **Spielstand**: Speichern und Laden ergibt denselben Stand, auch Freundschaften und Wünsche
+- **Haus**: Stufen werden teurer und verlieren nie ein Zimmer, jede Fassade passt aufs Grundstück und
+  hat die Tür in der Mitte, das Häuschen sieht aus wie vor 0.4, jedes Zimmer ist rundum geschlossen,
+  Tür, Lagerfässer, Leitern, Luken und Fenster sitzen richtig, beim Wachsen bleibt Eingerichtetes
+  stehen, Tapezieren trifft die richtigen Blöcke, die Ausstattung hat Standardwerte und lehnt Unsinn
+  ab, die Tür des größten Hauses ist erreichbar. Schreibt die Vorschau `plugin/build/haus/haeuser.png`
+  (Fassaden und Grundrisse).
+- **Bank**: im ersten Monat keine Zinsen, danach Monat für Monat mit Zinseszins, höchstens zwölf
+  Monate nachgeholt und eine Obergrenze pro Monat, Tilgung nie mehr als Kredit, Guthaben und Wunsch,
+  kaputte Monatsangaben werden sicher gelesen
+- **Hausstand**: Städte aus älteren Versionen behalten ihr altes Häuschen, Bruno baut über Nacht und
+  immer nur eine Stufe, Stufe, Ausbau, Innenstufe und Ausstattung überstehen Speichern und Laden;
+  Brunos Angebot passt für jede Stufe in die Dialogbox
+- **Abgleich bei Updates**: Entscheidungstabelle, unveränderte Dateien werden ersetzt und geänderte
+  behalten, frühere Fassungen werden auch ohne `inhalte-stand.txt` erkannt, `config.yml` bekommt
+  fehlende Einstellungen mit Kommentaren, ohne dass ein Wert des Admins angefasst wird,
+  `inhalte-fassungen.txt` ist gültig
+
+## Mitgelieferte Dateien und Updates
+
+Beim Start gleicht `inhalt/Inhalte` die Dateien im Datenordner mit denen im Plugin ab
+(`config.yml`, `npcs.yml`, `dialoge/**`, `items.yml`, `kreaturen.yml`, `laden.yml`,
+`bewohner.yml`). Das Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe
+dessen, was es zuletzt hineingelegt hat. Damit entscheidet es:
+
+| Datei im Datenordner | Was passiert |
+|---|---|
+| fehlt | wird angelegt |
+| gleich der neuen Fassung | nichts (eine alte `.neu` wird gelöscht) |
+| gleich der zuletzt mitgelieferten oder einer früheren Fassung | wird ersetzt |
+| vom Admin geändert | bleibt; die neue Fassung liegt als `<datei>.neu` daneben |
+| `config.yml`, `npcs.yml` vom Admin geändert | fehlende Schlüssel werden mit Kommentaren ergänzt |
+| neue Fassung gleich der zuletzt mitgelieferten | bleibt (der Admin hat geändert, das Plugin nicht) |
+
+Damit das auch bei Servern klappt, die noch kein `inhalte-stand.txt` haben (alles vor 0.4), liegt
+im Plugin `inhalte-fassungen.txt` mit den Summen aller Fassungen, die je mitgeliefert wurden.
+**Vor jedem Release** neu erzeugen, nachdem die Änderungen an den Dateien committet sind:
+
+```bash
+python tools/inhalte_fassungen.py
+```
+
+Dialoge lädt das Plugin in zwei Schichten: zuerst die Dateien aus dem Plugin, darüber die aus dem
+Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geblieben ist.
 
 ## Update auf Paper 26.4
 
@@ -155,3 +204,17 @@ der Golden-Test fehl.
   gerade steht (`Player#setWorldBorder`).
 - **Fossilien**: flache `ItemDisplay`s auf dem Gras, nur in Sichtweite und nicht gespeichert. Für
   Bedrock zusätzlich ein falscher Block (`sendBlockChange`) und Partikel.
+- **Innenräume**: `Raumplan` rechnet die Zimmer einer Hausstufe rein aus (ohne Bukkit, testbar):
+  Anker in der Mitte des Hauptzimmers auf Höhe y = 24, tief im Stein unter dem Haus, alle Zimmer
+  in `Raumplan.BEREICH` (33 × 20 × 25 Blöcke). Die Hülle (Boden, Wände, Decke, Fenster mit Ausblick,
+  Tür, Lagerfässer, Leitern, Luken) ist geschützt, alles dazwischen frei. Beim Wachsen baut
+  `Innenausbau` nur die neue Hülle; was einer neuen Wand im Weg steht, wandert samt Inhalt in die
+  Lagerfässer. Unsichtbare Lichtblöcke unter der Decke sorgen für Licht. Die Ausstattung (Tapete,
+  Boden, Decke je Zimmer) steht in `staedte.yml`.
+- **Fassaden**: `Fassade.plan(stufe)` erzeugt einen `Bauplan` (7, 9 oder 11 Blöcke breit plus
+  Dachüberstand, ab dem Dachboden zwei Stockwerke). Beim Ausbau rettet `StadtService.fassadeUmbauen`
+  Behälterinhalte aus alten Zellen in die Lagerfässer und räumt das Gerüst ab.
+- **Ausbau**: Die Bestellung speichert den Spieltag. `HausService` prüft alle zehn Sekunden, ob ein
+  Ausbau fällig ist, lädt die Chunks des Hauses mit Plugin-Tickets und baut einen nach dem anderen.
+- **Sitzen**: ein unsichtbarer Marker-`ArmorStand` (nicht persistent, PDC `pfotenhain:sitz`) auf der
+  Sitzfläche; Absteigen (Schleichen) entfernt ihn im nächsten Tick und setzt den Spieler zurück.

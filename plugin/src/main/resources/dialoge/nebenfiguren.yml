@@ -1,42 +1,182 @@
-# Weitere Figuren. Ihre Läden und Aufgaben kommen in späteren Versionen, bis dahin plaudern sie.
-# (Dr. Tamsin führt schon das Museum, ihre Dialoge stehen in tamsin.yml.)
+# Weitere Figuren. Bruno baut Häuser aus, Penny führt die Bank. Die Läden und Aufgaben der anderen
+# kommen in späteren Versionen, bis dahin plaudern sie. (Dr. Tamsin führt das Museum: tamsin.yml.)
 #   Bruno (Dachs): Handwerker, Bau und Kredite
 #   Sasha (Schneeleopardin): Mode und Muster         Penny (Hamster): Bank, hortet alles
 #   Wilma (Honigdachs): Honighandel am Sonntag      Greta (Gans): Heißluftballon zur Wolkeninsel
 #   Zara (Hyäne): wandernde Händlerin, seltene (manchmal fast echte) Waren
 
 # ---- Bruno ---------------------------------------------------------------------------------------
+# Aktionen: haus:angebot (springt zu bruno.haus.angebot oder dem Grund, warum es gerade nicht geht:
+#           .keinestadt, .baustelle, .kredit, .fertig), haus:ausbauen (bestellt den Ausbau),
+#           haus:stand (setzt {haus_name} {haus_stufe} {haus_stufen}; springt bei einer Baustelle zu
+#           bruno.haus.stand.baustelle, beim fertigen Haus zu bruno.haus.stand.fertig)
+# Platzhalter: {ausbau_name} {ausbau_neu} {ausbau_preis} {kredit}
 
 bruno.kennenlernen:
   sprecher: bruno
   seiten:
     - "Na, wen haben wir denn da? Ich bin Bruno. Handwerker. Wenn in {stadt} was gebaut wird, hab ich meine Pfoten im Spiel."
-    - "Wenn du mal ein Haus willst, eine Brücke oder nur ein Vogelhäuschen: Komm vorbei. Kuchen gibt's auch. {haus}"
+    - "Wird dein Häuschen mal zu klein, komm vorbei. Ich bau über Nacht an, und zahlen kannst du ganz in Ruhe. Kuchen gibt's auch. {haus}"
+  danach: bruno.fragen
 
 bruno.gruss:
   sprecher: bruno
   seiten:
     - "{gruss}, {spieler}! Ich hab heute ein Regal gebaut. Es steht schief. Aber mit Charakter."
+  danach: bruno.fragen
 
 bruno.gruss.2:
   sprecher: bruno
   seiten:
     - "Weißt du, was das Wichtigste an einem Haus ist? … Die Bank davor. Zum Ausruhen. Der Rest ist Beiwerk."
+  danach: bruno.fragen
 
 bruno.gruss.morgen:
   sprecher: bruno
   seiten:
     - "{gruss}! Frühstück ist die wichtigste Baustelle des Tages. Heute: Apfelkuchen. Gestern auch."
+  danach: bruno.fragen
 
 bruno.gruss.regen:
   sprecher: bruno
   seiten:
     - "Bei Regen wird nicht gebaut. Da wird Tee getrunken und Pläne gezeichnet. Hauptsächlich Tee. {regen}"
+  danach: bruno.fragen
 
 bruno.gruss.nacht:
   sprecher: bruno
   seiten:
     - "Psst. Ich ruh mich nur kurz auf dieser Bank aus. Seit dem Abendessen. Gute Bank. Hab ich selbst gebaut. {mond}"
+  danach: bruno.fragen
+
+bruno.fragen:
+  sprecher: bruno
+  seiten:
+    - text: "Was kann ich für dich tun?"
+      auswahl:
+        - text: "Mein Haus ausbauen"
+          aktion: haus:angebot
+          weiter: bruno.haus.keinestadt
+        - text: "Wie steht mein Haus?"
+          aktion: haus:stand
+          weiter: bruno.haus.stand
+        - text: "Tipps zum Einrichten"
+          weiter: bruno.einrichten
+        - text: "Nichts, tschüss!"
+          weiter: bruno.tschuess
+
+bruno.fragen.noch:
+  sprecher: bruno
+  seiten:
+    - text: "Noch was auf dem Herzen?"
+      auswahl:
+        - text: "Mein Haus ausbauen"
+          aktion: haus:angebot
+          weiter: bruno.haus.keinestadt
+        - text: "Erzähl was!"
+          weiter: [bruno.plausch.1, bruno.plausch.2, bruno.plausch.3]
+        - text: "Tipps zum Einrichten"
+          weiter: bruno.einrichten
+        - text: "Nein, danke!"
+          weiter: bruno.tschuess
+
+bruno.haus.angebot:
+  sprecher: bruno
+  seiten:
+    - "Hm, ich hab mir dein Haus angesehen. Da geht noch was! Ich könnte dir {ausbau_neu} bauen."
+    - text: "Dann hättest du ein {ausbau_name}. Kostet {ausbau_preis} {eichel}, abzahlen kannst du später bei Penny. Ohne Zinsen. Soll ich?"
+      auswahl:
+        - text: "Ja, bau los!"
+          aktion: haus:ausbauen
+          weiter: bruno.haus.zugesagt
+        - text: "Lieber später."
+          weiter: bruno.haus.spaeter
+
+bruno.haus.zugesagt:
+  sprecher: bruno
+  seiten:
+    - "Abgemacht! Ich stell gleich das Gerüst auf. Gebaut wird über Nacht, da stört mich keiner beim Kuchenessen. {haus}"
+    - "Morgen früh ist alles fertig. Was im Weg steht, räum ich in die Fässer neben der Haustür. Versprochen, nichts geht kaputt!"
+
+bruno.haus.spaeter:
+  sprecher: bruno
+  seiten:
+    - "Kein Problem. Ein Haus läuft nicht weg. Meistens jedenfalls. Komm einfach wieder, wenn dir danach ist."
+  danach: bruno.fragen.noch
+
+bruno.haus.baustelle:
+  sprecher: bruno
+  seiten:
+    - "Ich bin doch schon dran! Morgen früh steht dein {ausbau_name}. Gut Ding will Weile haben. Und Kuchenpausen."
+  danach: bruno.fragen.noch
+
+bruno.haus.kredit:
+  sprecher: bruno
+  seiten:
+    - "Erst zahlst du den alten Kredit bei Penny ab. Da sind noch {kredit} {eichel} offen. Kein Stress, ich lauf nicht weg."
+    - "Danach bau ich gern weiter. Ich hab schon Ideen. Viele Ideen. Manche davon sogar mit Fenstern."
+  danach: bruno.fragen.noch
+
+bruno.haus.fertig:
+  sprecher: bruno
+  seiten:
+    - "Mehr kann ich an deinem Haus nicht machen. Ehrlich! Es ist das schönste Haus weit und breit. Nach meinem, natürlich. {herz}"
+  danach: bruno.fragen.noch
+
+bruno.haus.keinestadt:
+  sprecher: bruno
+  seiten:
+    - "Ausbauen? Du hast ja noch gar kein Haus! Frag Mira im Rathaus nach einer eigenen Stadt. Dann reden wir weiter. {haus}"
+  danach: bruno.fragen.noch
+
+bruno.haus.stand:
+  sprecher: bruno
+  seiten:
+    - "Dein Haus ist gerade ein {haus_name}, Stufe {haus_stufe} von {haus_stufen}. Da geht noch was! Sag Bescheid, wenn du mehr Platz willst."
+  danach: bruno.fragen.noch
+
+bruno.haus.stand.baustelle:
+  sprecher: bruno
+  seiten:
+    - "Ich bau gerade an! Morgen früh hast du ein {ausbau_name}. Bis dahin steht das Gerüst. Nicht dran rütteln!"
+  danach: bruno.fragen.noch
+
+bruno.haus.stand.fertig:
+  sprecher: bruno
+  seiten:
+    - "Dein {haus_name} ist fertig, Stufe {haus_stufe} von {haus_stufen}. Ganz fertig! Jetzt fehlt nur noch eine Bank davor. {herz}"
+  danach: bruno.fragen.noch
+
+bruno.einrichten:
+  sprecher: bruno
+  seiten:
+    - "Drinnen darfst du alles hinstellen, was du magst. Nur Wände, Boden und Decke gehören zum Haus. Die halten das Dach."
+    - "Neue Tapete? Halt Schleichen gedrückt und klick die Wand mit einem Block an: Holz, Wolle, Ziegel … Dann wird das ganze Zimmer neu."
+    - "Mit dem Boden und der Decke geht das genauso. Und die Fässer neben der Tür sind dein Lager. Da bleibt alles drin, auch beim Anbauen."
+  danach: bruno.fragen.noch
+
+bruno.plausch.1:
+  sprecher: bruno
+  seiten:
+    - "Ich hab mal ein Haus nur aus Lebkuchen gebaut. Hat genau einen Nachmittag gehalten. Dann kam ich."
+  danach: bruno.fragen.noch
+
+bruno.plausch.2:
+  sprecher: bruno
+  seiten:
+    - "Mein Opa sagte immer: Miss zweimal, säg einmal. Ich messe meistens einmal und säge zweimal. Hält trotzdem."
+  danach: bruno.fragen.noch
+
+bruno.plausch.3:
+  sprecher: bruno
+  seiten:
+    - "Penny wollte einen Tresor. Für Sonnenblumenkerne. Ich hab ihn schon dreimal größer gebaut. Er ist immer noch zu klein."
+  danach: bruno.fragen.noch
+
+bruno.tschuess:
+  sprecher: bruno
+  seiten:
+    - "{abschied}, {spieler}! Und denk dran: Ein Haus ist erst fertig, wenn ein Kuchen drin steht. {haus}"
 
 # ---- Sasha ---------------------------------------------------------------------------------------
 
@@ -67,32 +207,119 @@ sasha.gruss.herbst:
     - "Die Farben im Herbst sind das schönste Musterbuch der Welt. Rost, Honig, Zimt … Ich könnte stundenlang schauen. {blatt}"
 
 # ---- Penny ---------------------------------------------------------------------------------------
+# Aktionen: bank:konto (öffnet das Bank-Menü), bank:stand (schreibt fällige Zinsen gut und springt zu
+#           penny.zinsen, penny.stand.kredit oder penny.stand)
+# Platzhalter: {konto} {kredit} {zinssatz} (immer da), {zinsen} (nach bank:stand)
 
 penny.kennenlernen:
   sprecher: penny
   seiten:
     - "Hallihallo! Ich bin Penny! Ich verwalte die Bank von {stadt}. Und ein paar Sonnenblumenkerne. Viele Sonnenblumenkerne."
-    - "Sparen ist wie Hamsterbacken füllen: Erst langsam, dann richtig! Bald kannst du hier deine {eichel} anlegen. Mit Zinsen!"
+    - "Sparen ist wie Hamsterbacken füllen: Erst langsam, dann richtig! Bei mir legst du deine {eichel} an. Mit Zinsen!"
+  danach: penny.fragen
 
 penny.gruss:
   sprecher: penny
   seiten:
     - "{gruss}, {spieler}! Mmpf … Entschuldigung, ich hab gerade den Mund voll. Vorrat für den Winter. Und für den nächsten."
+  danach: penny.fragen
 
 penny.gruss.2:
   sprecher: penny
   seiten:
     - "Ich hab nachgezählt: 1.284 Kerne! Gestern waren es 1.290. Ich muss im Schlaf gegessen haben."
+  danach: penny.fragen
 
 penny.gruss.herbst:
   sprecher: penny
   seiten:
     - "Herbst! Die beste Zeit des Jahres! Alles fällt vom Baum, und ich muss es nur noch einsammeln! {eichel}"
+  danach: penny.fragen
 
 penny.gruss.nacht:
   sprecher: penny
   seiten:
     - "Ich bin nachts am wachsten! Hamstersache. Soll ich dir meine Kernsammlung zeigen? Es dauert nur drei Stunden."
+  danach: penny.fragen
+
+penny.fragen:
+  sprecher: penny
+  seiten:
+    - text: "Was darf's sein? Einzahlen, abheben, den Kredit abzahlen?"
+      auswahl:
+        - text: "Zu meinem Konto"
+          aktion: bank:konto
+        - text: "Wie viel hab ich?"
+          aktion: bank:stand
+          weiter: penny.stand
+        - text: "Wie gehen Zinsen?"
+          weiter: penny.erklaerung
+        - text: "Nichts, tschüss!"
+          weiter: penny.tschuess
+
+penny.fragen.noch:
+  sprecher: penny
+  seiten:
+    - text: "Sonst noch was? Ich hab Zeit! Viel Zeit. Und Kerne."
+      auswahl:
+        - text: "Zu meinem Konto"
+          aktion: bank:konto
+        - text: "Erzähl was!"
+          weiter: [penny.plausch.1, penny.plausch.2, penny.plausch.3]
+        - text: "Nein, danke!"
+          weiter: penny.tschuess
+
+penny.stand:
+  sprecher: penny
+  seiten:
+    - "Auf deinem Konto liegen {konto} {eichel}! Und Schulden hast du keine. Vorbildlich! {stern}"
+  danach: penny.fragen.noch
+
+penny.stand.kredit:
+  sprecher: penny
+  seiten:
+    - "Auf deinem Konto liegen {konto} {eichel}. Für dein Haus sind noch {kredit} {eichel} offen."
+    - "Keine Eile! Bei mir gibt's keine Kreditzinsen und keine Fristen. Zahl ab, wann und wie viel du magst."
+  danach: penny.fragen.noch
+
+penny.zinsen:
+  sprecher: penny
+  seiten:
+    - text: "Oh! Oh! Es gab Zinsen! {zinsen} {eichel} hab ich dir gerade gutgeschrieben! {stern}"
+      aktion: klang:ui.muenze
+    - "Jetzt liegen {konto} {eichel} auf deinem Konto. Geld, das einfach so wächst. Wie Sonnenblumen!"
+  danach: penny.fragen.noch
+
+penny.erklaerung:
+  sprecher: penny
+  seiten:
+    - "Ganz einfach! Was auf deinem Konto liegt, bekommt jeden Monat {zinssatz} dazu. Gutgeschrieben wird, wenn du vorbeischaust."
+    - "Und die Zinsen bekommen wieder Zinsen! Wer lange spart, bekommt immer mehr. So wird aus einem Kern ein ganzer Sack. {eichel}"
+    - "Der Kredit für dein Haus kostet dagegen nichts extra. Bruno baut, und du zahlst ab, wann du magst."
+  danach: penny.fragen.noch
+
+penny.plausch.1:
+  sprecher: penny
+  seiten:
+    - "Weißt du, wo ich meine Notreserve verstecke? … Nein, sag ich nicht. Aber es hat mit meinen Backen zu tun."
+  danach: penny.fragen.noch
+
+penny.plausch.2:
+  sprecher: penny
+  seiten:
+    - "Bruno hat mir einen Tresor gebaut. Er ist toll! Nur passt er nicht durch die Tür. Jetzt steht er im Garten."
+  danach: penny.fragen.noch
+
+penny.plausch.3:
+  sprecher: penny
+  seiten:
+    - "Ich zähle jeden Abend alle Eicheln in der Bank. Zweimal. Beim dritten Mal schlaf ich immer ein. {mond}"
+  danach: penny.fragen.noch
+
+penny.tschuess:
+  sprecher: penny
+  seiten:
+    - "{abschied}, {spieler}! Und denk dran: Jede Eichel zählt! Ich hab nachgezählt. {eichel}"
 
 # ---- Wilma ---------------------------------------------------------------------------------------
 

@@ -45,6 +45,7 @@ public final class AmbienceDirector implements Runnable {
     private final Predicate<Player> ready;
     private final Map<UUID, Map<String, Long>> layers = new HashMap<>();
     private final Map<UUID, String> water = new HashMap<>();
+    private Predicate<Player> drinnen = p -> false;
     private long tick;
 
     public AmbienceDirector(SoundCatalog sounds, PlaceRegistry places, PlayerPrefs prefs, TimeService time,
@@ -98,9 +99,18 @@ public final class AmbienceDirector implements Runnable {
         };
     }
 
+    /** Wer gerade in seinem Haus ist, hört nur das Knistern im Kamin. */
+    public void drinnen(Predicate<Player> drinnen) {
+        this.drinnen = drinnen;
+    }
+
     /** Gewünschte Schichten für den Spieler (höchstens drei). */
     public Set<String> desired(Player p) {
         Set<String> out = new LinkedHashSet<>();
+        if (drinnen.test(p)) {
+            add(out, "kamin");
+            return out;
+        }
         Moment m = time.moment(p);
         Location l = p.getLocation();
         Optional<Place> place = places.at(p.getWorld().getName(), l.getX(), l.getY(), l.getZ(), m.dayOfWeek(), m.hour());

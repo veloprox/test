@@ -1,9 +1,11 @@
-# Eigene Stadt, Nachbarn, Läden und Museum (Version 0.2 und 0.3)
+# Eigene Stadt, Nachbarn, Zuhause, Läden und Museum (Version 0.2 bis 0.4)
 
 Mit Version 0.2 wird Pfotenhain zum Spiel: Jeder bekommt seine eigene kleine Stadt, sammelt Fische,
 Insekten und Fossilien, verdient damit Eicheln und füllt gemeinsam mit den anderen das Museum.
 Mit Version 0.3 ziehen Nachbarn ein, die in der Stadt leben, plaudern, sich über Geschenke freuen
-und mit der Zeit gute Freunde werden.
+und mit der Zeit gute Freunde werden. Mit Version 0.4 wird das eigene Haus zum Zuhause: Man kann es
+betreten, einrichten und tapezieren, Bruno baut es in sieben Schritten aus, und bei Penny gibt es
+ein Sparkonto und den Kredit dafür.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -36,8 +38,11 @@ weiße Linie ist die Stadtgrenze.*
    dem Server.
 6. **Nachbarn kennenlernen.** Drei Nachbarn ziehen gleich mit dir ein, danach alle paar Tage noch
    jemand. Sprich jeden Tag mit ihnen, mach ihnen ein Geschenk und erfülle ihre kleinen Wünsche.
+7. **Einrichten und ausbauen.** Durch die Haustür geht es hinein. Dort stellst du Möbel auf und
+   tapezierst. Wird es zu eng, baut Bruno an, und den Kredit zahlst du ganz in Ruhe bei Penny ab.
 
-Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote geldbeutel`.
+Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote geldbeutel`, den
+Stand von Haus, Konto und Kredit mit `/pfote haus`.
 
 ## Die eigene Stadt
 
@@ -107,6 +112,61 @@ Die Freundschaft gehört zum Nachbarn, nicht zur Stadt: Wohnt Brösel auch bei e
 dich dort schon. Eine Stadt „lebt“ nur, solange jemand darin ist. Die Figuren werden nicht in der Welt
 gespeichert, sondern beim Betreten neu aufgestellt.
 
+## Zuhause (Version 0.4)
+
+![Die acht Hausstufen von vorn und ihre Grundrisse](bilder/haeuser.png)
+
+*Die acht Hausstufen (Vorschau aus den Tests, mit Mangrovendach und Birkenwänden): oben das Haus von
+vorn, darunter der Grundriss innen. Unten in der Mitte liegt die Tür mit den zwei Lagerfässern,
+blau sind die Fenster. Die helle Ecke rechts oben ist die Leiter zum Dachboden, die dunkle links
+oben (Stufe 8) die Luke in den Keller.*
+
+| Stufe | Name | Was dazukommt | Preis |
+|---|---|---|---|
+| 1 | Häuschen | ein gemütliches Zimmer (7 × 7) | zum Start |
+| 2 | Haus | ein größeres Zimmer (9 × 9), Laternen an der Tür | 25.000 |
+| 3 | Großes Haus | ein großes Zimmer (11 × 11), Hecken vor dem Haus | 60.000 |
+| 4 | Haus mit Dachboden | ein Dachboden mit Leiter und Luke, außen ein zweites Stockwerk | 120.000 |
+| 5 | Haus mit Hinterzimmer | ein Zimmer (7 × 7) hinter dem großen Zimmer, ein Vordach | 200.000 |
+| 6 | Haus mit Westzimmer | ein Zimmer links vom großen Zimmer, Blumenkästen | 300.000 |
+| 7 | Haus mit Ostzimmer | ein Zimmer rechts vom großen Zimmer, Fensterläden | 420.000 |
+| 8 | Haus mit Keller | ein Keller unter dem großen Zimmer, Steinsockel und Blitzableiter | 560.000 |
+
+- **Hinein und hinaus:** Die Haustür führt in die Innenräume. Sie liegen tief unter dem Haus im
+  Stein, von außen ist das Haus nur eine Hülle mit Vorhängen hinter den Fenstern. Hinter den
+  Fenstern drinnen sieht man Himmel und Hecke. Die Tür drinnen bringt dich wieder vor das Haus.
+  Gäste dürfen auch hinein (wer in die Stadt darf, darf ins Haus) und sehen „Zu Besuch bei …“.
+- **Einrichten:** Zwischen Boden, Wänden und Decke ist alles frei: Möbel, Truhen, Teppiche, Lampen,
+  was du magst. Bauen dürfen drinnen dieselben wie draußen, also du und deine Freunde.
+- **Tapezieren:** Wände, Boden und Decke gehören zum Haus und lassen sich nicht abbauen. Stattdessen
+  gestaltest du sie neu: einen ganzen, festen Block in die Hand nehmen (Holz, Stein, Wolle, Ziegel,
+  Beton …), schleichen und auf die Wand, den Boden oder die Decke rechtsklicken. Dann bekommt die
+  ganze Wand, der ganze Boden oder die ganze Decke dieses Zimmers den neuen Block, und das kostet nur
+  einen einzigen Block. Nicht geht alles, was herunterfällt, sich öffnen lässt oder etwas aufbewahrt
+  (Sand, Truhen, Öfen …). Bruno erklärt das auch im Gespräch („Tipps zum Einrichten“).
+- **Lagerfässer:** Links und rechts neben der Tür stehen zwei Fässer. Was beim Ausbau einer neuen
+  Wand, Leiter oder Luke im Weg steht, packt Bruno dort hinein (samt Truheninhalt). Was nicht mehr
+  passt, liegt drinnen vor der Tür auf dem Boden und verschwindet nicht.
+- **Ausbauen mit Bruno:** Bruno (im Dorf) bietet immer die nächste Stufe an und sagt, was sie kostet.
+  Sagst du ja, stellt er ein Gerüst ums Haus und baut über Nacht: Ab 5 Uhr am nächsten Spieltag ist
+  alles fertig. Bist du dann nicht in der Stadt, erfährst du es bei der nächsten Ankunft. Was drinnen
+  steht, bleibt stehen. Das Hauptzimmer wächst nach allen Seiten, neue Zimmer kommen dazu. Der Preis
+  wird zum Kredit. Solange noch etwas offen ist, baut Bruno nicht weiter.
+- **Pennys Bank:** Penny (im Dorf) öffnet dein Konto als Kisten-Menü. Dort zahlst du ein und hebst
+  ab (100, 1.000, 10.000 oder alles) und zahlst den Kredit ab, aus dem Geldbeutel oder direkt vom
+  Konto. Der Kredit kostet keine Zinsen und hat keine Frist. Das Konto dagegen bringt Zinsen: am
+  Monatsanfang 0,5 %, höchstens 10.000 Eicheln im Monat. Gutgeschrieben wird beim nächsten Besuch bei
+  Penny; wer lange weg war, bekommt bis zu zwölf Monate nachgezahlt. Im ersten Monat gibt es noch
+  nichts.
+- **Hinsetzen:** Mit leerer Hand auf eine untere Treppe oder Stufe rechtsklicken, schon sitzt du,
+  auf Treppen mit Blick nach vorn. Schleichen lässt dich wieder aufstehen. Das geht überall in den
+  Pfotenhain-Welten, auch auf Bänken im Dorf.
+- **Drinnen ist es ruhig:** Im Haus knistert nur der Kamin, Vögel, Wind und Regen bleiben draußen.
+  Die Musik läuft weiter.
+- **Städte aus 0.2 und 0.3:** Beim ersten Betreten bekommt das alte Häuschen seine neue Fassade, und
+  die Innenräume entstehen. Möbel und Truheninhalt aus dem alten Häuschen räumt Bruno in die
+  Lagerfässer drinnen. Was dort nicht mehr hineinpasst, liegt drinnen vor der Tür.
+
 ## Für Admins
 
 ### Einrichten
@@ -139,14 +199,20 @@ gespeichert, sondern beim Betreten neu aufgestellt.
 | `bewohner.start` | `3` | So viele ziehen gleich bei der Gründung ein |
 | `bewohner.einzug-alle-tage` | `2` | Danach alle so viele Tage jemand Neues (1 = täglich, 0 = alle sofort) |
 | `bewohner.hoechstens` | `6` | Höchstens so viele Nachbarn pro Stadt (0 bis 6) |
+| `haus.preise` | `[0, 25000, 60000, 120000, 200000, 300000, 420000, 560000]` | Preis jeder Hausstufe (die erste ist immer gratis) |
+| `bank.zinsen-prozent` | `0.5` | Zinsen pro Monat in Prozent (0 = keine) |
+| `bank.zinsen-hoechstens` | `10000` | Höchstens so viele Eicheln Zinsen pro Monat (0 = ohne Grenze) |
+| `sitzen.aktiv` | `true` | Auf Treppen und Stufen sitzen |
 | `gemuetlich.kein-hunger` | `true` | Kein Hunger in den Pfotenhain-Welten |
 | `gemuetlich.kein-schaden` | `true` | Kein Schaden (außer durch die Leere) |
 
-**Eigenes Haus:** Wer ein anderes Starthaus möchte, baut es im Spiel, speichert es mit einem
-Strukturblock und legt die Datei als `plugins/Pfotenhain/vorlagen/haus.nbt` ab (höchstens
-13 × 13 Blöcke, Tür nach Süden). Es wird beim Gründen mittig auf das Grundstück gesetzt. Hat die
-Vorlage ein Fundament unter dem Boden, verschiebt `vorlage-versatz: -1` sie um einen Block nach
-unten. Die erste Truhe im Haus bekommt das Umzugsgeschenk.
+**Eigenes Haus:** Wer andere Häuser möchte, baut sie im Spiel, speichert sie mit einem
+Strukturblock und legt die Dateien nach `plugins/Pfotenhain/vorlagen/`: `haus.nbt` für das
+Häuschen, `haus-2.nbt` bis `haus-8.nbt` für die Ausbaustufen (höchstens 13 × 13 Blöcke, Tür nach
+Süden). Für eine Stufe ohne eigene Datei nimmt das Plugin seine eingebaute Fassade. Eine Vorlage wird
+mittig auf das Grundstück gesetzt. Hat sie ein Fundament unter dem Boden, verschiebt
+`vorlage-versatz: -1` sie um einen Block nach unten. Bei einer Vorlage führt jede Tür auf dem
+Hausgrundstück in die Innenräume. Die erste Truhe im Häuschen bekommt das Umzugsgeschenk.
 
 ### Nachbarn (`bewohner.yml`)
 
@@ -190,12 +256,19 @@ Geöffnet wird ein Laden aus einem Dialog mit der Aktion `laden:kaufen <id>`, ve
 | `/pfote bewohner liste` | Alle Nachbarn aus `bewohner.yml` |
 | `/pfote bewohner einziehen [id]` | Jemanden (Zufall oder bestimmt) in die Stadt ziehen lassen, in der du stehst |
 | `/pfote bewohner ausziehen <id>` | Ausziehen lassen; das Häuschen wird abgerissen, das Grundstück wieder Wiese |
+| `/pfote haus stufe <1–8>` | Das Haus der Stadt, in der du stehst (sonst deins), sofort auf eine Stufe bringen, ohne Kredit. Zurückbauen geht nur außen, die Zimmer bleiben. |
+| `/pfote haus fertig` | Brunos Baustelle sofort fertig bauen |
+| `/pfote haus rein` | In die Innenräume der Stadt, in der du stehst |
 
 Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten.
 
 ## Bedrock
 
-- Läden, Spendenfenster, Sammelbuch und Fahrplan sind Truhen-Menüs, die Geyser direkt übersetzt.
+- Läden, Spendenfenster, Sammelbuch, Fahrplan und Pennys Bank sind Truhen-Menüs, die Geyser direkt
+  übersetzt.
+- Tapezieren (schleichen und mit dem Block tippen bzw. rechtsklicken) und Hinsetzen laufen über
+  dieselben Ereignisse wie auf Java und sollten deshalb auch auf Bedrock gehen. Mit echten
+  Bedrock-Spielern ausprobiert ist das noch nicht.
 - Die Gegenstände haben eigene Bilder im Bedrock-Paket. Die Zuordnung `pfotenhain_items.json`
   kopiert das Plugin beim Start selbst in den Geyser-Ordner `custom_mappings/` (nach dem ersten
   Kopieren Geyser bzw. den Server einmal neu starten).

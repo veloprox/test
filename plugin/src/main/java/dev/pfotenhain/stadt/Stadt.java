@@ -1,5 +1,8 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.haus.Ausstattung;
+import dev.pfotenhain.haus.Hausstufe;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -65,6 +68,13 @@ public final class Stadt {
     private LocalDate grabTag;
     private final List<Nachbar> nachbarn = new ArrayList<>();
     private LocalDate letzterEinzug;
+    private Hausstufe hausStufe = Hausstufe.HAEUSCHEN;
+    private Hausstufe innenStufe;
+    private Hausstufe ausbau;
+    private LocalDate ausbauTag;
+    private boolean altesHaus;
+    private boolean hausNeuigkeit;
+    private Ausstattung ausstattung = new Ausstattung();
 
     public Stadt(UUID besitzer, String besitzerName, String name, Parzellen.Zelle zelle, LocalDate gegruendet,
                  Tor tor, String dach, String wand) {
@@ -253,6 +263,134 @@ public final class Stadt {
         nachbarn.clear();
         nachbarn.addAll(liste);
         letzterEinzug = letzter;
+    }
+
+    // ---- Haus --------------------------------------------------------------------------------------
+
+    /** Wie weit das Haus ausgebaut ist (außen). */
+    public synchronized Hausstufe hausStufe() {
+        return hausStufe;
+    }
+
+    /** Stufe der gebauten Innenräume; null, solange es noch keine gibt. */
+    public synchronized Hausstufe innenStufe() {
+        return innenStufe;
+    }
+
+    public synchronized void innenStufe(Hausstufe s) {
+        innenStufe = s;
+    }
+
+    /** Der bestellte Ausbau (null = keiner) und an welchem Spieltag er bestellt wurde. */
+    public synchronized Hausstufe ausbau() {
+        return ausbau;
+    }
+
+    public synchronized LocalDate ausbauTag() {
+        return ausbauTag;
+    }
+
+    /** Bruno soll ausbauen: Fertig ist es am nächsten Spieltag. */
+    public synchronized boolean ausbauBestellen(LocalDate heute) {
+        if (ausbau != null || hausStufe.letzte()) return false;
+        ausbau = hausStufe.naechste();
+        ausbauTag = heute;
+        return true;
+    }
+
+    /** Ist der bestellte Ausbau heute fällig (bestellt an einem früheren Spieltag)? */
+    public synchronized boolean ausbauFaellig(LocalDate heute) {
+        return ausbau != null && ausbauTag != null && heute.isAfter(ausbauTag);
+    }
+
+    /** Der Ausbau steht: neue Stufe außen und innen. */
+    public synchronized void ausgebaut(Hausstufe neu) {
+        hausStufe = neu;
+        innenStufe = neu;
+        ausbau = null;
+        ausbauTag = null;
+        altesHaus = false;
+    }
+
+    /** Für Admins: Stufe setzen, ohne zu bauen (das erledigt der Aufrufer). */
+    public synchronized void hausStufe(Hausstufe s) {
+        hausStufe = s;
+    }
+
+    /** Das Häuschen stammt noch aus Version 0.2/0.3 (mit Möbeln drin, ohne Innenräume). */
+    public synchronized boolean altesHaus() {
+        return altesHaus;
+    }
+
+    /** Das alte Häuschen ist umgebaut (Möbel im Lager, neue Fassade). */
+    public synchronized void altesHausErledigt() {
+        altesHaus = false;
+    }
+
+    public synchronized boolean hausNeuigkeit() {
+        return hausNeuigkeit;
+    }
+
+    public synchronized void hausNeuigkeit(boolean b) {
+        hausNeuigkeit = b;
+    }
+
+    public synchronized Ausstattung ausstattung() {
+        return ausstattung;
+    }
+
+    /**
+     * Für staedte.yml: stufe, innen, ausbau, tag, alt, neu und ausstattung (eine flache Map mit
+     * Schlüsseln wie "haupt.wand"; im YAML werden daraus verschachtelte Abschnitte).
+     */
+    public synchronized Map<String, Object> hausAlsMap() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("stufe", hausStufe.nummer());
+        if (innenStufe != null) m.put("innen", innenStufe.nummer());
+        if (ausbau != null) {
+            m.put("ausbau", ausbau.nummer());
+            m.put("tag", ausbauTag.toString());
+        }
+        if (altesHaus) m.put("alt", true);
+        if (hausNeuigkeit) m.put("neu", true);
+        Map<String, String> a = ausstattung.alsMap();
+        if (!a.isEmpty()) m.put("ausstattung", new java.util.TreeMap<>(a));
+        return m;
+    }
+
+    /**
+     * Liest das Haus aus staedte.yml (Aufbau wie {@link #hausAlsMap()}). Ohne Eintrag (null) stammt die
+     * Stadt aus einer Version vor 0.4: Steht ihr Häuschen schon, ist es das alte mit Möbeln drin.
+     * Muss nach {@link #gebaut(boolean)} aufgerufen werden.
+     */
+    public synchronized void hausLaden(Map<?, ?> m) {
+        if (m == null) {
+            hausStufe = Hausstufe.HAEUSCHEN;
+            innenStufe = null;
+            altesHaus = gebaut;
+            return;
+        }
+        hausStufe = Hausstufe.von(zahl(m.get("stufe"), 0));
+        int innen = zahl(m.get("innen"), -1);
+        // innen darf größer sein als außen: Admins können ein Haus außen zurückbauen, die Zimmer bleiben
+        innenStufe = innen < 0 ? null : Hausstufe.von(innen);
+        int geplant = zahl(m.get("ausbau"), -1);
+        ausbauTag = m.get("tag") == null ? null : datum(m.get("tag").toString());
+        ausbau = geplant > hausStufe.nummer() && ausbauTag != null ? Hausstufe.von(geplant) : null;
+        if (ausbau == null) ausbauTag = null;
+        altesHaus = Boolean.TRUE.equals(m.get("alt"));
+        hausNeuigkeit = Boolean.TRUE.equals(m.get("neu"));
+        Map<String, String> a = new LinkedHashMap<>();
+        if (m.get("ausstattung") instanceof Map<?, ?> am) {
+            am.forEach((k, v) -> {
+                if (k != null && v instanceof String text) a.put(k.toString(), text);
+            });
+        }
+        ausstattung = new Ausstattung(a);
+    }
+
+    private static int zahl(Object o, int sonst) {
+        return o instanceof Number n ? n.intValue() : sonst;
     }
 
     /** Aus dem Spielernamen wird ein Stadtname: "Fuchs_42" → "Fuchshain". */

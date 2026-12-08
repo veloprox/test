@@ -18,6 +18,9 @@ public final class Spielstand {
     private final UUID uuid;
     private String name;
     private long eicheln;
+    private long konto;
+    private long kredit;
+    private String zinsMonat;
     private final Map<String, Integer> sammlung = new TreeMap<>();
     private final Map<String, Integer> rekord = new TreeMap<>();
     private final Map<String, Beziehung> beziehungen = new TreeMap<>();
@@ -49,6 +52,36 @@ public final class Spielstand {
 
     public void eicheln(long wert) {
         this.eicheln = Math.max(0, wert);
+        dirty = true;
+    }
+
+    /** Eicheln auf Pennys Bank. */
+    public long konto() {
+        return konto;
+    }
+
+    public void konto(long wert) {
+        this.konto = Math.max(0, wert);
+        dirty = true;
+    }
+
+    /** Was noch für den Hausausbau abzuzahlen ist. */
+    public long kredit() {
+        return kredit;
+    }
+
+    public void kredit(long wert) {
+        this.kredit = Math.max(0, wert);
+        dirty = true;
+    }
+
+    /** Bis zu welchem Monat ("2026-12") die Zinsen schon gutgeschrieben sind (null = noch nie). */
+    public String zinsMonat() {
+        return zinsMonat;
+    }
+
+    public void zinsMonat(String monat) {
+        this.zinsMonat = monat;
         dirty = true;
     }
 
@@ -196,6 +229,9 @@ public final class Spielstand {
         y.options().setHeader(java.util.List.of("Spielstand von " + name + " (Pfotenhain)"));
         y.set("name", name);
         y.set("eicheln", eicheln);
+        if (konto > 0) y.set("bank.konto", konto);
+        if (kredit > 0) y.set("bank.kredit", kredit);
+        if (zinsMonat != null) y.set("bank.zinsen", zinsMonat);
         sammlung.forEach((k, v) -> y.set("sammlung." + k, v));
         rekord.forEach((k, v) -> y.set("rekord." + k, v));
         beziehungen.forEach((k, b) -> {
@@ -218,6 +254,9 @@ public final class Spielstand {
     public static Spielstand from(UUID uuid, YamlConfiguration y) {
         Spielstand s = new Spielstand(uuid, y.getString("name", "?"));
         s.eicheln = Math.max(0, y.getLong("eicheln", 0));
+        s.konto = Math.max(0, y.getLong("bank.konto", 0));
+        s.kredit = Math.max(0, y.getLong("bank.kredit", 0));
+        s.zinsMonat = y.getString("bank.zinsen");
         ConfigurationSection sm = y.getConfigurationSection("sammlung");
         if (sm != null) {
             for (String k : sm.getKeys(false)) s.sammlung.put(k, sm.getInt(k));

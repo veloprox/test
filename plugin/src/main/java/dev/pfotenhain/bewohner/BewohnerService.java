@@ -562,7 +562,11 @@ public final class BewohnerService implements Runnable {
             this.wege = new Wege(layout);
             this.mx = stadt.zelle().mitteX();
             this.mz = stadt.zelle().mitteZ();
+            StadtLayout.Punkt haus = layout.haus();
             this.hindernis = (x, z) -> {
+                // das Haus wächst mit Brunos Ausbau: samt Dachüberstand, Hecken und Laternen umgehen
+                int rand = stadt.hausStufe().breite() / 2 + 1;
+                if (Math.abs(x - haus.x()) <= rand && Math.abs(z - haus.z()) <= rand) return true;
                 Long bis = hindernisse.get(schluessel(x, z));
                 return bis != null && bis > tick;
             };
@@ -735,7 +739,7 @@ public final class BewohnerService implements Runnable {
                     yield new Punkt(t.x() + zufall.nextInt(-2, 3), t.z() + zufall.nextInt(1, 3));
                 }
                 case "besuch" -> {
-                    Punkt t = leben.layout.hausTuer();
+                    Punkt t = staedte.hausTuer(leben.stadt);
                     yield new Punkt(t.x() + zufall.nextInt(-3, 4), t.z() + zufall.nextInt(1, 4));
                 }
                 default -> leben.wege.zufallsOrt(Wege.Ort.valueOf(ort.toUpperCase(Locale.ROOT)), von, zufall).orElse(null);

@@ -1,6 +1,8 @@
 # Dialoge und Figuren schreiben
 
-Alle Texte liegen nach dem ersten Start in `plugins/Pfotenhain/`:
+Alle Texte liegen nach dem ersten Start in `plugins/Pfotenhain/`. Bei einem Plugin-Update kommen
+neue Gespräche von selbst dazu. Eine Datei, die du geändert hast, bleibt dabei, wie sie ist; die neue
+Fassung liegt als `<datei>.neu` daneben (Details im [README](../README.md#installation-auf-dem-server)).
 
 - `npcs.yml`: die Figuren im Dorf (Name, Tierart, Stimme, Skin, Begrüßung)
 - `bewohner.yml`: die Nachbarn in den Städten der Spieler (siehe [STADT.md](STADT.md))
@@ -105,6 +107,9 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{freundschaft}`, `{herzen}` | Nachbarn: „gute Freunde“, „♥♥♥♡“ |
 | `{wunsch}`, `{belohnung}` | Nachbarn: „einen Hecht“ (Akkusativ), „600“ |
 | `{nachbar}` | Nachbarn: Name eines anderen Nachbarn in derselben Stadt (sonst „Mira“) |
+| `{ausbau_name}`, `{ausbau_neu}`, `{ausbau_preis}` | `bruno.haus.*` nach `haus:angebot`: „Haus mit Dachboden“, „einen Dachboden über dem großen Zimmer, mit Leiter und Luke“ (Akkusativ), „120.000“ |
+| `{haus_name}`, `{haus_stufe}`, `{haus_stufen}` | `bruno.haus.stand*` nach `haus:stand`: „Großes Haus“, „3“, „8“ |
+| `{konto}`, `{kredit}`, `{zinsen}`, `{zinssatz}` | `penny.*` nach `bank:stand`: „12.500“, „60.000“, „62“, „0,5 %“ (`{kredit}` auch in `bruno.haus.kredit`) |
 
 **Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
 `{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
@@ -138,6 +143,11 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `bewohner:wunsch` | Weiter zu `….wunsch` (neuer Wunsch), `.offen`, `.erledigt` oder `.keiner` |
 | `bewohner:wunsch-abgeben` | Nimmt den gewünschten Gegenstand und zahlt die Belohnung (in `….wunsch.fertig`) |
 | `bewohner:dankeschoen` | Geschenk zur neuen Freundschaftsstufe (in `….freunde`) |
+| `haus:angebot` | Setzt die `{ausbau_*}`-Platzhalter; weiter zu `bruno.haus.angebot` oder, wenn es gerade kein Angebot gibt, zu `.keinestadt`, `.baustelle`, `.kredit` (Kredit noch offen) oder `.fertig` (letzte Stufe) |
+| `haus:ausbauen` | Bestellt die nächste Stufe: Der Preis kommt auf den Kredit, das Gerüst steht, am nächsten Spieltag ist alles fertig. Gibt es kein Angebot (mehr), weiter wie bei `haus:angebot` |
+| `haus:stand` | Setzt die `{haus_*}`-Platzhalter; weiter zu `bruno.haus.stand.baustelle`, `.stand.fertig` oder `.keinestadt`, sonst gilt das `weiter` der Antwort |
+| `bank:konto` | Beendet das Gespräch und öffnet Pennys Bank (Kisten-Menü) |
+| `bank:stand` | Schreibt fällige Zinsen gut, setzt `{konto}`, `{kredit}`, `{zinsen}`, `{zinssatz}`; weiter zu `penny.zinsen` (gerade Zinsen bekommen), `penny.stand.kredit` oder `penny.stand` |
 | `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` |
 | `eicheln:<anzahl>` | Gibt Eicheln |
 

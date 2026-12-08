@@ -1,5 +1,7 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.haus.Hausstufe;
+import dev.pfotenhain.haus.Raumplan;
 import org.junit.jupiter.api.Test;
 
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -122,5 +124,78 @@ class StadtTest {
         s.graben(heute.plusDays(1), 1);
         assertEquals(Set.of(1), s.gegraben(heute.plusDays(1)));
         assertEquals(heute.plusDays(1), s.grabTag());
+    }
+
+    /** Speichern wie StadtService#speichern, laden wie StadtService beim Start. */
+    private static Stadt ueberYaml(Stadt s) throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        s.hausAlsMap().forEach((k, v) -> {
+            if (v instanceof Map<?, ?> a) a.forEach((ak, av) -> y.set("haus." + k + "." + ak, av));
+            else y.set("haus." + k, v);
+        });
+        YamlConfiguration z = new YamlConfiguration();
+        z.loadFromString(y.saveToString());
+        Stadt t = stadt(Stadt.Tor.OFFEN);
+        t.gebaut(true);
+        t.hausLaden(StadtService.hausAusYaml(z.getConfigurationSection("haus")));
+        return t;
+    }
+
+    @Test
+    void townsFromOlderVersionsKeepTheirOldHouse() {
+        Stadt s = stadt(Stadt.Tor.OFFEN);
+        s.gebaut(true);
+        s.hausLaden(null);
+        assertTrue(s.altesHaus());
+        assertNull(s.innenStufe());
+        assertEquals(Hausstufe.HAEUSCHEN, s.hausStufe());
+        Stadt neu = stadt(Stadt.Tor.OFFEN);
+        neu.hausLaden(null);
+        assertFalse(neu.altesHaus(), "noch nicht gebaut: bekommt gleich das neue Haus");
+    }
+
+    @Test
+    void brunoBuildsOvernightOneStageAtATime() {
+        Stadt s = stadt(Stadt.Tor.OFFEN);
+        LocalDate tag = LocalDate.of(2026, 12, 8);
+        assertTrue(s.ausbauBestellen(tag));
+        assertFalse(s.ausbauBestellen(tag), "nur ein Ausbau gleichzeitig");
+        assertEquals(Hausstufe.HAUS, s.ausbau());
+        assertFalse(s.ausbauFaellig(tag), "nicht am selben Spieltag");
+        assertTrue(s.ausbauFaellig(tag.plusDays(1)));
+        s.ausgebaut(Hausstufe.HAUS);
+        assertNull(s.ausbau());
+        assertEquals(Hausstufe.HAUS, s.innenStufe());
+        assertFalse(s.ausbauFaellig(tag.plusDays(2)));
+        s.ausgebaut(Hausstufe.KELLER);
+        assertFalse(s.ausbauBestellen(tag), "größer geht es nicht");
+    }
+
+    @Test
+    void houseStateSurvivesSavingAndLoading() throws Exception {
+        Stadt s = stadt(Stadt.Tor.OFFEN);
+        s.gebaut(true);
+        s.hausLaden(null);
+        LocalDate tag = LocalDate.of(2026, 12, 8);
+        s.ausbauBestellen(tag);
+        s.hausNeuigkeit(true);
+        s.ausstattung().setzen(Raumplan.Raum.HAUPT, Raumplan.Teil.WAND, "minecraft:oak_planks");
+        s.ausstattung().setzen(Raumplan.Raum.KELLER, Raumplan.Teil.BODEN, "minecraft:moss_block");
+        Stadt t = ueberYaml(s);
+        assertEquals(s.hausAlsMap(), t.hausAlsMap());
+        assertTrue(t.altesHaus());
+        assertEquals(Hausstufe.HAUS, t.ausbau());
+        assertEquals(tag, t.ausbauTag());
+        assertTrue(t.hausNeuigkeit());
+        assertEquals("minecraft:oak_planks", t.ausstattung().block(Raumplan.Raum.HAUPT, Raumplan.Teil.WAND, "birch"));
+        assertEquals("minecraft:moss_block", t.ausstattung().block(Raumplan.Raum.KELLER, Raumplan.Teil.BODEN, "birch"));
+
+        // Admin baut außen zurück: die größeren Zimmer bleiben (auch nach dem Neuladen)
+        t.ausgebaut(Hausstufe.GROSSES_HAUS);
+        t.hausStufe(Hausstufe.HAUS);
+        Stadt u = ueberYaml(t);
+        assertEquals(Hausstufe.HAUS, u.hausStufe());
+        assertEquals(Hausstufe.GROSSES_HAUS, u.innenStufe());
+        assertFalse(u.altesHaus());
     }
 }

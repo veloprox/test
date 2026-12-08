@@ -9,6 +9,10 @@ import dev.pfotenhain.dialog.DialogListener;
 import dev.pfotenhain.dialog.DialogLoader;
 import dev.pfotenhain.dialog.hud.HudLayout;
 import dev.pfotenhain.gui.MenueListener;
+import dev.pfotenhain.haus.BankService;
+import dev.pfotenhain.haus.HausService;
+import dev.pfotenhain.haus.SitzService;
+import dev.pfotenhain.inhalt.Inhalte;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
@@ -48,6 +52,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -73,9 +78,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -115,15 +122,15 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private FossilService fossilien;
     private MuseumService museum;
     private BewohnerService bewohner;
+    private HausService haus;
+    private BankService bank;
+    private SitzService sitze;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
-        saveIfMissing("npcs.yml");
-        DEFAULT_DIALOGS.forEach(this::saveIfMissing);
-        INHALTE.forEach(this::saveIfMissing);
+        inhalteAbgleichen();
         try (InputStream manifest = getResource("klang-manifest.json"); InputStream layout = getResource("hud-layout.json")) {
             sounds = SoundCatalog.load(manifest);
             hud = HudLayout.load(layout);
@@ -195,7 +202,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         bewohner = new BewohnerService(this, staedte, dialogs, time, staende, geldbeutel, items, prefs, sounds,
                 ladeBewohner(), this::geben, sued);
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte,
+        // Zuhause: Innenräume, Ausbau bei Bruno, Bank bei Penny
+        haus = new HausService(this, staedte, staende, geldbeutel, dialogs, () -> GameClock.gameDay(time.clock().now()));
+        bank = new BankService(this, staende, geldbeutel, items, dialogs, () -> YearMonth.from(time.clock().now()));
+        staedte.nachAnkunft(haus::nachAnkunft);
+        ambience.drinnen(haus::drinnen);
+        sitze = new SitzService(this, pfotenhainWelt, dialogs::inDialog);
+
+        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus,
                 new StadtSchutz(staedte, this::eigeneFigur),
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
@@ -211,6 +225,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, museum, 100L, 100L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, bewohner, 60L, 1L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, haus, 200L, 200L));
+        if (getConfig().getBoolean("sitzen.aktiv", true)) {
+            registrieren(sitze);
+            tasks.add(Bukkit.getScheduler().runTaskTimer(this, sitze, 20L, 20L));
+        }
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staende, 2400L, 2400L));
     }
 
@@ -236,6 +255,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (fossilien != null) fossilien.entfernenAlle();
         if (museum != null) museum.entfernenAlle();
         if (bewohner != null) bewohner.entfernenAlle();
+        if (sitze != null) sitze.alleAufstehen();
         if (staedte != null) staedte.stop();
         if (staende != null) staende.saveAll();
     }
@@ -274,14 +294,81 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     // ---- Inhalte laden ------------------------------------------------------------------------------
 
+    /**
+     * Mitgelieferte Dateien bei Updates auf den neuen Stand bringen (siehe {@link Inhalte}): Unveränderte
+     * werden ersetzt, geänderte bleiben (neue Fassung als .neu daneben), config.yml und npcs.yml
+     * bekommen fehlende Einträge dazu.
+     */
+    private void inhalteAbgleichen() {
+        Map<String, Inhalte.Art> dateien = new LinkedHashMap<>();
+        dateien.put("config.yml", Inhalte.Art.ERGAENZEN);
+        dateien.put("npcs.yml", Inhalte.Art.ERGAENZEN);
+        DEFAULT_DIALOGS.forEach(d -> dateien.put(d, Inhalte.Art.DANEBEN));
+        INHALTE.forEach(d -> dateien.put(d, Inhalte.Art.DANEBEN));
+        try {
+            List<Inhalte.Ergebnis> ergebnis = Inhalte.abgleichen(getDataFolder().toPath(), dateien, this::getResource);
+            List<String> aktualisiert = new ArrayList<>();
+            List<String> daneben = new ArrayList<>();
+            for (Inhalte.Ergebnis e : ergebnis) {
+                switch (e.aktion()) {
+                    case AKTUALISIERT -> aktualisiert.add(e.pfad());
+                    case NEU_DANEBEN -> daneben.add(e.pfad());
+                    case ERGAENZT -> {
+                        if (!e.ergaenzt().isEmpty()) {
+                            getLogger().info(e.pfad() + ": neu dazugekommen: " + String.join(", ", e.ergaenzt()));
+                        }
+                    }
+                    case BEHALTEN -> {
+                        if (Files.exists(getDataFolder().toPath().resolve(e.pfad() + ".neu"))) daneben.add(e.pfad());
+                    }
+                    default -> {
+                    }
+                }
+            }
+            if (!aktualisiert.isEmpty()) getLogger().info("Auf den neuen Stand gebracht: " + String.join(", ", aktualisiert));
+            if (!daneben.isEmpty()) {
+                getLogger().warning("Diese Dateien hast du geändert, deshalb bleiben sie, wie sie sind: " + String.join(", ", daneben)
+                        + ". Die neue Fassung liegt jeweils als <datei>.neu daneben; übernimm daraus, was du brauchst, "
+                        + "und lösch die .neu-Datei. Fehlende Dialoge nimmt das Plugin bis dahin aus der neuen Fassung.");
+            }
+        } catch (IOException | RuntimeException e) {
+            getLogger().warning("Konnte die mitgelieferten Dateien nicht abgleichen: " + e.getMessage());
+            saveDefaultConfig();
+            saveIfMissing("npcs.yml");
+            DEFAULT_DIALOGS.forEach(this::saveIfMissing);
+            INHALTE.forEach(this::saveIfMissing);
+        }
+        reloadConfig();
+    }
+
+    /**
+     * Lädt die Dialoge: erst die mitgelieferten aus dem Plugin, darüber die Dateien im Datenordner. So
+     * fehlt nach einem Update kein Dialog, auch wenn eine Datei geändert wurde und deshalb alt blieb.
+     */
     private void loadDialogs() {
         List<String> problems = new ArrayList<>();
+        Map<String, Dialog> all = new LinkedHashMap<>();
+        for (String res : DEFAULT_DIALOGS) {
+            try (InputStream in = getResource(res)) {
+                if (in == null) continue;
+                all.putAll(DialogLoader.parse(DialogLoader.yaml(new InputStreamReader(in, StandardCharsets.UTF_8)),
+                        new ArrayList<>(), res));
+            } catch (IOException | InvalidConfigurationException e) {
+                problems.add(res + " im Plugin: " + e.getMessage());
+            }
+        }
         try {
-            Map<String, Dialog> all = DialogLoader.loadDirectory(getDataFolder().toPath().resolve("dialoge"), problems);
-            dialogs.setDialogs(all);
+            Map<String, Dialog> eigene = DialogLoader.loadDirectory(getDataFolder().toPath().resolve("dialoge"), problems);
+            List<String> nurImPlugin = all.keySet().stream().filter(id -> !eigene.containsKey(id)).sorted().toList();
+            if (!nurImPlugin.isEmpty()) {
+                getLogger().info(nurImPlugin.size() + " Dialoge fehlen im Ordner dialoge/ und kommen aus dem Plugin, z. B. "
+                        + String.join(", ", nurImPlugin.subList(0, Math.min(5, nurImPlugin.size()))));
+            }
+            all.putAll(eigene);
         } catch (IOException e) {
             problems.add(e.getMessage());
         }
+        dialogs.setDialogs(all);
         problems.forEach(p -> getLogger().warning("Dialoge: " + p));
     }
 
@@ -344,6 +431,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         Map<String, String> v = new HashMap<>();
         v.put("eicheln", Eicheln.format(geldbeutel.stand(p)));
         v.put("meine_stadt", staedte.stadt(p.getUniqueId()).map(Stadt::name).orElse("deiner Stadt"));
+        var stand = staende.get(p);
+        v.put("konto", Eicheln.format(stand.konto()));
+        v.put("kredit", Eicheln.format(stand.kredit()));
+        v.put("zinssatz", bank.zinssatz());
         return v;
     }
 
@@ -495,6 +586,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 geben(p, items.create(teile[0], menge));
             }
             case "bewohner" -> bewohner.aktion(p, arg);
+            case "haus" -> haus.aktion(p, arg);
+            case "bank" -> bank.aktion(p, arg);
             case "eicheln" -> {
                 try {
                     geldbeutel.geben(p, Long.parseLong(arg));
@@ -666,6 +759,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public SpielstandService staende() {
         return staende;
+    }
+
+    public HausService haus() {
+        return haus;
+    }
+
+    public BankService bank() {
+        return bank;
     }
 
     public Optional<Stadt> stadt(Player p) {

@@ -97,6 +97,15 @@ Blick von jemandem mit Ahnung.)*
   Wandobjekte und Teppiche inklusive.
 - **Haus-Bewertung** (eigener Name, z. B. „Gemütlichkeits-Punkte“): Punkte für Sets, Themen und Farben.
 
+> **Umgesetzt in Version 0.4:** Statt mit einem Zelt startet man gleich im Häuschen. Bruno baut in
+> sieben Stufen aus: Hauptzimmer 7 → 9 → 11 Blöcke, dann Dachboden, Hinterzimmer, West- und
+> Ostzimmer und Keller, außen mit wachsender Fassade (bis zu zwei Stockwerke). Der Preis wird zum
+> zinslosen Kredit bei Penny, gebaut wird über Nacht. Die Innenräume liegen tief unter dem Haus im
+> Stein derselben Stadtzelle, die Haustür teleportiert hinein. Wände, Boden und Decke sind geschützt
+> und werden mit einem Block tapeziert. Eingerichtet wird vorerst mit normalen Minecraft-Blöcken,
+> dazu kommt Sitzen auf Treppen und Stufen. Noch offen: Raster-Möbelsystem mit eigenen Möbeln,
+> Katalog und Haus-Bewertung.
+
 ### 3.3 Möbel und Items
 - **Katalog-System**: Jedes einmal besessene Item landet im Katalog und kann später nachbestellt werden.
 - Möbel sind **Display-Entities** mit eigenem Modell, dazu Interaction-Entity oder Barrier als Hitbox
@@ -120,7 +129,8 @@ Blick von jemandem mit Ahnung.)*
 - Zweitwährung für Engagement: **Pfotenstempel**. Man verdient sie für tägliche Ziele und gibt sie
   für Spezial-Items aus. Es gibt **kein** Echtgeld.
 - Verkaufen am Laden oder in der Verkaufsbox (Erlös am nächsten Morgen).
-- **Bank/Sparbuch** mit kleinen Zinsen.
+- **Bank/Sparbuch** mit kleinen Zinsen. *(Umgesetzt in 0.4: Pennys Konto mit 0,5 % im Monat,
+  höchstens 10.000 Eicheln Zinsen pro Monat, einstellbar.)*
 - **Eigene Börsen-Variante: „Honighandel“**. Sonntags kauft man Waben bei einer Imkerin, z. B.
   **Wilma, ein Honigdachs**. Der Preis folgt Wochenmustern, die von **Wetter und Blumen in deiner
   Stadt** beeinflusst werden. So bekommt die Mechanik einen eigenen Twist.
@@ -549,8 +559,12 @@ Biom-Farben, Inventar-Titel-Grafiken.
 
 > **Stand (Dezember 2026):** Version 0.1 (Echtzeit, Jahreszeiten, Wetter, Musik, Ambiente, Dialoge,
 > 13 Figuren), Version 0.2 (eigene Städte, Angeln, Insekten, Fossilien, Eicheln, zwei Läden,
-> Museum) und Version 0.3 (12 Nachbarn mit Häuschen, Tagesablauf, Geschenken, Wünschen und
-> Freundschaft) sind umgesetzt. Als Nächstes stehen Möbel und Hauseinrichtung, Post und Bank an.
+> Museum), Version 0.3 (12 Nachbarn mit Häuschen, Tagesablauf, Geschenken, Wünschen und
+> Freundschaft) und Version 0.4 (Innenräume zum Einrichten und Tapezieren, Hausausbau in acht
+> Stufen mit Kredit, Pennys Bank mit Zinsen, Sitzen, Abgleich der Dateien bei Updates) sind
+> umgesetzt. Als Nächstes kommen Version 0.5 (Post und Feste) und Version 0.6 (Stadtprojekte
+> als Gründer:in). Danach folgt der Weg zu 1.0 mit eigenen Möbeln, mehr Nachbarn und der
+> Wolkeninsel.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.

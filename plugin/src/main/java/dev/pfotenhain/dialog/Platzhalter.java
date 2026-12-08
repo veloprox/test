@@ -28,7 +28,17 @@ public final class Platzhalter {
             Map.entry("freundschaft", "beste Freunde"),
             Map.entry("herzen", "♥♥♡♡"),
             Map.entry("nachbar", "Mathilda"),
-            Map.entry("neue_nachbarn", "Mathilda, Wuschel, Brösel, Bommel, Odette und Funkel"));
+            Map.entry("neue_nachbarn", "Mathilda, Wuschel, Brösel, Bommel, Odette und Funkel"),
+            Map.entry("ausbau_name", "Haus mit Hinterzimmer"),
+            Map.entry("ausbau_neu", "einen Dachboden über dem großen Zimmer, mit Leiter und Luke"),
+            Map.entry("ausbau_preis", "1.234.567"),
+            Map.entry("kredit", "1.234.567"),
+            Map.entry("konto", "123.456.789"),
+            Map.entry("zinsen", "10.000"),
+            Map.entry("zinssatz", "12,5 %"),
+            Map.entry("haus_name", "Haus mit Hinterzimmer"),
+            Map.entry("haus_stufe", "8"),
+            Map.entry("haus_stufen", "8"));
 
     private Platzhalter() {
     }

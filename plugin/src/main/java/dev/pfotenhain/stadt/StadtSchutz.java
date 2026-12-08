@@ -119,7 +119,8 @@ public final class StadtSchutz implements Listener {
             return;
         }
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || staedte.darfBauen(e.getPlayer(), b.getLocation())) return;
-        if (fuerGaesteGesperrt(b)) {
+        boolean luke = Tag.WOODEN_TRAPDOORS.isTagged(b.getType()) && staedte.imInnenraum(b.getLocation());
+        if (!luke && fuerGaesteGesperrt(b)) {
             e.setUseInteractedBlock(Event.Result.DENY);
             erlaubt(e.getPlayer(), b.getLocation());
         }
@@ -130,7 +131,10 @@ public final class StadtSchutz implements Listener {
         }
     }
 
-    /** Blöcke, die Gäste nicht benutzen dürfen: Truhen, Schalter, Blumentöpfe … Türen und Tore schon. */
+    /**
+     * Blöcke, die Gäste nicht benutzen dürfen: Truhen, Schalter, Blumentöpfe … Türen und Tore schon
+     * (und im Haus die Holzluken zum Dachboden und Keller).
+     */
     static boolean fuerGaesteGesperrt(Block b) {
         Material t = b.getType();
         if (Tag.DOORS.isTagged(t) || Tag.FENCE_GATES.isTagged(t) || t == Material.BELL || t == Material.CRAFTING_TABLE) {

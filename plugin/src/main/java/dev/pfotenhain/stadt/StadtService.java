@@ -1,6 +1,10 @@
 package dev.pfotenhain.stadt;
 
 import dev.pfotenhain.gui.Menue;
+import dev.pfotenhain.haus.Fassade;
+import dev.pfotenhain.haus.Hausstufe;
+import dev.pfotenhain.haus.Innenausbau;
+import dev.pfotenhain.haus.Raumplan;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.natur.Kreatur;
 import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
@@ -42,6 +46,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.structure.Structure;
 import org.bukkit.util.BlockVector;
@@ -104,6 +109,7 @@ public final class StadtService implements Listener, Runnable {
     private Stadt.Tor standardTor;
     private int vorlageVersatz;
     private BiConsumer<Player, Stadt> nachGruendung = (p, s) -> { };
+    private BiConsumer<Player, Stadt> nachAnkunft = (p, s) -> { };
 
     public StadtService(Plugin plugin, ItemFactory items, Supplier<LocalDate> heute) {
         this.plugin = plugin;
@@ -149,7 +155,8 @@ public final class StadtService implements Listener, Runnable {
         }
         biome.setzen(biom(biomHeute));
         regeln(w);
-        List<String> kaputt = Bauplan.vorbereiten();
+        List<String> kaputt = new ArrayList<>(Bauplan.vorbereiten());
+        kaputt.addAll(Innenausbau.vorbereiten(Bauplan.WAENDE));
         if (!kaputt.isEmpty()) log.severe("Diese Blöcke in den Bauplänen kennt Minecraft nicht: " + kaputt);
         log.info("Stadtwelt bereit: " + staedte.size() + " Städte.");
     }
@@ -231,6 +238,7 @@ public final class StadtService implements Listener, Runnable {
                         Stadt.Tor.of(c.getString("tor")), c.getString("dach", "spruce"), c.getString("wand", "birch"));
                 for (String f : c.getStringList("freunde")) st.freundHinzu(UUID.fromString(f));
                 st.gebaut(c.getBoolean("gebaut"));
+                st.hausLaden(hausAusYaml(c.getConfigurationSection("haus")));
                 String tag = c.getString("gegraben.tag");
                 if (tag != null) st.grabStand(LocalDate.parse(tag), new HashSet<>(c.getIntegerList("gegraben.stellen")));
                 st.nachbarnLaden(Stadt.nachbarnAusListe(c.getMapList("nachbarn"), st.gegruendet()),
@@ -241,6 +249,21 @@ public final class StadtService implements Listener, Runnable {
                 log.warning("staedte.yml: Eintrag " + key + " ist kaputt: " + e.getMessage());
             }
         }
+    }
+
+    /** Der Abschnitt "haus" als Map wie {@link Stadt#hausAlsMap()} (null, wenn es ihn nicht gibt). */
+    static Map<String, Object> hausAusYaml(ConfigurationSection h) {
+        if (h == null) return null;
+        Map<String, Object> m = new HashMap<>(h.getValues(false));
+        ConfigurationSection a = h.getConfigurationSection("ausstattung");
+        Map<String, Object> flach = new HashMap<>();
+        if (a != null) {
+            a.getValues(true).forEach((k, v) -> {
+                if (v instanceof String) flach.put(k, v);
+            });
+        }
+        m.put("ausstattung", flach);
+        return m;
     }
 
     public synchronized void speichern() {
@@ -259,6 +282,10 @@ public final class StadtService implements Listener, Runnable {
             y.set(b + "wand", s.wand());
             y.set(b + "gebaut", s.gebaut());
             y.set(b + "nachbarn", s.nachbarnAlsListe());
+            s.hausAlsMap().forEach((k, v) -> {
+                if (v instanceof Map<?, ?> a) a.forEach((ak, av) -> y.set(b + "haus." + k + "." + ak, av));
+                else y.set(b + "haus." + k, v);
+            });
             if (s.letzterEinzug() != null) y.set(b + "einzug", s.letzterEinzug().toString());
             LocalDate tag = s.grabTag();
             if (tag != null) {
@@ -334,14 +361,27 @@ public final class StadtService implements Listener, Runnable {
         if (p.hasPermission(ADMIN)) return true;
         Optional<Lage> g = lage(l);
         if (g.isEmpty() || g.get().stadt() == null) return false;
+        if (imInnenraum(g.get(), l.getBlockY())) return g.get().stadt().darfBauen(p.getUniqueId());
         if (!StadtLayout.inStadt(g.get().x(), g.get().z())) return false;
         if (g.get().layout().grundstueckBei(g.get().x(), g.get().z()) >= 0) return false;
         return g.get().stadt().darfBauen(p.getUniqueId());
     }
 
+    /** Liegt der Ort im Bereich der Innenräume unter einem Haus? */
+    public boolean imInnenraum(Location l) {
+        return lage(l).filter(g -> g.stadt() != null).map(g -> imInnenraum(g, l.getBlockY())).orElse(false);
+    }
+
+    /** Liegt der Ort im Bereich der Innenräume unter dem Haus? */
+    static boolean imInnenraum(Lage g, int y) {
+        StadtLayout.Punkt h = g.layout().haus();
+        return Raumplan.BEREICH.enthaelt(g.x() - h.x(), y - Raumplan.Y, g.z() - h.z());
+    }
+
     /** Liegt der Ort auf einem Grundstück für Nachbarn? (Dort baut niemand, auch der Besitzer nicht.) */
     public boolean aufGrundstueck(Location l) {
         if (!istStadtwelt(l.getWorld())) return false;
+        if (lage(l).map(g -> imInnenraum(g, l.getBlockY())).orElse(false)) return false;
         return lage(l).filter(Lage::imBereich).map(g -> g.layout().grundstueckBei(g.x(), g.z()) >= 0).orElse(false);
     }
 
@@ -408,9 +448,47 @@ public final class StadtService implements Listener, Runnable {
         }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
 
+    /** Wo man vor der eigenen Haustür ankommt (Blick zum Haus). */
     public Location tuer(Stadt s) {
-        StadtLayout.Punkt t = layout(s).hausTuer();
+        StadtLayout.Punkt t = hausTuer(s);
         return new Location(welt, s.zelle().mitteX() + t.x() + 0.5, StadtLayout.BODEN + 1, s.zelle().mitteZ() + t.z() + 0.5, 180f, 0f);
+    }
+
+    /** Zwei Schritte vor der Haustür, relativ zur Stadtmitte (wächst mit dem Haus). */
+    public StadtLayout.Punkt hausTuer(Stadt s) {
+        StadtLayout.Punkt h = layout(s).haus();
+        return new StadtLayout.Punkt(h.x(), h.z() + Fassade.tuerZ(s.hausStufe()) + 2);
+    }
+
+    /** Mitte des Hauses in der Welt (x, z). */
+    public int[] hausMitte(Stadt s) {
+        StadtLayout.Punkt h = layout(s).haus();
+        return new int[]{s.zelle().mitteX() + h.x(), s.zelle().mitteZ() + h.z()};
+    }
+
+    /** Anker der Innenräume in der Welt: Mitte des Hauptzimmers auf Bodenhöhe. */
+    public Location anker(Stadt s) {
+        int[] m = hausMitte(s);
+        return new Location(welt, m[0], Raumplan.Y, m[1]);
+    }
+
+    /** Lädt alle Chunks von Haus und Innenräumen (fertig im Hauptthread). */
+    public CompletableFuture<List<Chunk>> hausChunks(Stadt s) {
+        int[] m = hausMitte(s);
+        Set<Long> chunks = new HashSet<>();
+        for (int x = Raumplan.BEREICH.x1(); x <= Raumplan.BEREICH.x2() + 3; x += 4) {
+            for (int z = Raumplan.BEREICH.z1(); z <= Raumplan.BEREICH.z2() + 3; z += 4) {
+                chunks.add(chunkKey(m[0] + Math.min(x, Raumplan.BEREICH.x2()), m[1] + Math.min(z, Raumplan.BEREICH.z2())));
+            }
+        }
+        for (int x = -7; x <= 7; x += 7) {
+            for (int z = -7; z <= 7; z += 7) chunks.add(chunkKey(m[0] + x, m[1] + z));
+        }
+        List<CompletableFuture<Chunk>> laden = new ArrayList<>();
+        for (long k : chunks) laden.add(welt.getChunkAtAsync((int) (k >> 32), (int) k, true));
+        return CompletableFuture.allOf(laden.toArray(CompletableFuture[]::new))
+                .thenApplyAsync(v -> laden.stream().map(CompletableFuture::join).toList(),
+                        Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
 
     /**
@@ -419,6 +497,11 @@ public final class StadtService implements Listener, Runnable {
      * Nur aufrufen, während die Chunks am Haus geladen sind (z. B. direkt nach der Ankunft).
      */
     public Optional<Inventory> truhe(Stadt s) {
+        if (s.innenStufe() != null) {
+            int[] m = hausMitte(s);
+            List<Inventory> lager = Innenausbau.lager(welt, m[0], m[1], s.innenStufe());
+            if (!lager.isEmpty()) return Optional.of(lager.getFirst());
+        }
         StadtLayout.Punkt h = layout(s).haus();
         int hx = s.zelle().mitteX() + h.x();
         int hz = s.zelle().mitteZ() + h.z();
@@ -468,6 +551,11 @@ public final class StadtService implements Listener, Runnable {
         this.nachGruendung = handler;
     }
 
+    /** Wird nach jeder Ankunft in einer Stadt aufgerufen (Reise, Heimweg, Gründung). */
+    public void nachAnkunft(BiConsumer<Player, Stadt> handler) {
+        this.nachAnkunft = handler;
+    }
+
     // ---- Gründen und Bauen --------------------------------------------------------------------------
 
     /** Gründet die Stadt des Spielers (oder schickt ihn nach Hause, wenn es sie schon gibt). */
@@ -514,8 +602,10 @@ public final class StadtService implements Listener, Runnable {
         int mz = s.zelle().mitteZ();
         Set<Long> chunks = new HashSet<>();
         StadtLayout.Punkt h = l.haus();
-        for (int x = h.x() - 6; x <= h.x() + 6; x += 3) {
-            for (int z = h.z() - 6; z <= h.z() + 6; z += 3) chunks.add(chunkKey(mx + x, mz + z));
+        for (int x = Raumplan.BEREICH.x1(); x <= Raumplan.BEREICH.x2(); x += 4) {
+            for (int z = Raumplan.BEREICH.z1(); z <= Raumplan.BEREICH.z2(); z += 4) {
+                chunks.add(chunkKey(mx + h.x() + x, mz + h.z() + z));
+            }
         }
         for (int x = -5; x <= 5; x += 2) {
             for (int z = StadtLayout.GLEIS; z <= StadtLayout.GLEIS + 8; z += 2) chunks.add(chunkKey(mx + x, mz + z));
@@ -543,22 +633,171 @@ public final class StadtService implements Listener, Runnable {
     private void hausBauen(Stadt s, StadtLayout l) {
         int x = s.zelle().mitteX() + l.haus().x();
         int z = s.zelle().mitteZ() + l.haus().z();
-        File vorlage = new File(plugin.getDataFolder(), "vorlagen/haus.nbt");
-        if (vorlage.isFile()) {
+        fassadeBauen(s, s.hausStufe(), x, z);
+        if (s.innenStufe() == null) {
+            Innenausbau.bauen(welt, x, z, null, s.hausStufe(), s.ausstattung(), s.wand(), List.of());
+            s.innenStufe(s.hausStufe());
+        }
+    }
+
+    /**
+     * Eigene Vorlage für eine Stufe: vorlagen/haus-&lt;n&gt;.nbt mit n = 1 (Häuschen) bis 8 (Haus mit Keller),
+     * für das Häuschen auch vorlagen/haus.nbt; sonst null.
+     */
+    private File vorlage(Hausstufe stufe) {
+        File f = new File(plugin.getDataFolder(), "vorlagen/haus-" + (stufe.nummer() + 1) + ".nbt");
+        if (f.isFile()) return f;
+        File alt = new File(plugin.getDataFolder(), "vorlagen/haus.nbt");
+        return stufe == Hausstufe.HAEUSCHEN && alt.isFile() ? alt : null;
+    }
+
+    /** Wird die Fassade dieser Stufe aus einer eigenen Vorlage gebaut? (Dann ist jede Tür auf dem Grundstück die Haustür.) */
+    public boolean eigeneVorlage(Hausstufe stufe) {
+        return vorlage(stufe) != null;
+    }
+
+    private Location vorlageOrt(Structure st, int x, int z) {
+        BlockVector g = st.getSize();
+        return new Location(welt, x - g.getBlockX() / 2, StadtLayout.BODEN + vorlageVersatz, z - g.getBlockZ() / 2);
+    }
+
+    /** Setzt die Fassade einer Stufe: eigene Vorlage oder eingebauter Plan. Nur im Hauptthread. */
+    private void fassadeBauen(Stadt s, Hausstufe stufe, int x, int z) {
+        File vorlage = vorlage(stufe);
+        if (vorlage != null) {
             try {
                 Structure st = Bukkit.getStructureManager().loadStructure(vorlage);
                 BlockVector g = st.getSize();
                 if (g.getBlockX() > 13 || g.getBlockZ() > 13) {
-                    log.warning("vorlagen/haus.nbt ist " + g.getBlockX() + " × " + g.getBlockZ() + " groß, das Grundstück nur 13 × 13.");
+                    log.warning(vorlage.getName() + " ist " + g.getBlockX() + " × " + g.getBlockZ() + " groß, das Grundstück nur 13 × 13.");
                 }
-                st.place(new Location(welt, x - g.getBlockX() / 2, StadtLayout.BODEN + vorlageVersatz, z - g.getBlockZ() / 2),
-                        true, StructureRotation.NONE, Mirror.NONE, 0, 1f, new Random());
+                st.place(vorlageOrt(st, x, z), true, StructureRotation.NONE, Mirror.NONE, 0, 1f, new Random());
                 return;
             } catch (IOException | RuntimeException e) {
-                log.warning("vorlagen/haus.nbt ließ sich nicht setzen, nehme das eingebaute Haus: " + e.getMessage());
+                log.warning(vorlage.getName() + " ließ sich nicht setzen, nehme das eingebaute Haus: " + e.getMessage());
             }
         }
-        Bauplan.haus().bauen(welt, x - 4, StadtLayout.BODEN, z - 4, Map.of("dach", s.dach(), "wand", s.wand()));
+        Bauplan plan = Fassade.plan(stufe);
+        int c = plan.breite() / 2;
+        plan.bauen(welt, x - c, StadtLayout.BODEN, z - c, Map.of("dach", s.dach(), "wand", s.wand()));
+    }
+
+    /** Bett, Regal, Truhe, Werkbank, Teppich, Topfpflanze und Laterne im Häuschen aus 0.2/0.3. */
+    private static final String ALTE_MOEBEL = "HhSKCcoT";
+
+    /** Ein Block einer Fassade: Weltposition und welches Material dort stehen sollte. */
+    private record FassadenBlock(int x, int y, int z, Material material) {
+    }
+
+    /** Alle Blöcke, die eine Fassade belegt (eingebauter Plan oder Vorlage). */
+    private List<FassadenBlock> fassadenBloecke(Stadt s, Hausstufe stufe, boolean altesHaus, int x, int z) {
+        List<FassadenBlock> out = new ArrayList<>();
+        File vorlage = vorlage(stufe);
+        if (vorlage != null) {
+            try {
+                Structure st = Bukkit.getStructureManager().loadStructure(vorlage);
+                Location o = vorlageOrt(st, x, z);
+                if (!st.getPalettes().isEmpty()) {
+                    for (org.bukkit.block.BlockState b : st.getPalettes().getFirst().getBlocks()) {
+                        out.add(new FassadenBlock(o.getBlockX() + b.getX(), o.getBlockY() + b.getY(), o.getBlockZ() + b.getZ(), b.getType()));
+                    }
+                }
+                return out;
+            } catch (IOException | RuntimeException e) {
+                log.warning(vorlage.getName() + " ließ sich nicht lesen: " + e.getMessage());
+            }
+        }
+        Bauplan plan = altesHaus ? Bauplan.haus() : Fassade.plan(stufe);
+        Map<String, String> werte = Map.of("dach", s.dach(), "wand", s.wand());
+        int c = plan.breite() / 2;
+        for (int[] pos : plan.zellen()) {
+            // Möbel im alten Häuschen gehören dem Spieler: nicht "erwartet", also wandern sie ins Lager
+            if (altesHaus && ALTE_MOEBEL.indexOf(plan.zeichen(pos)) >= 0) continue;
+            Material m = Bukkit.createBlockData(plan.block(plan.zeichen(pos), werte)).getMaterial();
+            out.add(new FassadenBlock(x - c + pos[0], StadtLayout.BODEN + pos[1], z - c + pos[2], m));
+        }
+        return out;
+    }
+
+    /**
+     * Baut das Haus außen von einer Stufe zur nächsten um. Was der Spieler im Weg gebaut hat (auch
+     * Möbel im alten Häuschen), kommt samt Kisteninhalt in {@code fund}. Nur im Hauptthread mit
+     * geladenen Chunks ({@link #hausChunks(Stadt)}).
+     */
+    public void fassadeUmbauen(Stadt s, Hausstufe von, Hausstufe nach, List<ItemStack> fund) {
+        int[] m = hausMitte(s);
+        List<FassadenBlock> alt = fassadenBloecke(s, von, s.altesHaus(), m[0], m[1]);
+        List<FassadenBlock> neu = fassadenBloecke(s, nach, false, m[0], m[1]);
+        Map<Long, Material> erwartet = new HashMap<>();
+        for (FassadenBlock b : alt) erwartet.put(blockKey(b.x(), b.y(), b.z()), b.material());
+        Set<Long> gesehen = new HashSet<>();
+        for (List<FassadenBlock> liste : List.of(alt, neu)) {
+            for (FassadenBlock f : liste) {
+                if (!gesehen.add(blockKey(f.x(), f.y(), f.z()))) continue;
+                Block b = welt.getBlockAt(f.x(), f.y(), f.z());
+                if (b.getType().isAir()) continue;
+                if (b.getType() == Material.SCAFFOLDING) {
+                    b.setType(Material.AIR, false); // Brunos Gerüst, kein Fundstück
+                    continue;
+                }
+                Material soll = erwartet.get(blockKey(f.x(), f.y(), f.z()));
+                if (f.y() <= StadtLayout.BODEN) {
+                    if (b.getState(false) instanceof Container c && soll != b.getType()) Innenausbau.wegraeumen(b, fund);
+                    continue;
+                }
+                if (soll != b.getType()) Innenausbau.wegraeumen(b, fund);
+            }
+        }
+        for (FassadenBlock f : alt) {
+            if (f.y() <= StadtLayout.BODEN) continue;
+            Block b = welt.getBlockAt(f.x(), f.y(), f.z());
+            if (b.getState(false) instanceof Container c) {
+                // Kisten, die zum alten Haus gehörten (z. B. aus einer Vorlage): Inhalt retten
+                for (ItemStack st : c.getInventory().getContents()) {
+                    if (st != null && !st.isEmpty()) fund.add(st.clone());
+                }
+                c.getInventory().clear();
+            }
+            b.setType(Material.AIR, false);
+        }
+        fassadeBauen(s, nach, m[0], m[1]);
+        // Baugerüst weg
+        for (int y = StadtLayout.BODEN + 1; y <= StadtLayout.BODEN + 8; y++) {
+            for (int x = m[0] - 7; x <= m[0] + 7; x++) {
+                for (int z = m[1] - 7; z <= m[1] + 7; z++) {
+                    Block b = welt.getBlockAt(x, y, z);
+                    if (b.getType() == Material.SCAFFOLDING) b.setType(Material.AIR, false);
+                }
+            }
+        }
+    }
+
+    /** Baugerüst an den vier Ecken des Hauses (nur wo Luft ist), solange Bruno baut. */
+    public void geruestAufstellen(Stadt s) {
+        int[] m = hausMitte(s);
+        int r = s.hausStufe().breite() / 2 + 1;
+        welt.getChunkAtAsync(m[0] >> 4, m[1] >> 4, true).thenRun(() -> hausChunks(s).thenAccept(c -> {
+            int hoehe = s.hausStufe().zweiStockwerke() ? 7 : 4;
+            for (int[] e : new int[][]{{-r, -r}, {r, -r}, {-r, r}, {r, r}}) {
+                for (int y = 1; y <= hoehe; y++) {
+                    Block b = welt.getBlockAt(m[0] + e[0], StadtLayout.BODEN + y, m[1] + e[1]);
+                    if (!b.getType().isAir()) break;
+                    b.setBlockData(Bukkit.createBlockData("minecraft:scaffolding[bottom=false,distance=0]"), false);
+                }
+            }
+        }));
+    }
+
+    /** Baut die Innenräume (neu oder größer). Nur im Hauptthread mit geladenen Chunks. @return Stapel vor der Tür */
+    public int innenraumBauen(Stadt s, Hausstufe nach, List<ItemStack> fund) {
+        int[] m = hausMitte(s);
+        int liegt = Innenausbau.bauen(welt, m[0], m[1], s.innenStufe(), nach, s.ausstattung(), s.wand(), fund);
+        s.innenStufe(nach);
+        return liegt;
+    }
+
+    private static long blockKey(int x, int y, int z) {
+        return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFF);
     }
 
     private void bahnhofBauen(Stadt s) {
@@ -649,6 +888,7 @@ public final class StadtService implements Listener, Runnable {
                 besitzer.sendMessage(Component.text("✿ " + p.getName() + " ist in " + s.name() + " zu Besuch!", AKZENT));
             }
         }
+        nachAnkunft.accept(p, s);
     }
 
     /** Das Reisemenü an der Bahnhofsglocke. */

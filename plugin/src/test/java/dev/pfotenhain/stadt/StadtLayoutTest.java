@@ -1,5 +1,7 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.haus.Fassade;
+import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.natur.Kreatur;
 import org.junit.jupiter.api.Test;
 
@@ -108,6 +110,10 @@ class StadtLayoutTest {
             StadtLayout l = StadtLayout.erzeugen(seed);
             Set<StadtLayout.Punkt> erreicht = laufen(l, l.ankunft());
             assertTrue(erreicht.contains(l.hausTuer()), "Seed " + seed + ": Haus nicht zu Fuß erreichbar");
+            // Auch vor der Tür des größten Hauses (sie rückt mit jedem Ausbau nach vorn)
+            StadtLayout.Punkt gross = new StadtLayout.Punkt(l.haus().x(),
+                    l.haus().z() + Fassade.tuerZ(Hausstufe.KELLER) + 2);
+            assertTrue(erreicht.contains(gross), "Seed " + seed + ": Tür des großen Hauses nicht erreichbar");
             assertTrue(erreicht.contains(l.platz()) || erreicht.contains(new StadtLayout.Punkt(0, l.platz().z() + 4)),
                     "Seed " + seed + ": Platz nicht erreichbar");
             boolean strand = erreicht.stream().anyMatch(p -> l.feld(p.x(), p.z()) == StadtLayout.Feld.SAND);

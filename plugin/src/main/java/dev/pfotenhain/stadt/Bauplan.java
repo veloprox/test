@@ -90,6 +90,26 @@ public final class Bauplan {
         return treffer;
     }
 
+    /** Alle Zellen, die der Plan belegt (alles außer Leerzeichen), als [x, y, z] relativ zur Ecke. */
+    public List<int[]> zellen() {
+        List<int[]> out = new ArrayList<>();
+        for (int y = 0; y < schichten.size(); y++) {
+            List<String> schicht = schichten.get(y);
+            for (int z = 0; z < schicht.size(); z++) {
+                String reihe = schicht.get(z);
+                for (int x = 0; x < reihe.length(); x++) {
+                    if (reihe.charAt(x) != ' ') out.add(new int[]{x, y, z});
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Das Zeichen an einer Stelle [x, y, z]. */
+    public char zeichen(int[] pos) {
+        return schichten.get(pos[1]).get(pos[2]).charAt(pos[0]);
+    }
+
     /** Block-Text eines Zeichens mit eingesetzten Platzhaltern. */
     public String block(char zeichen, Map<String, String> werte) {
         if (zeichen == '.') return "minecraft:air";
@@ -154,7 +174,9 @@ public final class Bauplan {
         Map<String, List<String>> werte = Map.of("dach", DAECHER, "wand", WAENDE, "farbe", FARBEN,
                 "hobby", List.of("minecraft:air"));
         java.util.LinkedHashSet<String> alle = new java.util.LinkedHashSet<>();
-        for (Bauplan plan : List.of(haus(), bahnhof(), bewohnerHaus())) {
+        List<Bauplan> plaene = new ArrayList<>(List.of(haus(), bahnhof(), bewohnerHaus()));
+        plaene.addAll(dev.pfotenhain.haus.Fassade.alle());
+        for (Bauplan plan : plaene) {
             for (String vorlage : plan.palette.values()) {
                 List<String> ids = List.of(vorlage);
                 for (Map.Entry<String, List<String>> e : werte.entrySet()) {
