@@ -249,7 +249,17 @@ mira.stadt.gegruendet:
     - "Im Norden, oben auf der Anhöhe, ist dein Bahnhof. Läute dort die Glocke, wenn du verreisen willst: zu uns ins Dorf oder zu Freunden."
     - "Bauen dürfen hier nur du und deine Freunde. Eintragen kannst du sie mit /pfote stadt freund und ihrem Namen."
     - "Und halt die Augen offen: Jeden Tag liegen woanders kleine Erdhügel. Grab sie aus und bring die Funde zu Dr. Tamsin ins Museum! {stern}"
-    - "So, ich nehm den nächsten Zug zurück, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"
+    - text: "So, ich nehm den nächsten Zug zurück, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"
+      aktion: stadt:nachbarn
+
+# Nur wenn beim Gründen schon Nachbarn eingezogen sind (Aktion stadt:nachbarn)
+mira.stadt.nachbarn:
+  sprecher: mira
+  seiten:
+    - "Ach, fast hätte ich's vergessen! Auf den eingezäunten Grundstücken wird schon fleißig eingezogen: {neue_nachbarn}! {haus}"
+    - "Sag ruhig mal Hallo! Mit jedem Plausch, jedem Geschenk und jeder kleinen Gefälligkeit werdet ihr bessere Freunde. {herz}"
+    - "Und alle paar Tage kommt noch jemand dazu, bis alle Grundstücke belegt sind. Langweilig wird's hier bestimmt nie!"
+    - "So, jetzt aber! Ich nehm den nächsten Zug zurück, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"
 
 # ---- Begrüßungen ---------------------------------------------------------------------------------
 

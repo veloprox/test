@@ -21,6 +21,9 @@ public final class Bauplan {
             "bamboo", "crimson", "spruce");
     /** Wandholz fürs eigene Haus. */
     public static final List<String> WAENDE = List.of("birch", "oak", "pale_oak", "spruce");
+    /** Farben für Bett und Teppich in den Häuschen der Nachbarn. */
+    public static final List<String> FARBEN = List.of("white", "orange", "magenta", "light_blue", "yellow", "lime",
+            "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black");
 
     private static final Map<String, BlockData> CACHE = new HashMap<>();
 
@@ -110,6 +113,20 @@ public final class Bauplan {
         }
     }
 
+    /** Entfernt, was der Plan gebaut hat: oben Luft, in der untersten Schicht {@code boden}. */
+    public void abreissen(World welt, int x0, int y0, int z0, BlockData boden) {
+        for (int y = schichten.size() - 1; y >= 0; y--) {
+            List<String> schicht = schichten.get(y);
+            for (int z = 0; z < schicht.size(); z++) {
+                String reihe = schicht.get(z);
+                for (int x = 0; x < reihe.length(); x++) {
+                    if (reihe.charAt(x) == ' ') continue;
+                    welt.getBlockAt(x0 + x, y0 + y, z0 + z).setBlockData(y == 0 ? boden : daten("minecraft:air"), false);
+                }
+            }
+        }
+    }
+
     private static BlockData daten(String id) {
         return CACHE.computeIfAbsent(id, Bukkit::createBlockData);
     }
@@ -122,21 +139,37 @@ public final class Bauplan {
      */
     public static List<String> vorbereiten() {
         List<String> fehler = new ArrayList<>();
-        for (Bauplan plan : List.of(haus(), bahnhof())) {
-            for (char c : plan.palette.keySet()) {
-                for (String dach : DAECHER) {
-                    for (String wand : WAENDE) {
-                        String id = plan.block(c, Map.of("dach", dach, "wand", wand));
-                        try {
-                            daten(id);
-                        } catch (IllegalArgumentException e) {
-                            if (!fehler.contains(id)) fehler.add(id);
-                        }
-                    }
-                }
+        for (String id : alleVarianten()) {
+            try {
+                daten(id);
+            } catch (IllegalArgumentException e) {
+                fehler.add(id);
             }
         }
         return fehler;
+    }
+
+    /** Jeder Block-Text, den die eingebauten Pläne mit allen Dächern, Wänden und Farben ergeben. */
+    public static List<String> alleVarianten() {
+        Map<String, List<String>> werte = Map.of("dach", DAECHER, "wand", WAENDE, "farbe", FARBEN,
+                "hobby", List.of("minecraft:air"));
+        java.util.LinkedHashSet<String> alle = new java.util.LinkedHashSet<>();
+        for (Bauplan plan : List.of(haus(), bahnhof(), bewohnerHaus())) {
+            for (String vorlage : plan.palette.values()) {
+                List<String> ids = List.of(vorlage);
+                for (Map.Entry<String, List<String>> e : werte.entrySet()) {
+                    String platzhalter = "{" + e.getKey() + "}";
+                    if (!vorlage.contains(platzhalter)) continue;
+                    List<String> neu = new ArrayList<>();
+                    for (String id : ids) {
+                        for (String w : e.getValue()) neu.add(id.replace(platzhalter, w));
+                    }
+                    ids = neu;
+                }
+                alle.addAll(ids);
+            }
+        }
+        return new ArrayList<>(alle);
     }
 
     // ---- Die eingebauten Pläne ----------------------------------------------------------------------
@@ -270,6 +303,100 @@ public final class Bauplan {
                         "         ",
                         "         ",
                         "         ")));
+    }
+
+    /**
+     * Das Häuschen eines Nachbarn: 5 × 5 mit Satteldach, Tür nach Süden und Namensschild davor.
+     * Der Plan ist 7 × 7 (ein Block Dachüberstand); die Tür liegt bei x = 3, z = 5, das Schild
+     * (Zeichen 'Y') bei x = 5, z = 6. Platzhalter: {dach}, {wand}, {farbe} für Bett und Teppich
+     * und {hobby}, ein ganzer Block-Text, der zum Charakter passt.
+     */
+    public static Bauplan bewohnerHaus() {
+        Map<Character, String> p = new HashMap<>();
+        p.put('F', "minecraft:mossy_cobblestone");
+        p.put('P', "minecraft:spruce_planks");
+        p.put('L', "minecraft:spruce_log");
+        p.put('W', "minecraft:{wand}_planks");
+        p.put('G', "minecraft:glass_pane[east=true,west=true]");
+        p.put('I', "minecraft:glass_pane[north=true,south=true]");
+        p.put('D', "minecraft:{wand}_door[half=lower,facing=north,hinge=left]");
+        p.put('d', "minecraft:{wand}_door[half=upper,facing=north,hinge=left]");
+        p.put('H', "minecraft:{farbe}_bed[part=head,facing=north]");
+        p.put('h', "minecraft:{farbe}_bed[part=foot,facing=north]");
+        p.put('c', "minecraft:{farbe}_carpet");
+        p.put('X', "{hobby}");
+        p.put('o', "minecraft:potted_cornflower");
+        p.put('T', "minecraft:lantern[hanging=true]");
+        p.put('r', "minecraft:{dach}_stairs[facing=east]");
+        p.put('l', "minecraft:{dach}_stairs[facing=west]");
+        p.put('Q', "minecraft:{dach}_planks");
+        p.put('R', "minecraft:{dach}_slab[type=bottom]");
+        p.put('Y', "minecraft:oak_sign[rotation=0]");
+        return new Bauplan("bewohnerhaus", p, List.of(
+                List.of( // 0: Fundament und Boden
+                        "       ",
+                        " FFFFF ",
+                        " FPPPF ",
+                        " FPPPF ",
+                        " FPPPF ",
+                        " FFFFF ",
+                        "       "),
+                List.of( // 1: Wände, Tür, Bett, Hobby, Schild
+                        "       ",
+                        " LWWWL ",
+                        " WHcXW ",
+                        " WhcoW ",
+                        " W.c.W ",
+                        " LWDWL ",
+                        "     Y "),
+                List.of( // 2: Fenster
+                        "       ",
+                        " LWGWL ",
+                        " W...W ",
+                        " I...I ",
+                        " W...W ",
+                        " LWdWL ",
+                        "       "),
+                List.of( // 3: Wandkrone
+                        "       ",
+                        " LWWWL ",
+                        " W...W ",
+                        " W...W ",
+                        " W...W ",
+                        " LWWWL ",
+                        "       "),
+                List.of( // 4: Traufe
+                        "rQ...Ql",
+                        "rWWWWWl",
+                        "rQ...Ql",
+                        "rQ...Ql",
+                        "rQ...Ql",
+                        "rWWWWWl",
+                        "rQ...Ql"),
+                List.of( // 5
+                        " rQ.Ql ",
+                        " rWWWl ",
+                        " rQ.Ql ",
+                        " rQTQl ",
+                        " rQ.Ql ",
+                        " rWWWl ",
+                        " rQ.Ql "),
+                List.of( // 6
+                        "  rQl  ",
+                        "  rWl  ",
+                        "  rQl  ",
+                        "  rQl  ",
+                        "  rQl  ",
+                        "  rWl  ",
+                        "  rQl  "),
+                List.of( // 7: First
+                        "   R   ",
+                        "   R   ",
+                        "   R   ",
+                        "   R   ",
+                        "   R   ",
+                        "   R   ",
+                        "   R   ")));
     }
 
     /**

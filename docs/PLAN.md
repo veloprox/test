@@ -143,6 +143,13 @@ Blick von jemandem mit Ahnung.)*
 - **Erinnerungen**: Bewohner merken sich Geschenke und Gespräche („Danke nochmal für die Lampe!“).
 - **Gerüchte und Catchphrases**: Spieler können Bewohnern Spitznamen und Sprüche beibringen (mit Filter!).
 
+> **Umgesetzt in Version 0.3:** 12 Nachbarn mit 6 Charakteren (gemütlich, sportlich, grummelig,
+> schick, fröhlich, fürsorglich), bis zu 6 pro Stadt auf eingezäunten Grundstücken mit eigenem
+> Häuschen. Einzug bei der Gründung und danach alle paar Tage. Tagesablauf mit Wegesuche (A*) und
+> Schlafenszeiten, Gespräche nach Tageszeit, Jahreszeit und Wetter, Geschenke nach Geschmack, tägliche
+> Wünsche (Fisch, Insekt, Blume, Essen) und Freundschaft in 5 Stufen mit Dankeschön. Noch offen:
+> Auszüge mit Vorwarnung, Erinnerungen, beigebrachte Sprüche, mehr Charaktere und ein größerer Pool.
+
 ### 3.7 Spezial-NPCs (Vorschläge, alle original)
 
 | Rolle | Figur | Anmerkung |
@@ -541,9 +548,9 @@ Biom-Farben, Inventar-Titel-Grafiken.
 ## 10. Roadmap
 
 > **Stand (Dezember 2026):** Version 0.1 (Echtzeit, Jahreszeiten, Wetter, Musik, Ambiente, Dialoge,
-> 13 Figuren) und Version 0.2 (eigene Städte, Angeln, Insekten, Fossilien, Eicheln, zwei Läden,
-> Museum) sind umgesetzt. Als Nächstes stehen Möbel und Hauseinrichtung, Bewohner in der eigenen
-> Stadt, Post und Bank an.
+> 13 Figuren), Version 0.2 (eigene Städte, Angeln, Insekten, Fossilien, Eicheln, zwei Läden,
+> Museum) und Version 0.3 (12 Nachbarn mit Häuschen, Tagesablauf, Geschenken, Wünschen und
+> Freundschaft) sind umgesetzt. Als Nächstes stehen Möbel und Hauseinrichtung, Post und Bank an.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.

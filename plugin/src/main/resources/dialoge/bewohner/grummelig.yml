@@ -1,0 +1,209 @@
+# Grummelige Nachbarn (Knorz, Hedda): brummig, knapp, misstrauisch, im Herzen weich wie Butter.
+# Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
+
+bewohner.grummelig.kennenlernen:
+  seiten:
+    - "Hm? Was willst du? … Ach so. Du wohnst hier. Ich bin {npc}. Ich bin gerade eingezogen. {spruch}."
+    - "Ich mag Ruhe. Ruhe und Ordnung. Und Ruhe. Hab ich Ruhe schon erwähnt?"
+    - "Laut sein kannst du woanders. Aber … wenn du mal was Interessantes ausgräbst, zeig es mir ruhig."
+    - "So. Genug geredet. Na gut. Willkommen. Oder so."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss:
+  seiten:
+    - "Ach, du schon wieder. … Schön. Ich meine: Hmpf. Was gibt's, {spieler}?"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.2:
+  seiten:
+    - "Heute ist ein ganz normaler Tag. Gut so. Normal ist mir am liebsten, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.3:
+  seiten:
+    - "Weißt du, früher war hier alles Wiese. Und jetzt? Immer noch Wiese. Gefällt mir. Sag's keinem."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.morgen:
+  seiten:
+    - "Morgen. Ohne meinen Kräutertee bin ich zu nichts zu gebrauchen. Mit Tee übrigens auch kaum."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.abend:
+  seiten:
+    - "{gruss}. Der Abend ist die beste Zeit. Alle sind müde und reden weniger. Außer dir, offenbar."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.nacht:
+  seiten:
+    - "Auch noch wach? Nachts ist es endlich ruhig. Ich lese dann. Oder ich zähle Sterne. Bis jetzt: viele. {stern}"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.regen:
+  seiten:
+    - "Regen. Endlich bleiben alle drinnen. Fast alle. Du stehst hier ja trotzdem rum, {spruch}. {regen}"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.schnee:
+  seiten:
+    - "Schnee. Kalt, nass, rutschig. … Und ziemlich hübsch. Aber das hab ich nicht gesagt. {schnee}"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.sommer:
+  seiten:
+    - "Diese Hitze. Und überall summt es. Ich hab mich in den Schatten verzogen. Bleib nicht zu lange, ja?"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.winter:
+  seiten:
+    - "Winter. Die einzige Jahreszeit, in der alle verstehen, warum man zu Hause bleiben will, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.kirschbluete:
+  seiten:
+    - "Kirschblüten. Überall Blüten. Im Fell, auf dem Weg, in meinem Tee. … Na gut. Ist schön. {blume}"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.fragen:
+  seiten:
+    - text: "Also? Mach's kurz."
+      auswahl:
+        - text: "Lass uns plaudern!"
+          weiter: [bewohner.grummelig.plaudern.1, bewohner.grummelig.plaudern.2, bewohner.grummelig.plaudern.3,
+                   bewohner.grummelig.plaudern.4, bewohner.grummelig.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Tschüss!"
+          weiter: bewohner.grummelig.tschuess
+
+bewohner.grummelig.fragen.noch:
+  seiten:
+    - text: "Noch was? … Ich hab nicht gesagt, dass du gehen sollst."
+      auswahl:
+        - text: "Noch ein bisschen plaudern"
+          weiter: [bewohner.grummelig.plaudern.1, bewohner.grummelig.plaudern.2, bewohner.grummelig.plaudern.3,
+                   bewohner.grummelig.plaudern.4, bewohner.grummelig.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Bis bald!"
+          weiter: bewohner.grummelig.tschuess
+
+bewohner.grummelig.plaudern.1:
+  seiten:
+    - "{nachbar} hat mich heute dreimal gegrüßt. DREIMAL. Einmal reicht doch."
+    - "… Ich hab zurückgegrüßt. Alle drei Male. Man ist ja höflich, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.2:
+  seiten:
+    - "Fossilien sind gut. Die sind alt, still und beschweren sich nie. Bring mir mal eins zum Angucken. {stempel}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.3:
+  seiten:
+    - "Ich angle am liebsten am Teich. Da ist es ruhig. Die Fische reden nicht. Ich auch nicht. Wir verstehen uns. {fisch}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.4:
+  seiten:
+    - "Weißt du, warum ich so brumme? … Ich weiß es selbst nicht. Ist Gewohnheit. Nimm's nicht persönlich, {spieler}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.5:
+  seiten:
+    - "Du kommst oft vorbei. Hmpf. … Das ist gut. Also, nicht schlecht. Also … mach weiter so, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.keins:
+  seiten:
+    - "Geschenk? Wo? Halt es in der Hand, wenn du mit mir redest. Sonst seh ich ja nichts."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.schon:
+  seiten:
+    - "Schon wieder? Eins am Tag reicht. Sonst gewöhn ich mich noch daran, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.toll:
+  seiten:
+    - "Das … das ist ja … Hmpf. Ich hab was im Auge. Danke, {spieler}. Wirklich. {herz}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.gut:
+  seiten:
+    - "Hm. Nicht schlecht. Gar nicht schlecht. Das behalte ich, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.naja:
+  seiten:
+    - "Aha. Ein Geschenk. Ich stell es irgendwohin. … Danke."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.baeh:
+  seiten:
+    - "Was soll ich denn damit? … Na gut. Gedanke zählt. Angeblich."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch:
+  seiten:
+    - text: "Ein Wunsch? Hm. Wenn du schon fragst: {wunsch}. Ich zahl auch. {belohnung} {eichel}."
+      auswahl:
+        - text: "Klar, mach ich!"
+          weiter: bewohner.grummelig.wunsch.ja
+        - text: "Mal sehen."
+          weiter: bewohner.grummelig.wunsch.vielleicht
+
+bewohner.grummelig.wunsch.ja:
+  seiten:
+    - "Gut. Aber trödel nicht. … Lass dir Zeit. Ich meine: beides, {spruch}."
+  danach: bewohner.grummelig.tschuess
+
+bewohner.grummelig.wunsch.vielleicht:
+  seiten:
+    - "Mal sehen, mal sehen. Na schön. Ich hab nichts anderes erwartet."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch.offen:
+  seiten:
+    - "{wunsch}. Schon vergessen? Ich nicht. Ich vergesse nie etwas, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch.keiner:
+  seiten:
+    - "Ich wünsche mir Ruhe. Und die gibt's nicht im Laden. Also: nein, kein Wunsch."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch.erledigt:
+  seiten:
+    - "Du hast heute schon genug für mich getan. Mehr halt ich an Nettigkeit an einem Tag nicht aus."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch.fertig:
+  seiten:
+    - text: "Moment. Ist das {wunsch}? Du hast es wirklich besorgt. Hmpf. Respekt."
+      aktion: bewohner:wunsch-abgeben
+    - "Hier, {belohnung} {eichel}. Und … danke. Sag's nicht weiter, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.freunde:
+  seiten:
+    - text: "Hör mal, {spieler}. Ich sag das nur einmal: Wir sind {freundschaft}. So. Jetzt ist es raus. {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Hier. Für dich. Keine Widerrede. {geschenk}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.tschuess:
+  seiten:
+    - "Ja, ja. Bis dann. … Komm morgen wieder, {spruch}."
+
+bewohner.grummelig.schlaf:
+  seiten:
+    - "Grrr … zzz … wer klopft da mitten in der Nacht … zzz …"
+
+bewohner.grummelig.schlaf.2:
+  seiten:
+    - "Ich schlafe. Sieht man doch. Morgen, {spieler}. MORGEN. Zzz …"

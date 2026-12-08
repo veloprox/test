@@ -27,7 +27,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import hud, icons, items, skins
+from . import bewohner_skins, hud, icons, items, skins
 
 ROOT = Path(__file__).resolve().parents[2]
 RP = ROOT / "resourcepack"
@@ -359,7 +359,7 @@ def main(argv=None):
     java_lang()
     layout = hud.build(ASSETS, PLUGIN_RES)
     n_hud = cozy_hud(not a.vanilla_hud)
-    figuren = skins.build()
+    figuren = skins.build() + bewohner_skins.build()
     gegenstaende = items.build(ASSETS, None, DIST)
     dump(RP / "pack.mcmeta", {"pack": {"description": DESCRIPTION, **RESOURCE_FORMAT}})
     pack_icon(128).save(RP / "pack.png")

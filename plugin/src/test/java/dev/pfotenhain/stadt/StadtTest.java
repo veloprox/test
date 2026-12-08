@@ -2,12 +2,17 @@ package dev.pfotenhain.stadt;
 
 import org.junit.jupiter.api.Test;
 
+import org.bukkit.configuration.file.YamlConfiguration;
+
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StadtTest {
@@ -19,6 +24,48 @@ class StadtTest {
     private static Stadt stadt(Stadt.Tor tor) {
         return new Stadt(BESITZER, "Fuchs_42", "Fuchshain", new Parzellen.Zelle(1, 0), LocalDate.of(2026, 12, 8),
                 tor, "cherry", "birch");
+    }
+
+    @Test
+    void neighboursGetFreeLots() {
+        Stadt s = stadt(Stadt.Tor.OFFEN);
+        LocalDate tag = LocalDate.of(2026, 12, 8);
+        assertEquals(0, s.freiesGrundstueck(6));
+        assertNull(s.letzterEinzug());
+        s.einziehen(new Stadt.Nachbar("broesel", 0, tag));
+        s.einziehen(new Stadt.Nachbar("flitz", 2, tag.plusDays(1)));
+        assertEquals(1, s.freiesGrundstueck(6));
+        assertEquals(tag.plusDays(1), s.letzterEinzug());
+        s.einziehen(new Stadt.Nachbar("viola", 1, tag.plusDays(2)));
+        assertEquals(3, s.freiesGrundstueck(6));
+        assertEquals(-1, s.freiesGrundstueck(3), "alle drei Grundstücke belegt");
+        // Wer noch einmal einzieht, wechselt nur das Grundstück
+        s.einziehen(new Stadt.Nachbar("broesel", 4, tag.plusDays(3)));
+        assertEquals(0, s.freiesGrundstueck(6));
+        assertEquals(3, s.nachbarn().size());
+        assertEquals(4, s.nachbar("broesel").orElseThrow().grundstueck());
+        assertTrue(s.ausziehen("flitz"));
+        assertFalse(s.ausziehen("flitz"));
+        assertTrue(s.nachbar("flitz").isEmpty());
+    }
+
+    @Test
+    void neighboursSurviveSavingAndBrokenEntriesAreSkipped() throws Exception {
+        Stadt s = stadt(Stadt.Tor.FREUNDE);
+        LocalDate tag = LocalDate.of(2026, 12, 8);
+        s.einziehen(new Stadt.Nachbar("mathilda", 3, tag));
+        s.einziehen(new Stadt.Nachbar("linus", 0, tag.plusDays(2)));
+        YamlConfiguration y = new YamlConfiguration();
+        y.set("nachbarn", s.nachbarnAlsListe());
+        YamlConfiguration z = new YamlConfiguration();
+        z.loadFromString(y.saveToString());
+        assertEquals(s.nachbarn(), Stadt.nachbarnAusListe(z.getMapList("nachbarn"), tag));
+
+        List<Map<?, ?>> kaputt = List.of(Map.of("id", "kora", "grundstueck", 1, "seit", "gestern"),
+                Map.of("grundstueck", 2), Map.of("id", "odette", "grundstueck", "zwei"), Map.of("id", "funkel", "grundstueck", -1));
+        assertEquals(List.of(new Stadt.Nachbar("kora", 1, tag)), Stadt.nachbarnAusListe(kaputt, tag));
+        assertNull(Stadt.datum("31.12."));
+        assertEquals(tag, Stadt.datum("2026-12-08"));
     }
 
     @Test

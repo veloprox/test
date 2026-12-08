@@ -255,8 +255,10 @@ def _uhr(c: Canvas):
 
 
 # --- einfarbige Symbole (werden wie Buchstaben in Textfarbe eingefärbt) ---------
-def _sym_herz(c: Canvas):
+def _sym_herz(c: Canvas, hollow=False):
     c.poly(heart_points(4.5, 4.6, 8.6), WEISS)
+    if hollow:
+        c.poly(heart_points(4.5, 4.75, 5.2), (0, 0, 0, 0))
 
 
 def _sym_note(c: Canvas):
@@ -324,6 +326,7 @@ ICONS = {
     "uhr": ("", _uhr, True),
     # Unicode-Symbole, die die Schrift Varela Round nicht hat
     "♥": ("♥", _sym_herz, False),
+    "♡": ("♡", lambda c: _sym_herz(c, hollow=True), False),
     "♪": ("♪", _sym_note, False),
     "♫": ("♫", _sym_noten, False),
     "★": ("★", _sym_stern, False),

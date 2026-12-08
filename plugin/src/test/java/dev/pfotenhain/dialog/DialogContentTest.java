@@ -1,5 +1,8 @@
 package dev.pfotenhain.dialog;
 
+import dev.pfotenhain.bewohner.Bewohner;
+import dev.pfotenhain.bewohner.BewohnerKatalog;
+import dev.pfotenhain.bewohner.Wunsch;
 import dev.pfotenhain.dialog.hud.HudLayout;
 import dev.pfotenhain.dialog.hud.TextLayout;
 import dev.pfotenhain.item.ItemCatalog;
@@ -46,7 +49,18 @@ class DialogContentTest {
     private static final Set<String> VOICES = Set.of("piepsig", "hell", "mittel", "tief", "rau");
     /** Unterbefehle der Dialog-Aktionen museum: und stadt: (siehe PfotenhainPlugin#extraAction). */
     private static final Set<String> MUSEUM = Set.of("spenden", "bestimmen", "stand", "sammlung");
-    private static final Set<String> STADT = Set.of("pruefen", "angebot", "gruenden", "heim", "dorf", "reise");
+    private static final Set<String> STADT = Set.of("pruefen", "angebot", "gruenden", "heim", "dorf", "reise", "nachbarn");
+    /** Unterbefehle der Dialog-Aktion bewohner: (siehe BewohnerService#aktion). */
+    private static final Set<String> BEWOHNER = Set.of("geschenk", "wunsch", "wunsch-abgeben", "dankeschoen");
+    /** Gespräche, die jeder Charakter braucht, weil das Plugin sie startet oder dorthin weiterleitet. */
+    private static final List<String> BEWOHNER_PFLICHT = List.of("kennenlernen", "gruss", "fragen", "fragen.noch",
+            "tschuess", "schlaf", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
+            "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig", "geschenk.keins", "geschenk.schon",
+            "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh");
+    /** Startet das Plugin direkt, ohne dass ein anderer Dialog dorthin führt. */
+    private static final List<String> BEWOHNER_CODE = List.of("kennenlernen", "freunde", "schlaf", "schlaf.2",
+            "schlaf.3", "wunsch", "wunsch.offen", "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig",
+            "geschenk.keins", "geschenk.schon", "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh");
     private static final Pattern LITERAL = Pattern.compile("\"([a-z_]+(?:\\.[a-z_0-9]+)+)\"");
 
     private static HudLayout layout;
@@ -57,6 +71,7 @@ class DialogContentTest {
     private static Map<String, String> varsBedrock;
     private static Set<String> shops;
     private static ItemCatalog catalog;
+    private static BewohnerKatalog bewohner;
     /** Dialoge, die das Plugin selbst startet oder per Weiterleitung ansteuert (z. B. "tamsin.stand"). */
     private static Set<String> codeDialogs;
 
@@ -86,6 +101,17 @@ class DialogContentTest {
         catalog = ItemCatalog.load(YamlConfiguration.loadConfiguration(RES.resolve("items.yml").toFile()),
                 YamlConfiguration.loadConfiguration(RES.resolve("kreaturen.yml").toFile()), new ArrayList<>());
         codeDialogs = codeDialogs();
+        List<String> probleme = new ArrayList<>();
+        bewohner = BewohnerKatalog.laden(YamlConfiguration.loadConfiguration(RES.resolve("bewohner.yml").toFile()), probleme);
+        assertEquals(List.of(), probleme, "bewohner.yml");
+        // Der breiteste Wunsch, den ein Nachbar äußern kann
+        List<String> wuensche = new ArrayList<>(Wunsch.ALLTAG.stream().map(Wunsch::text).toList());
+        for (Kreatur.Art art : List.of(Kreatur.Art.FISCH, Kreatur.Art.INSEKT)) {
+            catalog.kreaturen(art).forEach(k -> wuensche.add(k.mitArtikelAkk()));
+        }
+        String breitester = wuensche.stream().max(java.util.Comparator.comparingInt(layout::width)).orElseThrow();
+        vars.put("wunsch", breitester);
+        varsBedrock.put("wunsch", breitester);
     }
 
     /** String-Literale im Plugin-Code, die mit einer Figur beginnen ("kiko.verkauft") = Dialog-IDs. */
@@ -120,7 +146,12 @@ class DialogContentTest {
     void referencesSpeakersAndActions() {
         List<String> errors = new ArrayList<>();
         for (Dialog d : dialogs.values()) {
-            if (d.speaker().isBlank() || !npcs.contains(d.speaker())) {
+            if (d.id().startsWith(Bewohner.PRAEFIX)) {
+                // Nachbarn sprechen ohne festen Sprecher: Das Plugin gibt die Figur beim Start mit
+                String charakter = d.id().substring(Bewohner.PRAEFIX.length()).split("\\.")[0];
+                if (!bewohner.charaktere().containsKey(charakter)) errors.add(d.id() + ": unbekannter Charakter");
+                if (!d.speaker().isBlank() && !npcs.contains(d.speaker())) errors.add(d.id() + ": unbekannter Sprecher");
+            } else if (d.speaker().isBlank() || !npcs.contains(d.speaker())) {
                 errors.add(d.id() + ": unbekannter Sprecher '" + d.speaker() + "'");
             }
             checkTarget(d.id(), d.next(), errors);
@@ -231,11 +262,55 @@ class DialogContentTest {
         }
         reachable.add(YamlConfiguration.loadConfiguration(RES.resolve("config.yml").toFile()).getString("willkommen.dialog"));
         reachable.addAll(codeDialogs);
+        for (String c : bewohner.charaktere().keySet()) {
+            starts.add(Bewohner.PRAEFIX + c + ".gruss");
+            BEWOHNER_CODE.forEach(rest -> reachable.add(Bewohner.PRAEFIX + c + "." + rest));
+        }
         List<String> orphans = dialogs.keySet().stream()
                 .filter(id -> !reachable.contains(id))
                 .filter(id -> starts.stream().noneMatch(b -> id.equals(b) || id.startsWith(b + ".")))
                 .toList();
         assertEquals(List.of(), orphans, "Dialoge, zu denen nichts führt");
+    }
+
+    /** Jeder Charakter aus bewohner.yml hat alle Gespräche, die das Plugin von ihm erwartet. */
+    @Test
+    void everyCharacterHasAllConversations() {
+        List<String> errors = new ArrayList<>();
+        assertTrue(bewohner.charaktere().size() >= 6, "zu wenige Charaktere");
+        for (String c : bewohner.charaktere().keySet()) {
+            for (String rest : BEWOHNER_PFLICHT) {
+                if (!dialogs.containsKey(Bewohner.PRAEFIX + c + "." + rest)) errors.add(c + ": " + rest + " fehlt");
+            }
+            if (!hatAktion(Bewohner.PRAEFIX + c + ".wunsch.fertig", "bewohner:wunsch-abgeben")) {
+                errors.add(c + ": wunsch.fertig nimmt den Wunsch nicht an");
+            }
+            if (!hatAktion(Bewohner.PRAEFIX + c + ".freunde", "bewohner:dankeschoen")) {
+                errors.add(c + ": freunde schenkt nichts");
+            }
+            for (String aktion : List.of("bewohner:geschenk", "bewohner:wunsch")) {
+                if (!hatAktion(Bewohner.PRAEFIX + c + ".fragen", aktion) || !hatAktion(Bewohner.PRAEFIX + c + ".fragen.noch", aktion)) {
+                    errors.add(c + ": fragen bietet " + aktion + " nicht an");
+                }
+            }
+        }
+        for (var b : bewohner.alle()) {
+            if (!dialogs.containsKey(b.npc().firstMeet())) errors.add(b.id() + ": kein Kennenlernen");
+        }
+        assertEquals(List.of(), errors, String.join("\n", errors));
+    }
+
+    private static boolean hatAktion(String id, String aktion) {
+        Dialog d = dialogs.get(id);
+        if (d == null) return false;
+        if (d.actions().contains(aktion)) return true;
+        for (Dialog.Page p : d.pages()) {
+            if (p.actions().contains(aktion)) return true;
+            for (Dialog.Choice c : p.choices()) {
+                if (c.actions().contains(aktion)) return true;
+            }
+        }
+        return false;
     }
 
     private static void addTargets(String target, Set<String> into) {
@@ -270,6 +345,7 @@ class DialogContentTest {
             }
             case "museum" -> MUSEUM.contains(arg);
             case "stadt" -> STADT.contains(arg);
+            case "bewohner" -> BEWOHNER.contains(arg);
             case "item" -> {
                 String[] a = arg.split("\\s+");
                 yield catalog.item(a[0]).isPresent() && (a.length == 1 || (a.length == 2 && a[1].matches("[1-9][0-9]?")));

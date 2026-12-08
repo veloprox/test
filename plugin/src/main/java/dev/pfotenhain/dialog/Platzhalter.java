@@ -21,7 +21,14 @@ public final class Platzhalter {
             Map.entry("museum_insekten", "26 von 26"),
             Map.entry("museum_fossilien", "10 von 10"),
             Map.entry("museum_gesamt", "61"),
-            Map.entry("museum_fehlt", "61"));
+            Map.entry("museum_fehlt", "61"),
+            Map.entry("spruch", "Schätzchen"),
+            Map.entry("wunsch", "einen Riesenzackenbarsch"),
+            Map.entry("belohnung", "12.345"),
+            Map.entry("freundschaft", "beste Freunde"),
+            Map.entry("herzen", "♥♥♡♡"),
+            Map.entry("nachbar", "Mathilda"),
+            Map.entry("neue_nachbarn", "Mathilda, Wuschel, Brösel, Bommel, Odette und Funkel"));
 
     private Platzhalter() {
     }

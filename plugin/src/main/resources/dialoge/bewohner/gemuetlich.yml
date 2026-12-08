@@ -1,0 +1,217 @@
+# Gemütliche Nachbarn (Brösel, Bommel): langsam, verfressen, immer müde, herzensgut.
+#
+# Bewohner-Dialoge haben keinen festen Sprecher: Es spricht, wen man angeklickt hat. Name und
+# Stimme kommen aus bewohner.yml. Platzhalter: {npc} (Name), {spruch} (Lieblingswort), {nachbar}
+# (ein anderer Nachbar der Stadt), {meine_stadt}, {wunsch}, {belohnung}, {freundschaft}, {herzen}.
+# Aktionen: bewohner:geschenk, bewohner:wunsch, bewohner:wunsch-abgeben, bewohner:dankeschoen.
+
+bewohner.gemuetlich.kennenlernen:
+  seiten:
+    - "Oh … hallo. Du bist neu hier, oder? Ich bin {npc}. Ich wohne jetzt auch in {meine_stadt}, {spruch}."
+    - "Ich mag Nickerchen, Picknicks und Nickerchen nach dem Picknick. Und Kuchen. Vor allem Kuchen."
+    - "Wenn du mal was Leckeres übrig hast … du weißt ja, wo mein Häuschen ist. {haus}"
+    - "Schön, dass wir jetzt Nachbarn sind, {spieler}. Komm mich ruhig besuchen. Ich bin meistens zu Hause. Oder müde."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss:
+  seiten:
+    - "Ach, {spieler}! Ich hab gerade an Pfannkuchen gedacht. Und jetzt an dich. Beides schön, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.2:
+  seiten:
+    - "Hallo … *gähn* … Entschuldige. Ich hab heute erst drei Nickerchen gemacht. Das merkt man, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.3:
+  seiten:
+    - "Weißt du, was das Beste an {meine_stadt} ist? Das Gras ist so weich. Perfekt zum Hinlegen."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.morgen:
+  seiten:
+    - "Mmmh … Morgen schon? Ich hab noch nicht mal gefrühstückt. Und das zweite Frühstück auch nicht."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.abend:
+  seiten:
+    - "{gruss}, {spieler}. Der Abend riecht nach Abendessen. Findest du nicht auch, {spruch}?"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.nacht:
+  seiten:
+    - "Du bist ja noch wach … Ich auch. Ich hatte Hunger. Ein Mitternachtssnack ist der beste Snack. {mond}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.regen:
+  seiten:
+    - "Regen ist toll. Man hat eine Ausrede, den ganzen Tag im Bett zu bleiben, {spruch}. {regen}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.schnee:
+  seiten:
+    - "Schnee! Der sieht aus wie Puderzucker. Ich hab probiert. Er schmeckt nach … nichts. Schade. {schnee}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.sommer:
+  seiten:
+    - "So warm heute … Ich such mir gleich einen Schattenplatz unter einem Baum. Kommst du mit, {spruch}?"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.winter:
+  seiten:
+    - "Im Winter will ich nur unter die Decke. Mit heißem Kakao. Und Keksen. Und noch einer Decke."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.kirschbluete:
+  seiten:
+    - "Die Kirschblüten sind da! Weißt du, was man darunter am besten machen kann? Picknick! {blume}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.fragen:
+  seiten:
+    - text: "Was gibt's denn, {spieler}?"
+      auswahl:
+        - text: "Lass uns plaudern!"
+          weiter: [bewohner.gemuetlich.plaudern.1, bewohner.gemuetlich.plaudern.2, bewohner.gemuetlich.plaudern.3,
+                   bewohner.gemuetlich.plaudern.4, bewohner.gemuetlich.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Tschüss!"
+          weiter: bewohner.gemuetlich.tschuess
+
+bewohner.gemuetlich.fragen.noch:
+  seiten:
+    - text: "Sonst noch was? Ich hätte jetzt Zeit. Ich hab eigentlich immer Zeit."
+      auswahl:
+        - text: "Noch ein bisschen plaudern"
+          weiter: [bewohner.gemuetlich.plaudern.1, bewohner.gemuetlich.plaudern.2, bewohner.gemuetlich.plaudern.3,
+                   bewohner.gemuetlich.plaudern.4, bewohner.gemuetlich.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Bis bald!"
+          weiter: bewohner.gemuetlich.tschuess
+
+bewohner.gemuetlich.plaudern.1:
+  seiten:
+    - "Ich hab mal versucht, einen ganzen Kuchen in einem Bissen zu essen. Es hat nicht geklappt."
+    - "Aber ich übe noch, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.2:
+  seiten:
+    - "Hast du {nachbar} schon besucht? Neulich gab es dort Kekse. Ich war zu müde, um mir die Sorte zu merken."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.3:
+  seiten:
+    - "Am Ufer kann man so schön sitzen. Ich angle manchmal. Also, ich halte die Angel. Meistens schlafe ich dabei ein. {fisch}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.4:
+  seiten:
+    - "Weißt du, was ich an dir mag, {spieler}? Du hast es nie eilig mit mir. Das mögen nicht viele."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.5:
+  seiten:
+    - "Ich träume oft von einem Haus aus Lebkuchen. Mit einem Teich aus Honig. Und einem Bett aus Pfannkuchen, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.keins:
+  seiten:
+    - "Ein Geschenk? Ich seh gar nichts … Halte es einfach in der Hand, wenn du mich ansprichst, ja?"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.schon:
+  seiten:
+    - "Du hast mir heute schon was geschenkt! Behalt das ruhig. Sonst fühl ich mich ganz verwöhnt, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.toll:
+  seiten:
+    - "Für mich?! Oh … oh! Das ist ja wunderbar! Ich bin so glücklich, ich könnte gleich ein Nickerchen machen! {herz}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.gut:
+  seiten:
+    - "Oh, wie lieb von dir! Das bekommt einen schönen Platz bei mir. Danke, {spieler}, {spruch}!"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.naja:
+  seiten:
+    - "Oh. Danke … Kann man das essen? Nein? Na ja. Trotzdem lieb von dir."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.baeh:
+  seiten:
+    - "Ähm … das ist … also … Ich leg es mal ganz nach hinten in den Schrank. Ganz weit nach hinten."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch:
+  seiten:
+    - text: "Ein Wunsch? Hmm … Ich hätte so gern {wunsch}. Bringst du mir das? Dafür bekommst du {belohnung} {eichel}."
+      auswahl:
+        - text: "Klar, mach ich!"
+          weiter: bewohner.gemuetlich.wunsch.ja
+        - text: "Mal sehen."
+          weiter: bewohner.gemuetlich.wunsch.vielleicht
+
+bewohner.gemuetlich.wunsch.ja:
+  seiten:
+    - "Wirklich? Du bist einfach toll, {spieler}! Ich warte hier auf dich. Im Liegen, {spruch}."
+  danach: bewohner.gemuetlich.tschuess
+
+bewohner.gemuetlich.wunsch.vielleicht:
+  seiten:
+    - "Kein Stress. Ich bin der Letzte, der jemanden hetzt. Bis heute Abend reicht völlig, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch.offen:
+  seiten:
+    - "Denkst du noch an {wunsch}? Ich hab schon einen Platz dafür freigeräumt. Also, ich hab mich zur Seite gerollt."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch.keiner:
+  seiten:
+    - "Ein Wunsch … Nee, heute bin ich wunschlos glücklich. Satt und müde. Mehr brauch ich nicht."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch.erledigt:
+  seiten:
+    - "Du hast mir heute schon meinen Wunsch erfüllt. Mehr wäre ja fast unverschämt, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch.fertig:
+  seiten:
+    - text: "Moment mal … ist das etwa {wunsch}? Für mich? Du hast wirklich daran gedacht!"
+      aktion: bewohner:wunsch-abgeben
+    - "Hier, {belohnung} {eichel} für dich. Und mein allerbestes Dankeschön, {spruch}! {herz}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.freunde:
+  seiten:
+    - text: "Du, {spieler} … Ich glaube, wir sind jetzt {freundschaft}. {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Ich hab da was für dich. Eigentlich wollte ich es selbst essen. Aber für dich mach ich eine Ausnahme. {geschenk}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.tschuess:
+  seiten:
+    - "Bis dann, {spieler}. Ich mach jetzt ein Nickerchen. Oder zwei, {spruch}."
+
+bewohner.gemuetlich.schlaf:
+  seiten:
+    - "Zzz … mmh … noch fünf Minuten … zzz …"
+
+bewohner.gemuetlich.schlaf.2:
+  seiten:
+    - "Zzz … ein Kuchen … so groß wie ein Haus … zzz … {spruch} …"
+
+bewohner.gemuetlich.schlaf.3:
+  seiten:
+    - "Hmm? {spieler}? Es ist doch mitten in der Nacht … Komm morgen wieder … zzz …"

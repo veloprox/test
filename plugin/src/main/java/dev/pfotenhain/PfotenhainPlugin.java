@@ -1,6 +1,8 @@
 package dev.pfotenhain;
 
 import dev.pfotenhain.befehl.PfoteCommand;
+import dev.pfotenhain.bewohner.BewohnerKatalog;
+import dev.pfotenhain.bewohner.BewohnerService;
 import dev.pfotenhain.dialog.Dialog;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.dialog.DialogListener;
@@ -83,8 +85,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private static final List<String> DEFAULT_DIALOGS = List.of("dialoge/mira.yml", "dialoge/kiko_momo.yml",
             "dialoge/rowan.yml", "dialoge/otto.yml", "dialoge/juniper.yml", "dialoge/nebenfiguren.yml",
-            "dialoge/tamsin.yml");
-    private static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml");
+            "dialoge/tamsin.yml", "dialoge/bewohner/gemuetlich.yml", "dialoge/bewohner/sportlich.yml",
+            "dialoge/bewohner/grummelig.yml", "dialoge/bewohner/schick.yml", "dialoge/bewohner/froehlich.yml",
+            "dialoge/bewohner/fuersorglich.yml");
+    private static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml");
 
     private PfotenhainConfig config;
     private SoundCatalog sounds;
@@ -110,6 +114,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private InsektenService insekten;
     private FossilService fossilien;
     private MuseumService museum;
+    private BewohnerService bewohner;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
@@ -134,7 +139,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         geyserZuordnung();
         startServices();
         getServer().getPluginManager().registerEvents(this, this);
-        getServer().getPluginManager().registerEvents(new DialogListener(this::dialogs, this::npcs), this);
+        getServer().getPluginManager().registerEvents(new DialogListener(this::dialogs, this::npcs, this::bewohner), this);
         getServer().getPluginManager().registerEvents(new MenueListener(this), this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register(PfoteCommand.build(this), "Pfotenhain: Stadt, Zeit, Musik, Dialoge", List.of("pf")));
@@ -186,6 +191,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         museum.sprich((p, id) -> mitFigur(p, id, "tamsin", Map.of()));
         dialogs.setVariableProvider(this::platzhalter);
 
+        // Nachbarn
+        bewohner = new BewohnerService(this, staedte, dialogs, time, staende, geldbeutel, items, prefs, sounds,
+                ladeBewohner(), this::geben, sued);
+
         registrieren(seasons, items, angel, insekten, fossilien, staedte,
                 new StadtSchutz(staedte, this::eigeneFigur),
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
@@ -201,6 +210,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, fossilien, 60L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, museum, 100L, 100L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, bewohner, 60L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staende, 2400L, 2400L));
     }
 
@@ -225,6 +235,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (insekten != null) insekten.entfernenAlle();
         if (fossilien != null) fossilien.entfernenAlle();
         if (museum != null) museum.entfernenAlle();
+        if (bewohner != null) bewohner.entfernenAlle();
         if (staedte != null) staedte.stop();
         if (staende != null) staende.saveAll();
     }
@@ -291,6 +302,13 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         return k;
     }
 
+    private BewohnerKatalog ladeBewohner() {
+        List<String> probleme = new ArrayList<>();
+        BewohnerKatalog k = BewohnerKatalog.laden(yaml("bewohner.yml"), probleme);
+        probleme.forEach(p -> getLogger().warning("Bewohner: " + p));
+        return k;
+    }
+
     private Laden.Katalog ladeLaeden() {
         List<String> probleme = new ArrayList<>();
         Laden.Katalog k = Laden.Katalog.load(yaml("laden.yml"), id -> catalog.item(id).isPresent(), probleme);
@@ -347,6 +365,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private void nachGruendung(Player p, Stadt s) {
         long startgeld = umzugsgeschenk(p, s);
+        bewohner.nachGruendung(p, s);
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (p.isOnline()) {
                 mitFigur(p, "mira.stadt.gegruendet", "mira",
@@ -454,6 +473,16 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                     case "heim" -> nachDialog(p, () -> staedte.heim(p));
                     case "dorf" -> nachDialog(p, () -> staedte.insDorf(p));
                     case "reise" -> nachDialog(p, () -> staedte.reiseMenue(p));
+                    case "nachbarn" -> staedte.stadt(p.getUniqueId()).ifPresent(s -> {
+                        // Mira stellt nach dem Gründen die ersten Nachbarn vor (falls schon welche da sind)
+                        List<String> namen = s.nachbarn().stream()
+                                .flatMap(n -> bewohner.katalog().bewohner(n.id()).stream())
+                                .map(b -> b.name()).toList();
+                        if (!namen.isEmpty()) {
+                            dialogs.setVar(p, "neue_nachbarn", BewohnerKatalog.aufzaehlung(namen));
+                            dialogs.redirect(p, "mira.stadt.nachbarn");
+                        }
+                    });
                     default -> getLogger().warning("Dialog-Aktion stadt: unbekannt: " + action);
                 }
             }
@@ -465,6 +494,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 int menge = teile.length > 1 ? Math.max(1, Math.min(64, Integer.parseInt(teile[1]))) : 1;
                 geben(p, items.create(teile[0], menge));
             }
+            case "bewohner" -> bewohner.aktion(p, arg);
             case "eicheln" -> {
                 try {
                     geldbeutel.geben(p, Long.parseLong(arg));
@@ -495,7 +525,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     private boolean eigeneFigur(Entity e) {
-        return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || fossilien.istGrabstelle(e);
+        return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || fossilien.istGrabstelle(e) || bewohner.istBewohner(e);
     }
 
     private void saveIfMissing(String resource) {
@@ -628,6 +658,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public MuseumService museum() {
         return museum;
+    }
+
+    public BewohnerService bewohner() {
+        return bewohner;
     }
 
     public SpielstandService staende() {

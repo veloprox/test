@@ -1,0 +1,945 @@
+package dev.pfotenhain.bewohner;
+
+import dev.pfotenhain.dialog.DialogEngine;
+import dev.pfotenhain.item.ItemCatalog;
+import dev.pfotenhain.item.ItemDef;
+import dev.pfotenhain.item.ItemFactory;
+import dev.pfotenhain.klang.SoundCatalog;
+import dev.pfotenhain.natur.Kreatur;
+import dev.pfotenhain.natur.Verfuegbarkeit;
+import dev.pfotenhain.npc.NpcDefinition;
+import dev.pfotenhain.spieler.PlayerPrefs;
+import dev.pfotenhain.spieler.Spielstand;
+import dev.pfotenhain.spieler.SpielstandService;
+import dev.pfotenhain.stadt.Stadt;
+import dev.pfotenhain.stadt.StadtLayout;
+import dev.pfotenhain.stadt.StadtLayout.Punkt;
+import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.stadt.Wege;
+import dev.pfotenhain.wirtschaft.Eicheln;
+import dev.pfotenhain.wirtschaft.Geldbeutel;
+import dev.pfotenhain.zeit.Moment;
+import dev.pfotenhain.zeit.TimeService;
+import dev.pfotenhain.zeit.WeatherForecast;
+import io.papermc.paper.datacomponent.item.ResolvableProfile;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mannequin;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.profile.PlayerTextures;
+import org.bukkit.util.Vector;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.SplittableRandom;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
+import java.util.logging.Logger;
+import java.util.stream.Collectors;
+
+/**
+ * Die Nachbarn in den Städten der Spieler: Sie ziehen ein, bekommen ein Häuschen, spazieren
+ * tagsüber durch die Stadt, schlafen nachts zu Hause, plaudern, freuen sich über Geschenke,
+ * haben Wünsche und werden mit der Zeit gute Freunde.
+ *
+ * <p>Eine Stadt lebt nur, solange jemand darin ist. Die Figuren sind Mannequins, die nicht
+ * gespeichert werden; ihre Wege kommen aus dem Stadtplan ({@link Wege}). Was Spieler gebaut
+ * haben, merken sie unterwegs und gehen außen herum.
+ */
+public final class BewohnerService implements Runnable {
+
+    private static final TextColor SANFT = TextColor.color(0xC9A27E);
+    private static final TextColor AKZENT = TextColor.color(0xE07B39);
+    private static final TextColor GEDANKE = TextColor.color(0xF3E6CC);
+    /** Nach so vielen Ticks ohne Besuch schläft eine Stadt ein (Figuren verschwinden). */
+    private static final long LEERE = 600;
+    /** Wie lange ein Hindernis aus der Welt gemerkt wird (Ticks). */
+    private static final long HINDERNIS_DAUER = 20L * 60 * 5;
+
+    private enum Zustand { DAHEIM, STEHT, GEHT }
+
+    private enum Ziel { HEIM, PAUSE, ORT }
+
+    private final Plugin plugin;
+    private final Logger log;
+    private final StadtService staedte;
+    private final DialogEngine dialogs;
+    private final TimeService zeit;
+    private final SpielstandService staende;
+    private final Geldbeutel geld;
+    private final ItemFactory items;
+    private final ItemCatalog catalog;
+    private final PlayerPrefs prefs;
+    private final SoundCatalog sounds;
+    private final BewohnerKatalog katalog;
+    private final BiConsumer<Player, ItemStack> geben;
+    private final boolean sued;
+    private final boolean aktiv;
+    private final int start;
+    private final int hoechstens;
+    private final int einzugAlleTage;
+    private final NamespacedKey tag;
+    private final Map<UUID, Leben> leben = new HashMap<>();
+    /** Mit wem ein Spieler gerade spricht. */
+    private final Map<UUID, Figur> gespraech = new HashMap<>();
+    /** Wie viele Häuschen pro Stadt gerade gebaut werden (so lange zieht niemand Neues ein). */
+    private final Map<UUID, Integer> imUmzug = new HashMap<>();
+    private long tick;
+
+    public BewohnerService(Plugin plugin, StadtService staedte, DialogEngine dialogs, TimeService zeit,
+                           SpielstandService staende, Geldbeutel geld, ItemFactory items, PlayerPrefs prefs,
+                           SoundCatalog sounds, BewohnerKatalog katalog, BiConsumer<Player, ItemStack> geben,
+                           boolean sued) {
+        this.plugin = plugin;
+        this.log = plugin.getLogger();
+        this.staedte = staedte;
+        this.dialogs = dialogs;
+        this.zeit = zeit;
+        this.staende = staende;
+        this.geld = geld;
+        this.items = items;
+        this.catalog = items.catalog();
+        this.prefs = prefs;
+        this.sounds = sounds;
+        this.katalog = katalog;
+        this.geben = geben;
+        this.sued = sued;
+        ConfigurationSection c = plugin.getConfig().getConfigurationSection("bewohner");
+        this.aktiv = c == null || c.getBoolean("aktiv", true);
+        this.hoechstens = Math.max(0, Math.min(StadtLayout.GRUNDSTUECKE, c == null ? 6 : c.getInt("hoechstens", 6)));
+        this.start = Math.max(0, Math.min(hoechstens, c == null ? 3 : c.getInt("start", 3)));
+        this.einzugAlleTage = Math.max(0, c == null ? 2 : c.getInt("einzug-alle-tage", 2));
+        this.tag = new NamespacedKey(plugin, "bewohner");
+        for (Charakter ch : katalog.charaktere().values()) {
+            try {
+                Bukkit.createBlockData(ch.hobby());
+            } catch (IllegalArgumentException e) {
+                log.warning("bewohner.yml: charaktere." + ch.id() + ".hobby ist kein gültiger Block: " + ch.hobby());
+            }
+        }
+    }
+
+    public BewohnerKatalog katalog() {
+        return katalog;
+    }
+
+    // ---- Einzug -------------------------------------------------------------------------------------
+
+    /** Gleich nach der Gründung ziehen die ersten Nachbarn ein. */
+    public void nachGruendung(Player p, Stadt s) {
+        if (!aktiv || !staedte.aktiv()) return;
+        einziehen(s, Math.max(0, start - s.nachbarn().size()), null).forEach(b ->
+                log.info(b.name() + " zieht nach " + s.name() + "."));
+    }
+
+    /**
+     * Ist der Besitzer in seiner Stadt, zieht ab und zu jemand Neues ein: bis zur Startzahl sofort,
+     * danach alle {@code einzug-alle-tage} Tage einer, bis die Grundstücke voll sind.
+     */
+    private void einzugPruefen(Stadt s, Player besitzer) {
+        if (!aktiv || imUmzug.containsKey(s.besitzer())) return;
+        int anzahl = s.nachbarn().size();
+        int platz = Math.min(hoechstens, staedte.layout(s).grundstuecke().size());
+        if (anzahl >= platz) return;
+        LocalDate heute = zeit.moment(zeit.clock().now()).gameDay();
+        int neu;
+        if (anzahl < start) {
+            neu = start - anzahl;
+        } else {
+            LocalDate zuletzt = s.letzterEinzug();
+            if (zuletzt != null && ChronoUnit.DAYS.between(zuletzt, heute) < einzugAlleTage) return;
+            neu = 1;
+        }
+        List<Bewohner> eingezogen = einziehen(s, neu, null);
+        if (eingezogen.isEmpty()) return;
+        String namen = BewohnerKatalog.aufzaehlung(eingezogen.stream().map(b -> b.name() + " (" + b.art() + ")").toList());
+        besitzer.showTitle(Title.title(Component.text("Neu in " + s.name() + "!", AKZENT),
+                Component.text(namen + (eingezogen.size() == 1 ? " ist" : " sind") + " eingezogen.", SANFT),
+                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(4), Duration.ofMillis(800))));
+        besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(namen
+                + (eingezogen.size() == 1 ? " wohnt" : " wohnen") + " jetzt in deiner Stadt. Sag doch mal Hallo!", SANFT)));
+        sounds.find("jingle.willkommen").ifPresent(k -> besitzer.playSound(k.sound(Sound.Source.RECORD, 0.9f, 1f), Sound.Emitter.self()));
+    }
+
+    /**
+     * Lässt Nachbarn einziehen und baut ihre Häuschen.
+     *
+     * @param wunsch ein bestimmter Bewohner (oder null = zufällig, mit möglichst verschiedenen Charakteren)
+     * @return wer eingezogen ist
+     */
+    public List<Bewohner> einziehen(Stadt s, int anzahl, Bewohner wunsch) {
+        List<Bewohner> neu = new ArrayList<>();
+        if (anzahl <= 0 || staedte.welt() == null) return neu;
+        StadtLayout l = staedte.layout(s);
+        int platz = Math.min(wunsch != null ? StadtLayout.GRUNDSTUECKE : hoechstens, l.grundstuecke().size());
+        SplittableRandom r = new SplittableRandom(s.besitzer().getMostSignificantBits() ^ System.nanoTime());
+        LocalDate heute = zeit.moment(zeit.clock().now()).gameDay();
+        for (int k = 0; k < anzahl; k++) {
+            int g = s.freiesGrundstueck(platz);
+            if (g < 0) break;
+            Bewohner b = wunsch != null ? wunsch : auswaehlen(s, r);
+            if (b == null || s.nachbar(b.id()).isPresent()) break;
+            s.einziehen(new Stadt.Nachbar(b.id(), g, heute));
+            neu.add(b);
+            imUmzug.merge(s.besitzer(), 1, Integer::sum);
+            staedte.nachbarHausBauen(s, g, Map.of("dach", b.dach(), "wand", b.wand(), "farbe", b.teppich(),
+                    "hobby", b.charakter().hobby()), b.name()).whenComplete((v, fehler) -> {
+                imUmzug.computeIfPresent(s.besitzer(), (wer, n) -> n > 1 ? n - 1 : null);
+                if (fehler != null) log.warning("Das Häuschen von " + b.name() + " ließ sich nicht bauen: " + fehler.getMessage());
+            });
+            if (wunsch != null) break;
+        }
+        if (!neu.isEmpty()) staedte.speichern();
+        return neu;
+    }
+
+    /** Zufällig, aber bevorzugt ein Charakter, den es in der Stadt noch nicht gibt. */
+    private Bewohner auswaehlen(Stadt s, SplittableRandom r) {
+        Set<String> da = s.nachbarn().stream().map(Stadt.Nachbar::id).collect(Collectors.toSet());
+        Set<String> charaktere = s.nachbarn().stream().map(n -> katalog.bewohner(n.id()))
+                .flatMap(Optional::stream).map(b -> b.charakter().id()).collect(Collectors.toSet());
+        List<Bewohner> frei = katalog.alle().stream().filter(b -> !da.contains(b.id())).toList();
+        if (frei.isEmpty()) return null;
+        List<Bewohner> neuerCharakter = frei.stream().filter(b -> !charaktere.contains(b.charakter().id())).toList();
+        List<Bewohner> wahl = neuerCharakter.isEmpty() ? frei : neuerCharakter;
+        return wahl.get(r.nextInt(wahl.size()));
+    }
+
+    /** Zieht aus und reißt das Häuschen ab. */
+    public boolean ausziehen(Stadt s, String id) {
+        Optional<Stadt.Nachbar> n = s.nachbar(id);
+        if (n.isEmpty()) return false;
+        s.ausziehen(id);
+        staedte.nachbarHausAbreissen(s, n.get().grundstueck());
+        staedte.speichern();
+        Leben l = leben.get(s.besitzer());
+        if (l != null) {
+            l.figuren.removeIf(f -> {
+                if (!f.b.id().equals(id)) return false;
+                f.entfernen();
+                return true;
+            });
+        }
+        return true;
+    }
+
+    // ---- Takt ---------------------------------------------------------------------------------------
+
+    @Override
+    public void run() {
+        tick++;
+        if (!aktiv) return;
+        if (tick % 20 == 0) aktualisieren();
+        for (Leben l : leben.values()) {
+            for (Figur f : l.figuren) f.tick();
+        }
+    }
+
+    private void aktualisieren() {
+        World w = staedte.welt();
+        if (w == null) return;
+        for (Player p : w.getPlayers()) {
+            Optional<StadtService.Lage> lage = staedte.lage(p.getLocation());
+            if (lage.isEmpty() || lage.get().stadt() == null || !StadtLayout.inStadt(lage.get().x(), lage.get().z())) continue;
+            Stadt s = lage.get().stadt();
+            Leben l = leben.computeIfAbsent(s.besitzer(), k -> new Leben(s));
+            l.zuletzt = tick;
+            if (p.getUniqueId().equals(s.besitzer())) {
+                l.bezug = p.getUniqueId();
+                if (tick % 1200 == 20 || l.neu) einzugPruefen(s, p);
+            } else if (l.bezug == null || Bukkit.getPlayer(l.bezug) == null) {
+                l.bezug = p.getUniqueId();
+            }
+            l.neu = false;
+        }
+        for (Iterator<Leben> it = leben.values().iterator(); it.hasNext(); ) {
+            Leben l = it.next();
+            if (tick - l.zuletzt > LEERE) {
+                l.figuren.forEach(Figur::entfernen);
+                it.remove();
+                continue;
+            }
+            l.abgleichen();
+            l.hindernisse.values().removeIf(bis -> bis < tick);
+        }
+        gespraech.entrySet().removeIf(e -> {
+            Player p = Bukkit.getPlayer(e.getKey());
+            return p == null || !dialogs.inDialog(p);
+        });
+    }
+
+    /** Alle Figuren entfernen (Neuladen, Serverstopp). */
+    public void entfernenAlle() {
+        leben.values().forEach(l -> l.figuren.forEach(Figur::entfernen));
+        leben.clear();
+        gespraech.clear();
+    }
+
+    // ---- Gespräche ----------------------------------------------------------------------------------
+
+    public boolean istBewohner(Entity e) {
+        return e.getPersistentDataContainer().has(tag, PersistentDataType.STRING);
+    }
+
+    private Optional<Figur> figurVon(Entity e) {
+        String wert = e.getPersistentDataContainer().get(tag, PersistentDataType.STRING);
+        if (wert == null) return Optional.empty();
+        String[] teile = wert.split("/", 2);
+        try {
+            Leben l = leben.get(UUID.fromString(teile[0]));
+            if (l == null || teile.length < 2) return Optional.empty();
+            return l.figuren.stream().filter(f -> f.b.id().equals(teile[1]) && e.getUniqueId().equals(f.entity)).findFirst();
+        } catch (IllegalArgumentException ex) {
+            return Optional.empty();
+        }
+    }
+
+    /** Ein Spieler klickt einen Nachbarn an. */
+    public void ansprechen(Player p, Entity e) {
+        Optional<Figur> of = figurVon(e);
+        if (of.isEmpty()) {
+            e.remove();
+            return;
+        }
+        Figur f = of.get();
+        Bewohner b = f.b;
+        NpcDefinition npc = b.npc();
+        Moment m = zeit.moment(p);
+        LocalDate heute = m.gameDay();
+        Spielstand st = staende.get(p);
+        Spielstand.Beziehung bz = st.beziehung(b.id());
+        boolean kennt = prefs.flag(p, "getroffen." + npc.id());
+        String id;
+        if (f.zustand == Zustand.DAHEIM && !b.charakter().wach(f.leben.moment().hour())) {
+            id = zufall(b.dialog("schlaf"), b.dialog("schlaf.2"), b.dialog("schlaf.3"));
+        } else {
+            if (!bz.heuteGesprochen(heute)) {
+                bz.gesprochen(heute);
+                bz.plus(1);
+            }
+            String wunsch = bz.wunsch(heute);
+            if (kennt && Freundschaft.stufe(bz.punkte()) > bz.gefeiert()) {
+                id = b.dialog("freunde");
+            } else if (wunsch != null && !bz.wunschErfuellt(heute) && finde(p.getInventory(), wunsch) >= 0) {
+                id = b.dialog("wunsch.fertig");
+            } else {
+                id = dialogs.greeting(p, npc).orElse(b.dialog("gruss"));
+            }
+        }
+        f.redet = p.getUniqueId();
+        gespraech.put(p.getUniqueId(), f);
+        f.schauen(p);
+        dialogs.start(p, id, npc, e, vars(f, bz, heute));
+    }
+
+    private String zufall(String... ids) {
+        List<String> da = new ArrayList<>();
+        for (String id : ids) {
+            if (dialogs.dialogs().containsKey(id)) da.add(id);
+        }
+        return da.isEmpty() ? ids[0] : da.get(ThreadLocalRandom.current().nextInt(da.size()));
+    }
+
+    private Map<String, String> vars(Figur f, Spielstand.Beziehung bz, LocalDate heute) {
+        Map<String, String> v = new HashMap<>();
+        v.put("spruch", f.b.spruch());
+        v.put("freundschaft", Freundschaft.name(bz.punkte()));
+        v.put("herzen", Freundschaft.herzen(bz.punkte()));
+        v.put("wunsch", bz.wunsch(heute) != null ? bz.wunschText() : "etwas Schönes");
+        v.put("belohnung", Eicheln.format(bz.wunschLohn()));
+        List<String> andere = f.leben.figuren.stream().filter(o -> o != f).map(o -> o.b.name()).toList();
+        v.put("nachbar", andere.isEmpty() ? "Mira" : andere.get(ThreadLocalRandom.current().nextInt(andere.size())));
+        v.put("meine_stadt", f.leben.stadt.name());
+        return v;
+    }
+
+    /** Dialog-Aktion {@code bewohner:<was>} im Gespräch mit einem Nachbarn. */
+    public void aktion(Player p, String was) {
+        Figur f = gespraech.get(p.getUniqueId());
+        if (f == null) {
+            log.warning("Dialog-Aktion bewohner:" + was + " ohne Gespräch mit einem Nachbarn");
+            return;
+        }
+        Bewohner b = f.b;
+        LocalDate heute = zeit.moment(p).gameDay();
+        Spielstand.Beziehung bz = staende.get(p).beziehung(b.id());
+        switch (was) {
+            case "geschenk" -> geschenk(p, f, bz, heute);
+            case "wunsch" -> wunschFragen(p, f, bz, heute);
+            case "wunsch-abgeben" -> wunschAbgeben(p, f, bz, heute);
+            case "dankeschoen" -> dankeschoen(p, f, bz);
+            default -> log.warning("Dialog-Aktion bewohner: unbekannt: " + was);
+        }
+    }
+
+    private void geschenk(Player p, Figur f, Spielstand.Beziehung bz, LocalDate heute) {
+        Bewohner b = f.b;
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        if (hand.getType().isAir() || items.isGui(hand)) {
+            dialogs.redirect(p, b.dialog("geschenk.keins"));
+            return;
+        }
+        if (bz.heuteBeschenkt(heute)) {
+            dialogs.redirect(p, b.dialog("geschenk.schon"));
+            return;
+        }
+        Optional<ItemDef> def = items.def(hand);
+        Geschmack.Art art = def.map(Geschmack::art).orElseGet(() -> Geschmack.art(hand.getType().getKey().getKey()));
+        int wert = def.map(Geschmack::wert).orElseGet(() -> Geschmack.wert(hand.getType().getKey().getKey()));
+        Geschmack.Reaktion r = Geschmack.bewerten(b.charakter(), art, wert);
+        hand.setAmount(hand.getAmount() - 1);
+        p.getInventory().setItemInMainHand(hand.getAmount() <= 0 ? null : hand);
+        bz.beschenkt(heute);
+        bz.plus(r.punkte);
+        if (r == Geschmack.Reaktion.TOLL) {
+            Entity e = f.entity();
+            if (e != null) e.getWorld().spawnParticle(Particle.HEART, e.getLocation().add(0, 2.1, 0), 5, 0.3, 0.2, 0.3);
+        }
+        dialogs.redirect(p, b.dialog("geschenk." + r.id()));
+    }
+
+    private void wunschFragen(Player p, Figur f, Spielstand.Beziehung bz, LocalDate heute) {
+        Bewohner b = f.b;
+        if (bz.wunschErfuellt(heute)) {
+            dialogs.redirect(p, b.dialog("wunsch.erledigt"));
+            return;
+        }
+        if (bz.wunsch(heute) != null) {
+            dialogs.setVar(p, "wunsch", bz.wunschText());
+            dialogs.setVar(p, "belohnung", Eicheln.format(bz.wunschLohn()));
+            dialogs.redirect(p, b.dialog("wunsch.offen"));
+            return;
+        }
+        if (bz.heuteGefragt(heute)) {
+            dialogs.redirect(p, b.dialog("wunsch.keiner"));
+            return;
+        }
+        SplittableRandom r = new SplittableRandom(p.getUniqueId().getLeastSignificantBits() ^ b.id().hashCode() ^ heute.toEpochDay());
+        Optional<Wunsch> w = r.nextInt(100) < 70 ? Wunsch.waehlen(b.charakter(), kandidaten(heute), r) : Optional.empty();
+        if (w.isEmpty()) {
+            bz.wunsch(heute, null, null, 0);
+            dialogs.redirect(p, b.dialog("wunsch.keiner"));
+            return;
+        }
+        bz.wunsch(heute, w.get().key(), w.get().text(), w.get().belohnung());
+        dialogs.setVar(p, "wunsch", w.get().text());
+        dialogs.setVar(p, "belohnung", Eicheln.format(w.get().belohnung()));
+        dialogs.redirect(p, b.dialog("wunsch"));
+    }
+
+    /** Fische und Insekten, die es diesen Monat gibt, dazu Blumen und Essen. */
+    private List<Wunsch> kandidaten(LocalDate heute) {
+        List<Wunsch> liste = new ArrayList<>(Wunsch.ALLTAG);
+        int monat = heute.getMonthValue();
+        for (Kreatur.Art art : Kreatur.Art.values()) {
+            for (Kreatur k : catalog.kreaturen(art)) {
+                if (!Verfuegbarkeit.imMonat(k, monat, sued)) continue;
+                int preis = catalog.item(k.id()).map(ItemDef::preis).orElse(500);
+                liste.add(new Wunsch(ItemFactory.NS + ":" + k.id(), k.mitArtikelAkk(),
+                        art == Kreatur.Art.FISCH ? "fisch" : "insekt", Wunsch.belohnung(preis)));
+            }
+        }
+        return liste;
+    }
+
+    private void wunschAbgeben(Player p, Figur f, Spielstand.Beziehung bz, LocalDate heute) {
+        String key = bz.wunsch(heute);
+        int slot = key == null ? -1 : finde(p.getInventory(), key);
+        if (bz.wunschErfuellt(heute)) {
+            dialogs.redirect(p, f.b.dialog("wunsch.erledigt"));
+            return;
+        }
+        if (slot < 0) {
+            dialogs.redirect(p, f.b.dialog(key == null ? "wunsch.keiner" : "wunsch.offen"));
+            return;
+        }
+        ItemStack st = p.getInventory().getItem(slot);
+        st.setAmount(st.getAmount() - 1);
+        p.getInventory().setItem(slot, st.getAmount() <= 0 ? null : st);
+        bz.wunschErfuellt();
+        bz.plus(3);
+        geld.geben(p, bz.wunschLohn());
+        dialogs.setVar(p, "wunsch", bz.wunschText());
+        dialogs.setVar(p, "belohnung", Eicheln.format(bz.wunschLohn()));
+        Entity e = f.entity();
+        if (e != null) e.getWorld().spawnParticle(Particle.HEART, e.getLocation().add(0, 2.1, 0), 4, 0.3, 0.2, 0.3);
+    }
+
+    private void dankeschoen(Player p, Figur f, Spielstand.Beziehung bz) {
+        int stufe = Freundschaft.stufe(bz.punkte());
+        if (stufe <= bz.gefeiert()) return;
+        bz.gefeiert(stufe);
+        List<String> liste = f.b.charakter().dankeschoen();
+        if (!liste.isEmpty()) {
+            String eintrag = liste.get(ThreadLocalRandom.current().nextInt(liste.size()));
+            String[] teile = eintrag.trim().split("\\s+");
+            Material mat = Material.matchMaterial(teile[0]);
+            int menge = teile.length > 1 && teile[1].matches("[0-9]{1,2}") ? Math.max(1, Math.min(64, Integer.parseInt(teile[1]))) : 1;
+            if (mat != null && mat.isItem() && !mat.isAir()) geben.accept(p, new ItemStack(mat, menge));
+            else log.warning("bewohner.yml: dankeschoen \"" + eintrag + "\" ist kein Gegenstand");
+        }
+        geld.geben(p, 300L * stufe);
+        dialogs.setVar(p, "freundschaft", Freundschaft.name(bz.punkte()));
+        dialogs.setVar(p, "herzen", Freundschaft.herzen(bz.punkte()));
+    }
+
+    /** Fach mit dem gewünschten Gegenstand ("pfotenhain:hecht" oder "minecraft:poppy"), sonst -1. */
+    private int finde(PlayerInventory inv, String key) {
+        boolean eigen = key.startsWith(ItemFactory.NS + ":");
+        String id = key.substring(key.indexOf(':') + 1);
+        Material mat = eigen ? null : Material.matchMaterial(key);
+        ItemStack[] inhalt = inv.getStorageContents();
+        for (int i = 0; i < inhalt.length; i++) {
+            ItemStack st = inhalt[i];
+            if (st == null || st.getType().isAir()) continue;
+            if (eigen ? items.is(st, id) : st.getType() == mat && items.id(st).isEmpty()) return i;
+        }
+        return -1;
+    }
+
+    // ---- Abfragen für Befehle -----------------------------------------------------------------------
+
+    /** Nachbarn einer Stadt mit der Freundschaft zum Spieler, für /pfote bewohner. */
+    public List<String> liste(Stadt s, Player p) {
+        Spielstand st = staende.get(p);
+        List<String> zeilen = new ArrayList<>();
+        for (Stadt.Nachbar n : s.nachbarn()) {
+            katalog.bewohner(n.id()).ifPresent(b -> {
+                int punkte = st.beziehungen().containsKey(b.id()) ? st.beziehung(b.id()).punkte() : 0;
+                zeilen.add(BewohnerKatalog.kurz(b) + "  " + Freundschaft.herzen(punkte) + "  " + Freundschaft.name(punkte));
+            });
+        }
+        return zeilen;
+    }
+
+    // ---- Eine Stadt, solange jemand drin ist ---------------------------------------------------------
+
+    private final class Leben {
+        final Stadt stadt;
+        final StadtLayout layout;
+        final Wege wege;
+        final int mx;
+        final int mz;
+        final List<Figur> figuren = new ArrayList<>();
+        /** Felder, auf denen gebaut wurde: Schlüssel → gemerkt bis Tick. */
+        final Map<Long, Long> hindernisse = new HashMap<>();
+        final Wege.Hindernis hindernis;
+        long zuletzt;
+        UUID bezug;
+        boolean neu = true;
+
+        Leben(Stadt stadt) {
+            this.stadt = stadt;
+            this.layout = staedte.layout(stadt);
+            this.wege = new Wege(layout);
+            this.mx = stadt.zelle().mitteX();
+            this.mz = stadt.zelle().mitteZ();
+            this.hindernis = (x, z) -> {
+                Long bis = hindernisse.get(schluessel(x, z));
+                return bis != null && bis > tick;
+            };
+            abgleichen();
+        }
+
+        /** Wer eingezogen oder ausgezogen ist, erscheint oder verschwindet. */
+        void abgleichen() {
+            List<Stadt.Nachbar> soll = stadt.nachbarn();
+            figuren.removeIf(f -> {
+                boolean weg = soll.stream().noneMatch(n -> n.id().equals(f.b.id()));
+                if (weg) f.entfernen();
+                return weg;
+            });
+            for (Stadt.Nachbar n : soll) {
+                if (n.grundstueck() >= layout.grundstuecke().size()) continue;
+                if (figuren.stream().anyMatch(f -> f.b.id().equals(n.id()))) continue;
+                katalog.bewohner(n.id()).ifPresentOrElse(b -> figuren.add(new Figur(this, b, n.grundstueck())),
+                        () -> log.warning("Stadt " + stadt.name() + ": unbekannter Nachbar " + n.id() + " (fehlt in bewohner.yml)"));
+            }
+        }
+
+        Moment moment() {
+            Player p = bezug == null ? null : Bukkit.getPlayer(bezug);
+            return p != null ? zeit.moment(p) : zeit.moment(zeit.clock().now());
+        }
+
+        World welt() {
+            return staedte.welt();
+        }
+
+        long schluessel(int x, int z) {
+            return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+        }
+
+        /** Steht in der echten Welt etwas im Weg? (nur in geladenen Chunks; sonst gilt der Plan) */
+        boolean frei(int x, int z) {
+            World w = welt();
+            int wx = mx + x;
+            int wz = mz + z;
+            if (w == null || !w.isChunkLoaded(wx >> 4, wz >> 4)) return true;
+            int y = (int) Math.ceil(layout.gehY(x, z) - 0.01);
+            Block fuss = w.getBlockAt(wx, y, wz);
+            return fuss.isPassable() && fuss.getRelative(0, 1, 0).isPassable() && !fuss.getRelative(0, -1, 0).isPassable();
+        }
+    }
+
+    // ---- Ein Nachbar ----------------------------------------------------------------------------------
+
+    private final class Figur {
+        final Leben leben;
+        final Bewohner b;
+        final int grundstueck;
+        final SplittableRandom zufall;
+        Zustand zustand = Zustand.STEHT;
+        Ziel ziel = Ziel.ORT;
+        Punkt zielFeld;
+        Gang gang;
+        double x;
+        double y;
+        double z;
+        float yaw;
+        long bis;
+        long gedankeBis;
+        UUID entity;
+        UUID redet;
+        int fehlversuche;
+
+        Figur(Leben leben, Bewohner b, int grundstueck) {
+            this.leben = leben;
+            this.b = b;
+            this.grundstueck = grundstueck;
+            this.zufall = new SplittableRandom(b.id().hashCode() * 31L + leben.stadt.besitzer().hashCode() + System.nanoTime());
+            if (b.charakter().wach(leben.moment().hour())) {
+                // Die Stadt wacht auf: alle sind schon irgendwo unterwegs
+                Punkt start = leben.layout.grundstueckTuer(grundstueck);
+                Punkt wo = leben.wege.zufallsOrt(Wege.Ort.WIESE, start, zufall).orElse(start);
+                setzen(wo);
+                warten(40, 300);
+            } else {
+                nachHause();
+            }
+        }
+
+        Entity entity() {
+            Entity e = entity == null ? null : Bukkit.getEntity(entity);
+            return e != null && e.isValid() ? e : null;
+        }
+
+        void entfernen() {
+            Entity e = entity();
+            if (e != null) e.remove();
+            entity = null;
+        }
+
+        void tick() {
+            Entity e = sichtbar();
+            if (redet != null) {
+                Player p = Bukkit.getPlayer(redet);
+                if (p == null || !dialogs.inDialog(p)) {
+                    redet = null;
+                    if (zustand == Zustand.STEHT) bis = Math.max(bis, tick + 40);
+                } else {
+                    if (tick % 4 == 0) schauen(p);
+                    return;
+                }
+            }
+            if (gedankeBis > 0 && tick >= gedankeBis) {
+                gedankeBis = 0;
+                if (e instanceof Mannequin m) m.setDescription(beschreibung());
+            }
+            switch (zustand) {
+                case DAHEIM -> daheim(e);
+                case STEHT -> {
+                    if (tick >= bis) entscheiden();
+                    else if (tick % 10 == 0) umschauen(e);
+                    if (tick % 200 == 0 && zufall.nextInt(4) == 0) gedanke(e);
+                }
+                case GEHT -> gehen(e);
+            }
+        }
+
+        private void daheim(Entity e) {
+            boolean wach = b.charakter().wach(leben.moment().hour());
+            if (tick % 40 == 0 && e instanceof Mannequin m && !wach && gedankeBis == 0) {
+                m.setDescription(Component.text("Zzz …", GEDANKE));
+            }
+            if (tick < bis || tick % 20 != 0) {
+                if (tick % 10 == 0) umschauen(e);
+                return;
+            }
+            if (!wach || regenPause()) {
+                bis = tick + 1200;
+                return;
+            }
+            // raus aus dem Haus
+            setzen(leben.layout.grundstueckTuer(grundstueck));
+            yaw = 0f;
+            if (e instanceof Mannequin m) m.setDescription(beschreibung());
+            warten(20, 60);
+        }
+
+        private boolean regenPause() {
+            Moment m = leben.moment();
+            if (m.weather() == WeatherForecast.Weather.KLAR) return false;
+            String c = b.charakter().id();
+            return (c.equals("schick") || c.equals("gemuetlich")) && zufall.nextInt(3) > 0;
+        }
+
+        private void entscheiden() {
+            if (!b.charakter().wach(leben.moment().hour())) {
+                losgehen(leben.layout.grundstueckTuer(grundstueck), Ziel.HEIM);
+                return;
+            }
+            if (regenPause()) {
+                losgehen(leben.layout.grundstueckTuer(grundstueck), Ziel.PAUSE);
+                return;
+            }
+            String ort = gewichtet(b.charakter().orte());
+            if (ort.equals("zuhause")) {
+                losgehen(leben.layout.grundstueckTuer(grundstueck), Ziel.PAUSE);
+                return;
+            }
+            Punkt von = feld();
+            Punkt nach = switch (ort) {
+                case "nachbarn" -> {
+                    List<Figur> andere = leben.figuren.stream().filter(o -> o != this).toList();
+                    if (andere.isEmpty()) yield leben.wege.zufallsOrt(Wege.Ort.PLATZ, von, zufall).orElse(null);
+                    Punkt t = leben.layout.grundstueckTuer(andere.get(zufall.nextInt(andere.size())).grundstueck);
+                    yield new Punkt(t.x() + zufall.nextInt(-2, 3), t.z() + zufall.nextInt(1, 3));
+                }
+                case "besuch" -> {
+                    Punkt t = leben.layout.hausTuer();
+                    yield new Punkt(t.x() + zufall.nextInt(-3, 4), t.z() + zufall.nextInt(1, 4));
+                }
+                default -> leben.wege.zufallsOrt(Wege.Ort.valueOf(ort.toUpperCase(Locale.ROOT)), von, zufall).orElse(null);
+            };
+            if (nach == null) {
+                warten(60, 140);
+                return;
+            }
+            losgehen(nach, Ziel.ORT);
+        }
+
+        private String gewichtet(Map<String, Integer> gewichte) {
+            int summe = gewichte.values().stream().mapToInt(Integer::intValue).sum();
+            if (summe <= 0) return "wiese";
+            int wurf = zufall.nextInt(summe);
+            for (Map.Entry<String, Integer> e : gewichte.entrySet()) {
+                wurf -= e.getValue();
+                if (wurf < 0) return e.getKey();
+            }
+            return "wiese";
+        }
+
+        private void losgehen(Punkt nach, Ziel art) {
+            List<Punkt> weg = leben.wege.suchen(feld(), nach, leben.hindernis);
+            if (weg.size() < 2) {
+                if (art != Ziel.ORT && weg.size() == 1) {
+                    ziel = art;
+                    ankommen();
+                    return;
+                }
+                if (++fehlversuche > 4 && art != Ziel.ORT) {
+                    // kein Weg nach Hause: einfach heimgehen
+                    fehlversuche = 0;
+                    ziel = art;
+                    ankommen();
+                    return;
+                }
+                warten(60, 160);
+                return;
+            }
+            fehlversuche = 0;
+            gang = new Gang(weg);
+            zielFeld = weg.getLast();
+            ziel = art;
+            zustand = Zustand.GEHT;
+        }
+
+        private void gehen(Entity e) {
+            double[] vor = gang.voraus(0.7);
+            int vx = (int) Math.floor(vor[0]);
+            int vz = (int) Math.floor(vor[1]);
+            Punkt jetzt = feld();
+            if ((vx != jetzt.x() || vz != jetzt.z()) && !leben.frei(vx, vz)) {
+                leben.hindernisse.put(leben.schluessel(vx, vz), tick + HINDERNIS_DAUER);
+                setzen(jetzt);
+                if (zielFeld != null) losgehen(zielFeld, ziel);
+                else warten(40, 100);
+                return;
+            }
+            gang.schritt(tempo());
+            x = leben.mx + gang.x();
+            z = leben.mz + gang.z();
+            double zielY = leben.layout.gehY((int) Math.floor(gang.x()), (int) Math.floor(gang.z()));
+            y += Math.max(-0.25, Math.min(0.25, zielY - y));
+            yaw = gang.blick();
+            if (e != null) {
+                e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+                if (e instanceof LivingEntity le) le.setBodyYaw(yaw);
+            }
+            if (gang.fertig()) ankommen();
+        }
+
+        private double tempo() {
+            return switch (b.charakter().id()) {
+                case "sportlich" -> 0.15;
+                case "gemuetlich" -> 0.075;
+                case "froehlich" -> 0.12;
+                default -> 0.1;
+            };
+        }
+
+        private void ankommen() {
+            gang = null;
+            switch (ziel) {
+                case HEIM -> nachHause();
+                case PAUSE -> {
+                    nachHause();
+                    bis = tick + 20L * zufall.nextInt(45, 120);
+                }
+                case ORT -> {
+                    zustand = Zustand.STEHT;
+                    warten(300, 900);
+                    if (zufall.nextInt(3) == 0) gedanke(entity());
+                }
+            }
+        }
+
+        /** Ins Häuschen, mitten auf den Teppich. */
+        private void nachHause() {
+            Location drin = staedte.nachbarDrinnen(leben.stadt, grundstueck);
+            x = drin.getX();
+            y = drin.getY();
+            z = drin.getZ();
+            yaw = 0f;
+            zustand = Zustand.DAHEIM;
+            bis = tick + 200;
+            Entity e = entity();
+            if (e != null) e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+        }
+
+        private void setzen(Punkt p) {
+            x = leben.mx + p.x() + 0.5;
+            z = leben.mz + p.z() + 0.5;
+            y = leben.layout.gehY(p.x(), p.z());
+            zustand = Zustand.STEHT;
+            Entity e = entity();
+            if (e != null) e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+        }
+
+        private void warten(int min, int max) {
+            zustand = Zustand.STEHT;
+            bis = tick + zufall.nextInt(min, max + 1);
+        }
+
+        /** Das Feld im Stadtplan, auf dem man gerade steht (daheim: vor der Tür). */
+        Punkt feld() {
+            if (zustand == Zustand.DAHEIM) return leben.layout.grundstueckTuer(grundstueck);
+            return new Punkt((int) Math.floor(x) - leben.mx, (int) Math.floor(z) - leben.mz);
+        }
+
+        void schauen(Player p) {
+            Entity e = entity();
+            if (e == null) return;
+            Vector dir = p.getEyeLocation().toVector().subtract(e.getLocation().add(0, 1.62, 0).toVector());
+            float ya = (float) Math.toDegrees(Math.atan2(-dir.getX(), dir.getZ()));
+            float pi = (float) Math.toDegrees(-Math.atan2(dir.getY(), Math.hypot(dir.getX(), dir.getZ())));
+            e.setRotation(ya, Math.max(-30f, Math.min(30f, pi)));
+        }
+
+        private void umschauen(Entity e) {
+            if (e == null) return;
+            Player naechster = null;
+            double best = 6 * 6;
+            for (Player p : e.getLocation().getNearbyPlayers(6)) {
+                double d = p.getLocation().distanceSquared(e.getLocation());
+                if (d < best) {
+                    best = d;
+                    naechster = p;
+                }
+            }
+            if (naechster != null) schauen(naechster);
+            else if (zufall.nextInt(12) == 0) e.setRotation(yaw + zufall.nextInt(-50, 51), 0f);
+        }
+
+        private void gedanke(Entity e) {
+            if (!(e instanceof Mannequin m) || b.charakter().gedanken().isEmpty()) return;
+            String text = b.charakter().gedanken().get(zufall.nextInt(b.charakter().gedanken().size()))
+                    .replace("{spruch}", b.spruch());
+            m.setDescription(Component.text(text, GEDANKE));
+            gedankeBis = tick + 80;
+            if (b.charakter().id().equals("froehlich")) {
+                m.getWorld().spawnParticle(Particle.NOTE, m.getLocation().add(0, 2.2, 0), 1, 0.2, 0.1, 0.2, 1.0);
+            }
+        }
+
+        private Component beschreibung() {
+            return Component.text(b.art() + " · " + b.charakter().name(), GEDANKE);
+        }
+
+        /** Erzeugt die Figur, sobald ihr Chunk geladen ist. */
+        private Entity sichtbar() {
+            Entity e = entity();
+            if (e != null) return e;
+            entity = null;
+            World w = leben.welt();
+            if (w == null || !w.isChunkLoaded((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4)) return null;
+            Mannequin m = w.spawn(new Location(w, x, y, z, yaw, 0f), Mannequin.class, mq -> {
+                mq.setPersistent(false);
+                mq.setInvulnerable(true);
+                mq.setImmovable(true);
+                mq.setGravity(false);
+                mq.setSilent(true);
+                mq.customName(Component.text(b.name(), TextColor.fromHexString(b.farbe())));
+                mq.setCustomNameVisible(true);
+                mq.setDescription(zustand == Zustand.DAHEIM && !b.charakter().wach(leben.moment().hour())
+                        ? Component.text("Zzz …", GEDANKE) : beschreibung());
+                mq.setProfile(ResolvableProfile.resolvableProfile()
+                        .skinPatch(s -> s.body(Key.key("pfotenhain", "entity/npc/" + b.id()))
+                                .model(b.schmal() ? PlayerTextures.SkinModel.SLIM : PlayerTextures.SkinModel.CLASSIC))
+                        .build());
+                mq.getPersistentDataContainer().set(tag, PersistentDataType.STRING, leben.stadt.besitzer() + "/" + b.id());
+            });
+            entity = m.getUniqueId();
+            return m;
+        }
+    }
+
+    /** Für Tests und /pfote bewohner: wer wohnt wo (Stadtname → Namen). */
+    public Map<String, List<String>> uebersicht() {
+        Map<String, List<String>> m = new java.util.TreeMap<>();
+        for (Stadt s : staedte.alle()) {
+            m.put(s.name(), s.nachbarn().stream().map(n -> katalog.bewohner(n.id()).map(Bewohner::name).orElse(n.id()))
+                    .sorted(Comparator.naturalOrder()).toList());
+        }
+        return m;
+    }
+}

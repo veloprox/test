@@ -1,0 +1,209 @@
+# Sportliche Nachbarn (Flitz, Kora): immer in Bewegung, laut, ehrgeizig, ehrlich begeistert.
+# Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
+
+bewohner.sportlich.kennenlernen:
+  seiten:
+    - "Hey, hey! Du musst {spieler} sein! Ich bin {npc}! Gerade eingezogen und schon zwei Runden um den Platz gelaufen, {spruch}!"
+    - "Ich trainiere jeden Tag. Laufen, Springen, Dehnen. Und dann noch mal Laufen. {sonne}"
+    - "{meine_stadt} ist perfekt dafür! Der Strand ist super zum Sprinten und der Fluss super zum Abkühlen."
+    - "Wenn du mal mittrainieren willst: Ich bin früh wach. Sehr früh. Bis bald, {spieler}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss:
+  seiten:
+    - "Yo, {spieler}! Schon aufgewärmt? Nein? Dann machen wir zehn Hampelmänner. Los, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.2:
+  seiten:
+    - "Ich bin heute schon dreimal bis zum Bahnhof und zurück gelaufen. Rekord, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.3:
+  seiten:
+    - "Hey! Fühl mal meinen Arm! Hart wie ein Stein. Na ja. Wie ein weicher Stein. Ich arbeite dran."
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.morgen:
+  seiten:
+    - "Guten Morgen! Der frühe Vogel fängt den Wurm, und der frühe {npc} läuft fünf Runden, {spruch}! {sonne}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.abend:
+  seiten:
+    - "{gruss}! Abendtraining ist das beste Training. Die Luft ist kühl und keiner sieht, wenn man aus der Puste ist."
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.nacht:
+  seiten:
+    - "Psst … ich sollte eigentlich schlafen. Muskeln wachsen im Schlaf. Aber ich bin so aufgedreht! {mond}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.regen:
+  seiten:
+    - "Regen? Na und! Laufen im Regen macht doppelt so viel Spaß. Und man spart sich die Dusche, {spruch}! {regen}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.schnee:
+  seiten:
+    - "Schnee! Weißt du, wie gut Schneeschaufeln für die Arme ist? Ich mach heute Schneeschaufel-Training! {schnee}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.sommer:
+  seiten:
+    - "Sommer heißt Strandtraining! Sand ist super, da muss man sich doppelt anstrengen, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.winter:
+  seiten:
+    - "Brrr! Bei der Kälte muss man sich bewegen. Wer stillsteht, friert fest. Also: Hüpfen, {spieler}! Hüpfen!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.kirschbluete:
+  seiten:
+    - "Kirschblütenlauf! Einmal unter allen Kirschbäumen durch. Die Blüten im Fell sind meine Medaillen! {blume}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.fragen:
+  seiten:
+    - text: "Was steht an, {spieler}? Kurz und knackig, ich hab noch Training!"
+      auswahl:
+        - text: "Lass uns plaudern!"
+          weiter: [bewohner.sportlich.plaudern.1, bewohner.sportlich.plaudern.2, bewohner.sportlich.plaudern.3,
+                   bewohner.sportlich.plaudern.4, bewohner.sportlich.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Tschüss!"
+          weiter: bewohner.sportlich.tschuess
+
+bewohner.sportlich.fragen.noch:
+  seiten:
+    - text: "Noch was? Ich kann auch beim Reden auf der Stelle laufen. Siehst du? Geht prima!"
+      auswahl:
+        - text: "Noch ein bisschen plaudern"
+          weiter: [bewohner.sportlich.plaudern.1, bewohner.sportlich.plaudern.2, bewohner.sportlich.plaudern.3,
+                   bewohner.sportlich.plaudern.4, bewohner.sportlich.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Bis bald!"
+          weiter: bewohner.sportlich.tschuess
+
+bewohner.sportlich.plaudern.1:
+  seiten:
+    - "Ich hab {nachbar} zu einem Wettrennen herausgefordert. Die Antwort war: Nein danke. Feigling, {spruch}!"
+    - "Okay, vielleicht frag ich morgen noch mal. Und übermorgen."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.2:
+  seiten:
+    - "Weißt du, was das beste Essen nach dem Training ist? Fisch! Viel Eiweiß. Angelst du gern? {fisch}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.3:
+  seiten:
+    - "Mein Trainingsplan: Morgens laufen, mittags springen, abends laufen. Nachts träume ich vom Laufen, {spruch}."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.4:
+  seiten:
+    - "Insekten fangen ist auch Sport! Anschleichen, warten, zack! Schnell sein ist alles. Und nicht rennen. Das ist das Schwierige."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.5:
+  seiten:
+    - "Du bist echt in Form, {spieler}! Wie du jeden Tag durch die Stadt flitzt. Ich hab dich beobachtet. Respekt, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.keins:
+  seiten:
+    - "Geschenk? Ich seh nix! Halt es einfach in der Hand, wenn du mich ansprichst. Zack, fertig!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.schon:
+  seiten:
+    - "Ey, du hast mir heute schon was geschenkt! Ein Geschenk pro Tag, so wie ein Training pro Tag. Mindestens."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.toll:
+  seiten:
+    - "WAS?! Das ist ja der Hammer! Damit trainiere ich ab sofort jeden Tag! Danke, {spieler}, {spruch}! {herz}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.gut:
+  seiten:
+    - "Hey, das ist cool! Danke dir! Das kommt gleich neben meine Hanteln, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.naja:
+  seiten:
+    - "Oh. Danke. Ich weiß zwar nicht, wie man damit trainiert, aber mir fällt schon was ein."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.baeh:
+  seiten:
+    - "Äh … okay. Das ist … nicht so mein Ding. Aber danke, dass du an mich gedacht hast. Glaub ich."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch:
+  seiten:
+    - text: "Ein Wunsch? Klar! Ich bräuchte {wunsch}. Für meine Ernährung. Schaffst du das? Gibt {belohnung} {eichel}!"
+      auswahl:
+        - text: "Klar, mach ich!"
+          weiter: bewohner.sportlich.wunsch.ja
+        - text: "Mal sehen."
+          weiter: bewohner.sportlich.wunsch.vielleicht
+
+bewohner.sportlich.wunsch.ja:
+  seiten:
+    - "Das ist die richtige Einstellung! Auf die Plätze, fertig, los, {spruch}!"
+  danach: bewohner.sportlich.tschuess
+
+bewohner.sportlich.wunsch.vielleicht:
+  seiten:
+    - "Kein Problem! Aber denk dran: Heute ist der beste Tag, um etwas zu schaffen!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch.offen:
+  seiten:
+    - "Und? Hast du {wunsch}? Ich warte schon, und ich hab dabei 50 Kniebeugen gemacht!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch.keiner:
+  seiten:
+    - "Wünsche? Nee! Heute hab ich alles: Sonne, Beine und Laune. Mehr braucht man nicht, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch.erledigt:
+  seiten:
+    - "Du hast mir heute doch schon geholfen! Ruh dich aus. Erholung gehört auch zum Training!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch.fertig:
+  seiten:
+    - text: "Ist das {wunsch}? Wahnsinn, du hast es geschafft! Neuer Rekord!"
+      aktion: bewohner:wunsch-abgeben
+    - "Hier, {belohnung} {eichel}! Du bist ein echter Champion, {spruch}! {stern}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.freunde:
+  seiten:
+    - text: "{spieler}! Weißt du was? Wir sind jetzt {freundschaft}! Das ist besser als jede Medaille! {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Hier, das ist für dich! Damit du immer fit bleibst, {spruch}! {geschenk}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.tschuess:
+  seiten:
+    - "Bis später! Ich lauf noch eine Runde. Oder fünf, {spruch}!"
+
+bewohner.sportlich.schlaf:
+  seiten:
+    - "Zzz … noch eine Runde … zzz … Ziel … in Sicht … zzz …"
+
+bewohner.sportlich.schlaf.2:
+  seiten:
+    - "Hmm … wer da? {spieler}? Psst, ich lade gerade meine Muskeln auf. Morgen früh wieder, ja? Zzz …"

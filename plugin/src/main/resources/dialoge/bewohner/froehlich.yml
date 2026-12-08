@@ -1,0 +1,208 @@
+# Fröhliche Nachbarn (Funkel, Wuschel): aufgedreht, begeisterungsfähig, singen und tanzen gern.
+# Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
+
+bewohner.froehlich.kennenlernen:
+  seiten:
+    - "Hiii! Du bist {spieler}, oder? Oder?! Ich bin {npc}! Ich wohne jetzt hier! Ist das nicht SUPER, {spruch}?!"
+    - "Ich liebe Musik, Blumen, Schmetterlinge und neue Freunde! Also dich! Ab jetzt sind wir Freunde, ja? {herz}"
+    - "{meine_stadt} ist so hübsch! Der Fluss glitzert, die Blumen duften … ich könnte den ganzen Tag tanzen!"
+    - "Komm mich besuchen, ja? Ich hab eine Musikbox! Wir machen Party! Juhuuu! {note}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss:
+  seiten:
+    - "{spieler}! {spieler}! Hallo! Ich hab dich schon von Weitem gesehen und mich so gefreut, {spruch}!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.2:
+  seiten:
+    - "La-la-laaa ♪ Oh, hallo! Ich hab gerade ein Lied über {meine_stadt} erfunden! Es hat schon drei Töne!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.3:
+  seiten:
+    - "Weißt du was? Heute ist ein ganz besonderer Tag! Warum? Weil du da bist, {spruch}! {stern}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.morgen:
+  seiten:
+    - "Guten Mooorgen! Die Vögel singen, die Sonne lacht, und ich bin schon seit Stunden wach! {sonne}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.abend:
+  seiten:
+    - "{gruss}! Der Himmel ist ganz rosa! Wie Zuckerwatte! Ich will Zuckerwatte, {spruch}!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.nacht:
+  seiten:
+    - "Psst! Ich kann nicht schlafen! Die Sterne sind zu schön! Lass uns Sternschnuppen zählen! {mond}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.regen:
+  seiten:
+    - "Regen! Pfützen! Weißt du, wie viel Spaß Pfützenhüpfen macht? Platsch, {spruch}! {regen}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.schnee:
+  seiten:
+    - "Schnee! Schnee! SCHNEE! Lass uns einen Schneemann bauen! Oder zwei! Oder eine ganze Schneefamilie! {schnee}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.sommer:
+  seiten:
+    - "Sommer! Eis, Strand, Glühwürmchen! Ich liebe den Sommer! Und den Winter! Und alle anderen auch, {spruch}!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.winter:
+  seiten:
+    - "Brrr, ist das kalt! Aber egal! Ich tanze einfach, dann wird mir warm! Tanz mit, {spieler}!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.kirschbluete:
+  seiten:
+    - "Die Kirschbäume blühen! Alles ist rosa! Ich drehe mich im Kreis, bis mir schwindelig wird, {spruch}! {blume}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.fragen:
+  seiten:
+    - text: "Was machen wir, {spieler}? Alles ist toll mit dir!"
+      auswahl:
+        - text: "Lass uns plaudern!"
+          weiter: [bewohner.froehlich.plaudern.1, bewohner.froehlich.plaudern.2, bewohner.froehlich.plaudern.3,
+                   bewohner.froehlich.plaudern.4, bewohner.froehlich.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Tschüss!"
+          weiter: bewohner.froehlich.tschuess
+
+bewohner.froehlich.fragen.noch:
+  seiten:
+    - text: "Noch was? Noch was? Ich hab so viel Energie!"
+      auswahl:
+        - text: "Noch ein bisschen plaudern"
+          weiter: [bewohner.froehlich.plaudern.1, bewohner.froehlich.plaudern.2, bewohner.froehlich.plaudern.3,
+                   bewohner.froehlich.plaudern.4, bewohner.froehlich.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Bis bald!"
+          weiter: bewohner.froehlich.tschuess
+
+bewohner.froehlich.plaudern.1:
+  seiten:
+    - "Ich hab {nachbar} heute ein Lied vorgesungen! Ganz laut! Danach war es sehr still. Ich glaube, das war Begeisterung, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.2:
+  seiten:
+    - "Schmetterlinge sind die schönsten Insekten der Welt! Sie tanzen beim Fliegen. Genau wie ich! {kaefer}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.3:
+  seiten:
+    - "Wenn ich groß bin, werde ich ein Star! Mit Bühne und Lichtern! … Ich bin schon groß? Dann werde ich es eben jetzt! {stern}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.4:
+  seiten:
+    - "Ich hab heute einen Blumenkranz gebastelt! Er ist ein bisschen schief. Aber schief ist das neue Gerade, {spruch}! {blume}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.5:
+  seiten:
+    - "Weißt du, was ich an dir am meisten mag, {spieler}? Alles! Okay, das war geschummelt. Aber es stimmt, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.keins:
+  seiten:
+    - "Ein Geschenk?! Wo, wo, wo? Oh … deine Pfoten sind leer. Halt es in der Hand, wenn du mich ansprichst!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.schon:
+  seiten:
+    - "Noch eins?! Du bist so lieb! Aber heb es für morgen auf, dann freu ich mich zweimal, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.toll:
+  seiten:
+    - "AAAH! Das ist das tollste Geschenk der Welt! Des Universums! Ich muss gleich tanzen, {spruch}! {herz}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.gut:
+  seiten:
+    - "Ooh, das ist hübsch! Danke, danke, danke, {spieler}! {stern}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.naja:
+  seiten:
+    - "Oh! Ein … Ding! Danke! Ich weiß noch nicht, was ich damit mache, aber es wird bestimmt lustig!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.baeh:
+  seiten:
+    - "Oh. Oh nein. Das ist … nicht so hübsch. Aber du meintest es lieb! Das zählt! Glaub ich …"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch:
+  seiten:
+    - text: "Oh ja! Ich wünsche mir {wunsch}! Bringst du mir das? Bitte, bitte! Du bekommst {belohnung} {eichel}!"
+      auswahl:
+        - text: "Klar, mach ich!"
+          weiter: bewohner.froehlich.wunsch.ja
+        - text: "Mal sehen."
+          weiter: bewohner.froehlich.wunsch.vielleicht
+
+bewohner.froehlich.wunsch.ja:
+  seiten:
+    - "Juhuuu! Ich freu mich so! Ich warte hier und hüpfe solange, {spruch}!"
+  danach: bewohner.froehlich.tschuess
+
+bewohner.froehlich.wunsch.vielleicht:
+  seiten:
+    - "Okay! Vielleicht ist auch schön! Vielleicht ist fast ja, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch.offen:
+  seiten:
+    - "Hast du {wunsch} schon gefunden? Ich bin sooo gespannt! Ich kann gar nicht stillstehen!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch.keiner:
+  seiten:
+    - "Heute wünsch ich mir nur, dass du gute Laune hast! Und die hast du ja, oder? ODER? {sonne}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch.erledigt:
+  seiten:
+    - "Du hast mir heute schon einen Wunsch erfüllt! Ich bin immer noch ganz hibbelig deswegen, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch.fertig:
+  seiten:
+    - text: "Ist das … ist das {wunsch}?! Für MICH?! Du bist der Wahnsinn!"
+      aktion: bewohner:wunsch-abgeben
+    - "Hier, {belohnung} {eichel}! Und eine Umarmung! Eine unsichtbare! Spürst du sie, {spruch}? {herz}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.freunde:
+  seiten:
+    - text: "{spieler}! Weißt du, was wir jetzt sind? {freundschaft}! Ich könnte platzen vor Freude! {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Ich hab dir was gekauft! Na ja, gefunden. Na ja, egal! Es ist für dich, {spruch}! {geschenk}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.tschuess:
+  seiten:
+    - "Tschüssi, {spieler}! Bis gleich! Oder bis später! Hauptsache bald, {spruch}!"
+
+bewohner.froehlich.schlaf:
+  seiten:
+    - "Zzz … la-la-laaa … zzz … Zugabe … zzz …"
+
+bewohner.froehlich.schlaf.2:
+  seiten:
+    - "Hmm? Ist schon Morgen? Nein? Dann … zzz … gute Nacht, {spieler} … zzz …"

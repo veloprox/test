@@ -76,8 +76,12 @@ public final class StadtSchutz implements Listener {
         Long vorher = letzterHinweis.get(p.getUniqueId());
         if (vorher == null || jetzt - vorher > 2500) {
             letzterHinweis.put(p.getUniqueId(), jetzt);
-            String wer = staedte.stadtBei(l).map(s -> s.besitzerName() + " und Freunde").orElse("die Verwaltung");
-            p.sendActionBar(Component.text("Hier dürfen nur " + wer + " etwas verändern.", HINWEIS));
+            if (staedte.aufGrundstueck(l)) {
+                p.sendActionBar(Component.text("Das ist das Grundstück eines Nachbarn. Hier bleibt alles, wie es ist.", HINWEIS));
+            } else {
+                String wer = staedte.stadtBei(l).map(s -> s.besitzerName() + " und Freunde").orElse("die Verwaltung");
+                p.sendActionBar(Component.text("Hier dürfen nur " + wer + " etwas verändern.", HINWEIS));
+            }
         }
         return false;
     }

@@ -1,0 +1,209 @@
+# Schicke Nachbarn (Viola, Odette): elegant, ein bisschen eingebildet, lieben Glanz und Stil,
+# meinen es aber gut. Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
+
+bewohner.schick.kennenlernen:
+  seiten:
+    - "Oh! Du musst {spieler} sein. Enchanté! Ich bin {npc}. Ja, DIE {npc}. Ich bin gerade eingezogen, {spruch}."
+    - "Mein Häuschen ist noch etwas schlicht. Aber keine Sorge: Ich habe Geschmack für zwei."
+    - "Ich liebe alles, was glänzt. Edelsteine, Blumen, gute Musik. Und natürlich mich selbst im Spiegel. {stern}"
+    - "Du darfst mich gern besuchen. Klopf vorher. Und putz dir die Pfoten ab, {spruch}."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss:
+  seiten:
+    - "Ah, {spieler}! Du siehst heute … interessant aus. Das ist ein Kompliment, {spruch}!"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.2:
+  seiten:
+    - "Ich habe heute drei Stunden für meine Frisur gebraucht. Merkt man das? Natürlich merkt man das."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.3:
+  seiten:
+    - "{meine_stadt} hat wirklich Potenzial. Mit ein paar Blumen mehr und etwas mehr Glanz wäre es perfekt, {spruch}."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.morgen:
+  seiten:
+    - "Guten Morgen. Bitte nicht so genau hinsehen, ich bin noch nicht ganz … zurechtgemacht."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.abend:
+  seiten:
+    - "{gruss}, {spieler}. Der Abend ist die eleganteste Tageszeit. Das Licht schmeichelt allen. Besonders mir."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.nacht:
+  seiten:
+    - "So spät noch unterwegs? Ich auch. Unter Sternen spaziert man stilvoller, {spruch}. {mond}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.regen:
+  seiten:
+    - "Regen! Mein Fell! Meine Frisur! Hätte ich doch nur einen Schirm in Seide … {regen}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.schnee:
+  seiten:
+    - "Schnee steht mir ausgezeichnet. Weiß ist eine sehr dankbare Farbe, {spruch}. {schnee}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.sommer:
+  seiten:
+    - "Im Sommer trage ich nur leichte Stoffe. Und eine große Sonnenbrille. Stil kennt keine Hitze. {sonne}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.winter:
+  seiten:
+    - "Ein flauschiger Schal, ein warmer Kakao und ein Platz am Fenster. So überlebt man den Winter mit Stil."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.kirschbluete:
+  seiten:
+    - "Kirschblüten! Endlich ist die Natur so elegant wie ich. Na ja. Fast, {spruch}. {blume}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.fragen:
+  seiten:
+    - text: "Nun, {spieler}? Was kann ich für dich tun?"
+      auswahl:
+        - text: "Lass uns plaudern!"
+          weiter: [bewohner.schick.plaudern.1, bewohner.schick.plaudern.2, bewohner.schick.plaudern.3,
+                   bewohner.schick.plaudern.4, bewohner.schick.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Tschüss!"
+          weiter: bewohner.schick.tschuess
+
+bewohner.schick.fragen.noch:
+  seiten:
+    - text: "Sonst noch etwas? Meine Zeit ist kostbar. Aber für dich nehme ich sie mir."
+      auswahl:
+        - text: "Noch ein bisschen plaudern"
+          weiter: [bewohner.schick.plaudern.1, bewohner.schick.plaudern.2, bewohner.schick.plaudern.3,
+                   bewohner.schick.plaudern.4, bewohner.schick.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Bis bald!"
+          weiter: bewohner.schick.tschuess
+
+bewohner.schick.plaudern.1:
+  seiten:
+    - "Hast du gesehen, was {nachbar} heute trägt? Mutig. Sehr mutig. Ich würde es nie tragen."
+    - "Aber {nachbar} kann so etwas tragen. Ich gönne es von Herzen, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.2:
+  seiten:
+    - "Ich sammle Edelsteine. Amethyste sind meine Lieblinge. Sie funkeln so schön lila, wie ein Abendhimmel. {stern}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.3:
+  seiten:
+    - "Ein Platz voller Blumen, ein bisschen Musik, Laternen am Abend … So stelle ich mir die perfekte Stadt vor. {note}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.4:
+  seiten:
+    - "Insekten? Igitt! Diese Beinchen! Bring mir bitte nie eins mit. Es sei denn, es ist ein sehr hübscher Schmetterling."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.5:
+  seiten:
+    - "Weißt du, {spieler}, du hast eigentlich sehr guten Geschmack. Du bist ja auch mit mir befreundet, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.keins:
+  seiten:
+    - "Ein Geschenk? Wie reizend! Aber wo ist es? Halte es in der Hand, wenn du mich ansprichst."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.schon:
+  seiten:
+    - "Noch eins? Du verwöhnst mich! Aber eins am Tag ist eleganter. Bewahr es für morgen auf, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.toll:
+  seiten:
+    - "Oh là là! Das ist ja exquisit! Du hast wirklich Stil, {spieler}! Ich bin ganz gerührt, {spruch}! {herz}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.gut:
+  seiten:
+    - "Wie aufmerksam! Das bekommt einen Ehrenplatz in meiner Vitrine, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.naja:
+  seiten:
+    - "Oh. Wie … praktisch. Danke. Ich finde bestimmt einen Platz dafür. Irgendwo. Hinten."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.baeh:
+  seiten:
+    - "Mon Dieu! Was ist DAS denn? … Ich nehme es an. Aus reiner Höflichkeit, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch:
+  seiten:
+    - text: "Ein Wunsch? Ich wünsche mir {wunsch}. Das würde mein Zuhause verschönern. Dafür gibt es {belohnung} {eichel}."
+      auswahl:
+        - text: "Klar, mach ich!"
+          weiter: bewohner.schick.wunsch.ja
+        - text: "Mal sehen."
+          weiter: bewohner.schick.wunsch.vielleicht
+
+bewohner.schick.wunsch.ja:
+  seiten:
+    - "Wunderbar! Ich wusste doch, dass auf dich Verlass ist, {spruch}."
+  danach: bewohner.schick.tschuess
+
+bewohner.schick.wunsch.vielleicht:
+  seiten:
+    - "Mal sehen? Nun gut. Gute Dinge brauchen ihre Zeit. Aber nicht zu viel Zeit."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch.offen:
+  seiten:
+    - "Und, {spieler}? {wunsch}? Ich habe schon einen hübschen Platz dafür ausgesucht, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch.keiner:
+  seiten:
+    - "Heute bin ich wunschlos glücklich. Ich habe ja schon alles. Vor allem Stil, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch.erledigt:
+  seiten:
+    - "Du hast mir heute schon einen Wunsch erfüllt. Ich will ja nicht maßlos wirken."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch.fertig:
+  seiten:
+    - text: "Ist das … {wunsch}? Für mich? Exquisit! Einfach exquisit!"
+      aktion: bewohner:wunsch-abgeben
+    - "Hier, {belohnung} {eichel} für dich. Du hast dir jede einzelne verdient, {spruch}. {stern}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.freunde:
+  seiten:
+    - text: "{spieler}, ich muss dir etwas gestehen: Wir sind jetzt {freundschaft}. Das sage ich nicht zu allen! {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Hier, ein kleines Präsent. Mit Stil ausgesucht, versteht sich, {spruch}. {geschenk}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.tschuess:
+  seiten:
+    - "Au revoir, {spieler}! Und denk dran: Haltung bewahren, {spruch}!"
+
+bewohner.schick.schlaf:
+  seiten:
+    - "Zzz … Schönheitsschlaf … bitte nicht stören … zzz …"
+
+bewohner.schick.schlaf.2:
+  seiten:
+    - "Wie bitte? Um diese Zeit? Ohne Termin? Komm morgen wieder, {spieler}. Zzz …"

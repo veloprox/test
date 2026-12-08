@@ -3,6 +3,7 @@ package dev.pfotenhain.spieler;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
@@ -19,6 +20,7 @@ public final class Spielstand {
     private long eicheln;
     private final Map<String, Integer> sammlung = new TreeMap<>();
     private final Map<String, Integer> rekord = new TreeMap<>();
+    private final Map<String, Beziehung> beziehungen = new TreeMap<>();
     private boolean dirty;
 
     public Spielstand(UUID uuid, String name) {
@@ -85,6 +87,102 @@ public final class Spielstand {
         return rekord.getOrDefault(id, 0);
     }
 
+    /** Wie gut man sich mit einem Nachbarn versteht (wird beim ersten Zugriff angelegt). */
+    public Beziehung beziehung(String bewohner) {
+        return beziehungen.computeIfAbsent(bewohner, k -> new Beziehung());
+    }
+
+    public Map<String, Beziehung> beziehungen() {
+        return Collections.unmodifiableMap(beziehungen);
+    }
+
+    /** Freundschaft mit einem Nachbarn und was heute schon war (Gespräch, Geschenk, Wunsch). */
+    public final class Beziehung {
+        private int punkte;
+        private int gefeiert;
+        private LocalDate gesprochen;
+        private LocalDate beschenkt;
+        private String wunsch;
+        private String wunschText;
+        private int wunschLohn;
+        private LocalDate wunschTag;
+        private boolean wunschErfuellt;
+
+        public int punkte() {
+            return punkte;
+        }
+
+        public void plus(int n) {
+            punkte = Math.max(0, punkte + n);
+            dirty = true;
+        }
+
+        /** Höchste Freundschaftsstufe, für die es schon ein Dankeschön gab. */
+        public int gefeiert() {
+            return gefeiert;
+        }
+
+        public void gefeiert(int stufe) {
+            gefeiert = stufe;
+            dirty = true;
+        }
+
+        public boolean heuteGesprochen(LocalDate heute) {
+            return heute.equals(gesprochen);
+        }
+
+        public void gesprochen(LocalDate heute) {
+            gesprochen = heute;
+            dirty = true;
+        }
+
+        public boolean heuteBeschenkt(LocalDate heute) {
+            return heute.equals(beschenkt);
+        }
+
+        public void beschenkt(LocalDate heute) {
+            beschenkt = heute;
+            dirty = true;
+        }
+
+        /** Der Wunsch von heute ("pfotenhain:hecht"), sonst null. */
+        public String wunsch(LocalDate heute) {
+            return heute.equals(wunschTag) ? wunsch : null;
+        }
+
+        public String wunschText() {
+            return wunschText == null ? "" : wunschText;
+        }
+
+        public int wunschLohn() {
+            return wunschLohn;
+        }
+
+        /** Wurde heute schon nach einem Wunsch gefragt (egal ob es einen gab)? */
+        public boolean heuteGefragt(LocalDate heute) {
+            return heute.equals(wunschTag);
+        }
+
+        public boolean wunschErfuellt(LocalDate heute) {
+            return heute.equals(wunschTag) && wunschErfuellt;
+        }
+
+        /** Merkt sich den Wunsch des Tages; key null = heute kein Wunsch. */
+        public void wunsch(LocalDate heute, String key, String text, int lohn) {
+            wunschTag = heute;
+            wunsch = key;
+            wunschText = text;
+            wunschLohn = lohn;
+            wunschErfuellt = false;
+            dirty = true;
+        }
+
+        public void wunschErfuellt() {
+            wunschErfuellt = true;
+            dirty = true;
+        }
+    }
+
     public boolean dirty() {
         return dirty;
     }
@@ -100,6 +198,20 @@ public final class Spielstand {
         y.set("eicheln", eicheln);
         sammlung.forEach((k, v) -> y.set("sammlung." + k, v));
         rekord.forEach((k, v) -> y.set("rekord." + k, v));
+        beziehungen.forEach((k, b) -> {
+            String p = "beziehung." + k + ".";
+            y.set(p + "punkte", b.punkte);
+            if (b.gefeiert > 0) y.set(p + "gefeiert", b.gefeiert);
+            if (b.gesprochen != null) y.set(p + "gesprochen", b.gesprochen.toString());
+            if (b.beschenkt != null) y.set(p + "beschenkt", b.beschenkt.toString());
+            if (b.wunschTag != null) {
+                y.set(p + "wunsch.tag", b.wunschTag.toString());
+                y.set(p + "wunsch.key", b.wunsch);
+                y.set(p + "wunsch.text", b.wunschText);
+                y.set(p + "wunsch.lohn", b.wunschLohn);
+                y.set(p + "wunsch.erfuellt", b.wunschErfuellt);
+            }
+        });
         return y;
     }
 
@@ -114,6 +226,32 @@ public final class Spielstand {
         if (r != null) {
             for (String k : r.getKeys(false)) s.rekord.put(k, r.getInt(k));
         }
+        ConfigurationSection bz = y.getConfigurationSection("beziehung");
+        if (bz != null) {
+            for (String k : bz.getKeys(false)) {
+                ConfigurationSection c = bz.getConfigurationSection(k);
+                if (c == null) continue;
+                Beziehung b = s.beziehung(k);
+                b.punkte = Math.max(0, c.getInt("punkte"));
+                b.gefeiert = c.getInt("gefeiert");
+                b.gesprochen = datum(c.getString("gesprochen"));
+                b.beschenkt = datum(c.getString("beschenkt"));
+                b.wunschTag = datum(c.getString("wunsch.tag"));
+                b.wunsch = c.getString("wunsch.key");
+                b.wunschText = c.getString("wunsch.text");
+                b.wunschLohn = c.getInt("wunsch.lohn");
+                b.wunschErfuellt = c.getBoolean("wunsch.erfuellt");
+            }
+        }
+        s.dirty = false;
         return s;
+    }
+
+    private static LocalDate datum(String s) {
+        try {
+            return s == null ? null : LocalDate.parse(s);
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
     }
 }

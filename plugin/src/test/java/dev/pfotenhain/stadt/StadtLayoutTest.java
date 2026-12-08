@@ -229,6 +229,11 @@ class StadtLayoutTest {
         for (int dz = -3; dz <= 3; dz++) {
             for (int dx = -3; dx <= 3; dx++) punkt(img, h.x() + dx, h.z() + dz, 0, 0xC0503A, px);
         }
+        for (StadtLayout.Punkt g : l.grundstuecke()) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int dx = -2; dx <= 2; dx++) punkt(img, g.x() + dx, g.z() + dz, 0, 0xE0A040, px);
+            }
+        }
         for (StadtLayout.Punkt g : l.grabstellen(LocalDate.of(2026, 12, 7), 4)) punkt(img, g.x(), g.z(), 1, 0x6A4020, px);
         int gr = StadtLayout.GRENZE;
         for (int k = -gr; k <= gr; k++) {

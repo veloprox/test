@@ -36,6 +36,10 @@ public final class StadtLayout {
     public static final int GLEIS = -79;
     /** Halbe Größe des Grundstücks fürs Haus (13 × 13). */
     public static final int HAUS_RAND = 6;
+    /** Halbe Größe eines Grundstücks für Nachbarn (11 × 11); das Häuschen darauf misst 5 × 5. */
+    public static final int GRUND_RAND = 5;
+    /** So viele Grundstücke für Nachbarn bekommt eine Stadt (höchstens). */
+    public static final int GRUNDSTUECKE = 6;
 
     public enum Feld {
         GRAS, WALD, SAND, PLATZ, BAHNSTEIG, GLEIS, RAMPE, FLUSS, TEICH, MEER;
@@ -135,6 +139,9 @@ public final class StadtLayout {
     private final double[] flussX = new double[S];
     private final double[] flussB = new double[S];
     private final List<Punkt> grabKandidaten = new ArrayList<>();
+    private final List<Punkt> grundstuecke = new ArrayList<>();
+    /** Wo Bewohner nicht gehen: Stämme, Zäune, Laternen, Bänke, Hauswände. */
+    private final boolean[] gesperrt = new boolean[S * S];
     private int seite;
     private int platzZ;
     private int wasserfallZ;
@@ -273,6 +280,60 @@ public final class StadtLayout {
         return blumen;
     }
 
+    /** Mitten der Grundstücke für Nachbarn. Darauf steht ein 5 × 5-Häuschen mit Tür nach Süden. */
+    public List<Punkt> grundstuecke() {
+        return Collections.unmodifiableList(grundstuecke);
+    }
+
+    /** Vor der Haustür auf Grundstück i (Blick nach Norden). */
+    public Punkt grundstueckTuer(int i) {
+        Punkt g = grundstuecke.get(i);
+        return new Punkt(g.x(), g.z() + 3);
+    }
+
+    /** Auf welchem Grundstück für Nachbarn der Punkt liegt (Index), sonst -1. */
+    public int grundstueckBei(int x, int z) {
+        for (int i = 0; i < grundstuecke.size(); i++) {
+            Punkt g = grundstuecke.get(i);
+            if (Math.abs(x - g.x()) <= GRUND_RAND && Math.abs(z - g.z()) <= GRUND_RAND) return i;
+        }
+        return -1;
+    }
+
+    /**
+     * Kann ein Bewohner hier spazieren? Gras, Platz, Strand, Bahnsteig, Rampen und Brücken ja;
+     * Wasser, Wald, Gleise, Stämme, Zäune und Hauswände nein. Was Spieler später bauen, weiß der
+     * Plan nicht: Das merkt der Spaziergänger unterwegs.
+     */
+    public boolean begehbar(int x, int z) {
+        if (!imBereich(x, z) || Math.abs(x) > HALB - 1 || z <= GLEIS) return false;
+        int i = idx(x, z);
+        if (gesperrt[i]) return false;
+        return switch (Feld.values()[feld[i]]) {
+            case GRAS, PLATZ, SAND, BAHNSTEIG, RAMPE -> true;
+            case FLUSS -> bruecke(i);
+            default -> false;
+        };
+    }
+
+    /** y, auf dem man hier steht (Treppenstufen zählen halb, Brücken liegen auf BODEN). */
+    public double gehY(int x, int z) {
+        int i = idx(x, z);
+        if (feld[i] == Feld.FLUSS.ordinal()) return BODEN + 1;
+        int h = hoehe[i];
+        for (Stueck s : stuecke.getOrDefault(i, List.of())) {
+            if (s.y() == h + 1 && s.block().contains("_stairs")) return h + 1.5;
+        }
+        return h + 1;
+    }
+
+    private boolean bruecke(int i) {
+        for (Stueck s : stuecke.getOrDefault(i, List.of())) {
+            if (s.y() == BODEN && s.block().equals("minecraft:spruce_planks")) return true;
+        }
+        return false;
+    }
+
     /** Die Grabstellen eines Tages: gleich für alle, die an dem Tag in die Stadt kommen. */
     public List<Punkt> grabstellen(LocalDate tag, int anzahl) {
         SplittableRandom r = new SplittableRandom(seed ^ (tag.toEpochDay() * 0x9E3779B97F4A7C15L));
@@ -313,10 +374,12 @@ public final class StadtLayout {
         rampenBauen();
         brueckenBauen();
         haus(r);
+        grundstuecke(new SplittableRandom(seed * 0x2545F4914F6CDD1DL + 17));
         teiche(r, n);
         baeume(r, n);
         blumen(r);
         grabKandidatenSammeln();
+        sperren();
     }
 
     /** Verlauf des Flusses: von der Quelle auf der Anhöhe in Schlangenlinien bis ins Meer. */
@@ -681,6 +744,99 @@ public final class StadtLayout {
             }
         }
         return true;
+    }
+
+    /**
+     * Grundstücke für Nachbarn rund um den Dorfplatz: eben, trocken, mit Abstand zueinander, zum
+     * Haus und zum Platz. Vorne zwei Pfosten mit Laternen, hinten zwei Pfosten.
+     */
+    private void grundstuecke(SplittableRandom r) {
+        for (int versuch = 0; versuch < 3000 && grundstuecke.size() < GRUNDSTUECKE; versuch++) {
+            double a = r.nextDouble() * Math.PI * 2;
+            int d = r.nextInt(17, 64);
+            int gx = (int) Math.round(Math.cos(a) * d);
+            int gz = platzZ + (int) Math.round(Math.sin(a) * d * 0.8);
+            if (!grundstueckPasst(gx, gz)) continue;
+            grundstuecke.add(new Punkt(gx, gz));
+            int h = hoehe(gx, gz);
+            for (int dz = -GRUND_RAND - 1; dz <= GRUND_RAND + 1; dz++) {
+                for (int dx = -GRUND_RAND - 1; dx <= GRUND_RAND + 1; dx++) {
+                    int i = idx(gx + dx, gz + dz);
+                    reserviert[i] = true;
+                    if (Math.abs(dx) <= GRUND_RAND && Math.abs(dz) <= GRUND_RAND) {
+                        stuecke.remove(i);
+                        setze(i, Feld.GRAS, h, Boden.GRAS, Boden.ERDE);
+                    }
+                }
+            }
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    int i = idx(gx + sx * GRUND_RAND, gz + sz * GRUND_RAND);
+                    stueck(i, h + 1, "minecraft:spruce_fence");
+                    if (sz > 0) stueck(i, h + 2, "minecraft:lantern[hanging=false]");
+                }
+            }
+        }
+    }
+
+    private boolean grundstueckPasst(int gx, int gz) {
+        if (Math.hypot(gx, gz - platzZ) < 17 || Math.hypot(gx - hausX, gz - hausZ) < 17) return false;
+        for (Punkt g : grundstuecke) {
+            if (g.abstand(gx, gz) < 2 * GRUND_RAND + 5) return false;
+        }
+        int h = hoehe(gx, gz);
+        if (h != BODEN && h != OBEN) return false;
+        for (int dz = -GRUND_RAND - 3; dz <= GRUND_RAND + 3; dz++) {
+            for (int dx = -GRUND_RAND - 3; dx <= GRUND_RAND + 3; dx++) {
+                int x = gx + dx;
+                int z = gz + dz;
+                if (!imBereich(x, z) || Math.abs(x) > HALB - 3) return false;
+                Feld f = feld(x, z);
+                boolean innen = Math.abs(dx) <= GRUND_RAND + 1 && Math.abs(dz) <= GRUND_RAND + 1;
+                if (innen && (f != Feld.GRAS || hoehe(x, z) != h || reserviert(x, z))) return false;
+                if (f.nass() || f == Feld.RAMPE || f == Feld.SAND || f == Feld.WALD || f == Feld.GLEIS) return false;
+            }
+        }
+        // Vor der Tür muss es weitergehen: drei Reihen ebenes Gras nach Süden
+        for (int dz = GRUND_RAND + 1; dz <= GRUND_RAND + 3; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                if (hoehe(gx + dx, gz + dz) != h || reserviert(gx + dx, gz + dz)) return false;
+            }
+        }
+        return true;
+    }
+
+    /** Sperrt für Spaziergänge, was im Weg steht. */
+    private void sperren() {
+        for (Baum b : baeume) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    if (imBereich(b.x() + dx, b.z() + dz)) gesperrt[idx(b.x() + dx, b.z() + dz)] = true;
+                }
+            }
+        }
+        for (Map.Entry<Integer, List<Stueck>> e : stuecke.entrySet()) {
+            int i = e.getKey();
+            for (Stueck s : e.getValue()) {
+                if (s.y() <= hoehe[i]) continue;
+                String b = s.block();
+                boolean treppeAufRampe = b.contains("_stairs") && feld[i] == Feld.RAMPE.ordinal();
+                if (b.contains("fence") || b.contains("lantern") || (b.contains("_stairs") && !treppeAufRampe)) {
+                    gesperrt[i] = true;
+                }
+            }
+        }
+        rechteck(hausX - 3, hausZ - 3, hausX + 3, hausZ + 3);
+        for (Punkt g : grundstuecke) rechteck(g.x() - 2, g.z() - 2, g.x() + 2, g.z() + 2);
+        rechteck(-3, GLEIS + 1, 3, GLEIS + 5);
+    }
+
+    private void rechteck(int x1, int z1, int x2, int z2) {
+        for (int z = z1; z <= z2; z++) {
+            for (int x = x1; x <= x2; x++) {
+                if (imBereich(x, z)) gesperrt[idx(x, z)] = true;
+            }
+        }
     }
 
     private void teiche(SplittableRandom r, Rauschen n) {

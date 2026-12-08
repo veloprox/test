@@ -1,10 +1,15 @@
 package dev.pfotenhain.stadt;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -42,6 +47,10 @@ public final class Stadt {
         }
     }
 
+    /** Ein eingezogener Nachbar: wer, auf welchem Grundstück (Index im Stadtplan) und seit wann. */
+    public record Nachbar(String id, int grundstueck, LocalDate seit) {
+    }
+
     private final UUID besitzer;
     private final Parzellen.Zelle zelle;
     private final LocalDate gegruendet;
@@ -54,6 +63,8 @@ public final class Stadt {
     private String dach;
     private String wand;
     private LocalDate grabTag;
+    private final List<Nachbar> nachbarn = new ArrayList<>();
+    private LocalDate letzterEinzug;
 
     public Stadt(UUID besitzer, String besitzerName, String name, Parzellen.Zelle zelle, LocalDate gegruendet,
                  Tor tor, String dach, String wand) {
@@ -169,6 +180,79 @@ public final class Stadt {
         grabTag = tag;
         gegraben.clear();
         gegraben.addAll(stellen);
+    }
+
+    public synchronized List<Nachbar> nachbarn() {
+        return List.copyOf(nachbarn);
+    }
+
+    public synchronized Optional<Nachbar> nachbar(String id) {
+        return nachbarn.stream().filter(n -> n.id().equals(id)).findFirst();
+    }
+
+    /** Das erste freie Grundstück unter {@code anzahl} vorhandenen, sonst -1. */
+    public synchronized int freiesGrundstueck(int anzahl) {
+        for (int i = 0; i < anzahl; i++) {
+            int g = i;
+            if (nachbarn.stream().noneMatch(n -> n.grundstueck() == g)) return i;
+        }
+        return -1;
+    }
+
+    public synchronized void einziehen(Nachbar n) {
+        nachbarn.removeIf(alt -> alt.id().equals(n.id()) || alt.grundstueck() == n.grundstueck());
+        nachbarn.add(n);
+        letzterEinzug = n.seit();
+    }
+
+    public synchronized boolean ausziehen(String id) {
+        return nachbarn.removeIf(n -> n.id().equals(id));
+    }
+
+    /** Wann zuletzt jemand eingezogen ist (null = noch nie). */
+    public synchronized LocalDate letzterEinzug() {
+        return letzterEinzug;
+    }
+
+    /** Für staedte.yml: [{id, grundstueck, seit}, …]. */
+    public synchronized List<Map<String, Object>> nachbarnAlsListe() {
+        List<Map<String, Object>> liste = new ArrayList<>();
+        for (Nachbar n : nachbarn) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", n.id());
+            m.put("grundstueck", n.grundstueck());
+            m.put("seit", n.seit().toString());
+            liste.add(m);
+        }
+        return liste;
+    }
+
+    /** Liest die Nachbarn aus staedte.yml. Kaputte Einträge werden übersprungen, ein kaputtes Datum ersetzt. */
+    public static List<Nachbar> nachbarnAusListe(List<Map<?, ?>> liste, LocalDate ersatzDatum) {
+        List<Nachbar> out = new ArrayList<>();
+        for (Map<?, ?> m : liste) {
+            Object wer = m.get("id");
+            Object g = m.get("grundstueck");
+            if (wer == null || wer.toString().isBlank() || !(g instanceof Number n) || n.intValue() < 0) continue;
+            LocalDate seit = datum(m.get("seit") == null ? null : m.get("seit").toString());
+            out.add(new Nachbar(wer.toString(), n.intValue(), seit == null ? ersatzDatum : seit));
+        }
+        return out;
+    }
+
+    /** "2026-12-08" oder null bei leer oder kaputt. */
+    public static LocalDate datum(String s) {
+        try {
+            return s == null ? null : LocalDate.parse(s);
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    synchronized void nachbarnLaden(List<Nachbar> liste, LocalDate letzter) {
+        nachbarn.clear();
+        nachbarn.addAll(liste);
+        letzterEinzug = letzter;
     }
 
     /** Aus dem Spielernamen wird ein Stadtname: "Fuchs_42" → "Fuchshain". */

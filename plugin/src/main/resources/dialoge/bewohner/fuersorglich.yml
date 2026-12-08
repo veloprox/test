@@ -1,0 +1,209 @@
+# Fürsorgliche Nachbarn (Mathilda, Linus): warmherzig, kümmern sich um alle, lieben Tee,
+# Pflanzen und Ordnung. Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
+
+bewohner.fuersorglich.kennenlernen:
+  seiten:
+    - "Oh, hallo! Du musst {spieler} sein. Ich bin {npc} und gerade nach {meine_stadt} gezogen. Schön, dich kennenzulernen, {spruch}!"
+    - "Ich gieße gern Blumen, koche Tee und schaue, ob es allen gut geht. Dir auch? Hast du heute schon etwas gegessen?"
+    - "Wenn du mal Hilfe brauchst oder einfach plaudern möchtest: Meine Tür steht immer offen. {haus}"
+    - "Und vergiss nicht, genug zu trinken! Ich sag das zu allen. Weil es stimmt, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss:
+  seiten:
+    - "Hallo, {spieler}! Wie schön, dich zu sehen. Geht es dir gut? Du siehst ein bisschen müde aus, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.2:
+  seiten:
+    - "Ich habe heute alle Blumen auf dem Platz gegossen. Sie sahen so durstig aus. Jetzt lächeln sie wieder! {blume}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.3:
+  seiten:
+    - "Ich habe Tee gekocht. Viel zu viel Tee. Möchtest du eine Tasse? Oder fünf, {spruch}?"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.morgen:
+  seiten:
+    - "Guten Morgen, {spieler}! Hast du gut geschlafen? Ein guter Tag beginnt mit einem guten Frühstück! {sonne}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.abend:
+  seiten:
+    - "{gruss}! Mach heute nicht mehr so viel. Der Abend ist zum Ausruhen da, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.nacht:
+  seiten:
+    - "So spät noch auf den Beinen? Pass auf dich auf, im Dunkeln stolpert man leicht. Und dann ab ins Bett! {mond}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.regen:
+  seiten:
+    - "Bei dem Regen! Du wirst ja ganz nass! Komm, stell dich hier unter, bis es nachlässt, {spruch}. {regen}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.schnee:
+  seiten:
+    - "Schnee! Zieh dich warm an, hörst du? Mütze, Schal, Handschuhe. Ich hab extra welche gestrickt! {schnee}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.sommer:
+  seiten:
+    - "Bei der Hitze immer schön trinken und im Schatten bleiben! Die Blumen und ich sagen das, {spruch}. {sonne}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.winter:
+  seiten:
+    - "Im Winter koche ich jeden Tag Suppe. Wenn dir kalt ist, komm einfach vorbei. Es ist immer genug da."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.kirschbluete:
+  seiten:
+    - "Die Kirschblüten sind so zart. Ich sammle die heruntergefallenen und presse sie in einem Buch, {spruch}. {blume}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.fragen:
+  seiten:
+    - text: "Was kann ich für dich tun, {spieler}?"
+      auswahl:
+        - text: "Lass uns plaudern!"
+          weiter: [bewohner.fuersorglich.plaudern.1, bewohner.fuersorglich.plaudern.2, bewohner.fuersorglich.plaudern.3,
+                   bewohner.fuersorglich.plaudern.4, bewohner.fuersorglich.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Tschüss!"
+          weiter: bewohner.fuersorglich.tschuess
+
+bewohner.fuersorglich.fragen.noch:
+  seiten:
+    - text: "Noch etwas? Lass dir ruhig Zeit, ich hab ja den ganzen Tag."
+      auswahl:
+        - text: "Noch ein bisschen plaudern"
+          weiter: [bewohner.fuersorglich.plaudern.1, bewohner.fuersorglich.plaudern.2, bewohner.fuersorglich.plaudern.3,
+                   bewohner.fuersorglich.plaudern.4, bewohner.fuersorglich.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Bis bald!"
+          weiter: bewohner.fuersorglich.tschuess
+
+bewohner.fuersorglich.plaudern.1:
+  seiten:
+    - "Ich mache mir ein bisschen Sorgen um {nachbar}. Isst bestimmt nicht genug Gemüse."
+    - "Ich bringe nachher eine Suppe vorbei. Sag aber nichts, ja? Es soll eine Überraschung sein, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.2:
+  seiten:
+    - "Weißt du, warum ich Pflanzen so mag? Sie wachsen leise, jeden Tag ein bisschen. Wie Freundschaften. {blatt}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.3:
+  seiten:
+    - "Ich stricke gerade einen Schal. Er ist schon drei Meter lang. Ich weiß nicht mehr, für wen er war. Vielleicht für alle, {spruch}?"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.4:
+  seiten:
+    - "Mira im Rathaus arbeitet so viel! Ich hab ihr letztens Kekse gebracht. Sie hat sich so gefreut. {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.5:
+  seiten:
+    - "Du kümmerst dich so gut um {meine_stadt}, {spieler}. Aber vergiss nicht, dich auch um dich selbst zu kümmern, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.keins:
+  seiten:
+    - "Ein Geschenk? Wie lieb! Aber ich sehe gar nichts. Halte es in der Hand, wenn du mit mir sprichst."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.schon:
+  seiten:
+    - "Du hast mir heute schon etwas geschenkt! Behalte das lieber für dich. Du sollst ja auch was haben, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.toll:
+  seiten:
+    - "Oh, {spieler}! Das ist ja wundervoll! Du hast genau gewusst, was mir gefällt. Ich bin ganz gerührt, {spruch}! {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.gut:
+  seiten:
+    - "Wie aufmerksam von dir! Danke schön. Das stelle ich gleich ins Fenster, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.naja:
+  seiten:
+    - "Oh, ein Geschenk. Danke, das ist lieb. Mir fällt bestimmt noch ein, wofür ich es brauche."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.baeh:
+  seiten:
+    - "Oh … das ist … ungewöhnlich. Danke trotzdem. Ich weiß ja, dass du es gut meinst."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch:
+  seiten:
+    - text: "Ein Wunsch? Wenn es keine Umstände macht: Ich hätte gern {wunsch}. Ich gebe dir {belohnung} {eichel} dafür."
+      auswahl:
+        - text: "Klar, mach ich!"
+          weiter: bewohner.fuersorglich.wunsch.ja
+        - text: "Mal sehen."
+          weiter: bewohner.fuersorglich.wunsch.vielleicht
+
+bewohner.fuersorglich.wunsch.ja:
+  seiten:
+    - "Das ist so lieb von dir! Aber lass dir Zeit und überanstreng dich nicht, ja, {spruch}?"
+  danach: bewohner.fuersorglich.tschuess
+
+bewohner.fuersorglich.wunsch.vielleicht:
+  seiten:
+    - "Natürlich, ganz wie du magst. Es ist ja nur ein kleiner Wunsch."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch.offen:
+  seiten:
+    - "Hast du an {wunsch} gedacht? Wenn nicht, ist das auch nicht schlimm. Du hast ja viel zu tun, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch.keiner:
+  seiten:
+    - "Ich habe alles, was ich brauche. Vor allem nette Nachbarn wie dich, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch.erledigt:
+  seiten:
+    - "Du hast mir heute schon so geholfen. Jetzt ruh dich aus, ja? Das ist mein einziger Wunsch."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch.fertig:
+  seiten:
+    - text: "Oh! Ist das {wunsch}? Du hast wirklich daran gedacht. Danke, danke!"
+      aktion: bewohner:wunsch-abgeben
+    - "Hier sind {belohnung} {eichel} für dich. Und komm bald auf einen Tee vorbei, {spruch}! {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.freunde:
+  seiten:
+    - text: "{spieler}, ich bin so froh, dass du hier wohnst. Wir sind jetzt {freundschaft}, weißt du das? {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Hier, das habe ich für dich besorgt. Damit du an mich denkst, {spruch}. {geschenk}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.tschuess:
+  seiten:
+    - "Mach's gut, {spieler}! Und denk dran: genug trinken, {spruch}!"
+
+bewohner.fuersorglich.schlaf:
+  seiten:
+    - "Zzz … hast du … genug gegessen … zzz …"
+
+bewohner.fuersorglich.schlaf.2:
+  seiten:
+    - "Oh, {spieler}? So spät noch? Geh lieber schlafen, Liebes. Morgen ist auch noch ein Tag. Zzz …"

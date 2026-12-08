@@ -90,6 +90,17 @@ staedte:
   # (bis 8 Blöcke) öffnet beim Läuten den Fahrplan, genau wie die Glocke am Bahnhof jeder Stadt.
   dorf: {}
 
+bewohner:
+  # Nachbarn aus bewohner.yml ziehen in jede Stadt. Jeder bekommt ein Häuschen auf einem freien
+  # Grundstück, geht spazieren, schläft nachts und freut sich über Besuch, Geschenke und Hilfe.
+  aktiv: true
+  # So viele ziehen gleich beim Gründen ein (auch in Städte, die schon vorher gegründet wurden)
+  start: 3
+  # Danach kommt alle so viele Tage jemand Neues dazu (1 = jeden Tag, 0 = alle auf einmal)
+  einzug-alle-tage: 2
+  # Höchstens so viele Nachbarn pro Stadt (0 bis 6; jede Stadt hat 5 oder 6 Grundstücke)
+  hoechstens: 6
+
 gemuetlich:
   # In den Pfotenhain-Welten (stadt.welten und die Stadtwelt) gibt es keinen Hunger …
   kein-hunger: true

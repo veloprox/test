@@ -5,16 +5,44 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
-- Eigene Stadt, Läden und Museum: [docs/STADT.md](docs/STADT.md)
+- Eigene Stadt, Nachbarn, Läden und Museum: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Was schon drin ist
 
+### Version 0.3: Nachbarn ziehen ein
+
+| Bereich | Was es kann |
+|---|---|
+| **Nachbarn** | Zwölf eigene Furry-Nachbarn mit sechs Charakteren: gemütlich, sportlich, grummelig, schick, fröhlich und fürsorglich. Drei ziehen gleich bei der Gründung ein, danach alle paar Tage jemand Neues, bis die fünf oder sechs Grundstücke belegt sind. |
+| **Häuschen** | Jeder Nachbar bekommt ein eigenes Häuschen auf einem eingezäunten Grundstück: mit Dach- und Wandfarbe, Bett, Teppich, Lieblingsblock und Namensschild. |
+| **Tagesablauf** | Die Nachbarn spazieren auf echten Wegen durch die Stadt (über Brücken und Rampen, um alles herum, was du gebaut hast), besuchen Platz, Ufer, Strand, Bahnsteig, einander und dich. Bei Regen bleiben manche lieber daheim, nachts schlafen alle. Ab und zu denken sie laut nach. |
+| **Gespräche** | Über 200 Dialoge: Begrüßungen je nach Tageszeit, Jahreszeit und Wetter, Plaudereien, Kennenlernen, Gute-Nacht-Sätze. Jeder Charakter klingt anders. |
+| **Geschenke und Wünsche** | Einmal am Tag ein Geschenk: Jeder Charakter mag anderes. Manchmal wünscht sich jemand einen Fisch, ein Insekt, eine Blume oder etwas zu essen und zahlt dafür Eicheln. |
+| **Freundschaft** | Fünf Stufen von „Fremde“ bis „beste Freunde“. Bei jeder neuen Stufe gibt es ein Dankeschön. `/pfote bewohner` zeigt die Herzen. |
+
+Die Nachbarn:
+
+| | Nachbar | Charakter |
+|---|---|---|
+| ![](docs/bilder/broesel.png) | **Brösel**, Bär | gemütlich, mag Essen und Fisch |
+| ![](docs/bilder/bommel.png) | **Bommel**, Meerschweinchen | gemütlich, immer am Knuspern |
+| ![](docs/bilder/flitz.png) | **Flitz**, Hase | sportlich, trägt die Nummer 7 |
+| ![](docs/bilder/kora.png) | **Kora**, Känguru | sportlich, läuft am liebsten am Strand |
+| ![](docs/bilder/knorz.png) | **Knorz**, Nashorn | grummelig, liest viel und gibt es nicht zu |
+| ![](docs/bilder/hedda.png) | **Hedda**, Igel | grummelig, mit Stacheln und Strickjacke |
+| ![](docs/bilder/viola.png) | **Viola**, Katze | schick, mit Perlenkette |
+| ![](docs/bilder/odette.png) | **Odette**, Pudeldame | schick, sagt gern „voilà“ |
+| ![](docs/bilder/funkel.png) | **Funkel**, Eichhörnchen | fröhlich, mit riesigem Buschschwanz |
+| ![](docs/bilder/wuschel.png) | **Wuschel**, Alpaka | fröhlich, im Regenbogen-Poncho |
+| ![](docs/bilder/mathilda.png) | **Mathilda**, Schaf | fürsorglich, strickt für alle |
+| ![](docs/bilder/linus.png) | **Linus**, Otter | fürsorglich, mit rotem Halstuch |
+
 ### Version 0.2: Die eigene Stadt
 
-![Drei zufällige Städte](docs/bilder/staedte.png)
+![Drei zufällige Städte mit den Grundstücken der Nachbarn (orange)](docs/bilder/staedte.png)
 
 | Bereich | Was es kann |
 |---|---|
@@ -57,8 +85,8 @@ Die Figuren:
 | ![](docs/bilder/greta.png) | **Greta**, Gans | Heißluftballon zur Wolkeninsel |
 | ![](docs/bilder/zara.png) | **Zara**, Hyäne | Reisende Händlerin für „fast echte“ Schätze |
 
-Häuser zum Einrichten und Ausbauen, Post, Bewohner in der eigenen Stadt und die Wolkeninsel folgen
-in den nächsten Phasen (siehe [docs/PLAN.md](docs/PLAN.md)).
+Häuser zum Einrichten und Ausbauen, Post und die Wolkeninsel folgen in den nächsten Phasen
+(siehe [docs/PLAN.md](docs/PLAN.md)).
 
 ## Installation auf dem Server
 
@@ -105,18 +133,21 @@ eine eigene Stadt an.
 | `/pfote stadt tor offen` · `freunde` · `zu` | alle | Wer zu Besuch kommen darf |
 | `/pfote heim` · `/pfote dorf` · `/pfote besuchen <Name>` | alle | Reisen |
 | `/pfote geldbeutel` · `/pfote sammlung` | alle | Eicheln; Sammelbuch mit Fischen, Insekten und Fossilien |
+| `/pfote bewohner` | alle | Die Nachbarn der Stadt, in der du stehst (sonst deiner), mit euren Freundschaftsherzen |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
 | `/pfote npc liste` · `setzen <id>` | Admin | Figuren anzeigen und platzieren |
 | `/pfote ort setzen <id> <radius> <musik>` | Admin | Ort mit eigener Musik anlegen |
 | `/pfote jahreszeiten` · `bereich <radius>` | Admin | Stand der Jahreszeiten-Farben; Bereich um dich herum festlegen |
 | `/pfote dorf setzen` · `museum wand <art>` | Admin | Dorf festlegen; Ausstellungswand fürs Museum einrichten |
+| `/pfote bewohner liste` · `einziehen [id]` · `ausziehen <id>` | Admin | Alle Nachbarn; jemanden (bestimmten) in die Stadt ziehen lassen, in der du stehst; ausziehen lassen (das Häuschen wird abgerissen) |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
 
 Die Kurzform `/pf` funktioniert auch. Admin heißt: Berechtigung `pfotenhain.admin` (standardmäßig OPs).
 
-**Steuerung im Gespräch (Java):** Rechtsklick auf eine Figur startet das Gespräch.
+**Steuerung im Gespräch (Java):** Rechtsklick auf eine Figur oder einen Nachbarn startet das Gespräch.
+Ein Geschenk hältst du dabei einfach in der Hand.
 Leertaste, Linksklick oder Schleichen blättern weiter. W/S, das Mausrad oder die Tasten 1–4
 wählen eine Antwort.
 
@@ -141,7 +172,9 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Geyser übersetzt eigene Klänge nach Namen. Das Bedrock-Paket enthält jeden Klang daher unter
   zwei Namen; im echten Zusammenspiel ist das noch nicht getestet.
 - Ein Test mit echtem Server und Client steht noch aus. Automatisch geprüft sind Logik, Dialoginhalte,
-  Dialogbox, Stadtgenerator, Läden und Gegenstände (63 Tests).
+  Dialogbox, Stadtgenerator, Wege der Nachbarn, Freundschaft, Geschenke, Läden und Gegenstände (96 Tests).
+- Die Freundschaft gilt pro Nachbar, nicht pro Stadt: Wohnt Brösel auch bei einer Freundin, kennt er
+  dich dort schon.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

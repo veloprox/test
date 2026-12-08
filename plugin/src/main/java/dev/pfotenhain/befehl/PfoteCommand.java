@@ -201,6 +201,7 @@ public final class PfoteCommand {
                         }).orElse(0)))));
 
         stadtBefehle(plugin, root);
+        bewohnerBefehle(plugin, root);
         sammelBefehle(plugin, root);
 
         root.then(Commands.literal("neuladen").requires(PfoteCommand::admin).executes(ctx -> {
@@ -291,6 +292,79 @@ public final class PfoteCommand {
                     plugin.staedte().besuchen(p, s.get());
                     return 1;
                 }).orElse(0))));
+    }
+
+    private static void bewohnerBefehle(PfotenhainPlugin plugin, LiteralArgumentBuilder<CommandSourceStack> root) {
+        root.then(Commands.literal("bewohner")
+                .executes(ctx -> player(ctx).map(p -> {
+                    var s = hierOderEigene(plugin, p);
+                    if (s.isEmpty()) {
+                        p.sendMessage(Component.text("✿ Hier wohnt niemand. Gründe eine Stadt mit /pfote stadt gruenden", ACCENT));
+                        return 0;
+                    }
+                    List<String> zeilen = plugin.bewohner().liste(s.get(), p);
+                    p.sendMessage(Component.text("✿ Nachbarn in " + s.get().name() + " (" + zeilen.size() + ")", ACCENT));
+                    if (zeilen.isEmpty()) p.sendMessage(Component.text("  Noch niemand. Bald zieht jemand ein!", SOFT));
+                    zeilen.forEach(z -> p.sendMessage(Component.text("  " + z, SOFT)));
+                    return 1;
+                }).orElse(0))
+                .then(Commands.literal("liste").requires(PfoteCommand::admin).executes(ctx -> {
+                    var k = plugin.bewohner().katalog();
+                    ctx.getSource().getSender().sendMessage(Component.text("✿ Alle " + k.alle().size() + " Nachbarn:", ACCENT));
+                    k.alle().forEach(b -> ctx.getSource().getSender().sendMessage(
+                            Component.text("  " + b.id() + " – " + dev.pfotenhain.bewohner.BewohnerKatalog.kurz(b), SOFT)));
+                    return 1;
+                }))
+                .then(Commands.literal("einziehen").requires(PfoteCommand::admin)
+                        .executes(ctx -> player(ctx).map(p -> einziehen(plugin, p, null)).orElse(0))
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests((c, b) -> suggest(b, plugin.bewohner().katalog().ids()))
+                                .executes(ctx -> player(ctx).map(p -> einziehen(plugin, p, StringArgumentType.getString(ctx, "id"))).orElse(0))))
+                .then(Commands.literal("ausziehen").requires(PfoteCommand::admin)
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests((c, b) -> suggest(b, c.getSource().getExecutor() instanceof Player p
+                                        ? hierOderEigene(plugin, p).map(s -> s.nachbarn().stream().map(Stadt.Nachbar::id).toList()).orElse(List.of())
+                                        : List.of()))
+                                .executes(ctx -> player(ctx).map(p -> hierOderEigene(plugin, p).map(s -> {
+                                    String id = StringArgumentType.getString(ctx, "id");
+                                    if (!plugin.bewohner().ausziehen(s, id)) {
+                                        p.sendMessage(Component.text(id + " wohnt nicht in " + s.name() + ".", NamedTextColor.RED));
+                                        return 0;
+                                    }
+                                    p.sendMessage(Component.text("✿ " + id + " ist aus " + s.name() + " ausgezogen.", ACCENT));
+                                    return 1;
+                                }).orElse(0)).orElse(0)))));
+    }
+
+    private static int einziehen(PfotenhainPlugin plugin, Player p, String id) {
+        var s = hierOderEigene(plugin, p);
+        if (s.isEmpty()) {
+            p.sendMessage(Component.text("Stell dich in eine Stadt (oder gründe eine).", NamedTextColor.RED));
+            return 0;
+        }
+        dev.pfotenhain.bewohner.Bewohner wunsch = null;
+        if (id != null) {
+            var b = plugin.bewohner().katalog().bewohner(id);
+            if (b.isEmpty()) {
+                p.sendMessage(Component.text("Unbekannt: " + id + " (siehe /pfote bewohner liste)", NamedTextColor.RED));
+                return 0;
+            }
+            wunsch = b.get();
+        }
+        var neu = plugin.bewohner().einziehen(s.get(), 1, wunsch);
+        if (neu.isEmpty()) {
+            p.sendMessage(Component.text("Niemand ist eingezogen: kein Grundstück frei oder schon da.", NamedTextColor.RED));
+            return 0;
+        }
+        p.sendMessage(Component.text("✿ " + dev.pfotenhain.bewohner.BewohnerKatalog.kurz(neu.getFirst()) + " zieht nach "
+                + s.get().name() + ".", ACCENT));
+        return 1;
+    }
+
+    /** Die Stadt, in der man steht, sonst die eigene. */
+    private static java.util.Optional<Stadt> hierOderEigene(PfotenhainPlugin plugin, Player p) {
+        var hier = plugin.staedte().stadtBei(p.getLocation());
+        return hier.isPresent() ? hier : plugin.staedte().stadt(p.getUniqueId());
     }
 
     private static int stadtInfo(PfotenhainPlugin plugin, Player p) {
@@ -418,6 +492,7 @@ public final class PfoteCommand {
     private static int help(CommandSourceStack src) {
         src.getSender().sendMessage(Component.text("✿ Pfotenhain", ACCENT));
         for (String line : List.of("/pfote stadt – deine Stadt (Name, Freunde, Tor)",
+                "/pfote bewohner – deine Nachbarn und eure Freundschaft",
                 "/pfote heim · /pfote dorf · /pfote besuchen <Spieler>",
                 "/pfote geldbeutel – deine Eicheln", "/pfote sammlung – dein Sammlungsbuch",
                 "/pfote zeit – Uhrzeit, Jahreszeit, Wetter",

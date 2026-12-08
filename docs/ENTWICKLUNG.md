@@ -15,20 +15,23 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     plattform/          Bedrock-Erkennung und Formulare über Floodgate (optional)
     befehl/             /pfote
     stadt/              eigene Städte: Parzellen, Layout-Generator, Chunk-Generator, Baupläne,
-                        Schutz, Reisen, gemütliche Regeln
+                        Schutz, Reisen, gemütliche Regeln, Wege (A*-Wegesuche für die Nachbarn)
+    bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
+                        Wünsche, Freundschaft
     natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
     wirtschaft/         Eicheln, Geldbeutel, Läden (laden.yml)
     museum/             Spenden, Fossilien bestimmen, Ausstellungswände, Sammelbuch
     spieler/            Spielstand pro Spieler (plugins/Pfotenhain/spieler/<uuid>.yml)
     gui/                Truhen-Menüs (gehen auch auf Bedrock)
-  src/main/resources/   config.yml, npcs.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
+  src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
                         Datapack (Jahreszeiten-Biome), geyser/pfotenhain_items.json,
                         hud-layout.json und klang-manifest.json (die letzten drei generiert)
   src/test/             JUnit-Tests und hud-golden.json (generiert)
 resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skins, HUD, Gegenstände)
 tools/music/            Komponist und Klang-Synthese (Python)
-tools/pack/             Schrift, Icons, Dialogbox, Skins, Pakete (Python)
+tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Dorf, bewohner_skins.py:
+                        Nachbarn), Pakete (Python)
 dist/                   Ausgabe: Pakete und Vorschauen (nicht im Git)
 ```
 
@@ -77,20 +80,33 @@ der Golden-Test fehl.
 - **Dialoginhalte**: alle Verweise, Sprecher, Platzhalter, Schriftzeichen, Antwortbreiten,
   Seitenlängen, Klänge, Skins und erreichbare Dialoge. Aktionen wie `laden:kaufen kiko` oder
   `item:netz` müssen auf echte Läden und Gegenstände zeigen. Dialog-IDs im Java-Code
-  (`"tamsin.stand"`) müssen existieren. Fang-Meldungen und Fossil-Texte passen in die Box.
+  (`"tamsin.stand"`) müssen existieren. Fang-Meldungen und Fossil-Texte passen in die Box. Jeder
+  Charakter der Nachbarn hat alle Gespräche, die das Plugin startet, auch mit dem längsten Wunschtext.
 - **Stadt-Layout**: gleicher Seed = gleiche Stadt, alle Bestandteile vorhanden (Brücken, Rampen,
   Teiche, Wasserfälle …), Fluss von der Quelle bis ins Meer, vom Bahnhof zu Fuß zum Haus und an den
   Strand, Grabstellen jeden Tag woanders. Schreibt Kartenvorschauen nach `plugin/build/stadt/`.
 - **Parzellen**: Spirale ohne Lücken und Doppelte, keine Zelle teilt einen Chunk, jede Zelle hat
   einen eigenen Seed
-- **Baupläne**: Tür und Ankunftspunkt passen zusammen, alle Blöcke gibt es für jedes Dach und jede Wand
-- **Stadt**: Namensvorschläge, gültige Namen, Freunde und Stadttor, Grabstellen pro Tag
+- **Baupläne**: Tür und Ankunftspunkt passen zusammen, das Nachbarhäuschen steht mit Tür und
+  Schild auf seinem Grundstück, alle Blöcke gibt es für jedes Dach, jede Wand und jede Farbe
+- **Wege**: In zwölf Städten gibt es mindestens fünf ebene Grundstücke mit Abstand zu Haus, Bäumen
+  und einander. Von jeder Haustür erreichen die Nachbarn Platz, Ufer, Strand, Wiese und Bahnsteig.
+  Wege machen nur Schritte von höchstens einem Block, sind geglättet und gehen um Hindernisse herum.
+- **Nachbarn**: `bewohner.yml` ohne Fehler, zwölf Nachbarn mit je zwei pro Charakter, keine Tierart
+  doppelt (auch nicht mit den Dorffiguren), Skins im richtigen Format (schmal oder breit), Hobby-Blöcke
+  und Dankeschöns gibt es wirklich, Wachzeiten über Mitternacht
+- **Geschmack**: Einordnung von Gegenständen, jeder Name in den Listen ist ein echtes Material,
+  Reaktionen je nach Vorlieben und Wert
+- **Freundschaft, Wünsche, Spaziergänge**: Stufen und Herzen, Belohnungen, Wunsch-Gewichte,
+  Gehen um Ecken und Blickrichtung
+- **Stadt**: Namensvorschläge, gültige Namen, Freunde und Stadttor, Grabstellen pro Tag, freie
+  Grundstücke, Ein- und Auszug, Speichern der Nachbarn (kaputte Einträge kosten nicht die ganze Stadt)
 - **Läden**: alle Angebote bekannt, Tagesauswahl gleich für alle und abwechslungsreich, kein
   Gegenstand wird teurer angekauft als verkauft
 - **Gegenstände**: jedes Item hat Bild, Modell, Item-Definition und einen Geyser-Eintrag
 - **Verfügbarkeit**: Zeitfenster über Mitternacht, Südhalbkugel, und zu jeder Stunde jedes Monats
   beißt im Fluss und im Meer etwas an
-- **Spielstand**: Speichern und Laden ergibt denselben Stand
+- **Spielstand**: Speichern und Laden ergibt denselben Stand, auch Freundschaften und Wünsche
 
 ## Update auf Paper 26.4
 
@@ -126,6 +142,15 @@ der Golden-Test fehl.
   `StadtPopulator` pflanzt die Bäume. Haus und Bahnhof setzt erst das Gründen über die Welt-API,
   damit Truhen, Schilder und Betten echte Block-Entities werden. Alle `BlockData` entstehen beim
   Start im Hauptthread, weil der Generator auf Worker-Threads läuft.
+- **Nachbarn**: Jede Stadt bekommt im Layout fünf oder sechs Grundstücke (13 × 13, eingezäunt,
+  eben). `Wege` sucht mit A* auf dem Stadtplan (8 Richtungen, keine Ecken abschneiden, höchstens
+  ein Block Höhenunterschied, Treppen und Brücken eingerechnet) und glättet den Weg mit
+  Sichtlinien. Was Spieler gebaut haben, sieht der Plan nicht: Die Figuren prüfen das nächste Feld in
+  der echten Welt und merken sich Hindernisse fünf Minuten lang. Eine Stadt „lebt“ nur, solange
+  jemand darin ist; die Mannequins sind nicht persistent und tragen im PDC
+  `pfotenhain:bewohner = <Besitzer>/<id>`, damit das Aufräumen der Dorf-NPCs sie nicht erwischt.
+  Sie bewegen sich per Teleport (ohne Schwerkraft), das ist auf dem Hauptthread billig und bleibt
+  genau auf dem Weg.
 - **Grenzen pro Spieler**: Jeder Spieler bekommt eine eigene `WorldBorder` um die Stadt, in der er
   gerade steht (`Player#setWorldBorder`).
 - **Fossilien**: flache `ItemDisplay`s auf dem Gras, nur in Sichtweite und nicht gespeichert. Für

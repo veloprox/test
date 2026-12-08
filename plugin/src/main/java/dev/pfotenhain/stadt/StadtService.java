@@ -233,6 +233,8 @@ public final class StadtService implements Listener, Runnable {
                 st.gebaut(c.getBoolean("gebaut"));
                 String tag = c.getString("gegraben.tag");
                 if (tag != null) st.grabStand(LocalDate.parse(tag), new HashSet<>(c.getIntegerList("gegraben.stellen")));
+                st.nachbarnLaden(Stadt.nachbarnAusListe(c.getMapList("nachbarn"), st.gegruendet()),
+                        Stadt.datum(c.getString("einzug")));
                 staedte.put(id, st);
                 nachZelle.put(st.zelle().key(), st);
             } catch (RuntimeException e) {
@@ -256,6 +258,8 @@ public final class StadtService implements Listener, Runnable {
             y.set(b + "dach", s.dach());
             y.set(b + "wand", s.wand());
             y.set(b + "gebaut", s.gebaut());
+            y.set(b + "nachbarn", s.nachbarnAlsListe());
+            if (s.letzterEinzug() != null) y.set(b + "einzug", s.letzterEinzug().toString());
             LocalDate tag = s.grabTag();
             if (tag != null) {
                 y.set(b + "gegraben.tag", tag.toString());
@@ -331,7 +335,77 @@ public final class StadtService implements Listener, Runnable {
         Optional<Lage> g = lage(l);
         if (g.isEmpty() || g.get().stadt() == null) return false;
         if (!StadtLayout.inStadt(g.get().x(), g.get().z())) return false;
+        if (g.get().layout().grundstueckBei(g.get().x(), g.get().z()) >= 0) return false;
         return g.get().stadt().darfBauen(p.getUniqueId());
+    }
+
+    /** Liegt der Ort auf einem Grundstück für Nachbarn? (Dort baut niemand, auch der Besitzer nicht.) */
+    public boolean aufGrundstueck(Location l) {
+        if (!istStadtwelt(l.getWorld())) return false;
+        return lage(l).filter(Lage::imBereich).map(g -> g.layout().grundstueckBei(g.x(), g.z()) >= 0).orElse(false);
+    }
+
+    /** Welt-Ort vor der Tür eines Nachbarhäuschens (Blick nach Norden zur Tür). */
+    public Location nachbarTuer(Stadt s, int grundstueck) {
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt t = l.grundstueckTuer(grundstueck);
+        return new Location(welt, s.zelle().mitteX() + t.x() + 0.5, l.gehY(t.x(), t.z()),
+                s.zelle().mitteZ() + t.z() + 0.5, 180f, 0f);
+    }
+
+    /** Welt-Ort im Nachbarhäuschen, mitten auf dem Teppich (Blick zur Tür). */
+    public Location nachbarDrinnen(Stadt s, int grundstueck) {
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
+        return new Location(welt, s.zelle().mitteX() + g.x() + 0.5, l.hoehe(g.x(), g.z()) + 1.0625,
+                s.zelle().mitteZ() + g.z() + 0.5, 0f, 0f);
+    }
+
+    /**
+     * Baut das Häuschen eines Nachbarn und schreibt den Namen aufs Schild. Lädt die Chunks selbst;
+     * das Ergebnis ist fertig, wenn das Haus steht (im Hauptthread).
+     */
+    /** Reißt das Häuschen eines Nachbarn ab; das Grundstück wird wieder Wiese. */
+    public void nachbarHausAbreissen(Stadt s, int grundstueck) {
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
+        int x0 = s.zelle().mitteX() + g.x() - 3;
+        int z0 = s.zelle().mitteZ() + g.z() - 3;
+        int y0 = l.hoehe(g.x(), g.z());
+        welt.getChunkAtAsync(x0 >> 4, z0 >> 4, true).thenCombine(welt.getChunkAtAsync((x0 + 6) >> 4, (z0 + 6) >> 4, true), (a, b) -> a)
+                .thenRunAsync(() -> Bauplan.bewohnerHaus().abreissen(welt, x0, y0, z0, Material.GRASS_BLOCK.createBlockData()),
+                        Bukkit.getScheduler().getMainThreadExecutor(plugin));
+    }
+
+    public CompletableFuture<Void> nachbarHausBauen(Stadt s, int grundstueck, Map<String, String> werte, String name) {
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
+        int x0 = s.zelle().mitteX() + g.x() - 3;
+        int z0 = s.zelle().mitteZ() + g.z() - 3;
+        int y0 = l.hoehe(g.x(), g.z());
+        Set<Long> chunks = new HashSet<>();
+        for (int dx = 0; dx <= 6; dx += 3) {
+            for (int dz = 0; dz <= 6; dz += 3) chunks.add(chunkKey(x0 + dx, z0 + dz));
+        }
+        List<CompletableFuture<Chunk>> laden = new ArrayList<>();
+        for (long k : chunks) laden.add(welt.getChunkAtAsync((int) (k >> 32), (int) k, true));
+        return CompletableFuture.allOf(laden.toArray(CompletableFuture[]::new)).thenRunAsync(() -> {
+            Bauplan plan = Bauplan.bewohnerHaus();
+            plan.bauen(welt, x0, y0, z0, werte);
+            for (int[] pos : plan.finde('Y')) {
+                Block b = welt.getBlockAt(x0 + pos[0], y0 + pos[1], z0 + pos[2]);
+                if (!(b.getState() instanceof Sign sign)) continue;
+                for (Side seite : Side.values()) {
+                    SignSide ss = sign.getSide(seite);
+                    ss.line(0, Component.empty());
+                    ss.line(1, Component.text(name, TextColor.color(0x6A3A1A)));
+                    ss.line(2, Component.text("wohnt hier", NamedTextColor.GRAY));
+                    ss.line(3, Component.empty());
+                }
+                sign.setWaxed(true);
+                sign.update(true, false);
+            }
+        }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
 
     public Location tuer(Stadt s) {

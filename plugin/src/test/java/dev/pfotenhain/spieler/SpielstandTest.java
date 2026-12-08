@@ -3,10 +3,13 @@ package dev.pfotenhain.spieler;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpielstandTest {
@@ -35,6 +38,52 @@ class SpielstandTest {
         assertFalse(t.kennt("hecht"));
         assertEquals(55, t.rekord("aal"));
         assertFalse(t.dirty());
+    }
+
+    @Test
+    void friendshipsAndWishesSurviveSaving() throws Exception {
+        UUID id = UUID.randomUUID();
+        LocalDate heute = LocalDate.of(2026, 12, 8);
+        Spielstand s = new Spielstand(id, "Fuchs_42");
+        Spielstand.Beziehung b = s.beziehung("broesel");
+        b.plus(12);
+        b.gefeiert(1);
+        b.gesprochen(heute);
+        b.beschenkt(heute);
+        b.wunsch(heute, "pfotenhain:hecht", "einen Hecht", 600);
+        b.wunschErfuellt();
+        s.beziehung("flitz").wunsch(heute, null, null, 0); // gefragt, aber heute kein Wunsch
+        assertTrue(s.dirty());
+
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(s.toYaml().saveToString());
+        Spielstand t = Spielstand.from(id, y);
+        assertFalse(t.dirty());
+        assertEquals(Set.of("broesel", "flitz"), t.beziehungen().keySet());
+        Spielstand.Beziehung c = t.beziehung("broesel");
+        assertEquals(12, c.punkte());
+        assertEquals(1, c.gefeiert());
+        assertTrue(c.heuteGesprochen(heute));
+        assertFalse(c.heuteGesprochen(heute.plusDays(1)));
+        assertTrue(c.heuteBeschenkt(heute));
+        assertEquals("pfotenhain:hecht", c.wunsch(heute));
+        assertNull(c.wunsch(heute.plusDays(1)), "Wünsche gelten nur einen Tag");
+        assertEquals("einen Hecht", c.wunschText());
+        assertEquals(600, c.wunschLohn());
+        assertTrue(c.wunschErfuellt(heute));
+        assertFalse(c.wunschErfuellt(heute.plusDays(1)));
+        Spielstand.Beziehung f = t.beziehung("flitz");
+        assertTrue(f.heuteGefragt(heute));
+        assertNull(f.wunsch(heute));
+        assertFalse(f.heuteGefragt(heute.plusDays(1)));
+    }
+
+    @Test
+    void friendshipPointsNeverGoNegative() {
+        Spielstand.Beziehung b = new Spielstand(UUID.randomUUID(), "x").beziehung("knorz");
+        b.plus(3);
+        b.plus(-10);
+        assertEquals(0, b.punkte());
     }
 
     @Test

@@ -2,8 +2,10 @@
 
 Alle Texte liegen nach dem ersten Start in `plugins/Pfotenhain/`:
 
-- `npcs.yml`: die Figuren (Name, Tierart, Stimme, Skin, Begrüßung)
+- `npcs.yml`: die Figuren im Dorf (Name, Tierart, Stimme, Skin, Begrüßung)
+- `bewohner.yml`: die Nachbarn in den Städten der Spieler (siehe [STADT.md](STADT.md))
 - `dialoge/*.yml`: die Gespräche. Jede `.yml`-Datei im Ordner wird geladen, auch in Unterordnern.
+  Die Gespräche der Nachbarn liegen in `dialoge/bewohner/`, eine Datei pro Charakter.
 
 Nach Änderungen `/pfote neuladen`. Fehler (fehlende Ziele, kaputtes YAML) stehen in der Konsole.
 Mit `/pfote dialog <id>` startest du jeden Dialog direkt zum Testen.
@@ -98,6 +100,11 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{startgeld}` | `mira.stadt.gegruendet`: Startgeld aus `staedte.umzugsgeschenk` |
 | `{fossilien}`, `{fossil_text}` | `tamsin.bestimmen.*`: „einen Ammonit und eine Urvogelfeder“, Beschreibung des ersten Funds |
 | `{museum_fische}`, `{museum_insekten}`, `{museum_fossilien}`, `{museum_gesamt}`, `{museum_fehlt}` | `tamsin.stand*`: „12 von 25“, Summen |
+| `{neue_nachbarn}` | `mira.stadt.nachbarn`: „Brösel, Flitz und Viola“ |
+| `{spruch}` | Nachbarn: Lieblingswort, z. B. „mampf“ oder „voilà“ |
+| `{freundschaft}`, `{herzen}` | Nachbarn: „gute Freunde“, „♥♥♥♡“ |
+| `{wunsch}`, `{belohnung}` | Nachbarn: „einen Hecht“ (Akkusativ), „600“ |
+| `{nachbar}` | Nachbarn: Name eines anderen Nachbarn in derselben Stadt (sonst „Mira“) |
 
 **Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
 `{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
@@ -126,11 +133,38 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `stadt:gruenden` / `stadt:heim` / `stadt:dorf` / `stadt:reise` | Nach dem Gespräch: Stadt gründen, nach Hause, ins Dorf, Fahrplan öffnen |
 | `stadt:pruefen` | Weiter zu `mira.stadt.keine`, `mira.stadt.da` oder `mira.stadt.aus` (Städte abgeschaltet) |
 | `stadt:angebot` | Weiter zu `mira.stadt.angebot`, aber nur, wer noch keine Stadt hat |
+| `stadt:nachbarn` | Weiter zu `mira.stadt.nachbarn`, wenn in der eigenen Stadt schon Nachbarn wohnen |
+| `bewohner:geschenk` | Nimmt das Geschenk aus der Hand; weiter zu `….geschenk.toll`, `.gut`, `.naja`, `.baeh`, `.keins` (Hand leer) oder `.schon` (heute schon beschenkt) |
+| `bewohner:wunsch` | Weiter zu `….wunsch` (neuer Wunsch), `.offen`, `.erledigt` oder `.keiner` |
+| `bewohner:wunsch-abgeben` | Nimmt den gewünschten Gegenstand und zahlt die Belohnung (in `….wunsch.fertig`) |
+| `bewohner:dankeschoen` | Geschenk zur neuen Freundschaftsstufe (in `….freunde`) |
 | `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` |
 | `eicheln:<anzahl>` | Gibt Eicheln |
 
 Aktionen, die „weiter zu“ einem Dialog springen, haben Vorrang vor `weiter`. Ein `weiter` an derselben
 Antwort gilt nur, falls die Aktion nicht springt.
+
+## Gespräche der Nachbarn
+
+Die zwölf Nachbarn teilen sich die Gespräche nach Charakter: Alle Dialoge in
+`dialoge/bewohner/gemuetlich.yml` heißen `bewohner.gemuetlich.<name>` und gelten für Brösel und
+Bommel. Sie haben **keinen** `sprecher`: Das Plugin gibt beim Start mit, wer gerade spricht, und
+`{npc}` setzt den Namen ein. Für jeden Charakter braucht es:
+
+| Dialog | Wann |
+|---|---|
+| `kennenlernen` | Beim allerersten Gespräch |
+| `gruss` (mit Varianten wie `gruss.morgen`, `gruss.regen`, `gruss.2`) | Sonst zur Begrüßung |
+| `fragen`, `fragen.noch` | Auswahl: plaudern, Geschenk, Wunsch, tschüss |
+| `tschuess` | Zum Abschied |
+| `schlaf` (optional `schlaf.2`, `schlaf.3`) | Wer nachts zu Hause angesprochen wird |
+| `freunde` | Neue Freundschaftsstufe erreicht (mit `aktion: bewohner:dankeschoen`) |
+| `geschenk.toll`, `.gut`, `.naja`, `.baeh`, `.keins`, `.schon` | Antworten auf Geschenke |
+| `wunsch`, `wunsch.ja`, `wunsch.vielleicht`, `wunsch.offen`, `wunsch.keiner`, `wunsch.erledigt` | Rund um Wünsche |
+| `wunsch.fertig` | Du hast das Gewünschte dabei (mit `aktion: bewohner:wunsch-abgeben`) |
+
+Schreib die Texte so, dass sie zu beiden Nachbarn eines Charakters passen und niemanden auf ein
+Geschlecht festlegen.
 
 ## Was die Tests prüfen
 
@@ -141,4 +175,6 @@ Antwort gilt nur, falls die Aktion nicht springt.
 - eine Antwort breiter als 150 Pixel ist oder eine Seite mehr als drei Bildschirme füllt,
 - eine Aktion auf einen Klang, ein Musikstück, einen Laden oder einen Gegenstand zeigt, den es nicht gibt,
 - ein Dialog nirgends erreichbar ist (Dialoge, die der Java-Code startet, zählen als erreichbar),
-- eine Dialog-ID im Java-Code steht, die es in keiner Datei gibt.
+- eine Dialog-ID im Java-Code steht, die es in keiner Datei gibt,
+- einem Charakter aus `bewohner.yml` eines der Pflicht-Gespräche fehlt,
+- der längste mögliche Wunschtext (Fisch, Insekt, Blume, Essen) eine Seite zu lang macht.

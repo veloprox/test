@@ -1,5 +1,6 @@
 package dev.pfotenhain.dialog;
 
+import dev.pfotenhain.bewohner.BewohnerService;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.npc.NpcService;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
@@ -30,12 +31,14 @@ public final class DialogListener implements Listener {
 
     private final Supplier<DialogEngine> engineRef;
     private final Supplier<NpcService> npcsRef;
+    private final Supplier<BewohnerService> bewohnerRef;
     private final Map<UUID, Input> lastInput = new HashMap<>();
 
     /** Lieferanten statt fester Objekte: nach /pfote neuladen gibt es neue Instanzen. */
-    public DialogListener(Supplier<DialogEngine> engine, Supplier<NpcService> npcs) {
+    public DialogListener(Supplier<DialogEngine> engine, Supplier<NpcService> npcs, Supplier<BewohnerService> bewohner) {
         this.engineRef = engine;
         this.npcsRef = npcs;
+        this.bewohnerRef = bewohner;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -44,7 +47,14 @@ public final class DialogListener implements Listener {
         NpcService npcs = npcsRef.get();
         if (e.getHand() != EquipmentSlot.HAND) return;
         Optional<NpcDefinition> npc = npcs.npcOf(e.getRightClicked());
-        if (npc.isEmpty()) return;
+        if (npc.isEmpty()) {
+            BewohnerService bewohner = bewohnerRef.get();
+            if (bewohner == null || !bewohner.istBewohner(e.getRightClicked())) return;
+            e.setCancelled(true);
+            if (engine.inDialog(e.getPlayer())) engine.advance(e.getPlayer());
+            else bewohner.ansprechen(e.getPlayer(), e.getRightClicked());
+            return;
+        }
         e.setCancelled(true);
         Player p = e.getPlayer();
         if (engine.inDialog(p)) {
@@ -115,7 +125,8 @@ public final class DialogListener implements Listener {
     public void onNpcDamage(EntityDamageEvent e) {
         DialogEngine engine = engineRef.get();
         NpcService npcs = npcsRef.get();
-        if (npcs.npcOf(e.getEntity()).isPresent()) e.setCancelled(true);
+        BewohnerService bewohner = bewohnerRef.get();
+        if (npcs.npcOf(e.getEntity()).isPresent() || (bewohner != null && bewohner.istBewohner(e.getEntity()))) e.setCancelled(true);
     }
 
     @EventHandler

@@ -1,0 +1,255 @@
+# Pfotenhain – die Nachbarn, die in die Städte der Spieler ziehen.
+#
+# Jede Stadt hat Platz für sechs Nachbarn. Drei ziehen gleich bei der Gründung ein, danach kommt
+# alle paar Tage jemand dazu (config.yml: bewohner.einzug-alle-tage). Wer einzieht, wird zufällig
+# aus dieser Liste gewählt, mit möglichst verschiedenen Charakteren.
+#
+# ---- charaktere: wie jemand tickt ---------------------------------------------------------------
+#
+#   name        so heißt der Charakter in Texten
+#   wach        [aufstehen, schlafengehen] in Stunden, Ortszeit des Spielers. Über Mitternacht: [9, 1]
+#   orte        Gewichte für Spaziergänge: platz, ufer, strand, wiese, bahnsteig, nachbarn (vor einem
+#               anderen Häuschen), besuch (vor deinem Haus) und zuhause (eine Pause daheim)
+#   mag         Geschenk-Arten, über die sich der Charakter besonders freut …
+#   mag-nicht   … und welche eher nicht. Arten: fisch, insekt, fossil, blume, essen, schmuck, musik,
+#               stoff, pflanze, werkzeug, bau, muell, sonstiges
+#   wuensche    Gewichte, was man sich von dir wünscht: fisch, insekt, blume, essen
+#   hobby       ein Block im Häuschen
+#   dankeschoen Was man dir schenkt, wenn ihr bessere Freunde werdet ("MATERIAL" oder "MATERIAL menge")
+#   gedanken    kleine Sätze, die ab und zu unter dem Namen erscheinen ({spruch} = Lieblingswort)
+#
+# Die Gespräche stehen in dialoge/bewohner/<charakter>.yml.
+
+charaktere:
+  gemuetlich:
+    name: gemütlich
+    wach: [9, 23]
+    orte: {platz: 2, ufer: 3, wiese: 3, strand: 1, nachbarn: 1, besuch: 1, zuhause: 3}
+    mag: [essen, fisch, pflanze]
+    mag-nicht: [werkzeug, schmuck]
+    wuensche: {essen: 3, fisch: 2}
+    hobby: "minecraft:barrel[facing=up]"
+    dankeschoen: ["CAKE", "PUMPKIN_PIE 3", "HONEY_BOTTLE 2", "COOKIE 8"]
+    gedanken: ["*gähn*", "Hmm … Pfannkuchen …", "{spruch} …", "Erst mal ein Nickerchen.", "Ob es heute Kuchen gibt?"]
+  sportlich:
+    name: sportlich
+    wach: [6, 22]
+    orte: {platz: 2, ufer: 1, wiese: 3, strand: 4, bahnsteig: 1, nachbarn: 1, besuch: 1, zuhause: 1}
+    mag: [werkzeug, fisch, insekt, essen]
+    mag-nicht: [stoff, blume]
+    wuensche: {fisch: 3, insekt: 3}
+    hobby: "minecraft:target"
+    dankeschoen: ["GOLDEN_CARROT 4", "COOKED_SALMON 6", "TARGET", "LEATHER_BOOTS"]
+    gedanken: ["Eins, zwei, eins, zwei!", "{spruch}!", "Noch eine Runde!", "Dehnen nicht vergessen!", "Puh, frische Luft!"]
+  grummelig:
+    name: grummelig
+    wach: [8, 2]
+    orte: {platz: 1, ufer: 3, wiese: 2, strand: 1, nachbarn: 1, besuch: 1, zuhause: 4}
+    mag: [fossil, werkzeug, bau]
+    mag-nicht: [blume, stoff]
+    wuensche: {fisch: 2, insekt: 1, essen: 1}
+    hobby: "minecraft:lectern[facing=south]"
+    dankeschoen: ["LANTERN 2", "BOOKSHELF", "IRON_SHOVEL", "COMPASS"]
+    gedanken: ["Hmpf.", "{spruch}.", "Diese Jugend …", "Früher war hier mehr Ruhe.", "Na gut. Ein bisschen schön ist es ja."]
+  schick:
+    name: schick
+    wach: [9, 0]
+    orte: {platz: 4, ufer: 1, wiese: 1, strand: 1, bahnsteig: 1, nachbarn: 2, besuch: 1, zuhause: 2}
+    mag: [schmuck, stoff, blume, musik]
+    mag-nicht: [muell, insekt, bau]
+    wuensche: {blume: 3, fisch: 1}
+    hobby: "minecraft:amethyst_cluster[facing=up]"
+    dankeschoen: ["AMETHYST_SHARD 4", "PINK_CARPET 4", "FLOWER_POT 2", "CANDLE 4"]
+    gedanken: ["Wie elegant.", "{spruch}!", "Dieser Wind ruiniert meine Frisur.", "Nur das Beste.", "Ein Hauch von Luxus …"]
+  froehlich:
+    name: fröhlich
+    wach: [7, 22]
+    orte: {platz: 3, ufer: 1, wiese: 3, strand: 2, bahnsteig: 1, nachbarn: 3, besuch: 2, zuhause: 1}
+    mag: [musik, blume, insekt, essen]
+    mag-nicht: [muell, werkzeug]
+    wuensche: {insekt: 3, blume: 2}
+    hobby: "minecraft:jukebox"
+    dankeschoen: ["NOTE_BLOCK", "SUNFLOWER 2", "LIME_CARPET 4", "COOKIE 6"]
+    gedanken: ["La-la-laaa ♪", "{spruch}!", "Was für ein Tag!", "Ich könnte tanzen!", "Huiii!"]
+  fuersorglich:
+    name: fürsorglich
+    wach: [6, 22]
+    orte: {platz: 2, ufer: 2, wiese: 3, strand: 1, nachbarn: 3, besuch: 2, zuhause: 2}
+    mag: [blume, pflanze, essen, stoff]
+    mag-nicht: [muell, fossil]
+    wuensche: {blume: 3, essen: 2}
+    hobby: "minecraft:loom[facing=south]"
+    dankeschoen: ["BREAD 4", "WHITE_WOOL 8", "FLOWERING_AZALEA", "SWEET_BERRIES 8"]
+    gedanken: ["Hast du genug getrunken?", "{spruch}!", "Die Blumen brauchen Wasser.", "Wie es wohl allen geht?", "Ein Tee wäre jetzt schön."]
+
+# ---- bewohner: wer einziehen kann ----------------------------------------------------------------
+#
+#   name, art       Name und Tierart (steht klein unter dem Namen)
+#   charakter       einer der Charaktere oben
+#   farbe           Farbe von Namen und Namensschild
+#   stimme          Brabbelstimme: piepsig, hell, mittel, tief, rau
+#   tonhoehe, tempo wie in npcs.yml
+#   schmal          schmale Arme
+#   spruch          Lieblingswort, steht oft am Satzende ({spruch} in den Dialogen)
+#   dach, wand      Holz fürs Häuschen. Dach: mangrove, cherry, warped, dark_oak, acacia, bamboo,
+#                   crimson, spruce. Wand: birch, oak, pale_oak, spruce
+#   teppich         Farbe von Bett und Teppich (eine der 16 Färbefarben, z. B. light_blue)
+#   Der Skin liegt im Ressourcenpaket unter pfotenhain:entity/npc/<id>.
+
+bewohner:
+  broesel:
+    name: Brösel
+    art: Bär
+    charakter: gemuetlich
+    farbe: "#b07a4e"
+    stimme: tief
+    tonhoehe: 0.85
+    tempo: 0.8
+    schmal: false
+    spruch: mampf
+    dach: dark_oak
+    wand: spruce
+    teppich: brown
+  bommel:
+    name: Bommel
+    art: Meerschweinchen
+    charakter: gemuetlich
+    farbe: "#e3a869"
+    stimme: piepsig
+    tonhoehe: 1.15
+    tempo: 0.85
+    schmal: true
+    spruch: knusper
+    dach: acacia
+    wand: birch
+    teppich: yellow
+  flitz:
+    name: Flitz
+    art: Hase
+    charakter: sportlich
+    farbe: "#6f9fd0"
+    stimme: hell
+    tonhoehe: 1.1
+    tempo: 1.25
+    schmal: false
+    spruch: zackzack
+    dach: spruce
+    wand: oak
+    teppich: lime
+  kora:
+    name: Kora
+    art: Känguru
+    charakter: sportlich
+    farbe: "#d08b5b"
+    stimme: mittel
+    tonhoehe: 1.0
+    tempo: 1.2
+    schmal: true
+    spruch: hopp
+    dach: acacia
+    wand: oak
+    teppich: orange
+  knorz:
+    name: Knorz
+    art: Nashorn
+    charakter: grummelig
+    farbe: "#8a9096"
+    stimme: rau
+    tonhoehe: 0.75
+    tempo: 0.85
+    schmal: false
+    spruch: hmpf
+    dach: spruce
+    wand: spruce
+    teppich: gray
+  hedda:
+    name: Hedda
+    art: Igel
+    charakter: grummelig
+    farbe: "#a07a58"
+    stimme: rau
+    tonhoehe: 0.95
+    tempo: 0.9
+    schmal: true
+    spruch: pieks
+    dach: mangrove
+    wand: oak
+    teppich: green
+  viola:
+    name: Viola
+    art: Katze
+    charakter: schick
+    farbe: "#b48ed6"
+    stimme: hell
+    tonhoehe: 1.05
+    tempo: 0.95
+    schmal: true
+    spruch: Schätzchen
+    dach: crimson
+    wand: pale_oak
+    teppich: purple
+  odette:
+    name: Odette
+    art: Pudeldame
+    charakter: schick
+    farbe: "#e8a6c4"
+    stimme: hell
+    tonhoehe: 1.1
+    tempo: 0.9
+    schmal: true
+    spruch: voilà
+    dach: cherry
+    wand: pale_oak
+    teppich: pink
+  funkel:
+    name: Funkel
+    art: Eichhörnchen
+    charakter: froehlich
+    farbe: "#e58a3a"
+    stimme: piepsig
+    tonhoehe: 1.25
+    tempo: 1.2
+    schmal: true
+    spruch: juhu
+    dach: cherry
+    wand: birch
+    teppich: orange
+  wuschel:
+    name: Wuschel
+    art: Alpaka
+    charakter: froehlich
+    farbe: "#c9a06a"
+    stimme: hell
+    tonhoehe: 1.15
+    tempo: 1.1
+    schmal: false
+    spruch: hihi
+    dach: bamboo
+    wand: birch
+    teppich: light_blue
+  mathilda:
+    name: Mathilda
+    art: Schaf
+    charakter: fuersorglich
+    farbe: "#9a8f80"
+    stimme: mittel
+    tonhoehe: 1.0
+    tempo: 0.95
+    schmal: true
+    spruch: flausch
+    dach: warped
+    wand: birch
+    teppich: cyan
+  linus:
+    name: Linus
+    art: Otter
+    charakter: fuersorglich
+    farbe: "#7a5b45"
+    stimme: mittel
+    tonhoehe: 0.95
+    tempo: 1.0
+    schmal: false
+    spruch: plitsch
+    dach: dark_oak
+    wand: oak
+    teppich: blue
