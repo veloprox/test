@@ -1,4 +1,4 @@
-# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post und Feste (Version 0.2 bis 0.5)
+# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste und Stadtprojekte (Version 0.2 bis 0.6)
 
 Mit Version 0.2 wird Pfotenhain zum Spiel: Jeder bekommt seine eigene kleine Stadt, sammelt Fische,
 Insekten und Fossilien, verdient damit Eicheln und füllt gemeinsam mit den anderen das Museum.
@@ -7,7 +7,10 @@ und mit der Zeit gute Freunde werden. Mit Version 0.4 wird das eigene Haus zum Z
 betreten, einrichten und tapezieren, Bruno baut es in sieben Schritten aus, und bei Penny gibt es
 ein Sparkonto und den Kredit dafür. Mit Version 0.5 kommt Post: Vor jedem Haus steht ein
 Briefkasten, Otto bringt Briefe von Freunden, Figuren und Nachbarn, und übers Jahr wird gefeiert,
-an Festen und an Geburtstagen.
+an Festen und an Geburtstagen. Mit Version 0.6 gestaltet die Gründer:in die Stadt: An der Stadttafel
+steckt sie Bauprojekte ab, alle spenden Eicheln dafür, und am nächsten Tag steht die Brücke, der
+Brunnen oder die Laterne. Eine Stadt-Charta gibt der Stadt eine Regel, und Mira zählt jeden Morgen
+nach, wie schön die Stadt geworden ist.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -45,6 +48,9 @@ weiße Linie ist die Stadtgrenze.*
 8. **Briefe schreiben und feiern.** Brennt die Kerze auf dem Briefkasten, ist Post da. Antworten
    schreibst du in ein Buch mit Feder und gibst sie bei Otto ab. An Festen und an deinem Geburtstag
    ist im Dorf und in der Stadt etwas los.
+9. **Die Stadt gestalten.** An der Stadttafel am Dorfplatz suchst du ein Bauwerk aus und steckst die
+   Baustelle ab. Spenden können alle, auch Freunde und Gäste. Miras Stadtbericht zeigt jeden Morgen,
+   wo es noch fehlt, und mehr Pfoten bringen größere Bauprojekte.
 
 Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote geldbeutel`, den
 Stand von Haus, Konto und Kredit mit `/pfote haus`.
@@ -232,6 +238,86 @@ Auch die zwölf Nachbarn haben Geburtstag (`/pfote bewohner` zeigt ihn). Beim er
 Tag erzählen sie davon, und ein Geschenk (außer einem ungeliebten) bringt zwei Freundschaftspunkte
 extra.
 
+## Stadtprojekte (Version 0.6)
+
+### Die Stadttafel und die Stadtmappe
+
+Am Rand des Dorfplatzes steht in jeder Stadt eine Stadttafel aus Fichtenholz mit drei Schildern:
+links Stadtname und Gründer:in, in der Mitte Miras letzter Stadtbericht (`✿✿✿··` heißt 3 von 5
+Pfoten), rechts die Charta und was gerade gebaut wird. Ein Rechtsklick auf die Tafel öffnet die
+**Stadtmappe** mit vier Seiten: Stadtbericht, Bauprojekte, Stadt-Charta und Bauwerke.
+Hineinschauen und spenden dürfen alle, die die Stadt besuchen. Abstecken, abreißen und die Charta
+wählen darf nur die Gründer:in. Ohne Tafel geht es mit `/pfote stadt mappe` (die Stadt, in der du
+stehst, sonst deine). Städte von vor 0.6 bekommen ihre Tafel beim nächsten Besuch.
+
+### Bauprojekte
+
+1. **Aussuchen.** Auf der Seite „Bauprojekte“ stehen 15 Bauwerke: Laterne, Parkbank, Vogelhaus,
+   Wegweiser, Blumenbeet, Blumenbogen, Picknickplatz, Ziehbrunnen und Holzbrücke von Anfang an, dazu
+   Springbrunnen (ab 2 Pfoten), Musikpavillon und Steinbrücke (ab 3), Windmühle und Leuchtturm (ab 4)
+   und das Pfotendenkmal (bei 5 Pfoten). Sie kosten von 2.000 bis 150.000 Eicheln.
+2. **Abstecken.** Ein Klick auf ein Bauwerk, und Bruno gibt dir ein Bauschild. Nimm es in die Hand
+   und zeig auf den Boden: Grüne Funken zeigen, wo das Bauwerk stehen würde, rote, dass es dort
+   nicht passt. Über der Schnellleiste steht dann, warum (Wasser, Hang, Grundstück eines Nachbarn,
+   Bahnhof, schon belegt …). Die Vorderseite zeigt immer zu dir. Ein Rechtsklick steckt die
+   Baustelle ab, und Bruno stellt einen Bauzaun und eine Spendenkasse auf. Brücken steckst du vom
+   Ufer aus ab, quer über den Fluss. Der Leuchtturm steht nur am Strand. Wer das Bauschild
+   wegwirft, gibt es Bruno zurück.
+3. **Spenden.** An der Spendenkasse (Rechtsklick) geben alle, die die Stadt besuchen dürfen, Eicheln
+   dazu, in Schritten von 100 bis 10.000. Das Schild auf der Kasse zeigt den Stand.
+4. **Bauen.** Ist alles bezahlt, baut Bruno über Nacht: Ab 5 Uhr am nächsten Spieltag steht es.
+   Eine Stiftertafel nennt die größten Spender:innen, und Wegweiser zeigen mit Pfeil und Entfernung
+   zu Bahnhof, Platz, Strand und Haus.
+
+Es gibt immer nur eine Baustelle zur Zeit und höchstens 40 Bauwerke pro Stadt
+(`stadtprojekte.hoechstens`). Die Gründer:in kann eine Baustelle abbrechen, dann bekommen alle ihre
+Spende zurück. Ein fertiges Bauwerk lässt sie auf der Seite „Bauwerke“ abreißen; der Boden wird
+wieder wie vorher, Eicheln gibt es dafür nicht zurück. Bauwerke, Tafel und Kasse lassen sich nicht
+abbauen, auch nicht von Freunden.
+
+### Die Stadt-Charta
+
+Jede Stadt kann sich eine Regel geben, immer genau eine. Die Gründer:in wählt sie auf der Seite
+„Stadt-Charta“ oder im Gespräch mit Mira. Mira stempelt die Akte über Nacht, also gilt die Regel ab
+dem nächsten Spieltag. Wechseln geht einmal am Tag. Die Regeln wirken nur in der eigenen Stadt:
+
+| Regel | Wirkung |
+|---|---|
+| **Fundgrube** | Jeden Tag zwei Erdhügel mit Fossilien mehr |
+| **Anglerglück** | Fische beißen schneller an (Wartezeit 60 %) |
+| **Gute Nachbarschaft** | Der erste Plausch am Tag bringt einen Freundschaftspunkt mehr |
+| **Fleißige Hände** | Neue Bauprojekte kosten 10 % weniger (es zählt der Preis beim Abstecken) |
+| **Wildblumen** | Jeden Tag säen sich bis zu acht Blumen neben schon vorhandenen aus |
+
+### Miras Stadtbericht
+
+Jeden Morgen, sobald jemand in der Stadt ist, zählt Mira nach: Bäume, Blumen, liegen gebliebenes
+Treibgut und fertige Bauwerke. Jede Kategorie bringt bis zu fünf Punkte:
+
+| Punkte | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Bäume (ab) | 40 | 70 | 100 | 130 | 160 |
+| Blumen (ab) | 60 | 120 | 180 | 240 | 300 |
+| Bauwerke (ab) | 1 | 2 | 4 | 6 | 9 |
+| Ordnung (Treibgut seit gestern) | 4 oder 5 Stück | 3 | 2 | 1 | keins |
+
+Ab 5 Punkten gibt es 2 Pfoten, ab 9 drei, ab 13 vier und ab 17 fünf. Eine frisch gegründete Stadt
+hat 3 Pfoten (viel Wald, ein paar Blumen, noch nichts gebaut), und das erste Bauwerk bringt die
+vierte. Als Baum zählt ein Stamm, der auf dem Boden steht und echte Blätter trägt; Setzlinge zählen
+auch. Mira zählt in der ganzen Stadt bis zum Strand.
+
+Ist Mira fertig, bekommt die Gründer:in eine kurze Nachricht, mit den Bauprojekten, die neu
+dazugekommen sind. Im Gespräch mit Mira in der Stadt („Wie steht meine Stadt?“) liest sie vor, was
+sie gezählt hat, und gibt einen Tipp für die schwächste Kategorie. Erreicht die Stadt zum ersten
+Mal 4 oder 5 Pfoten, schreibt sie einen Brief mit Geschenk.
+
+### Treibgut
+
+Jeden Tag spülen Fluss und Meer ein bis drei Stück Treibgut an Strand und Ufer: Seetang, alte
+Stiefel und leere Dosen. Ein Klick darauf sammelt es ein (das dürfen die Gründer:in und Freunde),
+und es landet im Inventar. Was über Nacht liegen bleibt, drückt im Stadtbericht die Ordnung. Mehr
+als acht Stück liegen nie herum (`stadtprojekte.treibgut-hoechstens`; 0 schaltet Treibgut ab).
+
 ## Für Admins
 
 ### Einrichten
@@ -276,6 +362,8 @@ extra.
 | `post.dankesbrief-prozent` | `30` | So oft schreibt ein Nachbar nach einem tollen oder guten Geschenk |
 | `feste.aktiv` | `true` | Feste und Geburtstage feiern |
 | `feste.feuerwerk` | `true` | Raketen in der Neujahrsnacht (der Countdown kommt immer) |
+| `stadtprojekte.hoechstens` | `40` | Höchstens so viele Bauwerke pro Stadt |
+| `stadtprojekte.treibgut-hoechstens` | `8` | Höchstens so viel Treibgut liegt gleichzeitig herum (0 = kein Treibgut) |
 | `sitzen.aktiv` | `true` | Auf Treppen und Stufen sitzen |
 | `gemuetlich.kein-hunger` | `true` | Kein Hunger in den Pfotenhain-Welten |
 | `gemuetlich.kein-schaden` | `true` | Kein Schaden (außer durch die Leere) |
@@ -319,6 +407,19 @@ Ankündigung. Ein neues Fest braucht nur einen Eintrag; Briefe dazu heißen `fes
 `<figur>.gruss.fest.<id>` (siehe [DIALOGE.md](DIALOGE.md)). `/pfote fest test <id>` lässt ein Fest
 zehn Minuten lang laufen. Die Briefe dazu kommen auch beim Ausprobieren nur einmal im Jahr.
 
+### Stadtprojekte (`projekte.yml`)
+
+Jedes Projekt hat einen `name` (bis 24 Zeichen), `genus` (`m`, `f`, `n` für „ein Brunnen“, „eine
+Laterne“), `preis` in Eicheln, `note` (ab wie vielen Pfoten es angeboten wird), `platz` (`land`,
+`strand` oder `bruecke`), ein Menü-`symbol` (Minecraft-Material), einen kurzen `text` und den
+Bauplan: `zeichen` ordnet Buchstaben Blöcken zu (`"minecraft:spruce_fence"`, mit Zuständen wie
+`[facing=north]`), `schichten` stapelt die Ebenen von unten nach oben. Die erste Schicht liegt auf
+Bodenhöhe, jede Reihe läuft von Westen nach Osten, die Reihen von Norden nach Süden. Leerzeichen
+lässt den Block, wie er ist, ein Punkt macht Luft. Vorne ist Süden; beim Abstecken dreht das Plugin
+den Plan samt Treppen, Türen, Zäunen und Schildern. `Y` ist die Stiftertafel, andere Schilder
+werden Wegweiser. Höchstens 15 × 15 × 24 Blöcke. Ein Projekt mit einem Fehler fehlt im Katalog, und
+der Grund steht beim Start im Log. Blöcke, die Minecraft nicht kennt, prüft das Plugin beim Start.
+
 ### Läden (`laden.yml`)
 
 Jeder Laden hat ein festes Angebot (`immer`) und eine Auswahl, aus der er jeden Tag `taeglich`
@@ -352,6 +453,11 @@ Geöffnet wird ein Laden aus einem Dialog mit der Aktion `laden:kaufen <id>`, ve
 | `/pfote post briefkasten` | Den eigenen Briefkasten von überall öffnen |
 | `/pfote fest test <id>` | Ein Fest zehn Minuten lang ausprobieren |
 | `/pfote geburtstag TT.MM. <Spieler>` | Den Geburtstag von jemandem setzen oder ändern |
+| `/pfote stadt bauen` | Die Baustelle der Stadt, in der du stehst, sofort fertig bauen (auch unbezahlt) |
+| `/pfote stadt zaehlen` | Mira sofort nachzählen lassen; zeigt alle Zahlen des Berichts |
+| `/pfote stadt treibgut` | Sofort Treibgut anspülen lassen |
+| `/pfote stadt tafel` | Die Stadttafel aufstellen (falls sie fehlt) |
+| `/pfote stadt regel <id>` | Eine Charta-Regel sofort gelten lassen: `fundgrube`, `anglerglueck`, `nachbarschaft`, `fleiss`, `wildblumen` |
 
 Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten.
 
@@ -370,4 +476,7 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - Briefkasten und Otto funktionieren mit denselben Truhen-Menüs. Briefe werden als Bücher mit Feder
   geschrieben, die es auf Bedrock auch gibt; mit echten Bedrock-Spielern ausprobiert ist das noch nicht.
 - Bedrock zeigt keine flachen Item-Anzeigen auf dem Boden. Erdhügel mit Fossilien erscheinen dort
-  deshalb als Wurzelerde und werfen zusätzlich Erdkrümel. Insekten glitzern grün.
+  deshalb als Wurzelerde und werfen zusätzlich Erdkrümel. Insekten glitzern grün. Treibgut sieht
+  auf Bedrock aus wie ein vertrockneter Busch.
+- Stadtmappe, Baukatalog, Spendenkasse und Charta sind Truhen-Menüs. Die Vorschau beim Abstecken
+  besteht aus farbigen Funken; ob Geyser sie auf Bedrock genauso zeigt, ist noch nicht ausprobiert.

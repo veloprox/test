@@ -46,6 +46,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 
 /**
  * Fossilien: In jeder Stadt liegen jeden Tag ein paar Grabstellen (kleine Risse im Boden). Mit
@@ -70,13 +71,14 @@ public final class FossilService implements Runnable, Listener {
     private final Fang fang;
     private final Platform platform;
     private final Supplier<LocalDate> heute;
-    private final int proTag;
+    /** Wie viele Erdhügel eine Stadt heute hat (mit der Regel „Fundgrube“ mehr). */
+    private final ToIntFunction<Stadt> proTag;
     private final NamespacedKey marke;
     private final Map<String, UUID> anzeigen = new HashMap<>();
     private long ticks;
 
     public FossilService(Plugin plugin, StadtService staedte, ItemCatalog catalog, ItemFactory items, Fang fang,
-                         Platform platform, Supplier<LocalDate> heute, int proTag) {
+                         Platform platform, Supplier<LocalDate> heute, ToIntFunction<Stadt> proTag) {
         this.plugin = plugin;
         this.staedte = staedte;
         this.catalog = catalog;
@@ -129,7 +131,7 @@ public final class FossilService implements Runnable, Listener {
         Stadt stadt = lage.stadt();
         StadtLayout l = lage.layout();
         Set<Integer> weg = stadt.gegraben(tag);
-        List<StadtLayout.Punkt> punkte = l.grabstellen(tag, proTag);
+        List<StadtLayout.Punkt> punkte = l.grabstellen(tag, Math.max(0, proTag.applyAsInt(stadt)));
         World welt = staedte.welt();
         java.util.ArrayList<Stelle> liste = new java.util.ArrayList<>();
         for (int i = 0; i < punkte.size(); i++) {

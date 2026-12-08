@@ -1,0 +1,1228 @@
+package dev.pfotenhain.gemeinde;
+
+import dev.pfotenhain.gui.Menue;
+import dev.pfotenhain.item.ItemFactory;
+import dev.pfotenhain.spieler.SpielstandService;
+import dev.pfotenhain.stadt.Bauplan;
+import dev.pfotenhain.stadt.Stadt;
+import dev.pfotenhain.stadt.StadtLayout;
+import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.wirtschaft.Eicheln;
+import dev.pfotenhain.wirtschaft.Geldbeutel;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Color;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.Tag;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.Sign;
+import org.bukkit.block.TileState;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Leaves;
+import org.bukkit.block.data.type.WallSign;
+import org.bukkit.block.sign.Side;
+import org.bukkit.block.sign.SignSide;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * Stadtprojekte: Die Gründer:in holt sich an der Stadttafel ein Bauschild und steckt damit eine
+ * Baustelle ab. An der Spendenkasse geben alle Eicheln dazu, Freunde und Gäste auch. Ist alles
+ * bezahlt, baut Bruno über Nacht, und am nächsten Spieltag steht das Bauwerk samt Stiftertafel.
+ * Baustellen lassen sich abbrechen (alle bekommen ihre Spende zurück), Bauwerke wieder abreißen.
+ */
+public final class ProjektService implements Listener, Runnable {
+
+    static final TextColor AKZENT = TextColor.color(0xE07B39);
+    static final TextColor SANFT = TextColor.color(0xC9A27E);
+    static final TextColor FEHLER = TextColor.color(0xD0605A);
+    static final TextColor GRUEN = TextColor.color(0x6FB04A);
+    private static final TextColor HOLZ = TextColor.color(0x6A3A1A);
+    private static final Particle.DustOptions PASST = new Particle.DustOptions(Color.fromRGB(0x6FB04A), 1.1f);
+    private static final Particle.DustOptions PASST_NICHT = new Particle.DustOptions(Color.fromRGB(0xD0605A), 1.1f);
+    private static final Particle.DustOptions BAUSTELLE = new Particle.DustOptions(Color.fromRGB(0xE0A84A), 0.9f);
+    private static final long[] BETRAEGE = {100, 500, 1_000, 5_000, 10_000};
+    private static final String[] RICHTUNG = {"Süden", "Westen", "Norden", "Osten"};
+    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMAN);
+    /** So weit reicht der Blick beim Abstecken. */
+    private static final int WEITE = 48;
+
+    private final Plugin plugin;
+    private final Logger log;
+    private final StadtService staedte;
+    private final ItemFactory items;
+    private final Geldbeutel beutel;
+    private final SpielstandService staende;
+    private final Supplier<LocalDate> spieltag;
+    private final ProjektKatalog katalog;
+    private final int hoechstens;
+    private final NamespacedKey schildKey;
+    private final Set<UUID> imBau = ConcurrentHashMap.newKeySet();
+    /** Geschützte Blöcke pro Stadt (Besitzer): Schlüssel → wozu sie gehören. */
+    private final Map<UUID, Map<Long, String>> schutz = new HashMap<>();
+    private BiConsumer<Player, Stadt> zurMappe = (p, s) -> { };
+    private Consumer<Stadt> geaendert = s -> { };
+    private long ticks;
+
+    /** Ein Versuch, mit dem Bauschild abzustecken: wo, und wenn es nicht geht, warum. */
+    record Versuch(Stadt stadt, Projekt projekt, Bauplatz.Ergebnis ergebnis, String fehler) {
+    }
+
+    public ProjektService(Plugin plugin, StadtService staedte, ItemFactory items, Geldbeutel beutel,
+                          SpielstandService staende, Supplier<LocalDate> spieltag, ProjektKatalog katalog, int hoechstens) {
+        this.plugin = plugin;
+        this.log = plugin.getLogger();
+        this.staedte = staedte;
+        this.items = items;
+        this.beutel = beutel;
+        this.staende = staende;
+        this.spieltag = spieltag;
+        this.katalog = katalog;
+        this.hoechstens = Math.max(1, hoechstens);
+        this.schildKey = new NamespacedKey(plugin, "bauschild");
+    }
+
+    /**
+     * Wirft Projekte heraus, deren Blöcke Minecraft nicht kennt (Tippfehler in projekte.yml). Nur im
+     * Hauptthread, wenn der Server läuft.
+     */
+    public static ProjektKatalog pruefen(ProjektKatalog k, Logger log) {
+        Set<String> kaputt = new HashSet<>();
+        for (Projekt p : k.alle()) {
+            for (int v = 0; v < 4 && !kaputt.contains(p.id()); v++) {
+                for (String id : p.plan().gedreht(v).palette().values()) {
+                    try {
+                        Bukkit.createBlockData(id);
+                    } catch (IllegalArgumentException e) {
+                        log.warning("projekte.yml: " + p.id() + ": Minecraft kennt den Block \"" + id + "\" nicht, das Projekt fehlt deshalb.");
+                        kaputt.add(p.id());
+                        break;
+                    }
+                }
+            }
+        }
+        return k.ohne(kaputt);
+    }
+
+    public ProjektKatalog katalog() {
+        return katalog;
+    }
+
+    /** Wohin "Zurück" in den Menüs führt (zur Stadtmappe). */
+    public void zurMappe(BiConsumer<Player, Stadt> r) {
+        this.zurMappe = r;
+    }
+
+    /** Wird aufgerufen, wenn sich Baustelle oder Bauwerke einer Stadt ändern (z. B. für die Tafel). */
+    public void beiAenderung(Consumer<Stadt> r) {
+        this.geaendert = r;
+    }
+
+    // ---- Bauschild ----------------------------------------------------------------------------------
+
+    /** Das Bauschild für ein Projekt: Rechtsklick auf den Boden steckt die Baustelle ab. */
+    public ItemStack bauschild(Projekt pr) {
+        ItemStack st = items.create("bauschild", 1);
+        st.editMeta(m -> {
+            m.itemName(Component.text("Bauschild: " + pr.name()));
+            m.lore(List.of(
+                    plain(Component.text("Rechtsklick auf den Boden: Hier soll " + pr.bestimmt() + " hin.", SANFT)),
+                    plain(Component.text("Die Vorderseite zeigt dann zu dir.", SANFT)),
+                    plain(Component.text("Wegwerfen gibt das Schild an Bruno zurück.", NamedTextColor.GRAY))));
+            m.getPersistentDataContainer().set(schildKey, PersistentDataType.STRING, pr.id());
+        });
+        return st;
+    }
+
+    private Optional<Projekt> schild(ItemStack st) {
+        if (st == null || !items.is(st, "bauschild")) return Optional.empty();
+        return katalog.projekt(st.getPersistentDataContainer().get(schildKey, PersistentDataType.STRING));
+    }
+
+    /** Gibt der Gründer:in das Bauschild (ein altes wird ersetzt). */
+    public void schildGeben(Player p, Stadt s, Projekt pr) {
+        if (s.gemeinde().baustelle().isPresent()) {
+            fehler(p, "In " + s.name() + " gibt es schon eine Baustelle. Erst wenn sie fertig ist, geht die nächste.");
+            return;
+        }
+        if (s.gemeinde().bauwerke().size() >= hoechstens) {
+            fehler(p, "In " + s.name() + " stehen schon " + hoechstens + " Bauwerke. Mehr passen nicht hinein.");
+            return;
+        }
+        schilderWeg(p);
+        Map<Integer, ItemStack> rest = p.getInventory().addItem(bauschild(pr));
+        if (!rest.isEmpty()) {
+            fehler(p, "Dein Inventar ist voll. Mach einen Platz frei, dann gibt Bruno dir das Bauschild.");
+            return;
+        }
+        p.closeInventory();
+        beutel.klang(p, "jingle.gegenstand");
+        p.sendMessage(Component.text("✿ Bruno gibt dir ein Bauschild für " + pr.mitArtikel() + ".", AKZENT));
+        p.sendMessage(Component.text("  Nimm es in die Hand und zeig auf eine freie Stelle: grün heißt, es passt. Rechtsklick steckt ab.", SANFT));
+        if (pr.platz() == Projekt.Platz.BRUECKE) {
+            p.sendMessage(Component.text("  Stell dich für eine Brücke ans Ufer und zeig auf den Boden direkt am Wasser.", SANFT));
+        }
+    }
+
+    private void schilderWeg(Player p) {
+        ItemStack[] inhalt = p.getInventory().getContents();
+        for (int i = 0; i < inhalt.length; i++) {
+            if (schild(inhalt[i]).isPresent() || items.is(inhalt[i], "bauschild")) p.getInventory().setItem(i, null);
+        }
+    }
+
+    /** Blickrichtung → Drehung: Wer nach Norden schaut, sieht die Vorderseite (0). */
+    static int drehung(float yaw) {
+        int richtung = Math.floorMod(Math.round(yaw / 90f), 4); // 0 Süden, 1 Westen, 2 Norden, 3 Osten
+        return (richtung + 2) % 4;
+    }
+
+    /** Wohin die Vorderseite nach dieser Drehung zeigt. */
+    static String vorne(int drehung) {
+        return RICHTUNG[Math.floorMod(drehung, 4)];
+    }
+
+    private Versuch versuch(Player p, Projekt pr) {
+        Block ziel = p.getTargetBlockExact(WEITE, FluidCollisionMode.NEVER);
+        if (ziel == null) return new Versuch(null, pr, null, "Zeig auf eine Stelle am Boden.");
+        Optional<StadtService.Lage> lage = staedte.lage(ziel.getLocation());
+        if (lage.isEmpty() || lage.get().stadt() == null || !lage.get().imBereich()) {
+            return new Versuch(null, pr, null, "Abstecken geht nur in deiner Stadt.");
+        }
+        Stadt s = lage.get().stadt();
+        if (!s.besitzer().equals(p.getUniqueId()) && !p.hasPermission(StadtService.ADMIN)) {
+            return new Versuch(s, pr, null, "Abstecken darf nur " + s.besitzerName() + ", die Gründer:in dieser Stadt.");
+        }
+        if (s.gemeinde().baustelle().isPresent()) {
+            return new Versuch(s, pr, null, "In " + s.name() + " gibt es schon eine Baustelle.");
+        }
+        Bauplatz.Ergebnis e = Bauplatz.suchen(lage.get().layout(), pr, lage.get().x(), lage.get().z(),
+                drehung(p.getLocation().getYaw()), belegt(s));
+        if (!e.ok()) return new Versuch(s, pr, e, e.grund().text());
+        String welt = weltFrei(s, lage.get().layout(), pr, e);
+        return new Versuch(s, pr, e, welt);
+    }
+
+    /** Steht in der Welt etwas im Weg? null = alles frei. */
+    private String weltFrei(Stadt s, StadtLayout l, Projekt pr, Bauplatz.Ergebnis e) {
+        World w = staedte.welt();
+        int mx = s.zelle().mitteX();
+        int mz = s.zelle().mitteZ();
+        Bauplan g = e.plan();
+        for (int[] c : g.zellen()) {
+            int rx = e.x() + c[0];
+            int rz = e.z() + c[2];
+            int wx = mx + rx;
+            int wz = mz + rz;
+            if (!w.isChunkLoaded(wx >> 4, wz >> 4)) return "Komm etwas näher heran.";
+            Block b = w.getBlockAt(wx, e.y() + c[1], wz);
+            if (b.getState(false) instanceof TileState) return "Da steht etwas im Weg.";
+            if (c[1] == 0) {
+                boolean fluss = l.feld(rx, rz) == StadtLayout.Feld.FLUSS;
+                if (!fluss && !b.getType().isSolid()) return "Der Boden ist dort nicht eben.";
+                if (fluss && !frei(b) && b.getType() != Material.WATER) return "Da steht etwas im Weg.";
+            } else if (!frei(b)) {
+                return Tag.LOGS.isTagged(b.getType()) || Tag.SAPLINGS.isTagged(b.getType())
+                        ? "Da steht ein Baum im Weg." : "Da steht etwas im Weg.";
+            }
+        }
+        return null;
+    }
+
+    /** Darf Bruno hier einfach drüberbauen? Luft, Gras, Blumen, Schnee und Laub von Bäumen. */
+    static boolean frei(Block b) {
+        Material t = b.getType();
+        if (t.isAir() || Tag.REPLACEABLE.isTagged(t) || Tag.SMALL_FLOWERS.isTagged(t) || t == Material.SNOW) return true;
+        if (Tag.FLOWERS.isTagged(t) && !Tag.LEAVES.isTagged(t)) return true;
+        return b.getBlockData() instanceof Leaves leaves && !leaves.isPersistent();
+    }
+
+    /** Grundflächen aller Bauwerke, der Baustelle und der Tafel [x1, z1, x2, z2] (relativ zur Stadtmitte). */
+    public List<int[]> belegt(Stadt s) {
+        List<int[]> out = new ArrayList<>();
+        for (Bauwerk b : s.gemeinde().bauwerke()) {
+            katalog.projekt(b.projekt()).ifPresent(p -> out.add(Bauplatz.flaeche(b, p)));
+        }
+        int[] t = s.gemeinde().tafel();
+        if (t != null) out.add(Tafel.flaeche(t));
+        return out;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onSchild(PlayerInteractEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK && e.getAction() != Action.RIGHT_CLICK_AIR) return;
+        Optional<Projekt> pr = schild(e.getItem());
+        if (pr.isEmpty()) return;
+        e.setCancelled(true);
+        Player p = e.getPlayer();
+        if (!staedte.istStadtwelt(p.getWorld())) {
+            fehler(p, "Mit dem Bauschild steckst du in deiner Stadt eine Baustelle ab.");
+            return;
+        }
+        Versuch v = versuch(p, pr.get());
+        if (v.fehler() != null) {
+            p.sendActionBar(Component.text(v.fehler(), FEHLER));
+            beutel.klang(p, "ui.fehler");
+            return;
+        }
+        bestaetigen(p, v);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onWegwerfen(PlayerDropItemEvent e) {
+        if (!items.is(e.getItemDrop().getItemStack(), "bauschild")) return;
+        e.getItemDrop().remove();
+        e.getPlayer().sendActionBar(Component.text("Das Bauschild ist wieder bei Bruno.", SANFT));
+    }
+
+    private void bestaetigen(Player p, Versuch v) {
+        Projekt pr = v.projekt();
+        Stadt s = v.stadt();
+        long preis = Charta.preis(pr.preis(), s.gemeinde().regel(spieltag.get()));
+        Bauplatz.Ergebnis e = v.ergebnis();
+        Menue m = new Menue(3, Component.text(pr.name() + " abstecken?"));
+        List<Component> lore = new ArrayList<>();
+        lore.add(Component.text("Preis: " + Eicheln.text(preis), Geldbeutel.FARBE));
+        if (preis < pr.preis()) lore.add(Component.text("(mit „Fleißige Hände“ " + Charta.RABATT + " % weniger)", SANFT));
+        lore.add(Component.text("Größe: " + e.plan().breite() + " × " + e.plan().tiefe() + " Blöcke", SANFT));
+        lore.add(Component.text("Vorderseite nach " + vorne(e.drehung()), SANFT));
+        lore.add(Component.text("Gespendet wird an der Spendenkasse.", SANFT));
+        m.set(13, symbol(pr, Component.text(pr.name(), AKZENT), lore));
+        m.set(11, items.icon("knopf_ok", Component.text("Ja, hier abstecken!", GRUEN), List.of()), k -> {
+            p.closeInventory();
+            abstecken(p, v);
+        });
+        m.set(15, items.icon("knopf_nein", Component.text("Lieber woanders", SANFT), List.of()), k -> p.closeInventory());
+        m.oeffnen(p);
+    }
+
+    private void abstecken(Player p, Versuch v) {
+        Stadt s = v.stadt();
+        Projekt pr = v.projekt();
+        Gemeinde g = s.gemeinde();
+        if (g.baustelle().isPresent()) {
+            fehler(p, "In " + s.name() + " gibt es inzwischen schon eine Baustelle.");
+            return;
+        }
+        if (schild(p.getInventory().getItemInMainHand()).filter(x -> x.id().equals(pr.id())).isEmpty()) return;
+        LocalDate heute = spieltag.get();
+        Bauplatz.Ergebnis e = v.ergebnis();
+        long preis = Charta.preis(pr.preis(), g.regel(heute));
+        Bauwerk b = Bauwerk.baustelle(g.naechsteNr(), pr.id(), e.x(), e.y(), e.z(), e.drehung(), preis, heute);
+        g.setzen(b);
+        staedte.speichern();
+        p.getInventory().setItemInMainHand(null);
+        baustelleAufstellen(s, b, pr);
+        schutz.remove(s.besitzer());
+        geaendert.accept(s);
+        beutel.klang(p, "jingle.ausbau");
+        p.sendMessage(Component.text("✿ Abgesteckt! Bruno hat einen Bauzaun und eine Spendenkasse aufgestellt.", AKZENT));
+        p.sendMessage(Component.text("  Für " + pr.bestimmt() + " fehlen " + Eicheln.text(preis)
+                + ". Alle, die " + s.name() + " besuchen dürfen, können an der Kasse etwas dazugeben.", SANFT));
+    }
+
+    // ---- Baustelle in der Welt -----------------------------------------------------------------------
+
+    /** Wo die Spendenkasse steht: {x, y, z} in der Welt (das Fass; das Schild steht darauf). */
+    int[] kasse(Stadt s, Bauwerk b, Projekt pr) {
+        int[] a = Bauplan.drehen(pr.anker()[0], pr.anker()[1], pr.plan().breite(), pr.plan().tiefe(), b.drehung());
+        return new int[]{s.zelle().mitteX() + b.x() + a[0], b.y() + 1, s.zelle().mitteZ() + b.z() + a[1]};
+    }
+
+    /** Die Ecken des Bauzauns (nur bei Bauwerken ab 3 × 3), als {x, z} in der Welt. */
+    private List<int[]> zaunEcken(Stadt s, Bauwerk b, Projekt pr) {
+        Bauplan g = pr.plan().gedreht(b.drehung());
+        List<int[]> out = new ArrayList<>();
+        if (g.breite() < 3 || g.tiefe() < 3) return out;
+        int x0 = s.zelle().mitteX() + b.x();
+        int z0 = s.zelle().mitteZ() + b.z();
+        out.add(new int[]{x0, z0});
+        out.add(new int[]{x0 + g.breite() - 1, z0});
+        out.add(new int[]{x0, z0 + g.tiefe() - 1});
+        out.add(new int[]{x0 + g.breite() - 1, z0 + g.tiefe() - 1});
+        return out;
+    }
+
+    private void baustelleAufstellen(Stadt s, Bauwerk b, Projekt pr) {
+        chunks(s, Bauplatz.flaeche(b, pr)).thenAccept(geladen -> {
+            World w = staedte.welt();
+            int[] k = kasse(s, b, pr);
+            Block fass = w.getBlockAt(k[0], k[1], k[2]);
+            if (frei(fass)) fass.setBlockData(Bukkit.createBlockData("minecraft:barrel[facing=up]"), false);
+            Block oben = fass.getRelative(BlockFace.UP);
+            if (frei(oben)) {
+                oben.setBlockData(Bukkit.createBlockData("minecraft:spruce_sign[rotation=" + (4 * b.drehung()) % 16 + "]"), false);
+            }
+            for (int[] ecke : zaunEcken(s, b, pr)) {
+                for (int y = 1; y <= 2; y++) {
+                    Block z = w.getBlockAt(ecke[0], b.y() + y, ecke[1]);
+                    if (!z.getType().isAir()) break;
+                    z.setBlockData(Bukkit.createBlockData("minecraft:scaffolding[bottom=false,distance=0]"), false);
+                }
+            }
+            kasseBeschriften(s, b, pr);
+        });
+    }
+
+    /** Räumt Kasse, Schild und Bauzaun weg. Nur im Hauptthread mit geladenen Chunks. */
+    private void baustelleAbbauen(Stadt s, Bauwerk b, Projekt pr) {
+        World w = staedte.welt();
+        int[] k = kasse(s, b, pr);
+        Block fass = w.getBlockAt(k[0], k[1], k[2]);
+        Block oben = fass.getRelative(BlockFace.UP);
+        if (Tag.STANDING_SIGNS.isTagged(oben.getType())) oben.setType(Material.AIR, false);
+        if (fass.getType() == Material.BARREL) fass.setType(Material.AIR, false);
+        for (int[] ecke : zaunEcken(s, b, pr)) {
+            for (int y = 1; y <= 2; y++) {
+                Block z = w.getBlockAt(ecke[0], b.y() + y, ecke[1]);
+                if (z.getType() == Material.SCAFFOLDING) z.setType(Material.AIR, false);
+            }
+        }
+    }
+
+    /** Schreibt den Stand auf das Schild der Spendenkasse (wenn der Chunk geladen ist). */
+    void kasseBeschriften(Stadt s, Bauwerk b, Projekt pr) {
+        World w = staedte.welt();
+        int[] k = kasse(s, b, pr);
+        if (w == null || !w.isChunkLoaded(k[0] >> 4, k[2] >> 4)) return;
+        if (!(w.getBlockAt(k[0], k[1] + 1, k[2]).getState() instanceof Sign sign)) return;
+        boolean bezahlt = b.status() != Bauwerk.Status.BAUSTELLE;
+        for (Side seite : Side.values()) {
+            SignSide ss = sign.getSide(seite);
+            ss.line(0, Component.text("Spendenkasse", NamedTextColor.DARK_GRAY));
+            ss.line(1, Component.text(pr.name(), HOLZ));
+            ss.line(2, Component.text(Eicheln.format(b.gespendet()) + " / " + Eicheln.format(b.preis()), NamedTextColor.BLACK));
+            ss.line(3, Component.text(bezahlt ? "Bezahlt! Danke!" : "Klick: spenden", NamedTextColor.GRAY));
+        }
+        sign.setWaxed(true);
+        sign.update(true, false);
+    }
+
+    /** Lädt alle Chunks einer Fläche [x1, z1, x2, z2] (relativ) plus Rand; fertig im Hauptthread. */
+    private CompletableFuture<List<Chunk>> chunks(Stadt s, int[] f) {
+        World w = staedte.welt();
+        int mx = s.zelle().mitteX();
+        int mz = s.zelle().mitteZ();
+        Set<Long> schluessel = new HashSet<>();
+        for (int x = f[0] - 1; x <= f[2] + 1 + 15; x += 16) {
+            for (int z = f[1] - 1; z <= f[3] + 1 + 15; z += 16) {
+                int cx = (mx + Math.min(x, f[2] + 1)) >> 4;
+                int cz = (mz + Math.min(z, f[3] + 1)) >> 4;
+                schluessel.add(((long) cx << 32) | (cz & 0xFFFFFFFFL));
+            }
+        }
+        List<CompletableFuture<Chunk>> laden = new ArrayList<>();
+        for (long k : schluessel) laden.add(w.getChunkAtAsync((int) (k >> 32), (int) k, true));
+        return CompletableFuture.allOf(laden.toArray(CompletableFuture[]::new))
+                .thenApplyAsync(v -> laden.stream().map(CompletableFuture::join).toList(),
+                        Bukkit.getScheduler().getMainThreadExecutor(plugin));
+    }
+
+    // ---- Spenden ------------------------------------------------------------------------------------
+
+    @EventHandler(priority = EventPriority.NORMAL)
+    public void onKasse(PlayerInteractEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND || e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Block b = e.getClickedBlock();
+        if (b == null || (b.getType() != Material.BARREL && !Tag.STANDING_SIGNS.isTagged(b.getType()))) return;
+        if (!staedte.istStadtwelt(b.getWorld()) || schild(e.getItem()).isPresent()) return;
+        Optional<Stadt> st = staedte.stadtBei(b.getLocation());
+        if (st.isEmpty()) return;
+        Stadt s = st.get();
+        Optional<Bauwerk> baustelle = s.gemeinde().baustelle();
+        if (baustelle.isEmpty()) return;
+        Projekt pr = katalog.projekt(baustelle.get().projekt()).orElse(null);
+        if (pr == null) return;
+        int[] k = kasse(s, baustelle.get(), pr);
+        if (b.getX() != k[0] || b.getZ() != k[2] || (b.getY() != k[1] && b.getY() != k[1] + 1)) return;
+        e.setCancelled(true);
+        Player p = e.getPlayer();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (p.isOnline()) spendenMenue(p, s);
+        });
+    }
+
+    /** Ist das die Spendenkasse einer Baustelle (Fass oder Schild)? Gäste dürfen sie anklicken. */
+    public boolean istKasse(Block b) {
+        if (b.getType() != Material.BARREL && !Tag.STANDING_SIGNS.isTagged(b.getType())) return false;
+        Optional<Stadt> st = staedte.stadtBei(b.getLocation());
+        if (st.isEmpty()) return false;
+        Optional<Bauwerk> baustelle = st.get().gemeinde().baustelle();
+        if (baustelle.isEmpty()) return false;
+        Optional<Projekt> pr = katalog.projekt(baustelle.get().projekt());
+        if (pr.isEmpty()) return false;
+        int[] k = kasse(st.get(), baustelle.get(), pr.get());
+        return b.getX() == k[0] && b.getZ() == k[2] && (b.getY() == k[1] || b.getY() == k[1] + 1);
+    }
+
+    /** Das Spendenmenü der Baustelle einer Stadt. */
+    public void spendenMenue(Player p, Stadt s) {
+        Optional<Bauwerk> ob = s.gemeinde().baustelle();
+        if (ob.isEmpty()) {
+            p.closeInventory();
+            p.sendActionBar(Component.text("In " + s.name() + " gibt es gerade keine Baustelle.", SANFT));
+            return;
+        }
+        Bauwerk b = ob.get();
+        Projekt pr = katalog.projekt(b.projekt()).orElse(null);
+        if (pr == null) return;
+        Menue m = new Menue(3, Component.text("Spendenkasse: " + pr.name()));
+        m.set(4, symbol(pr, Component.text(pr.name(), AKZENT), stand(b, p.getUniqueId())));
+        if (b.status() == Bauwerk.Status.BAUSTELLE) {
+            long fehlt = b.fehlt();
+            long beutelStand = beutel.stand(p);
+            int slot = 10;
+            for (long betrag : BETRAEGE) {
+                if (betrag >= fehlt) break;
+                m.set(slot++, spendenKnopf(betrag, beutelStand), k -> spenden(p, s, b.nr(), betrag));
+            }
+            m.set(16, knopf(Component.text("Den Rest: " + Eicheln.text(fehlt), Geldbeutel.FARBE),
+                    List.of(Component.text("Dann ist alles bezahlt!", SANFT),
+                            Component.text("Im Beutel: " + Eicheln.text(beutelStand), SANFT))), k -> spenden(p, s, b.nr(), fehlt));
+        } else {
+            m.set(13, items.icon("knopf_ok", Component.text("Alles bezahlt!", GRUEN),
+                    List.of(Component.text("Bruno baut heute Nacht.", SANFT))));
+        }
+        m.set(18, items.icon("pfeil_links", Component.text("Zur Stadtmappe", SANFT), List.of()), k -> zurMappe.accept(p, s));
+        m.set(22, items.icon("knopf_nein", Component.text("Schließen", SANFT), List.of()), k -> p.closeInventory());
+        m.oeffnen(p);
+    }
+
+    private ItemStack spendenKnopf(long betrag, long beutelStand) {
+        return knopf(Component.text("+ " + Eicheln.text(betrag), Geldbeutel.FARBE),
+                List.of(Component.text("Im Beutel: " + Eicheln.text(beutelStand), SANFT)));
+    }
+
+    private ItemStack knopf(Component name, List<Component> lore) {
+        return items.icon("eichelbeutel", name, lore);
+    }
+
+    private List<Component> stand(Bauwerk b, UUID wer) {
+        List<Component> lore = new ArrayList<>();
+        lore.add(Component.text(Eicheln.format(b.gespendet()) + " von " + Eicheln.text(b.preis()) + " gespendet", Geldbeutel.FARBE));
+        lore.add(Component.text(balken(b.gespendet(), b.preis()), GRUEN));
+        if (b.fehlt() > 0) lore.add(Component.text("Es fehlen noch " + Eicheln.text(b.fehlt()) + ".", SANFT));
+        int anzahl = b.spenden().size();
+        lore.add(Component.text(anzahl == 0 ? "Noch hat niemand gespendet." : anzahl == 1 ? "1 Spender:in" : anzahl + " Spender:innen", SANFT));
+        long eigene = b.spenden().stream().filter(sp -> sp.wer().equals(wer)).mapToLong(Bauwerk.Spende::betrag).sum();
+        if (eigene > 0) lore.add(Component.text("Von dir: " + Eicheln.text(eigene) + ". Danke!", SANFT));
+        return lore;
+    }
+
+    /** "■■■■□□□□□□" für den Fortschritt. */
+    static String balken(long wert, long ziel) {
+        int voll = ziel <= 0 ? 10 : (int) Math.min(10, wert * 10 / ziel);
+        return "■".repeat(voll) + "□".repeat(10 - voll);
+    }
+
+    private void spenden(Player p, Stadt s, int nr, long betrag) {
+        Gemeinde g = s.gemeinde();
+        Optional<Bauwerk> ob = g.bauwerk(nr);
+        if (ob.isEmpty() || ob.get().status() != Bauwerk.Status.BAUSTELLE) {
+            spendenMenue(p, s);
+            return;
+        }
+        Bauwerk b = ob.get();
+        Projekt pr = katalog.projekt(b.projekt()).orElse(null);
+        long echt = Math.min(betrag, b.fehlt());
+        if (pr == null || echt <= 0) return;
+        if (!beutel.bezahlen(p, echt)) {
+            p.sendActionBar(Component.text("Dafür reichen deine Eicheln nicht.", FEHLER));
+            return;
+        }
+        Bauwerk neu = b.mitSpende(p.getUniqueId(), p.getName(), echt, spieltag.get());
+        g.setzen(neu);
+        staedte.speichern();
+        kasseBeschriften(s, neu, pr);
+        geaendert.accept(s);
+        if (neu.status() == Bauwerk.Status.BEZAHLT) {
+            p.closeInventory();
+            bezahlt(s, neu, pr);
+        } else {
+            spendenMenue(p, s);
+        }
+    }
+
+    private void bezahlt(Stadt s, Bauwerk b, Projekt pr) {
+        Component text = Component.text("✿ " + capitalize(pr.bestimmt()) + " für " + s.name()
+                + " ist bezahlt! Bruno baut heute Nacht, morgen steht " + (pr.genus() == dev.pfotenhain.item.Genus.F ? "sie" : pr.genus() == dev.pfotenhain.item.Genus.N ? "es" : "er") + ".", AKZENT);
+        Set<UUID> gesagt = new HashSet<>();
+        for (Bauwerk.Spende sp : b.spenden()) {
+            Player q = Bukkit.getPlayer(sp.wer());
+            if (q != null && gesagt.add(q.getUniqueId())) {
+                q.sendMessage(text);
+                beutel.klang(q, "jingle.erfolg");
+            }
+        }
+        Player besitzer = Bukkit.getPlayer(s.besitzer());
+        if (besitzer != null && gesagt.add(besitzer.getUniqueId())) {
+            besitzer.sendMessage(text);
+            beutel.klang(besitzer, "jingle.erfolg");
+        }
+    }
+
+    // ---- Bruno baut ---------------------------------------------------------------------------------
+
+    /** Alle paar Ticks: Vorschau fürs Bauschild, Baustellen markieren, fällige Bauwerke bauen. */
+    @Override
+    public void run() {
+        World w = staedte.welt();
+        if (w == null || !staedte.aktiv()) return;
+        ticks += 4;
+        for (Player p : w.getPlayers()) {
+            schild(p.getInventory().getItemInMainHand()).ifPresent(pr -> vorschau(p, pr));
+        }
+        if (ticks % 40 == 0) baustellenZeigen(w);
+        if (ticks % 200 == 0) faelligeBauen();
+    }
+
+    private void vorschau(Player p, Projekt pr) {
+        Versuch v = versuch(p, pr);
+        if (v.ergebnis() == null) {
+            if (ticks % 20 == 0) p.sendActionBar(Component.text(v.fehler(), FEHLER));
+            return;
+        }
+        Bauplatz.Ergebnis e = v.ergebnis();
+        Stadt s = v.stadt();
+        boolean ok = v.fehler() == null;
+        int y = ok ? e.y() : staedte.layout(s).oberflaeche(Math.max(-StadtLayout.R, Math.min(StadtLayout.R - 1, e.x())),
+                Math.max(-StadtLayout.R, Math.min(StadtLayout.R - 1, e.z())));
+        umriss(p, s, e.flaeche(), y + 1.15, ok ? PASST : PASST_NICHT);
+        if (ticks % 8 == 0) {
+            p.sendActionBar(ok
+                    ? Component.text("Rechtsklick: " + pr.name() + " hier abstecken · Vorderseite nach " + vorne(e.drehung()), GRUEN)
+                    : Component.text(v.fehler(), FEHLER));
+        }
+    }
+
+    /** Partikel an den Rändern einer Fläche [x1, z1, x2, z2] (relativ), nur für einen Spieler. */
+    private void umriss(Player p, Stadt s, int[] f, double y, Particle.DustOptions farbe) {
+        int mx = s.zelle().mitteX();
+        int mz = s.zelle().mitteZ();
+        for (int x = f[0]; x <= f[2]; x++) {
+            for (int z = f[1]; z <= f[3]; z++) {
+                if (x != f[0] && x != f[2] && z != f[1] && z != f[3]) continue;
+                p.spawnParticle(Particle.DUST, mx + x + 0.5, y, mz + z + 0.5, 1, 0.15, 0, 0.15, 0, farbe);
+            }
+        }
+    }
+
+    private void baustellenZeigen(World w) {
+        for (Player p : w.getPlayers()) {
+            Optional<Stadt> st = staedte.stadtBei(p.getLocation());
+            if (st.isEmpty()) continue;
+            Stadt s = st.get();
+            Optional<Bauwerk> b = s.gemeinde().baustelle();
+            if (b.isEmpty()) continue;
+            Optional<Projekt> pr = katalog.projekt(b.get().projekt());
+            if (pr.isEmpty()) continue;
+            int[] k = kasse(s, b.get(), pr.get());
+            if (p.getLocation().distanceSquared(new Location(w, k[0], k[1], k[2])) > 40 * 40) continue;
+            umriss(p, s, Bauplatz.flaeche(b.get(), pr.get()), b.get().y() + 1.1, BAUSTELLE);
+        }
+    }
+
+    private void faelligeBauen() {
+        LocalDate heute = spieltag.get();
+        for (Stadt s : staedte.alle()) {
+            Optional<Bauwerk> b = s.gemeinde().baustelle();
+            if (b.isEmpty() || !b.get().faellig(heute) || imBau.contains(s.besitzer())) continue;
+            errichten(s, b.get().nr());
+            return;
+        }
+    }
+
+    /**
+     * Bruno baut: Baustelle abräumen, Bauwerk setzen, Stiftertafel und Wegweiser beschriften. Admins
+     * können damit auch eine unbezahlte Baustelle sofort fertig bauen.
+     */
+    public CompletableFuture<Boolean> errichten(Stadt s, int nr) {
+        Optional<Bauwerk> ob = s.gemeinde().bauwerk(nr);
+        if (ob.isEmpty() || ob.get().status() == Bauwerk.Status.FERTIG) return CompletableFuture.completedFuture(false);
+        Bauwerk b = ob.get();
+        Optional<Projekt> opr = katalog.projekt(b.projekt());
+        if (opr.isEmpty()) {
+            log.warning("Stadt " + s.name() + ": Das Projekt \"" + b.projekt() + "\" gibt es in projekte.yml nicht mehr. "
+                    + "Die Baustelle wird aufgelöst, alle bekommen ihre Spende zurück.");
+            aufloesen(s, b, null);
+            return CompletableFuture.completedFuture(false);
+        }
+        Projekt pr = opr.get();
+        if (!imBau.add(s.besitzer())) return CompletableFuture.completedFuture(false);
+        return chunks(s, Bauplatz.flaeche(b, pr)).thenApply(geladen -> {
+            geladen.forEach(c -> c.addPluginChunkTicket(plugin));
+            try {
+                World w = staedte.welt();
+                LocalDate heute = spieltag.get();
+                baustelleAbbauen(s, b, pr);
+                Bauplan g = pr.plan().gedreht(b.drehung());
+                int x0 = s.zelle().mitteX() + b.x();
+                int z0 = s.zelle().mitteZ() + b.z();
+                g.bauen(w, x0, b.y(), z0, Map.of());
+                wasserAnstossen(w, g, x0, b.y(), z0);
+                Bauwerk fertig = b.gebaut(heute);
+                beschriften(s, fertig, pr);
+                Gemeinde gem = s.gemeinde();
+                gem.setzen(fertig);
+                Player besitzer = Bukkit.getPlayer(s.besitzer());
+                boolean da = besitzer != null && staedte.istStadtwelt(besitzer.getWorld());
+                gem.neuigkeit(da ? 0 : fertig.nr());
+                staedte.speichern();
+                schutz.remove(s.besitzer());
+                geaendert.accept(s);
+                if (da) melden(besitzer, s, pr);
+                for (Bauwerk.Spende sp : fertig.spenden()) {
+                    Player q = Bukkit.getPlayer(sp.wer());
+                    if (q != null && !q.getUniqueId().equals(s.besitzer())) {
+                        q.sendMessage(Component.text("✿ " + capitalize(pr.bestimmt()) + " in " + s.name()
+                                + " steht jetzt. Danke für deine Spende!", AKZENT));
+                    }
+                }
+                return true;
+            } catch (RuntimeException ex) {
+                log.log(Level.SEVERE, "Das Bauwerk " + pr.id() + " in " + s.name() + " ließ sich nicht bauen", ex);
+                return false;
+            } finally {
+                geladen.forEach(c -> c.removePluginChunkTicket(plugin));
+                imBau.remove(s.besitzer());
+            }
+        });
+    }
+
+    /** Wasser aus dem Plan neu setzen, damit es fließt (Springbrunnen). */
+    private static void wasserAnstossen(World w, Bauplan g, int x0, int y0, int z0) {
+        for (int[] c : g.zellen()) {
+            char z = g.zeichen(c);
+            if (z == '.' || !g.block(z, Map.of()).startsWith("minecraft:water")) continue;
+            Block b = w.getBlockAt(x0 + c[0], y0 + c[1], z0 + c[2]);
+            BlockData wasser = b.getBlockData();
+            b.setType(Material.AIR, false);
+            b.setBlockData(wasser, true);
+        }
+    }
+
+    /** Stiftertafel und Wegweiser eines fertigen Bauwerks beschriften. Nur mit geladenen Chunks. */
+    void beschriften(Stadt s, Bauwerk b, Projekt pr) {
+        World w = staedte.welt();
+        Bauplan g = pr.plan().gedreht(b.drehung());
+        int x0 = s.zelle().mitteX() + b.x();
+        int z0 = s.zelle().mitteZ() + b.z();
+        StadtLayout l = staedte.layout(s);
+        for (int[] c : g.zellen()) {
+            char z = g.zeichen(c);
+            if (z == '.' || !g.block(z, Map.of()).contains("_sign")) continue;
+            Block blk = w.getBlockAt(x0 + c[0], b.y() + c[1], z0 + c[2]);
+            if (!(blk.getState() instanceof Sign sign)) continue;
+            List<String> zeilen = z == ProjektKatalog.STIFTERTAFEL ? stifter(s, b)
+                    : wegweiser(l, b.x() + c[0], b.z() + c[2], richtung(blk.getBlockData()), s);
+            for (Side seite : Side.values()) {
+                SignSide ss = sign.getSide(seite);
+                for (int i = 0; i < 4; i++) {
+                    ss.line(i, Component.text(i < zeilen.size() ? zeilen.get(i) : "", i == 0 ? NamedTextColor.DARK_GRAY : HOLZ));
+                }
+            }
+            sign.setWaxed(true);
+            sign.update(true, false);
+        }
+    }
+
+    /** Die Zeilen der Stiftertafel: die drei größten Spender:innen, bei mehr ein "und N weitere". */
+    static List<String> stifter(Stadt s, Bauwerk b) {
+        List<Bauwerk.Spende> spender = b.spenderNachBetrag();
+        List<String> z = new ArrayList<>();
+        z.add("✿ Gestiftet von");
+        if (spender.isEmpty()) {
+            z.add("allen aus");
+            z.add(s.name());
+        } else if (spender.size() <= 3) {
+            spender.forEach(sp -> z.add(sp.name()));
+        } else {
+            z.add(spender.get(0).name());
+            z.add(spender.get(1).name());
+            z.add("und " + (spender.size() - 2) + " weiteren");
+        }
+        return z;
+    }
+
+    /** Blickrichtung eines Schilds (wohin seine Vorderseite zeigt) als {dx, dz}. */
+    private static int[] richtung(BlockData d) {
+        BlockFace f = BlockFace.SOUTH;
+        if (d instanceof WallSign ws) f = ws.getFacing();
+        else if (d instanceof org.bukkit.block.data.type.Sign ss) f = ss.getRotation();
+        return new int[]{Integer.signum(f.getModX()), Integer.signum(f.getModZ())};
+    }
+
+    /**
+     * Ein Wegweiser: Bahnhof, Platz, Strand und Haus mit Pfeil und Entfernung, gesehen von jemandem,
+     * der vor dem Schild steht und es liest.
+     */
+    static List<String> wegweiser(StadtLayout l, int x, int z, int[] schildBlick, Stadt s) {
+        // wer liest, schaut gegen die Blickrichtung des Schilds
+        int fx = -schildBlick[0];
+        int fz = -schildBlick[1];
+        if (fx == 0 && fz == 0) fz = -1;
+        List<String> z0 = new ArrayList<>();
+        z0.add(ziel("Bahnhof", 0 - x, StadtLayout.GLEIS + 6 - z, fx, fz));
+        z0.add(ziel("Platz", l.platz().x() - x, l.platz().z() - z, fx, fz));
+        StadtLayout.Punkt strand = strand(l, x, z);
+        z0.add(ziel("Strand", strand.x() - x, strand.z() - z, fx, fz));
+        z0.add(ziel("Haus", l.haus().x() - x, l.haus().z() - z, fx, fz));
+        return z0;
+    }
+
+    /** Das nächste Stück trockener Strand von (x, z) aus (auch neben der Flussmündung). */
+    static StadtLayout.Punkt strand(StadtLayout l, int x, int z) {
+        StadtLayout.Punkt naechster = new StadtLayout.Punkt(x, StadtLayout.GRENZE - 30);
+        long weit = Long.MAX_VALUE;
+        for (int zz = StadtLayout.NORD; zz < StadtLayout.GRENZE; zz++) {
+            for (int xx = -StadtLayout.HALB; xx <= StadtLayout.HALB; xx++) {
+                if (l.feld(xx, zz) != StadtLayout.Feld.SAND || l.wasser(xx, zz) != 0) continue;
+                long d = (long) (xx - x) * (xx - x) + (long) (zz - z) * (zz - z);
+                if (d < weit) {
+                    weit = d;
+                    naechster = new StadtLayout.Punkt(xx, zz);
+                }
+            }
+        }
+        return naechster;
+    }
+
+    /** "Platz ← 18 m" aus Sicht von jemandem, der in Richtung (fx, fz) schaut. */
+    static String ziel(String name, int dx, int dz, int fx, int fz) {
+        long weit = Math.round(Math.hypot(dx, dz));
+        if (weit <= 2) return name + " · hier";
+        int vor = dx * fx + dz * fz;
+        int rechts = dx * -fz + dz * fx;
+        String pfeil = Math.abs(vor) >= Math.abs(rechts) ? (vor >= 0 ? "↑" : "↓") : (rechts >= 0 ? "→" : "←");
+        return name + " " + pfeil + " " + weit + " m";
+    }
+
+    private void melden(Player p, Stadt s, Projekt pr) {
+        beutel.klang(p, "jingle.ausbau");
+        p.showTitle(Title.title(Component.text("Bruno ist fertig!", AKZENT),
+                Component.text(capitalize(pr.bestimmt()) + " steht jetzt in " + s.name(), SANFT),
+                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(3), Duration.ofMillis(800))));
+    }
+
+    /** Nach der Ankunft in der eigenen Stadt: Bruno ist fertig geworden, während man weg war. */
+    public void nachAnkunft(Player p, Stadt s) {
+        Gemeinde g = s.gemeinde();
+        if (s.besitzer().equals(p.getUniqueId()) && g.neuigkeit() > 0) {
+            Optional<Projekt> pr = g.bauwerk(g.neuigkeit()).flatMap(b -> katalog.projekt(b.projekt()));
+            g.neuigkeit(0);
+            staedte.speichern();
+            pr.ifPresent(x -> Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (p.isOnline()) melden(p, s, x);
+            }, 70L));
+        }
+        g.baustelle().ifPresent(b -> katalog.projekt(b.projekt()).ifPresent(pr -> kasseBeschriften(s, b, pr)));
+    }
+
+    // ---- Abbrechen und Abreißen ----------------------------------------------------------------------
+
+    private void abbrechenFragen(Player p, Stadt s) {
+        Optional<Bauwerk> ob = s.gemeinde().baustelle();
+        if (ob.isEmpty()) return;
+        Bauwerk b = ob.get();
+        Projekt pr = katalog.projekt(b.projekt()).orElse(null);
+        String name = pr == null ? b.projekt() : pr.name();
+        Menue m = new Menue(3, Component.text("Baustelle abbrechen?"));
+        m.set(13, items.icon("unbekannt", Component.text(name, AKZENT), List.of(
+                Component.text("Bruno räumt die Baustelle weg.", SANFT),
+                Component.text("Alle bekommen ihre Spende zurück", SANFT),
+                Component.text("(zusammen " + Eicheln.text(b.gespendet()) + ").", SANFT))));
+        m.set(11, items.icon("knopf_ok", Component.text("Ja, abbrechen", FEHLER), List.of()), k -> {
+            p.closeInventory();
+            aufloesen(s, b, pr);
+            p.sendMessage(Component.text("✿ Die Baustelle ist abgebaut. Alle Spenden sind zurück bei ihren Leuten.", AKZENT));
+        });
+        m.set(15, items.icon("knopf_nein", Component.text("Nein, weiterbauen", GRUEN), List.of()), k -> katalogMenue(p, s));
+        m.oeffnen(p);
+    }
+
+    /** Baustelle auflösen: Spenden zurück, Kasse und Zaun weg. */
+    private void aufloesen(Stadt s, Bauwerk b, Projekt pr) {
+        String name = pr == null ? b.projekt() : pr.name();
+        for (Bauwerk.Spende sp : b.spenden()) {
+            Player q = Bukkit.getPlayer(sp.wer());
+            if (q != null) {
+                beutel.geben(q, sp.betrag());
+                if (!q.getUniqueId().equals(s.besitzer())) {
+                    q.sendMessage(Component.text("✿ Die Baustelle für " + name + " in " + s.name()
+                            + " wurde abgebrochen. Deine Spende (" + Eicheln.text(sp.betrag()) + ") ist zurück in deinem Beutel.", SANFT));
+                }
+            } else {
+                staende.offline(sp.wer()).ifPresent(st -> {
+                    st.eicheln(st.eicheln() + sp.betrag());
+                    staende.save(st);
+                });
+            }
+        }
+        s.gemeinde().entfernen(b.nr());
+        staedte.speichern();
+        schutz.remove(s.besitzer());
+        geaendert.accept(s);
+        if (pr != null) chunks(s, Bauplatz.flaeche(b, pr)).thenAccept(c -> baustelleAbbauen(s, b, pr));
+    }
+
+    private void abreissenFragen(Player p, Stadt s, Bauwerk b) {
+        Projekt pr = katalog.projekt(b.projekt()).orElse(null);
+        String name = pr == null ? b.projekt() : pr.name();
+        Menue m = new Menue(3, Component.text(name + " abreißen?"));
+        m.set(13, pr == null ? items.icon("unbekannt", Component.text(name, AKZENT), List.of())
+                : symbol(pr, Component.text(name, AKZENT), List.of(
+                        Component.text("Bruno reißt es ab, der Boden wird wieder wie vorher.", SANFT),
+                        Component.text("Eicheln gibt es dafür nicht zurück.", SANFT))));
+        m.set(11, items.icon("knopf_ok", Component.text("Ja, abreißen", FEHLER), List.of()), k -> {
+            p.closeInventory();
+            abreissen(s, b.nr()).thenAccept(ok -> {
+                if (ok && p.isOnline()) p.sendMessage(Component.text("✿ Bruno hat " + name + " abgerissen.", AKZENT));
+            });
+        });
+        m.set(15, items.icon("knopf_nein", Component.text("Nein, stehen lassen", GRUEN), List.of()), k -> bauwerkeMenue(p, s));
+        m.oeffnen(p);
+    }
+
+    /** Reißt ein fertiges Bauwerk ab und stellt den Boden aus dem Stadtplan wieder her. */
+    public CompletableFuture<Boolean> abreissen(Stadt s, int nr) {
+        Optional<Bauwerk> ob = s.gemeinde().bauwerk(nr);
+        if (ob.isEmpty()) return CompletableFuture.completedFuture(false);
+        Bauwerk b = ob.get();
+        Optional<Projekt> opr = katalog.projekt(b.projekt());
+        if (b.status() != Bauwerk.Status.FERTIG) {
+            aufloesen(s, b, opr.orElse(null));
+            return CompletableFuture.completedFuture(true);
+        }
+        if (opr.isEmpty()) {
+            s.gemeinde().entfernen(nr);
+            staedte.speichern();
+            return CompletableFuture.completedFuture(true);
+        }
+        Projekt pr = opr.get();
+        return chunks(s, Bauplatz.flaeche(b, pr)).thenApply(geladen -> {
+            World w = staedte.welt();
+            StadtLayout l = staedte.layout(s);
+            Bauplan g = pr.plan().gedreht(b.drehung());
+            int mx = s.zelle().mitteX();
+            int mz = s.zelle().mitteZ();
+            for (int y = g.hoehe() - 1; y >= 0; y--) {
+                for (int z = 0; z < g.tiefe(); z++) {
+                    for (int x = 0; x < g.breite(); x++) {
+                        int rx = b.x() + x;
+                        int rz = b.z() + z;
+                        Block blk = w.getBlockAt(mx + rx, b.y() + y, mz + rz);
+                        char c = g.zeichen(x, y, z);
+                        if (c == ' ') {
+                            // Wasser, das aus dem Bauwerk geflossen ist, versiegt mit ihm
+                            if (blk.getType() == Material.WATER && y > 0 && l.feld(rx, rz) != StadtLayout.Feld.FLUSS) {
+                                blk.setType(Material.AIR, false);
+                            }
+                            continue;
+                        }
+                        if (y > 0 || l.feld(rx, rz).nass() || l.hoehe(rx, rz) != b.y()) {
+                            blk.setType(Material.AIR, false);
+                        } else {
+                            blk.setBlockData(Bukkit.createBlockData(l.oben(rx, rz).id), false);
+                        }
+                    }
+                }
+            }
+            s.gemeinde().entfernen(nr);
+            staedte.speichern();
+            schutz.remove(s.besitzer());
+            geaendert.accept(s);
+            return true;
+        });
+    }
+
+    // ---- Menüs --------------------------------------------------------------------------------------
+
+    /** Die Seite "Bauprojekte": die offene Baustelle und alles, was man bauen kann. */
+    public void katalogMenue(Player p, Stadt s) {
+        boolean gruender = s.besitzer().equals(p.getUniqueId()) || p.hasPermission(StadtService.ADMIN);
+        Gemeinde g = s.gemeinde();
+        LocalDate heute = spieltag.get();
+        Charta regel = g.regel(heute);
+        int note = Math.max(1, g.bestePfoten());
+        Menue m = new Menue(6, Component.text("Bauprojekte von " + s.name()));
+        Optional<Bauwerk> offen = g.baustelle();
+        if (offen.isPresent()) {
+            Bauwerk b = offen.get();
+            Projekt pr = katalog.projekt(b.projekt()).orElse(null);
+            List<Component> lore = new ArrayList<>(stand(b, p.getUniqueId()));
+            lore.add(Component.text(b.status() == Bauwerk.Status.BEZAHLT ? "Bruno baut heute Nacht." : "Klick: spenden", GRUEN));
+            m.set(4, pr == null ? items.icon("unbekannt", Component.text(b.projekt(), AKZENT), lore)
+                    : symbol(pr, Component.text("Baustelle: " + pr.name(), AKZENT), lore), k -> spendenMenue(p, s));
+            if (gruender) {
+                m.set(8, items.icon("knopf_nein", Component.text("Baustelle abbrechen", FEHLER),
+                        List.of(Component.text("Alle bekommen ihre Spende zurück.", SANFT))), k -> abbrechenFragen(p, s));
+            }
+        } else {
+            m.set(4, items.icon("bauplan", Component.text("Noch keine Baustelle", AKZENT), List.of(
+                    Component.text(gruender ? "Such dir unten ein Bauwerk aus." : "Nur " + s.besitzerName() + " kann ein Bauwerk abstecken.", SANFT),
+                    Component.text(gruender ? "Bruno gibt dir dann ein Bauschild." : "Spenden können dann alle.", SANFT))));
+        }
+        int slot = 9;
+        for (Projekt pr : katalog.alle()) {
+            if (slot > 44) break;
+            if (pr.note() > note) {
+                m.set(slot++, items.icon("unbekannt", Component.text(pr.name(), SANFT), List.of(
+                        Component.text("Gibt es ab " + pr.note() + " Pfoten im Stadtbericht.", NamedTextColor.GRAY))));
+                continue;
+            }
+            long preis = Charta.preis(pr.preis(), regel);
+            List<Component> lore = new ArrayList<>();
+            if (!pr.text().isBlank()) lore.add(Component.text(pr.text(), SANFT));
+            lore.add(Component.text("Preis: " + Eicheln.text(preis), Geldbeutel.FARBE));
+            lore.add(Component.text("Größe: " + pr.plan().breite() + " × " + pr.plan().tiefe() + ", " + pr.platz().anzeige(), SANFT));
+            long anzahl = g.fertige().stream().filter(b -> b.projekt().equals(pr.id())).count();
+            if (anzahl > 0) lore.add(Component.text("Steht schon " + (anzahl == 1 ? "einmal" : anzahl + "-mal") + " in der Stadt.", SANFT));
+            if (gruender && offen.isEmpty()) lore.add(Component.text("Klick: Bauschild holen", GRUEN));
+            m.set(slot++, symbol(pr, Component.text(pr.name(), AKZENT), lore), k -> {
+                if (gruender && offen.isEmpty()) schildGeben(p, s, pr);
+            });
+        }
+        m.set(45, items.icon("pfeil_links", Component.text("Zur Stadtmappe", SANFT), List.of()), k -> zurMappe.accept(p, s));
+        m.set(49, items.icon("knopf_nein", Component.text("Schließen", SANFT), List.of()), k -> p.closeInventory());
+        m.oeffnen(p);
+    }
+
+    /** Die Seite "Bauwerke": was schon steht; die Gründer:in kann von hier abreißen lassen. */
+    public void bauwerkeMenue(Player p, Stadt s) {
+        boolean gruender = s.besitzer().equals(p.getUniqueId()) || p.hasPermission(StadtService.ADMIN);
+        List<Bauwerk> fertige = s.gemeinde().fertige();
+        Menue m = new Menue(6, Component.text("Bauwerke in " + s.name()));
+        int slot = 0;
+        for (Bauwerk b : fertige) {
+            if (slot > 44) break;
+            Projekt pr = katalog.projekt(b.projekt()).orElse(null);
+            List<Component> lore = new ArrayList<>();
+            lore.add(Component.text("Fertig seit dem " + DATUM.format(b.fertig()), SANFT));
+            List<String> namen = b.spenderNachBetrag().stream().map(Bauwerk.Spende::name).limit(4).toList();
+            if (!namen.isEmpty()) {
+                lore.add(Component.text("Gestiftet von " + String.join(", ", namen)
+                        + (b.spenden().size() > namen.size() ? " und weiteren" : ""), SANFT));
+            }
+            if (gruender) lore.add(Component.text("Klick: abreißen lassen", NamedTextColor.GRAY));
+            String name = pr == null ? b.projekt() : pr.name();
+            ItemStack icon = pr == null ? items.icon("unbekannt", Component.text(name, AKZENT), lore)
+                    : symbol(pr, Component.text(name, AKZENT), lore);
+            m.set(slot++, icon, k -> {
+                if (gruender) abreissenFragen(p, s, b);
+            });
+        }
+        if (fertige.isEmpty()) {
+            m.set(22, items.icon("bauplan", Component.text("Noch nichts gebaut", SANFT), List.of(
+                    Component.text("Unter „Bauprojekte“ geht es los.", SANFT))));
+        }
+        m.set(45, items.icon("pfeil_links", Component.text("Zur Stadtmappe", SANFT), List.of()), k -> zurMappe.accept(p, s));
+        m.set(49, items.icon("knopf_nein", Component.text("Schließen", SANFT), List.of()), k -> p.closeInventory());
+        m.oeffnen(p);
+    }
+
+    /** Kurzer Stand fürs Befehlsfenster. */
+    public List<Component> stand(Stadt s) {
+        List<Component> out = new ArrayList<>();
+        Gemeinde g = s.gemeinde();
+        out.add(Component.text("Bauwerke in " + s.name() + ": " + g.fertige().size(), AKZENT));
+        for (Bauwerk b : g.bauwerke()) {
+            String name = katalog.projekt(b.projekt()).map(Projekt::name).orElse(b.projekt());
+            String zustand = switch (b.status()) {
+                case BAUSTELLE -> "Baustelle, " + Eicheln.format(b.gespendet()) + " / " + Eicheln.text(b.preis());
+                case BEZAHLT -> "bezahlt, Bruno baut heute Nacht";
+                case FERTIG -> "fertig seit " + b.fertig();
+            };
+            out.add(Component.text("  #" + b.nr() + " " + name + " (" + zustand + ")", SANFT));
+        }
+        return out;
+    }
+
+    // ---- Schutz -------------------------------------------------------------------------------------
+
+    /** Wozu ein Block gehört (Stadttafel, Bauwerk, Spendenkasse), sonst null. */
+    public String geschuetzt(Block b) {
+        Optional<Stadt> st = staedte.stadtBei(b.getLocation());
+        if (st.isEmpty()) return null;
+        Map<Long, String> m = schutz.computeIfAbsent(st.get().besitzer(), k -> schutzBerechnen(st.get()));
+        return m.get(schluessel(b.getX(), b.getY(), b.getZ()));
+    }
+
+    /** Nach einer Änderung von außen (Tafel neu gebaut, Admin-Befehl): Schutz neu berechnen. */
+    public void schutzNeu(Stadt s) {
+        schutz.remove(s.besitzer());
+    }
+
+    private Map<Long, String> schutzBerechnen(Stadt s) {
+        Map<Long, String> m = new HashMap<>();
+        int mx = s.zelle().mitteX();
+        int mz = s.zelle().mitteZ();
+        Gemeinde g = s.gemeinde();
+        for (Bauwerk b : g.bauwerke()) {
+            Optional<Projekt> opr = katalog.projekt(b.projekt());
+            if (opr.isEmpty()) continue;
+            Projekt pr = opr.get();
+            if (b.status() == Bauwerk.Status.FERTIG) {
+                Bauplan gp = pr.plan().gedreht(b.drehung());
+                String was = capitalize(pr.bestimmt());
+                for (int[] c : gp.zellen()) {
+                    if (gp.zeichen(c) != '.') m.put(schluessel(mx + b.x() + c[0], b.y() + c[1], mz + b.z() + c[2]), was);
+                }
+            } else {
+                int[] k = kasse(s, b, pr);
+                m.put(schluessel(k[0], k[1], k[2]), "Die Spendenkasse");
+                m.put(schluessel(k[0], k[1] + 1, k[2]), "Die Spendenkasse");
+                for (int[] e : zaunEcken(s, b, pr)) {
+                    m.put(schluessel(e[0], b.y() + 1, e[1]), "Der Bauzaun");
+                    m.put(schluessel(e[0], b.y() + 2, e[1]), "Der Bauzaun");
+                }
+            }
+        }
+        int[] t = g.tafel();
+        if (t != null) {
+            Bauplan tp = Tafel.plan(t[2]);
+            for (int[] c : tp.zellen()) {
+                if (tp.zeichen(c) != '.') m.put(schluessel(mx + t[0] + c[0], StadtLayout.BODEN + c[1], mz + t[1] + c[2]), "Die Stadttafel");
+            }
+        }
+        return m;
+    }
+
+    /** Liegt (x, z) in der Welt auf einer Baustelle? */
+    private boolean aufBaustelle(Block b) {
+        Optional<Stadt> st = staedte.stadtBei(b.getLocation());
+        if (st.isEmpty()) return false;
+        Optional<Bauwerk> bs = st.get().gemeinde().baustelle();
+        if (bs.isEmpty()) return false;
+        Optional<Projekt> pr = katalog.projekt(bs.get().projekt());
+        if (pr.isEmpty()) return false;
+        int[] f = Bauplatz.flaeche(bs.get(), pr.get());
+        int rx = b.getX() - st.get().zelle().mitteX();
+        int rz = b.getZ() - st.get().zelle().mitteZ();
+        return rx >= f[0] && rx <= f[2] && rz >= f[1] && rz <= f[3] && b.getY() > bs.get().y();
+    }
+
+    private static long schluessel(int x, int y, int z) {
+        return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFF);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onAbbauen(BlockBreakEvent e) {
+        if (!staedte.istStadtwelt(e.getBlock().getWorld())) return;
+        String was = geschuetzt(e.getBlock());
+        if (was == null) return;
+        e.setCancelled(true);
+        e.getPlayer().sendActionBar(Component.text(was + " bleibt stehen. Abreißen geht über die Stadttafel.", SANFT));
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onSetzen(BlockPlaceEvent e) {
+        if (!staedte.istStadtwelt(e.getBlock().getWorld())) return;
+        if (geschuetzt(e.getBlockReplacedState().getBlock()) != null || aufBaustelle(e.getBlock())) {
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Component.text("Hier ist eine Baustelle. Bruno braucht den Platz.", SANFT));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEimerLeeren(PlayerBucketEmptyEvent e) {
+        if (staedte.istStadtwelt(e.getBlock().getWorld()) && (geschuetzt(e.getBlock()) != null || aufBaustelle(e.getBlock()))) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEimerFuellen(PlayerBucketFillEvent e) {
+        if (staedte.istStadtwelt(e.getBlock().getWorld())
+                && (geschuetzt(e.getBlock()) != null || geschuetzt(e.getBlockClicked()) != null)) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onKolbenAus(BlockPistonExtendEvent e) {
+        if (!staedte.istStadtwelt(e.getBlock().getWorld())) return;
+        for (Block b : e.getBlocks()) {
+            if (geschuetzt(b) != null) {
+                e.setCancelled(true);
+                return;
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onKolbenEin(BlockPistonRetractEvent e) {
+        if (!staedte.istStadtwelt(e.getBlock().getWorld())) return;
+        for (Block b : e.getBlocks()) {
+            if (geschuetzt(b) != null) {
+                e.setCancelled(true);
+                return;
+            }
+        }
+    }
+
+    // ---- Hilfen -------------------------------------------------------------------------------------
+
+    ItemStack symbol(Projekt pr, Component name, List<Component> lore) {
+        Material m = Material.matchMaterial(pr.symbol());
+        return items.symbol(m == null ? Material.BRICKS : m, name, lore);
+    }
+
+    static Component plain(Component c) {
+        return c.decoration(TextDecoration.ITALIC, false);
+    }
+
+    static String capitalize(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
+    private static void fehler(Player p, String text) {
+        p.sendMessage(Component.text(text, FEHLER));
+    }
+}

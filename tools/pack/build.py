@@ -39,7 +39,21 @@ DIST = ROOT / "dist"
 VANILLA_MUSIC = Path(__file__).resolve().parent / "vendor" / "vanilla-music-events-26.3.json"
 
 NS = "pfotenhain"
-VERSION = (0, 2, 0)
+
+
+def plugin_version() -> tuple[int, int, int]:
+    """pluginVersion aus gradle.properties, z. B. "0.6.0-SNAPSHOT" → (0, 6, 0)."""
+    for zeile in (ROOT / "gradle.properties").read_text("utf-8").splitlines():
+        if zeile.strip().startswith("pluginVersion="):
+            zahlen = zeile.split("=", 1)[1].strip().split("-")[0].split(".")
+            if len(zahlen) == 3 and all(z.isdigit() for z in zahlen):
+                return int(zahlen[0]), int(zahlen[1]), int(zahlen[2])
+    return 0, 2, 0
+
+
+# Die Version des Bedrock-Pakets steigt mit jeder Plugin-Version, damit Bedrock-Clients ein
+# geändertes Paket nicht aus ihrem Zwischenspeicher nehmen (die UUIDs bleiben gleich).
+VERSION = plugin_version()
 # Paper 26.3 = Ressourcenformat 97.1 / Datenformat 121; 26.4 (RC) = 104 / 129
 RESOURCE_FORMAT = {"min_format": [97, 1], "max_format": 104}
 DATA_FORMAT = {"min_format": [121, 0], "max_format": 129}

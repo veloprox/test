@@ -1,5 +1,6 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.gemeinde.Gemeinde;
 import dev.pfotenhain.haus.Ausstattung;
 import dev.pfotenhain.haus.Hausstufe;
 
@@ -75,6 +76,7 @@ public final class Stadt {
     private boolean altesHaus;
     private boolean hausNeuigkeit;
     private Ausstattung ausstattung = new Ausstattung();
+    private final Gemeinde gemeinde = new Gemeinde();
 
     public Stadt(UUID besitzer, String besitzerName, String name, Parzellen.Zelle zelle, LocalDate gegruendet,
                  Tor tor, String dach, String wand) {
@@ -162,6 +164,11 @@ public final class Stadt {
     /** Besitzer und Freunde dürfen bauen, graben und Truhen öffnen. */
     public boolean darfBauen(UUID id) {
         return besitzer.equals(id) || istFreund(id);
+    }
+
+    /** Bauwerke, Charta, Stadtbericht, Treibgut und Stadttafel (seit 0.6). */
+    public Gemeinde gemeinde() {
+        return gemeinde;
     }
 
     public boolean darfBesuchen(UUID id) {

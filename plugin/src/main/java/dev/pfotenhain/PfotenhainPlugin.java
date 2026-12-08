@@ -10,6 +10,12 @@ import dev.pfotenhain.dialog.DialogLoader;
 import dev.pfotenhain.dialog.hud.HudLayout;
 import dev.pfotenhain.fest.FestService;
 import dev.pfotenhain.fest.Festkalender;
+import dev.pfotenhain.gemeinde.BerichtService;
+import dev.pfotenhain.gemeinde.Charta;
+import dev.pfotenhain.gemeinde.ProjektKatalog;
+import dev.pfotenhain.gemeinde.ProjektService;
+import dev.pfotenhain.gemeinde.Stadtbericht;
+import dev.pfotenhain.gemeinde.TafelService;
 import dev.pfotenhain.gui.MenueListener;
 import dev.pfotenhain.haus.BankService;
 import dev.pfotenhain.haus.HausService;
@@ -100,7 +106,16 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             "dialoge/bewohner/grummelig.yml", "dialoge/bewohner/schick.yml", "dialoge/bewohner/froehlich.yml",
             "dialoge/bewohner/fuersorglich.yml");
     private static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml",
-            "briefe.yml", "feste.yml");
+            "briefe.yml", "feste.yml", "projekte.yml");
+    /** Miras Kommentar zum Stadtbericht, je nach Pfoten (1 bis 5). */
+    private static final List<String> BERICHT = List.of("mira.bericht.1", "mira.bericht.2", "mira.bericht.3",
+            "mira.bericht.4", "mira.bericht.5");
+    /** Miras Tipp für die schwächste Kategorie. */
+    private static final Map<Stadtbericht.Kategorie, String> TIPP = Map.of(
+            Stadtbericht.Kategorie.BAEUME, "mira.bericht.tipp.baeume",
+            Stadtbericht.Kategorie.BLUMEN, "mira.bericht.tipp.blumen",
+            Stadtbericht.Kategorie.ORDNUNG, "mira.bericht.tipp.ordnung",
+            Stadtbericht.Kategorie.BAUWERKE, "mira.bericht.tipp.bauwerke");
 
     private PfotenhainConfig config;
     private SoundCatalog sounds;
@@ -132,6 +147,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private SitzService sitze;
     private PostService post;
     private FestService feste;
+    private ProjektService projekte;
+    private TafelService tafel;
+    private BerichtService berichte;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
@@ -197,10 +215,15 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
         // Natur und Museum
         java.util.function.Predicate<World> pfotenhainWelt = w -> config.isTownWorld(w.getName());
-        AngelService angel = new AngelService(catalog, items, time, fang, pfotenhainWelt, staedte::gewaesser, sued);
+        // Stadt-Charta „Anglerglück“: In der eigenen Stadt beißen die Fische schneller an
+        AngelService angel = new AngelService(catalog, items, time, fang, pfotenhainWelt, staedte::gewaesser, sued,
+                ort -> staedte.stadtBei(ort).map(s -> s.gemeinde().regel(spieltag()) == Charta.ANGLERGLUECK ? Charta.ANGEL_ZEIT : 1.0)
+                        .orElse(1.0));
         insekten = new InsektenService(this, catalog, items, time, fang, platform, pfotenhainWelt, dialogs::inDialog, sued);
         int proTag = Math.max(0, Math.min(8, getConfig().getInt("staedte.fossilien-pro-tag", 4)));
-        fossilien = new FossilService(this, staedte, catalog, items, fang, platform, this::heute, proTag);
+        // Stadt-Charta „Fundgrube“: zwei Erdhügel mehr am Tag
+        fossilien = new FossilService(this, staedte, catalog, items, fang, platform, this::heute,
+                s -> proTag + (s.gemeinde().regel(spieltag()) == Charta.FUNDGRUBE ? Charta.EXTRA_HUEGEL : 0));
         museum = new MuseumService(this, catalog, items, staende, dialogs, sounds, time, sued);
         museum.sprich((p, id) -> mitFigur(p, id, "tamsin", Map.of()));
         dialogs.setVariableProvider(this::platzhalter);
@@ -210,7 +233,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 ladeBewohner(), this::geben, sued);
 
         // Zuhause: Innenräume, Ausbau bei Bruno, Bank bei Penny
-        haus = new HausService(this, staedte, staende, geldbeutel, dialogs, () -> GameClock.gameDay(time.clock().now()));
+        haus = new HausService(this, staedte, staende, geldbeutel, dialogs, this::spieltag);
         bank = new BankService(this, staende, geldbeutel, items, dialogs, () -> YearMonth.from(time.clock().now()));
         ambience.drinnen(haus::drinnen);
 
@@ -224,14 +247,28 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 haus::drinnen, dialogs::inDialog);
         dialogs.setAnlassProvider(feste::anlaesse);
         bewohner.laternen(feste::laternen);
+
+        // Stadtprojekte, Stadttafel und Miras Stadtbericht
+        projekte = new ProjektService(this, staedte, items, geldbeutel, staende, this::spieltag, ladeProjekte(),
+                getConfig().getInt("stadtprojekte.hoechstens", 40));
+        tafel = new TafelService(this, staedte, items, geldbeutel, projekte, this::spieltag);
+        berichte = new BerichtService(this, staedte, projekte, items, platform, geldbeutel, this::spieltag,
+                getConfig().getInt("stadtprojekte.treibgut-hoechstens", 8));
+        projekte.zurMappe(tafel::mappe);
+        projekte.beiAenderung(tafel::beschriften);
+        berichte.beiNeuemBericht(tafel::beschriften);
+        berichte.beiBestnote((s, pfoten) -> post.stadtnote(s.besitzer(), s.besitzerName(), pfoten));
+
         staedte.nachAnkunft((p, s) -> {
             haus.nachAnkunft(p, s);
             post.nachAnkunft(p, s);
+            projekte.nachAnkunft(p, s);
+            tafel.nachAnkunft(p, s);
         });
         sitze = new SitzService(this, pfotenhainWelt, dialogs::inDialog);
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post,
-                new StadtSchutz(staedte, this::eigeneFigur),
+        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte,
+                new StadtSchutz(staedte, this::eigeneFigur, b -> projekte.istKasse(b) || tafel.istTafel(b)),
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 
@@ -249,6 +286,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, haus, 200L, 200L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, post, 200L, 400L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, feste, 100L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, projekte, 80L, 4L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, berichte, 100L, 20L));
         if (getConfig().getBoolean("sitzen.aktiv", true)) {
             registrieren(sitze);
             tasks.add(Bukkit.getScheduler().runTaskTimer(this, sitze, 20L, 20L));
@@ -276,6 +315,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (seasons != null) seasons.stop();
         if (insekten != null) insekten.entfernenAlle();
         if (fossilien != null) fossilien.entfernenAlle();
+        if (berichte != null) berichte.entfernenAlle();
         if (museum != null) museum.entfernenAlle();
         if (bewohner != null) bewohner.entfernenAlle();
         if (sitze != null) sitze.alleAufstehen();
@@ -315,6 +355,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private LocalDate heute() {
         return time.clock().now().toLocalDate();
+    }
+
+    /** Der Spieltag (wechselt morgens um 5 Uhr): Bauwerke, Charta und Stadtbericht rechnen damit. */
+    public LocalDate spieltag() {
+        return GameClock.gameDay(time.clock().now());
     }
 
     // ---- Inhalte laden ------------------------------------------------------------------------------
@@ -426,6 +471,13 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         BriefVorlagen v = BriefVorlagen.laden(yaml("briefe.yml"), probleme);
         probleme.forEach(p -> getLogger().warning("Briefe: " + p));
         return v;
+    }
+
+    private ProjektKatalog ladeProjekte() {
+        List<String> probleme = new ArrayList<>();
+        ProjektKatalog k = ProjektKatalog.laden(yaml("projekte.yml"), probleme);
+        probleme.forEach(p -> getLogger().warning("Bauprojekte: " + p));
+        return ProjektService.pruefen(k, getLogger());
     }
 
     private Festkalender ladeFeste() {
@@ -611,6 +663,31 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                     case "heim" -> nachDialog(p, () -> staedte.heim(p));
                     case "dorf" -> nachDialog(p, () -> staedte.insDorf(p));
                     case "reise" -> nachDialog(p, () -> staedte.reiseMenue(p));
+                    case "bericht" -> staedte.stadt(p.getUniqueId()).ifPresent(s -> {
+                        // Mira kommentiert den letzten Stadtbericht (noch keiner: weiter wie in der Antwort)
+                        Stadtbericht b = s.gemeinde().bericht();
+                        if (b == null) return;
+                        dialogs.setVar(p, "pfoten", String.valueOf(b.pfoten()));
+                        dialogs.setVar(p, "baeume", String.valueOf(b.baeume()));
+                        dialogs.setVar(p, "blumen", String.valueOf(b.blumen()));
+                        dialogs.setVar(p, "treibgut", String.valueOf(b.treibgut()));
+                        dialogs.setVar(p, "bauwerke", String.valueOf(b.bauwerke()));
+                        dialogs.redirect(p, BERICHT.get(Math.max(1, Math.min(5, b.pfoten())) - 1));
+                    });
+                    case "tipp" -> staedte.stadt(p.getUniqueId()).map(s -> s.gemeinde().bericht())
+                            .filter(b -> b.pfoten() < Stadtbericht.MAX_PFOTEN)
+                            .ifPresent(b -> dialogs.redirect(p, TIPP.get(b.schwaechste())));
+                    case "charta", "mappe", "projekte" -> staedte.stadt(p.getUniqueId()).ifPresent(s -> {
+                        dialogs.end(p, true);
+                        Bukkit.getScheduler().runTask(this, () -> {
+                            if (!p.isOnline()) return;
+                            switch (teile[0]) {
+                                case "charta" -> tafel.charta(p, s);
+                                case "projekte" -> projekte.katalogMenue(p, s);
+                                default -> tafel.mappe(p, s);
+                            }
+                        });
+                    });
                     case "nachbarn" -> staedte.stadt(p.getUniqueId()).ifPresent(s -> {
                         // Mira stellt nach dem Gründen die ersten Nachbarn vor (falls schon welche da sind)
                         List<String> namen = s.nachbarn().stream()
@@ -666,7 +743,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     private boolean eigeneFigur(Entity e) {
-        return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || fossilien.istGrabstelle(e) || bewohner.istBewohner(e);
+        return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || fossilien.istGrabstelle(e) || bewohner.istBewohner(e)
+                || berichte.istTreibgut(e);
     }
 
     private void saveIfMissing(String resource) {
@@ -823,6 +901,18 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public FestService feste() {
         return feste;
+    }
+
+    public ProjektService projekte() {
+        return projekte;
+    }
+
+    public TafelService tafel() {
+        return tafel;
+    }
+
+    public BerichtService berichte() {
+        return berichte;
     }
 
     public Optional<Stadt> stadt(Player p) {

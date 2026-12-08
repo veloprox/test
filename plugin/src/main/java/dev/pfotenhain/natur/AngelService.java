@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.entity.FishHook;
 import org.bukkit.event.player.PlayerFishEvent;
 
 import java.util.List;
@@ -22,6 +23,7 @@ import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /** Angeln in Pfotenhain: Statt Kabeljau beißen Fische passend zu Gewässer, Monat, Uhrzeit und Wetter. */
 public final class AngelService implements Listener {
@@ -35,10 +37,12 @@ public final class AngelService implements Listener {
     private final Predicate<World> pfotenhainWelt;
     private final Function<Location, Optional<Kreatur.Ort>> gewaesserHinweis;
     private final boolean sued;
+    /** Wie lange man an diesem Ort auf einen Biss wartet (1 = normal, mit „Anglerglück“ weniger). */
+    private final ToDoubleFunction<Location> wartezeit;
 
     public AngelService(ItemCatalog catalog, ItemFactory items, TimeService time, Fang fang,
                         Predicate<World> pfotenhainWelt, Function<Location, Optional<Kreatur.Ort>> gewaesserHinweis,
-                        boolean sued) {
+                        boolean sued, ToDoubleFunction<Location> wartezeit) {
         this.catalog = catalog;
         this.items = items;
         this.time = time;
@@ -46,6 +50,19 @@ public final class AngelService implements Listener {
         this.pfotenhainWelt = pfotenhainWelt;
         this.gewaesserHinweis = gewaesserHinweis;
         this.sued = sued;
+        this.wartezeit = wartezeit;
+    }
+
+    /** Beim Auswerfen: In Städten mit der Regel „Anglerglück“ beißen die Fische schneller an. */
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onAuswerfen(PlayerFishEvent e) {
+        if (e.getState() != PlayerFishEvent.State.FISHING || !pfotenhainWelt.test(e.getPlayer().getWorld())) return;
+        double faktor = wartezeit.applyAsDouble(e.getPlayer().getLocation());
+        if (faktor >= 1.0 || faktor <= 0) return;
+        FishHook haken = e.getHook();
+        int min = Math.max(1, (int) Math.round(haken.getMinWaitTime() * faktor));
+        int max = Math.max(min, (int) Math.round(haken.getMaxWaitTime() * faktor));
+        haken.setWaitTime(min, max);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

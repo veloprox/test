@@ -72,6 +72,18 @@ public final class ItemFactory implements Listener {
         return st;
     }
 
+    /** Ein Minecraft-Material als Menü-Symbol mit Namen und Tooltip (z. B. ein Brunnen im Baukatalog). */
+    public ItemStack symbol(Material material, Component name, List<Component> lore) {
+        ItemStack st = ItemStack.of(material.isItem() && !material.isAir() ? material : Material.BRICKS);
+        st.editMeta(meta -> {
+            meta.itemName(name);
+            meta.setMaxStackSize(1);
+            meta.lore(lore.stream().map(ItemFactory::plain).toList());
+            meta.getPersistentDataContainer().set(guiKey, PersistentDataType.STRING, "symbol");
+        });
+        return st;
+    }
+
     /** Ein Minecraft-Material als Menü-Symbol (z. B. Glasscheiben als Füllung). */
     public ItemStack filler(Material material) {
         ItemStack st = ItemStack.of(material);

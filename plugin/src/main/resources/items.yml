@@ -90,6 +90,12 @@ werkzeug:
     preis: 100
     stapel: 1
     text: "Zum Insektenfangen: anvisieren und klicken. Nicht rennen, sonst fliegen sie weg!"
+  bauschild:
+    name: Bauschild
+    genus: n
+    preis: 0
+    stapel: 1
+    text: "Von Bruno. Damit steckst du in deiner Stadt eine Baustelle ab."
 
 # Bilder für Menüs und Markierungen in der Welt (nicht zum Verkaufen)
 gui:
@@ -117,3 +123,11 @@ gui:
     name: Brief
   brief_geschenk:
     name: Brief mit Geschenk
+  bauplan:
+    name: Bauprojekte
+  charta:
+    name: Stadt-Charta
+  stadtbericht:
+    name: Stadtbericht
+  bauwerke:
+    name: Bauwerke

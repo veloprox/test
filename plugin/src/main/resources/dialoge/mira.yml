@@ -16,6 +16,8 @@
 #              laden:kaufen <laden>  laden:verkaufen  museum:spenden|bestimmen|stand|sammlung
 #              stadt:gruenden|heim|dorf|reise  stadt:pruefen (springt zu mira.stadt.keine/.da/.aus)
 #              stadt:angebot (zu mira.stadt.angebot, wenn man noch keine Stadt hat)
+#              stadt:bericht (zu mira.bericht.1 bis .5, setzt {pfoten} {baeume} {blumen} {treibgut} {bauwerke})
+#              stadt:tipp (zu mira.bericht.tipp.<kategorie>)  stadt:mappe|charta|projekte (öffnet die Stadtmappe)
 #              item:<id> [anzahl]  eicheln:<anzahl>
 # weiter/danach dürfen Listen sein, dann geht es zufällig bei einem davon weiter.
 
@@ -205,12 +207,125 @@ mira.stadt.da:
         - text: "Bring mich heim!"
           aktion: stadt:heim
           weiter: mira.stadt.reise
+        - text: "Wie steht meine Stadt?"
+          aktion: stadt:bericht
+          weiter: mira.bericht.zaehlen
+        - text: "Stadt-Charta"
+          weiter: mira.charta
+        - text: "Mehr …"
+          weiter: mira.stadt.mehr
+
+mira.stadt.mehr:
+  sprecher: mira
+  seiten:
+    - text: "Gern! Worum geht es?"
+      auswahl:
+        - text: "Bauprojekte"
+          weiter: mira.stadt.projekte
         - text: "Wie reise ich?"
           weiter: mira.stadt.besuchen
         - text: "Tipps zur Stadt"
           weiter: mira.stadt.tipps
         - text: "Nichts, danke."
           weiter: mira.fragen.noch
+
+mira.stadt.projekte:
+  sprecher: mira
+  seiten:
+    - "Am Stadtplatz steht deine Stadttafel. Darin liegt die Stadtmappe mit allem, was die Gemeinde angeht: Bericht, Charta und Bauprojekte. {stempel}"
+    - "Such dir dort ein Bauwerk aus: eine Bank, eine Laterne, einen Brunnen oder sogar eine Brücke. Bruno gibt dir ein Bauschild, damit steckst du die Baustelle ab."
+    - "An der Spendenkasse geben alle Eicheln dazu, auch deine Freunde und Gäste. Ist alles bezahlt, baut Bruno über Nacht, und am Morgen steht es! {stern}"
+    - text: "Soll ich dir die Bauprojekte gleich zeigen?"
+      auswahl:
+        - text: "Ja, zeig her!"
+          aktion: stadt:projekte
+        - text: "Später."
+          weiter: mira.fragen.noch
+
+mira.charta:
+  sprecher: mira
+  seiten:
+    - "Die Stadt-Charta! Mein Lieblingsformular. In jeder Stadt gilt genau eine Regel, und die sucht die Gründer:in aus. Also du! {stempel}"
+    - "Zur Wahl stehen mehr Erdhügel, schnellere Fische, mehr Freundschaft beim Plaudern, günstigere Bauwerke und Blumen, die sich selbst aussäen. {blume}"
+    - text: "Die Akte stemple ich über Nacht, die neue Regel gilt also ab morgen. Ändern geht einmal am Tag. Willst du sie ansehen?"
+      auswahl:
+        - text: "Ja, zeig her!"
+          aktion: stadt:charta
+        - text: "Später."
+          weiter: mira.fragen.noch
+
+# ---- Stadtbericht (Aktion stadt:bericht, Platzhalter {pfoten} {baeume} {blumen} {treibgut} {bauwerke}) --
+
+mira.bericht.zaehlen:
+  sprecher: mira
+  seiten:
+    - "Den Stadtbericht? Oh, bei dir war ich noch gar nicht zum Zählen! Ich schau jeden Morgen vorbei, wenn jemand in {meine_stadt} ist."
+    - "Dann zähle ich Bäume und Blumen und schau nach Treibgut und neuen Bauwerken. Frag mich danach einfach wieder! {stempel}"
+  danach: mira.fragen.noch
+
+mira.bericht.1:
+  sprecher: mira
+  seiten:
+    - "Mein Bericht über {meine_stadt}: eine von fünf Pfoten. {pfote} Da ist noch viel Platz nach oben! Aber jede Stadt fängt mal klein an."
+    - "Gezählt hab ich {baeume} Bäume, {blumen} Blumen und {bauwerke} Bauwerke. Liegen geblieben ist Treibgut: {treibgut} Stück."
+  aktion: stadt:tipp
+  danach: mira.fragen.noch
+
+mira.bericht.2:
+  sprecher: mira
+  seiten:
+    - "Mein Bericht über {meine_stadt}: zwei von fünf Pfoten. {pfote} Es wird! Ein paar Blumen hier, ein Bänkchen da, und schon sieht alles ganz anders aus."
+    - "Gezählt hab ich {baeume} Bäume, {blumen} Blumen und {bauwerke} Bauwerke. Liegen geblieben ist Treibgut: {treibgut} Stück."
+  aktion: stadt:tipp
+  danach: mira.fragen.noch
+
+mira.bericht.3:
+  sprecher: mira
+  seiten:
+    - "Mein Bericht über {meine_stadt}: drei von fünf Pfoten! {pfote} Eine richtig nette Stadt. So eine, in der man gern eine Tasse Tee trinkt."
+    - "Gezählt hab ich {baeume} Bäume, {blumen} Blumen und {bauwerke} Bauwerke. Liegen geblieben ist Treibgut: {treibgut} Stück."
+  aktion: stadt:tipp
+  danach: mira.fragen.noch
+
+mira.bericht.4:
+  sprecher: mira
+  seiten:
+    - "Mein Bericht über {meine_stadt}: vier von fünf Pfoten! {stern} Ich hab ihn vor Freude gleich zweimal gestempelt. Und einmal aus Versehen."
+    - "Gezählt hab ich {baeume} Bäume, {blumen} Blumen und {bauwerke} Bauwerke. Liegen geblieben ist Treibgut: {treibgut} Stück."
+  aktion: stadt:tipp
+  danach: mira.fragen.noch
+
+mira.bericht.5:
+  sprecher: mira
+  seiten:
+    - "Mein Bericht über {meine_stadt}: fünf von fünf Pfoten! {stern} Die schönste Stadt weit und breit! Ich häng den Bericht im Rathaus auf. Falls ich ihn wiederfinde."
+    - "Gezählt hab ich {baeume} Bäume, {blumen} Blumen und {bauwerke} Bauwerke. Liegen geblieben ist Treibgut: {treibgut} Stück."
+    - "Bruno hat übrigens einen ganz besonderen Bauplan für dich: das Pfotendenkmal. Schau mal in die Stadtmappe! {pfote}"
+  danach: mira.fragen.noch
+
+mira.bericht.tipp.baeume:
+  sprecher: mira
+  seiten:
+    - "Mein Tipp: Pflanz ein paar Bäume! Setzlinge zählen schon mit. Ein kleines Wäldchen hinterm Haus, und die Vögel ziehen gleich ein. {blatt}"
+  danach: mira.fragen.noch
+
+mira.bericht.tipp.blumen:
+  sprecher: mira
+  seiten:
+    - "Mein Tipp: Mehr Blumen! Bunte Beete machen jede Stadt fröhlich. Und mit der Charta „Wildblumen“ säen sie sich sogar von selbst aus. {blume}"
+  danach: mira.fragen.noch
+
+mira.bericht.tipp.ordnung:
+  sprecher: mira
+  seiten:
+    - "Mein Tipp: Sammle das Treibgut ein! Fluss und Meer spülen jeden Tag etwas an Strand und Ufer. Ein Klick, und schon ist es weg. {muschel}"
+  danach: mira.fragen.noch
+
+mira.bericht.tipp.bauwerke:
+  sprecher: mira
+  seiten:
+    - "Mein Tipp: Bau etwas Schönes! An der Stadttafel am Platz steckst du Bauprojekte ab, und alle können dafür spenden. {haus}"
+  danach: mira.fragen.noch
 
 mira.stadt.reise:
   sprecher: mira

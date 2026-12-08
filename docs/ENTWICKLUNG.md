@@ -25,6 +25,9 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Schreiben und Abholen bei Otto
     fest/               Festkalender (feste.yml), Ankündigungen, Blüten, Laternen, Neujahrsfeuerwerk
                         und Geburtstage
+    gemeinde/           Stadtprojekte (projekte.yml): Bauplatz-Prüfung, Bauschild, Spendenkasse,
+                        Bruno baut über Nacht, Stiftertafel und Wegweiser; Stadttafel und Stadtmappe,
+                        Stadt-Charta, Miras Stadtbericht und Treibgut
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
     natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
@@ -33,7 +36,7 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     spieler/            Spielstand pro Spieler (plugins/Pfotenhain/spieler/<uuid>.yml)
     gui/                Truhen-Menüs (gehen auch auf Bedrock)
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
-                        briefe.yml, feste.yml,
+                        briefe.yml, feste.yml, projekte.yml,
                         Datapack (Jahreszeiten-Biome), geyser/pfotenhain_items.json,
                         hud-layout.json, klang-manifest.json und inhalte-fassungen.txt (die letzten
                         vier generiert)
@@ -101,7 +104,9 @@ der Golden-Test fehl.
 - **Parzellen**: Spirale ohne Lücken und Doppelte, keine Zelle teilt einen Chunk, jede Zelle hat
   einen eigenen Seed
 - **Baupläne**: Tür und Ankunftspunkt passen zusammen, das Nachbarhäuschen steht mit Tür und
-  Schild auf seinem Grundstück, alle Blöcke gibt es für jedes Dach, jede Wand und jede Farbe
+  Schild auf seinem Grundstück, alle Blöcke gibt es für jedes Dach, jede Wand und jede Farbe.
+  Gedreht wird im Uhrzeigersinn, samt Treppen, Stämmen, Schildern, Zäunen und Schienen, und jeder
+  Block landet in jeder Drehung an der richtigen Stelle.
 - **Wege**: In zwölf Städten gibt es mindestens fünf ebene Grundstücke mit Abstand zu Haus, Bäumen
   und einander. Von jeder Haustür erreichen die Nachbarn Platz, Ufer, Strand, Wiese und Bahnsteig.
   Wege machen nur Schritte von höchstens einem Block, sind geglättet und gehen um Hindernisse herum.
@@ -141,6 +146,22 @@ der Golden-Test fehl.
 - **Hausstand**: Städte aus älteren Versionen behalten ihr altes Häuschen, Bruno baut über Nacht und
   immer nur eine Stufe, Stufe, Ausbau, Innenstufe und Ausstattung überstehen Speichern und Laden;
   Brunos Angebot passt für jede Stufe in die Dialogbox
+- **Stadtprojekte**: `projekte.yml` lädt ohne Fehler, jedes Pfoten-Level bringt neue Projekte, alle
+  Blöcke gibt es in allen vier Drehungen, und kaputte Einträge fehlen mit Meldung. In acht Städten
+  findet jedes der 15 Projekte einen Platz: Brücken mit beiden Enden an Land über dem Fluss, der
+  Leuchtturm am Strand, nichts außer Brücken im Wasser. Haus, Grundstücke, Bahnhof, Rampen und die
+  Platzmitte sind tabu, und wo schon etwas steht, geht nichts mehr hin. Die Stadttafel findet in 120
+  Städten einen Platz und schaut immer zur Platzmitte.
+- **Spenden und Gemeinde**: Spenden zählen bis zum Preis, wer mehrmals gibt, steht einmal auf der
+  Stiftertafel, Bruno baut erst am nächsten Spieltag, Nummern werden nicht wiederverwendet. Eine neue
+  Charta-Regel gilt ab dem nächsten Spieltag, gewählt wird einmal am Tag. Bauwerke, Charta, Bericht,
+  Treibgut und Tafel überstehen Speichern und Laden über YAML; kaputte Einträge kosten nicht die
+  ganze Stadt.
+- **Stadtbericht**: Eine frisch gegründete Stadt hat in allen Test-Städten 3 Pfoten (auch wenn ein
+  Fünftel der Bäume nicht wächst), das erste Bauwerk bringt die vierte; Punkte, Schwellen und Tipps.
+  Treibgut liegt nur auf trockenem Strand und direkt am Fluss, ist am selben Tag für alle gleich, hält
+  Abstand und häuft sich nie über die Grenze. Wegweiser-Zeilen passen auf ein Schild, und die
+  Blickrichtung beim Abstecken dreht die Vorderseite zur Gründer:in.
 - **Abgleich bei Updates**: Entscheidungstabelle, unveränderte Dateien werden ersetzt und geänderte
   behalten, frühere Fassungen werden auch ohne `inhalte-stand.txt` erkannt, `config.yml` bekommt
   fehlende Einstellungen mit Kommentaren, ohne dass ein Wert des Admins angefasst wird,
@@ -150,7 +171,7 @@ der Golden-Test fehl.
 
 Beim Start gleicht `inhalt/Inhalte` die Dateien im Datenordner mit denen im Plugin ab
 (`config.yml`, `npcs.yml`, `dialoge/**`, `items.yml`, `kreaturen.yml`, `laden.yml`,
-`bewohner.yml`, `briefe.yml`, `feste.yml`). Das Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe
+`bewohner.yml`, `briefe.yml`, `feste.yml`, `projekte.yml`). Das Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe
 dessen, was es zuletzt hineingelegt hat. Damit entscheidet es:
 
 | Datei im Datenordner | Was passiert |
@@ -234,3 +255,15 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   Ausbau fällig ist, lädt die Chunks des Hauses mit Plugin-Tickets und baut einen nach dem anderen.
 - **Sitzen**: ein unsichtbarer Marker-`ArmorStand` (nicht persistent, PDC `pfotenhain:sitz`) auf der
   Sitzfläche; Absteigen (Schleichen) entfernt ihn im nächsten Tick und setzt den Spieler zurück.
+- **Stadtprojekte**: `Bauplatz` prüft nur den Stadtplan (rein, ohne Bukkit, testbar); ob dort in der
+  Welt inzwischen etwas steht, prüft `ProjektService` beim Abstecken. Die Lage eines Bauwerks steht
+  relativ zur Stadtmitte in `staedte.yml` (Abschnitt `gemeinde`). Alle vier Sekunden schaut der
+  Dienst nach fälligen Baustellen, lädt deren Chunks mit Plugin-Tickets und baut. Welche Blöcke zu
+  Bauwerken, Tafel und Kasse gehören, rechnet er einmal pro Stadt aus und schützt sie gegen Abbauen,
+  Überbauen, Eimer und Kolben. Feuer und Explosionen hält in der Stadtwelt ohnehin `StadtSchutz` ab.
+- **Stadtbericht**: Mira zählt aus `ChunkSnapshot`s (acht Chunks pro Tick, damit der Server nicht
+  stockt) und rechnet in einem anderen Thread. Ein Stamm zählt als Baum, wenn er auf Erde steht, bei
+  2 × 2-Stämmen nur der nordwestliche, und wenn oben echte (nicht gesetzte) Blätter wachsen.
+- **Treibgut**: wie die Fossilien flache `ItemDisplay`s (nicht gespeichert) und für Bedrock ein
+  falscher Block (vertrockneter Busch). Wo es liegt, steht in `staedte.yml`, damit Mira nachzählen
+  kann, was über Nacht liegen geblieben ist.

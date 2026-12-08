@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.pfotenhain.PfotenhainPlugin;
+import dev.pfotenhain.gemeinde.Charta;
 import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.klang.Klang;
@@ -265,7 +266,60 @@ public final class PfoteCommand {
                             plugin.staedte().speichern();
                             p.sendMessage(Component.text("✿ Tor von " + s.name() + ": " + s.tor().text() + ".", ACCENT));
                             return 1;
-                        }).orElse(0)).orElse(0)))));
+                        }).orElse(0)).orElse(0))))
+                // Stadtmappe: Bericht, Bauprojekte, Charta, Bauwerke (die Stadt, in der man steht, sonst die eigene)
+                .then(Commands.literal("mappe").executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> plugin.tafel().mappe(p, s))).orElse(0)))
+                .then(Commands.literal("projekte").executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> plugin.projekte().katalogMenue(p, s))).orElse(0)))
+                .then(Commands.literal("charta").executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> plugin.tafel().charta(p, s))).orElse(0)))
+                .then(Commands.literal("bericht").executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> plugin.tafel().bericht(p, s))).orElse(0)))
+                .then(Commands.literal("bauwerke").executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s ->
+                        plugin.projekte().stand(s).forEach(z -> p.sendMessage(z)))).orElse(0)))
+                // Für Admins zum Ausprobieren
+                .then(Commands.literal("bauen").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> {
+                    var b = s.gemeinde().baustelle();
+                    if (b.isEmpty()) {
+                        p.sendMessage(Component.text("In " + s.name() + " gibt es keine Baustelle.", NamedTextColor.RED));
+                        return;
+                    }
+                    plugin.projekte().errichten(s, b.get().nr()).thenAccept(ok -> p.sendMessage(ok
+                            ? Component.text("✿ Bruno hat sofort gebaut.", ACCENT)
+                            : Component.text("Das ging nicht, siehe Server-Log.", NamedTextColor.RED)));
+                })).orElse(0)))
+                .then(Commands.literal("zaehlen").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> {
+                    p.sendMessage(Component.text("✿ Mira zählt nach …", SOFT));
+                    plugin.berichte().jetztZaehlen(s).thenAccept(b -> {
+                        if (b == null) {
+                            p.sendMessage(Component.text("Mira zählt dort gerade schon.", NamedTextColor.RED));
+                        } else {
+                            p.sendMessage(Component.text("✿ " + s.name() + ": " + b.baeume() + " Bäume, " + b.blumen() + " Blumen, "
+                                    + b.treibgut() + " Treibgut, " + b.bauwerke() + " Bauwerke = " + b.summe() + " Punkte, "
+                                    + b.pfoten() + " Pfoten", ACCENT));
+                        }
+                    });
+                })).orElse(0)))
+                .then(Commands.literal("treibgut").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> {
+                    int n = plugin.berichte().treibgutJetzt(s);
+                    p.sendMessage(Component.text("✿ " + n + " Stück Treibgut angespült (zusammen " + s.gemeinde().treibgut().size() + ").", ACCENT));
+                })).orElse(0)))
+                .then(Commands.literal("tafel").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s ->
+                        plugin.tafel().aufstellen(s).thenAccept(ok -> {
+                            if (ok) plugin.tafel().beschriften(s);
+                            p.sendMessage(ok ? Component.text("✿ Die Stadttafel steht.", ACCENT)
+                                    : Component.text("Am Platz ist kein Raum für die Stadttafel.", NamedTextColor.RED));
+                        }))).orElse(0)))
+                .then(Commands.literal("regel").requires(PfoteCommand::admin).then(Commands.argument("regel", StringArgumentType.word())
+                        .suggests((c, b) -> suggest(b, java.util.Arrays.stream(Charta.values()).map(Charta::id).toList()))
+                        .executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> {
+                            var c = Charta.von(StringArgumentType.getString(ctx, "regel"));
+                            if (c.isEmpty()) {
+                                p.sendMessage(Component.text("Regeln: fundgrube, anglerglueck, nachbarschaft, fleiss, wildblumen", NamedTextColor.RED));
+                                return;
+                            }
+                            s.gemeinde().regelSofort(c.get());
+                            plugin.staedte().speichern();
+                            plugin.tafel().beschriften(s);
+                            p.sendMessage(Component.text("✿ In " + s.name() + " gilt ab sofort „" + c.get().anzeigename() + "“.", ACCENT));
+                        })).orElse(0)))));
 
         root.then(Commands.literal("heim").executes(ctx -> player(ctx).map(p -> {
             plugin.staedte().heim(p);
@@ -556,7 +610,25 @@ public final class PfoteCommand {
                 + st.gegruendet().format(DateTimeFormatter.ofPattern("d.M.yyyy")), SOFT)));
         p.sendMessage(Component.text("  Tor: " + st.tor().text(), SOFT));
         p.sendMessage(Component.text("  Freunde: " + (freunde.isEmpty() ? "noch keine" : String.join(", ", freunde)), SOFT));
+        var bericht = st.gemeinde().bericht();
+        var regel = st.gemeinde().regel(plugin.spieltag());
+        p.sendMessage(Component.text("  Stadtbericht: " + (bericht == null ? "noch keiner"
+                : dev.pfotenhain.gemeinde.Stadtbericht.pfotenText(bericht.pfoten()) + " (" + bericht.pfoten() + " von 5 Pfoten)"), SOFT));
+        p.sendMessage(Component.text("  Charta: " + (regel == null ? "noch keine Regel" : regel.anzeigename())
+                + " · Bauwerke: " + st.gemeinde().fertige().size(), SOFT));
         p.sendMessage(Component.text("  /pfote stadt name <Name> · freund <Spieler> · tor offen|freunde|zu", SOFT));
+        p.sendMessage(Component.text("  /pfote stadt mappe · projekte · charta · bericht · bauwerke", SOFT));
+        return 1;
+    }
+
+    /** Für die Stadt, in der man gerade steht (sonst die eigene), etwas tun. */
+    private static int mitStadt(PfotenhainPlugin plugin, Player p, java.util.function.Consumer<Stadt> was) {
+        var s = hierOderEigene(plugin, p);
+        if (s.isEmpty()) {
+            p.sendMessage(Component.text("✿ Du hast noch keine eigene Stadt. Gründe eine mit /pfote stadt gruenden", ACCENT));
+            return 0;
+        }
+        was.accept(s.get());
         return 1;
     }
 
@@ -665,6 +737,7 @@ public final class PfoteCommand {
     private static int help(CommandSourceStack src) {
         src.getSender().sendMessage(Component.text("✿ Pfotenhain", ACCENT));
         for (String line : List.of("/pfote stadt – deine Stadt (Name, Freunde, Tor)",
+                "/pfote stadt mappe – Stadtbericht, Bauprojekte, Charta, Bauwerke",
                 "/pfote bewohner – deine Nachbarn und eure Freundschaft",
                 "/pfote haus – dein Haus, dein Konto und der Kredit",
                 "/pfote post – deine Post · /pfote fest – Feste im Jahr",

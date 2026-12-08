@@ -22,7 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 RES = "plugin/src/main/resources/"
 ZIEL = ROOT / RES / "inhalte-fassungen.txt"
 FESTE = ["config.yml", "npcs.yml", "kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml", "briefe.yml",
-         "feste.yml"]
+         "feste.yml", "projekte.yml"]
 
 
 def git(*args: str) -> bytes:

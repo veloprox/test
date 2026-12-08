@@ -1,6 +1,7 @@
 package dev.pfotenhain.bewohner;
 
 import dev.pfotenhain.dialog.DialogEngine;
+import dev.pfotenhain.gemeinde.Charta;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
@@ -18,6 +19,7 @@ import dev.pfotenhain.stadt.StadtService;
 import dev.pfotenhain.stadt.Wege;
 import dev.pfotenhain.wirtschaft.Eicheln;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
+import dev.pfotenhain.zeit.GameClock;
 import dev.pfotenhain.zeit.Moment;
 import dev.pfotenhain.zeit.TimeService;
 import dev.pfotenhain.zeit.WeatherForecast;
@@ -362,7 +364,9 @@ public final class BewohnerService implements Runnable {
             boolean ersterBesuch = !bz.heuteGesprochen(heute);
             if (ersterBesuch) {
                 bz.gesprochen(heute);
-                bz.plus(1);
+                // Stadt-Charta „Gute Nachbarschaft“: Plaudern bringt mehr Freundschaft
+                Charta regel = f.leben.stadt.gemeinde().regel(GameClock.gameDay(zeit.clock().now()));
+                bz.plus(1 + (regel == Charta.NACHBARSCHAFT ? Charta.EXTRA_FREUNDSCHAFT : 0));
             }
             String wunsch = bz.wunsch(heute);
             if (kennt && ersterBesuch && b.hatGeburtstag(heute) && dialogs.dialogs().containsKey(b.dialog("geburtstag"))) {

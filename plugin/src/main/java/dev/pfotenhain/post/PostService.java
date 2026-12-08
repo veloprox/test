@@ -323,6 +323,19 @@ public final class PostService implements Listener, Runnable {
                 .toList();
     }
 
+    /**
+     * Mira gratuliert zur besten Stadtnote bisher (Vorlage {@code figuren.mira.stadtnote.<pfoten>}).
+     * Geht auch, wenn die Gründer:in gerade nicht da ist; jede Note gibt es nur einmal.
+     */
+    public boolean stadtnote(UUID spieler, String spielerName, int pfoten) {
+        String anlass = "stadtnote." + pfoten;
+        if (!aktiv || vorlagen.figur("mira", anlass, ThreadLocalRandom.current()).isEmpty()) return false;
+        if (!fach(spieler).merken(anlass)) return false;
+        BriefVorlagen.Vorlage v = vorlagen.figur("mira", anlass, ThreadLocalRandom.current()).orElseThrow();
+        String name = figurName.apply("mira");
+        return einwerfen(spieler, brief(v, name, werte(spieler, spielerName, name, null, uhr.get().getYear()), null, jetzt()));
+    }
+
     /** Nach dem Gründen: Mira schreibt gleich (der Brief liegt schon im neuen Briefkasten). */
     public void nachGruendung(Player p, Stadt s) {
         if (!aktiv) return;

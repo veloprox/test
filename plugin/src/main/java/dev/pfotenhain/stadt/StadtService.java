@@ -243,6 +243,9 @@ public final class StadtService implements Listener, Runnable {
                 if (tag != null) st.grabStand(LocalDate.parse(tag), new HashSet<>(c.getIntegerList("gegraben.stellen")));
                 st.nachbarnLaden(Stadt.nachbarnAusListe(c.getMapList("nachbarn"), st.gegruendet()),
                         Stadt.datum(c.getString("einzug")));
+                List<String> probleme = new ArrayList<>();
+                st.gemeinde().laden(alsMap(c.getConfigurationSection("gemeinde")), probleme);
+                for (String pr : probleme) log.warning("staedte.yml: " + key + ": " + pr);
                 staedte.put(id, st);
                 nachZelle.put(st.zelle().key(), st);
             } catch (RuntimeException e) {
@@ -263,6 +266,14 @@ public final class StadtService implements Listener, Runnable {
             });
         }
         m.put("ausstattung", flach);
+        return m;
+    }
+
+    /** Ein Abschnitt als verschachtelte Map (Unterabschnitte werden zu Maps); null ohne Abschnitt. */
+    static Map<String, Object> alsMap(ConfigurationSection c) {
+        if (c == null) return null;
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        c.getValues(false).forEach((k, v) -> m.put(k, v instanceof ConfigurationSection u ? alsMap(u) : v));
         return m;
     }
 
@@ -292,6 +303,8 @@ public final class StadtService implements Listener, Runnable {
                 y.set(b + "gegraben.tag", tag.toString());
                 y.set(b + "gegraben.stellen", new ArrayList<>(s.gegraben(tag)));
             }
+            Map<String, Object> gemeinde = s.gemeinde().alsMap();
+            if (!gemeinde.isEmpty()) y.createSection(b + "gemeinde", gemeinde);
         }
         try {
             File tmp = new File(datei.getParentFile(), "staedte.yml.tmp");

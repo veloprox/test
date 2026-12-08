@@ -59,6 +59,39 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:bauplan",
+        "bedrock_identifier": "pfotenhain:bauplan",
+        "display_name": "Bauprojekte",
+        "bedrock_options": {
+          "icon": "pfotenhain.bauplan",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:bauschild",
+        "bedrock_identifier": "pfotenhain:bauschild",
+        "display_name": "Bauschild",
+        "bedrock_options": {
+          "icon": "pfotenhain.bauschild",
+          "allow_offhand": true,
+          "display_handheld": true
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:bauwerke",
+        "bedrock_identifier": "pfotenhain:bauwerke",
+        "display_name": "Bauwerke",
+        "bedrock_options": {
+          "icon": "pfotenhain.bauwerke",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:bernstein",
         "bedrock_identifier": "pfotenhain:bernstein",
         "display_name": "Bernstein",
@@ -97,6 +130,17 @@
         "display_name": "Brief mit Geschenk",
         "bedrock_options": {
           "icon": "pfotenhain.brief_geschenk",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:charta",
+        "bedrock_identifier": "pfotenhain:charta",
+        "display_name": "Stadt-Charta",
+        "bedrock_options": {
+          "icon": "pfotenhain.charta",
           "allow_offhand": true,
           "display_handheld": false
         }
@@ -702,6 +746,17 @@
         "display_name": "Seetang",
         "bedrock_options": {
           "icon": "pfotenhain.seetang",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:stadtbericht",
+        "bedrock_identifier": "pfotenhain:stadtbericht",
+        "display_name": "Stadtbericht",
+        "bedrock_options": {
+          "icon": "pfotenhain.stadtbericht",
           "allow_offhand": true,
           "display_handheld": false
         }

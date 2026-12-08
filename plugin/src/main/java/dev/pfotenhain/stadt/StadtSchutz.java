@@ -62,12 +62,17 @@ public final class StadtSchutz implements Listener {
 
     private final StadtService staedte;
     private final Predicate<Entity> eigeneFigur;
+    private final Predicate<Block> oeffentlich;
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
 
-    /** eigeneFigur: Figuren und Insekten des Plugins, die nicht geschützt werden müssen. */
-    public StadtSchutz(StadtService staedte, Predicate<Entity> eigeneFigur) {
+    /**
+     * @param eigeneFigur Figuren und Insekten des Plugins, die nicht geschützt werden müssen
+     * @param oeffentlich Blöcke, die alle anklicken dürfen (Stadttafel, Spendenkasse)
+     */
+    public StadtSchutz(StadtService staedte, Predicate<Entity> eigeneFigur, Predicate<Block> oeffentlich) {
         this.staedte = staedte;
         this.eigeneFigur = eigeneFigur;
+        this.oeffentlich = oeffentlich;
     }
 
     private boolean erlaubt(Player p, Location l) {
@@ -119,6 +124,7 @@ public final class StadtSchutz implements Listener {
             return;
         }
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || staedte.darfBauen(e.getPlayer(), b.getLocation())) return;
+        if (oeffentlich.test(b)) return;
         boolean luke = Tag.WOODEN_TRAPDOORS.isTagged(b.getType()) && staedte.imInnenraum(b.getLocation());
         if (!luke && fuerGaesteGesperrt(b)) {
             e.setUseInteractedBlock(Event.Result.DENY);

@@ -195,6 +195,12 @@ Blick von jemandem mit Ahnung.)*
 - **Stadt-Charta**: genau eine aktive Regel, z. B. „Frühaufsteher“ (Läden öffnen früher),
   „Nachteulen“, „Wohlstand“ (bessere Preise), „Blütenpracht“ (Blumen verwelken nicht).
 - **Stadt-Bewertung**: Bäume, Blumen, Müll, Projekte. Wird von Mira täglich kommentiert.
+- **Umgesetzt in 0.6** (Details in [STADT.md](STADT.md)): 15 Bauwerke als Baupläne in
+  `projekte.yml` statt Schematics (drehbar, von Admins erweiterbar), abgesteckt mit Brunos Bauschild
+  und bezahlt an einer Spendenkasse. Die Charta hat fünf Regeln, die an vorhandene Systeme
+  anknüpfen: Fundgrube, Anglerglück, Gute Nachbarschaft, Fleißige Hände und Wildblumen. Statt Müll
+  zählt angespültes Treibgut, und die Bewertung sind 1 bis 5 Pfoten im Stadtbericht. Mehr Pfoten
+  schalten größere Projekte frei.
 
 ### 3.10 Zeit, Wetter und Jahreszeiten
 - **Echtzeit-Uhr** pro Spieler in seiner Zeitzone (Abfrage beim Onboarding, Default Europe/Berlin).
@@ -563,9 +569,10 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Freundschaft) und Version 0.4 (Innenräume zum Einrichten und Tapezieren, Hausausbau in acht
 > Stufen mit Kredit, Pennys Bank mit Zinsen, Sitzen, Abgleich der Dateien bei Updates) und
 > Version 0.5 (Briefkasten, Ottos Post mit Briefen an Spieler und Nachbarn, Kirschblütenfest,
-> Laternenfest, Geschenketag, Neujahrsfeuerwerk, Geburtstage) sind umgesetzt. Als Nächstes kommt
-> Version 0.6 (Stadtprojekte als Gründer:in). Danach folgt der Weg zu 1.0 mit eigenen Möbeln, mehr
-> Nachbarn und der Wolkeninsel.
+> Laternenfest, Geschenketag, Neujahrsfeuerwerk, Geburtstage) und Version 0.6 (Stadtprojekte mit
+> Spenden und Bauschild, Stadttafel, Stadt-Charta, Miras täglicher Stadtbericht, Treibgut) sind
+> umgesetzt. Danach folgt der Weg zu 1.0: eigene Möbel (vorher der Tech-Spike aus 6.3), mehr
+> Nachbarn, die Einkaufsstraße Lindengasse, die Wolkeninsel mit Greta und der Muster-Designer.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.

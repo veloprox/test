@@ -110,6 +110,117 @@ public final class Bauplan {
         return schichten.get(pos[1]).get(pos[2]).charAt(pos[0]);
     }
 
+    /** Das Zeichen an (x, y, z) relativ zur Ecke; außerhalb des Plans ein Leerzeichen. */
+    public char zeichen(int x, int y, int z) {
+        if (y < 0 || y >= hoehe() || z < 0 || z >= tiefe() || x < 0 || x >= breite()) return ' ';
+        return schichten.get(y).get(z).charAt(x);
+    }
+
+    // ---- Drehen -------------------------------------------------------------------------------------
+
+    private static final String[] RICHTUNGEN = {"north", "east", "south", "west"};
+
+    /**
+     * Der Plan um {@code viertel} Vierteldrehungen im Uhrzeigersinn gedreht (von oben gesehen, Norden
+     * oben): Was nach Norden zeigte, zeigt danach nach Osten. Aus (x, z) wird (tiefe - 1 - z, x).
+     * Blockzustände drehen mit: facing, axis, rotation, Schienen und die Seiten von Zäunen und Mauern.
+     */
+    public Bauplan gedreht(int viertel) {
+        int v = Math.floorMod(viertel, 4);
+        if (v == 0) return this;
+        Map<Character, String> p = new HashMap<>();
+        palette.forEach((k, id) -> p.put(k, drehen(id, v)));
+        List<List<String>> neu = new ArrayList<>();
+        for (List<String> schicht : schichten) {
+            List<String> s = schicht;
+            for (int i = 0; i < v; i++) s = vierteldrehung(s);
+            neu.add(s);
+        }
+        return new Bauplan(name, p, neu);
+    }
+
+    /** Eine Schicht einmal im Uhrzeigersinn: aus (x, z) wird (tiefe - 1 - z, x). */
+    private static List<String> vierteldrehung(List<String> reihen) {
+        int b = reihen.getFirst().length();
+        int t = reihen.size();
+        List<String> out = new ArrayList<>(b);
+        for (int z = 0; z < b; z++) {
+            StringBuilder reihe = new StringBuilder(t);
+            for (int x = 0; x < t; x++) reihe.append(reihen.get(t - 1 - x).charAt(z));
+            out.add(reihe.toString());
+        }
+        return out;
+    }
+
+    /** Wo eine Stelle (x, z) eines Plans mit dieser Breite und Tiefe nach der Drehung liegt. */
+    public static int[] drehen(int x, int z, int breite, int tiefe, int viertel) {
+        int v = Math.floorMod(viertel, 4);
+        int b = breite;
+        int t = tiefe;
+        for (int i = 0; i < v; i++) {
+            int nx = t - 1 - z;
+            z = x;
+            x = nx;
+            int tausch = b;
+            b = t;
+            t = tausch;
+        }
+        return new int[]{x, z};
+    }
+
+    /** Dreht einen Block-Text ("minecraft:oak_stairs[facing=north]") um Vierteldrehungen im Uhrzeigersinn. */
+    public static String drehen(String id, int viertel) {
+        int v = Math.floorMod(viertel, 4);
+        int k = id.indexOf('[');
+        if (v == 0 || k < 0 || !id.endsWith("]")) return id;
+        List<String> out = new ArrayList<>();
+        for (String eintrag : id.substring(k + 1, id.length() - 1).split(",")) {
+            int gleich = eintrag.indexOf('=');
+            if (gleich < 0) {
+                out.add(eintrag);
+                continue;
+            }
+            String schluessel = eintrag.substring(0, gleich);
+            String wert = eintrag.substring(gleich + 1);
+            switch (schluessel) {
+                case "facing" -> wert = richtung(wert, v);
+                case "axis" -> {
+                    if (v % 2 == 1) wert = wert.equals("x") ? "z" : wert.equals("z") ? "x" : wert;
+                }
+                case "rotation" -> wert = String.valueOf((Integer.parseInt(wert) + 4 * v) % 16);
+                case "north", "east", "south", "west" -> schluessel = richtung(schluessel, v);
+                case "shape" -> wert = schiene(wert, v);
+                default -> {
+                    // alles andere (half, open, part, hinge, type …) hängt nicht an der Himmelsrichtung
+                }
+            }
+            out.add(schluessel + "=" + wert);
+        }
+        return id.substring(0, k) + "[" + String.join(",", out) + "]";
+    }
+
+    private static String richtung(String r, int v) {
+        for (int i = 0; i < RICHTUNGEN.length; i++) {
+            if (RICHTUNGEN[i].equals(r)) return RICHTUNGEN[(i + v) % 4];
+        }
+        return r;
+    }
+
+    /** Schienenformen: north_south, ascending_east, south_west … (Treppenformen bleiben, wie sie sind). */
+    private static String schiene(String s, int v) {
+        if (s.startsWith("ascending_")) return "ascending_" + richtung(s.substring("ascending_".length()), v);
+        String[] t = s.split("_");
+        if (t.length != 2 || richtung(t[0], 0).equals(richtung(t[0], 1)) || richtung(t[1], 0).equals(richtung(t[1], 1))) {
+            return s;
+        }
+        String a = richtung(t[0], v);
+        String b = richtung(t[1], v);
+        boolean aNs = a.equals("north") || a.equals("south");
+        boolean bNs = b.equals("north") || b.equals("south");
+        if (aNs == bNs) return aNs ? "north_south" : "east_west";
+        return aNs ? a + "_" + b : b + "_" + a;
+    }
+
     /** Block-Text eines Zeichens mit eingesetzten Platzhaltern. */
     public String block(char zeichen, Map<String, String> werte) {
         if (zeichen == '.') return "minecraft:air";
@@ -176,6 +287,7 @@ public final class Bauplan {
         java.util.LinkedHashSet<String> alle = new java.util.LinkedHashSet<>();
         List<Bauplan> plaene = new ArrayList<>(List.of(haus(), bahnhof(), bewohnerHaus()));
         plaene.addAll(dev.pfotenhain.haus.Fassade.alle());
+        for (int v = 0; v < 4; v++) plaene.add(tafel().gedreht(v));
         for (Bauplan plan : plaene) {
             for (String vorlage : plan.palette.values()) {
                 List<String> ids = List.of(vorlage);
@@ -419,6 +531,36 @@ public final class Bauplan {
                         "   R   ",
                         "   R   ",
                         "   R   ")));
+    }
+
+    /**
+     * Die Stadttafel am Rand des Stadtplatzes: zwei Pfosten, ein Brett mit drei Schildern ('Y') und
+     * ein kleines Dach. Vorne (Süden) hängen die Schilder; ein Klick öffnet die Stadtmappe.
+     * Unterste Schicht = Bodenhöhe (bleibt).
+     */
+    public static Bauplan tafel() {
+        Map<Character, String> p = new HashMap<>();
+        p.put('L', "minecraft:spruce_log[axis=y]");
+        p.put('P', "minecraft:spruce_planks");
+        p.put('Y', "minecraft:spruce_wall_sign[facing=south]");
+        p.put('S', "minecraft:spruce_slab[type=bottom]");
+        p.put('T', "minecraft:lantern[hanging=true]");
+        return new Bauplan("tafel", p, List.of(
+                List.of( // 0: Boden bleibt
+                        "     ",
+                        "     "),
+                List.of( // 1: Pfosten
+                        "L...L",
+                        "     "),
+                List.of( // 2: Brett und Schilder
+                        "LPPPL",
+                        " YYY "),
+                List.of( // 3: Brett, Laternen unter dem Dach
+                        "LPPPL",
+                        "T...T"),
+                List.of( // 4: Dach
+                        "SSSSS",
+                        "SSSSS")));
     }
 
     /**

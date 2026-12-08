@@ -17,6 +17,8 @@
 # Anlässe, die das Plugin kennt:
 #   figuren.mira.willkommen      nach dem Gründen der eigenen Stadt
 #   figuren.mira.geburtstag      am Geburtstag des Spielers
+#   figuren.mira.stadtnote.4     wenn die eigene Stadt im Stadtbericht zum ersten Mal 4 Pfoten hat
+#   figuren.mira.stadtnote.5     … und wenn sie zum ersten Mal 5 Pfoten hat
 #   figuren.<figur>.fest.<fest>  zu einem Fest aus feste.yml (einmal pro Fest und Jahr)
 #   bewohner.<c>.dank            manchmal nach einem tollen oder guten Geschenk
 #   bewohner.<c>.antwort         Antwort auf einen Brief des Spielers
@@ -41,6 +43,18 @@ figuren:
         seiten:
           - "Hallo {spieler},\n\nalles, alles Gute zum Geburtstag! Im ganzen Rathaus hängen Girlanden. Ich habe sie zweimal aufgehängt, weil ich die erste Hälfte verlegt hatte."
           - "Hier ist ein Kuchen für dich. Kiko sagt, er ist mit extra viel Sahne. Momo sagt, es sind zu viele Kerzen. Ich sage: Man kann nie genug Kerzen haben!\n\nDeine Mira"
+    stadtnote.4:
+      - titel: "Vier Pfoten!"
+        geschenk: "CHERRY_SAPLING 2"
+        seiten:
+          - "Hallo {spieler}!\n\nIch hab gerade den Stadtbericht abgeheftet: {meine_stadt} hat vier von fünf Pfoten! So schön war es dort noch nie."
+          - "Das muss gefeiert werden! Ich leg dir zwei Kirschbäumchen bei, für noch mehr Grün. Und Bruno hat schon neue Baupläne in der Stadtmappe.\n\nDeine Mira"
+    stadtnote.5:
+      - titel: "Fünf Pfoten!"
+        geschenk: "feuerwerk 8"
+        seiten:
+          - "Hallo {spieler}!\n\nFünf von fünf Pfoten! {meine_stadt} ist die schönste Stadt, die ich je in einer Akte hatte. Ich hab sie gleich dreimal gestempelt."
+          - "Bruno hat dafür einen ganz besonderen Bauplan gezeichnet: das Pfotendenkmal. Du findest es in der Stadtmappe.\n\nUnd die Raketen sind zum Feiern!\n\nDeine Mira"
     fest.neujahr:
       - titel: "Frohes neues Jahr!"
         geschenk: "feuerwerk 8"

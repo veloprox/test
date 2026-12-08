@@ -92,6 +92,14 @@ staedte:
   # (bis 8 Blöcke) öffnet beim Läuten den Fahrplan, genau wie die Glocke am Bahnhof jeder Stadt.
   dorf: {}
 
+stadtprojekte:
+  # Bauwerke aus projekte.yml: Die Gründer:in steckt an der Stadttafel eine Baustelle ab, alle
+  # spenden Eicheln dazu, und am nächsten Spieltag steht das Bauwerk. Höchstens so viele pro Stadt.
+  hoechstens: 40
+  # Jeden Tag spülen Fluss und Meer 1 bis 3 Stück Treibgut an; höchstens so viele liegen gleichzeitig
+  # herum (0 = kein Treibgut). Was über Nacht liegen bleibt, drückt im Stadtbericht die Ordnung.
+  treibgut-hoechstens: 8
+
 bewohner:
   # Nachbarn aus bewohner.yml ziehen in jede Stadt. Jeder bekommt ein Häuschen auf einem freien
   # Grundstück, geht spazieren, schläft nachts und freut sich über Besuch, Geschenke und Hilfe.

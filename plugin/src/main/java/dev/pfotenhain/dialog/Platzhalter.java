@@ -43,7 +43,12 @@ public final class Platzhalter {
             Map.entry("papier_preis", "12.345"),
             Map.entry("runden", "um 7, um 9, um 11, um 13, um 16 und um 18 Uhr"),
             Map.entry("runden_sonntag", "um 11 und um 13 Uhr"),
-            Map.entry("otto_kommt", "am Donnerstag um 18 Uhr"));
+            Map.entry("otto_kommt", "am Donnerstag um 18 Uhr"),
+            Map.entry("pfoten", "5"),
+            Map.entry("baeume", "12.345"),
+            Map.entry("blumen", "12.345"),
+            Map.entry("treibgut", "123"),
+            Map.entry("bauwerke", "123"));
 
     private Platzhalter() {
     }

@@ -1,0 +1,383 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – Stadtprojekte
+#  Nach Änderungen: /pfote neuladen
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# Bauwerke, die eine Gründer:in an der Stadttafel abstecken kann. Alle spenden Eicheln dafür, und
+# ist alles bezahlt, baut Bruno es über Nacht. Jedes Projekt hat:
+#   name     Anzeigename (höchstens 24 Zeichen)
+#   genus    m, f oder n (für "ein Brunnen", "eine Laterne", "ein Vogelhaus")
+#   preis    in Eicheln
+#   note     ab wie vielen Pfoten im Stadtbericht es angeboten wird (1 = von Anfang an)
+#   platz    land (eben und frei), strand (nur auf Sand am Meer) oder bruecke (über den Fluss)
+#   anker    mitte oder vorne: worauf man beim Abstecken zeigt (Brücken: vorne = das Ende am Ufer)
+#   symbol   Minecraft-Material fürs Menü
+#   text     ein kurzer Satz fürs Menü
+#   zeichen  welcher Buchstabe welcher Block ist (Buchstaben immer in Anführungszeichen!)
+#   schichten
+#            von unten nach oben; die erste Schicht liegt auf Bodenhöhe (ersetzt den Boden).
+#            Jede Schicht sind Reihen von Norden nach Süden, jede Reihe Zeichen von Westen nach
+#            Osten. Leerzeichen = so lassen, wie es ist; Punkt = Luft.
+#
+# Vorne ist Süden: Wer beim Abstecken nach Norden schaut, sieht das Bauwerk von vorn. Schaut man in
+# eine andere Richtung, wird der ganze Plan gedreht (Treppen, Türen, Schilder, Zäune drehen mit).
+# "Y" ist die Stiftertafel: ein Schild, auf das Bruno die Namen der Spender:innen schreibt. Andere
+# Schilder werden zu Wegweisern und zeigen, was in ihrer Richtung liegt.
+# Größe höchstens 15 × 15 × 24.
+
+projekte:
+  laterne:
+    name: "Laterne"
+    genus: "f"
+    preis: 2000
+    note: 1
+    platz: land
+    symbol: LANTERN
+    text: "Ein warmes Licht für lange Abende."
+    zeichen:
+      "F": "minecraft:spruce_fence"
+      "L": "minecraft:lantern[hanging=false]"
+    schichten:
+      - [" "]
+      - ["F"]
+      - ["F"]
+      - ["L"]
+
+  bank:
+    name: "Parkbank"
+    genus: "f"
+    preis: 2500
+    note: 1
+    platz: land
+    symbol: SPRUCE_STAIRS
+    text: "Zum Ausruhen und Leutegucken."
+    zeichen:
+      "B": "minecraft:spruce_stairs[facing=north]"
+      "W": "minecraft:spruce_trapdoor[facing=west,open=true]"
+      "E": "minecraft:spruce_trapdoor[facing=east,open=true]"
+    schichten:
+      - ["    "]
+      - ["WBBE"]
+
+  vogelhaus:
+    name: "Vogelhaus"
+    genus: "n"
+    preis: 3000
+    note: 1
+    platz: land
+    symbol: BEEHIVE
+    text: "Ein Häuschen auf einem Pfahl für gefiederte Gäste."
+    zeichen:
+      "F": "minecraft:spruce_fence"
+      "H": "minecraft:beehive[facing=south]"
+      "D": "minecraft:dark_oak_slab[type=bottom]"
+    schichten:
+      - [" "]
+      - ["F"]
+      - ["F"]
+      - ["H"]
+      - ["D"]
+
+  wegweiser:
+    name: "Wegweiser"
+    genus: "m"
+    preis: 3500
+    note: 1
+    platz: land
+    symbol: SPRUCE_SIGN
+    text: "Zeigt allen, wo es zum Bahnhof, zum Platz und zum Strand geht."
+    zeichen:
+      "P": "minecraft:stripped_spruce_log[axis=y]"
+      "W": "minecraft:spruce_wall_sign[facing=west]"
+      "E": "minecraft:spruce_wall_sign[facing=east]"
+      "S": "minecraft:spruce_wall_sign[facing=south]"
+      "L": "minecraft:lantern[hanging=false]"
+    schichten:
+      - ["   ", "   "]
+      - [" P ", "   "]
+      - [" P ", " S "]
+      - ["WPE", "   "]
+      - [" L ", "   "]
+
+  blumenbeet:
+    name: "Blumenbeet"
+    genus: "n"
+    preis: 4000
+    note: 1
+    platz: land
+    symbol: PINK_TULIP
+    text: "Tulpen, Kornblumen und in der Mitte ein Rosenstrauch."
+    zeichen:
+      "G": "minecraft:grass_block"
+      "a": "minecraft:pink_tulip"
+      "b": "minecraft:allium"
+      "c": "minecraft:cornflower"
+      "r": "minecraft:rose_bush[half=lower]"
+      "R": "minecraft:rose_bush[half=upper]"
+    schichten:
+      - ["GGG", "GGG", "GGG"]
+      - ["acb", "crc", "bca"]
+      - ["   ", " R ", "   "]
+
+  blumenbogen:
+    name: "Blumenbogen"
+    genus: "m"
+    preis: 5000
+    note: 1
+    platz: land
+    symbol: FLOWERING_AZALEA_LEAVES
+    text: "Ein blühender Torbogen, durch den man spazieren kann."
+    zeichen:
+      "F": "minecraft:spruce_fence"
+      "L": "minecraft:flowering_azalea_leaves[persistent=true]"
+    schichten:
+      - ["   "]
+      - ["F F"]
+      - ["F F"]
+      - ["LLL"]
+
+  picknick:
+    name: "Picknickplatz"
+    genus: "m"
+    preis: 8000
+    note: 1
+    platz: land
+    symbol: SPRUCE_SLAB
+    text: "Ein Tisch mit zwei Bänken und einer Blume obendrauf."
+    zeichen:
+      "S": "minecraft:spruce_slab[type=bottom]"
+      "T": "minecraft:spruce_slab[type=top]"
+      "P": "minecraft:potted_cornflower"
+    schichten:
+      - ["   ", "   ", "   "]
+      - ["SSS", "TTT", "SSS"]
+      - ["   ", " P ", "   "]
+
+  ziehbrunnen:
+    name: "Ziehbrunnen"
+    genus: "m"
+    preis: 12000
+    note: 1
+    platz: land
+    symbol: MOSSY_COBBLESTONE
+    text: "Ein alter Brunnen mit Dach und Laterne."
+    zeichen:
+      "C": "minecraft:cobblestone"
+      "M": "minecraft:mossy_cobblestone"
+      "w": "minecraft:water"
+      "F": "minecraft:spruce_fence"
+      "N": "minecraft:spruce_stairs[facing=south]"
+      "S": "minecraft:spruce_stairs[facing=north]"
+      "P": "minecraft:spruce_planks"
+      "L": "minecraft:lantern[hanging=true]"
+    schichten:
+      - ["CMC", "MwC", "CCM"]
+      - ["CMC", "C.C", "MCC"]
+      - ["F F", "   ", "F F"]
+      - ["F F", " L ", "F F"]
+      - ["NNN", "PPP", "SSS"]
+
+  holzbruecke:
+    name: "Holzbrücke"
+    genus: "f"
+    preis: 25000
+    note: 1
+    platz: bruecke
+    anker: vorne
+    symbol: SPRUCE_PLANKS
+    text: "Fünf Blöcke breit, mit Geländer und vier Laternen."
+    zeichen:
+      "P": "minecraft:spruce_planks"
+      "a": "minecraft:spruce_fence[south=true]"
+      "v": "minecraft:spruce_fence[north=true,south=true]"
+      "b": "minecraft:spruce_fence[north=true]"
+      "L": "minecraft:lantern[hanging=false]"
+      "Y": "minecraft:spruce_sign[rotation=0]"
+    schichten:
+      - ["PPPPP", "PPPPP", "PPPPP", "PPPPP", "PPPPP", "PPPPP", "PPPPP", "PPPPP", "PPPPP", "PPPPP", "PPPPP"]
+      - ["a   a", "v   v", "v   v", "v   v", "v   v", "v   v", "v   v", "v   v", "v   v", "v   v", "b   b"]
+      - ["L   L", "     ", "     ", "     ", "     ", "     ", "     ", "     ", "     ", "     ", "L   Y"]
+
+  brunnen:
+    name: "Springbrunnen"
+    genus: "m"
+    preis: 30000
+    note: 2
+    platz: land
+    symbol: STONE_BRICKS
+    text: "Wasser plätschert von einer Säule in ein steinernes Becken."
+    zeichen:
+      "B": "minecraft:stone_bricks"
+      "K": "minecraft:chiseled_stone_bricks"
+      "w": "minecraft:water"
+      "C": "minecraft:stone_brick_wall"
+      "L": "minecraft:lantern[hanging=false]"
+      "Y": "minecraft:spruce_sign[rotation=0]"
+    schichten:
+      - ["BBBBB", "BBBBB", "BBBBB", "BBBBB", "BBBBB"]
+      - ["KBBBK", "BwwwB", "BwCwB", "BwwwB", "KBBBK"]
+      - ["L   L", "     ", "  C  ", "     ", "L Y L"]
+      - ["     ", "     ", "  w  ", "     ", "     "]
+
+  pavillon:
+    name: "Musikpavillon"
+    genus: "m"
+    preis: 45000
+    note: 3
+    platz: land
+    symbol: NOTE_BLOCK
+    text: "Ein offener Pavillon mit Spitzdach. Drinnen wartet ein Notenblock."
+    zeichen:
+      "P": "minecraft:spruce_planks"
+      "L": "minecraft:stripped_spruce_log[axis=y]"
+      "h": "minecraft:spruce_fence[east=true,west=true]"
+      "v": "minecraft:spruce_fence[north=true,south=true]"
+      "a": "minecraft:spruce_fence[west=true]"
+      "b": "minecraft:spruce_fence[east=true]"
+      "n": "minecraft:note_block"
+      "N": "minecraft:spruce_stairs[facing=south]"
+      "S": "minecraft:spruce_stairs[facing=north]"
+      "W": "minecraft:spruce_stairs[facing=east]"
+      "E": "minecraft:spruce_stairs[facing=west]"
+      "s": "minecraft:spruce_slab[type=bottom]"
+      "H": "minecraft:lantern[hanging=true]"
+      "l": "minecraft:lantern[hanging=false]"
+      "Y": "minecraft:spruce_sign[rotation=0]"
+    schichten:
+      - ["PPPPPPP", "PPPPPPP", "PPPPPPP", "PPPPPPP", "PPPPPPP", "PPPPPPP", "PPPPPPP", "       "]
+      - ["LhhhhhL", "v     v", "v     v", "v  n  v", "v     v", "v     v", "Lha bhL", "     Y "]
+      - ["L     L", "       ", "       ", "       ", "       ", "       ", "L     L", "       "]
+      - ["L     L", "       ", "       ", "       ", "       ", "       ", "L     L", "       "]
+      - ["sNNNNNs", "W     E", "W     E", "W     E", "W     E", "W     E", "sSSSSSs", "       "]
+      - ["       ", " sNNNs ", " W   E ", " W H E ", " W   E ", " sSSSs ", "       ", "       "]
+      - ["       ", "       ", "  sNs  ", "  WPE  ", "  sSs  ", "       ", "       ", "       "]
+      - ["       ", "       ", "       ", "   l   ", "       ", "       ", "       ", "       "]
+
+  steinbruecke:
+    name: "Steinbrücke"
+    genus: "f"
+    preis: 60000
+    note: 3
+    platz: bruecke
+    anker: vorne
+    symbol: STONE_BRICK_WALL
+    text: "Eine breite Brücke aus Stein, die lange hält."
+    zeichen:
+      "B": "minecraft:stone_bricks"
+      "M": "minecraft:mossy_stone_bricks"
+      "a": "minecraft:stone_brick_wall[south=low,up=true]"
+      "v": "minecraft:stone_brick_wall[north=low,south=low,up=false]"
+      "c": "minecraft:stone_brick_wall[north=low,south=low,up=true]"
+      "b": "minecraft:stone_brick_wall[north=low,up=true]"
+      "L": "minecraft:lantern[hanging=false]"
+      "Y": "minecraft:spruce_sign[rotation=0]"
+    schichten:
+      - ["BBMBB", "BBBBM", "MBBBB", "BBBMB", "BMBBB", "BBBBB", "BBMBB", "BBBBB", "MBBBB", "BBBMB", "BMBBB", "BBBBM", "BBMBB"]
+      - ["a   a", "v   v", "v   v", "v   v", "v   v", "v   v", "c   c", "v   v", "v   v", "v   v", "v   v", "v   v", "b   b"]
+      - ["L   L", "     ", "     ", "     ", "     ", "     ", "L   L", "     ", "     ", "     ", "     ", "     ", "L   Y"]
+
+  windmuehle:
+    name: "Windmühle"
+    genus: "f"
+    preis: 90000
+    note: 4
+    platz: land
+    symbol: WHITE_WOOL
+    text: "Eine kleine Mühle mit Flügeln aus Segeltuch."
+    zeichen:
+      "C": "minecraft:cobblestone"
+      "P": "minecraft:spruce_planks"
+      "G": "minecraft:glass"
+      "H": "minecraft:hay_block[axis=y]"
+      "N": "minecraft:spruce_stairs[facing=south]"
+      "S": "minecraft:spruce_stairs[facing=north]"
+      "W": "minecraft:spruce_stairs[facing=east]"
+      "E": "minecraft:spruce_stairs[facing=west]"
+      "s": "minecraft:spruce_slab[type=bottom]"
+      "X": "minecraft:stripped_spruce_log[axis=z]"
+      "w": "minecraft:white_wool"
+      "F": "minecraft:spruce_fence"
+      "Y": "minecraft:spruce_sign[rotation=0]"
+    schichten:
+      - [" CCCCC ", " CCCCC ", " CCCCC ", " CCCCC ", " CCCCC ", "       "]
+      - [" CCCCC ", " CH HC ", " C...C ", " C...C ", " CC.CC ", "     Y "]
+      - [" CCCCC ", " C...C ", " C...C ", " C...C ", " CC.CC ", "       "]
+      - [" PPPPP ", " P...P ", " G...G ", " P...P ", " PPPPP ", "   w   "]
+      - [" PPPPP ", " P...P ", " P...P ", " P...P ", " PGPGP ", "   w   "]
+      - [" PPPPP ", " P...P ", " P...P ", " P...P ", " PPPPP ", "   w   "]
+      - [" PPPPP ", " P...P ", " P...P ", " P...P ", " PPPPP ", "wwwXwww"]
+      - [" sNNNs ", " W...E ", " W...E ", " W...E ", " sSSSs ", "   w   "]
+      - ["       ", "  sNs  ", "  WPE  ", "  sSs  ", "       ", "   w   "]
+      - ["       ", "       ", "   F   ", "       ", "       ", "   w   "]
+
+  leuchtturm:
+    name: "Leuchtturm"
+    genus: "m"
+    preis: 120000
+    note: 4
+    platz: strand
+    symbol: SEA_LANTERN
+    text: "Rot und weiß gestreift, mit einem Licht, das bis aufs Meer scheint."
+    zeichen:
+      "B": "minecraft:stone_bricks"
+      "w": "minecraft:white_concrete"
+      "r": "minecraft:red_concrete"
+      "G": "minecraft:glass"
+      "O": "minecraft:sea_lantern"
+      "a": "minecraft:spruce_fence[east=true,south=true]"
+      "b": "minecraft:spruce_fence[south=true,west=true]"
+      "c": "minecraft:spruce_fence[east=true,north=true]"
+      "d": "minecraft:spruce_fence[north=true,west=true]"
+      "h": "minecraft:spruce_fence[east=true,west=true]"
+      "v": "minecraft:spruce_fence[north=true,south=true]"
+      "N": "minecraft:deepslate_tile_stairs[facing=south]"
+      "S": "minecraft:deepslate_tile_stairs[facing=north]"
+      "Q": "minecraft:deepslate_tile_stairs[facing=east]"
+      "E": "minecraft:deepslate_tile_stairs[facing=west]"
+      "q": "minecraft:deepslate_tile_slab[type=bottom]"
+      "D": "minecraft:deepslate_tiles"
+      "I": "minecraft:lightning_rod"
+      "Y": "minecraft:spruce_sign[rotation=0]"
+    schichten:
+      - [" BBB ", "BBBBB", "BBBBB", "BBBBB", " BBB ", "     "]
+      - [" www ", "w...w", "w...w", "w...w", " w.w ", "   Y "]
+      - [" www ", "w...w", "w...w", "w...w", " w.w ", "     "]
+      - [" rrr ", "r...r", "r...r", "r...r", " rrr ", "     "]
+      - [" rrr ", "r...r", "r...r", "r...r", " rrr ", "     "]
+      - [" www ", "w...w", "w...w", "w...w", " www ", "     "]
+      - [" www ", "w...w", "w...w", "w...w", " www ", "     "]
+      - [" rrr ", "r...r", "r...r", "r...r", " rrr ", "     "]
+      - [" rrr ", "r...r", "r...r", "r...r", " rrr ", "     "]
+      - ["BBBBB", "BBBBB", "BBBBB", "BBBBB", "BBBBB", "     "]
+      - ["ahhhb", "vGGGv", "vGOGv", "vGGGv", "chhhd", "     "]
+      - ["     ", " GGG ", " GOG ", " GGG ", "     ", "     "]
+      - ["     ", " qNq ", " QDE ", " qSq ", "     ", "     "]
+      - ["     ", "     ", "  I  ", "     ", "     ", "     "]
+
+  denkmal:
+    name: "Pfotendenkmal"
+    genus: "n"
+    preis: 150000
+    note: 5
+    platz: land
+    symbol: GOLD_BLOCK
+    text: "Eine goldene Pfote für die schönste Stadt weit und breit."
+    zeichen:
+      "A": "minecraft:polished_andesite"
+      "B": "minecraft:stone_bricks"
+      "K": "minecraft:chiseled_stone_bricks"
+      "D": "minecraft:polished_deepslate"
+      "s": "minecraft:polished_deepslate_slab[type=bottom]"
+      "G": "minecraft:gold_block"
+      "p": "minecraft:potted_red_tulip"
+      "Y": "minecraft:spruce_sign[rotation=0]"
+    schichten:
+      - ["AAAAA", "AAAAA", "AAAAA", "AAAAA", "AAAAA"]
+      - ["     ", "KBBBK", "BBBBB", "KBBBK", "p Y p"]
+      - ["     ", "BBBBB", "BBBBB", "BBBBB", "     "]
+      - ["     ", "DDDDD", " GGG ", "     ", "     "]
+      - ["     ", "DDDDD", " GGG ", "     ", "     "]
+      - ["     ", "DDDDD", "     ", "     ", "     "]
+      - ["     ", "DDDDD", "G   G", "     ", "     "]
+      - ["     ", "DDDDD", " G G ", "     ", "     "]
+      - ["     ", "sssss", "     ", "     ", "     "]

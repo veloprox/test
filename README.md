@@ -5,12 +5,23 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
-- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post und Feste: [docs/STADT.md](docs/STADT.md)
+- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste und Stadtprojekte: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Was schon drin ist
+
+### Version 0.6: Stadtprojekte als Gründer:in
+
+| Bereich | Was es kann |
+|---|---|
+| **Stadttafel** | Am Dorfplatz jeder Stadt steht eine Tafel mit Stadtname, Pfoten, Charta und Baustelle. Ein Rechtsklick öffnet die Stadtmappe mit Stadtbericht, Bauprojekten, Charta und allen Bauwerken. |
+| **Bauprojekte** | 15 Bauwerke von der Laterne über Parkbank, Ziehbrunnen und Holzbrücke bis zu Springbrunnen, Musikpavillon, Steinbrücke, Windmühle, Leuchtturm und Pfotendenkmal. Die Gründer:in holt sich bei Bruno ein Bauschild und steckt die Baustelle ab; grüne Funken zeigen, wo es passt, und die Vorderseite zeigt zur Gründer:in. |
+| **Spenden** | An der Spendenkasse geben alle Eicheln dazu, Freunde und Gäste auch. Ist alles bezahlt, baut Bruno über Nacht, und am nächsten Morgen steht das Bauwerk mit einer Stiftertafel. Wegweiser zeigen Bahnhof, Platz, Strand und Haus. |
+| **Stadt-Charta** | Eine Regel für die ganze Stadt, immer genau eine: Fundgrube (mehr Erdhügel), Anglerglück (Fische beißen schneller), Gute Nachbarschaft (mehr Freundschaft), Fleißige Hände (Bauprojekte 10 % billiger) oder Wildblumen (Blumen säen sich aus). Sie gilt ab dem nächsten Tag. |
+| **Stadtbericht** | Jeden Morgen zählt Mira Bäume, Blumen, liegen gebliebenes Treibgut und Bauwerke und vergibt 1 bis 5 Pfoten. Im Gespräch kommentiert sie den Bericht und gibt einen Tipp. Mehr Pfoten schalten größere Projekte frei, und bei 4 und 5 Pfoten schreibt sie einen Brief. |
+| **Treibgut** | Fluss und Meer spülen jeden Tag Seetang, alte Stiefel und Dosen an. Wer aufräumt, hält die Stadt ordentlich. |
 
 ### Version 0.5: Post und Feste
 
@@ -173,6 +184,7 @@ eine eigene Stadt an.
 | `/pfote post` | alle | Wie viele Briefe warten und wann Otto das nächste Mal kommt |
 | `/pfote fest` | alle | Die Feste im Jahr und welches gerade läuft |
 | `/pfote geburtstag TT.MM.` | alle | Deinen Geburtstag eintragen (einmal; ohne Datum: zeigt ihn) |
+| `/pfote stadt mappe` · `projekte` · `charta` · `bericht` · `bauwerke` | alle | Stadtmappe, Baukatalog, Stadt-Charta, Stadtbericht oder die fertigen Bauwerke der Stadt, in der du stehst (sonst deiner) |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
 | `/pfote npc liste` · `setzen <id>` | Admin | Figuren anzeigen und platzieren |
@@ -184,6 +196,7 @@ eine eigene Stadt an.
 | `/pfote fest test <id>` | Admin | Ein Fest zehn Minuten lang ausprobieren (Briefe dazu einmal im Jahr) |
 | `/pfote geburtstag TT.MM. <Spieler>` | Admin | Den Geburtstag von jemandem setzen oder ändern |
 | `/pfote haus stufe <1–8>` · `fertig` · `rein` | Admin | Das Haus der Stadt, in der du stehst, sofort auf eine Stufe bringen; Brunos Baustelle fertig bauen; hineingehen |
+| `/pfote stadt bauen` · `zaehlen` · `treibgut` · `tafel` · `regel <id>` | Admin | In der Stadt, in der du stehst: Baustelle sofort fertig bauen; Mira nachzählen lassen; Treibgut anspülen; Stadttafel aufstellen; eine Charta-Regel sofort gelten lassen |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
 
@@ -191,6 +204,10 @@ Die Kurzform `/pf` funktioniert auch. Admin heißt: Berechtigung `pfotenhain.adm
 
 **Post:** Rechtsklick auf den Briefkasten vor deinem Haus öffnet ihn. Zum Schreiben ein Buch mit
 Feder beschreiben (bis zu fünf Seiten), in die Hand nehmen und mit Otto reden.
+
+**Stadtprojekte:** Rechtsklick auf die Stadttafel am Dorfplatz öffnet die Stadtmappe. Unter
+„Bauprojekte“ gibt Bruno dir ein Bauschild; damit in der Hand auf den Boden zeigen und
+rechtsklicken. Gespendet wird mit Rechtsklick auf die Spendenkasse an der Baustelle.
 
 **Im Haus:** Mit einem Block in der Hand schleichen und auf Wand, Boden oder Decke rechtsklicken,
 schon ist neu tapeziert. Mit leerer Hand auf eine Treppe oder Stufe rechtsklicken, um dich zu setzen.
@@ -222,14 +239,17 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   zwei Namen; im echten Zusammenspiel ist das noch nicht getestet.
 - Ein Test mit echtem Server und Client steht noch aus. Automatisch geprüft sind Logik, Dialoginhalte,
   Dialogbox, Stadtgenerator, Wege der Nachbarn, Freundschaft, Geschenke, Läden, Gegenstände,
-  Hausstufen, Innenräume, Bank, Briefe, Briefkasten-Speicher, Festkalender, Geburtstage und der
-  Abgleich der Dateien bei Updates (136 Tests).
+  Hausstufen, Innenräume, Bank, Briefe, Briefkasten-Speicher, Festkalender, Geburtstage, Bauplätze
+  und Baupläne der Stadtprojekte, Spenden, Charta, Stadtbericht, Treibgut und der Abgleich der
+  Dateien bei Updates (182 Tests). Wie die 15 Bauwerke in der echten Welt aussehen, hat noch niemand
+  angeschaut.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.
-- Hinsetzen, Tapezieren und Briefe schreiben sind mit Bedrock-Spielern noch nicht ausprobiert.
+- Hinsetzen, Tapezieren, Briefe schreiben und das Abstecken von Bauprojekten (die Vorschau sind
+  farbige Funken) sind mit Bedrock-Spielern noch nicht ausprobiert.
   Bedrock kennt Bücher mit Feder auch; ob Geyser den Text sauber herüberreicht, ist noch nicht geprüft.
-- Die Freundschaft gilt pro Nachbar, nicht pro Stadt: Wohnt Brösel auch bei einer Freundin, kennt er
-  dich dort schon.
+- Die Freundschaft gilt pro Nachbar, nicht pro Stadt: Wohnt Brösel auch in einer befreundeten Stadt,
+  kennt er dich dort schon.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

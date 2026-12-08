@@ -973,6 +973,17 @@ def draw_misc():
     s.fill(lambda x, y: (x - 11) ** 2 + (y - 5) ** 2 < 9.5 and (int(x) + int(y)) % 2 == 0,
            c("#f6f6f0", 200))
     out["netz"] = s
+
+    # Bauschild: Holzpfahl mit Schild, darauf ein Hammer
+    s = Sprite()
+    pfahl, brett, rand = c("#8a5a32"), c("#e8c890"), c("#b0844e")
+    s.rect(7, 9, 8, 15, pfahl)
+    s.rect(2, 2, 13, 9, rand)
+    s.rect(3, 3, 12, 8, brett)
+    s.line(5, 7, 9, 4, c("#6a4226"), keep=True)
+    s.rect(8, 3, 11, 4, c("#8a94a6"))
+    s.set(10, 5, c("#8a94a6"), keep=True)
+    out["bauschild"] = s
     return {k: finish(v, shade=k != "netz") for k, v in out.items()}
 
 
@@ -1102,6 +1113,54 @@ def draw_gui():
                8 + math.sin(rad) * length * 0.55, crack, keep=True)
     s.rect(7, 7, 8, 8, c("#24160c"))
     out["grabstelle"] = s
+
+    # Bauprojekte: eingerollter Bauplan mit Grundriss
+    s = Sprite()
+    blau, linie = c("#4a78b8"), c("#d8e8f8")
+    s.rect(2, 3, 13, 12, blau)
+    s.ellipse(2.5, 7.5, 1.6, 4.8, dark(blau, 0.15))
+    s.ellipse(13.5, 7.5, 1.6, 4.8, dark(blau, 0.15))
+    s.line(5, 5, 10, 5, linie, keep=True)
+    s.line(5, 5, 5, 10, linie, keep=True)
+    s.line(10, 5, 10, 10, linie, keep=True)
+    s.line(5, 10, 10, 10, linie, keep=True)
+    s.line(7, 7, 8, 7, linie, keep=True)
+    out["bauplan"] = s
+
+    # Stadt-Charta: Pergament mit rotem Siegel
+    s = Sprite()
+    perg = c("#f2e2b8")
+    s.rect(3, 2, 12, 13, perg)
+    s.rect(2, 1, 13, 2, dark(perg, 0.12))
+    s.rect(2, 13, 13, 14, dark(perg, 0.12))
+    for y in (4, 6, 8):
+        s.line(5, y, 10, y, c("#a89a7e"), keep=True)
+    s.ellipse(10, 11, 2.2, 2.2, c("#c83a3a"))
+    s.set(10, 11, c("#f07a6a"), keep=True)
+    out["charta"] = s
+
+    # Stadtbericht: Klemmbrett mit Pfotenabdruck
+    s = Sprite()
+    s.rect(3, 2, 12, 14, c("#a8743e"))
+    s.rect(4, 4, 11, 13, c("#fbf6ea"))
+    s.rect(6, 1, 9, 3, c("#8a94a6"))
+    pfote = c("#e07b39")
+    s.rect(7, 5, 8, 5, pfote)
+    s.rect(5, 6, 6, 7, pfote)
+    s.rect(9, 6, 10, 7, pfote)
+    s.rect(6, 9, 9, 12, pfote)
+    s.rect(5, 10, 10, 11, pfote)
+    out["stadtbericht"] = s
+
+    # Bauwerke: kleiner Springbrunnen
+    s = Sprite()
+    stein, wasser = c("#a8a8b0"), c("#5aa8e8")
+    s.rect(2, 11, 13, 14, stein)
+    s.rect(3, 11, 12, 12, wasser)
+    s.rect(7, 5, 8, 11, stein)
+    s.ellipse(7.5, 4, 3.4, 1.4, wasser)
+    s.dots([(3, 6), (12, 6), (4, 8), (11, 8)], light(wasser, 0.2))
+    out["bauwerke"] = s
     return {k: finish(v, shade=k not in ("grabstelle",), outline=k != "grabstelle") for k, v in out.items()}
 
 

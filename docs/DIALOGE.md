@@ -122,6 +122,7 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{haus_name}`, `{haus_stufe}`, `{haus_stufen}` | `bruno.haus.stand*` nach `haus:stand`: „Großes Haus“, „3“, „8“ |
 | `{konto}`, `{kredit}`, `{zinsen}`, `{zinssatz}` | `penny.*` nach `bank:stand`: „12.500“, „60.000“, „62“, „0,5 %“ (`{kredit}` auch in `bruno.haus.kredit`) |
 | `{otto_kommt}` | `otto.abholen.leer` nach `post:abholen`: „heute um 13 Uhr“, „am Montag um 9 Uhr“ |
+| `{pfoten}`, `{baeume}`, `{blumen}`, `{treibgut}`, `{bauwerke}` | `mira.bericht.*` nach `stadt:bericht`: Miras letzter Stadtbericht der eigenen Stadt, z. B. „4“, „183“, „131“, „0“, „2“ |
 
 **Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
 `{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
@@ -151,6 +152,9 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `stadt:pruefen` | Weiter zu `mira.stadt.keine`, `mira.stadt.da` oder `mira.stadt.aus` (Städte abgeschaltet) |
 | `stadt:angebot` | Weiter zu `mira.stadt.angebot`, aber nur, wer noch keine Stadt hat |
 | `stadt:nachbarn` | Weiter zu `mira.stadt.nachbarn`, wenn in der eigenen Stadt schon Nachbarn wohnen |
+| `stadt:bericht` | Setzt `{pfoten}`, `{baeume}`, `{blumen}`, `{treibgut}`, `{bauwerke}` aus dem letzten Stadtbericht der eigenen Stadt; weiter zu `mira.bericht.1` bis `.5` (nach Pfoten). Gibt es noch keinen Bericht, gilt das `weiter` der Antwort |
+| `stadt:tipp` | Weiter zu `mira.bericht.tipp.baeume`, `.blumen`, `.ordnung` oder `.bauwerke`, je nachdem, wo im Bericht am meisten fehlt. Bei 5 Pfoten springt sie nicht |
+| `stadt:mappe` / `stadt:projekte` / `stadt:charta` | Beendet das Gespräch und öffnet für die eigene Stadt die Stadtmappe, den Baukatalog oder die Seite der Stadt-Charta |
 | `bewohner:geschenk` | Nimmt das Geschenk aus der Hand; weiter zu `….geschenk.toll`, `.gut`, `.naja`, `.baeh`, `.keins` (Hand leer) oder `.schon` (heute schon beschenkt) |
 | `bewohner:wunsch` | Weiter zu `….wunsch` (neuer Wunsch), `.offen`, `.erledigt` oder `.keiner` |
 | `bewohner:wunsch-abgeben` | Nimmt den gewünschten Gegenstand und zahlt die Belohnung (in `….wunsch.fertig`) |
@@ -215,8 +219,9 @@ bewohner:
       - seiten: ["…"]
 ```
 
-Die Anlässe und Platzhalter stehen oben in `briefe.yml`. Wie bei den Dialogen gilt: Niemanden auf ein
-Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut, „Lieber {spieler}“ nicht.
+Die Anlässe und Platzhalter stehen oben in `briefe.yml`. Zum Stadtbericht schreibt Mira
+`stadtnote.4` und `stadtnote.5`, wenn die eigene Stadt zum ersten Mal 4 bzw. 5 Pfoten hat. Wie bei
+den Dialogen gilt: Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut, „Lieber {spieler}“ nicht.
 
 ## Was die Tests prüfen
 
