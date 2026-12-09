@@ -6,6 +6,7 @@ import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.klang.SoundCatalog;
+import dev.pfotenhain.moebel.Einrichtung;
 import dev.pfotenhain.natur.Kreatur;
 import dev.pfotenhain.natur.Verfuegbarkeit;
 import dev.pfotenhain.npc.NpcDefinition;
@@ -54,6 +55,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -108,14 +110,46 @@ public final class BewohnerService implements Runnable {
     private final int start;
     private final int hoechstens;
     private final int einzugAlleTage;
+    private final boolean umzugAktiv;
+    private final int umzugAbTagen;
+    private final int umzugPause;
+    private final int umzugChance;
+    private final int umzugBleiben;
     private final NamespacedKey tag;
     private final Map<UUID, Leben> leben = new HashMap<>();
     /** Mit wem ein Spieler gerade spricht. */
     private final Map<UUID, Figur> gespraech = new HashMap<>();
     /** Wie viele Häuschen pro Stadt gerade gebaut werden (so lange zieht niemand Neues ein). */
     private final Map<UUID, Integer> imUmzug = new HashMap<>();
+    /** Wortvorschläge, die ein Nachbar einem Spieler gerade gemacht hat. */
+    private final Map<UUID, List<String>> vorschlaege = new HashMap<>();
+    /** „Darüber muss ich nachdenken“: heute nicht noch einmal fragen ("spieler|nachbar" → Tag). */
+    private final Map<String, LocalDate> bedenkzeit = new HashMap<>();
     private long tick;
     private GeschenkFolge nachGeschenk = (p, b, r) -> { };
+    private UmzugsPost umzugsPost = new UmzugsPost() {
+        @Override
+        public void abschied(Stadt alt, Bewohner b) {
+        }
+
+        @Override
+        public void postkarte(Stadt alt, Bewohner b, Stadt neu) {
+        }
+    };
+    private Lieblingsmoebel lieblingsmoebel = new Lieblingsmoebel() {
+        @Override
+        public void aufstellen(Stadt s, int grundstueck, Bewohner b) {
+        }
+
+        @Override
+        public void abbauen(Stadt s, String nachbar) {
+        }
+
+        @Override
+        public boolean licht(Stadt s, Bewohner b, boolean an) {
+            return true;
+        }
+    };
     /** Laternenfest: Alle tragen eine Laterne und treffen sich gern auf dem Platz. */
     private java.util.function.BooleanSupplier laternen = () -> false;
 
@@ -123,6 +157,25 @@ public final class BewohnerService implements Runnable {
     @FunctionalInterface
     public interface GeschenkFolge {
         void nachGeschenk(Player p, Bewohner b, Geschmack.Reaktion r);
+    }
+
+    /** Post rund um Umzüge: ein Abschiedsbrief an die Gründer:in und später eine Postkarte vom neuen Zuhause. */
+    public interface UmzugsPost {
+        void abschied(Stadt alt, Bewohner b);
+
+        void postkarte(Stadt alt, Bewohner b, Stadt neu);
+    }
+
+    /** Das Lieblingsmöbel im Häuschen eines Nachbarn (stellt der Möbeldienst auf und ab). */
+    public interface Lieblingsmoebel {
+        /** Stellt es auf, falls es noch fehlt. Darf oft aufgerufen werden. */
+        void aufstellen(Stadt s, int grundstueck, Bewohner b);
+
+        /** Räumt alles weg, was diesem Nachbarn gehört (auch wenn er in bewohner.yml fehlt). */
+        void abbauen(Stadt s, String nachbar);
+
+        /** Lampen an oder aus. @return false, wenn es später noch einmal versucht werden soll */
+        boolean licht(Stadt s, Bewohner b, boolean an);
     }
 
     public BewohnerService(Plugin plugin, StadtService staedte, DialogEngine dialogs, TimeService zeit,
@@ -148,6 +201,12 @@ public final class BewohnerService implements Runnable {
         this.hoechstens = Math.max(0, Math.min(StadtLayout.GRUNDSTUECKE, c == null ? 6 : c.getInt("hoechstens", 6)));
         this.start = Math.max(0, Math.min(hoechstens, c == null ? 3 : c.getInt("start", 3)));
         this.einzugAlleTage = Math.max(0, c == null ? 2 : c.getInt("einzug-alle-tage", 2));
+        ConfigurationSection u = c == null ? null : c.getConfigurationSection("umzug");
+        this.umzugAktiv = u == null || u.getBoolean("aktiv", true);
+        this.umzugAbTagen = Math.max(1, u == null ? 14 : u.getInt("ab-tagen", 14));
+        this.umzugPause = Math.max(1, u == null ? 10 : u.getInt("pause-tage", 10));
+        this.umzugChance = Math.max(0, Math.min(100, u == null ? 25 : u.getInt("chance", 25)));
+        this.umzugBleiben = Math.max(1, u == null ? 30 : u.getInt("bleiben-tage", 30));
         this.tag = new NamespacedKey(plugin, "bewohner");
         for (Charakter ch : katalog.charaktere().values()) {
             try {
@@ -171,6 +230,19 @@ public final class BewohnerService implements Runnable {
         this.laternen = s;
     }
 
+    public void umzugsPost(UmzugsPost p) {
+        this.umzugsPost = p;
+    }
+
+    public void lieblingsmoebel(Lieblingsmoebel m) {
+        this.lieblingsmoebel = m;
+    }
+
+    /** Das Lieblingswort eines Nachbarn in dieser Stadt: beigebracht oder das eigene. */
+    public static String spruch(Stadt s, Bewohner b) {
+        return s == null ? b.spruch() : s.nachbar(b.id()).map(Stadt.Nachbar::spruch).orElse(b.spruch());
+    }
+
     // ---- Einzug -------------------------------------------------------------------------------------
 
     /** Gleich nach der Gründung ziehen die ersten Nachbarn ein. */
@@ -186,16 +258,22 @@ public final class BewohnerService implements Runnable {
      */
     private void einzugPruefen(Stadt s, Player besitzer) {
         if (!aktiv || imUmzug.containsKey(s.besitzer())) return;
+        LocalDate heute = zeit.moment(zeit.clock().now()).gameDay();
+        auszuegeErledigen(s, besitzer, heute);
+        umzugsfrage(s, besitzer, heute);
+        lieblingsmoebelPruefen(s);
         int anzahl = s.nachbarn().size();
         int platz = Math.min(hoechstens, staedte.layout(s).grundstuecke().size());
         if (anzahl >= platz) return;
-        LocalDate heute = zeit.moment(zeit.clock().now()).gameDay();
         int neu;
-        if (anzahl < start) {
+        if (anzahl < start && s.letzterAuszug() == null) {
             neu = start - anzahl;
         } else {
             LocalDate zuletzt = s.letzterEinzug();
             if (zuletzt != null && ChronoUnit.DAYS.between(zuletzt, heute) < einzugAlleTage) return;
+            // Nach einem Auszug dauert es ein bisschen, bis jemand Neues kommt
+            LocalDate weg = s.letzterAuszug();
+            if (weg != null && ChronoUnit.DAYS.between(weg, heute) < Math.max(1, einzugAlleTage)) return;
             neu = 1;
         }
         List<Bewohner> eingezogen = einziehen(s, neu, null);
@@ -207,6 +285,21 @@ public final class BewohnerService implements Runnable {
         besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(namen
                 + (eingezogen.size() == 1 ? " wohnt" : " wohnen") + " jetzt in deiner Stadt. Sag doch mal Hallo!", SANFT)));
         sounds.find("jingle.willkommen").ifPresent(k -> besitzer.playSound(k.sound(Sound.Source.RECORD, 0.9f, 1f), Sound.Emitter.self()));
+    }
+
+    /**
+     * Alte Städte bekommen die Lieblingsmöbel nachträglich, und was fehlt, kommt wieder an seinen Platz.
+     * Was Nachbarn gehört, die hier nicht mehr wohnen, wird weggeräumt.
+     */
+    private void lieblingsmoebelPruefen(Stadt s) {
+        Set<String> da = new HashSet<>();
+        int grundstuecke = staedte.layout(s).grundstuecke().size();
+        for (Stadt.Nachbar n : s.nachbarn()) {
+            da.add(n.id());
+            if (n.grundstueck() < grundstuecke) katalog.bewohner(n.id()).ifPresent(b -> lieblingsmoebel.aufstellen(s, n.grundstueck(), b));
+        }
+        s.einrichtung().alle().stream().map(Einrichtung.Stueck::nachbar).filter(id -> id != null && !da.contains(id))
+                .distinct().forEach(id -> lieblingsmoebel.abbauen(s, id));
     }
 
     /**
@@ -227,36 +320,77 @@ public final class BewohnerService implements Runnable {
             if (g < 0) break;
             Bewohner b = wunsch != null ? wunsch : auswaehlen(s, r);
             if (b == null || s.nachbar(b.id()).isPresent()) break;
-            s.einziehen(new Stadt.Nachbar(b.id(), g, heute));
+            List<Stadt> alt = alteStaedte(s, b.id(), heute);
+            // Wer aus einer anderen Stadt kommt, bringt das Lieblingswort mit, das man dort beigebracht hat
+            String wort = alt.stream().map(o -> o.ehemalige().get(b.id())).filter(x -> x != null && x.spruch() != null)
+                    .map(Stadt.Ehemalig::spruch).findFirst().orElse(null);
+            s.einziehen(new Stadt.Nachbar(b.id(), g, heute).mitSpruch(wort));
             neu.add(b);
             imUmzug.merge(s.besitzer(), 1, Integer::sum);
             staedte.nachbarHausBauen(s, g, Map.of("dach", b.dach(), "wand", b.wand(), "farbe", b.teppich(),
                     "hobby", b.charakter().hobby()), b.name()).whenComplete((v, fehler) -> {
                 imUmzug.computeIfPresent(s.besitzer(), (wer, n) -> n > 1 ? n - 1 : null);
-                if (fehler != null) log.warning("Das Häuschen von " + b.name() + " ließ sich nicht bauen: " + fehler.getMessage());
+                if (fehler != null) {
+                    log.warning("Das Häuschen von " + b.name() + " ließ sich nicht bauen: " + fehler.getMessage());
+                } else if (s.nachbar(b.id()).isPresent()) {
+                    Bukkit.getScheduler().runTask(plugin, () -> lieblingsmoebel.aufstellen(s, g, b));
+                }
             });
+            // Ein Nachbar, der anderswo ausgezogen ist, hat hier ein neues Zuhause gefunden
+            for (Stadt o : alt) {
+                o.neuesZuhause(b.id(), s.name());
+                umzugsPost.postkarte(o, b, s);
+            }
             if (wunsch != null) break;
         }
         if (!neu.isEmpty()) staedte.speichern();
         return neu;
     }
 
-    /** Zufällig, aber bevorzugt ein Charakter, den es in der Stadt noch nicht gibt. */
+    /**
+     * Zufällig, aber bevorzugt ein Charakter, den es in der Stadt noch nicht gibt. Wer hier vor Kurzem
+     * ausgezogen ist, kommt nicht gleich wieder. Wer anderswo ausgezogen ist und noch ein Zuhause sucht,
+     * zieht gern hierher (dann bekommt die alte Stadt eine Postkarte).
+     */
     private Bewohner auswaehlen(Stadt s, SplittableRandom r) {
+        LocalDate heute = zeit.moment(zeit.clock().now()).gameDay();
         Set<String> da = s.nachbarn().stream().map(Stadt.Nachbar::id).collect(Collectors.toSet());
+        Set<String> gerade = s.ehemalige().entrySet().stream()
+                .filter(e -> ChronoUnit.DAYS.between(e.getValue().tag(), heute) < SPERRE_TAGE)
+                .map(Map.Entry::getKey).collect(Collectors.toSet());
         Set<String> charaktere = s.nachbarn().stream().map(n -> katalog.bewohner(n.id()))
                 .flatMap(Optional::stream).map(b -> b.charakter().id()).collect(Collectors.toSet());
-        List<Bewohner> frei = katalog.alle().stream().filter(b -> !da.contains(b.id())).toList();
+        List<Bewohner> frei = katalog.alle().stream().filter(b -> !da.contains(b.id()) && !gerade.contains(b.id())).toList();
+        if (frei.isEmpty()) frei = katalog.alle().stream().filter(b -> !da.contains(b.id())).toList();
         if (frei.isEmpty()) return null;
+        List<Bewohner> unterwegs = frei.stream().filter(b -> !alteStaedte(s, b.id(), heute).isEmpty()).toList();
+        if (!unterwegs.isEmpty() && r.nextBoolean()) frei = unterwegs;
         List<Bewohner> neuerCharakter = frei.stream().filter(b -> !charaktere.contains(b.charakter().id())).toList();
         List<Bewohner> wahl = neuerCharakter.isEmpty() ? frei : neuerCharakter;
         return wahl.get(r.nextInt(wahl.size()));
     }
 
-    /** Zieht aus und reißt das Häuschen ab. */
+    /** Wer vor Kurzem ausgezogen ist, kommt so lange nicht in dieselbe Stadt zurück (Tage). */
+    private static final int SPERRE_TAGE = 60;
+    /** So lange sucht jemand nach einem Auszug ein neues Zuhause in einer anderen Stadt (Tage). */
+    private static final int UNTERWEGS_TAGE = 14;
+
+    /** Andere Städte, aus denen dieser Nachbar vor Kurzem ausgezogen ist und noch kein Zuhause hat. */
+    private List<Stadt> alteStaedte(Stadt neu, String id, LocalDate heute) {
+        List<Stadt> alt = new ArrayList<>();
+        for (Stadt o : staedte.alle()) {
+            if (o == neu || o.besitzer().equals(neu.besitzer())) continue;
+            Stadt.Ehemalig e = o.ehemalige().get(id);
+            if (e != null && e.neueStadt() == null && ChronoUnit.DAYS.between(e.tag(), heute) <= UNTERWEGS_TAGE) alt.add(o);
+        }
+        return alt;
+    }
+
+    /** Zieht aus und reißt das Häuschen ab (ohne Abschiedsbrief, z. B. für /pfote bewohner). */
     public boolean ausziehen(Stadt s, String id) {
         Optional<Stadt.Nachbar> n = s.nachbar(id);
         if (n.isEmpty()) return false;
+        lieblingsmoebel.abbauen(s, id);
         s.ausziehen(id);
         staedte.nachbarHausAbreissen(s, n.get().grundstueck());
         staedte.speichern();
@@ -269,6 +403,45 @@ public final class BewohnerService implements Runnable {
             });
         }
         return true;
+    }
+
+    /** Wer dem Umzug zugestimmt hat und dessen Tag gekommen ist, zieht jetzt aus. */
+    private void auszuegeErledigen(Stadt s, Player besitzer, LocalDate heute) {
+        for (Stadt.Nachbar n : s.nachbarn()) {
+            if (n.auszug() == null || n.auszug().isAfter(heute)) continue;
+            Optional<Bewohner> b = katalog.bewohner(n.id());
+            // erst der Brief, solange das beigebrachte Lieblingswort noch gilt
+            b.ifPresent(x -> umzugsPost.abschied(s, x));
+            ausziehen(s, n.id());
+            s.ausgezogen(n.id(), heute, n.spruch()); // das beigebrachte Wort zieht mit um
+            staedte.speichern();
+            b.ifPresent(x -> {
+                log.info(x.name() + " ist aus " + s.name() + " weitergezogen.");
+                besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(x.name()
+                        + " ist heute weitergezogen. Otto bringt dir einen Abschiedsbrief.", SANFT)));
+            });
+        }
+    }
+
+    /**
+     * Einmal am Tag, wenn die Stadt voll ist: Vielleicht möchte jemand weiterziehen. Dann fragt der
+     * Nachbar beim nächsten Gespräch die Gründer:in. Ohne Zustimmung zieht niemand aus.
+     */
+    private void umzugsfrage(Stadt s, Player besitzer, LocalDate heute) {
+        if (!umzugAktiv || heute.equals(s.umzugGeprueft())) return;
+        s.umzugGeprueft(heute);
+        s.ehemaligeAufraeumen(heute, SPERRE_TAGE);
+        List<Stadt.Nachbar> alle = s.nachbarn();
+        int platz = Math.min(hoechstens, staedte.layout(s).grundstuecke().size());
+        SplittableRandom r = new SplittableRandom(s.besitzer().getLeastSignificantBits() ^ heute.toEpochDay());
+        Optional<Stadt.Nachbar> wer = Nachbarschaft.umzugWaehlen(alle, platz, s.letzterEinzug(), s.letzterAuszug(), heute,
+                umzugAbTagen, umzugPause, umzugChance, id -> katalog.bewohner(id).map(b -> b.hatGeburtstag(heute)).orElse(true), r);
+        if (wer.isPresent()) {
+            s.aendern(wer.get().id(), n -> n.fragtNachUmzug(heute));
+            katalog.bewohner(wer.get().id()).ifPresent(b -> besitzer.sendMessage(Component.text("✿ ", AKZENT)
+                    .append(Component.text(b.name() + " möchte etwas mit dir besprechen.", SANFT))));
+        }
+        staedte.speichern();
     }
 
     // ---- Takt ---------------------------------------------------------------------------------------
@@ -357,6 +530,9 @@ public final class BewohnerService implements Runnable {
         Spielstand st = staende.get(p);
         Spielstand.Beziehung bz = st.beziehung(b.id());
         boolean kennt = prefs.flag(p, "getroffen." + npc.id());
+        Stadt stadt = f.leben.stadt;
+        Stadt.Nachbar n = stadt.nachbar(b.id()).orElse(null);
+        Map<String, String> extra = new HashMap<>();
         String id;
         if (f.zustand == Zustand.DAHEIM && !b.charakter().wach(f.leben.moment().hour())) {
             id = zufall(b.dialog("schlaf"), b.dialog("schlaf.2"), b.dialog("schlaf.3"));
@@ -365,16 +541,37 @@ public final class BewohnerService implements Runnable {
             if (ersterBesuch) {
                 bz.gesprochen(heute);
                 // Stadt-Charta „Gute Nachbarschaft“: Plaudern bringt mehr Freundschaft
-                Charta regel = f.leben.stadt.gemeinde().regel(GameClock.gameDay(zeit.clock().now()));
+                Charta regel = stadt.gemeinde().regel(GameClock.gameDay(zeit.clock().now()));
                 bz.plus(1 + (regel == Charta.NACHBARSCHAFT ? Charta.EXTRA_FREUNDSCHAFT : 0));
             }
             String wunsch = bz.wunsch(heute);
-            if (kennt && ersterBesuch && b.hatGeburtstag(heute) && dialogs.dialogs().containsKey(b.dialog("geburtstag"))) {
+            boolean besitzer = p.getUniqueId().equals(stadt.besitzer());
+            Spielstand.Erinnerung erinnerung = bz.erinnerung();
+            if (n != null && n.auszug() != null) {
+                id = b.dialog("umzug.packen");
+            } else if (kennt && ersterBesuch && b.hatGeburtstag(heute) && dialogs.dialogs().containsKey(b.dialog("geburtstag"))) {
                 id = b.dialog("geburtstag");
             } else if (kennt && Freundschaft.stufe(bz.punkte()) > bz.gefeiert()) {
                 id = b.dialog("freunde");
+            } else if (kennt && besitzer && n != null && n.fragt()
+                    && !heute.equals(bedenkzeit.get(p.getUniqueId() + "|" + b.id()))) {
+                id = b.dialog("umzug.frage");
             } else if (wunsch != null && !bz.wunschErfuellt(heute) && finde(p.getInventory(), wunsch) >= 0) {
                 id = b.dialog("wunsch.fertig");
+            } else if (kennt && ersterBesuch && Erinnerungen.erzaehlbar(erinnerung, heute)
+                    && dialogs.dialogs().containsKey(b.dialog("erinnerung." + erinnerung.art()))
+                    && ThreadLocalRandom.current().nextInt(100) < Erinnerungen.CHANCE) {
+                id = b.dialog("erinnerung." + erinnerung.art());
+                extra.put("erinnerung", erinnerung.text());
+                bz.vergessen();
+            } else if (kennt && ersterBesuch && spruchFrageFaellig(stadt, p, bz, heute)) {
+                id = b.dialog("spruch.frage");
+                List<String> v = Nachbarschaft.vorschlaege(katalog.sprueche(), b.spruch(), spruch(stadt, b), ThreadLocalRandom.current());
+                vorschlaege.put(p.getUniqueId(), v);
+                extra.put("vorschlag_eins", v.get(0));
+                extra.put("vorschlag_zwei", v.get(1));
+                extra.put("vorschlag_drei", v.get(2));
+                bz.spruchGefragt(heute);
             } else {
                 id = dialogs.greeting(p, npc).orElse(b.dialog("gruss"));
             }
@@ -382,8 +579,24 @@ public final class BewohnerService implements Runnable {
         f.redet = p.getUniqueId();
         gespraech.put(p.getUniqueId(), f);
         f.schauen(p);
-        dialogs.start(p, id, npc, e, vars(f, bz, heute));
+        Map<String, String> v = vars(f, bz, heute);
+        v.putAll(extra);
+        dialogs.start(p, id, npc, e, v);
     }
+
+    /** Ab „gute Freunde“ fragt ein Nachbar ab und zu nach einem neuen Lieblingswort (nur Leute aus der Stadt). */
+    private boolean spruchFrageFaellig(Stadt s, Player p, Spielstand.Beziehung bz, LocalDate heute) {
+        if (katalog.sprueche().size() < 5 || !s.darfBauen(p.getUniqueId())) return false;
+        if (Freundschaft.stufe(bz.punkte()) < SPRUCH_STUFE) return false;
+        LocalDate zuletzt = bz.spruchGefragt();
+        if (zuletzt == null) return true;
+        return ChronoUnit.DAYS.between(zuletzt, heute) >= SPRUCH_PAUSE && ThreadLocalRandom.current().nextInt(100) < 35;
+    }
+
+    /** Ab dieser Freundschaftsstufe („gute Freunde“) kann man ein Lieblingswort beibringen. */
+    public static final int SPRUCH_STUFE = 3;
+    /** So viele Tage vergehen mindestens, bis jemand wieder nach einem neuen Wort fragt. */
+    private static final int SPRUCH_PAUSE = 10;
 
     private String zufall(String... ids) {
         List<String> da = new ArrayList<>();
@@ -395,7 +608,7 @@ public final class BewohnerService implements Runnable {
 
     private Map<String, String> vars(Figur f, Spielstand.Beziehung bz, LocalDate heute) {
         Map<String, String> v = new HashMap<>();
-        v.put("spruch", f.b.spruch());
+        v.put("spruch", spruch(f.leben.stadt, f.b));
         v.put("freundschaft", Freundschaft.name(bz.punkte()));
         v.put("herzen", Freundschaft.herzen(bz.punkte()));
         v.put("wunsch", bz.wunsch(heute) != null ? bz.wunschText() : "etwas Schönes");
@@ -416,13 +629,61 @@ public final class BewohnerService implements Runnable {
         Bewohner b = f.b;
         LocalDate heute = zeit.moment(p).gameDay();
         Spielstand.Beziehung bz = staende.get(p).beziehung(b.id());
-        switch (was) {
+        String[] teile = was.trim().split("\\s+");
+        switch (teile[0]) {
             case "geschenk" -> geschenk(p, f, bz, heute);
             case "wunsch" -> wunschFragen(p, f, bz, heute);
             case "wunsch-abgeben" -> wunschAbgeben(p, f, bz, heute);
             case "dankeschoen" -> dankeschoen(p, f, bz);
+            case "spruch" -> spruchLernen(p, f, teile.length > 1 ? teile[1] : "");
+            case "bleiben", "umziehen", "nachdenken" -> umzugAntwort(p, f, bz, heute, teile[0]);
             default -> log.warning("Dialog-Aktion bewohner: unbekannt: " + was);
         }
+    }
+
+    /** Wortnummern in der Dialog-Aktion bewohner:spruch &lt;nummer&gt;. */
+    private static final List<String> NUMMERN = List.of("eins", "zwei", "drei");
+
+    /** Der Nachbar übernimmt eines der vorgeschlagenen Lieblingswörter (gilt in dieser Stadt). */
+    private void spruchLernen(Player p, Figur f, String nummer) {
+        List<String> v = vorschlaege.remove(p.getUniqueId());
+        int i = NUMMERN.indexOf(nummer);
+        if (v == null || i < 0 || i >= v.size()) {
+            dialogs.redirect(p, f.b.dialog("fragen.noch"));
+            return;
+        }
+        String wort = v.get(i);
+        f.leben.stadt.aendern(f.b.id(), n -> n.mitSpruch(wort.equals(f.b.spruch()) ? null : wort));
+        staedte.speichern();
+        dialogs.setVar(p, "spruch", wort);
+        dialogs.redirect(p, f.b.dialog("spruch.neu"));
+    }
+
+    /** Antwort der Gründer:in auf die Umzugsfrage: bleiben, umziehen oder erst nachdenken. */
+    private void umzugAntwort(Player p, Figur f, Spielstand.Beziehung bz, LocalDate heute, String antwort) {
+        Stadt s = f.leben.stadt;
+        Optional<Stadt.Nachbar> n = s.nachbar(f.b.id());
+        if (!p.getUniqueId().equals(s.besitzer()) || n.isEmpty() || !n.get().fragt()) {
+            dialogs.redirect(p, f.b.dialog("fragen.noch"));
+            return;
+        }
+        switch (antwort) {
+            case "bleiben" -> {
+                s.aendern(f.b.id(), x -> x.bleibtBis(heute.plusDays(umzugBleiben)));
+                bz.plus(2);
+                dialogs.redirect(p, f.b.dialog("umzug.bleiben"));
+            }
+            case "umziehen" -> {
+                s.aendern(f.b.id(), x -> x.ziehtAus(heute.plusDays(1)));
+                log.info(f.b.name() + " zieht morgen aus " + s.name() + " weiter.");
+                dialogs.redirect(p, f.b.dialog("umzug.gehen"));
+            }
+            default -> {
+                bedenkzeit.put(p.getUniqueId() + "|" + f.b.id(), heute);
+                dialogs.redirect(p, f.b.dialog("umzug.spaeter"));
+            }
+        }
+        staedte.speichern();
     }
 
     private void geschenk(Player p, Figur f, Spielstand.Beziehung bz, LocalDate heute) {
@@ -437,6 +698,8 @@ public final class BewohnerService implements Runnable {
             return;
         }
         Optional<ItemDef> def = items.def(hand);
+        // Vor dem Abziehen merken: Ein leerer Stapel heißt danach nur noch „Luft“.
+        String material = hand.getType().getKey().toString();
         Geschmack.Art art = def.map(Geschmack::art).orElseGet(() -> Geschmack.art(hand.getType().getKey().getKey()));
         int wert = def.map(Geschmack::wert).orElseGet(() -> Geschmack.wert(hand.getType().getKey().getKey()));
         Geschmack.Reaktion r = Geschmack.bewerten(b.charakter(), art, wert);
@@ -446,6 +709,8 @@ public final class BewohnerService implements Runnable {
         bz.plus(r.punkte);
         if (b.hatGeburtstag(heute) && r != Geschmack.Reaktion.BAEH) bz.plus(2);
         if (r == Geschmack.Reaktion.TOLL) {
+            bz.erinnern(new Spielstand.Erinnerung("geschenk",
+                    Erinnerungen.geschenk(def, material, art), heute));
             Entity e = f.entity();
             if (e != null) e.getWorld().spawnParticle(Particle.HEART, e.getLocation().add(0, 2.1, 0), 5, 0.3, 0.2, 0.3);
         }
@@ -513,6 +778,7 @@ public final class BewohnerService implements Runnable {
         p.getInventory().setItem(slot, st.getAmount() <= 0 ? null : st);
         bz.wunschErfuellt();
         bz.plus(3);
+        bz.erinnern(new Spielstand.Erinnerung("wunsch", Erinnerungen.bestimmt(bz.wunschText()), heute));
         geld.geben(p, bz.wunschLohn());
         dialogs.setVar(p, "wunsch", bz.wunschText());
         dialogs.setVar(p, "belohnung", Eicheln.format(bz.wunschLohn()));
@@ -563,10 +829,24 @@ public final class BewohnerService implements Runnable {
                 int punkte = st.beziehungen().containsKey(b.id()) ? st.beziehung(b.id()).punkte() : 0;
                 String tag = b.geburtstag() == null ? "" : "  · Geburtstag am " + b.geburtstag().getDayOfMonth() + ". "
                         + b.geburtstag().getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.GERMAN);
-                zeilen.add(BewohnerKatalog.kurz(b) + "  " + Freundschaft.herzen(punkte) + "  " + Freundschaft.name(punkte) + tag);
+                String wort = n.spruch() == null ? "" : "  · sagt jetzt „" + n.spruch() + "“";
+                String umzug = n.auszug() != null ? "  · packt die Kisten" : n.fragt() ? "  · möchte etwas besprechen" : "";
+                zeilen.add(BewohnerKatalog.kurz(b) + "  " + Freundschaft.herzen(punkte) + "  " + Freundschaft.name(punkte)
+                        + tag + wort + umzug);
             });
         }
         return zeilen;
+    }
+
+    /**
+     * Für Admins (/pfote bewohner umzug): Der Nachbar möchte gleich fragen, ob ein Umzug in Ordnung wäre.
+     * Ausziehen wird er trotzdem nur, wenn die Gründer:in zustimmt.
+     */
+    public boolean umzugFragen(Stadt s, String id) {
+        LocalDate heute = zeit.moment(zeit.clock().now()).gameDay();
+        boolean ok = s.aendern(id, n -> n.auszug() != null ? n : n.fragtNachUmzug(heute));
+        if (ok) staedte.speichern();
+        return ok;
     }
 
     // ---- Eine Stadt, solange jemand drin ist ---------------------------------------------------------
@@ -663,6 +943,8 @@ public final class BewohnerService implements Runnable {
         UUID entity;
         UUID redet;
         int fehlversuche;
+        /** Ob die Lampe im Häuschen gerade an ist (null = noch nicht abgeglichen). */
+        Boolean licht;
 
         Figur(Leben leben, Bewohner b, int grundstueck) {
             this.leben = leben;
@@ -708,6 +990,7 @@ public final class BewohnerService implements Runnable {
                 if (e instanceof Mannequin m) m.setDescription(beschreibung());
             }
             if (tick % 40 == 0 && e instanceof LivingEntity le && le.getEquipment() != null) laterne(le);
+            if (tick % 40 == 20) licht();
             switch (zustand) {
                 case DAHEIM -> daheim(e);
                 case STEHT -> {
@@ -717,6 +1000,13 @@ public final class BewohnerService implements Runnable {
                 }
                 case GEHT -> gehen(e);
             }
+        }
+
+        /** Die Lampe im Häuschen (falls das Lieblingsmöbel eine ist) ist aus, solange der Nachbar schläft. */
+        private void licht() {
+            boolean an = zustand != Zustand.DAHEIM || b.charakter().wach(leben.moment().hour());
+            if (licht != null && licht == an) return;
+            if (lieblingsmoebel.licht(leben.stadt, b, an)) licht = an;
         }
 
         private void laterne(LivingEntity le) {
@@ -746,11 +1036,11 @@ public final class BewohnerService implements Runnable {
             warten(20, 60);
         }
 
+        /** Wer Regen nicht mag, legt bei Regen und Schnee öfter eine Pause zu Hause ein. */
         private boolean regenPause() {
             Moment m = leben.moment();
             if (m.weather() == WeatherForecast.Weather.KLAR) return false;
-            String c = b.charakter().id();
-            return (c.equals("schick") || c.equals("gemuetlich")) && zufall.nextInt(3) > 0;
+            return b.charakter().regenScheu() && zufall.nextInt(3) > 0;
         }
 
         private void entscheiden() {
@@ -850,12 +1140,7 @@ public final class BewohnerService implements Runnable {
         }
 
         private double tempo() {
-            return switch (b.charakter().id()) {
-                case "sportlich" -> 0.15;
-                case "gemuetlich" -> 0.075;
-                case "froehlich" -> 0.12;
-                default -> 0.1;
-            };
+            return b.charakter().gehen();
         }
 
         private void ankommen() {
@@ -933,12 +1218,24 @@ public final class BewohnerService implements Runnable {
 
         private void gedanke(Entity e) {
             if (!(e instanceof Mannequin m) || b.charakter().gedanken().isEmpty()) return;
-            String text = b.charakter().gedanken().get(zufall.nextInt(b.charakter().gedanken().size()))
-                    .replace("{spruch}", b.spruch());
+            Stadt.Nachbar n = leben.stadt.nachbar(b.id()).orElse(null);
+            String text;
+            if (n != null && n.auszug() != null) {
+                text = zufall.nextBoolean() ? "Kisten packen …" : "Hab ich alles?";
+            } else if (n != null && n.fragt() && zufall.nextBoolean()) {
+                text = "Ob ich weiterziehe …?";
+            } else {
+                text = b.charakter().gedanken().get(zufall.nextInt(b.charakter().gedanken().size()))
+                        .replace("{spruch}", spruch(leben.stadt, b));
+            }
             m.setDescription(Component.text(text, GEDANKE));
             gedankeBis = tick + 80;
-            if (b.charakter().id().equals("froehlich")) {
-                m.getWorld().spawnParticle(Particle.NOTE, m.getLocation().add(0, 2.2, 0), 1, 0.2, 0.1, 0.2, 1.0);
+            Location kopf = m.getLocation().add(0, 2.2, 0);
+            switch (b.charakter().zeichen()) {
+                case "noten" -> m.getWorld().spawnParticle(Particle.NOTE, kopf, 1, 0.2, 0.1, 0.2, 1.0);
+                case "glitzer" -> m.getWorld().spawnParticle(Particle.END_ROD, kopf, 3, 0.25, 0.15, 0.25, 0.005);
+                case "buchstaben" -> m.getWorld().spawnParticle(Particle.ENCHANT, kopf.add(0, 0.3, 0), 8, 0.3, 0.2, 0.3, 0.4);
+                default -> { }
             }
         }
 

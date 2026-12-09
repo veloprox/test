@@ -13,6 +13,7 @@
 #   geschenk: "feuerwerk 8"     bunte Raketen
 #   geschenk: "netz"            ein Pfotenhain-Gegenstand aus items.yml
 #   geschenk: dankeschoen       etwas aus der Dankeschön-Liste des Charakters (bewohner.yml)
+#   geschenk: lieblingsmoebel   das Lieblingsmöbel des Nachbarn (ohne eins: wie dankeschoen)
 #
 # Anlässe, die das Plugin kennt:
 #   figuren.mira.willkommen      nach dem Gründen der eigenen Stadt
@@ -26,10 +27,14 @@
 #   bewohner.<c>.antwort         Antwort auf einen Brief des Spielers
 #   bewohner.<c>.geburtstag      am Geburtstag des Spielers (ab „Bekannte“)
 #   bewohner.<c>.fest.<fest>     zu einem Fest (ab „Bekannte“)
+#   bewohner.<c>.abschied        wenn ein Nachbar weitergezogen ist, an die Gründer:in der alten Stadt;
+#                                geschenk: lieblingsmoebel legt das Lieblingsmöbel des Nachbarn bei
+#   bewohner.<c>.postkarte       wenn ein ehemaliger Nachbar in einer anderen Stadt eingezogen ist
+#                                ({neue_stadt}: der Name der neuen Stadt)
 #
 # Platzhalter: {spieler} {npc} {meine_stadt} {stadt} {jahr} {datum} {spruch} {nachbar}
 #              {runden} {runden_sonntag} (wann Otto kommt, aus config.yml: post)
-#              {moebel} (nur in figuren.momo.bestellung)
+#              {moebel} (nur in figuren.momo.bestellung), {neue_stadt} (nur in bewohner.<c>.postkarte)
 # Die Icons der Dialogschrift ({eichel}, {herz} …) gehen in Büchern nicht.
 
 figuren:
@@ -125,6 +130,18 @@ bewohner:
         seiten:
           - "Hallo {spieler},\n\nheute ist Geschenketag! Ich hab den ganzen Morgen überlegt, was ich dir schenken soll. Dann hab ich gefrühstückt und es ist mir eingefallen."
           - "Ich hoffe, es gefällt dir. Mach es dir heute schön warm und kuschelig, {spruch}.\n\nLiebe Grüße\n{npc}"
+    abschied:
+      - titel: "Auf Wiedersehen"
+        geschenk: lieblingsmoebel
+        seiten:
+          - "Hallo {spieler},\n\nwenn du diesen Brief liest, bin ich schon unterwegs. Langsam, natürlich. Mit vielen Pausen. Danke für die schöne, gemütliche Zeit in {meine_stadt}."
+          - "Ich lege dir mein Lieblingsstück bei. Stell es an einen gemütlichen Platz und denk ab und zu an mich, {spruch}."
+          - "Ich schreibe dir, sobald ich ein neues Zuhause gefunden hab. Und ein neues Lieblingskissen.\n\nMach's gut,\n{npc}"
+    postkarte:
+      - titel: "Grüße aus {neue_stadt}"
+        seiten:
+          - "Hallo {spieler},\n\nich bin angekommen! Ich wohne jetzt in {neue_stadt}. Das Gras hier ist fast so weich wie bei dir. Fast."
+          - "Ich denke oft an {meine_stadt} und an dich. Komm mich doch mal besuchen. Ich hab bestimmt Kekse da, {spruch}.\n\nGemütliche Grüße\n{npc}"
 
   sportlich:
     dank:
@@ -152,6 +169,18 @@ bewohner:
         seiten:
           - "Hey {spieler}!\n\nFrohen Geschenketag! Ich hab dir was besorgt. Bin dafür quer durch {meine_stadt} gesprintet. Neuer Rekord übrigens!"
           - "Ich hoffe, es gefällt dir. Und vergiss nicht: Auch an Feiertagen wird gedehnt, {spruch}!\n\n{npc}"
+    abschied:
+      - titel: "Bis zum nächsten Lauf!"
+        geschenk: lieblingsmoebel
+        seiten:
+          - "Hey {spieler}!\n\nWenn du das liest, bin ich schon auf der Strecke. Zu einer neuen Stadt! Danke für die tolle Zeit in {meine_stadt}. Das war Gold!"
+          - "Mein Lieblingsstück lass ich dir da. Damit du beim Training an mich denkst. Okay, auch ohne Training, {spruch}!"
+          - "Ich schreib dir, sobald ich angekommen bin. Und bleib in Bewegung, ja?\n\n{npc}"
+    postkarte:
+      - titel: "Grüße aus {neue_stadt}"
+        seiten:
+          - "Hey {spieler}!\n\nAngekommen! Ich wohne jetzt in {neue_stadt}. Die Wege hier sind neu, und ich bin jeden schon dreimal gelaufen."
+          - "Aber weißt du was? Die Runde um {meine_stadt} bleibt meine Lieblingsstrecke. Lauf sie mal für mich, {spruch}!\n\n{npc}"
 
   grummelig:
     dank:
@@ -179,6 +208,18 @@ bewohner:
         seiten:
           - "{spieler},\n\nGeschenketag. Ich halte nicht viel von solchen Tagen. Trotzdem liegt hier etwas für dich. Zufällig. Hatte es gerade da."
           - "Wenn du dich bedanken willst: lieber nicht. Ein Nicken reicht, {spruch}.\n\n{npc}"
+    abschied:
+      - titel: "Abschied. Na ja."
+        geschenk: lieblingsmoebel
+        seiten:
+          - "{spieler},\n\nich bin weg. Das weißt du ja. Ich schreibe nur, weil man das so macht. Und weil … na ja. Die Zeit in {meine_stadt} war gut. Wirklich gut."
+          - "Im Paket ist mein Lieblingsstück. Pass darauf auf. Nicht verkaufen. Nicht verschenken. Einfach behalten, {spruch}."
+          - "Ich melde mich, wenn ich irgendwo bin, wo es ruhig ist.\n\n{npc}"
+    postkarte:
+      - titel: "Aus {neue_stadt}."
+        seiten:
+          - "{spieler},\n\nich wohne jetzt in {neue_stadt}. Es ist ruhig hier. Sehr ruhig. Fast zu ruhig."
+          - "Grüß {meine_stadt} von mir. Und dich auch. … Das war's. Mehr gibt's nicht zu sagen, {spruch}.\n\n{npc}"
 
   schick:
     dank:
@@ -206,6 +247,18 @@ bewohner:
         seiten:
           - "Ma chère âme {spieler},\n\nzum Geschenketag habe ich etwas ganz Besonderes für dich ausgesucht. Natürlich hübsch verpackt. Die Schleife allein hat eine Stunde gedauert."
           - "Möge dein Tag so funkelnd sein wie meine Perlenkette, {spruch}.\n\nBisous,\n{npc}"
+    abschied:
+      - titel: "Au revoir!"
+        geschenk: lieblingsmoebel
+        seiten:
+          - "Ma chère âme {spieler},\n\nwenn du diese Zeilen liest, bin ich schon auf Reisen. Mit elf Koffern. Die Zeit in {meine_stadt} war ein Fest für die Sinne."
+          - "Mein Lieblingsstück überlasse ich dir. Es hat Stil, es hat Geschichte, und bei dir ist es in den besten Pfoten, {spruch}."
+          - "Ich schreibe dir, sobald ich mein neues Zuhause dekoriert habe. Das kann dauern.\n\nBisous,\n{npc}"
+    postkarte:
+      - titel: "Grüße aus {neue_stadt}"
+        seiten:
+          - "Ma chère âme {spieler},\n\nich wohne jetzt in {neue_stadt}! Das Häuschen ist entzückend. Nach meiner Renovierung, versteht sich."
+          - "Aber unter uns: So viel Charme wie {meine_stadt} hat keine andere Stadt. Du fehlst mir, {spruch}.\n\nBisous,\n{npc}"
 
   froehlich:
     dank:
@@ -233,6 +286,18 @@ bewohner:
         seiten:
           - "Hallo {spieler}!!!\n\nFrohen Geschenketag! Ich hab dir was eingepackt! Das Einpacken hat Spaß gemacht. Das Auspacken macht bestimmt noch mehr Spaß!"
           - "Ich hoffe, du freust dich so sehr, wie ich mich gefreut habe, als ich es gefunden hab, {spruch}!\n\nLiebe Grüße\n{npc}"
+    abschied:
+      - titel: "Tschüssi, {meine_stadt}!"
+        geschenk: lieblingsmoebel
+        seiten:
+          - "Hallo {spieler}!!!\n\nWenn du das liest, bin ich schon unterwegs! Ich hab beim Losgehen gesungen und ein bisschen geweint. Aber hauptsächlich gesungen!"
+          - "Mein Lieblingsstück ist für dich! Damit du immer ein Stück Fröhlichkeit zu Hause hast, {spruch}!"
+          - "Danke für die SUPER Zeit in {meine_stadt}! Ich schreib dir ganz bald!\n\nLiebe Grüße\n{npc}"
+    postkarte:
+      - titel: "Grüße aus {neue_stadt}!"
+        seiten:
+          - "Hallo {spieler}!!!\n\nIch wohne jetzt in {neue_stadt}! Hier gibt es eine Wiese, auf der man super tanzen kann!"
+          - "Aber ich vermisse {meine_stadt} und dich! Ganz doll! Komm mich besuchen, dann tanzen wir zusammen, {spruch}!\n\nLiebe Grüße\n{npc}"
 
   fuersorglich:
     dank:
@@ -260,3 +325,93 @@ bewohner:
         seiten:
           - "Hallo {spieler},\n\nzum Geschenketag schicke ich dir eine Kleinigkeit. Ich hoffe, sie hält dich warm und macht dich froh."
           - "Pass gut auf dich auf und genieße die freien Tage. Ich denke an dich, {spruch}.\n\nAlles Liebe,\n{npc}"
+    abschied:
+      - titel: "Pass gut auf dich auf"
+        geschenk: lieblingsmoebel
+        seiten:
+          - "Hallo {spieler},\n\nwenn du diesen Brief liest, bin ich schon auf dem Weg. Danke für die schöne Zeit in {meine_stadt}. Ich hab mich bei dir so zu Hause gefühlt."
+          - "Ich lege dir mein Lieblingsstück bei. Es soll dich an mich erinnern. Und daran, genug zu trinken, {spruch}."
+          - "Ich schreibe dir, sobald ich angekommen bin. Bis dahin: Iss ordentlich und schlaf genug, ja?\n\nAlles Liebe,\n{npc}"
+    postkarte:
+      - titel: "Grüße aus {neue_stadt}"
+        seiten:
+          - "Hallo {spieler},\n\nich bin gut angekommen! Ich wohne jetzt in {neue_stadt}. Hier gibt es viel zu tun, und alle freuen sich über Tee."
+          - "Ich denke oft an dich und an {meine_stadt}. Ich hoffe, es geht dir gut. Trinkst du genug, {spruch}?\n\nAlles Liebe,\n{npc}"
+
+  vertraeumt:
+    dank:
+      - geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler},\n\nich sitze am Fenster, eine Kerze brennt, und ich schaue dein Geschenk an. Im Kerzenlicht sieht es noch schöner aus als am Tag."
+          - "Ich lege dir auch etwas bei. Nur eine Kleinigkeit, aber mit ganz viel Gefühl ausgesucht, {spruch}.\n\nSternige Grüße\n{npc}"
+      - seiten:
+          - "Hallo {spieler},\n\ndanke für dein Geschenk. Es hat einen Platz auf dem Fensterbrett bekommen. Nachts scheint der Mond darauf. Ich glaube, dort ist es glücklich.\n\n{npc}"
+    antwort:
+      - seiten:
+          - "Hallo {spieler},\n\ndein Brief kam genau richtig. Ich hab ihn bei Sonnenuntergang gelesen, und die Buchstaben haben ganz golden geleuchtet."
+          - "Ich wollte dir noch etwas Wichtiges schreiben … Es fällt mir bestimmt wieder ein. Bis dahin: Schau heute Abend mal nach oben, {spruch}.\n\n{npc}"
+      - seiten:
+          - "Hallo {spieler},\n\nüber {meine_stadt} ziehen gerade Wolken, die aussehen wie Wale. Eine ganze Familie. Ich wünschte, du könntest sie sehen."
+          - "Danke für deine Zeilen. Ich hab sie in mein Tagebuch gelegt, zu den gepressten Blumen, {spruch}.\n\nVerträumte Grüße\n{npc}"
+    geburtstag:
+      - titel: "Für dich, unter Sternen"
+        seiten:
+          - "Hallo {spieler},\n\nalles Gute zum Geburtstag! Heute Nacht hab ich eine Sternschnuppe gesehen und mir etwas für dich gewünscht. Was, verrate ich nicht. Sonst wird es nicht wahr."
+          - "Ich hoffe, dein Tag wird so schön wie ein Himmel voller Glühwürmchen, {spruch}.\n\nSternige Grüße\n{npc}"
+    fest.geschenketag:
+      - titel: "Ein kleines Leuchten"
+        geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler},\n\nzum Geschenketag schicke ich dir etwas, das mich an dich erinnert. Ich hab lange überlegt. Dann hab ich einfach auf mein Herz gehört."
+          - "Ich hoffe, es macht deine Abende ein bisschen heller, {spruch}.\n\nSternige Grüße\n{npc}"
+    abschied:
+      - titel: "Wohin die Wolken ziehen"
+        geschenk: lieblingsmoebel
+        seiten:
+          - "Hallo {spieler},\n\nwenn du das liest, bin ich schon den Wolken hinterher. Danke für all die Abende in {meine_stadt}. Ich trage sie mit mir wie kleine Lichter."
+          - "Ich lasse dir mein Lieblingsstück da. Stell es an einen Platz, auf den abends der Mond scheint, {spruch}."
+          - "Ich schreibe dir, wenn ich angekommen bin. Schau bis dahin ab und zu nach oben.\n\nSternige Grüße\n{npc}"
+    postkarte:
+      - titel: "Grüße aus {neue_stadt}"
+        seiten:
+          - "Hallo {spieler},\n\nich bin angekommen. Ich wohne jetzt in {neue_stadt}. Der Himmel hier ist anders. Andere Wolken, andere Sterne."
+          - "Aber wenn ich abends nach oben schaue, denke ich an {meine_stadt}. Und an dich, {spruch}.\n\nSternige Grüße\n{npc}"
+
+  neugierig:
+    dank:
+      - geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler}!\n\nDein Geschenk hab ich sofort untersucht: gewogen, gemessen, gezeichnet. Ergebnis: großartig! So steht es jetzt auch in meinem Notizbuch."
+          - "Als Dankeschön liegt etwas bei. Vielleicht entdeckst du damit ja auch etwas Neues, {spruch}!\n\nForschende Grüße\n{npc}"
+      - seiten:
+          - "Hallo {spieler}!\n\nDanke für das Geschenk! Es steht jetzt bei meinen Fundstücken, zwischen dem alten Stiefel und dem Muschelstein. Ehrenplatz!\n\n{npc}"
+    antwort:
+      - seiten:
+          - "Hallo {spieler}!\n\nDein Brief! Ich hab ihn gelesen und dann noch einmal mit der Lupe. Man weiß ja nie, was zwischen den Zeilen steht."
+          - "Hast du dich schon mal gefragt, warum Briefe fast immer rechteckig sind? Schreib mir, was du denkst, {spruch}!\n\nNeugierige Grüße\n{npc}"
+      - seiten:
+          - "Hallo {spieler}!\n\nNeues aus {meine_stadt}: {nachbar} gähnt jeden Morgen um dieselbe Zeit. Fast auf die Minute! Ich hab es dreimal nachgeprüft."
+          - "Jetzt führe ich eine Tabelle darüber. Mit Spalten und allem. Forschung ist wunderbar, {spruch}!\n\nNeugierige Grüße\n{npc}"
+    geburtstag:
+      - titel: "Ein Jahr voller Fragen!"
+        seiten:
+          - "Hallo {spieler}!\n\nAlles Gute zum Geburtstag! Ich hab nachgedacht: Jeden Tag hat irgendwer Geburtstag. Aber heute bist du dran, und das ist das Wichtigste."
+          - "Ich wünsche dir ein neues Jahr voller Entdeckungen, Antworten und noch besserer Fragen, {spruch}!\n\nNeugierige Grüße\n{npc}"
+    fest.geschenketag:
+      - titel: "Ein Fundstück für dich"
+        geschenk: dankeschoen
+        seiten:
+          - "Hallo {spieler}!\n\nFrohen Geschenketag! Ich hab dir etwas aus meiner Sammlung ausgesucht. Das war schwer, ich hänge an allen meinen Fundstücken."
+          - "Aber bei dir ist es in guten Pfoten. Schau es dir ruhig ganz genau an, {spruch}!\n\nNeugierige Grüße\n{npc}"
+    abschied:
+      - titel: "Neues Kapitel"
+        geschenk: lieblingsmoebel
+        seiten:
+          - "Hallo {spieler}!\n\nWenn du das liest, bin ich schon auf Entdeckungsreise. Danke für die spannende Zeit in {meine_stadt}! Mein Notizbuch ist voll davon."
+          - "Mein Lieblingsstück bekommst du. Untersuch es ruhig mal genau. Es steckt voller Geschichten, {spruch}!"
+          - "Ich schreibe dir, sobald ich angekommen bin. Und was ich dort entdeckt habe!\n\nNeugierige Grüße\n{npc}"
+    postkarte:
+      - titel: "Grüße aus {neue_stadt}!"
+        seiten:
+          - "Hallo {spieler}!\n\nIch wohne jetzt in {neue_stadt}! Hier gibt es so viel zu erforschen. Gestern hab ich einen Stein gefunden, der aussieht wie ein Käse."
+          - "Aber das Kapitel über {meine_stadt} lese ich jeden Abend. Es ist mein Lieblingskapitel, {spruch}!\n\nNeugierige Grüße\n{npc}"

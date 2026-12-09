@@ -42,13 +42,71 @@ class BewohnerKatalogTest {
     }
 
     @Test
-    void twelveNeighboursTwoForEachOfSixCharacters() {
-        assertEquals(12, katalog.alle().size());
-        assertEquals(Set.of("gemuetlich", "sportlich", "grummelig", "schick", "froehlich", "fuersorglich"),
-                katalog.charaktere().keySet());
+    void twentyFourNeighboursThreeForEachOfEightCharacters() {
+        assertEquals(24, katalog.alle().size());
+        assertEquals(Set.of("gemuetlich", "sportlich", "grummelig", "schick", "froehlich", "fuersorglich",
+                "vertraeumt", "neugierig"), katalog.charaktere().keySet());
         Map<String, Long> proCharakter = katalog.alle().stream()
                 .collect(Collectors.groupingBy(b -> b.charakter().id(), Collectors.counting()));
-        proCharakter.forEach((c, n) -> assertEquals(2L, n, c));
+        assertEquals(8, proCharakter.size());
+        proCharakter.forEach((c, n) -> assertEquals(3L, n, c));
+    }
+
+    /** Wörter zum Beibringen: genug Auswahl, alle gültig, und die eigenen Wörter wären auch erlaubt. */
+    @Test
+    void wordsToTeachAreValid() {
+        assertTrue(katalog.sprueche().size() >= 20, "zu wenig Auswahl: " + katalog.sprueche().size());
+        for (String w : katalog.sprueche()) assertTrue(BewohnerKatalog.gueltigerSpruch(w), w);
+        for (Bewohner b : katalog.alle()) {
+            assertTrue(BewohnerKatalog.gueltigerSpruch(b.spruch()), b.id() + ": " + b.spruch());
+            assertFalse(katalog.sprueche().contains(b.spruch()), b.id() + ": „" + b.spruch() + "“ gehört schon jemandem");
+        }
+        assertTrue(BewohnerKatalog.gueltigerSpruch("voilà"));
+        assertTrue(BewohnerKatalog.gueltigerSpruch("na sowas"));
+        assertTrue(BewohnerKatalog.gueltigerSpruch("hui-hui"));
+        assertFalse(BewohnerKatalog.gueltigerSpruch("x"));
+        assertFalse(BewohnerKatalog.gueltigerSpruch("juhu!"));
+        assertFalse(BewohnerKatalog.gueltigerSpruch("1a"));
+        assertFalse(BewohnerKatalog.gueltigerSpruch(" juhu"));
+        assertFalse(BewohnerKatalog.gueltigerSpruch("dreizehnlange"));
+        assertFalse(BewohnerKatalog.gueltigerSpruch(null));
+    }
+
+    /** Jeder Nachbar bringt ein eigenes Lieblingsmöbel mit (ob es passt, prüft MoebelKatalogTest). */
+    @Test
+    void everyNeighbourHasItsOwnFavouriteFurniture() {
+        Set<String> schon = new HashSet<>();
+        for (Bewohner b : katalog.alle()) {
+            assertTrue(b.moebel() != null, b.id() + " hat kein Lieblingsmöbel");
+            assertTrue(schon.add(b.moebel()), b.id() + ": " + b.moebel() + " ist schon das Lieblingsmöbel von jemandem");
+        }
+    }
+
+    /** Was nicht in die Ecke passt, steht im Log, und der Nachbar zieht ohne Lieblingsmöbel ein. */
+    @Test
+    void unsuitableFavouriteFurnitureIsDropped() {
+        Bewohner broesel = katalog.bewohner("broesel").orElseThrow();
+        List<String> probleme = new ArrayList<>();
+        BewohnerKatalog k = katalog.lieblingsmoebelPruefen(
+                (id, sockel) -> id.equals(broesel.moebel()) ? List.of(id + " ist zu groß") : List.of(), probleme);
+        assertEquals(List.of("broesel.moebel: " + broesel.moebel() + " ist zu groß"), probleme);
+        Bewohner ohne = k.bewohner("broesel").orElseThrow();
+        assertEquals(null, ohne.moebel());
+        assertEquals(null, ohne.sockel());
+        assertEquals(broesel.ohneLieblingsmoebel(), ohne);
+        assertEquals(broesel.name(), ohne.name());
+        assertEquals(broesel.geburtstag(), ohne.geburtstag());
+        // Alle anderen bleiben, wie sie sind, in derselben Reihenfolge
+        assertEquals(katalog.ids(), k.ids());
+        for (Bewohner b : katalog.alle()) {
+            if (!b.id().equals("broesel")) assertEquals(b, k.bewohner(b.id()).orElseThrow());
+        }
+        assertEquals(katalog.sprueche(), k.sprueche());
+        assertEquals(katalog.charaktere(), k.charaktere());
+        // Passt alles, ändert sich nichts
+        List<String> keine = new ArrayList<>();
+        assertEquals(katalog.ids(), katalog.lieblingsmoebelPruefen((id, sockel) -> List.of(), keine).ids());
+        assertEquals(List.of(), keine);
     }
 
     /** Jede Tierart nur einmal, auch im Vergleich mit den festen Figuren, damit man alle auseinanderhält. */
@@ -186,17 +244,26 @@ class BewohnerKatalogTest {
                     teppich: lila
                     farbe: rot
                     geburtstag: "13-40"
+                    moebel: "Großer Tisch"
                   y:
                     charakter: unbekannt
+                  z:
+                    charakter: x
+                    sockel: kirsch_tisch
+                sprueche: ["hui", "hui", "viel zu langes Wort", "x"]
                 """);
         List<String> probleme = new ArrayList<>();
         BewohnerKatalog k = BewohnerKatalog.laden(y, probleme);
         for (String erwartet : List.of("charaktere.x.wach", "charaktere.x.orte.mond", "charaktere.x.mag",
                 "charaktere.x.dankeschoen", "bewohner.Gross:", "bewohner.Gross.stimme", "bewohner.Gross.dach",
-                "bewohner.Gross.teppich", "bewohner.Gross.farbe", "bewohner.Gross.geburtstag", "bewohner.y.charakter")) {
+                "bewohner.Gross.teppich", "bewohner.Gross.farbe", "bewohner.Gross.geburtstag", "bewohner.Gross.moebel",
+                "bewohner.y.charakter", "bewohner.z.sockel", "sprueche: \"hui\" steht doppelt", "sprueche: \"viel zu langes Wort\"",
+                "sprueche: \"x\"")) {
             assertTrue(probleme.stream().anyMatch(p -> p.startsWith(erwartet)), erwartet + " fehlt in " + probleme);
         }
         assertTrue(k.bewohner("y").isEmpty(), "ohne Charakter kein Einzug");
+        assertEquals(null, k.bewohner("z").orElseThrow().sockel(), "ohne Lieblingsmöbel kein Sockel");
+        assertEquals(List.of("hui"), k.sprueche());
         assertEquals(Map.of("platz", 1), k.charaktere().get("x").orte());
     }
 }

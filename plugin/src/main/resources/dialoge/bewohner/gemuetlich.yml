@@ -1,9 +1,21 @@
-# Gemütliche Nachbarn (Brösel, Bommel): langsam, verfressen, immer müde, herzensgut.
+# Gemütliche Nachbarn (Brösel, Bommel, Tümpel): langsam, verfressen, immer müde, herzensgut.
 #
 # Bewohner-Dialoge haben keinen festen Sprecher: Es spricht, wen man angeklickt hat. Name und
-# Stimme kommen aus bewohner.yml. Platzhalter: {npc} (Name), {spruch} (Lieblingswort), {nachbar}
-# (ein anderer Nachbar der Stadt), {meine_stadt}, {wunsch}, {belohnung}, {freundschaft}, {herzen}.
-# Aktionen: bewohner:geschenk, bewohner:wunsch, bewohner:wunsch-abgeben, bewohner:dankeschoen.
+# Stimme kommen aus bewohner.yml. Platzhalter: {npc} (Name), {spruch} (Lieblingswort, auch ein
+# beigebrachtes), {nachbar} (ein anderer Nachbar der Stadt), {meine_stadt}, {wunsch}, {belohnung},
+# {freundschaft}, {herzen}. Nur in erinnerung.*: {erinnerung} (das Geschenk oder der Wunsch mit
+# bestimmtem Artikel im Akkusativ, z. B. „den Hecht“, „die Süßbeeren“; nie an den Satzanfang).
+# Nur in spruch.frage: {vorschlag_eins}, {vorschlag_zwei}, {vorschlag_drei} (Wörter zur Auswahl).
+#
+# Aktionen: bewohner:geschenk, bewohner:wunsch, bewohner:wunsch-abgeben, bewohner:dankeschoen,
+# bewohner:spruch eins|zwei|drei (übernimmt den Vorschlag, weiter mit spruch.neu),
+# bewohner:bleiben, bewohner:umziehen, bewohner:nachdenken (Antworten auf umzug.frage; weiter mit
+# umzug.bleiben, umzug.gehen oder umzug.spaeter).
+#
+# Gespräche, die das Plugin selbst startet: kennenlernen, gruss (und Varianten), geburtstag,
+# freunde, wunsch.fertig, schlaf (.2, .3), umzug.packen (Auszug steht an), umzug.frage (nur die
+# Gründer:in), erinnerung.geschenk und erinnerung.wunsch (ein paar Tage nach einem tollen Geschenk
+# oder erfüllten Wunsch), spruch.frage (ab „gute Freunde“, ab und zu).
 
 bewohner.gemuetlich.kennenlernen:
   seiten:
@@ -194,7 +206,7 @@ bewohner.gemuetlich.wunsch.ja:
 
 bewohner.gemuetlich.wunsch.vielleicht:
   seiten:
-    - "Kein Stress. Ich bin der Letzte, der jemanden hetzt. Bis heute Abend reicht völlig, {spruch}."
+    - "Kein Stress. Hetzen ist nicht meine Art. Bis heute Abend reicht völlig, {spruch}."
   danach: bewohner.gemuetlich.fragen.noch
 
 bewohner.gemuetlich.wunsch.offen:
@@ -241,3 +253,73 @@ bewohner.gemuetlich.schlaf.2:
 bewohner.gemuetlich.schlaf.3:
   seiten:
     - "Hmm? {spieler}? Es ist doch mitten in der Nacht … Komm morgen wieder … zzz …"
+
+# ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
+
+bewohner.gemuetlich.erinnerung.geschenk:
+  seiten:
+    - "Mmh, {spieler} … Ich muss immer noch an {erinnerung} von neulich denken. Das war so schön. Fast so schön wie ein Nickerchen, {spruch}. {herz}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.erinnerung.wunsch:
+  seiten:
+    - "Weißt du was? Seit du mir {erinnerung} gebracht hast, schlafe ich noch besser. Ich weiß nicht, warum. Aber danke, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.spruch.frage:
+  seiten:
+    - "Du, {spieler} … ich sag immer dasselbe Wort. Das ist gemütlich. Aber vielleicht auch ein bisschen langweilig?"
+    - text: "Such mir doch ein neues aus. Aber ein weiches, bitte."
+      auswahl:
+        - text: "„{vorschlag_eins}“"
+          aktion: bewohner:spruch eins
+        - text: "„{vorschlag_zwei}“"
+          aktion: bewohner:spruch zwei
+        - text: "„{vorschlag_drei}“"
+          aktion: bewohner:spruch drei
+        - text: "Bleib bei deinem!"
+          weiter: bewohner.gemuetlich.spruch.behalten
+
+bewohner.gemuetlich.spruch.neu:
+  seiten:
+    - "„{spruch}“ … Mmh. Das fühlt sich an wie ein frisch aufgeschütteltes Kissen. Das nehm ich, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.spruch.behalten:
+  seiten:
+    - "Stimmt. „{spruch}“ ist wie ein alter Pulli. Weich, warm und schon ganz ausgeleiert. Perfekt."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.umzug.frage:
+  seiten:
+    - "{spieler} … ich hab nachgedacht. Ganz lange. Zwischen zwei Nickerchen."
+    - "Ich überlege, ob ich weiterziehe. Irgendwo gibt es bestimmt eine Wiese, die noch weicher ist. Aber nur, wenn du einverstanden bist."
+    - text: "Was meinst du?"
+      auswahl:
+        - text: "Bleib bitte hier!"
+          aktion: bewohner:bleiben
+        - text: "Such deine Wiese."
+          aktion: bewohner:umziehen
+        - text: "Ich muss nachdenken."
+          aktion: bewohner:nachdenken
+
+bewohner.gemuetlich.umzug.bleiben:
+  seiten:
+    - "Du willst, dass ich bleibe? … Das ist schön. Dann bleib ich einfach hier liegen, {spruch}. {herz}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.umzug.gehen:
+  seiten:
+    - "Danke, {spieler}. Morgen packe ich meine Kissen ein. Und die Vorräte. Das wird eine große Kiste."
+    - "Ich werde {meine_stadt} vermissen. Und dich. Ich schreib dir, versprochen, {spruch}."
+
+bewohner.gemuetlich.umzug.spaeter:
+  seiten:
+    - "Kein Stress. Schlaf ruhig eine Nacht drüber. Das mach ich bei allem so, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.umzug.packen:
+  seiten:
+    - "Kisten packen ist anstrengend. Ich hab schon zwei Pausen gemacht. Und ein Picknick zwischen den Kisten."
+    - "Morgen geht's los. Danke für alles, {spieler}. Hier war es wunderbar gemütlich, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch

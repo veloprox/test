@@ -1,4 +1,4 @@
-# Schicke Nachbarn (Viola, Odette): elegant, ein bisschen eingebildet, lieben Glanz und Stil,
+# Schicke Nachbarn (Viola, Odette, Fabrice): elegant, ein bisschen eingebildet, lieben Glanz und Stil,
 # meinen es aber gut. Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
 
 bewohner.schick.kennenlernen:
@@ -233,3 +233,73 @@ bewohner.schick.schlaf:
 bewohner.schick.schlaf.2:
   seiten:
     - "Wie bitte? Um diese Zeit? Ohne Termin? Komm morgen wieder, {spieler}. Zzz …"
+
+# ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
+
+bewohner.schick.erinnerung.geschenk:
+  seiten:
+    - "{spieler}, ich denke immer noch an {erinnerung} von neulich. Ein Geschenk mit Stil! Das sieht man selten, {spruch}. {stern}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.erinnerung.wunsch:
+  seiten:
+    - "Ich erzähle allen, dass du mir {erinnerung} gebracht hast. Auf dich ist eben Verlass, {spruch}."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.spruch.frage:
+  seiten:
+    - "{spieler}, mir ist etwas aufgefallen: Mein Lieblingswort ist nicht mehr ganz … en vogue."
+    - text: "Hilf mir doch, ein neues auszusuchen. Etwas mit Stil, bitte."
+      auswahl:
+        - text: "„{vorschlag_eins}“"
+          aktion: bewohner:spruch eins
+        - text: "„{vorschlag_zwei}“"
+          aktion: bewohner:spruch zwei
+        - text: "„{vorschlag_drei}“"
+          aktion: bewohner:spruch drei
+        - text: "Bleib bei deinem!"
+          weiter: bewohner.schick.spruch.behalten
+
+bewohner.schick.spruch.neu:
+  seiten:
+    - "„{spruch}“ … Formidable! Das trage ich ab heute. Wörter sind wie Hüte, weißt du, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.spruch.behalten:
+  seiten:
+    - "Du hast recht. „{spruch}“ ist zeitlos. Wie eine Perlenkette."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.umzug.frage:
+  seiten:
+    - "{spieler}, ich muss etwas mit dir besprechen. Unter vier Augen. Es ist … delikat."
+    - "Ich überlege, weiterzuziehen. Neue Stadt, neue Bühne, neues Publikum. Aber nur, wenn du einverstanden bist."
+    - text: "Was meinst du?"
+      auswahl:
+        - text: "Bleib bitte hier!"
+          aktion: bewohner:bleiben
+        - text: "Erobere die Bühne!"
+          aktion: bewohner:umziehen
+        - text: "Ich muss nachdenken."
+          aktion: bewohner:nachdenken
+
+bewohner.schick.umzug.bleiben:
+  seiten:
+    - "Du möchtest, dass ich bleibe? Wie charmant! Nun gut. Ohne mich wäre {meine_stadt} ja auch nur halb so schick, {spruch}. {herz}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.umzug.gehen:
+  seiten:
+    - "Merci, {spieler}. Morgen packe ich. Das wird dauern: Allein meine Hüte brauchen drei Kisten."
+    - "Ich schreibe dir. Auf Briefpapier mit Goldrand, versteht sich. Au revoir, {meine_stadt} …"
+
+bewohner.schick.umzug.spaeter:
+  seiten:
+    - "Natürlich. Eine gute Entscheidung braucht Zeit. Wie ein guter Tee, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.umzug.packen:
+  seiten:
+    - "Ich packe gerade. Was soll ich nur mitnehmen? Alles! Alles ist zu schön, um es hierzulassen."
+    - "Morgen reise ich ab. Danke für alles, {spieler}. Es war … magnifique, {spruch}."
+  danach: bewohner.schick.fragen.noch

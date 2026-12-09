@@ -73,6 +73,39 @@ class MoebelKatalogTest {
         assertEquals(EnumSet.allOf(Moebel.Typ.class), typen, "von jeder Art mindestens ein Möbel");
     }
 
+    /** Jedes Lieblingsmöbel passt in die freie Ecke im Nachbarhäuschen, Kleines steht auf einem Sockel mit Ablage. */
+    @Test
+    void lieblingsmoebelDerNachbarnPassen() {
+        List<String> probleme = new ArrayList<>();
+        dev.pfotenhain.bewohner.BewohnerKatalog nachbarn = dev.pfotenhain.bewohner.BewohnerKatalog.laden(
+                YamlConfiguration.loadConfiguration(RES.resolve("bewohner.yml").toFile()), probleme);
+        assertEquals(List.of(), probleme);
+        List<String> fehler = new ArrayList<>();
+        for (dev.pfotenhain.bewohner.Bewohner b : nachbarn.alle()) {
+            for (String f : katalog.alsLieblingsmoebel(b.moebel(), b.sockel())) fehler.add(b.id() + ": " + f);
+        }
+        assertEquals(List.of(), fehler, String.join("\n", fehler));
+    }
+
+    @Test
+    void wasKeinLieblingsmoebelSeinKann() {
+        assertEquals(List.of("gibtsnicht gibt es nicht in moebel.yml"), katalog.alsLieblingsmoebel("gibtsnicht", null));
+        Moebel wand = katalog.alle().stream().filter(m -> m.typ() == Moebel.Typ.WAND).findFirst().orElseThrow();
+        assertFalse(katalog.alsLieblingsmoebel(wand.id(), null).isEmpty(), "an der Wand geht nicht");
+        Moebel breit = katalog.alle().stream()
+                .filter(m -> m.zellen().stream().anyMatch(z -> z.pos().x() != 0 || z.pos().z() != 0)).findFirst().orElseThrow();
+        assertFalse(katalog.alsLieblingsmoebel(breit.id(), null).isEmpty(), breit.id() + " ist zu breit");
+        // Auf einem Sockel steht nur Kleines, und der Sockel braucht eine Ablage
+        assertFalse(katalog.alsLieblingsmoebel("ohrensessel", "kirsch_tisch").isEmpty());
+        assertFalse(katalog.alsLieblingsmoebel("teekanne", "gibtsnicht").isEmpty());
+        Moebel ohneAblage = katalog.alle().stream()
+                .filter(m -> m.typ() == Moebel.Typ.BODEN && m.zellen().size() == 1 && !m.istAblage(new Raster.Pos(0, 0, 0)))
+                .findFirst().orElseThrow();
+        assertFalse(katalog.alsLieblingsmoebel("teekanne", ohneAblage.id()).isEmpty(), ohneAblage.id() + " hat keine Ablage");
+        assertEquals(List.of(), katalog.alsLieblingsmoebel("teekanne", "herd"));
+        assertEquals(List.of(), katalog.alsLieblingsmoebel("teekanne", null), "Kleines darf auch auf dem Boden stehen");
+    }
+
     @Test
     void aktionenUndBuecher() {
         Map<Moebel.Aktion, Set<String>> nachAktion = new HashMap<>();

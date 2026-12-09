@@ -73,6 +73,7 @@ import org.joml.Vector3f;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -132,6 +133,10 @@ public final class MoebelService implements Listener, Runnable {
     private final Set<UUID> globusDreht = new HashSet<>();
     private final Vorschau vorschau;
     private Predicate<Block> baustelle = b -> false;
+    /** Name eines Nachbarn zu seiner ID (für Hinweise an Lieblingsmöbeln). */
+    private Function<String, String> nachbarName = id -> id;
+    /** Lieblingsmöbel, bei denen schon gemeldet ist, dass sie keinen Platz finden ("stadt/nachbar"). */
+    private final Set<String> ohnePlatz = new HashSet<>();
     private World welt;
     private int takt;
     private boolean ungespeichert;
@@ -182,6 +187,11 @@ public final class MoebelService implements Listener, Runnable {
     /** Blöcke, auf die kein Möbel darf (Baustellen und Bauwerke der Stadtprojekte). */
     public void baustelle(Predicate<Block> p) {
         this.baustelle = p;
+    }
+
+    /** Woher die Namen der Nachbarn kommen (ID → Name). */
+    public void nachbarNamen(Function<String, String> f) {
+        this.nachbarName = f;
     }
 
     // ---- Start und Ende -----------------------------------------------------------------------------
@@ -667,23 +677,28 @@ public final class MoebelService implements Listener, Runnable {
             if (!staedte.darfBauen(p, l)) return Platzierung.Ergebnis.NICHT_HIER;
             if (baustelle.test(l.getBlock())) return Platzierung.Ergebnis.BAUSTELLE;
         }
-        if (s.get().einrichtung().anzahl() >= hoechstens) return Platzierung.Ergebnis.ZU_VIELE;
+        if (s.get().einrichtung().anzahlOhneNachbarn() >= hoechstens) return Platzierung.Ergebnis.ZU_VIELE;
         Platzierung.Ergebnis e = Platzierung.pruefen(m, x, y, z, d, weltFuer(Set.of()), belegung);
         if (!e.ok()) return e;
+        return jemandImWeg(m, probe) ? Platzierung.Ergebnis.JEMAND : Platzierung.Ergebnis.OK;
+    }
+
+    /** Steht jemand (Spieler, Tier, Nachbar) in einem festen Block des Stücks? */
+    private boolean jemandImWeg(Moebel m, Einrichtung.Stueck probe) {
         for (Moebel.Zelle zelle : m.zellen()) {
             if (!zelle.fest()) continue;
             Raster.Pos w = probe.welt(zelle.pos());
             BoundingBox box = new BoundingBox(w.x(), w.y(), w.z(), w.x() + 1, w.y() + 1, w.z() + 1);
             boolean jemand = !welt.getNearbyEntities(box, en -> en instanceof LivingEntity
                     && !(en instanceof ArmorStand a && a.isMarker())).isEmpty();
-            if (jemand) return Platzierung.Ergebnis.JEMAND;
+            if (jemand) return true;
         }
-        return Platzierung.Ergebnis.OK;
+        return false;
     }
 
-    /** Stellt auf (Prüfung vorher bestanden). */
-    private Einrichtung.Stueck aufstellen(Stadt s, Moebel m, int x, int y, int z, int d) {
-        Einrichtung.Stueck st = s.einrichtung().aufstellen(m.id(), x, y, z, d, true);
+    /** Stellt auf (Prüfung vorher bestanden). @param nachbar wem es gehört (null = der Stadt) */
+    private Einrichtung.Stueck aufstellen(Stadt s, Moebel m, int x, int y, int z, int d, String nachbar) {
+        Einrichtung.Stueck st = s.einrichtung().aufstellen(m.id(), x, y, z, d, true, nachbar);
         eintragen(s, st);
         bloeckeSetzen(s, m, st);
         zeigen(s, st);
@@ -708,11 +723,11 @@ public final class MoebelService implements Listener, Runnable {
         Stadt s = staedte.stadtBei(new Location(welt, ziel.x(), ziel.y(), ziel.z())).orElse(null);
         if (s == null) return;
         if (p.getGameMode() != GameMode.CREATIVE) hand.setAmount(hand.getAmount() - 1);
-        Einrichtung.Stueck st = aufstellen(s, ziel.moebel(), ziel.x(), ziel.y(), ziel.z(), ziel.drehung());
+        Einrichtung.Stueck st = aufstellen(s, ziel.moebel(), ziel.x(), ziel.y(), ziel.z(), ziel.drehung(), null);
         klang(st, ziel.moebel(), true);
         welt.spawnParticle(Particle.CLOUD, st.x() + 0.5, st.y() + 0.3, st.z() + 0.5, 6, 0.3, 0.1, 0.3, 0.01);
         entdecken(p, ziel.moebel());
-        if (s.einrichtung().anzahl() <= 2) {
+        if (s.einrichtung().anzahlOhneNachbarn() <= 2) {
             hinweis(p, ziel.moebel().name() + " steht! Linksklick packt es wieder ein, Schleichen + Rechtsklick dreht es.");
         }
     }
@@ -777,13 +792,16 @@ public final class MoebelService implements Listener, Runnable {
             else hinweis(p, "Stell " + inHand.get().mitArtikelAkk() + " daneben auf den Boden.");
             return;
         }
-        // Möbel aus anderen Städten zeichnet Momo ab: Sie kommen in den eigenen Katalog
+        // Möbel aus anderen Städten und von Nachbarn zeichnet Momo ab: Sie kommen in den eigenen Katalog
+        String nachbar = tr.stueck().nachbar();
         if (!staende.get(p).kenntMoebel(tr.moebel().id())) {
-            entdecken(p, tr.moebel(), tr.stadt().besitzer().equals(p.getUniqueId()) ? null : tr.stadt().besitzerName());
+            entdecken(p, tr.moebel(), nachbar != null ? nachbarName.apply(nachbar)
+                    : tr.stadt().besitzer().equals(p.getUniqueId()) ? null : tr.stadt().besitzerName());
         }
-        boolean darf = tr.stadt().darfBauen(p.getUniqueId()) || p.hasPermission(StadtService.ADMIN);
+        boolean darf = nachbar == null && (tr.stadt().darfBauen(p.getUniqueId()) || p.hasPermission(StadtService.ADMIN));
         if (p.isSneaking()) {
             if (darf) drehen(p, tr);
+            else if (nachbar != null) hinweis(p, nachbarName.apply(nachbar) + " mag es genau so, wie es steht.");
             else hinweis(p, "Drehen dürfen hier nur " + tr.stadt().besitzerName() + " und Freunde.");
             return;
         }
@@ -793,7 +811,8 @@ public final class MoebelService implements Listener, Runnable {
             return;
         }
         if (tr.moebel().lampe()) {
-            if (darf) schalten(tr);
+            if (darf) schalten(tr.stadt(), tr.stueck(), tr.moebel(), !tr.stueck().an());
+            else if (nachbar != null) hinweis(p, nachbarName.apply(nachbar) + " lässt das Licht gern an, bis Schlafenszeit ist.");
             else hinweis(p, "Das Licht schalten hier nur " + tr.stadt().besitzerName() + " und Freunde.");
             return;
         }
@@ -813,6 +832,12 @@ public final class MoebelService implements Listener, Runnable {
         e.setCancelled(true);
         Player p = e.getPlayer();
         Treffer tr = t.get();
+        if (tr.stueck().vonNachbar()) {
+            String wem = nachbarName.apply(tr.stueck().nachbar());
+            hinweis(p, staende.get(p).kenntMoebel(tr.moebel().id()) ? "Das gehört " + wem + " und bleibt hier stehen."
+                    : "Das gehört " + wem + ". Mit Rechtsklick guckst du es dir ab.");
+            return;
+        }
         if (!tr.stadt().darfBauen(p.getUniqueId()) && !p.hasPermission(StadtService.ADMIN)) {
             hinweis(p, "Das gehört zur Einrichtung von " + tr.stadt().besitzerName() + ".");
             return;
@@ -881,7 +906,7 @@ public final class MoebelService implements Listener, Runnable {
         Einrichtung.Stueck st = tr.stueck();
         Moebel m = tr.moebel();
         if (!obendrauf(s, m, st).isEmpty()) {
-            hinweis(p, "Räum erst ab, was auf " + m.mitArtikel() + " steht.");
+            hinweis(p, "Räum erst ab, was auf " + m.mitArtikelDat() + " steht.");
             return;
         }
         Set<Long> eigene = new HashSet<>();
@@ -935,14 +960,13 @@ public final class MoebelService implements Listener, Runnable {
         geaendert();
     }
 
-    private void schalten(Treffer tr) {
-        Stadt s = tr.stadt();
-        Einrichtung.Stueck neu = tr.stueck().geschaltet(!tr.stueck().an());
+    private void schalten(Stadt s, Einrichtung.Stueck st, Moebel m, boolean an) {
+        Einrichtung.Stueck neu = st.geschaltet(an);
         s.einrichtung().ersetzen(neu);
-        bloeckeSetzen(s, tr.moebel(), neu);
+        bloeckeSetzen(s, m, neu);
         Ansicht a = ansichten.get(schluessel(s.besitzer(), neu.nr()));
-        if (a != null && a.modell != null && a.modell.isValid()) a.modell.setItemStack(modellItem(tr.moebel(), neu.an()));
-        bedrockAktualisieren(zellen(tr.moebel(), neu));
+        if (a != null && a.modell != null && a.modell.isValid()) a.modell.setItemStack(modellItem(m, neu.an()));
+        bedrockAktualisieren(zellen(m, neu));
         welt.playSound(new Location(welt, neu.x() + 0.5, neu.y() + 0.5, neu.z() + 0.5), Sound.BLOCK_LEVER_CLICK,
                 SoundCategory.BLOCKS, 0.5f, neu.an() ? 1.4f : 0.9f);
         geaendert();
@@ -1228,6 +1252,113 @@ public final class MoebelService implements Listener, Runnable {
         if (inWelt(e.getBlock()) && belegung.belegt(pos(e.getBlock()))) e.setCancelled(true);
     }
 
+    // ---- Lieblingsmöbel der Nachbarn -----------------------------------------------------------------
+
+    /**
+     * Stellt das Lieblingsmöbel eines Nachbarn in sein Häuschen, falls es dort noch nicht steht. Darf oft
+     * aufgerufen werden (alte Städte bekommen es so nachträglich): Steht schon alles richtig, passiert
+     * nichts. Kleines steht auf einem Sockel, der auch dem Nachbarn gehört. Nur in geladenen Chunks.
+     *
+     * @param sockelId worauf Kleines steht (null = auf dem Boden)
+     * @return ob es jetzt dort steht
+     */
+    public boolean nachbarMoebelAufstellen(Stadt s, Location ort, int drehung, String nachbar, String moebelId,
+                                           String sockelId) {
+        if (welt == null || ort.getWorld() == null || !ort.getWorld().equals(welt)) return false;
+        Optional<Moebel> om = katalog.moebel(moebelId);
+        if (om.isEmpty()) return false;
+        Moebel m = om.get();
+        Optional<Moebel> sockel = m.typ() == Moebel.Typ.KLEIN && sockelId != null
+                ? katalog.moebel(sockelId).filter(x -> x.typ() == Moebel.Typ.BODEN) : Optional.empty();
+        List<String> soll = new ArrayList<>();
+        sockel.ifPresent(x -> soll.add(x.id()));
+        soll.add(m.id());
+        List<Einrichtung.Stueck> da = s.einrichtung().vonNachbar(nachbar);
+        if (!da.isEmpty()) {
+            List<String> ist = da.stream().sorted(Comparator.comparingInt(Einrichtung.Stueck::y))
+                    .map(Einrichtung.Stueck::moebel).toList();
+            if (ist.equals(soll)) return true;
+            nachbarMoebelAbbauen(s, nachbar); // ein anderes Lieblingsmöbel als früher (bewohner.yml geändert)
+        }
+        int x = ort.getBlockX();
+        int y = ort.getBlockY();
+        int z = ort.getBlockZ();
+        if (!welt.isChunkLoaded(x >> 4, z >> 4)) return false;
+        Einrichtung.Stueck unten = null;
+        if (sockel.isPresent()) {
+            Platzierung.Ergebnis e = nachbarPlatz(sockel.get(), x, y, z, drehung);
+            if (!e.ok()) return keinPlatz(s, nachbar, e);
+            unten = aufstellen(s, sockel.get(), x, y, z, drehung, nachbar);
+            y++;
+        }
+        Platzierung.Ergebnis e = nachbarPlatz(m, x, y, z, drehung);
+        if (!e.ok()) {
+            if (unten != null) wegraeumen(s, unten);
+            return keinPlatz(s, nachbar, e);
+        }
+        aufstellen(s, m, x, y, z, drehung, nachbar);
+        ohnePlatz.remove(s.besitzer() + "/" + nachbar);
+        return true;
+    }
+
+    /** Platz, Halt und niemand im Weg (Stadtgrenze und Erlaubnis zählen nicht: Das Häuschen gehört dem Nachbarn). */
+    private Platzierung.Ergebnis nachbarPlatz(Moebel m, int x, int y, int z, int d) {
+        Platzierung.Ergebnis e = Platzierung.pruefen(m, x, y, z, d, weltFuer(Set.of()), belegung);
+        if (!e.ok()) return e;
+        return jemandImWeg(m, new Einrichtung.Stueck(0, m.id(), x, y, z, d, true)) ? Platzierung.Ergebnis.JEMAND
+                : Platzierung.Ergebnis.OK;
+    }
+
+    /** Meldet einmal (pro Stadt, Nachbar und Serverstart), dass ein Lieblingsmöbel keinen Platz findet. */
+    private boolean keinPlatz(Stadt s, String nachbar, Platzierung.Ergebnis e) {
+        if (e != Platzierung.Ergebnis.JEMAND && ohnePlatz.add(s.besitzer() + "/" + nachbar)) {
+            log.info("Das Lieblingsmöbel von " + nachbarName.apply(nachbar) + " findet in " + s.name()
+                    + " gerade keinen Platz (" + e.text() + ") Es wird später noch mal versucht.");
+        }
+        return false;
+    }
+
+    /** Räumt die Möbel eines Nachbarn weg (Auszug). Was jemand darauf abgestellt hat, kommt vor die Haustür. */
+    public void nachbarMoebelAbbauen(Stadt s, String nachbar) {
+        ohnePlatz.remove(s.besitzer() + "/" + nachbar);
+        if (welt == null) return;
+        List<Einrichtung.Stueck> da = new ArrayList<>(s.einrichtung().vonNachbar(nachbar));
+        da.sort(Comparator.comparingInt(Einrichtung.Stueck::y).reversed()); // erst was oben steht
+        for (Einrichtung.Stueck st : da) {
+            Optional<Moebel> om = moebel(st);
+            if (om.isEmpty()) { // das Möbel gibt es nicht mehr: nur den Eintrag löschen
+                s.einrichtung().wegnehmen(st.nr());
+                geaendert();
+                continue;
+            }
+            for (Einrichtung.Stueck oben : obendrauf(s, om.get(), st)) {
+                if (oben.vonNachbar()) continue;
+                wegraeumen(s, oben).ifPresent(it -> welt.dropItem(staedte.tuer(s), it, i -> i.setUnlimitedLifetime(true)));
+            }
+            wegraeumen(s, st);
+        }
+    }
+
+    /**
+     * Schaltet die Lampen eines Nachbarn (aus, solange er schläft). Nur in geladenen Chunks.
+     *
+     * @return ob jetzt alles so ist, wie es sein soll (false: Chunk nicht geladen, später noch mal)
+     */
+    public boolean nachbarLicht(Stadt s, String nachbar, boolean an) {
+        if (welt == null) return true;
+        boolean fertig = true;
+        for (Einrichtung.Stueck st : s.einrichtung().vonNachbar(nachbar)) {
+            Optional<Moebel> om = moebel(st);
+            if (om.isEmpty() || !om.get().lampe() || st.an() == an) continue;
+            if (!welt.isChunkLoaded(st.x() >> 4, st.z() >> 4)) {
+                fertig = false;
+                continue;
+            }
+            schalten(s, st, om.get(), an);
+        }
+        return fertig;
+    }
+
     // ---- Nach Umbauten ------------------------------------------------------------------------------
 
     /**
@@ -1245,7 +1376,9 @@ public final class MoebelService implements Listener, Runnable {
             Moebel m = om.get();
             boolean geladen = zellen(m, st).stream().allMatch(w -> welt.isChunkLoaded(w.x() >> 4, w.z() >> 4));
             if (!geladen || intakt(s, m, st)) continue;
-            wegraeumen(s, st).ifPresent(weg::add);
+            Optional<ItemStack> it = wegraeumen(s, st);
+            // Lieblingsmöbel gehören den Nachbarn: Sie kommen später von selbst wieder an ihren Platz
+            if (!st.vonNachbar()) it.ifPresent(weg::add);
         }
         if (weg.isEmpty()) return 0;
         int[] m = staedte.hausMitte(s);
@@ -1290,10 +1423,12 @@ public final class MoebelService implements Listener, Runnable {
         return new Laden(LADEN, "Momos Möbelecke", List.of(), ANGEBOT_PRO_TAG, alle);
     }
 
-    /** Wie viele Möbel in einer Stadt stehen, nach Möbel. */
+    /** Wie viele Möbel in einer Stadt stehen, nach Möbel (ohne die Lieblingsmöbel der Nachbarn). */
     public Map<String, Long> zaehlen(Stadt s) {
         Map<String, Long> out = new LinkedHashMap<>();
-        for (Einrichtung.Stueck st : s.einrichtung().alle()) out.merge(st.moebel(), 1L, Long::sum);
+        for (Einrichtung.Stueck st : s.einrichtung().alle()) {
+            if (!st.vonNachbar()) out.merge(st.moebel(), 1L, Long::sum);
+        }
         return out;
     }
 

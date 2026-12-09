@@ -9,6 +9,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Die Einrichtung einer Stadt: Nummern, Drehen, Schalten und Speichern in staedte.yml. */
@@ -72,6 +73,37 @@ class EinrichtungTest {
         // Nur ausgeschaltete Lampen speichern "an"
         assertFalse(e.alsListe().get(1).containsKey("an"));
         assertEquals(false, e.alsListe().get(0).get("an"));
+    }
+
+    /** Lieblingsmöbel der Nachbarn stehen in derselben Einrichtung, gehören aber dem Nachbarn. */
+    @Test
+    void moebelVonNachbarn() throws Exception {
+        Einrichtung e = new Einrichtung();
+        e.aufstellen("kirsch_stuhl", 1, 65, 2, 0, true);
+        Einrichtung.Stueck sockel = e.aufstellen("kirsch_tisch", 10, 65, 10, 3, true, "odette");
+        Einrichtung.Stueck vase = e.aufstellen("bluetenvase", 10, 66, 10, 3, true, "odette");
+        e.aufstellen("leselampe", 20, 65, 20, 3, true, "wolke");
+        assertEquals(4, e.anzahl());
+        assertEquals(1, e.anzahlOhneNachbarn(), "Was Nachbarn mitbringen, zählt nicht zur Einrichtung der Stadt");
+        assertEquals(List.of(sockel, vase), e.vonNachbar("odette"));
+        assertEquals(List.of(), e.vonNachbar("niemand"));
+        assertTrue(vase.vonNachbar());
+        assertFalse(e.stueck(1).orElseThrow().vonNachbar());
+        assertEquals("odette", vase.gedreht(1).geschaltet(false).nachbar(), "Drehen und Schalten behalten den Nachbarn");
+        assertNull(new Einrichtung.Stueck(1, "x", 0, 0, 0, 0, true, " ").nachbar(), "leer heißt: der Stadt");
+
+        YamlConfiguration y = new YamlConfiguration();
+        y.set("staedte.abc.einrichtung", e.alsListe());
+        YamlConfiguration wieder = new YamlConfiguration();
+        wieder.loadFromString(y.saveToString());
+        Einrichtung geladen = new Einrichtung();
+        List<String> probleme = new ArrayList<>();
+        geladen.laden(wieder.getMapList("staedte.abc.einrichtung"), probleme);
+        assertEquals(List.of(), probleme);
+        assertEquals(e.alle(), geladen.alle());
+        assertEquals(List.of(sockel, vase), geladen.vonNachbar("odette"));
+        assertFalse(e.alsListe().get(0).containsKey("nachbar"), "Möbel der Stadt speichern keinen Nachbarn");
+        assertEquals("wolke", e.alsListe().get(3).get("nachbar"));
     }
 
     @Test

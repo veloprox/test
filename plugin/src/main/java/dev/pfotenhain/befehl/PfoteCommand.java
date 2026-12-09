@@ -391,6 +391,21 @@ public final class PfoteCommand {
                                     }
                                     p.sendMessage(Component.text("✿ " + id + " ist aus " + s.name() + " ausgezogen.", ACCENT));
                                     return 1;
+                                }).orElse(0)).orElse(0))))
+                .then(Commands.literal("umzug").requires(PfoteCommand::admin)
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests((c, b) -> suggest(b, c.getSource().getExecutor() instanceof Player p
+                                        ? hierOderEigene(plugin, p).map(s -> s.nachbarn().stream().map(Stadt.Nachbar::id).toList()).orElse(List.of())
+                                        : List.of()))
+                                .executes(ctx -> player(ctx).map(p -> hierOderEigene(plugin, p).map(s -> {
+                                    String id = StringArgumentType.getString(ctx, "id");
+                                    if (!plugin.bewohner().umzugFragen(s, id)) {
+                                        p.sendMessage(Component.text(id + " wohnt nicht in " + s.name() + ".", NamedTextColor.RED));
+                                        return 0;
+                                    }
+                                    p.sendMessage(Component.text("✿ " + id + " möchte jetzt mit der Gründer:in von "
+                                            + s.name() + " über einen Umzug sprechen. Ohne Ja zieht niemand aus.", ACCENT));
+                                    return 1;
                                 }).orElse(0)).orElse(0)))));
     }
 

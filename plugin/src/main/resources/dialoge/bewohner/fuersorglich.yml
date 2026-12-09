@@ -1,4 +1,4 @@
-# Fürsorgliche Nachbarn (Mathilda, Linus): warmherzig, kümmern sich um alle, lieben Tee,
+# Fürsorgliche Nachbarn (Mathilda, Linus, Salbei): warmherzig, kümmern sich um alle, lieben Tee,
 # Pflanzen und Ordnung. Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
 
 bewohner.fuersorglich.kennenlernen:
@@ -233,3 +233,73 @@ bewohner.fuersorglich.schlaf:
 bewohner.fuersorglich.schlaf.2:
   seiten:
     - "Oh, {spieler}? So spät noch? Geh lieber schlafen, Liebes. Morgen ist auch noch ein Tag. Zzz …"
+
+# ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
+
+bewohner.fuersorglich.erinnerung.geschenk:
+  seiten:
+    - "Ich muss dir noch einmal danken, {spieler}. Für {erinnerung} von neulich. Das war so lieb von dir, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.erinnerung.wunsch:
+  seiten:
+    - "Weißt du, seit du mir {erinnerung} gebracht hast, fühle ich mich hier richtig zu Hause. Danke, dass du dich so kümmerst, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.spruch.frage:
+  seiten:
+    - "{spieler}, ich hab eine kleine Bitte. Ich sage immer dasselbe Wort. Vielleicht ist es Zeit für etwas Neues?"
+    - text: "Such du mir eins aus. Du hast so ein gutes Gespür."
+      auswahl:
+        - text: "„{vorschlag_eins}“"
+          aktion: bewohner:spruch eins
+        - text: "„{vorschlag_zwei}“"
+          aktion: bewohner:spruch zwei
+        - text: "„{vorschlag_drei}“"
+          aktion: bewohner:spruch drei
+        - text: "Bleib bei deinem!"
+          weiter: bewohner.fuersorglich.spruch.behalten
+
+bewohner.fuersorglich.spruch.neu:
+  seiten:
+    - "„{spruch}“! Wie schön. Das klingt wie frisch gebrühter Tee. Danke, {spieler}. Ab jetzt sag ich {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.spruch.behalten:
+  seiten:
+    - "Du hast recht. „{spruch}“ ist wie ein altes Lieblingsrezept. Warum etwas ändern, das gut ist?"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.umzug.frage:
+  seiten:
+    - "{spieler}, setz dich kurz zu mir. Ich muss etwas mit dir besprechen."
+    - "Ich hab gehört, dass woanders jemand Hilfe gebrauchen könnte. Vielleicht sollte ich weiterziehen. Aber nur, wenn es für dich in Ordnung ist."
+    - text: "Was meinst du?"
+      auswahl:
+        - text: "Bleib bitte hier!"
+          aktion: bewohner:bleiben
+        - text: "Geh ruhig helfen."
+          aktion: bewohner:umziehen
+        - text: "Ich muss nachdenken."
+          aktion: bewohner:nachdenken
+
+bewohner.fuersorglich.umzug.bleiben:
+  seiten:
+    - "Du möchtest, dass ich bleibe? Wie lieb von dir. Dann bleibe ich und koche uns erst mal einen Tee, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.umzug.gehen:
+  seiten:
+    - "Danke, {spieler}. Morgen packe ich meine Teekannen ein. Und meine Pflanzen. Die brauchen ja jemanden."
+    - "Pass gut auf dich auf, ja? Und auf {meine_stadt}. Ich schreibe dir, sobald ich angekommen bin, {spruch}."
+
+bewohner.fuersorglich.umzug.spaeter:
+  seiten:
+    - "Natürlich, nimm dir Zeit. Und trink dabei genug, ja, {spruch}?"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.umzug.packen:
+  seiten:
+    - "Ich packe gerade. Für alle in der Stadt hab ich noch Kekse gebacken. Zum Abschied."
+    - "Morgen geht es los. Danke für alles, {spieler}. Und vergiss nicht, genug zu trinken, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch

@@ -1,13 +1,19 @@
 package dev.pfotenhain.bewohner;
 
+import dev.pfotenhain.item.Genus;
+import dev.pfotenhain.item.ItemDef;
+import dev.pfotenhain.spieler.Spielstand;
+import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout.Punkt;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.SplittableRandom;
 
@@ -17,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Freundschaftsstufen, Wünsche und Spaziergänge. */
+/** Freundschaftsstufen, Wünsche, Spaziergänge, Umzüge, Lieblingswörter und Erinnerungen. */
 class BewohnerRegelnTest {
 
     private static Charakter wuenscht(Map<String, Integer> wuensche) {
@@ -148,5 +154,116 @@ class BewohnerRegelnTest {
         assertTrue(eins.fertig());
         assertEquals(4.5, eins.x(), 1e-9);
         assertEquals(7.5, eins.z(), 1e-9);
+    }
+
+    // ---- Umzüge ----------------------------------------------------------------------------------
+
+    private static final LocalDate HEUTE = LocalDate.of(2027, 3, 1);
+
+    /** Drei Nachbarn, die seit {@code tage} Tagen da sind. */
+    private static List<Stadt.Nachbar> drei(int tage) {
+        return List.of(new Stadt.Nachbar("a", 0, HEUTE.minusDays(tage)), new Stadt.Nachbar("b", 1, HEUTE.minusDays(tage)),
+                new Stadt.Nachbar("c", 2, HEUTE.minusDays(tage)));
+    }
+
+    private static Optional<Stadt.Nachbar> umzug(List<Stadt.Nachbar> alle, int platz, LocalDate einzug, LocalDate auszug,
+                                                 int chance, java.util.function.Predicate<String> ausgenommen) {
+        return Nachbarschaft.umzugWaehlen(alle, platz, einzug, auszug, HEUTE, 14, 10, chance, ausgenommen, new SplittableRandom(3));
+    }
+
+    @Test
+    void onlyAFullTownWithSettledNeighboursHasSomeoneMoving() {
+        assertTrue(umzug(drei(14), 3, null, null, 100, id -> false).isPresent());
+        assertTrue(umzug(drei(14), 4, null, null, 100, id -> false).isEmpty(), "noch Platz frei");
+        assertTrue(umzug(List.of(), 0, null, null, 100, id -> false).isEmpty(), "gar kein Platz");
+        assertTrue(umzug(drei(13), 3, null, null, 100, id -> false).isEmpty(), "alle noch zu frisch da");
+        assertTrue(umzug(drei(14), 3, null, null, 0, id -> false).isEmpty(), "ohne Glück fragt niemand");
+        assertTrue(umzug(drei(14), 3, null, null, 100, id -> true).isEmpty(), "alle ausgenommen");
+        // Pause nach dem letzten Ein- oder Auszug
+        assertTrue(umzug(drei(30), 3, HEUTE.minusDays(9), null, 100, id -> false).isEmpty());
+        assertTrue(umzug(drei(30), 3, null, HEUTE.minusDays(9), 100, id -> false).isEmpty());
+        assertTrue(umzug(drei(30), 3, HEUTE.minusDays(10), HEUTE.minusDays(10), 100, id -> false).isPresent());
+        // Immer nur einer auf einmal: Wer schon fragt oder packt, hält alle anderen auf
+        List<Stadt.Nachbar> fragt = new ArrayList<>(drei(30));
+        fragt.set(0, fragt.getFirst().fragtNachUmzug(HEUTE.minusDays(1)));
+        assertTrue(umzug(fragt, 3, null, null, 100, id -> false).isEmpty());
+        List<Stadt.Nachbar> packt = new ArrayList<>(drei(30));
+        packt.set(0, packt.getFirst().ziehtAus(HEUTE.plusDays(1)));
+        assertTrue(umzug(packt, 3, null, null, 100, id -> false).isEmpty());
+    }
+
+    @Test
+    void whoWasAskedToStayStaysAndExceptionsAreKept() {
+        List<Stadt.Nachbar> l = new ArrayList<>(drei(30));
+        l.set(0, l.get(0).bleibtBis(HEUTE));            // bleibt bis heute: noch nicht wieder dran
+        l.set(1, l.get(1).bleibtBis(HEUTE.minusDays(1))); // vorbei: darf wieder fragen
+        for (int i = 0; i < 40; i++) {
+            Optional<Stadt.Nachbar> n = Nachbarschaft.umzugWaehlen(l, 3, null, null, HEUTE, 14, 10, 100,
+                    id -> id.equals("c"), new SplittableRandom(i));
+            assertEquals("b", n.orElseThrow().id());
+        }
+    }
+
+    @Test
+    void movingNeighboursKeepTheirWord() {
+        Stadt.Nachbar n = new Stadt.Nachbar("a", 0, HEUTE).mitSpruch("famos");
+        assertTrue(n.fragtNachUmzug(HEUTE).fragt());
+        assertEquals("famos", n.fragtNachUmzug(HEUTE).ziehtAus(HEUTE.plusDays(1)).spruch());
+        assertFalse(n.fragtNachUmzug(HEUTE).ziehtAus(HEUTE.plusDays(1)).fragt());
+        assertFalse(n.fragtNachUmzug(HEUTE).bleibtBis(HEUTE.plusDays(30)).fragt());
+        assertFalse(n.fragt());
+    }
+
+    // ---- Lieblingswörter -------------------------------------------------------------------------
+
+    @Test
+    void wordSuggestionsAreThreeNewWords() {
+        List<String> liste = List.of("hui", "holla", "juchhu", "tralala", "knorke", "dufte");
+        for (int i = 0; i < 60; i++) {
+            List<String> neu = Nachbarschaft.vorschlaege(liste, "mampf", "mampf", new SplittableRandom(i));
+            assertEquals(3, neu.size());
+            assertEquals(3, Set.copyOf(neu).size(), "drei verschiedene: " + neu);
+            assertTrue(liste.containsAll(neu), "nur aus der Liste: " + neu);
+            // Mit beigebrachtem Wort: das aktuelle fehlt, und das eigene ist als drittes wieder dabei
+            List<String> zurueck = Nachbarschaft.vorschlaege(liste, "mampf", "hui", new SplittableRandom(i));
+            assertEquals(3, Set.copyOf(zurueck).size(), "drei verschiedene: " + zurueck);
+            assertFalse(zurueck.contains("hui"), "das aktuelle Wort braucht man nicht noch einmal");
+            assertEquals("mampf", zurueck.get(2));
+        }
+        // Selbst mit fast leerer Liste gibt es drei Antworten
+        assertEquals(3, Nachbarschaft.vorschlaege(List.of("hui"), "mampf", "mampf", new SplittableRandom(1)).size());
+        assertEquals(3, Nachbarschaft.vorschlaege(List.of(), "mampf", "mampf", new SplittableRandom(1)).size());
+    }
+
+    // ---- Erinnerungen ----------------------------------------------------------------------------
+
+    @Test
+    void memoriesAlwaysCarryTheDefiniteArticle() {
+        assertEquals("den Hecht", Erinnerungen.bestimmt("einen Hecht"));
+        assertEquals("die Mohnblume", Erinnerungen.bestimmt("eine Mohnblume"));
+        assertEquals("das Ei", Erinnerungen.bestimmt("ein Ei"));
+        assertEquals("die Süßbeeren", Erinnerungen.bestimmt("ein paar Süßbeeren"));
+        ItemDef hecht = new ItemDef("hecht", "Hecht", Genus.M, ItemDef.Gruppe.FISCH, 300, 16, "");
+        assertEquals("den Hecht", Erinnerungen.geschenk(Optional.of(hecht), "minecraft:cod", Geschmack.Art.FISCH));
+        assertEquals("den Diamanten", Erinnerungen.geschenk(Optional.empty(), "minecraft:diamond", Geschmack.Art.SCHMUCK));
+        assertEquals("die Wolle", Erinnerungen.geschenk(Optional.empty(), "minecraft:pink_wool", Geschmack.Art.STOFF));
+        assertEquals("den Setzling", Erinnerungen.geschenk(Optional.empty(), "minecraft:cherry_sapling", Geschmack.Art.PFLANZE));
+        assertEquals("das Funkelding", Erinnerungen.geschenk(Optional.empty(), "minecraft:raw_gold", Geschmack.Art.SCHMUCK));
+        // Alles, was als Wunsch vorkommt, und alle festen Texte
+        for (Wunsch w : Wunsch.ALLTAG) {
+            String t = Erinnerungen.geschenk(Optional.empty(), w.key(), Geschmack.Art.SONSTIGES);
+            assertTrue(t.matches("(den|die|das) \\S.*"), w.key() + ": " + t);
+        }
+        for (String t : Erinnerungen.bekannteTexte()) assertTrue(t.matches("(den|die|das) \\S.*"), t);
+    }
+
+    @Test
+    void memoriesAreToldFromTheNextDayForTwoWeeks() {
+        Spielstand.Erinnerung e = new Spielstand.Erinnerung("geschenk", "den Hecht", HEUTE);
+        assertFalse(Erinnerungen.erzaehlbar(e, HEUTE), "nicht schon am selben Tag");
+        assertTrue(Erinnerungen.erzaehlbar(e, HEUTE.plusDays(1)));
+        assertTrue(Erinnerungen.erzaehlbar(e, HEUTE.plusDays(Erinnerungen.FRISCH_TAGE)));
+        assertFalse(Erinnerungen.erzaehlbar(e, HEUTE.plusDays(Erinnerungen.FRISCH_TAGE + 1)));
+        assertFalse(Erinnerungen.erzaehlbar(null, HEUTE));
     }
 }

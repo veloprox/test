@@ -140,7 +140,8 @@ class PostTest {
         laengste.put("stadt", "Pfotenhain");
         laengste.put("jahr", "2026");
         laengste.put("datum", "30. September");
-        laengste.put("spruch", "Schätzchen");
+        laengste.put("spruch", "papperlapapp"); // so lang darf ein beigebrachtes Wort werden
+        laengste.put("neue_stadt", "Allerschönstes Wiese");
         laengste.put("nachbar", "Mathilda");
         laengste.put("runden", "um 7, um 9, um 11, um 13, um 16 und um 18 Uhr");
         laengste.put("runden_sonntag", "um 11 und um 13 Uhr");
@@ -162,9 +163,16 @@ class PostTest {
                 assertTrue(voll.titel().length() <= Brief.TITEL_MAX, e.getKey() + ": Titel zu lang: " + voll.titel());
             }
         }
-        for (String c : Set.of("gemuetlich", "sportlich", "grummelig", "schick", "froehlich", "fuersorglich")) {
-            for (String anlass : List.of("dank", "antwort", "geburtstag", "fest.geschenketag")) {
+        for (String c : Set.of("gemuetlich", "sportlich", "grummelig", "schick", "froehlich", "fuersorglich",
+                "vertraeumt", "neugierig")) {
+            for (String anlass : List.of("dank", "antwort", "geburtstag", "fest.geschenketag", "abschied", "postkarte")) {
                 assertTrue(v.hatBewohner(c, anlass), c + " braucht einen Brief für " + anlass);
+            }
+            for (BriefVorlagen.Vorlage f : v.alle().get("bewohner." + c + ".abschied")) {
+                assertEquals(BriefVorlagen.LIEBLINGSMOEBEL, f.geschenk(), c + ": Zum Abschied gibt es das Lieblingsmöbel");
+            }
+            for (BriefVorlagen.Vorlage f : v.alle().get("bewohner." + c + ".postkarte")) {
+                assertTrue((f.titel() + String.join(" ", f.seiten())).contains("{neue_stadt}"), c + ": Postkarte ohne {neue_stadt}");
             }
         }
         for (String anlass : List.of("willkommen", "geburtstag", "fest.neujahr", "fest.laternenfest")) {
@@ -183,6 +191,11 @@ class PostTest {
                 if (g.isEmpty()) continue;
                 if (g.equals(BriefVorlagen.DANKESCHOEN)) {
                     assertTrue(e.getKey().startsWith("bewohner."), e.getKey() + ": dankeschoen gibt es nur bei Nachbarn");
+                    continue;
+                }
+                if (g.equals(BriefVorlagen.LIEBLINGSMOEBEL)) {
+                    assertTrue(e.getKey().startsWith("bewohner.") && e.getKey().endsWith(".abschied"),
+                            e.getKey() + ": das Lieblingsmöbel kommt nur mit dem Abschiedsbrief");
                     continue;
                 }
                 String[] t = g.split("\\s+");

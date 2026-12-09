@@ -100,6 +100,33 @@ class SpielstandTest {
         assertFalse(t.beziehung("knorz").heuteGeschrieben(heute.plusDays(1)));
     }
 
+    /** Woran sich ein Nachbar erinnert und wann er zuletzt nach einem neuen Wort gefragt hat. */
+    @Test
+    void memoriesAndWordQuestionsSurviveSaving() throws Exception {
+        UUID id = UUID.randomUUID();
+        LocalDate heute = LocalDate.of(2026, 12, 8);
+        Spielstand s = new Spielstand(id, "x");
+        assertNull(s.beziehung("tau").erinnerung());
+        s.beziehung("tau").erinnern(new Spielstand.Erinnerung("geschenk", "den Riesenzackenbarsch", heute));
+        s.beziehung("tau").erinnern(new Spielstand.Erinnerung("wunsch", "die Süßbeeren", heute.plusDays(1)));
+        s.beziehung("tau").spruchGefragt(heute);
+        s.beziehung("linse").erinnern(new Spielstand.Erinnerung("geschenk", "das Herz des Meeres", heute));
+        s.beziehung("linse").vergessen();
+
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(s.toYaml().saveToString());
+        Spielstand t = Spielstand.from(id, y);
+        assertEquals(new Spielstand.Erinnerung("wunsch", "die Süßbeeren", heute.plusDays(1)), t.beziehung("tau").erinnerung(),
+                "nur die letzte Erinnerung zählt");
+        assertEquals(heute, t.beziehung("tau").spruchGefragt());
+        assertNull(t.beziehung("linse").erinnerung(), "Erzähltes ist vergessen");
+        assertNull(t.beziehung("linse").spruchGefragt());
+
+        // Kaputte Erinnerungen werden übersprungen
+        y.set("beziehung.tau.erinnerung.tag", "gestern");
+        assertNull(Spielstand.from(id, y).beziehung("tau").erinnerung());
+    }
+
     @Test
     void furnitureCatalogSurvivesSaving() throws Exception {
         UUID id = UUID.randomUUID();

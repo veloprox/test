@@ -70,6 +70,75 @@ class StadtTest {
         assertEquals(tag, Stadt.datum("2026-12-08"));
     }
 
+    /** Lieblingswort, Umzugsfrage, Zusage und „Bleib doch!“ hängen am Nachbarn und überstehen das Speichern. */
+    @Test
+    void neighbourWordsAndMovesSurviveSaving() throws Exception {
+        Stadt s = stadt(Stadt.Tor.OFFEN);
+        LocalDate tag = LocalDate.of(2026, 12, 8);
+        s.einziehen(new Stadt.Nachbar("wolke", 0, tag).mitSpruch("potztausend"));
+        s.einziehen(new Stadt.Nachbar("linse", 1, tag));
+        s.einziehen(new Stadt.Nachbar("knorz", 2, tag));
+        assertTrue(s.aendern("linse", n -> n.fragtNachUmzug(tag.plusDays(20))));
+        assertTrue(s.aendern("knorz", n -> n.bleibtBis(tag.plusDays(50))));
+        assertFalse(s.aendern("gibtsnicht", n -> n.mitSpruch("hui")), "wer hier nicht wohnt, ändert sich nicht");
+
+        Stadt.Nachbar linse = s.nachbar("linse").orElseThrow();
+        assertTrue(linse.fragt());
+        assertEquals(tag, linse.seit(), "Ändern lässt Grundstück und Einzugstag, wie sie sind");
+        Stadt.Nachbar zieht = linse.ziehtAus(tag.plusDays(21));
+        assertFalse(zieht.fragt(), "nach der Zusage wird nicht mehr gefragt");
+        assertNull(zieht.umzug());
+        assertEquals(tag.plusDays(21), zieht.auszug());
+        assertNull(linse.bleibtBis(tag.plusDays(40)).umzug(), "„Bleib doch!“ beendet die Frage");
+        assertEquals("potztausend", s.nachbar("wolke").orElseThrow().fragtNachUmzug(tag).spruch(), "das Wort bleibt");
+
+        YamlConfiguration y = new YamlConfiguration();
+        y.set("nachbarn", s.nachbarnAlsListe());
+        YamlConfiguration z = new YamlConfiguration();
+        z.loadFromString(y.saveToString());
+        assertEquals(s.nachbarn(), Stadt.nachbarnAusListe(z.getMapList("nachbarn"), tag));
+        assertFalse(s.nachbarnAlsListe().get(2).containsKey("spruch"), "ohne beigebrachtes Wort kein Eintrag");
+        // Ein leeres Wort heißt: das eigene
+        assertNull(Stadt.nachbarnAusListe(List.of(Map.of("id", "tau", "grundstueck", 0, "spruch", " ")), tag)
+                .getFirst().spruch());
+    }
+
+    /** Wer auszieht, wird eine Weile gemerkt, mit neuem Zuhause und dem Wort, das hier beigebracht war. */
+    @Test
+    void movesOutAreRememberedForAWhile() throws Exception {
+        Stadt s = stadt(Stadt.Tor.OFFEN);
+        LocalDate tag = LocalDate.of(2026, 12, 8);
+        assertEquals(Map.of(), s.umzuegeAlsMap(), "ohne Umzüge nichts zu speichern");
+        s.ausgezogen("tau", tag.plusDays(2));
+        s.einziehen(new Stadt.Nachbar("fibel", 0, tag).mitSpruch("famos"));
+        s.ausziehen("fibel");
+        s.ausgezogen("fibel", tag.plusDays(30), "famos");
+        s.neuesZuhause("fibel", "Kleeheim");
+        s.neuesZuhause("gibtsnicht", "Kleeheim");
+        s.umzugGeprueft(tag.plusDays(30));
+        assertEquals(tag.plusDays(30), s.letzterAuszug());
+        assertEquals(new Stadt.Ehemalig(tag.plusDays(30), "Kleeheim", "famos"), s.ehemalige().get("fibel"));
+        assertEquals(new Stadt.Ehemalig(tag.plusDays(2), null), s.ehemalige().get("tau"));
+        assertEquals(2, s.ehemalige().size());
+
+        YamlConfiguration y = new YamlConfiguration();
+        y.createSection("umzuege", s.umzuegeAlsMap());
+        YamlConfiguration z = new YamlConfiguration();
+        z.loadFromString(y.saveToString());
+        Stadt t = stadt(Stadt.Tor.OFFEN);
+        t.umzuegeLaden(StadtService.alsMap(z.getConfigurationSection("umzuege")));
+        assertEquals(s.ehemalige(), t.ehemalige());
+        assertEquals(tag.plusDays(30), t.letzterAuszug());
+        assertEquals(tag.plusDays(30), t.umzugGeprueft());
+
+        // Nach einer Weile wird vergessen, wer hier gewohnt hat
+        t.ehemaligeAufraeumen(tag.plusDays(40), 30);
+        assertEquals(Set.of("fibel"), t.ehemalige().keySet());
+        t.umzuegeLaden(null);
+        assertEquals(Map.of(), t.ehemalige());
+        assertNull(t.letzterAuszug());
+    }
+
     @Test
     void namesFromPlayerNamesAreAlwaysValid() {
         assertEquals("Fuchshain", Stadt.vorschlag("Fuchs_42"));

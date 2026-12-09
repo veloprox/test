@@ -111,6 +111,21 @@ bewohner:
   einzug-alle-tage: 2
   # Höchstens so viele Nachbarn pro Stadt (0 bis 6; jede Stadt hat 5 oder 6 Grundstücke)
   hoechstens: 6
+  # Weiterziehen: In einer vollen Stadt möchte ab und zu jemand in eine andere Stadt umziehen, damit
+  # auch einmal Neue kommen. Der Nachbar fragt die Gründer:in beim nächsten Gespräch und geht nur mit
+  # Zustimmung; nach „Bleib bitte hier!“ bleibt alles, wie es ist. Wer geht, schickt einen
+  # Abschiedsbrief mit dem Lieblingsmöbel und eine Postkarte, sobald sich in einer anderen Stadt
+  # ein neues Zuhause findet.
+  umzug:
+    aktiv: true
+    # Frühestens so viele Tage nach dem Einzug denkt jemand ans Weiterziehen
+    ab-tagen: 14
+    # So viele Tage Ruhe nach jedem Ein- oder Auszug
+    pause-tage: 10
+    # Danach die Chance pro Tag (in Prozent), dass jemand fragen möchte
+    chance: 25
+    # So lange fragt niemand erneut, den man gebeten hat zu bleiben (Tage)
+    bleiben-tage: 30
 
 haus:
   # Was Bruno für jede Ausbaustufe verlangt, in Eicheln. Bezahlt wird mit einem Kredit ohne Zinsen,

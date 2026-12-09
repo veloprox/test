@@ -1,4 +1,4 @@
-# Sportliche Nachbarn (Flitz, Kora): immer in Bewegung, laut, ehrgeizig, ehrlich begeistert.
+# Sportliche Nachbarn (Flitz, Kora, Kraxl): immer in Bewegung, laut, ehrgeizig, ehrlich begeistert.
 # Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
 
 bewohner.sportlich.kennenlernen:
@@ -212,7 +212,7 @@ bewohner.sportlich.wunsch.fertig:
   seiten:
     - text: "Ist das {wunsch}? Wahnsinn, du hast es geschafft! Neuer Rekord!"
       aktion: bewohner:wunsch-abgeben
-    - "Hier, {belohnung} {eichel}! Du bist ein echter Champion, {spruch}! {stern}"
+    - "Hier, {belohnung} {eichel}! Das war Weltklasse, {spruch}! {stern}"
   danach: bewohner.sportlich.fragen.noch
 
 bewohner.sportlich.freunde:
@@ -233,3 +233,73 @@ bewohner.sportlich.schlaf:
 bewohner.sportlich.schlaf.2:
   seiten:
     - "Hmm … wer da? {spieler}? Psst, ich lade gerade meine Muskeln auf. Morgen früh wieder, ja? Zzz …"
+
+# ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
+
+bewohner.sportlich.erinnerung.geschenk:
+  seiten:
+    - "Hey {spieler}! Weißt du, dass ich für {erinnerung} von neulich drei Extrarunden gelaufen bin? Vor lauter Freude, {spruch}! {herz}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.erinnerung.wunsch:
+  seiten:
+    - "Seit du mir {erinnerung} gebracht hast, laufe ich meine Runden noch schneller. Du bringst mir Glück, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.spruch.frage:
+  seiten:
+    - "Hey {spieler}, ich brauch ein neues Lieblingswort! Mein altes ist schon ganz außer Puste."
+    - text: "Welches nehm ich? Schnell, schnell!"
+      auswahl:
+        - text: "„{vorschlag_eins}“"
+          aktion: bewohner:spruch eins
+        - text: "„{vorschlag_zwei}“"
+          aktion: bewohner:spruch zwei
+        - text: "„{vorschlag_drei}“"
+          aktion: bewohner:spruch drei
+        - text: "Bleib bei deinem!"
+          weiter: bewohner.sportlich.spruch.behalten
+
+bewohner.sportlich.spruch.neu:
+  seiten:
+    - "„{spruch}“! Das hat Schwung! Das ruf ich gleich bei meiner nächsten Runde, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.spruch.behalten:
+  seiten:
+    - "Okay! Ein Siegerwort wechselt man nicht aus. „{spruch}“ bleibt!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.umzug.frage:
+  seiten:
+    - "{spieler}, ich muss mit dir reden. Ich bin hier jeden Weg schon hundertmal gelaufen. Jeden!"
+    - "Ich glaube, ich brauche eine neue Strecke. Ich würde gern weiterziehen. Aber nur, wenn du einverstanden bist."
+    - text: "Was sagst du?"
+      auswahl:
+        - text: "Bleib bitte hier!"
+          aktion: bewohner:bleiben
+        - text: "Lauf ruhig los!"
+          aktion: bewohner:umziehen
+        - text: "Ich muss nachdenken."
+          aktion: bewohner:nachdenken
+
+bewohner.sportlich.umzug.bleiben:
+  seiten:
+    - "Du willst, dass ich bleibe? Dann lauf ich die Wege eben rückwärts! Neue Herausforderung, {spruch}! {herz}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.umzug.gehen:
+  seiten:
+    - "Danke, {spieler}! Morgen geht's los. Ich pack nur das Nötigste: Laufschuhe, Ersatzlaufschuhe und Ersatz-Ersatzlaufschuhe."
+    - "Ich schreib dir von meiner neuen Strecke. {meine_stadt} bleibt mein Heimstadion, {spruch}!"
+
+bewohner.sportlich.umzug.spaeter:
+  seiten:
+    - "Klar! Lass dir Zeit. Ich lauf solange ein paar Runden, {spruch}."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.umzug.packen:
+  seiten:
+    - "Kisten tragen ist super Training! Ich hab schon zwanzig geschleppt. Die meisten zweimal, weil ich sie falsch beschriftet hab."
+    - "Morgen geht's los. Danke für alles, {spieler}. Das war eine Weltklasse-Zeit, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch

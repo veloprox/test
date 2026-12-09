@@ -130,4 +130,9 @@ public record Moebel(String id, int nr, String name, Genus genus, String set, in
     public String mitArtikelAkk() {
         return genus.einen() + " " + name;
     }
+
+    /** "dem Ohrensessel", "der Stehlampe" (Dativ, z. B. nach "auf"). */
+    public String mitArtikelDat() {
+        return genus.dem() + " " + name;
+    }
 }

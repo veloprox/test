@@ -13,18 +13,23 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiFunction;
 
 /** Alle Charaktere und Nachbarn aus bewohner.yml. */
 public final class BewohnerKatalog {
 
     public static final Set<String> STIMMEN = Set.of("piepsig", "hell", "mittel", "tief", "rau");
+    /** Längstes Lieblingswort, das man einem Nachbarn beibringen kann (Zeichen). */
+    public static final int SPRUCH_MAX = 12;
 
     private final Map<String, Charakter> charaktere;
     private final Map<String, Bewohner> bewohner;
+    private final List<String> sprueche;
 
-    private BewohnerKatalog(Map<String, Charakter> charaktere, Map<String, Bewohner> bewohner) {
+    private BewohnerKatalog(Map<String, Charakter> charaktere, Map<String, Bewohner> bewohner, List<String> sprueche) {
         this.charaktere = charaktere;
         this.bewohner = bewohner;
+        this.sprueche = sprueche;
     }
 
     public static BewohnerKatalog laden(YamlConfiguration y, List<String> probleme) {
@@ -45,13 +50,26 @@ public final class BewohnerKatalog {
                         probleme.add("charaktere." + id + ".dankeschoen: \"" + d + "\" (MATERIAL oder MATERIAL menge)");
                     }
                 }
+                double gehen = c.getDouble("gehen", Charakter.GEHEN_STANDARD);
+                if (gehen < Charakter.GEHEN_MIN || gehen > Charakter.GEHEN_MAX) {
+                    probleme.add("charaktere." + id + ".gehen: " + gehen + " (" + Charakter.GEHEN_MIN + " bis "
+                            + Charakter.GEHEN_MAX + ")");
+                }
+                String regen = c.getString("regen", "draussen");
+                if (!regen.equals("draussen") && !regen.equals("drinnen")) {
+                    probleme.add("charaktere." + id + ".regen: " + regen + " (draussen oder drinnen)");
+                }
+                String zeichen = c.getString("zeichen", "keins");
+                if (!Charakter.ZEICHEN.contains(zeichen)) {
+                    probleme.add("charaktere." + id + ".zeichen: " + zeichen + " (" + String.join(", ", Charakter.ZEICHEN) + ")");
+                }
                 ch.put(id, new Charakter(id, c.getString("name", id), von, bis,
                         gewichte(c.getConfigurationSection("orte"), Charakter.ORTE, "charaktere." + id + ".orte", probleme),
                         arten(c.getStringList("mag"), "charaktere." + id + ".mag", probleme),
                         arten(c.getStringList("mag-nicht"), "charaktere." + id + ".mag-nicht", probleme),
                         gewichte(c.getConfigurationSection("wuensche"), Charakter.WUNSCH_ARTEN, "charaktere." + id + ".wuensche", probleme),
                         c.getString("hobby", "minecraft:flower_pot"), List.copyOf(c.getStringList("dankeschoen")),
-                        List.copyOf(c.getStringList("gedanken"))));
+                        List.copyOf(c.getStringList("gedanken")), gehen, regen.equals("drinnen"), zeichen));
             }
         }
         Map<String, Bewohner> bw = new LinkedHashMap<>();
@@ -83,12 +101,43 @@ public final class BewohnerKatalog {
                         probleme.add(pfad + ".geburtstag: \"MM-TT\" erwartet, z. B. \"04-23\" (" + g + ")");
                     }
                 }
+                String moebel = moebelId(b.getString("moebel"), pfad + ".moebel", probleme);
+                String sockel = moebelId(b.getString("sockel"), pfad + ".sockel", probleme);
+                if (sockel != null && moebel == null) {
+                    probleme.add(pfad + ".sockel: ohne Lieblingsmöbel (moebel) gibt es nichts, was darauf steht");
+                    sockel = null;
+                }
                 bw.put(id, new Bewohner(id, b.getString("name", id), b.getString("art", ""), c, farbe, stimme,
                         (float) b.getDouble("tonhoehe", 1.0), (float) b.getDouble("tempo", 1.0), b.getBoolean("schmal"),
-                        b.getString("spruch", ""), dach, wand, teppich, geburtstag));
+                        b.getString("spruch", ""), dach, wand, teppich, geburtstag, moebel, sockel));
             }
         }
-        return new BewohnerKatalog(Map.copyOf(ch), java.util.Collections.unmodifiableMap(bw));
+        List<String> sprueche = new ArrayList<>();
+        for (String w : y.getStringList("sprueche")) {
+            String wort = w.trim();
+            if (!gueltigerSpruch(wort)) {
+                probleme.add("sprueche: \"" + w + "\" (Buchstaben, höchstens " + SPRUCH_MAX + " Zeichen)");
+            } else if (sprueche.contains(wort)) {
+                probleme.add("sprueche: \"" + w + "\" steht doppelt da");
+            } else {
+                sprueche.add(wort);
+            }
+        }
+        return new BewohnerKatalog(Map.copyOf(ch), java.util.Collections.unmodifiableMap(bw), List.copyOf(sprueche));
+    }
+
+    /** Ein Lieblingswort zum Beibringen: Buchstaben (auch mit Leerzeichen oder Bindestrich), nicht zu lang. */
+    public static boolean gueltigerSpruch(String wort) {
+        return wort != null && wort.length() >= 2 && wort.length() <= SPRUCH_MAX
+                && wort.matches("[\\p{L}]+(?:[ -][\\p{L}]+)*");
+    }
+
+    /** Eine Möbel-ID (ob es das Möbel gibt, prüft das Plugin beim Start gegen moebel.yml). */
+    private static String moebelId(String wert, String pfad, List<String> probleme) {
+        if (wert == null || wert.isBlank()) return null;
+        if (wert.matches("[a-z0-9_]+")) return wert;
+        probleme.add(pfad + ": eine Möbel-ID aus moebel.yml erwartet (" + wert + ")");
+        return null;
     }
 
     private static String auswahl(String wert, List<String> erlaubt, String pfad, List<String> probleme) {
@@ -123,6 +172,23 @@ public final class BewohnerKatalog {
         return s;
     }
 
+    /**
+     * Prüft die Lieblingsmöbel gegen moebel.yml (die der Katalog selbst nicht kennt). Was nicht passt, kommt
+     * in die Probleme und wird gestrichen: Der Nachbar zieht dann ohne Lieblingsmöbel ein.
+     *
+     * @param pruefung Möbel-ID und Sockel (oder null) → Fehler, leer = passt
+     * @return der Katalog mit den Nachbarn, deren Lieblingsmöbel passt oder die keins haben
+     */
+    public BewohnerKatalog lieblingsmoebelPruefen(BiFunction<String, String, List<String>> pruefung, List<String> probleme) {
+        Map<String, Bewohner> bw = new LinkedHashMap<>();
+        for (Bewohner b : bewohner.values()) {
+            List<String> fehler = b.moebel() == null ? List.of() : pruefung.apply(b.moebel(), b.sockel());
+            fehler.forEach(f -> probleme.add(b.id() + ".moebel: " + f));
+            bw.put(b.id(), fehler.isEmpty() ? b : b.ohneLieblingsmoebel());
+        }
+        return new BewohnerKatalog(charaktere, java.util.Collections.unmodifiableMap(bw), sprueche);
+    }
+
     public Optional<Bewohner> bewohner(String id) {
         return Optional.ofNullable(bewohner.get(id));
     }
@@ -141,13 +207,18 @@ public final class BewohnerKatalog {
         return charaktere;
     }
 
-    /** Für die Liste im Befehl: "Brösel (Bär, gemütlich)". */
+    /** Lieblingswörter, die man Nachbarn beibringen kann (bewohner.yml: sprueche). */
+    public List<String> sprueche() {
+        return sprueche;
+    }
+
     /** "Brösel", "Brösel und Flitz", "Brösel, Flitz und Viola". */
     public static String aufzaehlung(List<String> namen) {
         if (namen.size() <= 1) return String.join("", namen);
         return String.join(", ", namen.subList(0, namen.size() - 1)) + " und " + namen.getLast();
     }
 
+    /** Für die Liste im Befehl: "Brösel (Bär, gemütlich)". */
     public static String kurz(Bewohner b) {
         return b.name() + " (" + b.art() + ", " + b.charakter().name() + ")";
     }

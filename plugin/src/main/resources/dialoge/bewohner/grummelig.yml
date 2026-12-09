@@ -1,4 +1,4 @@
-# Grummelige Nachbarn (Knorz, Hedda): brummig, knapp, misstrauisch, im Herzen weich wie Butter.
+# Grummelige Nachbarn (Knorz, Hedda, Scholle): brummig, knapp, misstrauisch, im Herzen weich wie Butter.
 # Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
 
 bewohner.grummelig.kennenlernen:
@@ -233,3 +233,73 @@ bewohner.grummelig.schlaf:
 bewohner.grummelig.schlaf.2:
   seiten:
     - "Ich schlafe. Sieht man doch. Morgen, {spieler}. MORGEN. Zzz …"
+
+# ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
+
+bewohner.grummelig.erinnerung.geschenk:
+  seiten:
+    - "Hm. {spieler}. Ich hab nachgedacht. Über {erinnerung} von neulich. … War gut. Sehr gut sogar. So. Mehr sag ich nicht, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.erinnerung.wunsch:
+  seiten:
+    - "Seit du mir {erinnerung} gebracht hast, hab ich kaum noch gegrummelt. Fast gar nicht. … Erzähl das bloß niemandem, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.spruch.frage:
+  seiten:
+    - "Hör mal. {nachbar} sagt, ich sag immer dasselbe. Unverschämtheit."
+    - text: "… Na gut. Such mir ein anderes Wort aus. Aber was Vernünftiges."
+      auswahl:
+        - text: "„{vorschlag_eins}“"
+          aktion: bewohner:spruch eins
+        - text: "„{vorschlag_zwei}“"
+          aktion: bewohner:spruch zwei
+        - text: "„{vorschlag_drei}“"
+          aktion: bewohner:spruch drei
+        - text: "Bleib bei deinem!"
+          weiter: bewohner.grummelig.spruch.behalten
+
+bewohner.grummelig.spruch.neu:
+  seiten:
+    - "„{spruch}“. Hm. Ungewohnt. … Gefällt mir. Sag's aber keinem, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.spruch.behalten:
+  seiten:
+    - "Richtig so. „{spruch}“ hat noch nie jemandem geschadet. Bleibt, wie es ist."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.umzug.frage:
+  seiten:
+    - "{spieler}. Ich muss was loswerden. Es ist mir hier in letzter Zeit zu … zu nett. Alle grüßen dauernd."
+    - "Ich überlege weiterzuziehen. Irgendwohin, wo es ruhiger ist. Aber nur, wenn du nichts dagegen hast."
+    - text: "Also?"
+      auswahl:
+        - text: "Bleib bitte hier!"
+          aktion: bewohner:bleiben
+        - text: "Such dir deine Ruhe."
+          aktion: bewohner:umziehen
+        - text: "Ich muss nachdenken."
+          aktion: bewohner:nachdenken
+
+bewohner.grummelig.umzug.bleiben:
+  seiten:
+    - "Hmpf. Du willst also, dass ich bleibe. … Na gut. Wenn's sein muss. … Danke, {spruch}. {herz}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.umzug.gehen:
+  seiten:
+    - "Gut. Morgen pack ich. Viel hab ich ja nicht. Ein paar Steine. Ein paar Fossilien. Ein paar Erinnerungen."
+    - "Ich schreib dir. Vielleicht. Bestimmt. … {meine_stadt} war gar nicht so übel, {spruch}."
+
+bewohner.grummelig.umzug.spaeter:
+  seiten:
+    - "Hm. Denk nach. Aber nicht zu lange. Ich mag kein Warten, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.umzug.packen:
+  seiten:
+    - "Was ist? Ich packe. Siehst du doch."
+    - "… Morgen bin ich weg. Danke. Für alles. Jetzt geh, bevor ich noch sentimental werde, {spruch}."
+  danach: bewohner.grummelig.fragen.noch

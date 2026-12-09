@@ -1,6 +1,7 @@
 package dev.pfotenhain;
 
 import dev.pfotenhain.befehl.PfoteCommand;
+import dev.pfotenhain.bewohner.Bewohner;
 import dev.pfotenhain.bewohner.BewohnerKatalog;
 import dev.pfotenhain.bewohner.BewohnerService;
 import dev.pfotenhain.dialog.Dialog;
@@ -105,12 +106,14 @@ import java.util.Optional;
 /** Pfotenhain – gemütliches Dorfleben für Paper 26.3/26.4, Java und Bedrock. */
 public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
-    private static final List<String> DEFAULT_DIALOGS = List.of("dialoge/mira.yml", "dialoge/kiko_momo.yml",
+    /** Alle Dialogdateien im Plugin (der Test prüft, dass keine fehlt). */
+    static final List<String> DEFAULT_DIALOGS = List.of("dialoge/mira.yml", "dialoge/kiko_momo.yml",
             "dialoge/rowan.yml", "dialoge/otto.yml", "dialoge/juniper.yml", "dialoge/nebenfiguren.yml",
             "dialoge/tamsin.yml", "dialoge/bewohner/gemuetlich.yml", "dialoge/bewohner/sportlich.yml",
             "dialoge/bewohner/grummelig.yml", "dialoge/bewohner/schick.yml", "dialoge/bewohner/froehlich.yml",
-            "dialoge/bewohner/fuersorglich.yml");
-    private static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml",
+            "dialoge/bewohner/fuersorglich.yml", "dialoge/bewohner/vertraeumt.yml", "dialoge/bewohner/neugierig.yml");
+    /** Weitere Dateien für den Datenordner (auch in FESTE von tools/inhalte_fassungen.py). */
+    static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml",
             "briefe.yml", "feste.yml", "projekte.yml", "moebel.yml");
     /** Geyser-Zuordnungen im Plugin (Gegenstände und Möbel-Blöcke für Bedrock). */
     private static final List<String> GEYSER = List.of("pfotenhain_items.json", "pfotenhain_moebel.json");
@@ -289,6 +292,40 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         // Möbel und Bauprojekte kommen sich nicht in die Quere
         moebel.baustelle(projekte::baustelleOderBauwerk);
         projekte.moebelImWeg(moebel::geschuetzt);
+        // Lieblingsmöbel in den Häuschen der Nachbarn, Abschiedsbriefe und Postkarten beim Umzug
+        moebel.nachbarNamen(id -> bewohner.katalog().bewohner(id).map(Bewohner::name).orElse(id));
+        bewohner.lieblingsmoebel(new BewohnerService.Lieblingsmoebel() {
+            @Override
+            public void aufstellen(Stadt s, int grundstueck, Bewohner b) {
+                if (b.moebel() == null) { // keins (mehr) in bewohner.yml: was noch von früher dasteht, kommt weg
+                    if (!s.einrichtung().vonNachbar(b.id()).isEmpty()) moebel.nachbarMoebelAbbauen(s, b.id());
+                    return;
+                }
+                moebel.nachbarMoebelAufstellen(s, staedte.nachbarMoebelPlatz(s, grundstueck), StadtService.NACHBAR_MOEBEL_DREHUNG,
+                        b.id(), b.moebel(), b.sockel());
+            }
+
+            @Override
+            public void abbauen(Stadt s, String nachbar) {
+                moebel.nachbarMoebelAbbauen(s, nachbar);
+            }
+
+            @Override
+            public boolean licht(Stadt s, Bewohner b, boolean an) {
+                return moebel.nachbarLicht(s, b.id(), an);
+            }
+        });
+        bewohner.umzugsPost(new BewohnerService.UmzugsPost() {
+            @Override
+            public void abschied(Stadt alt, Bewohner b) {
+                post.abschied(alt, b);
+            }
+
+            @Override
+            public void postkarte(Stadt alt, Bewohner b, Stadt neu) {
+                post.postkarte(alt, b, neu);
+            }
+        });
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
                 new StadtSchutz(staedte, this::eigeneFigur, b -> projekte.istKasse(b) || tafel.istTafel(b)),
@@ -509,6 +546,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private BewohnerKatalog ladeBewohner() {
         List<String> probleme = new ArrayList<>();
         BewohnerKatalog k = BewohnerKatalog.laden(yaml("bewohner.yml"), probleme);
+        // Lieblingsmöbel: Gibt es sie, und passen sie in die Ecke der Häuschen? Sonst ziehen die Nachbarn ohne ein.
+        if (moebelKatalog.groesse() > 0) k = k.lieblingsmoebelPruefen(moebelKatalog::alsLieblingsmoebel, probleme);
         probleme.forEach(p -> getLogger().warning("Bewohner: " + p));
         return k;
     }

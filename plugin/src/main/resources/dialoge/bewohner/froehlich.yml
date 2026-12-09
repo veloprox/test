@@ -1,4 +1,4 @@
-# Fröhliche Nachbarn (Funkel, Wuschel): aufgedreht, begeisterungsfähig, singen und tanzen gern.
+# Fröhliche Nachbarn (Funkel, Wuschel, Quirl): aufgedreht, begeisterungsfähig, singen und tanzen gern.
 # Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
 
 bewohner.froehlich.kennenlernen:
@@ -232,3 +232,73 @@ bewohner.froehlich.schlaf:
 bewohner.froehlich.schlaf.2:
   seiten:
     - "Hmm? Ist schon Morgen? Nein? Dann … zzz … gute Nacht, {spieler} … zzz …"
+
+# ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
+
+bewohner.froehlich.erinnerung.geschenk:
+  seiten:
+    - "{spieler}! Weißt du was? Ich hab heute schon wieder an {erinnerung} von neulich gedacht! Und dann hab ich getanzt! Danke noch mal, {spruch}! {herz}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.erinnerung.wunsch:
+  seiten:
+    - "Seit du mir {erinnerung} gebracht hast, summe ich jeden Morgen ein Danke-Lied! Soll ich es dir vorsingen? Später! {note}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.spruch.frage:
+  seiten:
+    - "{spieler}! Ich hab eine SUPER Idee! Ich brauch ein neues Lieblingswort! Eins, das noch fröhlicher klingt!"
+    - text: "Welches? Welches? Du darfst aussuchen!"
+      auswahl:
+        - text: "„{vorschlag_eins}“"
+          aktion: bewohner:spruch eins
+        - text: "„{vorschlag_zwei}“"
+          aktion: bewohner:spruch zwei
+        - text: "„{vorschlag_drei}“"
+          aktion: bewohner:spruch drei
+        - text: "Bleib bei deinem!"
+          weiter: bewohner.froehlich.spruch.behalten
+
+bewohner.froehlich.spruch.neu:
+  seiten:
+    - "„{spruch}“! „{spruch}“! Ich LIEBE es! Ab jetzt sag ich es immer, {spruch}! {note}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.spruch.behalten:
+  seiten:
+    - "Okay! Mein altes Wort freut sich bestimmt, dass es bleiben darf! „{spruch}“!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.umzug.frage:
+  seiten:
+    - "{spieler}, ich muss dir was sagen. Was Großes! Ich hab hier so viel getanzt, ich kenn jeden Grashalm persönlich!"
+    - "Vielleicht ist es Zeit für eine neue Tanzfläche. Woanders! Aber nur, wenn du einverstanden bist."
+    - text: "Bist du? Bist du?"
+      auswahl:
+        - text: "Bleib bitte hier!"
+          aktion: bewohner:bleiben
+        - text: "Tanz weiter!"
+          aktion: bewohner:umziehen
+        - text: "Ich muss nachdenken."
+          aktion: bewohner:nachdenken
+
+bewohner.froehlich.umzug.bleiben:
+  seiten:
+    - "Du willst, dass ich bleibe?! JUHU! Dann tanze ich eben auf denselben Grashalmen noch mal, {spruch}! {herz}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.umzug.gehen:
+  seiten:
+    - "Danke, {spieler}! Morgen packe ich alles ein! Meine Musikbox, meinen Glitzer, meinen anderen Glitzer!"
+    - "Ich schreib dir ganz bald! Mit Herzchen auf jeder Seite! Ich werde {meine_stadt} so vermissen, {spruch}!"
+
+bewohner.froehlich.umzug.spaeter:
+  seiten:
+    - "Okay! Denk ganz in Ruhe nach! Ich hüpfe solange ein bisschen, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.umzug.packen:
+  seiten:
+    - "Ich packe! Na ja, eigentlich tanze ich mit den Kisten. Aber dabei packe ich auch ein bisschen!"
+    - "Morgen geht's los! Danke für alles, {spieler}! Das war die schönste Zeit überhaupt, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch

@@ -12,6 +12,35 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
+### Version 0.8: Mehr Nachbarn
+
+![Die 24 Nachbarn nach Charakter, von vorn und von hinten](docs/bilder/nachbarn.png)
+
+| Bereich | Was es kann |
+|---|---|
+| **Neue Nachbarn** | Zwölf neue Furry-Nachbarn, zusammen 24. Jeder der sechs bisherigen Charaktere bekommt Zuwachs, und zwei Charaktere sind neu: **verträumt** (schaut in die Wolken, bleibt bis tief in die Nacht wach, freut sich über Musik, Glitzer und Kerzen) und **neugierig** (will wissen, wie alles funktioniert, und freut sich sogar über Krempel aus dem Fluss). Über ihren Köpfen glitzert es oder fliegen Buchstaben, wenn sie nachdenken. |
+| **Lieblingsmöbel** | Jeder Nachbar bringt ein Möbelstück mit, das im Häuschen steht: Brösel einen Ohrensessel, Flitz eine Standuhr, Schnuppe einen Globus auf dem Tisch. Ein Rechtsklick, und es steht im eigenen Möbelkatalog. Lampen gehen aus, solange der Nachbar schläft. |
+| **Erinnerungen** | Nachbarn erzählen noch Tage später von einem Geschenk, über das sie sich sehr gefreut haben, oder von einem erfüllten Wunsch („Ich muss immer noch an den Hecht von neulich denken.“). |
+| **Lieblingswörter** | Ab „gute Freunde“ fragt ein Nachbar ab und zu nach einem neuen Lieblingswort: drei Vorschläge aus einer Liste von 40, oder alles bleibt, wie es ist. Das Wort taucht danach in Gesprächen, Gedanken und Briefen auf. |
+| **Weiterziehen** | Ist die Stadt voll, möchte manchmal jemand weiterziehen. Die Gründer:in entscheidet: bleiben lassen, ziehen lassen oder erst nachdenken. Zum Abschied kommt ein Brief mit dem Lieblingsmöbel, und wer bei jemand anderem ein neues Zuhause findet, schickt eine Postkarte. Das Grundstück wird frei für jemand Neues. |
+
+Die neuen Nachbarn:
+
+| | Nachbar | Charakter |
+|---|---|---|
+| ![](docs/bilder/tuempel.png) | **Tümpel**, Wasserschwein | gemütlich, mit Mandarine auf dem Kopf und Badelatschen |
+| ![](docs/bilder/kraxl.png) | **Kraxl**, Steinbock | sportlich, klettert mit Seil, Gurt und Kreidebeutel |
+| ![](docs/bilder/scholle.png) | **Scholle**, Walross | grummelig, mit Schiffermütze und Gummistiefeln |
+| ![](docs/bilder/fabrice.png) | **Fabrice**, Pinguin | schick, mit Baskenmütze und roter Fliege |
+| ![](docs/bilder/quirl.png) | **Quirl**, Quokka | fröhlich, lacht immer, mit Hibiskusblüte |
+| ![](docs/bilder/salbei.png) | **Salbei**, Koala | fürsorglich, mit Kräuterzweig und Zopfmuster-Strickjacke |
+| ![](docs/bilder/wolke.png) | **Wolke**, Okapi | verträumt, im Wolkenpulli, sagt gern „irgendwann“ |
+| ![](docs/bilder/tau.png) | **Tau**, Axolotl | verträumt, mit rosa Kiemen und Minzpulli |
+| ![](docs/bilder/schnuppe.png) | **Schnuppe**, Fledermaus | verträumt, mit Mond und Sternen auf dem Pulli |
+| ![](docs/bilder/linse.png) | **Linse**, Erdmännchen | neugierig, mit Fernglas und Lupe |
+| ![](docs/bilder/fibel.png) | **Fibel**, Schnabeltier | neugierig, mit Goldbrille und Bleistift |
+| ![](docs/bilder/knobel.png) | **Knobel**, Biber | neugierig, mit Zollstock und Fragezeichen-Pulli |
+
 ### Version 0.7: Eigene Möbel
 
 ![Die 39 Möbel in acht Sets](docs/bilder/moebel.png)
@@ -84,7 +113,7 @@ Die Nachbarn:
 | ![](docs/bilder/knorz.png) | **Knorz**, Nashorn | grummelig, liest viel und gibt es nicht zu |
 | ![](docs/bilder/hedda.png) | **Hedda**, Igel | grummelig, mit Stacheln und Strickjacke |
 | ![](docs/bilder/viola.png) | **Viola**, Katze | schick, mit Perlenkette |
-| ![](docs/bilder/odette.png) | **Odette**, Pudeldame | schick, sagt gern „voilà“ |
+| ![](docs/bilder/odette.png) | **Odette**, Pudel | schick, sagt gern „voilà“ |
 | ![](docs/bilder/funkel.png) | **Funkel**, Eichhörnchen | fröhlich, mit riesigem Buschschwanz |
 | ![](docs/bilder/wuschel.png) | **Wuschel**, Alpaka | fröhlich, im Regenbogen-Poncho |
 | ![](docs/bilder/mathilda.png) | **Mathilda**, Schaf | fürsorglich, strickt für alle |
@@ -135,8 +164,8 @@ Die Figuren:
 | ![](docs/bilder/greta.png) | **Greta**, Gans | Heißluftballon zur Wolkeninsel |
 | ![](docs/bilder/zara.png) | **Zara**, Hyäne | Reisende Händlerin für „fast echte“ Schätze |
 
-Mehr Nachbarn, die Einkaufsstraße Lindengasse, die Wolkeninsel und der Muster-Designer folgen in den
-nächsten Phasen (siehe [docs/PLAN.md](docs/PLAN.md)).
+Die Einkaufsstraße Lindengasse, die Wolkeninsel und der Muster-Designer folgen in den nächsten
+Phasen (siehe [docs/PLAN.md](docs/PLAN.md)).
 
 ## Installation auf dem Server
 
@@ -206,7 +235,7 @@ eine eigene Stadt an.
 | `/pfote ort setzen <id> <radius> <musik>` | Admin | Ort mit eigener Musik anlegen |
 | `/pfote jahreszeiten` · `bereich <radius>` | Admin | Stand der Jahreszeiten-Farben; Bereich um dich herum festlegen |
 | `/pfote dorf setzen` · `museum wand <art>` | Admin | Dorf festlegen; Ausstellungswand fürs Museum einrichten |
-| `/pfote bewohner liste` · `einziehen [id]` · `ausziehen <id>` | Admin | Alle Nachbarn; jemanden (bestimmten) in die Stadt ziehen lassen, in der du stehst; ausziehen lassen (das Häuschen wird abgerissen) |
+| `/pfote bewohner liste` · `einziehen [id]` · `ausziehen <id>` · `umzug <id>` | Admin | Alle Nachbarn; jemanden (bestimmten) in die Stadt ziehen lassen, in der du stehst; ausziehen lassen (das Häuschen wird abgerissen, ohne Abschiedsbrief); jemanden die Gründer:in gleich nach einem Umzug fragen lassen (ohne ihr Ja zieht niemand aus) |
 | `/pfote post zustellen` · `briefkasten` | Admin | Alle Briefe, die unterwegs sind, sofort zustellen; den eigenen Briefkasten von überall öffnen |
 | `/pfote fest test <id>` | Admin | Ein Fest zehn Minuten lang ausprobieren (Briefe dazu einmal im Jahr) |
 | `/pfote geburtstag TT.MM. <Spieler>` | Admin | Den Geburtstag von jemandem setzen oder ändern |
@@ -262,9 +291,10 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Dialogbox, Stadtgenerator, Wege der Nachbarn, Freundschaft, Geschenke, Läden, Gegenstände,
   Hausstufen, Innenräume, Bank, Briefe, Briefkasten-Speicher, Festkalender, Geburtstage, Bauplätze
   und Baupläne der Stadtprojekte, Spenden, Charta, Stadtbericht, Treibgut, Möbelkatalog, Raster und
-  Aufstellregeln der Möbel, Einrichtung, Bestellungen und der Abgleich der Dateien bei Updates
-  (207 Tests). Wie die 15 Bauwerke und die 39 Möbel in der echten Welt aussehen, hat noch niemand
-  angeschaut; die Möbelbilder oben stammen aus dem Paketbau.
+  Aufstellregeln der Möbel, Einrichtung, Bestellungen, Lieblingsmöbel, Erinnerungen, Lieblingswörter
+  und Umzüge der Nachbarn, Abschiedsbriefe und Postkarten und der Abgleich der Dateien bei Updates
+  (224 Tests). Wie die 15 Bauwerke, die 39 Möbel und die 24 Nachbarn in der echten Welt aussehen,
+  hat noch niemand angeschaut; die Bilder der Möbel und Nachbarn oben stammen aus dem Paketbau.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.
 - Hinsetzen, Tapezieren, Briefe schreiben, das Abstecken von Bauprojekten und das Aufstellen von
@@ -277,7 +307,12 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Möbel gehen nur in den Städten, nicht im Dorf. Jedes Möbel braucht ein Item-Display und eine
   Klickfläche pro Block, deshalb stehen höchstens 400 in einer Stadt (`moebel.hoechstens`).
 - Die Freundschaft gilt pro Nachbar, nicht pro Stadt: Wohnt Brösel auch in einer befreundeten Stadt,
-  kennt er dich dort schon.
+  kennt Brösel dich dort schon. Für Erinnerungen gilt dasselbe. Ein beigebrachtes Lieblingswort gilt
+  dagegen nur in der Stadt, in der man es beigebracht hat, und zieht bei einem Umzug mit.
+- Umzüge laufen nur, während die Gründer:in in der eigenen Stadt ist: Die Frage kommt beim nächsten
+  Gespräch, der Auszug am Tag nach dem Ja beim nächsten Besuch. Eine Postkarte kommt nur, wenn der
+  Nachbar innerhalb von zwei Wochen in einer anderen Stadt auf demselben Server einzieht; auf Servern
+  mit wenigen Städten bleibt sie deshalb oft aus.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

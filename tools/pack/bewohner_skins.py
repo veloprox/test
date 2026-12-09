@@ -1,10 +1,12 @@
 """Skins der Nachbarn aus bewohner.yml (64×64, Spieler-Format, alles eigene Pixelkunst).
 
-Zwölf Tierarten, die es unter den festen Figuren noch nicht gibt. Die Kleidung verrät den Charakter:
-gemütlich trägt Strick, sportlich Trikot und Stirnband, grummelig Weste oder Strickjacke, schick Kleid
-und Schmuck, fröhlich bunte Farben, fürsorglich Strickjacke und Halstuch. Die Funktionsnamen sind die
-IDs aus bewohner.yml. Aufruf über tools.pack.build oder direkt:
-    python -m tools.pack.bewohner_skins   -> Skins + Vorschau (dist/vorschau/bewohner.png)
+24 Tierarten, die es unter den festen Figuren noch nicht gibt. Die Kleidung verrät den Charakter:
+gemütlich trägt Strick, sportlich Trikot, Stirnband oder Kletterzeug, grummelig Weste, Mütze oder
+Strickjacke, schick Kleid, Fliege oder Schmuck, fröhlich bunte Farben, fürsorglich Strickjacke und
+Halstuch, verträumt weiche Pastelltöne mit Wolken, Tropfen und Sternen, neugierig etwas zum Entdecken
+(Fernglas, Brille, Zollstock). Die Funktionsnamen sind die IDs aus bewohner.yml. Aufruf über tools.pack.build oder direkt:
+    python -m tools.pack.bewohner_skins   -> Skins, Vorschau (dist/vorschau/bewohner.png) und
+                                             Übersicht für die Doku (docs/bilder/nachbarn.png)
 """
 from __future__ import annotations
 
@@ -12,9 +14,11 @@ from pathlib import Path
 
 from PIL import Image
 
-from .skins import DOC_IMAGES, OUT, ROOT, P, Skin, arms, hat_ring, head, legs, preview, tail, torso, view
+from .skins import DOC_IMAGES, OUT, ROOT, P, Skin, arms, hat_ring, head, legs, preview, strap, tail, torso, view
 
 PREVIEW = ROOT / "dist" / "vorschau" / "bewohner.png"
+UEBERSICHT = DOC_IMAGES / "nachbarn.png"
+RES = ROOT / "plugin" / "src" / "main" / "resources"
 
 SEITEN = ("front", "back", "left", "right")
 
@@ -326,7 +330,7 @@ def viola() -> Skin:
 
 
 def odette() -> Skin:
-    """Pudeldame: Lockenfell, Haarknoten mit Schleife, rosa Kleid mit Punkten, Puschel an den Knöcheln."""
+    """Pudel: Lockenfell, Haarknoten mit Schleife, rosa Kleid mit Punkten, Puschel an den Knöcheln."""
     sk = Skin("odette", slim=True)
     fur, curl, nose, bow = "#f6e8ee", "#e2c6d3", "#2a1a20", "#d6508a"
     pal = P(F=fur, C=curl, N=nose, B=bow, K="#f3a8c4")
@@ -542,26 +546,568 @@ def linus() -> Skin:
     return sk
 
 
-BEWOHNER = {f.__name__: f for f in (broesel, bommel, flitz, kora, knorz, hedda, viola, odette, funkel, wuschel,
-                                     mathilda, linus)}
+# ---- gemütlich (0.8) -----------------------------------------------------------------------------
+
+def tuempel() -> Skin:
+    """Wasserschwein: stumpfe Schnauze, Mandarine auf dem Kopf, hellblauer Pulli mit Wellen, Badelatschen."""
+    sk = Skin("tuempel", slim=False)
+    fur, light, dark, snout, nose = "#a8794f", "#c99a6c", "#6e4a2e", "#8c6240", "#2a1a10"
+    pal = P(F=fur, L=light, D=dark, S=snout, N=nose)
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F W E F F W E F",
+        "F E E F F E E F",
+        "S S S S S S S S",
+        "S S N S S N S S",
+        "F S S D D S S F",
+    ], pal, fur, sides={"right": [".", ".", ".", ".", ".", ". . . . . S S S", ". . . . S S S S", ". . . . . S S S"],
+                        "left": [".", ".", ".", ".", ".", "S S S . . . . .", "S S S S . . . .", "S S S . . . . ."]})
+    # kleine runde Ohren oben an den Seiten
+    sk.grid("hat", "front", ["D . . . . . . D"], pal)
+    sk.grid("hat", "right", [". . . . . D D .", ". . . . . D . ."], pal)
+    sk.grid("hat", "left", [". D D . . . . .", ". . D . . . . ."], pal)
+    # eine Mandarine auf dem Kopf, ganz ruhig balanciert
+    orange, orange_d, blatt = "#f28c28", "#cf6a18", "#5aa83c"
+    mpal = {"O": orange, "P": orange_d, "B": blatt}
+    sk.grid("hat", "top", [".", ".", ". . . . B . . .", ". . . O O B . .", ". . O O O P . .", ". . P O O P . .",
+                           ". . . P P . . .", "."], mpal)
+    sk.grid("hat", "front", [". . . O P . . ."], mpal)
+    pulli, welle, rand, hose, latsche = "#86b7d9", "#f2f8fc", "#6a9fc4", "#6b5a48", "#e0823a"
+    torso(sk, pulli, hose, waist=9, inner=rand, neck="round")
+    _ringsum(sk, "body", rand, [8])
+    for face in SEITEN:  # Wellenmuster
+        w, _ = sk.size("body", face)
+        for x in range(w):
+            sk.px("body", face, x, 4 + (x % 2), welle)
+    arms(sk, pulli, fur, dark, sleeve_rows=10, cuff=rand)
+    for part in ("rarm", "larm"):
+        for face in SEITEN:
+            w, _ = sk.size(part, face)
+            for x in range(w):
+                sk.px(part, face, x, 4 + (x % 2), welle)
+    legs(sk, hose, fur, latsche, pants_rows=5, shoe_rows=1)
+    for part in ("rleg", "lleg"):
+        sk.fill(part, "front", latsche, rows=[10], cols=[1, 2])  # Riemen der Badelatschen
+    return sk
+
+
+# ---- sportlich (0.8) -----------------------------------------------------------------------------
+
+def kraxl() -> Skin:
+    """Steinbock: geriffelte Hörner, Kinnbart, Stirnband, Kletterseil über der Schulter, Gurt mit Karabiner."""
+    sk = Skin("kraxl", slim=False)
+    fur, light, dark, horn, horn_d = "#9c8a6e", "#c9b99a", "#5e5040", "#ead9b6", "#a8936e"
+    pal = P(F=fur, L=light, D=dark, H=horn, J=horn_d, N="#2a2018")
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F W E F F W E F",
+        "F E E F F E E F",
+        "F F F L L F F F",
+        "F F L N N L F F",
+        "F F F D D F F F",
+    ], pal, fur, top=["F F F D D F F F"] * 8)
+    rot, seil, seil_d, gurt, silber = "#c8463a", "#f2c84a", "#c99a2e", "#33363d", "#cfd3d8"
+    _streifen(sk, "hat", "#3f8f5a", [2])  # Stirnband
+    # Hörner: setzen vorne oben an und biegen sich über den Kopf nach hinten
+    sk.grid("hat", "front", [". H H . . H H .", ". J H . . H J ."], pal)
+    sk.grid("hat", "top", [". J H . . H J .", ". H J . . J H .", ". J H . . H J .", ". H J . . J H .",
+                           ". J H . . H J .", ". H J . . J H .", ". J H . . H J .", ". H J . . J H ."], pal)
+    sk.grid("hat", "back", [". H J . . J H .", ". J H . . H J .", ". . J . . J . ."], pal)
+    sk.grid("hat", "right", [".", ".", ".", ". . . . . D D .", ". . . . . . D ."], pal)  # Ohren
+    sk.grid("hat", "left", [".", ".", ".", ". D D . . . . .", ". D . . . . . ."], pal)
+    torso(sk, rot, "#5f6b45", waist=9, inner=light, neck="round")
+    for x in (3, 4):  # Kinnbart
+        sk.px("jacket", "front", x, 0, dark)
+    for y in range(0, 9):  # Seil über der Schulter
+        x = round(y * 6 / 8)
+        for dx in (0, 1):
+            c = seil if (y + dx) % 2 == 0 else seil_d
+            sk.px("body", "front", x + dx, y, c)
+            sk.px("body", "back", 6 - x + dx, y, c)
+    for face in SEITEN:
+        sk.fill("body", face, gurt, rows=[9])
+    for x, y in ((6, 9), (6, 10), (5, 10)):  # Karabiner
+        sk.px("body", "front", x, y, silber)
+    for x in range(2, 6):  # Kreidebeutel hinten
+        sk.px("body", "back", x, 10, "#f4f1ea")
+        sk.px("body", "back", x, 11, "#e2ddd2")
+    arms(sk, rot, fur, dark, sleeve_rows=4, cuff="#a83a30")
+    legs(sk, "#5f6b45", fur, "#7a4e2d", pants_rows=10, shoe_rows=2)
+    for part in ("rleg", "lleg"):
+        sk.fill(part, "front", rot, rows=[10], cols=[1, 2])  # Schnürung der Kletterschuhe
+    tail(sk, [fur, dark], start=10, length=1)
+    return sk
+
+
+# ---- grummelig (0.8) -----------------------------------------------------------------------------
+
+def scholle() -> Skin:
+    """Walross: Borstenschnauze, lange Stoßzähne, Schiffermütze mit Abzeichen, dunkelblauer Troyer, Gummistiefel."""
+    sk = Skin("scholle", slim=False)
+    skin, dark, snout, borste, tusk = "#a07862", "#6e4f40", "#d2ad94", "#8a6656", "#f4efe2"
+    pal = P(F=skin, D=dark, S=snout, B=borste, T=tusk, E="#1a1210")
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F D D F F D D F",
+        "F E E F F E E F",
+        "F F F F F F F F",
+        "S S B S S B S S",
+        "S B S S S S B S",
+        "F S T S S T S F",
+    ], pal, skin, sides={"right": [".", ".", ".", ".", ".", ". . . . . S S S", ". . . . . . S S"],
+                         "left": [".", ".", ".", ".", ".", "S S S . . . . .", "S S . . . . . ."]})
+    navy, rand, gold = "#2b3a55", "#151a24", "#d4b14a"
+    hat_ring(sk, navy, rows=(0,))
+    sk.fill("hat", "front", rand, rows=[1], cols=range(0, 8))
+    sk.px("hat", "front", 3, 0, gold)
+    sk.px("hat", "front", 4, 0, gold)
+    troyer, troyer_d, hose, stiefel = "#34465e", "#283850", "#6b5240", "#24262b"
+    torso(sk, troyer, hose, waist=9)
+    _ringsum(sk, "body", troyer_d, [0, 1, 8])
+    for y in range(0, 3):  # Reißverschluss am Kragen
+        sk.px("body", "front", 4, y, "#c9c9c9")
+    for face in SEITEN:  # Rippenmuster
+        w, _ = sk.size("body", face)
+        for x in range(0, w, 2):
+            for y in range(2, 8):
+                sk.px("body", face, x, y, troyer_d)
+    for x in (2, 5):  # Stoßzähne reichen bis auf die Brust
+        for y in range(0, 2):
+            sk.px("jacket", "front", x, y, tusk)
+    arms(sk, troyer, skin, dark, sleeve_rows=10, cuff=troyer_d)
+    legs(sk, hose, skin, stiefel, pants_rows=8, shoe_rows=4)
+    return sk
+
+
+# ---- schick (0.8) --------------------------------------------------------------------------------
+
+def fabrice() -> Skin:
+    """Pinguin: der Frack ist angewachsen. Dazu eine Baskenmütze, rote Fliege und goldene Knöpfe."""
+    sk = Skin("fabrice", slim=False)
+    black, black_h, white, beak, beak_d = "#22262e", "#3a404c", "#f4f4f0", "#f0a03a", "#c97a22"
+    pal = P(F=black, H=black_h, L=white, O=beak, P=beak_d, E="#101216")
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F L L F F L L F",
+        "L W E L L W E L",
+        "L E E L L E E L",
+        "L L L O O L L L",
+        "F L L P P L L F",
+        "F F L L L L F F",
+    ], pal, black, sides={"right": [".", ".", ". . . . . . L L", ". . . . . L L L", ". . . . . L L L", ". . . . . . L L"],
+                          "left": [".", ".", "L L . . . . . .", "L L L . . . . .", "L L L . . . . .", "L L . . . . . ."]})
+    beret, beret_d = "#3a64b8", "#2c4f94"
+    hat_ring(sk, beret, rows=(0,))
+    sk.fill("hat", "right", beret, rows=[1], cols=range(1, 8))  # schräg aufgesetzt
+    sk.fill("hat", "front", beret, rows=[1], cols=range(0, 3))
+    sk.px("hat", "top", 3, 3, beret_d)
+    sk.px("hat", "top", 4, 3, beret_d)
+    rot, rot_d, gold = "#c8323c", "#9a2430", "#e3c25a"
+    torso(sk, black, black, waist=12)
+    for y in range(0, 12):  # weißer Bauch
+        xs = range(2, 6) if y in (0, 11) else range(1, 7)
+        for x in xs:
+            sk.px("body", "front", x, y, white)
+    sk.grid("body", "front", [". R R K K R R .", ". . R . . R . ."], {"R": rot, "K": rot_d})  # Fliege
+    for y in (3, 5, 7):
+        sk.px("body", "front", 4, y, gold)
+    arms(sk, black, black, black_h, sleeve_rows=0)
+    for part in ("rarm", "larm"):
+        sk.fill_all(part, black_h, rows=[11])
+    legs(sk, black, black, beak, pants_rows=10, shoe_rows=2)
+    tail(sk, [black, black_h], start=10, length=1)
+    return sk
+
+
+# ---- fröhlich (0.8) ------------------------------------------------------------------------------
+
+def quirl() -> Skin:
+    """Quokka: rundes Lachgesicht, kleine Ohren, Blüte am Ohr, pinkes Shirt mit gelben Blüten, Mint-Shorts."""
+    sk = Skin("quirl", slim=True)
+    fur, light, dark, blush, mouth = "#b98a5e", "#ead2b2", "#7d5a3c", "#f0907a", "#5a3020"
+    pal = P(F=fur, L=light, D=dark, R=blush, M=mouth, N="#2a1a12")
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F W E F F W E F",
+        "F E E L L E E F",
+        "R L L N N L L R",
+        "F M L L L L M F",
+        "F L M M M M L F",
+    ], pal, fur)
+    sk.grid("hat", "front", ["D F . . . . F D", "D . . . . . . D"], pal)  # runde Ohren
+    sk.grid("hat", "top", [".", ".", ".", ".", ".", ".", "D D . . . . D D", "D F . . . . F D"], pal)
+    bluete, mitte = "#ff6fa8", "#f7d154"
+    sk.grid("hat", "left", [". K K . . . . .", "K Y K . . . . .", ". K . . . . . ."], {"K": bluete, "Y": mitte})
+    sk.px("hat", "front", 7, 1, bluete)
+    shirt, punkt, shorts, schuh = "#e8559a", "#f7d154", "#5fd0b5", "#f2c84a"
+    torso(sk, shirt, shorts, waist=8, inner=light, neck="round")
+    for face in ("front", "back"):  # gelbe Blüten
+        for x, y in ((1, 2), (5, 1), (3, 4), (6, 5), (1, 6), (4, 7)):
+            sk.px("body", face, x, y, punkt)
+    for face in ("left", "right"):
+        sk.px("body", face, 1, 3, punkt)
+        sk.px("body", face, 2, 6, punkt)
+    arms(sk, shirt, fur, dark, sleeve_rows=3)
+    for part, face in (("rarm", "front"), ("rarm", "right")):  # Freundschaftsband
+        for x in range(3):
+            sk.px(part, face, x, 9, ("#5fd0b5", "#f7d154", "#ff6fa8")[x % 3])
+    legs(sk, shorts, fur, schuh, pants_rows=4, shoe_rows=2)
+    for part in ("rleg", "lleg"):
+        sk.fill(part, "front", "#ffffff", rows=[10], cols=[1, 2])
+    tail(sk, [fur, dark], start=10, length=2)
+    return sk
+
+
+# ---- fürsorglich (0.8) ---------------------------------------------------------------------------
+
+def salbei() -> Skin:
+    """Koala: große Flauschohren, dicke Nase, salbeigrüne Strickjacke mit Kräuterzweig, lila Halstuch."""
+    sk = Skin("salbei", slim=True)
+    fur, light, dark, nose, fluff = "#9aa3aa", "#dde1e4", "#6f787f", "#2c2c33", "#f4f5f6"
+    pal = P(F=fur, L=light, D=dark, N=nose, U=fluff)
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F W E F F W E F",
+        "F E E N N E E F",
+        "F L N N N N L F",
+        "F L L N N L L F",
+        "F F L L L L F F",
+    ], pal, fur)
+    sk.grid("hat", "front", ["U U . . . . U U", "U D . . . . D U", "U U . . . . U U"], pal)  # Flauschohren
+    sk.grid("hat", "right", [". . . . U U U U", ". . . . U D D U", ". . . . U D D U", ". . . . . U U ."], pal)
+    sk.grid("hat", "left", ["U U U U . . . .", "U D D U . . . .", "U D D U . . . .", ". U U . . . . ."], pal)
+    sk.grid("hat", "top", [".", ".", ".", ".", ".", "U U . . . . U U", "U D . . . . D U", "U U . . . . U U"], pal)
+    jacke, jacke_d, bluse, tuch, tuch_d = "#9cb58a", "#7f9a6e", "#f6f0e2", "#b9a6d6", "#9a86bb"
+    torso(sk, jacke, "#7a5a45", waist=9, inner=bluse, neck="v", buttons="#e9dcb8")
+    for y in range(1, 9):  # Zopfmuster
+        for x in (1, 6):
+            sk.px("body", "front", x + (y % 2) * (1 if x == 1 else -1), y, jacke_d)
+    sk.grid("body", "front", [". T T T T T T .", ". . T K K T . .", ". . . T T . . ."], {"T": tuch, "K": tuch_d})
+    sk.fill("body", "back", tuch, rows=[0])
+    sk.px("body", "front", 6, 4, "#5a8a4a")  # Kräuterzweig in der Brusttasche
+    sk.px("body", "front", 6, 3, "#7ab060")
+    sk.px("body", "front", 7, 3, "#b48ad6")
+    _ringsum(sk, "body", jacke_d, [8])
+    arms(sk, jacke, fur, dark, sleeve_rows=10, cuff=jacke_d)
+    legs(sk, "#7a5a45", fur, "#5a3e2a", pants_rows=10, shoe_rows=2)
+    return sk
+
+
+# ---- verträumt -----------------------------------------------------------------------------------
+
+def wolke() -> Skin:
+    """Okapi: Samtohren, Fellhörnchen, Streifen an den Beinen, himmelblauer Wolkenpulli, langer Schal."""
+    sk = Skin("wolke", slim=True)
+    fur, light, dark, muzzle, ear = "#6a4038", "#e8dece", "#3a2420", "#9a7064", "#8a5a50"
+    pal = P(F=fur, L=light, D=dark, M=muzzle, O=ear, K="#d9a59a", N="#1a100e")
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "L F F F F F F L",
+        "L D D L L D D L",
+        "L W E L L W E L",
+        "L L L L L L L L",
+        "L L M N N M L L",
+        "L L M M M M L L",
+    ], pal, fur, sides={"right": [".", ".", ". . . . . . L L", ". . . . . L L L", ". . . . . L L L",
+                                  ". . . . . L L L", ". . . . . . M M", ". . . . . . M M"],
+                        "left": [".", ".", "L L . . . . . .", "L L L . . . . .", "L L L . . . . .",
+                                 "L L L . . . . .", "M M . . . . . .", "M M . . . . . ."]})
+    # Fellhörnchen und große Samtohren
+    sk.grid("hat", "front", ["O K . O O . K O", "O K . . . . K O", "O . . . . . . O"], pal)
+    sk.grid("hat", "top", [".", ".", ".", ".", "O . . . . . . O", "O O . D D . O O", "O K . O O . K O", "O K . . . . K O"],
+            pal)
+    sk.grid("hat", "right", ["O O O O . . . .", "O K K O O . . .", ". O O O . . . ."], pal)
+    sk.grid("hat", "left", [". . . . O O O O", ". . . O O K K O", ". . . . O O O ."], pal)
+    himmel, himmel_d, wolke_c, schal, schal_d = "#a9d4ef", "#8cc0e2", "#fbfdff", "#c3a6e0", "#a688c8"
+    torso(sk, himmel, "#9a8fc0", waist=10, inner=himmel_d, neck="round")
+    wolken = [". W W . . . . .", "W W W W . . . .", ".", ". . . . . W W .", ". . . . W W W W", ".",
+              ". . W W . . . .", ". W W W W . . ."]
+    for face in ("front", "back"):
+        sk.grid("body", face, ["."] * 2 + wolken, {"W": wolke_c})
+    _ringsum(sk, "body", himmel_d, [9])
+    for face in SEITEN:  # Schal um den Hals
+        sk.fill("body", face, schal, rows=[0])
+    for y in range(1, 9):  # ein Ende hängt vorne herunter
+        sk.px("body", "front", 5, y, schal if y % 3 else schal_d)
+        sk.px("body", "front", 6, y, schal)
+    sk.px("body", "front", 5, 9, schal_d)
+    sk.px("body", "front", 6, 9, schal_d)
+    arms(sk, himmel, light, dark, sleeve_rows=10, cuff=himmel_d)
+    legs(sk, "#9a8fc0", light, dark, pants_rows=4, shoe_rows=2)
+    for part in ("rleg", "lleg"):  # Okapi-Streifen
+        _ringsum(sk, part, fur, [5, 7])
+    tail(sk, [fur, fur, dark], start=9, length=5)
+    return sk
+
+
+def tau() -> Skin:
+    """Axolotl: rosa Haut, gefiederte Kiemen, breites Lächeln, mintgrüner Pulli mit Tautropfen, Bubikragen."""
+    sk = Skin("tau", slim=True)
+    skin, light, dark, gill, gill_d = "#f2a7c3", "#fbd6e4", "#c96f92", "#e8668f", "#c44a72"
+    pal = P(F=skin, L=light, D=dark, G=gill, H=gill_d, E="#2a1420", R="#f58aa8")
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "W E F F F F W E",
+        "E E F F F F E E",
+        "F R F F F F R F",
+        "D F F F F F F D",
+        "F D D D D D D F",
+    ], pal, skin, top=["F F F F F F F F", "F L F F F F L F"] * 4)
+    # drei gefiederte Kiemen auf jeder Seite
+    kiemen = [". G G G . . . .", ". . H . H . . .", ". G G G G . . .", ". . H . H . . .", ". G G G . . . .",
+              ". . H . H . . ."]
+    sk.grid("hat", "right", kiemen, pal)
+    sk.grid("hat", "left", [r[::-1] for r in kiemen], pal)
+    sk.grid("hat", "front", ["H . . . . . . H", ".", "H . . . . . . H", ".", "H . . . . . . H"], pal)
+    sk.grid("hat", "back", ["G G . . . . G G", ".", "G G . . . . G G", ".", "G G . . . . G G"], pal)
+    mint, mint_d, tropfen, kragen = "#a8e0cf", "#86c9b4", "#6fb8e0", "#fbf8f2"
+    torso(sk, mint, "#b9a6d6", waist=9, inner=kragen, neck="round")
+    sk.grid("body", "front", ["K K K . . K K K", ". K K . . K K ."], {"K": kragen})  # Bubikragen
+    for face in ("front", "back"):  # Tautropfen
+        for x, y in ((2, 4), (5, 3), (6, 7), (1, 7), (4, 6)):
+            sk.px("body", face, x, y, "#c8ecfa")
+            sk.px("body", face, x, y + 1, tropfen)
+    _ringsum(sk, "body", mint_d, [8])
+    arms(sk, mint, skin, dark, sleeve_rows=9, cuff=kragen)
+    legs(sk, "#b9a6d6", skin, dark, pants_rows=9, shoe_rows=2)
+    tail(sk, [skin, skin, light, skin, light, dark], start=8, length=10)
+    return sk
+
+
+def schnuppe() -> Skin:
+    """Fledermaus: große Spitzohren, Glanzaugen, kleine Eckzähne, Nachthimmel-Pulli mit Mond, Flügel auf dem Rücken."""
+    sk = Skin("schnuppe", slim=True)
+    fur, light, dark, inner, nose = "#5e4c72", "#b4a3c8", "#3a2e4a", "#e2a8c0", "#2a2030"
+    pal = P(F=fur, L=light, D=dark, K=inner, N=nose, T="#f6f2f6", M="#3a2a3a")
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F F L L L L F F",
+        "F W E L L W E F",
+        "L E E L L E E L",
+        "L L L N N L L L",
+        "F L M M M M L F",
+        "F F T L L T F F",
+    ], pal, fur)
+    # große Spitzohren
+    sk.grid("hat", "front", ["D K . . . . K D", "D K . . . . K D", "D . . . . . . D"], pal)
+    sk.grid("hat", "top", [".", ".", "D . . . . . . D", "D D . . . . D D", "D K . . . . K D", "D K . . . . K D",
+                           "D K . . . . K D", "D D . . . . D D"], pal)
+    nacht, nacht_d, stern, mond = "#2c3566", "#232a52", "#f7e27a", "#f4e9b0"
+    torso(sk, nacht, "#7d6c9c", waist=9, inner=nacht_d, neck="round")
+    for face in ("front", "back"):
+        for x, y in ((1, 1), (6, 2), (2, 5), (6, 6), (4, 8)):
+            sk.px("body", face, x, y, stern)
+    sk.grid("body", "front", [".", ".", ".", ". . . M M . . .", ". . M . . . . .", ". . M . . . . .",
+                              ". . . M M . . ."], {"M": mond})  # Mondsichel
+    # zusammengefaltete Flügel auf dem Rücken (zweite Ebene)
+    haut, knochen = "#4a3a5e", "#2e2440"
+    sk.grid("jacket", "back", [
+        "B H H H H H H B",
+        "H B H H H H B H",
+        "H H B H H B H H",
+        "H H B H H B H H",
+        "H H B H H B H H",
+        "H H B H H B H H",
+        "H . B H H B . H",
+        ". . H . . H . .",
+    ], {"B": knochen, "H": haut})
+    arms(sk, nacht, fur, dark, sleeve_rows=10, cuff=nacht_d)
+    legs(sk, "#7d6c9c", fur, dark, pants_rows=10, shoe_rows=2)
+    for part in ("rleg", "lleg"):  # kleine Sterne auf der Hose
+        sk.px(part, "front", 1, 3, stern)
+        sk.px(part, "front", 2, 7, stern)
+    return sk
+
+
+# ---- neugierig -----------------------------------------------------------------------------------
+
+def linse() -> Skin:
+    """Erdmännchen: dunkle Augenringe, kleine Ohren, Forscherweste mit Taschen, Fernglas um den Hals."""
+    sk = Skin("linse", slim=True)
+    fur, light, dark, mask, nose = "#c9a46a", "#ecdab6", "#7a5a38", "#4a3420", "#241608"
+    pal = P(F=fur, L=light, D=dark, M=mask, N=nose)
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F M M F F M M F",
+        "M W E M M W E M",
+        "M E E F F E E M",
+        "F M L L L L M F",
+        "F L L N N L L F",
+        "F F L L L L F F",
+    ], pal, fur, top=["F F F D D F F F"] * 8)
+    sk.grid("hat", "right", [".", ".", ".", ". . . . . M M .", ". . . . . . M ."], pal)  # kleine Ohren
+    sk.grid("hat", "left", [".", ".", ".", ". M M . . . . .", ". M . . . . . ."], pal)
+    weste, weste_d, hemd, riemen = "#7a8450", "#5f6a3c", "#efe6d0", "#6b4223"
+    torso(sk, weste, "#6b5238", waist=9, inner=hemd, neck="v")
+    for face in ("left", "right"):
+        sk.fill("body", face, hemd, rows=[0])
+    for x, y in ((1, 5), (2, 5), (5, 5), (6, 5), (1, 7), (2, 7), (5, 7), (6, 7)):  # Taschen
+        sk.px("body", "front", x, y, weste_d)
+    for y in range(0, 3):  # Riemen und Fernglas
+        sk.px("body", "front", 2, y, riemen)
+        sk.px("body", "front", 5, y, riemen)
+    sk.grid("body", "front", [".", ".", ".", ". . G G G G . .", ". . L G G L . ."], {"G": "#2e2e33", "L": "#7a9ac0"})
+    sk.px("body", "front", 7, 8, "#c9c9c9")  # Lupe am Gürtel
+    sk.px("body", "front", 7, 9, "#9ad0e8")
+    sk.px("body", "front", 7, 10, riemen)
+    arms(sk, hemd, fur, dark, sleeve_rows=5, cuff="#ddd2b8")
+    legs(sk, "#6b5238", fur, "#5a3e2a", pants_rows=5, shoe_rows=3)
+    for part in ("rleg", "lleg"):
+        sk.fill(part, "front", "#c0453a", rows=[9], cols=[1, 2])  # Schnürsenkel
+    tail(sk, [fur, fur, fur, dark], start=9, length=9)
+    return sk
+
+
+def fibel() -> Skin:
+    """Schnabeltier: flacher Schnabel, runde Brille, Bleistift hinterm Ohr, Strickjacke, Tasche voller Notizen."""
+    sk = Skin("fibel", slim=False)
+    fur, light, dark, bill, bill_d, rim = "#8c6b52", "#b89a80", "#5e4634", "#4a4d57", "#33353d", "#e0b54e"
+    pal = P(F=fur, L=light, D=dark, B=bill, C=bill_d, G=rim)
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F W E F F W E F",
+        "F E E F F E E F",
+        "B B B B B B B B",
+        "B B C B B C B B",
+        "F B B B B B B F",
+    ], pal, fur)
+    # der Schnabel steht vor (zweite Ebene), dazu eine runde Brille
+    sk.grid("hat", "front", [".", ".", ". G G . . G G .", "G . . G G . . G", "G . . . . . . G",
+                             "B B B B B B B B", "B B C B B C B B", ". B B B B B B ."], pal)
+    sk.grid("hat", "right", [".", ".", ".", ". . . . . G G G", ".", ". . . . . . B B", ". . . . . . . B"], pal)
+    sk.grid("hat", "left", [".", ".", ".", "G G G . . . . .", ".", "B B . . . . . .", "B . . . . . . ."], pal)
+    sk.grid("hat", "right", [".", ". . Y Y Y K . ."], {"Y": "#f2c84a", "K": "#e88a9a"})  # Bleistift hinterm Ohr
+    jacke, jacke_d, hemd, tasche = "#3b8a8c", "#2f7072", "#f2e6c8", "#a0683a"
+    torso(sk, jacke, "#4a4d55", waist=9, inner=hemd, neck="v", buttons="#e3c25a")
+    strap(sk, "#7a4e2d", bag=tasche)
+    sk.px("body", "front", 6, 8, "#fbf8f0")  # Zettel schauen heraus
+    sk.px("body", "front", 7, 8, "#fbf8f0")
+    _ringsum(sk, "body", jacke_d, [8])
+    arms(sk, jacke, fur, dark, sleeve_rows=10, cuff=jacke_d)
+    legs(sk, "#4a4d55", fur, bill, pants_rows=10, shoe_rows=2)
+    tail(sk, [fur, fur, dark], start=9, length=6)
+    return sk
+
+
+def knobel() -> Skin:
+    """Biber: orange Nagezähne, kleine Ohren, roter Pulli mit Fragezeichen, Zollstock, breiter Kellenschwanz."""
+    sk = Skin("knobel", slim=False)
+    fur, light, dark, tooth, nose = "#8a5a34", "#c49a6c", "#5a3820", "#f0a63a", "#2a1a10"
+    pal = P(F=fur, L=light, D=dark, Z=tooth, N=nose)
+    head(sk, [
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F F F F F F F F",
+        "F W E F F W E F",
+        "F E E F F E E F",
+        "F L L N N L L F",
+        "F L L L L L L F",
+        "F F L Z Z L F F",
+    ], pal, fur)
+    sk.grid("hat", "right", [".", ". . . . D D . .", ". . . . D . . ."], pal)  # kleine runde Ohren
+    sk.grid("hat", "left", [".", ". . D D . . . .", ". . . D . . . ."], pal)
+    pulli, pulli_d, weiss, jeans, zoll = "#c0453a", "#9a3328", "#f6f1e6", "#4a6a8a", "#f2c84a"
+    torso(sk, pulli, jeans, waist=9, inner=pulli_d, neck="round")
+    sk.grid("body", "front", [".", ". . W W W . . .", ". W . . . W . .", ". . . . W . . .", ". . . W . . . .",
+                              ".", ". . . W . . . ."], {"W": weiss})  # Fragezeichen
+    _ringsum(sk, "body", pulli_d, [8])
+    for y in range(9, 12):  # Zollstock in der Hosentasche
+        sk.px("body", "front", 6, y, zoll if y % 2 else "#2a2a2a")
+    arms(sk, pulli, fur, dark, sleeve_rows=8, cuff=pulli_d)
+    legs(sk, jeans, fur, "#3a2a1e", pants_rows=10, shoe_rows=2)
+    # breiter, geschuppter Kellenschwanz (zweite Ebene)
+    kelle, kelle_d = "#4a3a30", "#5e4a3c"
+    for y in range(8, 12):
+        for x in range(1, 7):
+            sk.px("jacket", "back", x, y, kelle if (x + y) % 2 else kelle_d)
+    for part, xs in (("lpants", (1, 2, 3)), ("rpants", (0, 1, 2))):
+        for y in range(0, 7):
+            for x in xs:
+                sk.px(part, "back", x, y, kelle if (x + y) % 2 else kelle_d)
+    return sk
+
+
+BEWOHNER = {f.__name__: f for f in (broesel, bommel, tuempel, flitz, kora, kraxl, knorz, hedda, scholle, viola, odette,
+                                     fabrice, funkel, wuschel, quirl, mathilda, linus, salbei, wolke, tau, schnuppe,
+                                     linse, fibel, knobel)}
+
+
+def uebersicht(skins: dict[str, Skin], out: Path = UEBERSICHT, scale: int = 4) -> None:
+    """Alle Nachbarn von vorn und von hinten, ein Charakter pro Spalte (für docs/STADT.md)."""
+    import yaml
+    from PIL import ImageDraw, ImageFont
+
+    from .hud import FONT_FILE
+    daten = yaml.safe_load((RES / "bewohner.yml").read_text("utf-8"))
+    nachbarn = daten["bewohner"]
+    spalten = [(c["name"], [i for i, b in nachbarn.items() if b["charakter"] == cid and i in skins])
+               for cid, c in daten["charaktere"].items()]
+    spalten = [(name, ids) for name, ids in spalten if ids]
+    kopf = ImageFont.truetype(str(FONT_FILE), 19)
+    font = ImageFont.truetype(str(FONT_FILE), 15)
+    klein = ImageFont.truetype(str(FONT_FILE), 12)
+    fig_w, fig_h = 16 * scale, 32 * scale
+    rand, abstand, innen, luecke = 12, 8, 14, 10
+    zelle_w, zelle_h = 2 * fig_w + luecke + 2 * innen, fig_h + 56
+    kopf_h = 40
+    zeilen = max(len(ids) for _, ids in spalten)
+    breite = 2 * rand + len(spalten) * zelle_w + (len(spalten) - 1) * abstand
+    hoehe = 2 * rand + kopf_h + zeilen * zelle_h + (zeilen - 1) * abstand
+    img = Image.new("RGBA", (breite, hoehe), (253, 248, 236, 255))
+    d = ImageDraw.Draw(img)
+    for s, (charakter, ids) in enumerate(spalten):
+        x = rand + s * (zelle_w + abstand)
+        w = d.textlength(charakter, font=kopf)
+        d.text((x + (zelle_w - w) / 2, rand + 8), charakter, font=kopf, fill=(122, 82, 54, 255))
+        for z, nid in enumerate(ids):
+            y = rand + kopf_h + z * (zelle_h + abstand)
+            d.rounded_rectangle((x, y, x + zelle_w, y + zelle_h), radius=14, fill=(244, 234, 212, 255))
+            for k, seite in enumerate(("front", "back")):
+                v = view(skins[nid], seite)
+                v = v.resize((v.width * scale, v.height * scale), Image.NEAREST)
+                img.alpha_composite(v, (x + innen + k * (fig_w + luecke) + (fig_w - v.width) // 2, y + 10))
+            for text, f, farbe, dy in ((nachbarn[nid]["name"], font, (90, 62, 40, 255), 14),
+                                       (nachbarn[nid]["art"], klein, (150, 120, 92, 255), 33)):
+                tw = d.textlength(text, font=f)
+                d.text((x + (zelle_w - tw) / 2, y + 10 + fig_h + dy - 8), text, font=f, fill=farbe)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    img.convert("RGB").save(out, optimize=True)
 
 
 def build(out: Path = OUT) -> list[Path]:
-    paths, skins = [], []
+    paths, skins = [], {}
     DOC_IMAGES.mkdir(parents=True, exist_ok=True)
     for name, fn in BEWOHNER.items():
         sk = fn()
         p = out / f"{name}.png"
         sk.save(p)
         paths.append(p)
-        skins.append(sk)
+        skins[name] = sk
         v = view(sk, "front")
         v.resize((v.width * 3, v.height * 3), Image.NEAREST).save(DOC_IMAGES / f"{name}.png", optimize=True)
-    preview(skins, PREVIEW)
+    preview(list(skins.values()), PREVIEW)
+    uebersicht(skins)
     return paths
 
 
 if __name__ == "__main__":
     for p in build():
         print(p.relative_to(ROOT))
-    print("Vorschau:", PREVIEW.relative_to(ROOT))
+    print("Vorschau:", PREVIEW.relative_to(ROOT), "und", UEBERSICHT.relative_to(ROOT))

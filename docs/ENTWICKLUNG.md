@@ -17,7 +17,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     stadt/              eigene Städte: Parzellen, Layout-Generator, Chunk-Generator, Baupläne,
                         Schutz, Reisen, gemütliche Regeln, Wege (A*-Wegesuche für die Nachbarn)
     bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
-                        Wünsche, Freundschaft
+                        Wünsche, Freundschaft, Erinnerungen, Lieblingswörter und Umzüge
+                        (Nachbarschaft), Lieblingsmöbel im Häuschen
     haus/               eigenes Haus: Hausstufen, Fassaden, Raumplan der Innenräume, Ausbau,
                         Tapezieren, Pennys Bank (Konto, Zinsen, Kredit), Sitzen
     post/               Post: Briefkasten vor dem Haus, Postfach pro Spieler
@@ -102,8 +103,9 @@ der Golden-Test fehl.
   Seitenlängen, Klänge, Skins und erreichbare Dialoge. Aktionen wie `laden:kaufen kiko` oder
   `item:netz` müssen auf echte Läden und Gegenstände zeigen. Dialog-IDs im Java-Code
   (`"tamsin.stand"`) müssen existieren. Fang-Meldungen und Fossil-Texte passen in die Box. Jeder
-  Charakter der Nachbarn hat alle Gespräche, die das Plugin startet, auch mit dem längsten Wunschtext,
-  dazu Begrüßungen für jedes Fest und den Geburtstag.
+  Charakter der Nachbarn hat alle Gespräche, die das Plugin startet, auch mit dem längsten Wunschtext
+  und der längsten Erinnerung, dazu Begrüßungen für jedes Fest und den Geburtstag. Die Wortfrage
+  bietet drei Wörter an, die Umzugsfrage alle drei Antworten.
 - **Stadt-Layout**: gleicher Seed = gleiche Stadt, alle Bestandteile vorhanden (Brücken, Rampen,
   Teiche, Wasserfälle …), Fluss von der Quelle bis ins Meer, vom Bahnhof zu Fuß zum Haus und an den
   Strand, Grabstellen jeden Tag woanders. Schreibt Kartenvorschauen nach `plugin/build/stadt/`.
@@ -116,15 +118,23 @@ der Golden-Test fehl.
 - **Wege**: In zwölf Städten gibt es mindestens fünf ebene Grundstücke mit Abstand zu Haus, Bäumen
   und einander. Von jeder Haustür erreichen die Nachbarn Platz, Ufer, Strand, Wiese und Bahnsteig.
   Wege machen nur Schritte von höchstens einem Block, sind geglättet und gehen um Hindernisse herum.
-- **Nachbarn**: `bewohner.yml` ohne Fehler, zwölf Nachbarn mit je zwei pro Charakter, keine Tierart
-  doppelt (auch nicht mit den Dorffiguren), Skins im richtigen Format (schmal oder breit), Hobby-Blöcke
-  und Dankeschöns gibt es wirklich, Wachzeiten über Mitternacht, jeder hat einen eigenen Geburtstag
+- **Nachbarn**: `bewohner.yml` ohne Fehler, 24 Nachbarn mit je drei für jeden der acht Charaktere,
+  keine Tierart doppelt (auch nicht mit den Dorffiguren), Skins im richtigen Format (schmal oder
+  breit), Hobby-Blöcke und Dankeschöns gibt es wirklich, Wachzeiten über Mitternacht, jeder hat einen
+  eigenen Geburtstag und ein eigenes Lieblingsmöbel. Die Wörter zum Beibringen sind gültig und gehören
+  keinem Nachbarn schon; ein Lieblingsmöbel, das nicht passt, wird gemeldet und gestrichen.
+- **Nachbarschaft**: Nur in einer vollen Stadt mit eingelebten Nachbarn möchte jemand weiterziehen,
+  nie zwei auf einmal, nie am Geburtstag und nicht, wer gerade bleiben soll. Wer umzieht, nimmt das
+  beigebrachte Wort mit. Die Wortfrage schlägt drei neue Wörter vor (das eigene, wenn schon ein
+  anderes gilt). Erinnerungen haben immer den bestimmten Artikel und kommen ab dem nächsten Tag zwei
+  Wochen lang zur Sprache.
 - **Geschmack**: Einordnung von Gegenständen, jeder Name in den Listen ist ein echtes Material,
   Reaktionen je nach Vorlieben und Wert
 - **Freundschaft, Wünsche, Spaziergänge**: Stufen und Herzen, Belohnungen, Wunsch-Gewichte,
   Gehen um Ecken und Blickrichtung
 - **Stadt**: Namensvorschläge, gültige Namen, Freunde und Stadttor, Grabstellen pro Tag, freie
-  Grundstücke, Ein- und Auszug, Speichern der Nachbarn (kaputte Einträge kosten nicht die ganze Stadt)
+  Grundstücke, Ein- und Auszug, Speichern der Nachbarn mit beigebrachtem Wort und Umzugsstand, frühere
+  Nachbarn mit Auszugstag und neuer Stadt (kaputte Einträge kosten nicht die ganze Stadt)
 - **Läden**: alle Angebote bekannt, Tagesauswahl gleich für alle und abwechslungsreich, kein
   Gegenstand wird teurer angekauft als verkauft
 - **Gegenstände**: jedes Item hat Bild, Modell, Item-Definition und einen Geyser-Eintrag, jedes Möbel
@@ -132,11 +142,13 @@ der Golden-Test fehl.
 - **Verfügbarkeit**: Zeitfenster über Mitternacht, Südhalbkugel, und zu jeder Stunde jedes Monats
   beißt im Fluss und im Meer etwas an
 - **Spielstand**: Speichern und Laden ergibt denselben Stand, auch Freundschaften, Wünsche, Geburtstag
-  (29. Februar in anderen Jahren am 28.) und der Brief des Tages an einen Nachbarn
+  (29. Februar in anderen Jahren am 28.), der Brief des Tages an einen Nachbarn, Erinnerungen und
+  der Tag der letzten Wortfrage
 - **Post**: Ottos Runden (auch sonntags, über Mitternacht und ohne Runden), Briefe überstehen Speichern
   und Laden, ein voller Briefkasten nimmt nichts mehr an, Anlässe werden nur einmal bedient, Admins
   können sofort zustellen. Alle mitgelieferten Briefe haben bekannte Platzhalter, passen mit den
-  längsten Werten auf ihre Seiten und legen nur Geschenke bei, die es gibt.
+  längsten Werten auf ihre Seiten und legen nur Geschenke bei, die es gibt. Jeder Charakter hat einen
+  Abschiedsbrief mit Lieblingsmöbel und eine Postkarte aus der neuen Stadt.
 - **Feste**: Neujahr läuft über Mitternacht und gehört zum alten Jahr, die anderen Feste bleiben an
   ihren Tagen, der 29. Februar fällt in anderen Jahren auf den 28., kaputte Einträge werden gemeldet,
   jedes Fest hat einen Ankündigungstext, und jede Fest-Begrüßung und jeder Festbrief gehört zu einem
@@ -175,7 +187,9 @@ der Golden-Test fehl.
   hat ein Aus-Modell und eine Lichtzelle ohne Barriere, die beim Schalten wechselt. Jeder
   Notenblock-Träger steht genau einmal in der Geyser-Zuordnung, und dort steht nichts zu viel. Momos
   Möbelecke zeigt acht Möbel am Tag, für alle gleich. Kaputte Einträge in `moebel.yml` und
-  `moebel-modelle.json` werden mit Grund gemeldet.
+  `moebel-modelle.json` werden mit Grund gemeldet. Die Lieblingsmöbel der Nachbarn passen in die
+  Ecke des Häuschens (ein Block Grundfläche, höchstens zwei hoch, Kleines auf einem Sockel mit
+  Ablage), und was nicht passt, wird erkannt.
 - **Raster und Aufstellen**: Blickrichtung und Drehung passen zusammen, Zellen, Punkte und Umrisse
   drehen sich richtig. Bodenmöbel brauchen Boden, Kleines eine Ablage oder Boden, Teppiche liegen
   unter Möbeln, Bilder brauchen eine echte Wand (keine Standuhr), Deckenlampen eine Decke. Belegte
@@ -183,18 +197,23 @@ der Golden-Test fehl.
 - **Einrichtung**: Nummern werden nie wiederverwendet, Drehen und Schalten behalten die Nummer, alles
   übersteht Speichern und Laden über YAML, kaputte Einträge kosten nicht die ganze Einrichtung. Der
   Möbelkatalog des Spielers übersteht Speichern und Laden. Im Menü stehen die Möbel mittig, und eine
-  Bestellung kostet Preis mal Menge plus einmal Porto.
+  Bestellung kostet Preis mal Menge plus einmal Porto. Möbel von Nachbarn zählen nicht zur Grenze
+  der Stadt und behalten ihren Nachbarn beim Drehen, Schalten und Speichern.
 - **Abgleich bei Updates**: Entscheidungstabelle, unveränderte Dateien werden ersetzt und geänderte
   behalten, frühere Fassungen werden auch ohne `inhalte-stand.txt` erkannt, `config.yml` bekommt
   fehlende Einstellungen mit Kommentaren, ohne dass ein Wert des Admins angefasst wird,
-  `inhalte-fassungen.txt` ist gültig
+  `inhalte-fassungen.txt` ist gültig. Jede Dialogdatei im Plugin steht in der Lieferliste, und das
+  Prüfsummen-Werkzeug kennt jede Inhaltsdatei.
 
 ## Mitgelieferte Dateien und Updates
 
 Beim Start gleicht `inhalt/Inhalte` die Dateien im Datenordner mit denen im Plugin ab
 (`config.yml`, `npcs.yml`, `dialoge/**`, `items.yml`, `kreaturen.yml`, `laden.yml`,
-`bewohner.yml`, `briefe.yml`, `feste.yml`, `projekte.yml`, `moebel.yml`). Das Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe
-dessen, was es zuletzt hineingelegt hat. Damit entscheidet es:
+`bewohner.yml`, `briefe.yml`, `feste.yml`, `projekte.yml`, `moebel.yml`). Eine neue Dialogdatei
+kommt in `DEFAULT_DIALOGS`, jede andere neue Datei in `INHALTE` (beide in `PfotenhainPlugin`) und
+in `FESTE` von `tools/inhalte_fassungen.py`; `MitgelieferteDateienTest` meldet, was fehlt. Das
+Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe dessen, was es
+zuletzt hineingelegt hat. Damit entscheidet es:
 
 | Datei im Datenordner | Was passiert |
 |---|---|

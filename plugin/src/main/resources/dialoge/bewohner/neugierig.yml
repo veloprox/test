@@ -1,0 +1,310 @@
+# Neugierige Nachbarn (Linse, Fibel, Knobel): wollen alles wissen, stellen tausend Fragen, führen
+# ein Notizbuch und finden sogar Müll spannend. Mit Schmuck und Stoff können sie wenig anfangen.
+# Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
+
+bewohner.neugierig.kennenlernen:
+  seiten:
+    - "Oh! Hallo! Wer bist du? Wo kommst du her? Wohnst du schon lange hier? … Entschuldige. Ich bin {npc}. Ich frage gern, {spruch}."
+    - "Du bist {spieler}? Das schreibe ich mir auf. {spieler} … mit zwei Strichen drunter. Wichtig!"
+    - "Ich will alles über {meine_stadt} wissen. Wie tief ist der Fluss? Wie alt sind die Bäume? Wer hat die Steine am Ufer so rund gemacht?"
+    - "Wenn du mal etwas Seltsames findest, zeig es mir! Je seltsamer, desto besser. Bis bald, {spieler}! {stempel}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss:
+  seiten:
+    - "{spieler}! Gut, dass du kommst. Ich hab eine Frage. Nein, zwei. Nein, ganz viele. Fangen wir mit Hallo an, {spruch}!"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.2:
+  seiten:
+    - "Hallo! Weißt du, warum der Himmel blau ist? Ich weiß es jetzt! Die Luft streut das Sonnenlicht, und blaues Licht am stärksten. Toll, oder?"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.3:
+  seiten:
+    - "Ich hab heute die Schritte von meinem Häuschen bis zum Platz gezählt. Morgen zähle ich rückwärts. Mal sehen, ob es gleich viele sind, {spruch}!"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.morgen:
+  seiten:
+    - "Guten Morgen! Ich bin seit dem ersten Vogelpfiff wach. Der Tag ist voller Fragen, die beantwortet werden wollen! {sonne}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.abend:
+  seiten:
+    - "{gruss}, {spieler}! Warum wird der Himmel abends eigentlich rot? Ich hab eine Theorie. Sie ist sehr lang. Willst du sie hören? Später vielleicht."
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.nacht:
+  seiten:
+    - "Du bist auch noch wach? Ich zähle Sterne. Bei dreihundertzwölf hab ich mich verzählt. Ich fang noch mal an, {spruch}. {stern}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.regen:
+  seiten:
+    - "Regen! Weißt du, wo das Wasser vorher war? Im Meer, im Fluss, vielleicht sogar in deinem Teebecher! Alles hängt zusammen, {spruch}! {regen}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.schnee:
+  seiten:
+    - "Schneeflocken haben meistens sechs Arme! Ich hab heute schon zwanzig unter die Lupe genommen. Na ja, dann sind sie geschmolzen. {schnee}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.sommer:
+  seiten:
+    - "Im Sommer gibt es die meisten Insekten! Ich hab schon eine ganze Seite in meinem Notizbuch mit Käfern vollgemalt, {spruch}! {kaefer}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.winter:
+  seiten:
+    - "Warum ist Eis eigentlich so rutschig? Ich hab es ausprobiert. Sehr gründlich. Mit dem Hintern. Ergebnis: sehr rutschig, {spruch}. {schnee}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.kirschbluete:
+  seiten:
+    - "Die Kirschbäume blühen! Ich zähle die Blüten an einem einzigen Ast. Es sind … viele. Ich brauche ein dickeres Notizbuch, {spruch}! {blume}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.geburtstag:
+  seiten:
+    - "Alles Gute zum Geburtstag, {spieler}! Wie fühlt es sich an, ein Jahr älter zu sein? Anders? Gleich? Ich muss das wissen, {spruch}! {geschenk}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.fest.laternenfest:
+  seiten:
+    - "Laternenfest! Ich hab mir genau angeschaut, wie die Laternen gebaut sind. Papier, Draht und ganz viel Geduld, {spruch}! {stern}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.fest.geschenketag:
+  seiten:
+    - "Frohen Geschenketag! Ich hab eine Liste gemacht, wer sich in {meine_stadt} was wünscht. Rein wissenschaftlich natürlich, {spruch}! {geschenk}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.fest.neujahr:
+  seiten:
+    - "Ein neues Jahr! Ich hab schon aufgeschrieben, was ich dieses Jahr herausfinden will. Die Liste ist sehr lang, {spruch}! {stern}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.geburtstag:
+  seiten:
+    - "{spieler}! Heute ist mein Geburtstag! Ich hab nachgerechnet: Ich hab schon sehr, sehr viele Fragen gestellt. Und es werden immer mehr, {spruch}!"
+    - "Wenn du mir heute etwas schenkst, untersuche ich es ganz besonders gründlich. Das ist bei mir das größte Lob! {geschenk}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.fragen:
+  seiten:
+    - text: "Was gibt es Neues, {spieler}? Erzähl! Ich hör ganz genau zu."
+      auswahl:
+        - text: "Lass uns plaudern!"
+          weiter: [bewohner.neugierig.plaudern.1, bewohner.neugierig.plaudern.2, bewohner.neugierig.plaudern.3,
+                   bewohner.neugierig.plaudern.4, bewohner.neugierig.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Tschüss!"
+          weiter: bewohner.neugierig.tschuess
+
+bewohner.neugierig.fragen.noch:
+  seiten:
+    - text: "Noch etwas? Ich hab noch mindestens elf Fragen übrig."
+      auswahl:
+        - text: "Noch ein bisschen plaudern"
+          weiter: [bewohner.neugierig.plaudern.1, bewohner.neugierig.plaudern.2, bewohner.neugierig.plaudern.3,
+                   bewohner.neugierig.plaudern.4, bewohner.neugierig.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Bis bald!"
+          weiter: bewohner.neugierig.tschuess
+
+bewohner.neugierig.plaudern.1:
+  seiten:
+    - "Ich hab {nachbar} gefragt, warum man beim Gähnen die Augen zumacht. Die Antwort war ein Gähnen."
+    - "Und jetzt muss ich auch gähnen. Gähnen ist ansteckend! Das schreib ich mir auf, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.2:
+  seiten:
+    - "Fossilien sind Rätsel aus Stein. Man findet nur ein paar Knochen und muss sich den Rest dazudenken. Wie ein Puzzle mit fehlenden Teilen! {stempel}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.3:
+  seiten:
+    - "Weißt du, was ich am Ufer gefunden hab? Einen alten Stiefel! Wem gehört er? Wo ist der zweite? Ich muss ermitteln, {spruch}!"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.4:
+  seiten:
+    - "Ich zeichne eine Karte von {meine_stadt}. Mit jedem Baum, jedem Stein und jedem Blumenbeet. Ich bin bei Baum Nummer sieben. {blatt}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.5:
+  seiten:
+    - "Schmuck verstehe ich nicht. Er glänzt, und dann? Ein Fernrohr dagegen! Damit sieht man Dinge, die vorher viel zu weit weg waren!"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.keins:
+  seiten:
+    - "Ein Geschenk? Wo? Ich sehe nichts. Ist es unsichtbar? Spannend! … Ach so. Halt es in der Hand, wenn du mich ansprichst."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.schon:
+  seiten:
+    - "Noch eins? Ich bin mit dem ersten noch gar nicht fertig mit Untersuchen! Bring es mir morgen, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.toll:
+  seiten:
+    - "Wahnsinn! Das muss ich sofort untersuchen. Von oben, von unten, von der Seite! Danke, {spieler}! {herz}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.gut:
+  seiten:
+    - "Oh, interessant! Das bekommt eine eigene Seite in meinem Notizbuch. Danke, {spruch}! {stempel}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.naja:
+  seiten:
+    - "Hm. Danke. Das ist … ein Ding. Mir fällt noch keine Frage dazu ein. Aber die kommt bestimmt noch."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.baeh:
+  seiten:
+    - "Oh. Was macht man damit? … Nichts? Es ist nur hübsch? Hm. Aber danke, dass du an mich gedacht hast."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch:
+  seiten:
+    - text: "Ich wünsche mir {wunsch}! Für meine Forschung. Sehr wichtig! Du bekommst {belohnung} {eichel} dafür."
+      auswahl:
+        - text: "Mach ich!"
+          weiter: bewohner.neugierig.wunsch.ja
+        - text: "Mal sehen."
+          weiter: bewohner.neugierig.wunsch.vielleicht
+
+bewohner.neugierig.wunsch.ja:
+  seiten:
+    - "Großartig! Ich leg schon mal meine Lupe bereit. Und mein Notizbuch. Und meinen Bleistift, {spruch}!"
+  danach: bewohner.neugierig.tschuess
+
+bewohner.neugierig.wunsch.vielleicht:
+  seiten:
+    - "Mal sehen? Wie lange? Eine Stunde? Einen Tag? … Schon gut, ich warte. Geduld gehört auch zur Forschung, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch.offen:
+  seiten:
+    - "Und? Hast du {wunsch} gefunden? Wo hast du gesucht? Wie lange? Erzähl mir alles!"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch.keiner:
+  seiten:
+    - "Heute brauche ich nichts. Ich muss erst mal aufschreiben, was ich gestern alles herausgefunden hab, {spruch}. {stempel}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch.erledigt:
+  seiten:
+    - "Du hast mir heute schon einen Wunsch erfüllt! Ich bin noch mitten in der Untersuchung, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch.fertig:
+  seiten:
+    - text: "Ist das {wunsch}? Wirklich? Lass sehen! … Ja! Genau so hab ich es mir vorgestellt!"
+      aktion: bewohner:wunsch-abgeben
+    - "Hier, {belohnung} {eichel}! Und du bekommst einen Eintrag in meinem Notizbuch. Mit Ausrufezeichen, {spruch}! {herz}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.freunde:
+  seiten:
+    - text: "{spieler}, ich hab nachgezählt: Gespräche, Geschenke, Abenteuer. Ergebnis: Wir sind {freundschaft}! {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Das hier ist für dich. Damit du auch mal etwas Neues entdecken kannst, {spruch}! {geschenk}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.tschuess:
+  seiten:
+    - "Tschüss, {spieler}! Wenn dir unterwegs eine gute Frage einfällt, bring sie mit, {spruch}!"
+
+bewohner.neugierig.schlaf:
+  seiten:
+    - "Zzz … warum … wieso … weshalb … zzz …"
+
+bewohner.neugierig.schlaf.2:
+  seiten:
+    - "Hm? Wer … was … wie spät … Ich schreib das morgen auf … zzz …"
+
+bewohner.neugierig.schlaf.3:
+  seiten:
+    - "Zzz … siehe Seite vierzehn … zzz … Fußnote drei … zzz …"
+
+# ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
+
+bewohner.neugierig.erinnerung.geschenk:
+  seiten:
+    - "Ich hab {erinnerung} von neulich ganz genau untersucht. Drei Seiten in meinem Notizbuch! Danke noch mal, {spieler}! {stempel}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.erinnerung.wunsch:
+  seiten:
+    - "Seit du mir {erinnerung} gebracht hast, hab ich schon zwölf neue Fragen dazu. Ist das nicht großartig, {spruch}?"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.spruch.frage:
+  seiten:
+    - "Du, {spieler}, ich hab eine Theorie: Ein neues Lieblingswort macht Lust auf neue Entdeckungen. Das will ich ausprobieren!"
+    - text: "Welches Wort soll ich testen?"
+      auswahl:
+        - text: "„{vorschlag_eins}“"
+          aktion: bewohner:spruch eins
+        - text: "„{vorschlag_zwei}“"
+          aktion: bewohner:spruch zwei
+        - text: "„{vorschlag_drei}“"
+          aktion: bewohner:spruch drei
+        - text: "Bleib bei deinem!"
+          weiter: bewohner.neugierig.spruch.behalten
+
+bewohner.neugierig.spruch.neu:
+  seiten:
+    - "„{spruch}“! Sehr gut. Ich teste es ab sofort in jedem Satz. Ergebnis folgt, {spruch}! {stempel}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.spruch.behalten:
+  seiten:
+    - "Gut, Versuch abgebrochen. „{spruch}“ hat sich bewährt. Das notiere ich so."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.umzug.frage:
+  seiten:
+    - "{spieler}, ich hab hier fast alles erforscht. Jeden Stein, jeden Käfer, jede Pfütze. Mein Notizbuch ist voll."
+    - "Ich frage mich, was es woanders noch zu entdecken gibt. Ich würde gern weiterziehen. Aber nur, wenn du einverstanden bist."
+    - text: "Was sagst du?"
+      auswahl:
+        - text: "Bleib bitte hier!"
+          aktion: bewohner:bleiben
+        - text: "Geh auf Entdeckung!"
+          aktion: bewohner:umziehen
+        - text: "Ich muss nachdenken."
+          aktion: bewohner:nachdenken
+
+bewohner.neugierig.umzug.bleiben:
+  seiten:
+    - "Du hast recht! Bestimmt hab ich noch etwas übersehen. Unter dem dritten Stein am Ufer zum Beispiel. Ich bleibe, {spruch}! {herz}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.umzug.gehen:
+  seiten:
+    - "Danke, {spieler}! Morgen packe ich meine Notizbücher ein. Alle siebzehn."
+    - "Ich schreibe dir, was ich im neuen Zuhause entdecke. Und {meine_stadt} bekommt ein ganzes Kapitel, {spruch}. {stern}"
+
+bewohner.neugierig.umzug.spaeter:
+  seiten:
+    - "Klar, denk in Ruhe nach. Gute Entscheidungen brauchen gute Gründe. Das ist wissenschaftlich, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.umzug.packen:
+  seiten:
+    - "Ich packe gerade. Was kommt in welche Kiste? Nach Farbe? Nach Größe? Nach dem Alphabet? Das ist schwieriger als gedacht!"
+    - "Morgen geht's los. Danke für alles, {spieler}. Ich schreibe dir ganz bestimmt, {spruch}."
+  danach: bewohner.neugierig.fragen.noch

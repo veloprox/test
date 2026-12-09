@@ -175,6 +175,35 @@ public final class MoebelKatalog {
         return Optional.ofNullable(moebel.get(id));
     }
 
+    /**
+     * Passt das als Lieblingsmöbel in die Ecke eines Nachbarhäuschens? Ein Block Grundfläche, höchstens
+     * zwei hoch, nichts an Wand oder Decke; ein Sockel nur unter Kleinem, und er hat oben eine Ablage.
+     *
+     * @param sockel worauf es steht, oder null
+     * @return was nicht passt (leer: alles gut)
+     */
+    public List<String> alsLieblingsmoebel(String id, String sockel) {
+        List<String> fehler = new ArrayList<>();
+        Moebel m = moebel.get(id);
+        if (m == null) {
+            fehler.add(id + " gibt es nicht in moebel.yml");
+            return fehler;
+        }
+        if (m.typ() != Moebel.Typ.BODEN && m.typ() != Moebel.Typ.KLEIN) fehler.add(id + " steht nicht auf dem Boden");
+        if (m.zellen().stream().anyMatch(z -> z.pos().x() != 0 || z.pos().z() != 0 || z.pos().y() > 1)) {
+            fehler.add(id + " ist größer als ein Block Grundfläche und zwei Blöcke Höhe");
+        }
+        if (sockel == null) return fehler;
+        Moebel so = moebel.get(sockel);
+        if (so == null) {
+            fehler.add("Sockel " + sockel + " gibt es nicht in moebel.yml");
+        } else if (so.typ() != Moebel.Typ.BODEN || so.zellen().size() != 1 || !so.istAblage(new Raster.Pos(0, 0, 0))) {
+            fehler.add("Sockel " + sockel + " ist kein Bodenmöbel aus einem Block mit Ablage");
+        }
+        if (m.typ() != Moebel.Typ.KLEIN) fehler.add("auf einem Sockel steht nur Kleines, " + id + " ist zu groß");
+        return fehler;
+    }
+
     public Optional<Moebel> nummer(int nr) {
         return moebel.values().stream().filter(m -> m.nr() == nr).findFirst();
     }

@@ -44,14 +44,16 @@ nur, wenn die Abhängigkeiten schon geladen sind, denn dort stehen auch Proxy un
   (`"otto.post.aus"`), müssen existieren. Ein neuer Platzhalter braucht ein Beispiel in
   `dialog/Platzhalter.BEISPIELE`.
 - **Nachbarn:** Gespräche, die das Plugin selbst startet, gehören in `BEWOHNER_CODE` bzw.
-  `BEWOHNER_PFLICHT` von `DialogContentTest` und brauchen eine Fassung für alle sechs Charaktere.
+  `BEWOHNER_PFLICHT` von `DialogContentTest` und brauchen eine Fassung für alle acht Charaktere.
 - **Briefe** (`briefe.yml`): bekannte Platzhalter, höchstens drei Seiten zu 230 Zeichen, Titel bis
   32 Zeichen, nur Geschenke, die es gibt. Begrüßungen `….fest.<id>` und Briefe `fest.<id>` nur zu
   Festen aus `feste.yml`.
 - **Gegenstände:** Ein neuer Gegenstand braucht ein Bild in `tools/pack/items.py`; danach
   `python3 -m tools.pack.build` (Modell, Item-Definition, Geyser-Eintrag).
 - **Mitgelieferte Dateien:** Eine neue Datei für den Datenordner kommt in `PfotenhainPlugin.INHALTE`
-  und in `FESTE` von `tools/inhalte_fassungen.py`. Vor einem Release erst committen, dann
-  `python3 tools/inhalte_fassungen.py` laufen lassen und das Ergebnis mit committen.
+  und in `FESTE` von `tools/inhalte_fassungen.py`, eine neue Dialogdatei in
+  `PfotenhainPlugin.DEFAULT_DIALOGS` (`MitgelieferteDateienTest` meldet, was fehlt). Vor einem
+  Release erst committen, dann `python3 tools/inhalte_fassungen.py` laufen lassen und das Ergebnis
+  mit committen.
 - **Release:** `pluginVersion` in `gradle.properties` hochzählen, README („Was schon drin ist“,
   Befehle, Bekannte Grenzen) und die Doku in `docs/` nachziehen.

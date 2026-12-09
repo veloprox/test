@@ -301,7 +301,8 @@ public final class PostService implements Listener, Runnable {
         w.put("meine_stadt", s.map(Stadt::name).orElse(dorf));
         w.put("jahr", String.valueOf(jahr));
         w.put("datum", uhr.get().format(DATUM));
-        w.put("spruch", b == null ? "" : b.spruch());
+        // in der eigenen Stadt gilt das beigebrachte Lieblingswort
+        w.put("spruch", b == null ? "" : s.flatMap(st -> st.nachbar(b.id())).map(Stadt.Nachbar::spruch).orElse(b.spruch()));
         List<String> andere = s.map(Stadt::nachbarn).orElse(List.of()).stream()
                 .filter(n -> b == null || !n.id().equals(b.id()))
                 .flatMap(n -> katalog.bewohner(n.id()).stream()).map(Bewohner::name).toList();
@@ -319,9 +320,43 @@ public final class PostService implements Listener, Runnable {
 
     /** Schickt einen Brief eines Nachbarn, falls sein Charakter eine Vorlage für den Anlass hat. */
     private boolean bewohnerBrief(Player p, Bewohner b, String anlass, int jahr, Instant ankunft) {
+        return bewohnerBrief(p.getUniqueId(), p.getName(), b, anlass, jahr, Map.of(), ankunft);
+    }
+
+    /** Wie oben, auch für Spieler, die gerade nicht online sind; {@code extra} = weitere Platzhalter. */
+    private boolean bewohnerBrief(UUID an, String name, Bewohner b, String anlass, int jahr, Map<String, String> extra,
+                                  Instant ankunft) {
         Optional<BriefVorlagen.Vorlage> v = vorlagen.bewohner(b.charakter().id(), anlass, ThreadLocalRandom.current());
-        if (v.isEmpty()) return false;
-        return einwerfen(p.getUniqueId(), brief(v.get(), b.name(), werte(p.getUniqueId(), p.getName(), b.name(), b, jahr), b, ankunft));
+        if (v.isEmpty()) {
+            log.warning("briefe.yml: bewohner." + b.charakter().id() + "." + anlass + " fehlt");
+            return false;
+        }
+        Map<String, String> w = werte(an, name, b.name(), b, jahr);
+        w.putAll(extra);
+        return einwerfen(an, brief(v.get(), b.name(), w, b, ankunft));
+    }
+
+    /**
+     * Ein Nachbar ist weitergezogen: Abschiedsbrief an die Gründer:in der alten Stadt, mit dem
+     * Lieblingsmöbel als Geschenk (Vorlage {@code bewohner.<charakter>.abschied}). Kommt mit der nächsten Runde.
+     */
+    public void abschied(Stadt alt, Bewohner b) {
+        if (!aktiv) return;
+        ZonedDateTime jetzt = uhr.get();
+        bewohnerBrief(alt.besitzer(), alt.besitzerName(), b, "abschied", jetzt.getYear(), Map.of(),
+                zustellung.naechste(jetzt).toInstant());
+    }
+
+    /**
+     * Ein ehemaliger Nachbar hat ein neues Zuhause gefunden und schickt der alten Stadt eine Postkarte
+     * (mit dem Lieblingswort, das er jetzt sagt: Ein beigebrachtes zieht mit um).
+     */
+    public void postkarte(Stadt alt, Bewohner b, Stadt neu) {
+        if (!aktiv) return;
+        ZonedDateTime jetzt = uhr.get();
+        String spruch = neu.nachbar(b.id()).map(Stadt.Nachbar::spruch).orElse(b.spruch());
+        bewohnerBrief(alt.besitzer(), alt.besitzerName(), b, "postkarte", jetzt.getYear(),
+                Map.of("neue_stadt", neu.name(), "spruch", spruch), zustellung.naechste(jetzt).toInstant());
     }
 
     /** Nachbarn in der Stadt des Spielers, die ihn mindestens gut kennen ("Bekannte"). */
@@ -698,10 +733,17 @@ public final class PostService implements Listener, Runnable {
         }
     }
 
-    /** "CAKE", "COOKIE 8", "feuerwerk 6", "dankeschoen" (aus der Liste des Nachbarn) → Gegenstand. */
+    /**
+     * "CAKE", "COOKIE 8", "feuerwerk 6", "dankeschoen" (aus der Liste des Nachbarn) oder
+     * "lieblingsmoebel" (das Lieblingsmöbel des Nachbarn) → Gegenstand.
+     */
     private ItemStack geschenk(String eintrag, Bewohner b) {
         if (eintrag == null || eintrag.isBlank()) return null;
         String e = eintrag;
+        if (e.equals(BriefVorlagen.LIEBLINGSMOEBEL)) {
+            if (b != null && b.moebel() != null) return gegenstand.apply(b.moebel());
+            e = BriefVorlagen.DANKESCHOEN;
+        }
         if (e.equals(BriefVorlagen.DANKESCHOEN)) {
             List<String> liste = b == null ? List.of() : b.charakter().dankeschoen();
             if (liste.isEmpty()) return null;

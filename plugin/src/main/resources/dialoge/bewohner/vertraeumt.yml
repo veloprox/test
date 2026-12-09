@@ -1,0 +1,310 @@
+# Verträumte Nachbarn (Wolke, Tau, Schnuppe): leise, staunen über Wolken, Sterne und Farben und
+# verlieren manchmal mitten im Satz den Faden. Spät wach, spät im Bett.
+# Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
+
+bewohner.vertraeumt.kennenlernen:
+  seiten:
+    - "Oh … hallo. Entschuldige, ich hab gerade einer Wolke beim Wandern zugesehen. Ich bin {npc}. Ich wohne jetzt hier, {spruch}."
+    - "Du bist {spieler}, oder? Dein Name klingt ein bisschen wie ein Lied. Ein leises, schönes."
+    - "Ich mag Sterne, Kerzenlicht und Glühwürmchen. Und Musik, die nach Regen klingt. {note}"
+    - "{meine_stadt} hat so einen weiten Himmel. Ich glaube, hier werde ich viel träumen. Bis bald, {spieler} …"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss:
+  seiten:
+    - "Ach, {spieler} … Ich hab gerade an dich gedacht. Oder an Wolken. Vielleicht an beides, {spruch}."
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.2:
+  seiten:
+    - "Hallo … Ich wollte dir etwas erzählen. Es war wichtig. Und schön. … Es fällt mir bestimmt gleich wieder ein. {wolke}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.3:
+  seiten:
+    - "Hörst du das? Der Wind summt heute ganz leise. Ein bisschen traurig. Aber auch ein bisschen schön, {spruch}."
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.morgen:
+  seiten:
+    - "Ist das … Morgen? So früh? Die Welt ist noch ganz verschlafen. Ich auch, {spruch} … {sonne}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.abend:
+  seiten:
+    - "{gruss}, {spieler}. Gleich kommen die ersten Sterne. Ich hab ihnen schon Namen gegeben. Einer heißt wie du. {stern}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.nacht:
+  seiten:
+    - "Psst … Siehst du die Sterne? Wenn man lange genug hinschaut, fangen sie an zu blinzeln. Als würden sie uns zuwinken. {mond}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.regen:
+  seiten:
+    - "Regen … Jeder Tropfen spielt einen anderen Ton auf dem Dach. Ich hab heute schon drei Lieder gezählt, {spruch}. {regen}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.schnee:
+  seiten:
+    - "Keine Schneeflocke ist wie die andere. Ich frag mich, ob sie das wissen. Ob sie ein bisschen stolz darauf sind … {schnee}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.sommer:
+  seiten:
+    - "Sommerabende sind die schönsten. Dann leuchten die Glühwürmchen, als hätte jemand Sterne auf die Wiese gestreut. {kaefer}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.winter:
+  seiten:
+    - "Im Winter ist die Luft so klar, dass der Mond ganz nah aussieht. Fast, als könnte man ihn anstupsen, {spruch}. {mond}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.kirschbluete:
+  seiten:
+    - "Die Kirschblüten fallen wie rosa Schnee. Ich versuche, eine aufzufangen. Bisher hab ich nur meine Nase getroffen, {spruch}. {blume}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.geburtstag:
+  seiten:
+    - "{spieler} … heute hast du Geburtstag, oder? Ich hab mir für dich eine Sternschnuppe gewünscht. Sie kommt bestimmt noch, {spruch}. {stern}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.fest.laternenfest:
+  seiten:
+    - "Laternenfest … Die Lichter wandern durch die Dunkelheit wie kleine, warme Sterne. So schön, dass es fast wehtut, {spruch}. {stern}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.fest.geschenketag:
+  seiten:
+    - "Frohen Geschenketag, {spieler}. Ich hab dir ein Gedicht geschrieben. Es ist noch nicht fertig. Gedichte sind nie fertig, {spruch}. {geschenk}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.fest.neujahr:
+  seiten:
+    - "Ein neues Jahr … wie ein leeres Blatt Papier. Was wohl darauf stehen wird? Hoffentlich viele schöne Tage mit dir, {spruch}. {stern}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.geburtstag:
+  seiten:
+    - "{spieler} … weißt du, was heute ist? Mein Geburtstag. Ich hab heute Nacht extra lange die Sterne angeschaut, {spruch}."
+    - "Wenn du mir heute etwas schenkst, bewahre ich es ganz besonders gut auf. Zwischen meinen schönsten Erinnerungen. {geschenk}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.fragen:
+  seiten:
+    - text: "Möchtest du ein bisschen bleiben, {spieler}? Die Zeit vergeht hier so schön langsam."
+      auswahl:
+        - text: "Lass uns plaudern."
+          weiter: [bewohner.vertraeumt.plaudern.1, bewohner.vertraeumt.plaudern.2, bewohner.vertraeumt.plaudern.3,
+                   bewohner.vertraeumt.plaudern.4, bewohner.vertraeumt.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Tschüss!"
+          weiter: bewohner.vertraeumt.tschuess
+
+bewohner.vertraeumt.fragen.noch:
+  seiten:
+    - text: "Noch etwas? … Oh, entschuldige, ich war kurz in Gedanken. Was wolltest du sagen?"
+      auswahl:
+        - text: "Noch ein bisschen plaudern"
+          weiter: [bewohner.vertraeumt.plaudern.1, bewohner.vertraeumt.plaudern.2, bewohner.vertraeumt.plaudern.3,
+                   bewohner.vertraeumt.plaudern.4, bewohner.vertraeumt.plaudern.5]
+        - text: "Ich hab ein Geschenk!"
+          aktion: bewohner:geschenk
+        - text: "Hast du einen Wunsch?"
+          aktion: bewohner:wunsch
+        - text: "Bis bald!"
+          weiter: bewohner.vertraeumt.tschuess
+
+bewohner.vertraeumt.plaudern.1:
+  seiten:
+    - "{nachbar} hat mich heute gefragt, warum ich so lange in den Himmel schaue. Ich hab gesagt: Weil er jeden Tag anders ist."
+    - "Dann haben wir zusammen hochgeschaut. Eine Wolke sah aus wie ein Teekessel, {spruch}. {wolke}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.2:
+  seiten:
+    - "Glühwürmchen sind meine Lieblingsinsekten. Sie tragen ihr eigenes kleines Licht mit sich herum. Wie schön das sein muss … {kaefer}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.3:
+  seiten:
+    - "Manchmal träume ich, dass ich auf einer Wolke sitze und über die Städte schwebe. Von oben sieht {meine_stadt} aus wie ein Bilderbuch."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.4:
+  seiten:
+    - "Ich sammle Geräusche. Das Plätschern am Ufer, das Knistern einer Kerze, das Summen der Bienen … Hast du ein Lieblingsgeräusch? {note}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.5:
+  seiten:
+    - "Werkzeug mag ich nicht so. Hämmern ist so laut und eckig. Ich mag lieber Dinge, die leise leuchten oder klingen, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.keins:
+  seiten:
+    - "Ein Geschenk? … Oh. Deine Pfoten sind leer. Vielleicht ist es ein unsichtbares? Halt es lieber in der Hand, wenn du mich ansprichst."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.schon:
+  seiten:
+    - "Du hast mir heute schon etwas geschenkt. Ich bin noch ganz erfüllt davon. Heb das hier für einen anderen Tag auf, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.toll:
+  seiten:
+    - "Oh … Das ist wunderschön. Als hättest du in meine Träume geschaut, {spieler}. Danke … {herz}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.gut:
+  seiten:
+    - "Wie hübsch. Das stelle ich ans Fenster, dann fällt abends das Mondlicht darauf. Danke, {spruch}. {stern}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.naja:
+  seiten:
+    - "Oh, danke. Ich … finde bestimmt einen Platz dafür. Irgendwo, wo es in Ruhe träumen kann."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.baeh:
+  seiten:
+    - "Oh … Das ist so … laut. Und eckig. Ich glaube, das passt nicht in meine Träume. Aber danke, dass du an mich gedacht hast."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch:
+  seiten:
+    - text: "Ein Wunsch? … Ich wünsche mir {wunsch}. Für meine Sammlung schöner Dinge. Dafür bekommst du {belohnung} {eichel}."
+      auswahl:
+        - text: "Mach ich!"
+          weiter: bewohner.vertraeumt.wunsch.ja
+        - text: "Mal sehen."
+          weiter: bewohner.vertraeumt.wunsch.vielleicht
+
+bewohner.vertraeumt.wunsch.ja:
+  seiten:
+    - "Wirklich? Dann warte ich hier und schaue den Wolken zu. Ich hab ja Zeit, {spruch}. {wolke}"
+  danach: bewohner.vertraeumt.tschuess
+
+bewohner.vertraeumt.wunsch.vielleicht:
+  seiten:
+    - "Das ist schön. Ein Vielleicht ist wie ein Samenkorn. Man weiß nie, was daraus wächst, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch.offen:
+  seiten:
+    - "Ich träume schon von {wunsch}. Hast du es gefunden? … Nein? Dann träume ich einfach noch ein bisschen weiter."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch.keiner:
+  seiten:
+    - "Heute wünsche ich mir nichts. Nur, dass der Abend schön wird. Und das wird er bestimmt, {spruch}. {mond}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch.erledigt:
+  seiten:
+    - "Du hast mir heute schon einen Wunsch erfüllt. Mehr Glück passt gar nicht in einen einzigen Tag, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch.fertig:
+  seiten:
+    - text: "Ist das … {wunsch}? Für mich? Du hast es wirklich gefunden …"
+      aktion: bewohner:wunsch-abgeben
+    - "Hier, {belohnung} {eichel}. Und einen Platz in meinem Tagebuch, ganz oben auf der Seite, {spruch}. {herz}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.freunde:
+  seiten:
+    - text: "{spieler} … Ich hab es gestern den Sternen erzählt: Wir sind jetzt {freundschaft}. Sie haben gefunkelt. {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Das hier ist für dich. Damit du an mich denkst, wenn du mal in den Himmel schaust, {spruch}. {geschenk}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.tschuess:
+  seiten:
+    - "Bis bald, {spieler}. Pass auf dich auf … und schau ab und zu mal nach oben, {spruch}."
+
+bewohner.vertraeumt.schlaf:
+  seiten:
+    - "Zzz … so viele Sterne … einer … zwei … ganz viele … zzz …"
+
+bewohner.vertraeumt.schlaf.2:
+  seiten:
+    - "Mmh … ich schwebe gerade über die Wolken … bitte nicht wecken … zzz …"
+
+bewohner.vertraeumt.schlaf.3:
+  seiten:
+    - "Zzz … der Mond hat mir zugewinkt … zzz … ich winke zurück … zzz …"
+
+# ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
+
+bewohner.vertraeumt.erinnerung.geschenk:
+  seiten:
+    - "Weißt du, {spieler} … ich denke oft an {erinnerung} von neulich. Das war wie ein kleiner Traum, der wahr geworden ist, {spruch}. {herz}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.erinnerung.wunsch:
+  seiten:
+    - "Heute Nacht hab ich geträumt, dass du mir noch einmal {erinnerung} bringst. Dann bin ich aufgewacht und war einfach nur dankbar, {spruch}."
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.spruch.frage:
+  seiten:
+    - "Du, {spieler} … Manchmal frage ich mich, ob mein Lieblingswort noch zu mir passt. Wörter sind wie Wolken. Sie ziehen weiter."
+    - text: "Welches Wort soll ich ab jetzt sagen? Such du eins aus."
+      auswahl:
+        - text: "„{vorschlag_eins}“"
+          aktion: bewohner:spruch eins
+        - text: "„{vorschlag_zwei}“"
+          aktion: bewohner:spruch zwei
+        - text: "„{vorschlag_drei}“"
+          aktion: bewohner:spruch drei
+        - text: "Bleib bei deinem!"
+          weiter: bewohner.vertraeumt.spruch.behalten
+
+bewohner.vertraeumt.spruch.neu:
+  seiten:
+    - "„{spruch}“ … Hör nur, wie das klingt. Wie ein kleines Glöckchen. Danke, {spieler}. Ab jetzt sage ich {spruch}. {note}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.spruch.behalten:
+  seiten:
+    - "Du hast recht. „{spruch}“ ist mein Wort. Es hat mich schon durch so viele Träume begleitet."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.umzug.frage:
+  seiten:
+    - "{spieler} … darf ich dir etwas erzählen? Seit ein paar Nächten träume ich von einem Ort, an dem ich noch nie war."
+    - "Vielleicht ist es Zeit, weiterzuziehen. Aber ich gehe nur, wenn es für dich in Ordnung ist. {wolke}"
+    - text: "Was meinst du?"
+      auswahl:
+        - text: "Bleib bitte hier!"
+          aktion: bewohner:bleiben
+        - text: "Folge deinem Traum."
+          aktion: bewohner:umziehen
+        - text: "Ich muss nachdenken."
+          aktion: bewohner:nachdenken
+
+bewohner.vertraeumt.umzug.bleiben:
+  seiten:
+    - "Du möchtest, dass ich bleibe? … Dann war es wohl nur ein Traum. Und hier ist es ja auch wunderschön, {spruch}. {herz}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.umzug.gehen:
+  seiten:
+    - "Danke, {spieler}. Morgen packe ich meine Kerzen ein und all die schönen Dinge. Und dann schreibe ich dir, wohin die Wolken mich getragen haben."
+    - "{meine_stadt} vergesse ich nie. Versprochen, {spruch}. {stern}"
+
+bewohner.vertraeumt.umzug.spaeter:
+  seiten:
+    - "Natürlich. Nimm dir Zeit. Ich träume solange einfach weiter, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.umzug.packen:
+  seiten:
+    - "Ich packe gerade … Wo hab ich nur meinen Sternenatlas hingelegt? … Ach, da. Im Teekessel. Natürlich."
+    - "Morgen ziehe ich weiter. Danke für alles, {spieler}. Ich schreibe dir, ganz bestimmt, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch

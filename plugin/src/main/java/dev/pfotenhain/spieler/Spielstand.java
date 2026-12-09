@@ -167,6 +167,15 @@ public final class Spielstand {
         return Collections.unmodifiableMap(beziehungen);
     }
 
+    /**
+     * Etwas Schönes, an das sich ein Nachbar erinnert.
+     *
+     * @param art  "geschenk" (ein Geschenk, über das er sich sehr gefreut hat) oder "wunsch" (ein erfüllter Wunsch)
+     * @param text mit bestimmtem Artikel im Akkusativ, z. B. "den Hecht" oder "die Mohnblume"
+     */
+    public record Erinnerung(String art, String text, LocalDate tag) {
+    }
+
     /** Freundschaft mit einem Nachbarn und was heute schon war (Gespräch, Geschenk, Wunsch). */
     public final class Beziehung {
         private int punkte;
@@ -179,6 +188,35 @@ public final class Spielstand {
         private LocalDate wunschTag;
         private boolean wunschErfuellt;
         private LocalDate brief;
+        private Erinnerung erinnerung;
+        private LocalDate spruchGefragt;
+
+        /** Woran sich der Nachbar gerade erinnert (null = an nichts Besonderes). */
+        public Erinnerung erinnerung() {
+            return erinnerung;
+        }
+
+        /** Merkt sich etwas Neues; die Erinnerung davor ist dann vergessen. */
+        public void erinnern(Erinnerung e) {
+            erinnerung = e;
+            dirty = true;
+        }
+
+        /** Nach dem Erzählen: Jede Erinnerung kommt nur einmal zur Sprache. */
+        public void vergessen() {
+            erinnerung = null;
+            dirty = true;
+        }
+
+        /** Wann der Nachbar zuletzt nach einem neuen Lieblingswort gefragt hat (null = noch nie). */
+        public LocalDate spruchGefragt() {
+            return spruchGefragt;
+        }
+
+        public void spruchGefragt(LocalDate tag) {
+            spruchGefragt = tag;
+            dirty = true;
+        }
 
         public int punkte() {
             return punkte;
@@ -292,6 +330,12 @@ public final class Spielstand {
             if (b.gesprochen != null) y.set(p + "gesprochen", b.gesprochen.toString());
             if (b.beschenkt != null) y.set(p + "beschenkt", b.beschenkt.toString());
             if (b.brief != null) y.set(p + "brief", b.brief.toString());
+            if (b.erinnerung != null) {
+                y.set(p + "erinnerung.art", b.erinnerung.art());
+                y.set(p + "erinnerung.text", b.erinnerung.text());
+                y.set(p + "erinnerung.tag", b.erinnerung.tag().toString());
+            }
+            if (b.spruchGefragt != null) y.set(p + "spruch-gefragt", b.spruchGefragt.toString());
             if (b.wunschTag != null) {
                 y.set(p + "wunsch.tag", b.wunschTag.toString());
                 y.set(p + "wunsch.key", b.wunsch);
@@ -337,6 +381,13 @@ public final class Spielstand {
                 b.wunschText = c.getString("wunsch.text");
                 b.wunschLohn = c.getInt("wunsch.lohn");
                 b.wunschErfuellt = c.getBoolean("wunsch.erfuellt");
+                LocalDate erinnert = datum(c.getString("erinnerung.tag"));
+                String art = c.getString("erinnerung.art");
+                String text = c.getString("erinnerung.text");
+                if (erinnert != null && art != null && text != null && !text.isBlank()) {
+                    b.erinnerung = new Erinnerung(art, text, erinnert);
+                }
+                b.spruchGefragt = datum(c.getString("spruch-gefragt"));
             }
         }
         s.dirty = false;

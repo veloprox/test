@@ -2,7 +2,8 @@
 #
 # Jede Stadt hat Platz für sechs Nachbarn. Drei ziehen gleich bei der Gründung ein, danach kommt
 # alle paar Tage jemand dazu (config.yml: bewohner.einzug-alle-tage). Wer einzieht, wird zufällig
-# aus dieser Liste gewählt, mit möglichst verschiedenen Charakteren.
+# aus dieser Liste gewählt, mit möglichst verschiedenen Charakteren. Ist die Stadt voll, fragt ab und
+# zu jemand, ob ein Umzug in Ordnung wäre (config.yml: bewohner.umzug). Ohne dein Ja zieht niemand aus.
 #
 # ---- charaktere: wie jemand tickt ---------------------------------------------------------------
 #
@@ -17,6 +18,9 @@
 #   hobby       ein Block im Häuschen
 #   dankeschoen Was man dir schenkt, wenn ihr bessere Freunde werdet ("MATERIAL" oder "MATERIAL menge")
 #   gedanken    kleine Sätze, die ab und zu unter dem Namen erscheinen ({spruch} = Lieblingswort)
+#   gehen       Schritt pro Tick in Blöcken, 0.05 (schlendern) bis 0.2 (flitzen). Ohne Angabe 0.1
+#   regen       drinnen = bei Regen und Schnee oft zu Hause, draussen = egal (Standard)
+#   zeichen     was über dem Kopf erscheint, wenn ein Gedanke kommt: keins, noten, glitzer, buchstaben
 #
 # Die Gespräche stehen in dialoge/bewohner/<charakter>.yml.
 
@@ -31,6 +35,8 @@ charaktere:
     hobby: "minecraft:barrel[facing=up]"
     dankeschoen: ["CAKE", "PUMPKIN_PIE 3", "HONEY_BOTTLE 2", "COOKIE 8"]
     gedanken: ["*gähn*", "Hmm … Pfannkuchen …", "{spruch} …", "Erst mal ein Nickerchen.", "Ob es heute Kuchen gibt?"]
+    gehen: 0.075
+    regen: drinnen
   sportlich:
     name: sportlich
     wach: [6, 22]
@@ -41,6 +47,7 @@ charaktere:
     hobby: "minecraft:target"
     dankeschoen: ["GOLDEN_CARROT 4", "COOKED_SALMON 6", "TARGET", "LEATHER_BOOTS"]
     gedanken: ["Eins, zwei, eins, zwei!", "{spruch}!", "Noch eine Runde!", "Dehnen nicht vergessen!", "Puh, frische Luft!"]
+    gehen: 0.15
   grummelig:
     name: grummelig
     wach: [8, 2]
@@ -61,6 +68,7 @@ charaktere:
     hobby: "minecraft:amethyst_cluster[facing=up]"
     dankeschoen: ["AMETHYST_SHARD 4", "PINK_CARPET 4", "FLOWER_POT 2", "CANDLE 4"]
     gedanken: ["Wie elegant.", "{spruch}!", "Dieser Wind ruiniert meine Frisur.", "Nur das Beste.", "Ein Hauch von Luxus …"]
+    regen: drinnen
   froehlich:
     name: fröhlich
     wach: [7, 22]
@@ -71,6 +79,8 @@ charaktere:
     hobby: "minecraft:jukebox"
     dankeschoen: ["NOTE_BLOCK", "SUNFLOWER 2", "LIME_CARPET 4", "COOKIE 6"]
     gedanken: ["La-la-laaa ♪", "{spruch}!", "Was für ein Tag!", "Ich könnte tanzen!", "Huiii!"]
+    gehen: 0.12
+    zeichen: noten
   fuersorglich:
     name: fürsorglich
     wach: [6, 22]
@@ -81,6 +91,30 @@ charaktere:
     hobby: "minecraft:loom[facing=south]"
     dankeschoen: ["BREAD 4", "WHITE_WOOL 8", "FLOWERING_AZALEA", "SWEET_BERRIES 8"]
     gedanken: ["Hast du genug getrunken?", "{spruch}!", "Die Blumen brauchen Wasser.", "Wie es wohl allen geht?", "Ein Tee wäre jetzt schön."]
+  vertraeumt:
+    name: verträumt
+    wach: [10, 2]
+    orte: {platz: 1, ufer: 3, wiese: 4, strand: 2, bahnsteig: 2, nachbarn: 1, besuch: 1, zuhause: 2}
+    mag: [musik, pflanze, insekt, schmuck]
+    mag-nicht: [werkzeug, bau]
+    wuensche: {insekt: 3, blume: 2, fisch: 1}
+    hobby: "minecraft:candle[candles=3,lit=true]"
+    dankeschoen: ["PAINTING", "FIREFLY_BUSH 2", "GLOW_BERRIES 8", "LIGHT_BLUE_CANDLE 3"]
+    gedanken: ["Die Wolken sehen aus wie Schafe …", "{spruch} …", "Ein Stern, ganz am Rand …", "Ob Fische träumen?", "Hach, diese Farben …"]
+    gehen: 0.065
+    zeichen: glitzer
+  neugierig:
+    name: neugierig
+    wach: [7, 23]
+    orte: {platz: 2, ufer: 2, wiese: 3, strand: 3, bahnsteig: 2, nachbarn: 2, besuch: 2, zuhause: 1}
+    mag: [fossil, insekt, muell, sonstiges]
+    mag-nicht: [stoff, schmuck]
+    wuensche: {insekt: 3, fisch: 2, blume: 1}
+    hobby: "minecraft:cartography_table"
+    dankeschoen: ["SPYGLASS", "BRUSH", "BOOK 3", "CLOCK"]
+    gedanken: ["Warum eigentlich …?", "{spruch}!", "Das muss ich nachschlagen.", "Wie das wohl funktioniert?", "Spannend, spannend!"]
+    gehen: 0.11
+    zeichen: buchstaben
 
 # ---- bewohner: wer einziehen kann ----------------------------------------------------------------
 #
@@ -96,6 +130,14 @@ charaktere:
 #   teppich         Farbe von Bett und Teppich (eine der 16 Färbefarben, z. B. light_blue)
 #   geburtstag      "MM-TT", z. B. "04-23". An dem Tag gratuliert man beim ersten Gespräch, und
 #                   Geschenke bringen doppelt Freude (2 Freundschaftspunkte extra)
+#   moebel          Lieblingsmöbel aus moebel.yml. Es steht im Häuschen am Fußende des Betts (von der
+#                   Tür aus links), gehört dem Nachbarn und lässt sich weder einpacken noch drehen. Wer
+#                   es anklickt, guckt es sich ab: Es kommt in den eigenen Möbelkatalog. Passt nur, was
+#                   einen Block Grundfläche hat und höchstens zwei Blöcke hoch ist (sonst meldet es der
+#                   Start im Log, und der Nachbar zieht ohne ein). Beim Auszug liegt es dem
+#                   Abschiedsbrief an die Gründer:in bei.
+#   sockel          optional, nur für Kleines (Vase, Teekanne …): ein Möbel mit Ablage, auf dem es
+#                   steht, z. B. kirsch_tisch. Ohne Sockel steht es auf dem Boden.
 #   Der Skin liegt im Ressourcenpaket unter pfotenhain:entity/npc/<id>.
 
 bewohner:
@@ -113,6 +155,7 @@ bewohner:
     wand: spruce
     teppich: brown
     geburtstag: "10-03"
+    moebel: ohrensessel
   bommel:
     name: Bommel
     art: Meerschweinchen
@@ -127,6 +170,8 @@ bewohner:
     wand: birch
     teppich: yellow
     geburtstag: "05-17"
+    moebel: brotkorb
+    sockel: kuechenschrank
   flitz:
     name: Flitz
     art: Hase
@@ -141,6 +186,7 @@ bewohner:
     wand: oak
     teppich: lime
     geburtstag: "03-21"
+    moebel: standuhr
   kora:
     name: Kora
     art: Känguru
@@ -155,6 +201,7 @@ bewohner:
     wand: oak
     teppich: orange
     geburtstag: "07-08"
+    moebel: stammhocker
   knorz:
     name: Knorz
     art: Nashorn
@@ -169,6 +216,7 @@ bewohner:
     wand: spruce
     teppich: gray
     geburtstag: "11-26"
+    moebel: buecherregal
   hedda:
     name: Hedda
     art: Igel
@@ -183,6 +231,7 @@ bewohner:
     wand: oak
     teppich: green
     geburtstag: "02-09"
+    moebel: kaktus
   viola:
     name: Viola
     art: Katze
@@ -197,9 +246,10 @@ bewohner:
     wand: pale_oak
     teppich: purple
     geburtstag: "06-14"
+    moebel: kirsch_kommode
   odette:
     name: Odette
-    art: Pudeldame
+    art: Pudel
     charakter: schick
     farbe: "#e8a6c4"
     stimme: hell
@@ -211,6 +261,8 @@ bewohner:
     wand: pale_oak
     teppich: pink
     geburtstag: "09-12"
+    moebel: bluetenvase
+    sockel: kirsch_tisch
   funkel:
     name: Funkel
     art: Eichhörnchen
@@ -225,6 +277,7 @@ bewohner:
     wand: birch
     teppich: orange
     geburtstag: "08-01"
+    moebel: tulpentopf
   wuschel:
     name: Wuschel
     art: Alpaka
@@ -239,6 +292,7 @@ bewohner:
     wand: birch
     teppich: light_blue
     geburtstag: "04-27"
+    moebel: kirsch_stuhl
   mathilda:
     name: Mathilda
     art: Schaf
@@ -253,6 +307,8 @@ bewohner:
     wand: birch
     teppich: cyan
     geburtstag: "01-19"
+    moebel: teekanne
+    sockel: herd
   linus:
     name: Linus
     art: Otter
@@ -267,3 +323,198 @@ bewohner:
     wand: oak
     teppich: blue
     geburtstag: "12-05"
+    moebel: herd
+  tuempel:
+    name: Tümpel
+    art: Wasserschwein
+    charakter: gemuetlich
+    farbe: "#a8794f"
+    stimme: tief
+    tonhoehe: 0.9
+    tempo: 0.8
+    schmal: false
+    spruch: blubb
+    dach: bamboo
+    wand: oak
+    teppich: light_blue
+    geburtstag: "08-19"
+    moebel: korbsessel
+  kraxl:
+    name: Kraxl
+    art: Steinbock
+    charakter: sportlich
+    farbe: "#9c8a6e"
+    stimme: mittel
+    tonhoehe: 0.95
+    tempo: 1.15
+    schmal: false
+    spruch: hauruck
+    dach: spruce
+    wand: spruce
+    teppich: red
+    geburtstag: "05-04"
+    moebel: sturmlaterne
+  scholle:
+    name: Scholle
+    art: Walross
+    charakter: grummelig
+    farbe: "#8d6e5a"
+    stimme: tief
+    tonhoehe: 0.7
+    tempo: 0.8
+    schmal: false
+    spruch: tja
+    dach: dark_oak
+    wand: birch
+    teppich: blue
+    geburtstag: "01-30"
+    moebel: buddelschiff
+    sockel: kirsch_kommode
+  fabrice:
+    name: Fabrice
+    art: Pinguin
+    charakter: schick
+    farbe: "#4a6a94"
+    stimme: mittel
+    tonhoehe: 1.0
+    tempo: 0.95
+    schmal: false
+    spruch: tadellos
+    dach: warped
+    wand: pale_oak
+    teppich: black
+    geburtstag: "10-21"
+    moebel: muschellampe
+    sockel: strandtischchen
+  quirl:
+    name: Quirl
+    art: Quokka
+    charakter: froehlich
+    farbe: "#c08a55"
+    stimme: piepsig
+    tonhoehe: 1.2
+    tempo: 1.2
+    schmal: true
+    spruch: jippie
+    dach: acacia
+    wand: birch
+    teppich: magenta
+    geburtstag: "06-27"
+    moebel: strandtischchen
+  salbei:
+    name: Salbei
+    art: Koala
+    charakter: fuersorglich
+    farbe: "#7f8f99"
+    stimme: mittel
+    tonhoehe: 0.95
+    tempo: 0.85
+    schmal: true
+    spruch: schnuff
+    dach: spruce
+    wand: oak
+    teppich: green
+    geburtstag: "03-08"
+    moebel: fensterblatt
+  wolke:
+    name: Wolke
+    art: Okapi
+    charakter: vertraeumt
+    farbe: "#9b7aa6"
+    stimme: hell
+    tonhoehe: 1.05
+    tempo: 0.75
+    schmal: true
+    spruch: irgendwann
+    dach: cherry
+    wand: pale_oak
+    teppich: light_gray
+    geburtstag: "07-23"
+    moebel: leselampe
+  tau:
+    name: Tau
+    art: Axolotl
+    charakter: vertraeumt
+    farbe: "#e88fb0"
+    stimme: hell
+    tonhoehe: 1.2
+    tempo: 0.8
+    schmal: true
+    spruch: hach
+    dach: mangrove
+    wand: birch
+    teppich: pink
+    geburtstag: "04-12"
+    moebel: kaminofen
+  schnuppe:
+    name: Schnuppe
+    art: Fledermaus
+    charakter: vertraeumt
+    farbe: "#8a74b8"
+    stimme: piepsig
+    tonhoehe: 1.3
+    tempo: 0.9
+    schmal: true
+    spruch: Sternchen
+    dach: crimson
+    wand: spruce
+    teppich: purple
+    geburtstag: "09-28"
+    moebel: globus
+    sockel: kirsch_tisch
+  linse:
+    name: Linse
+    art: Erdmännchen
+    charakter: neugierig
+    farbe: "#c9a46a"
+    stimme: hell
+    tonhoehe: 1.15
+    tempo: 1.15
+    schmal: true
+    spruch: aha
+    dach: acacia
+    wand: oak
+    teppich: orange
+    geburtstag: "02-22"
+    moebel: kuechenschrank
+  fibel:
+    name: Fibel
+    art: Schnabeltier
+    charakter: neugierig
+    farbe: "#8c6b52"
+    stimme: mittel
+    tonhoehe: 1.0
+    tempo: 1.05
+    schmal: false
+    spruch: nanu
+    dach: mangrove
+    wand: oak
+    teppich: cyan
+    geburtstag: "11-14"
+    moebel: buecherstapel
+  knobel:
+    name: Knobel
+    art: Biber
+    charakter: neugierig
+    farbe: "#96643f"
+    stimme: mittel
+    tonhoehe: 0.9
+    tempo: 1.0
+    schmal: false
+    spruch: bingo
+    dach: dark_oak
+    wand: spruce
+    teppich: red
+    geburtstag: "06-03"
+    moebel: kirsch_tisch
+
+# ---- sprueche: Lieblingswörter zum Beibringen -------------------------------------------------------
+#
+# Ab „gute Freunde“ fragen Nachbarn ab und zu nach einem neuen Lieblingswort. Zur Wahl stehen drei aus
+# dieser Liste (und das alte Wort, falls schon ein anderes beigebracht wurde). Das neue Wort gilt in
+# deiner Stadt für alle. Nur Buchstaben, höchstens 12 Zeichen. Freitext gibt es absichtlich nicht.
+
+sprueche: [hui, holla, juchhu, tralala, knorke, dufte, picobello, simsalabim, hurra, wusch, papperlapapp,
+           larifari, holladrio, schwupp, zisch, hoppla, ahoi, olé, bravo, brumm, kicher, jubel, schmatz, tuut,
+           wuppdich, tatü, rambazamba, schubidu, ratzfatz, ruckzuck, famos, tipptopp, ojemine, sapperlot,
+           potzblitz, potztausend, piep, kuckuck, heissa, fabelhaft]

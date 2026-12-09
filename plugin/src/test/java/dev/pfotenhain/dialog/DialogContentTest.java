@@ -53,7 +53,8 @@ class DialogContentTest {
     private static final Set<String> STADT = Set.of("pruefen", "angebot", "gruenden", "heim", "dorf", "reise", "nachbarn",
             "bericht", "tipp", "mappe", "charta", "projekte");
     /** Unterbefehle der Dialog-Aktion bewohner: (siehe BewohnerService#aktion). */
-    private static final Set<String> BEWOHNER = Set.of("geschenk", "wunsch", "wunsch-abgeben", "dankeschoen");
+    private static final Set<String> BEWOHNER = Set.of("geschenk", "wunsch", "wunsch-abgeben", "dankeschoen",
+            "spruch eins", "spruch zwei", "spruch drei", "bleiben", "umziehen", "nachdenken");
     /** Unterbefehle von haus: und bank: (siehe HausService#aktion und BankService#aktion). */
     private static final Set<String> HAUS = Set.of("angebot", "ausbauen", "stand");
     private static final Set<String> BANK = Set.of("konto", "stand");
@@ -65,12 +66,15 @@ class DialogContentTest {
             "tschuess", "schlaf", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
             "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig", "geschenk.keins", "geschenk.schon",
             "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh", "geburtstag", "gruss.geburtstag",
-            "gruss.fest.laternenfest", "gruss.fest.geschenketag", "gruss.fest.neujahr");
+            "gruss.fest.laternenfest", "gruss.fest.geschenketag", "gruss.fest.neujahr", "erinnerung.geschenk",
+            "erinnerung.wunsch", "spruch.frage", "spruch.neu", "spruch.behalten", "umzug.frage", "umzug.bleiben",
+            "umzug.gehen", "umzug.spaeter", "umzug.packen");
     /** Startet das Plugin direkt, ohne dass ein anderer Dialog dorthin führt. */
     private static final List<String> BEWOHNER_CODE = List.of("kennenlernen", "freunde", "schlaf", "schlaf.2",
             "schlaf.3", "wunsch", "wunsch.offen", "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig",
             "geschenk.keins", "geschenk.schon", "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh",
-            "geburtstag");
+            "geburtstag", "erinnerung.geschenk", "erinnerung.wunsch", "spruch.frage", "spruch.neu", "umzug.frage",
+            "umzug.bleiben", "umzug.gehen", "umzug.spaeter", "umzug.packen");
     private static final Pattern LITERAL = Pattern.compile("\"([a-z_]+(?:\\.[a-z_0-9]+)+)\"");
 
     private static HudLayout layout;
@@ -124,6 +128,19 @@ class DialogContentTest {
         String breitester = wuensche.stream().max(java.util.Comparator.comparingInt(layout::width)).orElseThrow();
         vars.put("wunsch", breitester);
         varsBedrock.put("wunsch", breitester);
+        // Die breiteste Erinnerung: jeder Gegenstand, jedes Möbel und alle festen Texte (mit Artikel, Akkusativ)
+        List<String> erinnerungen = new ArrayList<>(dev.pfotenhain.bewohner.Erinnerungen.bekannteTexte());
+        catalog.items().values().forEach(d -> erinnerungen.add(d.genus().den() + " " + d.name()));
+        YamlConfiguration moebel = YamlConfiguration.loadConfiguration(RES.resolve("moebel.yml").toFile());
+        ConfigurationSection ms = moebel.getConfigurationSection("moebel");
+        if (ms != null) {
+            for (String id : ms.getKeys(false)) {
+                erinnerungen.add(dev.pfotenhain.item.Genus.of(ms.getString(id + ".genus")).den() + " " + ms.getString(id + ".name", id));
+            }
+        }
+        String erinnerung = erinnerungen.stream().max(java.util.Comparator.comparingInt(layout::width)).orElseThrow();
+        vars.put("erinnerung", erinnerung);
+        varsBedrock.put("erinnerung", erinnerung);
     }
 
     /** String-Literale im Plugin-Code, die mit einer Figur beginnen ("kiko.verkauft") = Dialog-IDs. */
@@ -310,7 +327,7 @@ class DialogContentTest {
     @Test
     void everyCharacterHasAllConversations() {
         List<String> errors = new ArrayList<>();
-        assertTrue(bewohner.charaktere().size() >= 6, "zu wenige Charaktere");
+        assertTrue(bewohner.charaktere().size() >= 8, "zu wenige Charaktere");
         for (String c : bewohner.charaktere().keySet()) {
             for (String rest : BEWOHNER_PFLICHT) {
                 if (!dialogs.containsKey(Bewohner.PRAEFIX + c + "." + rest)) errors.add(c + ": " + rest + " fehlt");
@@ -325,6 +342,12 @@ class DialogContentTest {
                 if (!hatAktion(Bewohner.PRAEFIX + c + ".fragen", aktion) || !hatAktion(Bewohner.PRAEFIX + c + ".fragen.noch", aktion)) {
                     errors.add(c + ": fragen bietet " + aktion + " nicht an");
                 }
+            }
+            for (String aktion : List.of("bewohner:spruch eins", "bewohner:spruch zwei", "bewohner:spruch drei")) {
+                if (!hatAktion(Bewohner.PRAEFIX + c + ".spruch.frage", aktion)) errors.add(c + ": spruch.frage bietet " + aktion + " nicht an");
+            }
+            for (String aktion : List.of("bewohner:bleiben", "bewohner:umziehen", "bewohner:nachdenken")) {
+                if (!hatAktion(Bewohner.PRAEFIX + c + ".umzug.frage", aktion)) errors.add(c + ": umzug.frage bietet " + aktion + " nicht an");
             }
         }
         for (var b : bewohner.alle()) {

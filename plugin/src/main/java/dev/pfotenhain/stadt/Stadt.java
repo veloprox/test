@@ -52,8 +52,54 @@ public final class Stadt {
         }
     }
 
-    /** Ein eingezogener Nachbar: wer, auf welchem Grundstück (Index im Stadtplan) und seit wann. */
-    public record Nachbar(String id, int grundstueck, LocalDate seit) {
+    /**
+     * Ein eingezogener Nachbar: wer, auf welchem Grundstück (Index im Stadtplan) und seit wann.
+     *
+     * @param spruch beigebrachtes Lieblingswort, gilt in dieser Stadt (null = das eigene aus bewohner.yml)
+     * @param umzug  seit diesem Tag möchte der Nachbar fragen, ob ein Umzug in Ordnung wäre (null = nein)
+     * @param auszug an diesem Tag ist Auszug; gesetzt nur, wenn die Gründer:in zugestimmt hat (null = bleibt)
+     * @param bleibt bis zu diesem Tag kommt keine neue Umzugsfrage (nach „Bleib doch!“; null = egal)
+     */
+    public record Nachbar(String id, int grundstueck, LocalDate seit, String spruch, LocalDate umzug,
+                          LocalDate auszug, LocalDate bleibt) {
+
+        public Nachbar(String id, int grundstueck, LocalDate seit) {
+            this(id, grundstueck, seit, null, null, null, null);
+        }
+
+        public Nachbar mitSpruch(String wort) {
+            return new Nachbar(id, grundstueck, seit, wort, umzug, auszug, bleibt);
+        }
+
+        /** Möchte fragen, ob ein Umzug in Ordnung wäre. */
+        public Nachbar fragtNachUmzug(LocalDate tag) {
+            return new Nachbar(id, grundstueck, seit, spruch, tag, null, bleibt);
+        }
+
+        /** „Bleib doch!“: keine Frage mehr bis {@code bis}. */
+        public Nachbar bleibtBis(LocalDate bis) {
+            return new Nachbar(id, grundstueck, seit, spruch, null, null, bis);
+        }
+
+        /** Die Gründer:in hat zugestimmt: Auszug am Tag {@code tag}. */
+        public Nachbar ziehtAus(LocalDate tag) {
+            return new Nachbar(id, grundstueck, seit, spruch, null, tag, bleibt);
+        }
+
+        /** Wartet auf eine Antwort zur Umzugsfrage. */
+        public boolean fragt() {
+            return umzug != null && auszug == null;
+        }
+    }
+
+    /**
+     * Ein Auszug: an welchem Tag, in welcher Stadt das neue Zuhause ist (null = noch unterwegs) und welches
+     * Lieblingswort hier beigebracht war (null = keins). Das Wort nimmt der Nachbar mit ins neue Zuhause.
+     */
+    public record Ehemalig(LocalDate tag, String neueStadt, String spruch) {
+        public Ehemalig(LocalDate tag, String neueStadt) {
+            this(tag, neueStadt, null);
+        }
     }
 
     private final UUID besitzer;
@@ -70,6 +116,9 @@ public final class Stadt {
     private LocalDate grabTag;
     private final List<Nachbar> nachbarn = new ArrayList<>();
     private LocalDate letzterEinzug;
+    private LocalDate letzterAuszug;
+    private LocalDate umzugGeprueft;
+    private final Map<String, Ehemalig> ehemalige = new LinkedHashMap<>();
     private Hausstufe hausStufe = Hausstufe.HAEUSCHEN;
     private Hausstufe innenStufe;
     private Hausstufe ausbau;
@@ -233,12 +282,104 @@ public final class Stadt {
         return nachbarn.removeIf(n -> n.id().equals(id));
     }
 
+    /** Ändert einen Nachbarn (beigebrachtes Wort, Umzug); false, wenn er hier nicht wohnt. */
+    public synchronized boolean aendern(String id, java.util.function.UnaryOperator<Nachbar> f) {
+        for (int i = 0; i < nachbarn.size(); i++) {
+            if (nachbarn.get(i).id().equals(id)) {
+                nachbarn.set(i, f.apply(nachbarn.get(i)));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Wann zuletzt jemand ausgezogen ist (null = noch nie). */
+    public synchronized LocalDate letzterAuszug() {
+        return letzterAuszug;
+    }
+
+    /** Merkt sich einen Auszug (für die Pause bis zum nächsten Einzug und gegen ein schnelles Wiederkommen). */
+    public synchronized void ausgezogen(String id, LocalDate tag) {
+        ausgezogen(id, tag, null);
+    }
+
+    /** Wie {@link #ausgezogen(String, LocalDate)}, mit dem Lieblingswort, das hier beigebracht war (oder null). */
+    public synchronized void ausgezogen(String id, LocalDate tag, String spruch) {
+        letzterAuszug = tag;
+        ehemalige.put(id, new Ehemalig(tag, null, spruch));
+    }
+
+    /** Wer hier einmal gewohnt hat. */
+    public synchronized Map<String, Ehemalig> ehemalige() {
+        return Map.copyOf(ehemalige);
+    }
+
+    /** Ein ehemaliger Nachbar hat ein neues Zuhause gefunden. */
+    public synchronized void neuesZuhause(String id, String stadtName) {
+        Ehemalig e = ehemalige.get(id);
+        if (e != null) ehemalige.put(id, new Ehemalig(e.tag(), stadtName, e.spruch()));
+    }
+
+    /** Vergisst Auszüge, die länger als {@code tage} her sind. */
+    public synchronized void ehemaligeAufraeumen(LocalDate heute, int tage) {
+        ehemalige.values().removeIf(e -> e.tag().plusDays(tage).isBefore(heute));
+    }
+
+    /** An welchem Tag zuletzt geschaut wurde, ob jemand weiterziehen möchte. */
+    public synchronized LocalDate umzugGeprueft() {
+        return umzugGeprueft;
+    }
+
+    public synchronized void umzugGeprueft(LocalDate tag) {
+        umzugGeprueft = tag;
+    }
+
+    /** Für staedte.yml: auszug, geprueft, ehemalige: {id: {tag, stadt, spruch}}. Leer, wenn es nichts gibt. */
+    public synchronized Map<String, Object> umzuegeAlsMap() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        if (letzterAuszug != null) m.put("auszug", letzterAuszug.toString());
+        if (umzugGeprueft != null) m.put("geprueft", umzugGeprueft.toString());
+        if (!ehemalige.isEmpty()) {
+            Map<String, Object> e = new LinkedHashMap<>();
+            ehemalige.forEach((id, x) -> {
+                Map<String, Object> eintrag = new LinkedHashMap<>();
+                eintrag.put("tag", x.tag().toString());
+                if (x.neueStadt() != null) eintrag.put("stadt", x.neueStadt());
+                if (x.spruch() != null) eintrag.put("spruch", x.spruch());
+                e.put(id, eintrag);
+            });
+            m.put("ehemalige", e);
+        }
+        return m;
+    }
+
+    /** Liest den Abschnitt aus {@link #umzuegeAlsMap()}; Kaputtes wird übersprungen. */
+    public synchronized void umzuegeLaden(Map<?, ?> m) {
+        letzterAuszug = null;
+        umzugGeprueft = null;
+        ehemalige.clear();
+        if (m == null) return;
+        letzterAuszug = datum(m.get("auszug") == null ? null : m.get("auszug").toString());
+        umzugGeprueft = datum(m.get("geprueft") == null ? null : m.get("geprueft").toString());
+        if (m.get("ehemalige") instanceof Map<?, ?> e) {
+            e.forEach((id, x) -> {
+                if (!(x instanceof Map<?, ?> eintrag)) return;
+                LocalDate tag = datum(eintrag.get("tag") == null ? null : eintrag.get("tag").toString());
+                if (tag == null || id == null || id.toString().isBlank()) return;
+                Object stadt = eintrag.get("stadt");
+                Object spruch = eintrag.get("spruch");
+                ehemalige.put(id.toString(), new Ehemalig(tag, stadt == null ? null : stadt.toString(),
+                        spruch == null || spruch.toString().isBlank() ? null : spruch.toString()));
+            });
+        }
+    }
+
     /** Wann zuletzt jemand eingezogen ist (null = noch nie). */
     public synchronized LocalDate letzterEinzug() {
         return letzterEinzug;
     }
 
-    /** Für staedte.yml: [{id, grundstueck, seit}, …]. */
+    /** Für staedte.yml: [{id, grundstueck, seit, spruch?, umzug?, auszug?, bleibt?}, …]. */
     public synchronized List<Map<String, Object>> nachbarnAlsListe() {
         List<Map<String, Object>> liste = new ArrayList<>();
         for (Nachbar n : nachbarn) {
@@ -246,6 +387,10 @@ public final class Stadt {
             m.put("id", n.id());
             m.put("grundstueck", n.grundstueck());
             m.put("seit", n.seit().toString());
+            if (n.spruch() != null) m.put("spruch", n.spruch());
+            if (n.umzug() != null) m.put("umzug", n.umzug().toString());
+            if (n.auszug() != null) m.put("auszug", n.auszug().toString());
+            if (n.bleibt() != null) m.put("bleibt", n.bleibt().toString());
             liste.add(m);
         }
         return liste;
@@ -259,9 +404,17 @@ public final class Stadt {
             Object g = m.get("grundstueck");
             if (wer == null || wer.toString().isBlank() || !(g instanceof Number n) || n.intValue() < 0) continue;
             LocalDate seit = datum(m.get("seit") == null ? null : m.get("seit").toString());
-            out.add(new Nachbar(wer.toString(), n.intValue(), seit == null ? ersatzDatum : seit));
+            Object spruch = m.get("spruch");
+            out.add(new Nachbar(wer.toString(), n.intValue(), seit == null ? ersatzDatum : seit,
+                    spruch == null || spruch.toString().isBlank() ? null : spruch.toString(), datumAus(m, "umzug"),
+                    datumAus(m, "auszug"), datumAus(m, "bleibt")));
         }
         return out;
+    }
+
+    private static LocalDate datumAus(Map<?, ?> m, String schluessel) {
+        Object o = m.get(schluessel);
+        return o == null ? null : datum(o.toString());
     }
 
     /** "2026-12-08" oder null bei leer oder kaputt. */

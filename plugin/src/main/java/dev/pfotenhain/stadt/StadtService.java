@@ -86,6 +86,8 @@ public final class StadtService implements Listener, Runnable {
 
     public static final String WELT = dev.pfotenhain.PfotenhainConfig.STAEDTE_WELT;
     public static final String ADMIN = "pfotenhain.admin";
+    /** Drehung des Lieblingsmöbels im Nachbarhäuschen (siehe {@code Raster}: 3 = vorne nach Osten, in den Raum). */
+    public static final int NACHBAR_MOEBEL_DREHUNG = 3;
     private static final TextColor AKZENT = TextColor.color(0xE07B39);
     private static final TextColor SANFT = TextColor.color(0xC9A27E);
     private static final List<String> JAHRESZEITEN = List.of("stadt_fruehling", "stadt_sommer", "stadt_herbst",
@@ -243,6 +245,7 @@ public final class StadtService implements Listener, Runnable {
                 if (tag != null) st.grabStand(LocalDate.parse(tag), new HashSet<>(c.getIntegerList("gegraben.stellen")));
                 st.nachbarnLaden(Stadt.nachbarnAusListe(c.getMapList("nachbarn"), st.gegruendet()),
                         Stadt.datum(c.getString("einzug")));
+                st.umzuegeLaden(alsMap(c.getConfigurationSection("umzuege")));
                 List<String> probleme = new ArrayList<>();
                 st.gemeinde().laden(alsMap(c.getConfigurationSection("gemeinde")), probleme);
                 st.einrichtung().laden(c.getMapList("einrichtung"), probleme);
@@ -299,6 +302,8 @@ public final class StadtService implements Listener, Runnable {
                 else y.set(b + "haus." + k, v);
             });
             if (s.letzterEinzug() != null) y.set(b + "einzug", s.letzterEinzug().toString());
+            Map<String, Object> umzuege = s.umzuegeAlsMap();
+            if (!umzuege.isEmpty()) y.createSection(b + "umzuege", umzuege);
             LocalDate tag = s.grabTag();
             if (tag != null) {
                 y.set(b + "gegraben.tag", tag.toString());
@@ -418,9 +423,15 @@ public final class StadtService implements Listener, Runnable {
     }
 
     /**
-     * Baut das Häuschen eines Nachbarn und schreibt den Namen aufs Schild. Lädt die Chunks selbst;
-     * das Ergebnis ist fertig, wenn das Haus steht (im Hauptthread).
+     * Die Ecke im Nachbarhäuschen für das Lieblingsmöbel: am Fußende des Betts, von der Tür aus links
+     * (Bauplan {@link Bauplan#bewohnerHaus()}, Schicht 1, x = 2, z = 4).
      */
+    public Location nachbarMoebelPlatz(Stadt s, int grundstueck) {
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
+        return new Location(welt, s.zelle().mitteX() + g.x() - 1, l.hoehe(g.x(), g.z()) + 1, s.zelle().mitteZ() + g.z() + 1);
+    }
+
     /** Reißt das Häuschen eines Nachbarn ab; das Grundstück wird wieder Wiese. */
     public void nachbarHausAbreissen(Stadt s, int grundstueck) {
         StadtLayout l = layout(s);
@@ -433,6 +444,10 @@ public final class StadtService implements Listener, Runnable {
                         Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
 
+    /**
+     * Baut das Häuschen eines Nachbarn und schreibt den Namen aufs Schild. Lädt die Chunks selbst;
+     * das Ergebnis ist fertig, wenn das Haus steht (im Hauptthread).
+     */
     public CompletableFuture<Void> nachbarHausBauen(Stadt s, int grundstueck, Map<String, String> werte, String name) {
         StadtLayout l = layout(s);
         StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);

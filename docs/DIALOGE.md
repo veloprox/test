@@ -115,7 +115,9 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{fossilien}`, `{fossil_text}` | `tamsin.bestimmen.*`: „einen Ammonit und eine Urvogelfeder“, Beschreibung des ersten Funds |
 | `{museum_fische}`, `{museum_insekten}`, `{museum_fossilien}`, `{museum_gesamt}`, `{museum_fehlt}` | `tamsin.stand*`: „12 von 25“, Summen |
 | `{neue_nachbarn}` | `mira.stadt.nachbarn`: „Brösel, Flitz und Viola“ |
-| `{spruch}` | Nachbarn: Lieblingswort, z. B. „mampf“ oder „voilà“ |
+| `{spruch}` | Nachbarn: Lieblingswort, z. B. „mampf“ oder „voilà“ (oder das Wort, das man dem Nachbarn in dieser Stadt beigebracht hat) |
+| `{erinnerung}` | Nachbarn, `….erinnerung.geschenk` und `.wunsch`: „den Hecht“, „die Sonnenblume“ (Akkusativ mit bestimmtem Artikel) |
+| `{vorschlag_eins}`, `{vorschlag_zwei}`, `{vorschlag_drei}` | Nachbarn, `….spruch.frage`: drei Lieblingswörter zur Wahl, z. B. „papperlapapp“ |
 | `{freundschaft}`, `{herzen}` | Nachbarn: „gute Freunde“, „♥♥♥♡“ |
 | `{wunsch}`, `{belohnung}` | Nachbarn: „einen Hecht“ (Akkusativ), „600“ |
 | `{nachbar}` | Nachbarn: Name eines anderen Nachbarn in derselben Stadt (sonst „Mira“) |
@@ -160,6 +162,8 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `bewohner:wunsch` | Weiter zu `….wunsch` (neuer Wunsch), `.offen`, `.erledigt` oder `.keiner` |
 | `bewohner:wunsch-abgeben` | Nimmt den gewünschten Gegenstand und zahlt die Belohnung (in `….wunsch.fertig`) |
 | `bewohner:dankeschoen` | Geschenk zur neuen Freundschaftsstufe (in `….freunde`) |
+| `bewohner:spruch eins` · `zwei` · `drei` | Übernimmt einen der drei Vorschläge aus `….spruch.frage` als Lieblingswort in dieser Stadt; weiter zu `….spruch.neu` (dort steht `{spruch}` schon für das neue Wort) |
+| `bewohner:bleiben` · `umziehen` · `nachdenken` | Antworten der Gründer:in auf `….umzug.frage`: bleibt 30 Tage (`bleiben-tage`), zieht am nächsten Tag aus oder fragt morgen wieder; weiter zu `….umzug.bleiben`, `.gehen` oder `.spaeter` |
 | `haus:angebot` | Setzt die `{ausbau_*}`-Platzhalter; weiter zu `bruno.haus.angebot` oder, wenn es gerade kein Angebot gibt, zu `.keinestadt`, `.baustelle`, `.kredit` (Kredit noch offen) oder `.fertig` (letzte Stufe) |
 | `haus:ausbauen` | Bestellt die nächste Stufe: Der Preis kommt auf den Kredit, das Gerüst steht, am nächsten Spieltag ist alles fertig. Gibt es kein Angebot (mehr), weiter wie bei `haus:angebot` |
 | `haus:stand` | Setzt die `{haus_*}`-Platzhalter; weiter zu `bruno.haus.stand.baustelle`, `.stand.fertig` oder `.keinestadt`, sonst gilt das `weiter` der Antwort |
@@ -178,9 +182,9 @@ alle `post:`-Aktionen zu `otto.post.aus`.
 
 ## Gespräche der Nachbarn
 
-Die zwölf Nachbarn teilen sich die Gespräche nach Charakter: Alle Dialoge in
-`dialoge/bewohner/gemuetlich.yml` heißen `bewohner.gemuetlich.<name>` und gelten für Brösel und
-Bommel. Sie haben **keinen** `sprecher`: Das Plugin gibt beim Start mit, wer gerade spricht, und
+Die 24 Nachbarn teilen sich die Gespräche nach Charakter (acht Charaktere mit je drei Nachbarn): Alle
+Dialoge in `dialoge/bewohner/gemuetlich.yml` heißen `bewohner.gemuetlich.<name>` und gelten für
+Brösel, Bommel und Tümpel. Sie haben **keinen** `sprecher`: Das Plugin gibt beim Start mit, wer gerade spricht, und
 `{npc}` setzt den Namen ein. Für jeden Charakter braucht es:
 
 | Dialog | Wann |
@@ -197,9 +201,16 @@ Bommel. Sie haben **keinen** `sprecher`: Das Plugin gibt beim Start mit, wer ger
 | `gruss.geburtstag` | Begrüßung am Geburtstag des Spielers |
 | `gruss.fest.laternenfest`, `gruss.fest.geschenketag`, `gruss.fest.neujahr` | Begrüßungen an den Festen (für ein neues Fest kommt eine neue Variante dazu) |
 | `geburtstag` | Der eigene Geburtstag des Nachbarn: beim ersten Gespräch an dem Tag, sobald man sich kennt |
+| `erinnerung.geschenk`, `erinnerung.wunsch` | Ein paar Tage nach einem tollen Geschenk oder einem erfüllten Wunsch, oft beim ersten Gespräch des Tages (`{erinnerung}`) |
+| `spruch.frage` | Ab „gute Freunde“ ab und zu: drei neue Lieblingswörter zur Wahl (Antworten mit `aktion: bewohner:spruch eins`, `zwei`, `drei` und eine vierte zum Behalten) |
+| `spruch.neu`, `spruch.behalten` | Nach der Wahl: das neue Wort oder alles bleibt, wie es ist |
+| `umzug.frage` | Nur mit der Gründer:in: Der Nachbar möchte weiterziehen (Antworten mit `bewohner:bleiben`, `bewohner:umziehen` und `bewohner:nachdenken`) |
+| `umzug.bleiben`, `umzug.gehen`, `umzug.spaeter` | Was der Nachbar auf die Antwort sagt |
+| `umzug.packen` | Der Auszug steht an: Statt der Begrüßung kommt ein Abschied zwischen den Umzugskisten |
 
-Schreib die Texte so, dass sie zu beiden Nachbarn eines Charakters passen und niemanden auf ein
-Geschlecht festlegen.
+Schreib die Texte so, dass sie zu allen drei Nachbarn eines Charakters passen und niemanden auf ein
+Geschlecht festlegen. Wer einen neuen Charakter anlegt, braucht alle Gespräche aus dieser Tabelle
+(die Tests sagen, was fehlt) und in `briefe.yml` die Briefe dazu.
 
 ## Briefe
 
@@ -225,7 +236,10 @@ Die Anlässe und Platzhalter stehen oben in `briefe.yml`. Zum Stadtbericht schre
 `stadtnote.4` und `stadtnote.5`, wenn die eigene Stadt zum ersten Mal 4 bzw. 5 Pfoten hat. Eine
 Bestellung aus dem Möbelkatalog kommt als Paket mit einem Brief `figuren.momo.bestellung`: `{moebel}`
 steht dort für das, was beiliegt („Kirschholzstuhl“ oder „4× Kirschholzstuhl“). Das Möbel legt das
-Plugin selbst bei, ein `geschenk` braucht diese Vorlage deshalb nicht. Wie bei
+Plugin selbst bei, ein `geschenk` braucht diese Vorlage deshalb nicht. Zieht ein Nachbar weiter, bekommt
+die Gründer:in den Brief `bewohner.<charakter>.abschied` mit `geschenk: lieblingsmoebel` (das
+Lieblingsmöbel liegt bei), und findet sich ein neues Zuhause in einer anderen Stadt, kommt
+`bewohner.<charakter>.postkarte` mit `{neue_stadt}`. Wie bei
 den Dialogen gilt: Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut, „Lieber {spieler}“ nicht.
 
 ## Was die Tests prüfen
@@ -239,8 +253,11 @@ den Dialogen gilt: Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine 
 - ein Dialog nirgends erreichbar ist (Dialoge, die der Java-Code startet, zählen als erreichbar),
 - eine Dialog-ID im Java-Code steht, die es in keiner Datei gibt,
 - einem Charakter aus `bewohner.yml` eines der Pflicht-Gespräche fehlt,
-- der längste mögliche Wunschtext (Fisch, Insekt, Blume, Essen) eine Seite zu lang macht,
+- der längste mögliche Wunschtext (Fisch, Insekt, Blume, Essen) oder die längste Erinnerung (jeder
+  Gegenstand und jedes Möbel mit Artikel) eine Seite zu lang macht,
+- eine Dialogdatei im Plugin nicht in der Liste der mitgelieferten Dateien steht,
 - ein Brief einen unbekannten Platzhalter hat, mit den längsten Werten zu lang wird (230 Zeichen,
   zwölf Zeilen pro Seite, drei Seiten, 32 Zeichen Titel) oder ein Geschenk beilegt, das es nicht gibt,
+- einem Abschiedsbrief das Lieblingsmöbel oder einer Postkarte `{neue_stadt}` fehlt,
 - eine Begrüßung `….fest.<fest>` oder ein Brief `fest.<fest>` zu einem Fest gehört, das nicht in
   `feste.yml` steht.

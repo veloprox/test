@@ -1,4 +1,4 @@
-# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte und Möbel (Version 0.2 bis 0.7)
+# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte und Möbel (Version 0.2 bis 0.8)
 
 Mit Version 0.2 wird Pfotenhain zum Spiel: Jeder bekommt seine eigene kleine Stadt, sammelt Fische,
 Insekten und Fossilien, verdient damit Eicheln und füllt gemeinsam mit den anderen das Museum.
@@ -13,7 +13,10 @@ Brunnen oder die Laterne. Eine Stadt-Charta gibt der Stadt eine Regel, und Mira 
 nach, wie schön die Stadt geworden ist. Mit Version 0.7 kommen eigene Möbel: 39 Stücke in acht Sets
 mit eigenen 3D-Modellen, die man aufstellt, dreht, an- und ausschaltet und auf die man sich setzt.
 Was man einmal hatte oder bei anderen gesehen hat, steht in Momos Möbelkatalog und lässt sich
-nachbestellen.
+nachbestellen. Mit Version 0.8 werden es 24 Nachbarn mit zwei neuen Charakteren, verträumt und
+neugierig. Jeder bringt ein Lieblingsmöbel mit, erinnert sich an schöne Geschenke und lässt sich von
+guten Freunden ein neues Lieblingswort beibringen. Manchmal möchte auch jemand weiterziehen, aber nur,
+wenn die Gründer:in einverstanden ist.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -46,7 +49,8 @@ weiße Linie ist die Stadtgrenze.*
    einmal ausgestellt, mit dem Namen der Person, die sie gespendet hat. Das Museum gehört allen auf
    dem Server.
 6. **Nachbarn kennenlernen.** Drei Nachbarn ziehen gleich mit dir ein, danach alle paar Tage noch
-   jemand. Sprich jeden Tag mit ihnen, mach ihnen ein Geschenk und erfülle ihre kleinen Wünsche.
+   jemand. Sprich jeden Tag mit ihnen, mach ihnen ein Geschenk und erfülle ihre kleinen Wünsche. Gute
+   Freunde fragen dich irgendwann nach einem neuen Lieblingswort.
 7. **Einrichten und ausbauen.** Durch die Haustür geht es hinein. Dort stellst du Möbel auf und
    tapezierst. Was du einmal hattest, bestellst du in Momos Möbelkatalog nach. Wird es zu eng, baut
    Bruno an, und den Kredit zahlst du ganz in Ruhe bei Penny ab.
@@ -83,26 +87,39 @@ Landschaft entsteht aus einem eigenen Seed.
 - **Jahreszeiten:** Die ganze Stadtwelt färbt sich mit den Jahreszeiten, vom Kirschblüten-Rosa im
   April bis zum Schnee im Winter.
 
-## Nachbarn (Version 0.3)
+## Nachbarn (Version 0.3 und 0.8)
+
+![Die 24 Nachbarn von vorn und von hinten](bilder/nachbarn.png)
+
+*Alle 24 Nachbarn von vorn und von hinten, nach Charakter sortiert (Vorschau aus dem Paketbau).*
 
 In jeder Stadt gibt es fünf oder sechs eingezäunte Grundstücke mit Laternen an den Ecken. Dort ziehen
-die Nachbarn ein. Zwölf gibt es, je zwei pro Charakter:
+die Nachbarn ein. 24 gibt es, je drei pro Charakter:
 
 | Charakter | Nachbarn | wach | mag | Lieblingsorte |
 |---|---|---|---|---|
-| gemütlich | Brösel (Bär), Bommel (Meerschweinchen) | 9 bis 23 Uhr | Essen, Fisch, Pflanzen | Ufer, Wiese, zu Hause |
-| sportlich | Flitz (Hase), Kora (Känguru) | 6 bis 22 Uhr | Werkzeug, Fisch, Insekten, Essen | Strand, Wiese |
-| grummelig | Knorz (Nashorn), Hedda (Igel) | 8 bis 2 Uhr | Fossilien, Werkzeug, Baumaterial | zu Hause, Ufer |
-| schick | Viola (Katze), Odette (Pudeldame) | 9 bis 24 Uhr | Schmuck, Stoff, Blumen, Musik | Dorfplatz, bei den Nachbarn |
-| fröhlich | Funkel (Eichhörnchen), Wuschel (Alpaka) | 7 bis 22 Uhr | Musik, Blumen, Insekten, Essen | Dorfplatz, Wiese, bei den Nachbarn |
-| fürsorglich | Mathilda (Schaf), Linus (Otter) | 6 bis 22 Uhr | Blumen, Pflanzen, Essen, Stoff | Wiese, bei den Nachbarn, bei dir |
+| gemütlich | Brösel (Bär), Bommel (Meerschweinchen), Tümpel (Wasserschwein) | 9 bis 23 Uhr | Essen, Fisch, Pflanzen | Ufer, Wiese, zu Hause |
+| sportlich | Flitz (Hase), Kora (Känguru), Kraxl (Steinbock) | 6 bis 22 Uhr | Werkzeug, Fisch, Insekten, Essen | Strand, Wiese |
+| grummelig | Knorz (Nashorn), Hedda (Igel), Scholle (Walross) | 8 bis 2 Uhr | Fossilien, Werkzeug, Baumaterial | zu Hause, Ufer |
+| schick | Viola (Katze), Odette (Pudel), Fabrice (Pinguin) | 9 bis 24 Uhr | Schmuck, Stoff, Blumen, Musik | Dorfplatz, bei den Nachbarn |
+| fröhlich | Funkel (Eichhörnchen), Wuschel (Alpaka), Quirl (Quokka) | 7 bis 22 Uhr | Musik, Blumen, Insekten, Essen | Dorfplatz, Wiese, bei den Nachbarn |
+| fürsorglich | Mathilda (Schaf), Linus (Otter), Salbei (Koala) | 6 bis 22 Uhr | Blumen, Pflanzen, Essen, Stoff | Wiese, bei den Nachbarn, bei dir |
+| verträumt (neu) | Wolke (Okapi), Tau (Axolotl), Schnuppe (Fledermaus) | 10 bis 2 Uhr | Musik, Pflanzen, Insekten, Schmuck | Wiese, Ufer, Strand, Bahnsteig |
+| neugierig (neu) | Linse (Erdmännchen), Fibel (Schnabeltier), Knobel (Biber) | 7 bis 23 Uhr | Fossilien, Insekten, Krempel | überall ein bisschen, am liebsten Wiese und Strand |
+
+**Verträumte** schauen in die Wolken, fragen sich, ob Fische träumen, und bleiben bis tief in die
+Nacht wach. Werkzeug und Baumaterial finden sie langweilig; über Glühbeeren, Kerzen und alles, was
+glitzert, freuen sie sich. **Neugierige** wollen wissen, wie alles funktioniert, schlagen nach,
+stellen Theorien auf und freuen sich sogar über Krempel aus dem Fluss. Nur Schmuck und Stoff lassen
+sie kalt. Wenn sie nachdenken, erscheint über dem Kopf ein kleines Zeichen: Glitzer bei Verträumten,
+Buchstaben bei Neugierigen.
 
 - **Einzug:** Bei der Gründung ziehen drei Nachbarn ein, danach kommt alle zwei Tage jemand dazu
   (nur wenn du in deiner Stadt bist), bis alle Grundstücke belegt sind. Es wird möglichst jeder
   Charakter nur einmal gewählt. Jeder bekommt ein Häuschen in seinen Lieblingsfarben, mit Bett,
-  Teppich, Lieblingsblock (Fass, Zielscheibe, Lesepult, Amethyst, Plattenspieler oder Webstuhl) und
-  einem Namensschild an der Tür. Städte, die vor Version 0.3 gegründet wurden, bekommen ihre ersten
-  Nachbarn beim nächsten Besuch.
+  Teppich, Lieblingsblock (Fass, Zielscheibe, Lesepult, Amethyst, Plattenspieler, Webstuhl, Kerzen
+  oder Kartentisch), Lieblingsmöbel und einem Namensschild an der Tür. Städte, die vor Version 0.3
+  gegründet wurden, bekommen ihre ersten Nachbarn beim nächsten Besuch.
 - **Tagesablauf:** Tagsüber spazieren die Nachbarn zu ihren Lieblingsorten: Dorfplatz, Ufer, Strand,
   Wiese, Bahnsteig, zu anderen Nachbarn oder vor dein Haus. Sie gehen auf richtigen Wegen, über
   Brücken und Rampen, und laufen um alles herum, was du gebaut hast. Wer mag, macht zwischendurch
@@ -124,9 +141,74 @@ die Nachbarn ein. Zwölf gibt es, je zwei pro Charakter:
 - **Grundstücke:** Auf den Grundstücken der Nachbarn baut niemand, auch du nicht. Türen gehen auf,
   du darfst also gern zu Besuch kommen.
 
-Die Freundschaft gehört zum Nachbarn, nicht zur Stadt: Wohnt Brösel auch bei einer Freundin, kennt er
-dich dort schon. Eine Stadt „lebt“ nur, solange jemand darin ist. Die Figuren werden nicht in der Welt
-gespeichert, sondern beim Betreten neu aufgestellt.
+Die Freundschaft gehört zum Nachbarn, nicht zur Stadt: Wohnt Brösel auch in der Stadt von jemand
+anderem, kennt Brösel dich dort schon. Eine Stadt „lebt“ nur, solange jemand darin ist. Die Figuren
+werden nicht in der Welt gespeichert, sondern beim Betreten neu aufgestellt.
+
+### Lieblingsmöbel (Version 0.8)
+
+Jeder Nachbar bringt ein Möbel mit, an dem das Herz hängt: Brösel einen Ohrensessel, Flitz eine
+Standuhr, Scholle ein Buddelschiff auf der Kirschholzkommode, Schnuppe einen Globus auf dem
+Kirschholztisch. Es steht im Häuschen am Fußende des Betts (von der Tür aus links). Kleines steht auf
+einem Tisch, einer Kommode, dem Küchenschrank oder dem Herd, manches auch einfach auf dem Boden wie
+Heddas Kaktus.
+
+- **Anschauen und abgucken:** Ein Rechtsklick auf ein Lieblingsmöbel, das du noch nicht kennst, und es
+  steht in deinem Möbelkatalog. Auf Sesseln und Stühlen darfst du Platz nehmen, die Standuhr zeigt die
+  Zeit, und der Globus dreht sich wie jeder andere.
+- **Es bleibt, wo es ist:** Einpacken und drehen geht nicht, auch nicht für die Gründer:in. Lampen,
+  Laternen und der Kaminofen sind aus, solange der Nachbar daheim schläft, sonst brennen sie.
+- **Zählt nicht mit:** Lieblingsmöbel gehören dem Nachbarn und zählen nicht zu den 400 Möbeln der
+  Stadt.
+- **Häuschen von früher:** Nachbarn, die vor Version 0.8 eingezogen sind, stellen ihr Lieblingsmöbel
+  auf, sobald die Gründer:in das nächste Mal in der Stadt ist.
+
+### Erinnerungen (Version 0.8)
+
+Nachbarn merken sich, worüber sie sich bei dir besonders gefreut haben: ein Geschenk, das ihnen
+richtig gut gefallen hat, oder einen erfüllten Wunsch. Ab dem nächsten Tag und bis zu zwei Wochen lang
+erzählen sie oft beim ersten Gespräch des Tages davon („Ich muss immer noch an den Hecht von neulich
+denken.“). Jede Erinnerung kommt nur einmal zur Sprache, und eine neue ersetzt die alte. Wie die
+Freundschaft gehören Erinnerungen zu dir und dem Nachbarn, andere Spieler haben ihre eigenen. Geschenke aus
+Pfotenhain erkennen sie beim Namen, bei Minecraft-Dingen sagen sie „die Sonnenblume“, „den Kuchen“ oder,
+wenn es nichts Bekanntes ist, „das Funkelding“ oder „den Krempel“.
+
+### Lieblingswörter beibringen (Version 0.8)
+
+Jeder Nachbar hat ein Lieblingswort, das in Gesprächen, Gedanken und Briefen vorkommt: Brösel sagt
+„mampf“, Fabrice „tadellos“. Ab „gute Freunde“ fragt ein Nachbar die Gründer:in und ihre Freunde ab und
+zu, ob ihnen ein neues Wort einfällt. Drei Wörter stehen zur Wahl, oder man lässt alles, wie es ist.
+
+- Das neue Wort gilt in dieser Stadt für alle, auch für Gäste. Hat ein Nachbar schon ein beigebrachtes
+  Wort, ist bei der nächsten Frage das eigene wieder unter den Vorschlägen.
+- Gefragt wird frühestens zehn Tage nach dem letzten Mal. Wer weiterzieht, nimmt das Wort mit in die
+  neue Stadt.
+- Die Wörter stehen unter `sprueche` in `bewohner.yml`. Freitext gibt es absichtlich nicht.
+
+### Weiterziehen (Version 0.8)
+
+Ist die Stadt voll, möchte nach einer Weile jemand weiterziehen, damit auch einmal Neue kommen
+können. Ohne Zustimmung der Gründer:in zieht niemand aus.
+
+1. **Die Frage:** Höchstens einmal am Tag, frühestens 14 Tage nach dem Einzug und zehn Tage nach dem
+   letzten Ein- oder Auszug, wird vielleicht jemand nachdenklich (Chance 25 % am Tag). Im Chat steht
+   „… möchte etwas mit dir besprechen“, und beim nächsten Gespräch mit der Gründer:in kommt die Frage.
+   Wer Geburtstag hat, fragt an dem Tag nicht.
+2. **Die Antwort:**
+   - „Bleib bitte hier!“: Der Nachbar bleibt, freut sich und fragt 30 Tage lang nicht wieder.
+   - Zustimmen: Am nächsten Tag ist Auszug. Bis dahin packt der Nachbar („Kisten packen …“) und
+     verabschiedet sich, wenn man vorbeischaut.
+   - „Ich muss nachdenken.“: Heute wird nicht mehr gefragt, morgen wieder.
+3. **Der Abschied:** Am nächsten Tag, sobald die Gründer:in in der Stadt ist, wird das Häuschen
+   abgerissen, und das Grundstück ist frei für jemand Neues. Mit der nächsten Post bekommt die
+   Gründer:in einen Abschiedsbrief, und das Lieblingsmöbel liegt bei.
+4. **Das neue Zuhause:** Zwei Wochen lang sucht der Nachbar eine neue Stadt. Klappt es bei jemand
+   anderem, kommt eine Postkarte aus der neuen Stadt, und ein hier beigebrachtes Lieblingswort zieht mit
+   um. In die alte Stadt kommt der Nachbar frühestens nach 60 Tagen zurück (es sei denn, sonst ist
+   niemand mehr frei).
+
+`/pfote bewohner` zeigt, wer etwas besprechen möchte und wer gerade packt. Alles lässt sich in
+`config.yml` unter `bewohner.umzug` einstellen oder abschalten.
 
 ## Zuhause (Version 0.4)
 
@@ -417,6 +499,11 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 | `bewohner.start` | `3` | So viele ziehen gleich bei der Gründung ein |
 | `bewohner.einzug-alle-tage` | `2` | Danach alle so viele Tage jemand Neues (1 = täglich, 0 = alle sofort) |
 | `bewohner.hoechstens` | `6` | Höchstens so viele Nachbarn pro Stadt (0 bis 6) |
+| `bewohner.umzug.aktiv` | `true` | Ob Nachbarn weiterziehen möchten (immer nur mit Zustimmung) |
+| `bewohner.umzug.ab-tagen` | `14` | Frühestens so viele Tage nach dem Einzug |
+| `bewohner.umzug.pause-tage` | `10` | So viele Tage Ruhe nach jedem Ein- oder Auszug |
+| `bewohner.umzug.chance` | `25` | Danach die Chance pro Tag in Prozent, dass jemand fragen möchte |
+| `bewohner.umzug.bleiben-tage` | `30` | So lange fragt niemand erneut, den man gebeten hat zu bleiben |
 | `haus.preise` | `[0, 25000, 60000, 120000, 200000, 300000, 420000, 560000]` | Preis jeder Hausstufe (die erste ist immer gratis) |
 | `bank.zinsen-prozent` | `0.5` | Zinsen pro Monat in Prozent (0 = keine) |
 | `bank.zinsen-hoechstens` | `10000` | Höchstens so viele Eicheln Zinsen pro Monat (0 = ohne Grenze) |
@@ -455,10 +542,23 @@ Häuschen, die Dankeschön-Geschenke (`"MATERIAL"` oder `"MATERIAL menge"`) und 
 
 Unter `bewohner` stehen die Nachbarn selbst: Name, Tierart, Charakter, Farbe des Namensschilds,
 Stimme (`piepsig`, `hell`, `mittel`, `tief`, `rau`), Tonhöhe und Tempo der Brabbelstimme, schmale
-Arme (`schmal`), Lieblingswort (`spruch`) sowie Dach-, Wand- und Teppichfarbe des Häuschens. Der Skin
-liegt im Ressourcenpaket unter `pfotenhain:entity/npc/<id>`. Die Gespräche stehen nach Charakter in
-`dialoge/bewohner/<charakter>.yml`. Wer einen neuen Charakter anlegt, braucht dort alle Gespräche,
-die das Plugin startet (siehe [DIALOGE.md](DIALOGE.md)). Fehler in der Datei stehen beim Start im Log.
+Arme (`schmal`), Lieblingswort (`spruch`), Dach-, Wand- und Teppichfarbe des Häuschens, Geburtstag
+und das Lieblingsmöbel (`moebel`, eine ID aus `moebel.yml`). Passt nur, was auf einem Block Grundfläche
+steht und höchstens zwei Blöcke hoch ist; Kleines braucht einen `sockel`, ein Bodenmöbel aus einem
+Block mit Ablage (z. B. `kirsch_tisch`). Ein Lieblingsmöbel, das nicht passt, meldet der Start im Log,
+und der Nachbar zieht ohne ein. Was von früher noch im Häuschen steht, wird dann weggeräumt. Der Skin
+liegt im Ressourcenpaket unter `pfotenhain:entity/npc/<id>`.
+Die Gespräche stehen nach Charakter in `dialoge/bewohner/<charakter>.yml`. Wer einen neuen Charakter
+anlegt, braucht dort alle Gespräche, die das Plugin startet (siehe [DIALOGE.md](DIALOGE.md)), und in
+`briefe.yml` die Briefe dazu. Fehler in der Datei stehen beim Start im Log.
+
+Ganz unten steht unter `sprueche` die Liste der Lieblingswörter, die man Nachbarn beibringen kann
+(Buchstaben, auch mit Leerzeichen oder Bindestrich, höchstens 12 Zeichen). Mit weniger als fünf
+Wörtern fragt niemand.
+
+In `staedte.yml` stehen bei jedem Nachbarn auch das beigebrachte Wort (`spruch`) und der Stand eines
+Umzugs (`umzug`, `auszug`, `bleibt`). Unter `umzuege` merkt sich jede Stadt, wer wann ausgezogen ist
+und wohin. Lieblingsmöbel stehen in der `einrichtung` mit `nachbar: <id>`.
 
 ### Briefe (`briefe.yml`) und Feste (`feste.yml`)
 
@@ -532,6 +632,7 @@ haben möchte, legt in `laden.yml` einen eigenen Laden `moebelecke` an; der hat 
 | `/pfote bewohner liste` | Alle Nachbarn aus `bewohner.yml` |
 | `/pfote bewohner einziehen [id]` | Jemanden (Zufall oder bestimmt) in die Stadt ziehen lassen, in der du stehst |
 | `/pfote bewohner ausziehen <id>` | Ausziehen lassen; das Häuschen wird abgerissen, das Grundstück wieder Wiese |
+| `/pfote bewohner umzug <id>` | Der Nachbar möchte gleich mit der Gründer:in über einen Umzug sprechen (ausziehen nur mit Ja) |
 | `/pfote haus stufe <1–8>` | Das Haus der Stadt, in der du stehst (sonst deins), sofort auf eine Stufe bringen, ohne Kredit. Zurückbauen geht nur außen, die Zimmer bleiben. |
 | `/pfote haus fertig` | Brunos Baustelle sofort fertig bauen |
 | `/pfote haus rein` | In die Innenräume der Stadt, in der du stehst |
@@ -562,7 +663,8 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
   kopiert das Plugin beim Start selbst in den Geyser-Ordner `custom_mappings/` (nach dem ersten
   Kopieren Geyser bzw. den Server einmal neu starten).
 - Die Nachbarn sind dieselben Figuren wie im Dorf. Bedrock-Spieler sehen sie mit Standard-Skin, und
-  die Gespräche erscheinen als Formulare (mit Floodgate).
+  die Gespräche erscheinen als Formulare (mit Floodgate). Die Wahl eines neuen Lieblingsworts und die
+  Antwort auf eine Umzugsfrage sind dort ganz normale Formular-Knöpfe.
 - Briefkasten und Otto funktionieren mit denselben Truhen-Menüs. Briefe werden als Bücher mit Feder
   geschrieben, die es auf Bedrock auch gibt; mit echten Bedrock-Spielern ausprobiert ist das noch nicht.
 - Bedrock zeigt keine flachen Item-Anzeigen auf dem Boden. Erdhügel mit Fossilien erscheinen dort

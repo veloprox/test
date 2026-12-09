@@ -170,8 +170,17 @@ Blick von jemandem mit Ahnung.)*
 > schick, fröhlich, fürsorglich), bis zu 6 pro Stadt auf eingezäunten Grundstücken mit eigenem
 > Häuschen. Einzug bei der Gründung und danach alle paar Tage. Tagesablauf mit Wegesuche (A*) und
 > Schlafenszeiten, Gespräche nach Tageszeit, Jahreszeit und Wetter, Geschenke nach Geschmack, tägliche
-> Wünsche (Fisch, Insekt, Blume, Essen) und Freundschaft in 5 Stufen mit Dankeschön. Noch offen:
-> Auszüge mit Vorwarnung, Erinnerungen, beigebrachte Sprüche, mehr Charaktere und ein größerer Pool.
+> Wünsche (Fisch, Insekt, Blume, Essen) und Freundschaft in 5 Stufen mit Dankeschön.
+>
+> **Umgesetzt in Version 0.8:** 24 Nachbarn mit 8 Charakteren (neu: verträumt und neugierig, je
+> drei Nachbarn pro Charakter). Jeder bringt ein Lieblingsmöbel ins Häuschen mit, das man sich
+> abgucken kann. Erinnerungen an tolle Geschenke und erfüllte Wünsche, die Tage später zur Sprache
+> kommen. Ab „gute Freunde“ kann man ein neues Lieblingswort beibringen, aus einer festen Liste
+> (kein Freitext, also nichts zu filtern). Umzüge mit Vorwarnung: In einer vollen Stadt fragt ab
+> und zu jemand die Gründer:in, ob es in Ordnung wäre; „Bleib bitte hier!“ genügt. Wer geht,
+> schickt einen Abschiedsbrief mit dem Lieblingsmöbel und eine Postkarte aus dem neuen Zuhause.
+> Noch offen: ein Pool von 40 Nachbarn, mehr als sechs pro Stadt, Spitznamen, Gerüchte, Quests wie
+> „Liefere dieses Paket“, Schirme bei Regen und Porträts von besten Freunden.
 
 ### 3.7 Spezial-NPCs (Vorschläge, alle original)
 
@@ -594,8 +603,10 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Laternenfest, Geschenketag, Neujahrsfeuerwerk, Geburtstage), Version 0.6 (Stadtprojekte mit
 > Spenden und Bauschild, Stadttafel, Stadt-Charta, Miras täglicher Stadtbericht, Treibgut) und
 > Version 0.7 (39 eigene Möbel in acht Sets für Java und Bedrock, Momos Möbelecke, Möbelkatalog mit
-> Bestellung per Post) sind umgesetzt. Danach folgt der Weg zu 1.0: mehr Nachbarn, die
-> Einkaufsstraße Lindengasse, die Wolkeninsel mit Greta und der Muster-Designer.
+> Bestellung per Post) und Version 0.8 (24 Nachbarn mit acht Charakteren, Lieblingsmöbel,
+> Erinnerungen, Lieblingswörter zum Beibringen, Umzüge mit Zustimmung, Abschiedsbrief und Postkarte)
+> sind umgesetzt. Danach folgt der Weg zu 1.0: die Einkaufsstraße Lindengasse, die Wolkeninsel mit
+> Greta, der Muster-Designer und ein noch größerer Kreis an Nachbarn.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.
