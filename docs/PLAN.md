@@ -146,7 +146,9 @@ Blick von jemandem mit Ahnung.)*
   höchstens 10.000 Eicheln Zinsen pro Monat, einstellbar.)*
 - **Eigene Börsen-Variante: „Honighandel“**. Sonntags kauft man Waben bei einer Imkerin, z. B.
   **Wilma, ein Honigdachs**. Der Preis folgt Wochenmustern, die von **Wetter und Blumen in deiner
-  Stadt** beeinflusst werden. So bekommt die Mechanik einen eigenen Twist.
+  Stadt** beeinflusst werden. So bekommt die Mechanik einen eigenen Twist. *(Geändert in 0.9: Eine
+  Börse mit Wochenkursen lag zu nah an bekannten Spielen. Stattdessen stellt man Wilmas Bienenkästen
+  in die eigene Stadt; Blumen und Wetter bestimmen Menge und Sorte, und Wilma bestellt jede Woche.)*
 - **Inflationskontrolle**: Preise werden zentral konfiguriert, es gibt Tageslimits für bestimmte
   Verkäufe und Senken (Kredite, Projekte, Spenden).
 
@@ -198,6 +200,7 @@ Blick von jemandem mit Ahnung.)*
 | Ausflüge zur Insel | **Greta**, Gans | Fährt den Heißluftballon zur Wolkeninsel |
 | Gärtnerei | **Juniper**, Schildkrötenfrosch | Pflanzen, Saatgut, redet sehr langsam |
 | Wandernder Händler | **Zara**, Hyäne | Seltene Waren, manchmal gefälscht |
+| Café (seit 0.9) | **Elio**, Faultier | Nimmt sich für alles Zeit und hält mittags ein Schläfchen |
 
 > Vor dem Festlegen prüfen: Gibt es die Tierart **in derselben Rolle** schon in bekannten Spielen?
 > Wenn ja, ändern.
@@ -209,6 +212,11 @@ Blick von jemandem mit Ahnung.)*
   Schweif als Cosmetics!), Café, Fotostudio.
 - Läden werden **serverweit oder pro Spieler** freigeschaltet. Empfehlung: pro Spieler, über den
   Fortschritt.
+- **Umgesetzt in 0.9** (Details in [STADT.md](STADT.md#die-lindengasse-version-09)): eine eigene Welt,
+  die das Plugin selbst erzeugt und mit 15 Bauplänen aus `lindengasse.yml` bebaut. Alle Läden sind
+  von Anfang an offen: Wilmas Imkerei, Zaras Wagen (zwei Tage pro Woche), Sashas Atelier mit
+  Accessoires und Porträts und Elios Café Gemächlich. Dazu Bahnhof, Schwarzes Brett, Brunnen und
+  Gretas Ballonwiese. Friseur und Fotostudio sind noch offen.
 
 ### 3.9 Stadtprojekte und Stadt-Charta
 - **Stadtprojekte**: Brücken, Bänke, Laternen, Brunnen, Leuchtturm, Windmühle… Man platziert eine
@@ -603,10 +611,65 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Laternenfest, Geschenketag, Neujahrsfeuerwerk, Geburtstage), Version 0.6 (Stadtprojekte mit
 > Spenden und Bauschild, Stadttafel, Stadt-Charta, Miras täglicher Stadtbericht, Treibgut) und
 > Version 0.7 (39 eigene Möbel in acht Sets für Java und Bedrock, Momos Möbelecke, Möbelkatalog mit
-> Bestellung per Post) und Version 0.8 (24 Nachbarn mit acht Charakteren, Lieblingsmöbel,
+> Bestellung per Post), Version 0.8 (24 Nachbarn mit acht Charakteren, Lieblingsmöbel,
 > Erinnerungen, Lieblingswörter zum Beibringen, Umzüge mit Zustimmung, Abschiedsbrief und Postkarte)
-> sind umgesetzt. Danach folgt der Weg zu 1.0: die Einkaufsstraße Lindengasse, die Wolkeninsel mit
-> Greta, der Muster-Designer und ein noch größerer Kreis an Nachbarn.
+> und Version 0.9 (die Lindengasse mit Wilmas Imkerei, Zaras Schatzkarten, Sashas Atelier und Elios
+> Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt. Als Nächstes kommt Version 1.0: die
+> Wolkeninsel mit Greta, der Muster-Designer, Wettbewerbe, das Tagebuch und ein noch größerer Kreis an
+> Nachbarn.
+
+### Der Weg zu 1.0
+
+Die Phasen unten waren die erste Schätzung. Gebaut wird in Versionen, und die letzten beiden sehen
+so aus. Drei Ideen aus Abschnitt 3 ändern sich dabei bewusst, weil sie zu nah an bekannten Spielen
+lagen: Statt einer Honig-Börse mit Wochenkursen gibt es eine Imkerei, statt gefälschter Kunst
+Schatzkarten, und Porträts verschenken die Nachbarn nicht selbst, sondern Sasha malt sie.
+
+**Version 0.9 „Lindengasse“**: die gemeinsame Einkaufsstraße für alle.
+- **Die Gasse.** Eine eigene Welt (`pfotenhain_lindengasse`), die das Plugin selbst erzeugt und
+  bebaut: eine gepflasterte Gasse mit Linden, Laternen, Blumenkästen und Bänken, in der Mitte der
+  Lindenplatz mit der alten Linde, im Westen der Bahnhof, im Osten Gretas Ballonwiese, ringsum Wald
+  und ein Bach. Die Häuser sind Baupläne in `lindengasse.yml` (Format wie `projekte.yml`), Admins
+  können sie ändern und neu bauen lassen. Die Figuren der Gasse stehen von selbst an ihren Plätzen.
+  Reisen über den Fahrplan und `/pfote lindengasse`. Es gelten dieselben gemütlichen Regeln wie in den
+  Städten, dazu Jahreszeiten, Wetter und das Stück „Lindengasse“.
+- **Wilmas Imkerei.** Bienenkästen für die eigene Stadt (ein Möbel für draußen). Sie füllen sich
+  täglich mit Honig, mehr bei vielen Blumen ringsum, weniger bei Regen, im Winter ruhen die Bienen.
+  Die Sorte richtet sich nach den Blüten in der Nähe (sechs Sorten). Jede Woche hat Wilma eine
+  Bestellung („vier Gläser Fliederhonig für …“), die man mit eigenem Honig erfüllt. Kiko kauft Honig
+  an, und die Nachbarn freuen sich darüber.
+- **Zaras Schatzkarten.** Zara kommt an zwei Tagen pro Woche (für alle dieselben). Ihre Karten zeigen
+  eine Skizze der eigenen Stadt mit einem Kreuz; mit der Karte in der Hand verrät die Anzeige
+  „kalt … warm … heiß“, gegraben wird mit der Schaufel. In der Truhe liegt ein Stück des Möbelsets
+  „Fernweh“, das es nur so gibt, ein Beutel Eicheln oder etwas „fast Echtes“ mit Augenzwinkern.
+- **Sashas Atelier.** Accessoires für den Kopf mit eigenen 3D-Modellen (Hüte, Mützen, Brillen,
+  Ohrenreifen), angezogen wie ein Helm. Dazu Porträts: Sasha malt Nachbarn, mit denen man beste
+  Freunde ist, als Bild für die Wand; es kommt mit der Post.
+- **Café Gemächlich** mit einer neuen Figur, Elio (Faultier). Getränke mit sanfter Wirkung für eine
+  Weile, die an vorhandene Spielsysteme anknüpfen (z. B. schneller laufen, Fische beißen schneller,
+  Nachbarn plaudern lieber), dazu eine Karte je nach Jahreszeit. Elio merkt sich das Lieblingsgetränk.
+- **Greta** wartet mit dem Ballon auf der Wiese; geflogen wird ab 1.0.
+
+> **Umgesetzt in Version 0.9**, wie oben beschrieben. Dazu kam beim Bauen: Zaras Tage und Elios
+> Mittagsschlaf (13 bis halb drei) stehen auf Schildern in der Gasse; am Schwarzen Brett hängen
+> Wilmas Bestellung und Zaras Tage, auf der Tafel vor dem Café das Getränk der Jahreszeit. Nach drei
+> Lieferungen schenkt Wilma eine Wabenlampe. Die Truhen bringen sechs Fernweh-Möbel und acht „fast
+> echte“ Fundstücke. Sasha hat zwölf Accessoires und malt alle 24 Nachbarn. Elio hat acht Getränke
+> (vier immer, eins je Jahreszeit) mit Wirkungen auf Laufen, Springen, Sehen im Dunkeln, Angeln,
+> Insekten, Freundschaft, Grabstellen, Treibgut, Schatzkarten und Kikos Ankauf, dazu eine Stempelkarte
+> und „das Übliche“. Für Bedrock tragen alle Gegenstände ihre Stapelgröße in der Geyser-Zuordnung.
+
+**Version 1.0**: Abschluss der Roadmap.
+- **Wolkeninsel mit Greta**: Ausflüge für 1 bis 4 Spieler in eine eigene Inselwelt, mit neuen
+  tropischen Fischen und Insekten und einer gemeinsamen Aufgabe pro Ausflug.
+- **Muster-Designer** bei Sasha: Web-Editor auf dem eingebauten Webserver (Einmal-Code), Muster
+  32 × 32 als Kartenbild im Rahmen, geteilte Muster gehen durch eine Prüfliste der Admins.
+- **Wettbewerbe** in eigenen Formaten, z. B. ein Riesenkürbis im Herbst und eine Glühwürmchen-Nacht,
+  in der alle zusammen die Lindengasse erleuchten.
+- **Tagebuch**: Es schreibt die schönsten Momente selbst mit; Kapitel dienen als Errungenschaften.
+- **40 Nachbarn** (16 neue) und eine **Haus-Bewertung**, bei der Nachbarn zu Besuch kommen und sagen,
+  was ihnen gefällt.
+- **Feinschliff**: Moderation (Melden, Übersicht für Admins), Leistung, Doku.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.

@@ -1,0 +1,1072 @@
+"""Die Häuser der Lindengasse als Baupläne: schreibt plugin/src/main/resources/lindengasse.yml.
+
+    python3 tools/lindengasse.py
+
+Die Pläne entstehen hier aus einfachen Bausteinen (Wände, Fenster, Dächer), damit Kanten gerade und
+Dächer gleichmäßig werden. Ergebnis ist das normale Format der Stadtprojekte (Zeichen und Schichten),
+das Admins auch von Hand ändern können. Achtung: Ein neuer Lauf überschreibt solche Änderungen.
+
+Koordinaten im Plan: x von West nach Ost, z von Nord nach Süd, y = Schicht (0 = Bodenhöhe).
+Vorne ist immer Süden (die letzte Reihe); das Plugin dreht jedes Haus zur Gasse.
+Zäune, Glasscheiben und Mauern ohne Angaben in eckigen Klammern verbinden sich am Ende von selbst mit
+ihren Nachbarn. Eine Vorschau zeichnet der Test LindengasseVorschauTest (plugin/build/lindengasse/).
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+ZIEL = ROOT / "plugin" / "src" / "main" / "resources" / "lindengasse.yml"
+
+# Zeichen, die das Skript selbst vergibt. 1 bis 5 bleiben frei: Diese Schilder beschreibt das Plugin.
+POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&*+,-/:;<=>?[]^_`{|}~()'06789"
+DYNAMISCH = "12345"
+SEITEN = (("north", 0, -1), ("east", 1, 0), ("south", 0, 1), ("west", -1, 0))
+
+# Woran Zäune, Scheiben und Mauern nicht andocken: Pflanzen, kleine und halbe Blöcke
+PFLANZEN = {"dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip",
+            "white_tulip", "pink_tulip", "oxeye_daisy", "cornflower", "lily_of_the_valley", "sunflower", "lilac",
+            "rose_bush", "peony", "short_grass", "tall_grass", "fern", "large_fern", "sugar_cane", "bamboo",
+            "torchflower", "dead_bush", "wildflowers", "pink_petals", "air", "water", "lava", "cobweb"}
+NICHT_VOLL = ("stairs", "slab", "fence", "_wall", "pane", "iron_bars", "door", "sign", "lantern", "torch", "pot",
+              "carpet", "button", "pressure_plate", "_bed", "chain", "campfire", "bell", "leaves", "rail", "ladder",
+              "scaffolding", "banner", "candle", "cake", "brewing_stand", "cauldron", "lily_pad", "head", "skull",
+              "anvil", "grindstone", "lectern", "hopper", "chest", "_rod", "dirt_path", "farmland", "honey_block",
+              "snow", "stonecutter", "enchanting_table", "daylight_detector", "lever", "vine", "pumpkin", "melon",
+              "shulker", "barrier", "sapling", "bush", "azalea", "flower", "tulip", "fern")
+
+
+def mc(block: str) -> str:
+    return block if block.startswith("minecraft:") else "minecraft:" + block
+
+
+def art(block: str) -> str:
+    """Name ohne Namensraum und Zustände: "minecraft:oak_stairs[facing=north]" → "oak_stairs"."""
+    return block.removeprefix("minecraft:").split("[", 1)[0]
+
+
+def zustand(block: str, schluessel: str) -> str | None:
+    if "[" not in block:
+        return None
+    for teil in block[block.index("[") + 1:-1].split(","):
+        k, _, v = teil.partition("=")
+        if k == schluessel:
+            return v
+    return None
+
+
+def voll(name: str) -> bool:
+    if name in ("grass_block", "bamboo_block", "stripped_bamboo_block", "bamboo_planks", "bamboo_mosaic"):
+        return True
+    return name not in PFLANZEN and not any(t in name for t in NICHT_VOLL)
+
+
+def verbinder(name: str) -> str | None:
+    if name.endswith("_fence"):
+        return "zaun"
+    if name.endswith("glass_pane") or name == "iron_bars":
+        return "scheibe"
+    if name.endswith("_wall"):
+        return "mauer"
+    return None
+
+
+def haengt_an(sorte: str, nachbar: str, richtung: str) -> bool:
+    n = art(nachbar)
+    if n.endswith("_fence_gate"):
+        quer = zustand(nachbar, "facing") in ("north", "south")
+        return sorte != "scheibe" and quer == (richtung in ("east", "west"))
+    andere = verbinder(n)
+    if sorte == "zaun":
+        return andere == "zaun" or voll(n)
+    return andere in ("scheibe", "mauer") or voll(n)
+
+
+class Plan:
+    def __init__(self, hid: str, name: str, breite: int, tiefe: int, hoehe: int = 32, figur: str = ""):
+        self.id, self.name, self.figur = hid, name, figur
+        self.W, self.D, self.H = breite, tiefe, hoehe
+        self.g = [[[" "] * breite for _ in range(tiefe)] for _ in range(hoehe)]
+        self.pal: dict[str, str] = {}
+        self.zu: dict[str, str] = {}
+        self.schilder: dict[str, list[str]] = {}
+
+    def _frei(self, wunsch: str | None = None) -> str:
+        if wunsch and wunsch in POOL and wunsch not in self.pal:
+            return wunsch
+        for ch in POOL:
+            if ch not in self.pal:
+                return ch
+        raise RuntimeError(f"{self.id}: zu viele verschiedene Blöcke")
+
+    def z(self, block: str) -> str:
+        """Das Zeichen eines Blocks; neue Blöcke bekommen das nächste freie Zeichen."""
+        if len(block) == 1:
+            assert block in " .@" or block in self.pal, (self.id, block)
+            return block
+        block = mc(block)
+        if block not in self.zu:
+            ch = self._frei()
+            self.pal[ch] = block
+            self.zu[block] = ch
+        return self.zu[block]
+
+    def eigen(self, block: str, ch: str | None = None) -> str:
+        """Ein eigenes Zeichen, auch wenn derselbe Block schon eins hat (für Schilder mit eigenem Text)."""
+        ch = ch or self._frei()
+        assert ch not in self.pal, (self.id, ch)
+        self.pal[ch] = mc(block)
+        return ch
+
+    def s(self, x: int, y: int, z: int, block: str):
+        assert 0 <= x < self.W and 0 <= y < self.H and 0 <= z < self.D, (self.id, x, y, z, block)
+        self.g[y][z][x] = self.z(block)
+
+    def f(self, x1, y1, z1, x2, y2, z2, block: str):
+        ch = self.z(block)
+        for y in range(min(y1, y2), max(y1, y2) + 1):
+            for z in range(min(z1, z2), max(z1, z2) + 1):
+                for x in range(min(x1, x2), max(x1, x2) + 1):
+                    self.s(x, y, z, ch)
+
+    def ring(self, x1, z1, x2, z2, y1, y2, block: str):
+        """Wände rund um das Rechteck (einschließlich der Ecken)."""
+        for y in range(y1, y2 + 1):
+            for x in range(x1, x2 + 1):
+                self.s(x, y, z1, block)
+                self.s(x, y, z2, block)
+            for z in range(z1, z2 + 1):
+                self.s(x1, y, z, block)
+                self.s(x2, y, z, block)
+
+    def get(self, x, y, z) -> str:
+        return self.g[y][z][x]
+
+    def block(self, x, y, z) -> str | None:
+        if not (0 <= x < self.W and 0 <= y < self.H and 0 <= z < self.D):
+            return None
+        ch = self.g[y][z][x]
+        return None if ch in " .@" else self.pal[ch]
+
+    def schild(self, x, y, z, block: str, zeilen: list[str], ch: str | None = None) -> str:
+        assert len(zeilen) <= 4 and all(len(t) <= 15 for t in zeilen), (self.id, zeilen)
+        ch = self.eigen(block, ch)
+        self.schilder[ch] = list(zeilen) + [""] * (4 - len(zeilen))
+        self.s(x, y, z, ch)
+        return ch
+
+    def verbinden(self):
+        """Zäune, Scheiben und Mauern ohne Zustände an ihre Nachbarn anschließen."""
+        neu = {}
+        for y in range(self.H):
+            for z in range(self.D):
+                for x in range(self.W):
+                    b = self.block(x, y, z)
+                    if b is None or "[" in b:
+                        continue
+                    sorte = verbinder(art(b))
+                    if not sorte:
+                        continue
+                    seiten = [r for r, dx, dz in SEITEN
+                              if (nb := self.block(x + dx, y, z + dz)) is not None and haengt_an(sorte, nb, r)]
+                    if sorte == "mauer":
+                        gerade = set(seiten) in ({"north", "south"}, {"east", "west"})
+                        teile = [f"{r}={'low' if r in seiten else 'none'}" for r, _, _ in SEITEN]
+                        teile.append(f"up={'false' if gerade else 'true'}")
+                    else:
+                        teile = [f"{r}=true" for r in seiten]
+                    neu[(x, y, z)] = b + ("[" + ",".join(teile) + "]" if teile else "")
+        for (x, y, z), b in neu.items():
+            self.s(x, y, z, b)
+
+    def schichten(self) -> list[list[str]]:
+        schichten = [["".join(r) for r in schicht] for schicht in self.g]
+        while len(schichten) > 2 and all(not r.strip() for r in schichten[-1]):
+            schichten.pop()
+        return schichten
+
+
+# ---- Bausteine -------------------------------------------------------------------------------------
+def tuer(p: Plan, x, y, z, holz: str, facing="north", hinge="left"):
+    p.s(x, y, z, f"{holz}_door[facing={facing},half=lower,hinge={hinge}]")
+    p.s(x, y + 1, z, f"{holz}_door[facing={facing},half=upper,hinge={hinge}]")
+
+
+def laden(p: Plan, x, y1, y2, z, holz: str, facing="south"):
+    """Fensterladen: offene Falltür, ihre Platte liegt an der Wand hinter ihr (der Seite gegenüber von facing)."""
+    p.f(x, y1, z, x, y2, z, f"{holz}_trapdoor[facing={facing},half=bottom,open=true]")
+
+
+def kasten(p: Plan, x, y, z, holz: str, blume: str):
+    """Blumenkasten vor einem Fenster: Falltür oben in der Zelle, der Topf steht darüber."""
+    p.s(x, y, z, f"{holz}_trapdoor[facing=south,half=top,open=false]")
+    p.s(x, y + 1, z, blume)
+
+
+def laterne(p: Plan, x, y, z, haengend=True):
+    p.s(x, y, z, f"lantern[hanging={'true' if haengend else 'false'}]")
+
+
+def schornstein(p: Plan, x, z, y1, y2, stein="bricks"):
+    p.f(x, y1, z, x, y2, z, stein)
+    p.s(x, y2 + 1, z, "campfire[facing=south,lit=true,signal_fire=false]")
+
+
+def tisch(p: Plan, x, z, holz="spruce", y=1, stuehle="wo"):
+    """Tisch aus einem Zaunpfosten (verbindet sich nie) mit Druckplatte; Stühle (Treppen) nach Wahl im
+    Westen, Osten, Norden oder Süden."""
+    p.s(x, y, z, f"{holz}_fence[east=false,north=false,south=false,west=false]")
+    p.s(x, y + 1, z, f"{holz}_pressure_plate")
+    for k, dx, dz, f in (("w", -1, 0, "west"), ("o", 1, 0, "east"), ("n", 0, -1, "north"), ("s", 0, 1, "south")):
+        if k in stuehle:
+            p.s(x + dx, y, z + dz, f"{holz}_stairs[facing={f},half=bottom]")
+
+
+def dach_x(p: Plan, x1, x2, z1, z2, y0, stoff: str, giebel: str | None = None, gx=(), first: str | None = None):
+    """Satteldach mit First von West nach Ost. Die Reihen z1 (Nordhang) und z2 (Südhang) liegen auf Schicht y0
+    neben der Wandkrone, jede weitere Reihe eins höher und eins weiter innen. Die Giebelwände bei den x-Werten in
+    gx werden ab der zweiten Reihe mit `giebel` gefüllt. Gibt die Schicht des Firsts zurück."""
+    nord, sued = f"{stoff}_stairs[facing=south,half=bottom]", f"{stoff}_stairs[facing=north,half=bottom]"
+    a, b, y = z1, z2, y0
+    while a < b:
+        for x in range(x1, x2 + 1):
+            p.s(x, y, a, nord)
+            p.s(x, y, b, sued)
+        if giebel and y > y0:
+            for g in gx:
+                if a + 1 <= b - 1:
+                    p.f(g, y, a + 1, g, y, b - 1, giebel)
+        a, b, y = a + 1, b - 1, y + 1
+    if a == b:
+        p.f(x1, y, a, x2, y, a, first or f"{stoff}_slab[type=bottom]")
+        return y
+    return y - 1
+
+
+def dach_z(p: Plan, x1, x2, z1, z2, y0, stoff: str, giebel: str | None = None, gz=(), first: str | None = None):
+    """Satteldach mit First von Nord nach Süd (Giebel zur Gasse): Spalten x1 (Westhang) und x2 (Osthang)."""
+    west, ost = f"{stoff}_stairs[facing=east,half=bottom]", f"{stoff}_stairs[facing=west,half=bottom]"
+    a, b, y = x1, x2, y0
+    while a < b:
+        for z in range(z1, z2 + 1):
+            p.s(a, y, z, west)
+            p.s(b, y, z, ost)
+        if giebel and y > y0:
+            for g in gz:
+                if a + 1 <= b - 1:
+                    p.f(a + 1, y, g, b - 1, y, g, giebel)
+        a, b, y = a + 1, b - 1, y + 1
+    if a == b:
+        p.f(a, y, z1, a, y, z2, first or f"{stoff}_slab[type=bottom]")
+        return y
+    return y - 1
+
+
+def rahmen(p: Plan, zellen: set[tuple[int, int, int]], block: str, nur: str):
+    """Rahmen um eine Fensterfläche in einer Wand (auch schräg), aber nur dort, wo bisher `nur` steht."""
+    eben_z = len({c[2] for c in zellen}) == 1
+    for x, y, z in zellen:
+        for d in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                n = (x + d, y + dy, z) if eben_z else (x, y + dy, z + d)
+                if n not in zellen and p.block(*n) == mc(nur):
+                    p.s(*n, block)
+
+
+# ---- Bahnhof ---------------------------------------------------------------------------------------
+def bahnhof() -> Plan:
+    """Kleiner Ziegelbahnhof. Hinten (Norden) der Bahnsteig, vorn (Süden) die Gasse."""
+    p = Plan("bahnhof", "Bahnhof Lindengasse", 15, 9)
+    pfl = "polished_andesite"
+    p.f(0, 0, 0, 14, 0, 1, pfl)
+    p.f(0, 0, 7, 14, 0, 8, pfl)
+    p.f(2, 0, 2, 12, 0, 6, "stone_bricks")
+    p.f(3, 0, 3, 11, 0, 5, "spruce_planks")
+    # Halle x 2..12, z 2..6: Sockel und Fenstersturz aus Stein, dazwischen Ziegel, darüber der Kniestock
+    p.ring(2, 2, 12, 6, 1, 1, "stone_bricks")
+    p.ring(2, 2, 12, 6, 2, 3, "bricks")
+    p.ring(2, 2, 12, 6, 4, 4, "stone_bricks")
+    p.ring(2, 2, 12, 6, 5, 5, "bricks")
+    for x in (2, 12):
+        for z in (2, 6):
+            p.f(x, 1, z, x, 5, z, "stone_bricks")
+    p.f(3, 1, 3, 11, 4, 5, ".")
+    p.f(3, 5, 3, 11, 5, 5, "spruce_planks")
+    for z in (2, 6):
+        for x in (4, 5, 9, 10):
+            p.f(x, 2, z, x, 3, z, "glass_pane")
+    for x in (2, 12):
+        p.f(x, 2, 4, x, 3, 4, "glass_pane")
+    tuer(p, 7, 1, 2, "spruce", "south")
+    tuer(p, 7, 1, 6, "spruce", "north")
+    p.s(7, 3, 2, "stone_bricks")
+    p.s(7, 3, 6, "stone_bricks")
+    # drinnen: Bänke an den Stirnseiten, Blumen unter den Fenstern, Laterne
+    for z in (3, 5):
+        p.s(3, 1, z, "spruce_stairs[facing=west,half=bottom]")
+        p.s(11, 1, z, "spruce_stairs[facing=east,half=bottom]")
+    p.s(3, 1, 4, "potted_azure_bluet")
+    p.s(11, 1, 4, "potted_red_tulip")
+    laterne(p, 7, 4, 4)
+    # Bahnsteigdach (Norden) und Vordach (Süden) auf Pfosten
+    for x in (1, 13):
+        p.f(x, 1, 0, x, 3, 0, "spruce_fence")
+        p.f(x, 1, 8, x, 3, 8, "spruce_fence")
+    p.f(0, 4, 0, 14, 4, 1, "dark_oak_slab[type=top]")
+    p.f(0, 4, 7, 14, 4, 8, "dark_oak_slab[type=top]")
+    for x in (4, 10):
+        laterne(p, x, 3, 1)
+    laterne(p, 4, 3, 8)
+    # Glocke für den Fahrplan, Schilder über den Türen und daneben
+    p.s(10, 3, 8, "bell[attachment=ceiling,facing=south]")
+    p.schild(7, 3, 7, "spruce_wall_sign[facing=south]", ["", "Bahnhof", "Lindengasse", ""])
+    p.schild(11, 2, 7, "spruce_wall_sign[facing=south]", ["Fahrplan:", "einfach die", "Glocke läuten", ""])
+    p.schild(7, 3, 1, "spruce_wall_sign[facing=north]", ["", "Lindengasse", "", ""])
+    # Dach aus Schieferziegeln mit Schornstein
+    dach_x(p, 1, 13, 1, 7, 5, "deepslate_tile", giebel="bricks", gx=(2, 12))
+    schornstein(p, 10, 3, 5, 9)
+    return p
+
+
+# ---- Sashas Atelier --------------------------------------------------------------------------------
+def atelier() -> Plan:
+    """Dunkler Laden mit Schaufenstern, darüber ein Fachwerk-Obergeschoss, das über die Front kragt, und ein
+    hoher Giebel zur Gasse mit dem großen Atelierfenster."""
+    p = Plan("atelier", "Sashas Atelier", 15, 13, figur="sasha")
+    log = "stripped_dark_oak_log"
+    pf, bx, bz = f"{log}[axis=y]", f"{log}[axis=x]", f"{log}[axis=z]"
+    dunkel = "polished_deepslate"
+    p.f(0, 0, 11, 14, 0, 12, "polished_andesite")
+    p.f(1, 0, 1, 13, 0, 10, "dark_oak_planks")
+    # Dach zuerst: Die Wände setzen danach ihre Krone darunter
+    dach_z(p, 0, 14, 0, 12, 9, "deepslate_tile", giebel="calcite", gz=(1, 11))
+    # Erdgeschoss x 1..13, z 1..10
+    p.ring(1, 1, 13, 10, 1, 4, dunkel)
+    p.f(2, 1, 2, 12, 4, 9, ".")
+    for x in (1, 13):
+        for z in (1, 10):
+            p.f(x, 1, z, x, 4, z, pf)
+    for x in (1, 6, 8, 13):
+        p.f(x, 1, 10, x, 4, 10, pf)
+    for x in (2, 3, 4, 5, 9, 10, 11, 12):
+        p.s(x, 1, 10, dunkel)
+        p.f(x, 2, 10, x, 3, 10, "glass_pane")
+        p.s(x, 4, 10, "dark_oak_planks")
+    tuer(p, 7, 1, 10, "dark_oak", "north")
+    p.s(7, 3, 10, "glass_pane")
+    p.s(7, 4, 10, "dark_oak_planks")
+    for z in (5, 6):
+        p.f(1, 2, z, 1, 3, z, "glass_pane")
+        p.f(13, 2, z, 13, 3, z, "glass_pane")
+    for x in (4, 10):
+        p.f(x, 2, 1, x, 3, 1, "glass_pane")
+    # Balkenlage, vorn eine Reihe weiter (Auskragung) und auf Knaggen
+    p.f(1, 5, 1, 13, 5, 11, "dark_oak_planks")
+    for x in range(1, 14):
+        p.s(x, 5, 1, bx)
+        p.s(x, 5, 11, bx)
+    for z in range(1, 12):
+        p.s(1, 5, z, bz)
+        p.s(13, 5, z, bz)
+    for x in (1, 4, 10, 13):
+        p.s(x, 4, 11, "dark_oak_stairs[facing=north,half=top]")
+    # Obergeschoss: weißes Fachwerk x 1..13, z 1..11
+    p.ring(1, 1, 13, 11, 6, 9, "calcite")
+    p.f(2, 6, 2, 12, 9, 10, ".")
+    for x in (1, 4, 7, 10, 13):
+        p.f(x, 6, 1, x, 9, 1, pf)
+        p.f(x, 6, 11, x, 9, 11, pf)
+    for z in (4, 8):
+        p.f(1, 6, z, 1, 9, z, pf)
+        p.f(13, 6, z, 13, 9, z, pf)
+    blumen = ["potted_pink_tulip", "potted_azure_bluet", "potted_allium", "potted_white_tulip"]
+    for i, x in enumerate((2, 3, 5, 6, 8, 9, 11, 12)):
+        p.f(x, 7, 11, x, 8, 11, "glass_pane")
+        p.f(x, 7, 1, x, 8, 1, "white_stained_glass_pane")
+        kasten(p, x, 6, 12, "dark_oak", blumen[i % 4])
+    for z in (2, 3, 6, 9, 10):
+        p.f(1, 7, z, 1, 8, z, "white_stained_glass_pane")
+        p.f(13, 7, z, 13, 8, z, "white_stained_glass_pane")
+    # das große Atelierfenster im Giebel mit dunklem Rahmen; hinten ein kleines Fenster
+    fenster = {(x, y, 11) for y in (10, 11, 12) for x in range(5, 10)} | {(x, 13, 11) for x in (6, 7, 8)}
+    rahmen(p, fenster, pf, "calcite")
+    for c in fenster:
+        p.s(*c, "glass_pane")
+    p.f(7, 11, 1, 7, 12, 1, "white_stained_glass_pane")
+    for x in range(1, 14):
+        p.s(x, 9, 1, bx)
+        p.s(x, 9, 11, bx)
+    for z in range(1, 12):
+        p.s(1, 9, z, bz)
+        p.s(13, 9, z, bz)
+    # Schild und Laternen unter der Auskragung
+    p.schild(7, 4, 11, "dark_oak_wall_sign[facing=south]", ["Sashas", "Atelier", "Hüte & Porträts", ""])
+    laterne(p, 2, 4, 11)
+    laterne(p, 12, 4, 11)
+    # Laden: Stoffregale an der Rückwand, Tresen mit Tor, Sasha dahinter, Hutständer in den Schaufenstern
+    stoffe = ["pink_wool", "light_blue_wool", "white_wool", "yellow_wool", "lime_wool", "orange_wool",
+              "purple_wool", "cyan_wool", "red_wool"]
+    for i, x in enumerate((2, 3, 4, 5, 9, 10, 11, 12)):
+        for y in (1, 2, 3):
+            p.s(x, y, 2, stoffe[(i * 4 + y * 3) % len(stoffe)])
+    p.f(6, 1, 2, 8, 3, 2, "bookshelf")
+    p.f(2, 1, 4, 12, 1, 4, "dark_oak_planks")
+    p.s(11, 1, 4, "dark_oak_fence_gate[facing=south,open=false]")
+    p.s(4, 2, 4, "decorated_pot[facing=south]")
+    p.s(9, 2, 4, "potted_cornflower")
+    p.s(7, 1, 3, "@")
+    p.s(2, 1, 6, "loom[facing=east]")
+    p.f(4, 1, 6, 10, 1, 8, "light_blue_carpet")
+    for x, hut in ((3, "red_carpet"), (5, "yellow_carpet"), (9, "purple_carpet"), (11, "lime_carpet")):
+        p.s(x, 1, 9, "dark_oak_fence[east=false,north=false,south=false,west=false]")
+        p.s(x, 2, 9, hut)
+    p.s(12, 1, 7, "dark_oak_stairs[facing=east,half=bottom]")
+    p.s(12, 1, 8, "potted_fern")
+    for x, z in ((5, 6), (9, 6), (7, 8)):
+        laterne(p, x, 4, z)
+    # Atelier oben: Kartentisch, Lesepult, Truhe, Pflanze
+    p.s(3, 6, 3, "cartography_table")
+    p.s(11, 6, 3, "lectern[facing=south]")
+    p.s(6, 6, 9, "potted_azalea_bush")
+    p.s(2, 6, 9, "chest[facing=east]")
+    return p
+
+
+# ---- Café Gemächlich -------------------------------------------------------------------------------
+def cafe() -> Plan:
+    """Zweistöckiges Café mit rot-weißer Markise und einer Terrasse unter einer blühenden Pergola."""
+    p = Plan("cafe", "Café Gemächlich", 17, 16, figur="elio")
+    pf, bx, bz = "spruce_log[axis=y]", "spruce_log[axis=x]", "spruce_log[axis=z]"
+    putz, oben = "white_terracotta", "orange_terracotta"
+    p.f(1, 0, 1, 15, 0, 9, "spruce_planks")
+    dach_x(p, 0, 16, 0, 10, 8, "brick", giebel=oben, gx=(1, 15))
+    # Erdgeschoss x 1..15, z 1..9
+    p.ring(1, 1, 15, 9, 1, 4, putz)
+    p.f(2, 1, 2, 14, 4, 8, ".")
+    for x in (1, 5, 7, 9, 11, 15):
+        p.f(x, 1, 9, x, 4, 9, pf)
+    for x in (1, 15):
+        for z in (1, 5):
+            p.f(x, 1, z, x, 4, z, pf)
+    for x in (5, 11):
+        p.f(x, 1, 1, x, 4, 1, pf)
+    for x in (2, 3, 4, 6, 10, 12, 13, 14):
+        p.f(x, 2, 9, x, 3, 9, "glass_pane")
+    tuer(p, 8, 1, 9, "spruce", "north")
+    p.s(8, 3, 9, "glass_pane")
+    for z in (3, 7):
+        p.f(15, 2, z, 15, 3, z, "glass_pane")
+    p.f(1, 2, 7, 1, 3, 7, "glass_pane")
+    for x in (3, 13):
+        p.f(x, 2, 1, x, 3, 1, "glass_pane")
+    # Balkenlage
+    p.f(2, 5, 2, 14, 5, 8, "spruce_planks")
+    for x in range(1, 16):
+        p.s(x, 5, 1, bx)
+        p.s(x, 5, 9, bx)
+    for z in range(1, 10):
+        p.s(1, 5, z, bz)
+        p.s(15, 5, z, bz)
+    # Obergeschoss in warmem Orange mit Vorhängen, Läden und Blumenkästen
+    p.ring(1, 1, 15, 9, 6, 8, oben)
+    p.f(2, 6, 2, 14, 8, 8, ".")
+    for x in (1, 15):
+        for z in (1, 9):
+            p.f(x, 6, z, x, 8, z, pf)
+    for x in (3, 6, 10, 13):
+        p.f(x, 6, 9, x, 7, 9, "white_stained_glass_pane")
+        p.f(x, 6, 1, x, 7, 1, "white_stained_glass_pane")
+        laden(p, x - 1, 6, 7, 10, "dark_oak")
+        laden(p, x + 1, 6, 7, 10, "dark_oak")
+        kasten(p, x, 5, 10, "spruce", "potted_red_tulip" if x in (3, 13) else "potted_oxeye_daisy")
+    for z in (3, 7):
+        p.f(1, 6, z, 1, 7, z, "white_stained_glass_pane")
+        p.f(15, 6, z, 15, 7, z, "white_stained_glass_pane")
+    # Markise in Rot und Weiß, darüber das Schild
+    for x in range(1, 16):
+        p.s(x, 4, 10, "red_wool" if x % 2 else "white_wool")
+    p.schild(8, 5, 10, "spruce_wall_sign[facing=south]", ["Café", "Gemächlich", "nur keine Eile", ""])
+    # Kamin an der Westwand, der Schornstein geht durchs Dach
+    p.s(2, 1, 4, "bricks")
+    p.s(2, 1, 6, "bricks")
+    p.s(2, 1, 5, "campfire[facing=east,lit=true,signal_fire=false]")
+    p.f(2, 2, 4, 2, 2, 6, "brick_slab[type=top]")
+    schornstein(p, 2, 5, 3, 14)
+    p.s(4, 1, 4, "spruce_stairs[facing=east,half=bottom]")
+    p.s(4, 1, 6, "spruce_stairs[facing=east,half=bottom]")
+    # Theke mit Kaffeemaschine und Kuchen, Elio dahinter, Regale an der Rückwand
+    p.f(5, 1, 4, 13, 1, 4, "stripped_spruce_wood[axis=y]")
+    p.s(12, 1, 4, "spruce_fence_gate[facing=south,open=false]")
+    p.s(6, 2, 4, "brewing_stand")
+    p.s(8, 2, 4, "decorated_pot[facing=south]")
+    p.s(10, 2, 4, "cake")
+    p.s(8, 1, 3, "@")
+    p.f(5, 1, 2, 11, 1, 2, "barrel[facing=up]")
+    p.f(5, 2, 2, 11, 3, 2, "bookshelf")
+    p.s(8, 2, 2, "honeycomb_block")
+    tisch(p, 5, 7)
+    tisch(p, 11, 7)
+    p.s(14, 1, 8, "potted_fern")
+    p.s(14, 1, 2, "potted_bamboo")
+    for x, z in ((5, 6), (11, 6), (8, 3)):
+        laterne(p, x, 4, z)
+    # oben wohnt Elio
+    p.s(13, 6, 3, "light_blue_bed[facing=north,part=head]")
+    p.s(13, 6, 4, "light_blue_bed[facing=north,part=foot]")
+    p.f(4, 6, 2, 6, 6, 2, "bookshelf")
+    # Terrasse: Holzdeck, Geländer mit Eingang, links und rechts je eine Pergola mit blühendem Laub;
+    # die Mitte mit Markise, Tür und Schild bleibt offen
+    p.f(0, 0, 10, 16, 0, 15, "stripped_spruce_wood[axis=x]")
+    p.f(7, 0, 10, 9, 0, 15, "spruce_planks")
+    for x in list(range(0, 6)) + list(range(11, 17)):
+        p.s(x, 1, 15, "spruce_fence")
+    for z in range(10, 15):
+        p.s(0, 1, z, "spruce_fence")
+        p.s(16, 1, z, "spruce_fence")
+    for x1, x2 in ((0, 5), (11, 16)):
+        for x, z in ((x1, 11), (x2, 11), (x1, 15), (x2, 15)):
+            p.f(x, 1, z, x, 3, z, "spruce_fence")
+        for x in range(x1, x2 + 1):
+            p.s(x, 4, 11, bx)
+            p.s(x, 4, 15, bx)
+        for z in range(11, 16):
+            p.s(x1, 4, z, bz)
+            p.s(x2, 4, z, bz)
+        p.f(x1 + 1, 4, 13, x2 - 1, 4, 13, "spruce_fence")
+        for x in range(x1, x2 + 1):
+            for z in range(11, 16):
+                if (x * 5 + z * 3) % 7 == 0 and x1 < x < x2:
+                    continue
+                p.s(x, 5, z, "flowering_azalea_leaves[persistent=true]" if (x + 2 * z) % 3
+                    else "azalea_leaves[persistent=true]")
+        laterne(p, (x1 + x2) // 2, 3, 15)
+    tisch(p, 2, 12)
+    tisch(p, 3, 14)
+    tisch(p, 14, 12)
+    tisch(p, 13, 14)
+    p.s(6, 1, 15, "potted_red_tulip")
+    p.s(10, 1, 15, "potted_oxeye_daisy")
+    # Tafel am Eingang: Die Tageskarte (Getränk der Jahreszeit) schreibt das Plugin
+    p.s(6, 1, 14, "spruce_fence[east=false,north=false,south=false,west=false]")
+    p.schild(6, 2, 14, "spruce_sign[rotation=0]", ["Heute", "frisch", "gebrüht", ""], ch="1")
+    return p
+
+
+# ---- Wilmas Imkerei --------------------------------------------------------------------------------
+def imkerei() -> Plan:
+    """Fachwerkhäuschen mit Strohdach hinten, davor ein Blumengarten mit Bienenstöcken und vorn am Zaun
+    der Honigstand, an dem Wilma verkauft."""
+    p = Plan("imkerei", "Wilmas Imkerei", 17, 16, figur="wilma")
+    pf, bx, bz = "stripped_spruce_log[axis=y]", "stripped_spruce_log[axis=x]", "stripped_spruce_log[axis=z]"
+    putz = "white_terracotta"
+    dach_x(p, 2, 14, 0, 8, 4, "bamboo_mosaic", giebel=putz, gx=(3, 13), first="hay_block[axis=x]")
+    # Häuschen x 3..13, z 1..7, Wände bis Schicht 4
+    p.f(3, 0, 1, 13, 0, 7, "spruce_planks")
+    p.ring(3, 1, 13, 7, 1, 3, putz)
+    for x in (3, 8, 13):
+        for z in (1, 7):
+            p.f(x, 1, z, x, 3, z, pf)
+    for z in (1, 4, 7):
+        for x in (3, 13):
+            p.f(x, 1, z, x, 3, z, pf)
+    for x in range(3, 14):
+        p.s(x, 4, 1, bx)
+        p.s(x, 4, 7, bx)
+    for z in range(1, 8):
+        p.s(3, 4, z, bz)
+        p.s(13, 4, z, bz)
+    p.f(4, 1, 2, 12, 4, 6, ".")
+    p.f(4, 5, 2, 12, 5, 6, "spruce_planks")
+    for x in (5, 6, 10, 11):
+        p.f(x, 2, 7, x, 3, 7, "glass_pane")
+        p.f(x, 2, 1, x, 3, 1, "glass_pane")
+    for z in (2, 3, 5, 6):
+        p.f(3, 2, z, 3, 3, z, "glass_pane")
+        p.f(13, 2, z, 13, 3, z, "glass_pane")
+    tuer(p, 8, 1, 7, "spruce", "north")
+    for x in (4, 7, 9, 12):
+        laden(p, x, 2, 3, 8, "spruce")
+    p.schild(8, 3, 8, "spruce_wall_sign[facing=south]", ["Wilmas", "Imkerei", "Honig & Bienen", ""])
+    schornstein(p, 11, 3, 5, 9, "mossy_cobblestone")
+    # drinnen: Honigregal, Werkbank, Kessel, Tisch, Laterne
+    for x in (4, 5, 6, 10, 11, 12):
+        p.s(x, 1, 2, "barrel[facing=up]")
+        p.s(x, 2, 2, "honeycomb_block" if x % 2 else "bee_nest[facing=south,honey_level=0]")
+    p.s(7, 1, 2, "crafting_table")
+    p.s(9, 1, 2, "cauldron")
+    tisch(p, 8, 4)
+    laterne(p, 8, 4, 4)
+    # Garten: Zaun rundherum, Weg zur Tür, Blumenbeete, Bienenstöcke auf Ständern
+    for z in range(0, 16):
+        p.s(0, 1, z, "spruce_fence")
+        p.s(16, 1, z, "spruce_fence")
+    for x in (1, 2, 14, 15):
+        p.s(x, 1, 0, "spruce_fence")
+    for x in (1, 2, 3, 4, 5, 6, 10):
+        p.s(x, 1, 15, "spruce_fence")
+    for x in (6, 10):
+        laterne(p, x, 2, 15, haengend=False)
+    p.f(7, 0, 8, 9, 0, 15, "dirt_path")
+    p.s(8, 0, 11, "coarse_dirt")
+    p.s(7, 0, 13, "coarse_dirt")
+    for x, z in ((1, 9), (1, 12), (3, 9), (15, 9), (1, 3), (15, 3)):
+        p.s(x, 1, z, "stripped_spruce_log[axis=y]")
+        p.s(x, 2, z, "beehive[facing=south,honey_level=5]")
+        p.s(x, 3, z, "bamboo_mosaic_slab[type=bottom]")
+    hoch = {"1": "sunflower", "2": "lilac", "3": "rose_bush", "4": "peony"}
+    klein = {"a": "cornflower", "b": "allium", "c": "oxeye_daisy", "d": "dandelion", "e": "poppy", "f": "azure_bluet",
+             "g": "lily_of_the_valley", "h": "pink_tulip"}
+    beete = ["bc2ae1", "2fga3h", "c1edb4", "h4bf2c", "ea3gd1"]
+    for i, reihe in enumerate(beete):
+        z = 10 + i
+        for j, ch in enumerate(reihe):
+            for x0 in (1, 11):
+                x = x0 + j
+                if (x0 == 11 and z >= 12) or p.get(x, 1, z) != " ":
+                    continue
+                if ch in hoch:
+                    p.s(x, 1, z, f"{hoch[ch]}[half=lower]")
+                    p.s(x, 2, z, f"{hoch[ch]}[half=upper]")
+                else:
+                    p.s(x, 1, z, klein[ch])
+    for x, z in ((2, 2), (2, 5), (14, 2), (14, 5), (1, 6), (15, 6)):
+        if p.get(x, 1, z) == " ":
+            p.s(x, 1, z, klein["acegfbdh"[(x + z) % 8]])
+    # Honigstand am Zaun: Theke mit Gläsern, Dach auf vier Pfosten, Wilma dahinter
+    for x in (11, 15):
+        p.f(x, 1, 15, x, 3, 15, "spruce_fence")
+        p.f(x, 1, 13, x, 3, 13, "spruce_fence")
+    p.f(12, 1, 15, 14, 1, 15, "stripped_birch_wood[axis=x]")
+    p.s(12, 2, 15, "honey_block")
+    p.s(13, 2, 15, "honeycomb_block")
+    p.s(14, 2, 15, "honey_block")
+    p.s(13, 1, 14, "@")
+    p.s(12, 1, 13, "barrel[facing=up]")
+    p.s(14, 1, 13, "barrel[facing=up]")
+    p.f(10, 4, 12, 16, 4, 15, "bamboo_mosaic_slab[type=bottom]")
+    p.schild(13, 3, 15, "spruce_hanging_sign[attached=false,rotation=0]", ["Wilmas", "Honig", "", ""])
+    return p
+
+
+# ---- Zaras Wagen -----------------------------------------------------------------------------------
+def wagen() -> Plan:
+    """Ein bunter Reisewagen mit Sonnensegel; darunter breitet Zara ihre Fundstücke aus."""
+    p = Plan("wagen", "Zaras Wagen", 13, 12, figur="zara")
+    lila, gold = "purple_terracotta", "yellow_terracotta"
+    # Wagenkasten x 2..10, z 1..4: Boden auf Schicht 1, Wände 2..4, gewölbtes Dach 5..6
+    p.f(2, 1, 1, 10, 1, 4, "dark_oak_planks")
+    p.ring(2, 1, 10, 4, 2, 4, lila)
+    for x in (2, 10):
+        for z in (1, 4):
+            p.f(x, 2, z, x, 4, z, "dark_oak_log[axis=y]")
+    p.f(3, 2, 2, 9, 4, 3, ".")
+    for x in range(3, 10):
+        p.s(x, 4, 1, gold)
+        p.s(x, 4, 4, gold)
+    for x in (4, 8):
+        p.s(x, 3, 1, "glass_pane")
+        p.s(x, 3, 4, "glass_pane")
+        laden(p, x - 1, 3, 3, 5, "dark_oak")
+        laden(p, x + 1, 3, 3, 5, "dark_oak")
+    p.s(2, 3, 2, "glass_pane")
+    p.s(10, 3, 3, "glass_pane")
+    tuer(p, 6, 2, 4, "dark_oak", "north")
+    p.s(6, 1, 5, "dark_oak_stairs[facing=north,half=bottom]")
+    # Räder an den Längsseiten, Deichsel nach Osten
+    for x in (3, 9):
+        p.s(x, 1, 0, "dark_oak_trapdoor[facing=north,half=bottom,open=true]")
+        p.s(x, 1, 5, "dark_oak_trapdoor[facing=south,half=bottom,open=true]")
+    p.s(11, 1, 2, "dark_oak_fence")
+    p.s(12, 1, 2, "dark_oak_fence")
+    # gewölbtes Dach aus Stoffbahnen
+    for x in range(1, 12):
+        st = "magenta_wool" if x % 2 else "purple_wool"
+        p.s(x, 5, 0, "dark_oak_stairs[facing=south,half=bottom]")
+        p.s(x, 5, 5, "dark_oak_stairs[facing=north,half=bottom]")
+        p.f(x, 5, 1, x, 5, 4, st)
+        p.f(x, 6, 2, x, 6, 3, st)
+    schornstein(p, 9, 2, 7, 7, "deepslate_tile_wall")
+    # Sonnensegel vor dem Wagen auf zwei Stangen, Teppiche, Kisten und Fässer
+    for x in (2, 10):
+        p.f(x, 1, 10, x, 3, 10, "dark_oak_fence")
+    for x in range(2, 11):
+        for z in range(5, 11):
+            if z == 5 and p.get(x, 4, z) != " ":
+                continue
+            p.s(x, 4, z, "red_wool" if x % 2 else "orange_wool")
+    for x in range(3, 10):
+        for z in range(6, 10):
+            p.s(x, 1, z, ("red_carpet", "orange_carpet", "magenta_carpet")[(x + z) % 3])
+    p.s(6, 1, 7, "@")
+    p.s(3, 1, 6, "barrel[facing=up]")
+    p.s(3, 2, 6, "decorated_pot[facing=south]")
+    p.s(4, 1, 6, "chest[facing=south]")
+    p.s(9, 1, 6, "barrel[facing=up]")
+    p.s(9, 2, 6, "potted_dead_bush")
+    p.s(8, 1, 6, "brewing_stand")
+    p.s(3, 1, 9, "cauldron")
+    p.s(9, 1, 9, "lantern[hanging=false]")
+    laterne(p, 6, 3, 9)
+    laterne(p, 4, 3, 7)
+    # Schild am Pfosten: Ob Zara da ist, schreibt das Plugin hinein
+    p.s(11, 1, 11, "dark_oak_fence")
+    p.schild(11, 2, 11, "dark_oak_sign[rotation=0]", ["Zaras", "Schätze", "", ""], ch="1")
+    # Feuerstelle mit Holzstämmen zum Sitzen, ein Heuballen
+    p.s(0, 1, 8, "campfire[facing=south,lit=false,signal_fire=false]")
+    p.s(0, 1, 7, "oak_log[axis=x]")
+    p.s(0, 1, 9, "oak_log[axis=x]")
+    p.s(12, 1, 8, "hay_block[axis=y]")
+    return p
+
+
+# ---- Gretas Ballon ---------------------------------------------------------------------------------
+def ballon() -> Plan:
+    """Ein Heißluftballon auf der Wiese, mit Ketten am Boden gehalten. Greta wartet davor."""
+    p = Plan("ballon", "Gretas Ballon", 15, 15, figur="greta")
+    p.f(4, 0, 4, 10, 0, 12, "dirt_path")
+    # Korb 3 × 3 (x 6..8, z 6..8) mit Einstieg vorn
+    p.f(6, 0, 6, 8, 0, 8, "bamboo_planks")
+    p.ring(6, 6, 8, 8, 1, 2, "stripped_bamboo_block[axis=y]")
+    p.f(7, 1, 7, 7, 2, 8, ".")
+    # Ketten von den Korbecken hinauf, dazwischen der Brenner
+    for x, z in ((6, 6), (8, 6), (6, 8), (8, 8)):
+        p.f(x, 3, z, x, 7, z, "iron_chain[axis=y]")
+    p.s(7, 7, 6, "iron_chain[axis=x]")
+    p.s(7, 7, 8, "iron_chain[axis=x]")
+    p.s(6, 7, 7, "iron_chain[axis=z]")
+    p.s(8, 7, 7, "iron_chain[axis=z]")
+    p.s(7, 7, 7, "campfire[facing=south,lit=true,signal_fire=false]")
+    # Hülle: oben rund, unten zum Korb hin schmaler, Streifen nach dem Winkel, oben eine Kappe
+    farben = ["orange_wool", "white_wool", "red_wool", "yellow_wool"]
+    cx, cz, cy = 7.5, 7.5, 14.5
+    for y in range(8, 22):
+        dy = y + 0.5 - cy
+        if dy >= 6.8:
+            continue
+        if dy >= 0:
+            r = 6.4 * math.sqrt(1 - (dy / 6.8) ** 2)
+        else:
+            r = 1.6 + 4.8 * ((y + 0.5 - 8) / (cy - 8)) ** 0.55
+        for z in range(15):
+            for x in range(15):
+                d = math.hypot(x + 0.5 - cx, z + 0.5 - cz)
+                if d > r or (y <= 9 and d < 1.2):
+                    continue
+                winkel = (math.degrees(math.atan2(z + 0.5 - cz, x + 0.5 - cx)) + 360) % 360
+                p.s(x, y, z, "orange_wool" if dy > 5.2 else farben[int(winkel // 30) % 4])
+    # Flicken: Greta flickt noch
+    for x, y, z in ((1, 14, 7), (1, 15, 7), (1, 14, 8), (13, 15, 6), (13, 16, 6)):
+        if p.get(x, y, z) != " ":
+            p.s(x, y, z, "light_blue_wool")
+    # Halteketten zu Pflöcken im Boden
+    for x, z in ((1, 7), (13, 7), (7, 1)):
+        h = next(y for y in range(8, 22) if p.get(x, y, z) != " ")
+        p.f(x, 1, z, x, h - 1, z, "iron_chain[axis=y]")
+        p.s(x, 0, z, "stripped_spruce_log[axis=y]")
+    # Sandsäcke, Fässer, ein Gerüst zum Flicken, Greta und ihr Schild vorn
+    for x, z in ((5, 6), (5, 8), (9, 6), (9, 8)):
+        p.s(x, 1, z, "brown_wool")
+    p.s(9, 2, 8, "brown_carpet")
+    p.s(11, 1, 10, "barrel[facing=up]")
+    p.s(12, 1, 10, "barrel[facing=up]")
+    p.s(11, 2, 10, "barrel[facing=north]")
+    p.f(3, 1, 3, 3, 12, 3, "scaffolding[bottom=false,distance=0]")
+    p.s(7, 1, 11, "@")
+    p.s(4, 1, 12, "spruce_fence")
+    p.schild(4, 2, 12, "spruce_sign[rotation=0]", ["Ballonfahrten", "zur Wolkeninsel", "bald!", ""])
+    return p
+
+
+# ---- Schwarzes Brett und Brunnen -------------------------------------------------------------------
+def brett() -> Plan:
+    """Die Anschlagtafel am Lindenplatz. Die Schilder 1 bis 5 beschreibt das Plugin jeden Tag neu."""
+    p = Plan("brett", "Schwarzes Brett", 7, 3)
+    p.f(0, 1, 1, 0, 5, 1, "spruce_log[axis=y]")
+    p.f(6, 1, 1, 6, 5, 1, "spruce_log[axis=y]")
+    p.f(1, 2, 1, 5, 4, 1, "dark_oak_planks")
+    p.s(3, 5, 1, "dark_oak_planks")
+    p.schild(3, 5, 2, "spruce_wall_sign[facing=south]", ["Schwarzes", "Brett", "", ""])
+    for i, (x, y) in enumerate(((1, 4), (3, 4), (5, 4), (2, 3), (4, 3))):
+        p.schild(x, y, 2, "birch_wall_sign[facing=south]", ["", "", "", ""], ch=DYNAMISCH[i])
+    dach_x(p, 0, 6, 0, 2, 6, "spruce")
+    laterne(p, 0, 5, 2)
+    laterne(p, 6, 5, 2)
+    p.s(1, 1, 2, "potted_red_tulip")
+    p.s(5, 1, 2, "potted_cornflower")
+    return p
+
+
+def brunnen() -> Plan:
+    """Der Lindenbrunnen: Becken mit Wasser, aus der Säule plätschert es (das Plugin lässt es fließen)."""
+    p = Plan("brunnen", "Lindenbrunnen", 7, 7)
+    p.f(0, 0, 0, 6, 0, 6, "stone_bricks")
+    p.ring(0, 0, 6, 6, 1, 1, "stone_bricks")
+    p.ring(0, 0, 6, 6, 2, 2, "stone_brick_slab[type=bottom]")
+    p.f(1, 1, 1, 5, 1, 5, "water")
+    p.f(3, 1, 3, 3, 2, 3, "chiseled_stone_bricks")
+    p.s(3, 3, 3, "stone_brick_wall")
+    p.s(3, 4, 3, "water")
+    p.s(1, 2, 1, "lily_pad")
+    p.s(5, 2, 4, "lily_pad")
+    for x, z in ((0, 0), (6, 0), (0, 6), (6, 6)):
+        p.s(x, 2, z, "potted_red_tulip" if x == z else "potted_white_tulip")
+    return p
+
+
+# ---- Wohnhaus (dreimal, in anderen Farben) ----------------------------------------------------------
+NAMENSSCHILD: dict[str, str] = {}
+
+
+def wohnhaus() -> Plan:
+    """Schmales Stadthaus mit Giebel zur Gasse. Wand, Holz, Läden, Dach und Bett kommen aus den Werten."""
+    p = Plan("haus_nw", "Haus am Bach", 9, 11)
+    pf, bx, bz = "{holz}_log[axis=y]", "{holz}_log[axis=x]", "{holz}_log[axis=z]"
+    wand = "{wand}"
+    p.f(1, 0, 1, 7, 0, 9, "{holz}_planks")
+    dach_z(p, 0, 8, 0, 10, 8, "{dach}", giebel=wand, gz=(1, 9))
+    # x 1..7, z 1..9; Erdgeschoss 1..4, Balken 5, Obergeschoss 6..8
+    p.ring(1, 1, 7, 9, 1, 8, wand)
+    for x in (1, 7):
+        for z in (1, 9):
+            p.f(x, 1, z, x, 8, z, pf)
+    for x in range(1, 8):
+        p.s(x, 5, 1, bx)
+        p.s(x, 5, 9, bx)
+    for z in range(1, 10):
+        p.s(1, 5, z, bz)
+        p.s(7, 5, z, bz)
+    p.f(2, 1, 2, 6, 4, 8, ".")
+    p.f(2, 5, 2, 6, 5, 8, "{holz}_planks")
+    p.f(2, 6, 2, 6, 8, 8, ".")
+    # vorn: Tür, Fenster mit Läden, Blumenkästen oben, kleines Fenster im Giebel
+    tuer(p, 4, 1, 9, "{holz}", "north")
+    for x in (2, 6):
+        p.f(x, 2, 9, x, 3, 9, "glass_pane")
+        laden(p, x - 1, 2, 3, 10, "{laden}")
+        laden(p, x + 1, 2, 3, 10, "{laden}")
+    for x in (2, 3, 5, 6):
+        p.f(x, 6, 9, x, 7, 9, "glass_pane")
+        kasten(p, x, 5, 10, "{holz}", "potted_red_tulip" if x in (2, 6) else "potted_white_tulip")
+    p.f(4, 9, 9, 4, 10, 9, "glass_pane")
+    p.f(4, 9, 1, 4, 10, 1, "glass_pane")
+    for z in (3, 4, 6, 7):
+        p.f(1, 2, z, 1, 3, z, "glass_pane")
+        p.f(7, 2, z, 7, 3, z, "glass_pane")
+        p.f(1, 6, z, 1, 7, z, "glass_pane")
+        p.f(7, 6, z, 7, 7, z, "glass_pane")
+    NAMENSSCHILD["haus_nw"] = p.schild(4, 4, 10, "{holz}_wall_sign[facing=south]", ["", "Haus am Bach", "", ""])
+    p.s(4, 0, 10, "stone_bricks")
+    # drinnen: Tisch, Bett, Regal, Blumen, oben ein Teppich und eine Werkbank
+    tisch(p, 3, 4, holz="{holz}")
+    p.s(6, 1, 2, "{farbe}_bed[facing=north,part=head]")
+    p.s(6, 1, 3, "{farbe}_bed[facing=north,part=foot]")
+    p.s(2, 1, 8, "bookshelf")
+    p.s(6, 1, 8, "potted_cornflower")
+    p.s(2, 1, 2, "barrel[facing=up]")
+    laterne(p, 4, 4, 5)
+    p.s(3, 6, 4, "{farbe}_carpet")
+    p.s(5, 6, 3, "crafting_table")
+    return p
+
+
+def traufenhaus() -> Plan:
+    """Breiteres Stadthaus mit der Traufe zur Gasse, einem Erker über der Tür und einem Vorgärtchen."""
+    p = Plan("haus_n3", "Haus mit dem Erker", 11, 10)
+    pf, bx, bz = "{holz}_log[axis=y]", "{holz}_log[axis=x]", "{holz}_log[axis=z]"
+    wand = "{wand}"
+    p.f(1, 0, 1, 9, 0, 7, "{holz}_planks")
+    dach_x(p, 0, 10, 0, 8, 8, "{dach}", giebel=wand, gx=(1, 9))
+    # x 1..9, z 1..7; Erdgeschoss 1..4, Balken 5, Obergeschoss 6..8
+    p.ring(1, 1, 9, 7, 1, 8, wand)
+    for x in (1, 9):
+        for z in (1, 7):
+            p.f(x, 1, z, x, 8, z, pf)
+    for x in range(1, 10):
+        p.s(x, 5, 1, bx)
+        p.s(x, 5, 7, bx)
+        p.s(x, 8, 1, bx)
+        p.s(x, 8, 7, bx)
+    for z in range(1, 8):
+        p.s(1, 5, z, bz)
+        p.s(9, 5, z, bz)
+    p.f(2, 1, 2, 8, 4, 6, ".")
+    p.f(2, 5, 2, 8, 5, 6, "{holz}_planks")
+    p.f(2, 6, 2, 8, 8, 6, ".")
+    # vorn: Tür unter dem Erker, Fenster mit Läden unten und Blumenkästen oben
+    tuer(p, 5, 1, 7, "{holz}", "north")
+    p.s(5, 3, 7, "glass_pane")
+    for x1 in (2, 7):
+        p.f(x1, 2, 7, x1 + 1, 3, 7, "glass_pane")
+        laden(p, x1 - 1, 2, 3, 8, "{laden}")
+        laden(p, x1 + 2, 2, 3, 8, "{laden}")
+        p.f(x1, 6, 7, x1 + 1, 7, 7, "glass_pane")
+        kasten(p, x1, 5, 8, "{holz}", "potted_red_tulip")
+        kasten(p, x1 + 1, 5, 8, "{holz}", "potted_azure_bluet")
+    # Erker: ragt über der Tür eine Reihe vor, auf Knaggen, die Traufe deckt ihn
+    p.s(4, 5, 8, "{holz}_stairs[facing=north,half=top]")
+    p.s(6, 5, 8, "{holz}_stairs[facing=north,half=top]")
+    p.s(5, 5, 8, "{holz}_slab[type=top]")
+    p.f(4, 6, 8, 4, 7, 8, pf)
+    p.f(6, 6, 8, 6, 7, 8, pf)
+    p.f(5, 6, 8, 5, 7, 8, "glass_pane")
+    p.f(5, 6, 7, 5, 7, 7, ".")
+    # Seiten- und Giebelfenster, hinten zwei Fenster
+    for z in (3, 5):
+        for x in (1, 9):
+            p.f(x, 2, z, x, 3, z, "glass_pane")
+            p.f(x, 6, z, x, 7, z, "glass_pane")
+    p.f(1, 9, 4, 1, 10, 4, "glass_pane")
+    p.f(9, 9, 4, 9, 10, 4, "glass_pane")
+    for x in (3, 7):
+        p.f(x, 2, 1, x, 3, 1, "glass_pane")
+        p.f(x, 6, 1, x, 7, 1, "glass_pane")
+    schornstein(p, 7, 3, 9, 12)
+    NAMENSSCHILD["haus_n3"] = p.schild(5, 4, 8, "{holz}_wall_sign[facing=south]", ["", "Haus mit", "dem Erker", ""])
+    # Vorgärtchen mit niedriger Hecke und einem Weg zur Tür
+    p.f(0, 0, 8, 10, 0, 9, "grass_block")
+    p.f(5, 0, 8, 5, 0, 9, "{weg}")
+    for x in list(range(0, 5)) + list(range(6, 11)):
+        p.s(x, 1, 9, "{hecke}[persistent=true]")
+    for x, b in ((2, "oxeye_daisy"), (3, "cornflower"), (7, "poppy"), (8, "allium")):
+        p.s(x, 1, 8, b)
+    # drinnen: Tisch, Bett, Regal, Kamin, Laterne; oben Teppich und Truhe
+    tisch(p, 3, 4, holz="{holz}")
+    p.s(8, 1, 2, "{farbe}_bed[facing=north,part=head]")
+    p.s(8, 1, 3, "{farbe}_bed[facing=north,part=foot]")
+    p.s(2, 1, 6, "bookshelf")
+    p.s(7, 1, 3, "furnace[facing=south,lit=false]")
+    p.s(8, 1, 6, "potted_cornflower")
+    laterne(p, 5, 4, 4)
+    p.f(3, 6, 3, 6, 6, 4, "{farbe}_carpet")
+    p.s(8, 6, 2, "chest[facing=west]")
+    return p
+
+
+def alle() -> list[Plan]:
+    plaene = [bahnhof(), atelier(), cafe(), imkerei(), wagen(), ballon(), brett(), brunnen(), wohnhaus(),
+              traufenhaus()]
+    for p in plaene:
+        p.verbinden()
+    return plaene
+
+
+WERTE = {
+    "haus_nw": {"wand": "light_blue_terracotta", "holz": "spruce", "laden": "spruce", "dach": "deepslate_tile",
+                "farbe": "light_blue"},
+    "haus_n3": {"wand": "yellow_terracotta", "holz": "spruce", "laden": "dark_oak", "dach": "deepslate_tile",
+                "farbe": "yellow", "hecke": "azalea_leaves", "weg": "dirt_path"},
+}
+KOPIEN = {
+    "haus_no": ("Haus an der Linde", "haus_nw",
+                {"wand": "pink_terracotta", "holz": "dark_oak", "laden": "cherry", "dach": "brick", "farbe": "pink"},
+                ["Haus an", "der Linde", "", ""]),
+    "haus_sw": ("Haus mit den blauen Läden", "haus_nw",
+                {"wand": "white_terracotta", "holz": "oak", "laden": "warped", "dach": "mud_brick", "farbe": "cyan"},
+                ["Haus mit", "den blauen", "Läden", ""]),
+    "haus_s3": ("Haus am Brunnen", "haus_nw",
+                {"wand": "lime_terracotta", "holz": "spruce", "laden": "birch", "dach": "deepslate_tile",
+                 "farbe": "lime"},
+                ["Haus", "am Brunnen", "", ""]),
+    "haus_s2": ("Haus am Garten", "haus_n3",
+                {"wand": "white_terracotta", "holz": "dark_oak", "laden": "mangrove", "dach": "brick", "farbe": "red",
+                 "hecke": "flowering_azalea_leaves", "weg": "cobblestone"},
+                ["", "Haus", "am Garten", ""]),
+    "haus_s4": ("Haus am Wiesenweg", "haus_n3",
+                {"wand": "orange_terracotta", "holz": "oak", "laden": "spruce", "dach": "mud_brick", "farbe": "orange",
+                 "hecke": "oak_leaves", "weg": "dirt_path"},
+                ["Haus am", "Wiesenweg", "", ""]),
+}
+
+KOPF = """# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – Die Lindengasse
+#  Nach Änderungen: /pfote lindengasse bauen
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# Die Häuser der Lindengasse, der Einkaufsstraße für alle. Das Plugin legt die Welt
+# "pfotenhain_lindengasse" selbst an und baut beim ersten Start alle Häuser. Wer hier etwas ändert,
+# baut sie mit /pfote lindengasse bauen neu: Dabei wird nur gesetzt, was im Plan steht (Leerzeichen
+# bleiben, wie sie sind).
+#
+# Jedes Haus steht auf einem festen Bauplatz an der Gasse (sein Name ist der Schlüssel) und darf
+# höchstens so groß sein (Breite × Tiefe, vorne = Süden), höchstens 32 Schichten hoch:
+#   bahnhof 15 × 9    atelier 15 × 13   cafe 17 × 16      imkerei 17 × 16   wagen 13 × 12
+#   ballon 15 × 15    brett 7 × 3       brunnen 7 × 7
+#   haus_nw, haus_no, haus_sw, haus_s3 9 × 11            haus_n3, haus_s2, haus_s4 11 × 11
+# Das Plugin dreht jedes Haus so, dass seine Vorderseite zur Gasse zeigt.
+#
+#   name      Anzeigename
+#   figur     wer hier arbeitet; steht auf dem Zeichen "@" im Plan und schaut nach vorn
+#   wie       übernimmt Zeichen und Schichten eines anderen Hauses (mit eigenen "werte")
+#   werte     Platzhalter in den Blöcken, z. B. {holz} → spruce
+#   schilder  Text der Schilder: Zeichen → bis zu vier Zeilen (je höchstens 15 Zeichen)
+#   zeichen   welcher Buchstabe welcher Block ist (in Anführungszeichen)
+#   schichten von unten nach oben; die erste Schicht liegt auf Bodenhöhe. Jede Schicht sind
+#             Reihen von Norden nach Süden, jede Reihe Zeichen von Westen nach Osten.
+#             Leerzeichen = so lassen; Punkt = Luft; @ = Platz der Figur.
+#
+# Die Glocke am Bahnhof öffnet den Fahrplan. Schilder mit den Zeichen 1 bis 5 beschreibt das Plugin
+# selbst: am Schwarzen Brett die Aushänge des Tages, am Café die Tageskarte (das Getränk der
+# Jahreszeit, mittags der Mittagsschlaf) und an Zaras Wagen, ob Zara gerade da ist. Wasser im Brunnen
+# fließt nach dem Bauen los.
+#
+# Erzeugt von tools/lindengasse.py.
+
+haeuser:
+"""
+
+
+def q(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def eintrag(hid: str, name: str, figur: str, plan: Plan | None, werte: dict, wie: str | None,
+            schilder: dict) -> str:
+    z = [f"  {hid}:", f"    name: {q(name)}"]
+    if figur:
+        z.append(f"    figur: {figur}")
+    if wie:
+        z.append(f"    wie: {wie}")
+    if werte:
+        z.append("    werte:")
+        for k, v in werte.items():
+            z.append(f"      {k}: {q(v)}")
+    if schilder:
+        z.append("    schilder:")
+        for k, zeilen in schilder.items():
+            z.append(f"      {q(k)}: [{', '.join(q(t) for t in zeilen)}]")
+    if plan is not None:
+        z.append("    zeichen:")
+        for k in sorted(plan.pal):
+            z.append(f"      {q(k)}: {q(plan.pal[k])}")
+        z.append("    schichten:")
+        for i, schicht in enumerate(plan.schichten()):
+            z.append(f"      - # Schicht {i}")
+            for reihe in schicht:
+                z.append(f"        - {q(reihe)}")
+    return "\n".join(z)
+
+
+def main():
+    teile = [KOPF]
+    plaene = alle()
+    for p in plaene:
+        werte = WERTE.get(p.id, {})
+        teile.append(eintrag(p.id, p.name, p.figur, p, werte, None, p.schilder) + "\n")
+    for hid, (name, wie, werte, zeilen) in KOPIEN.items():
+        teile.append(eintrag(hid, name, "", None, werte, wie, {NAMENSSCHILD[wie]: zeilen}) + "\n")
+    text = "\n".join(teile)
+    daten = yaml.safe_load(text)
+    assert set(daten["haeuser"]) == {p.id for p in plaene} | set(KOPIEN), daten["haeuser"].keys()
+    for p in plaene:
+        eintrag_ = daten["haeuser"][p.id]
+        assert all(len(k) == 1 for k in eintrag_["zeichen"]), p.id
+        print(f"  {p.id:8} {p.W:2} × {p.D:2} × {len(eintrag_['schichten']):2}  {len(p.pal):2} Blockarten")
+    ZIEL.write_text(text, encoding="utf-8")
+    print(f"{ZIEL.relative_to(ROOT)}: {len(daten['haeuser'])} Häuser")
+
+
+if __name__ == "__main__":
+    main()

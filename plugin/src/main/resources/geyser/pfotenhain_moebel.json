@@ -9442,6 +9442,2254 @@
           },
           "light_dampening": 0,
           "display_name": "Hängelampe"
+        },
+        "instrument=trumpet_oxidized,note=12,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.bienenkasten.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bienenkasten",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bienenkasten"
+        },
+        "instrument=trumpet_oxidized,note=13,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.bienenkasten.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bienenkasten",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bienenkasten"
+        },
+        "instrument=trumpet_oxidized,note=14,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.bienenkasten.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bienenkasten",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bienenkasten"
+        },
+        "instrument=trumpet_oxidized,note=15,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.bienenkasten.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bienenkasten",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bienenkasten"
+        },
+        "instrument=trumpet_oxidized,note=0,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.bienentraenke.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bienentraenke",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bienentränke"
+        },
+        "instrument=trumpet_oxidized,note=1,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.bienentraenke.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bienentraenke",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bienentränke"
+        },
+        "instrument=trumpet_oxidized,note=2,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.bienentraenke.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bienentraenke",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bienentränke"
+        },
+        "instrument=trumpet_oxidized,note=3,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.bienentraenke.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bienentraenke",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bienentränke"
+        },
+        "instrument=trumpet_oxidized,note=4,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.wabenlampe.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wabenlampe",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wabenlampe",
+          "light_emission": 13
+        },
+        "instrument=trumpet_oxidized,note=5,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.wabenlampe.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wabenlampe_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wabenlampe"
+        },
+        "instrument=trumpet_oxidized,note=6,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.wabenlampe.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wabenlampe",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wabenlampe",
+          "light_emission": 13
+        },
+        "instrument=trumpet_oxidized,note=7,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.wabenlampe.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wabenlampe_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wabenlampe"
+        },
+        "instrument=trumpet_oxidized,note=8,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.wabenlampe.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wabenlampe",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wabenlampe",
+          "light_emission": 13
+        },
+        "instrument=trumpet_oxidized,note=9,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.wabenlampe.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wabenlampe_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wabenlampe"
+        },
+        "instrument=trumpet_oxidized,note=10,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.wabenlampe.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wabenlampe",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wabenlampe",
+          "light_emission": 13
+        },
+        "instrument=trumpet_oxidized,note=11,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.wabenlampe.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wabenlampe_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wabenlampe"
+        },
+        "instrument=trumpet_oxidized,note=12,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kofferstapel.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kofferstapel",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kofferstapel"
+        },
+        "instrument=trumpet_oxidized,note=13,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kofferstapel.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kofferstapel",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kofferstapel"
+        },
+        "instrument=trumpet_oxidized,note=14,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kofferstapel.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kofferstapel",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kofferstapel"
+        },
+        "instrument=trumpet_oxidized,note=15,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kofferstapel.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kofferstapel",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kofferstapel"
+        },
+        "instrument=trumpet_exposed,note=0,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.fernrohr.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_fernrohr",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Fernrohr"
+        },
+        "instrument=trumpet_exposed,note=1,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.fernrohr.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_fernrohr",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Fernrohr"
+        },
+        "instrument=trumpet_exposed,note=2,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.fernrohr.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_fernrohr",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Fernrohr"
+        },
+        "instrument=trumpet_exposed,note=3,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.fernrohr.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_fernrohr",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Fernrohr"
+        },
+        "instrument=trumpet_exposed,note=4,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.fernrohr.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_fernrohr",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Fernrohr"
+        },
+        "instrument=trumpet_exposed,note=5,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.fernrohr.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_fernrohr",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Fernrohr"
+        },
+        "instrument=trumpet_exposed,note=6,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.fernrohr.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_fernrohr",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Fernrohr"
+        },
+        "instrument=trumpet_exposed,note=7,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.fernrohr.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_fernrohr",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Fernrohr"
+        },
+        "instrument=trumpet_exposed,note=8,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.weltkarte.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_weltkarte",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Weltkarte"
+        },
+        "instrument=trumpet_exposed,note=9,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.weltkarte.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_weltkarte",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Weltkarte"
+        },
+        "instrument=trumpet_exposed,note=10,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.weltkarte.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_weltkarte",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Weltkarte"
+        },
+        "instrument=trumpet_exposed,note=11,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.weltkarte.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_weltkarte",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Weltkarte"
+        },
+        "instrument=trumpet_exposed,note=12,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.weltkarte.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_weltkarte",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Weltkarte"
+        },
+        "instrument=trumpet_exposed,note=13,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.weltkarte.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_weltkarte",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Weltkarte"
+        },
+        "instrument=trumpet_exposed,note=14,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.weltkarte.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_weltkarte",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Weltkarte"
+        },
+        "instrument=trumpet_exposed,note=15,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.weltkarte.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_weltkarte",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Weltkarte"
+        },
+        "instrument=trumpet_exposed,note=0,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.seekiste.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_seekiste",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Seekiste"
+        },
+        "instrument=trumpet_exposed,note=1,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.seekiste.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_seekiste",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Seekiste"
+        },
+        "instrument=trumpet_exposed,note=2,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.seekiste.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_seekiste",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Seekiste"
+        },
+        "instrument=trumpet_exposed,note=3,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.seekiste.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_seekiste",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Seekiste"
+        },
+        "instrument=trumpet_exposed,note=4,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=5,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=6,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=7,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=8,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=9,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=10,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=11,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=12,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z2.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=13,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z2.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=14,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z2.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet_exposed,note=15,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z2.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet,note=0,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z3.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet,note=1,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z3.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet,note=2,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z3.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet,note=3,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.kompassteppich.z3.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kompassteppich",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kompassteppich"
+        },
+        "instrument=trumpet,note=4,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.lampion.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_lampion",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Lampion",
+          "light_emission": 12
+        },
+        "instrument=trumpet,note=5,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.lampion.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_lampion_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Lampion"
+        },
+        "instrument=trumpet,note=6,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.lampion.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_lampion",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Lampion",
+          "light_emission": 12
+        },
+        "instrument=trumpet,note=7,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.lampion.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_lampion_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Lampion"
+        },
+        "instrument=trumpet,note=8,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.lampion.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_lampion",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Lampion",
+          "light_emission": 12
+        },
+        "instrument=trumpet,note=9,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.lampion.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_lampion_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Lampion"
+        },
+        "instrument=trumpet,note=10,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.lampion.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_lampion",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Lampion",
+          "light_emission": 12
+        },
+        "instrument=trumpet,note=11,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.lampion.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_lampion_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Lampion"
         }
       }
     }

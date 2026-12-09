@@ -61,6 +61,13 @@ public final class PlaceRegistry {
         }
     }
 
+    /** Dieselben Orte und dazu eingebaute (z. B. die Lindengasse). */
+    public PlaceRegistry mit(List<Place> weitere) {
+        List<Place> alle = new ArrayList<>(places);
+        alle.addAll(weitere);
+        return new PlaceRegistry(alle);
+    }
+
     public Optional<Place> at(String world, double x, double y, double z, DayOfWeek day, int hour) {
         for (Place p : places) {
             if (p.contains(world, x, y, z) && p.activeAt(day, hour)) {

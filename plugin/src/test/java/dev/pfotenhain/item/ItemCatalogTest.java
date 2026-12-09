@@ -48,13 +48,38 @@ class ItemCatalogTest {
     @Test
     void everyItemHasArtModelAndDefinition() {
         List<String> fehlt = new ArrayList<>();
-        for (String id : catalog.items().keySet()) {
-            for (Path p : List.of(ASSETS.resolve("textures/item/" + id + ".png"), ASSETS.resolve("items/" + id + ".json"),
-                    ASSETS.resolve("models/item/" + id + ".json"))) {
+        for (ItemDef d : catalog.items().values()) {
+            String id = d.id();
+            // Accessoires sind 3D-Modelle (tools/pack/accessoires.py): eins für den Kopf, eins fürs Inventar
+            List<Path> dateien = d.gruppe() == ItemDef.Gruppe.ACCESSOIRE
+                    ? List.of(ASSETS.resolve("items/accessoire/" + id + ".json"),
+                    ASSETS.resolve("models/accessoire/" + id + "_kopf.json"),
+                    ASSETS.resolve("models/accessoire/" + id + "_inv.json"))
+                    : List.of(ASSETS.resolve("textures/item/" + id + ".png"), ASSETS.resolve("items/" + id + ".json"),
+                    ASSETS.resolve("models/item/" + id + ".json"));
+            for (Path p : dateien) {
                 if (!Files.isRegularFile(p)) fehlt.add(p.toString());
             }
         }
         assertEquals(List.of(), fehlt);
+    }
+
+    @Test
+    void accessoiresSitzenAufDemKopfUndStapelnSichNicht() throws Exception {
+        List<ItemDef> acc = catalog.gruppe(ItemDef.Gruppe.ACCESSOIRE);
+        assertTrue(acc.size() >= 10, "Accessoires: " + acc.size());
+        for (ItemDef d : acc) {
+            assertEquals(1, d.stapel(), d.id());
+            assertEquals("accessoire/" + d.id(), d.modell());
+            assertTrue(d.text().length() > 10, d.id());
+            // Auf dem Kopf zeichnet der Client das Modell in der Anzeige "head"
+            JsonObject def = JsonParser.parseString(Files.readString(ASSETS.resolve("items/accessoire/" + d.id() + ".json")))
+                    .getAsJsonObject().getAsJsonObject("model");
+            assertEquals("minecraft:display_context", def.get("property").getAsString(), d.id());
+            JsonObject fall = def.getAsJsonArray("cases").get(0).getAsJsonObject();
+            assertEquals("head", fall.get("when").getAsString(), d.id());
+            assertEquals("pfotenhain:accessoire/" + d.id() + "_kopf", fall.getAsJsonObject("model").get("model").getAsString());
+        }
     }
 
     @Test
@@ -72,10 +97,35 @@ class ItemCatalogTest {
                 if (id.startsWith("moebel/")) {
                     // Bedrock-Namen haben keinen Schrägstrich: pfotenhain:moebel_kirsch_stuhl
                     assertEquals("pfotenhain:" + id.replace('/', '_'), o.get("bedrock_identifier").getAsString());
+                    // wie PfotenhainPlugin.ladeMoebel: 16 auf einem Stapel
+                    assertEquals(16, o.getAsJsonObject("components").get("minecraft:max_stack_size").getAsInt(), id);
                     moebel.add(id.substring("moebel/".length()));
                     continue;
                 }
+                if (id.startsWith("accessoire/")) {
+                    assertEquals("pfotenhain:" + id.replace('/', '_'), o.get("bedrock_identifier").getAsString());
+                    // Bedrock-Spieler setzen es auf wie einen Helm; Kleidung darf dort nicht stapelbar sein
+                    JsonObject komp = o.getAsJsonObject("components");
+                    assertEquals("head", komp.getAsJsonObject("minecraft:equippable").get("slot").getAsString(), id);
+                    assertEquals(1, komp.get("minecraft:max_stack_size").getAsInt(), id);
+                    gemappt.add(id.substring("accessoire/".length()));
+                    continue;
+                }
                 assertEquals(model, o.get("bedrock_identifier").getAsString());
+                // Weicht die Stapelgröße vom Feuerstein (64) ab, muss Bedrock sie kennen, sonst stapelt der Client falsch
+                ItemDef d = catalog.item(id).orElseThrow(() -> new AssertionError("unbekannt: " + id));
+                JsonObject komp = o.has("components") ? o.getAsJsonObject("components") : new JsonObject();
+                if (d.gruppe() != ItemDef.Gruppe.GUI && d.stapel() != 64) {
+                    assertTrue(komp.has("minecraft:max_stack_size"), id + ": Stapelgröße fehlt");
+                    assertEquals(d.stapel(), komp.get("minecraft:max_stack_size").getAsInt(), id);
+                }
+                // Getränke trinkt man auch auf Bedrock, so lange wie auf Java
+                assertEquals(d.gruppe() == ItemDef.Gruppe.GETRAENK, komp.has("minecraft:consumable"), id);
+                if (d.gruppe() == ItemDef.Gruppe.GETRAENK) {
+                    JsonObject trinken = komp.getAsJsonObject("minecraft:consumable");
+                    assertEquals("drink", trinken.get("animation").getAsString(), id);
+                    assertEquals(ItemFactory.TRINKEN_SEKUNDEN, trinken.get("consume_seconds").getAsFloat(), 1e-6, id);
+                }
                 gemappt.add(id);
             }
         }

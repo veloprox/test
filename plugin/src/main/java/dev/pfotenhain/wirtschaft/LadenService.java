@@ -25,6 +25,7 @@ public final class LadenService {
 
     private static final TextColor GRAU = TextColor.color(0xA89A86);
     private static final TextColor ROT = TextColor.color(0xD8483E);
+    private static final TextColor ZIMT = TextColor.color(0xD08A4A);
 
     private final ItemFactory items;
     private final Geldbeutel beutel;
@@ -32,6 +33,7 @@ public final class LadenService {
     private final Supplier<LocalDate> heute;
     private BiConsumer<Player, Long> nachVerkauf = (p, n) -> { };
     private BiConsumer<Player, Laden.Angebot> nachKauf = (p, a) -> { };
+    private java.util.function.ToDoubleFunction<Player> aufschlag = p -> 1.0;
 
     public LadenService(ItemFactory items, Geldbeutel beutel, Laden.Katalog katalog, Supplier<LocalDate> heute) {
         this.items = items;
@@ -52,6 +54,17 @@ public final class LadenService {
     /** Wird nach einem Kauf aufgerufen (z. B. damit Momo ein Möbel in ihren Katalog zeichnet). */
     public void nachKauf(BiConsumer<Player, Laden.Angebot> handler) {
         this.nachKauf = handler;
+    }
+
+    /** Aufschlag beim Ankauf für diesen Spieler (1 = normal; nach einem Kürbis-Chai mehr). */
+    public void aufschlag(java.util.function.ToDoubleFunction<Player> a) {
+        this.aufschlag = a == null ? p -> 1.0 : a;
+    }
+
+    /** Was Kiko für diese Summe tatsächlich zahlt (mit Aufschlag, auf ganze Eicheln gerundet). */
+    long mitAufschlag(Player p, long summe) {
+        double f = aufschlag.applyAsDouble(p);
+        return f > 1.0 ? Math.round(summe * f) : summe;
     }
 
     /** Ankaufspreis pro Stück, 0 = kauft Kiko nicht. */
@@ -90,6 +103,7 @@ public final class LadenService {
                 beutel.toast(p, "Leg zuerst etwas in die Kiste, das Kiko kaufen möchte.");
                 return;
             }
+            summe = mitAufschlag(p, summe);
             beutel.geben(p, summe);
             erloes[0] += summe;
             aktualisieren.run();
@@ -118,8 +132,12 @@ public final class LadenService {
                 List.of(Component.text(Eicheln.text(beutel.stand(p)), NamedTextColor.WHITE))));
         for (int s = 46; s <= 51; s++) m.set(s, items.filler(Material.BROWN_STAINED_GLASS_PANE));
         List<Component> lore = new ArrayList<>();
-        lore.add(Component.text(summe > 0 ? "Kiko zahlt dir " + Eicheln.text(summe) : "Leg oben ab, was du verkaufen möchtest.",
+        long mit = mitAufschlag(p, summe);
+        lore.add(Component.text(summe > 0 ? "Kiko zahlt dir " + Eicheln.text(mit) : "Leg oben ab, was du verkaufen möchtest.",
                 summe > 0 ? Geldbeutel.FARBE : GRAU));
+        if (summe > 0 && mit > summe) {
+            lore.add(Component.text("Zimtduft! Kiko legt " + Eicheln.text(mit - summe) + " drauf.", ZIMT));
+        }
         if (unverkaeuflich > 0) {
             lore.add(Component.text(unverkaeuflich + "× kauft Kiko nicht – das bekommst du zurück.", GRAU));
         }

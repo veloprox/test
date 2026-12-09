@@ -1,5 +1,6 @@
 package dev.pfotenhain.natur;
 
+import dev.pfotenhain.cafe.Wirkung;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.plattform.Platform;
@@ -90,6 +91,8 @@ public final class InsektenService implements Runnable, Listener {
     private final NamespacedKey tag;
     private final Map<UUID, Insekt> aktiv = new HashMap<>();
     private final Map<UUID, Long> letzterSchwung = new HashMap<>();
+    /** Wer gerade Insekten anlockt (Honigmilch aus dem Café): mehr und öfter. */
+    private Predicate<Player> lockt = p -> false;
     private long tick;
 
     public InsektenService(Plugin plugin, ItemCatalog catalog, ItemFactory items, TimeService time, Fang fang,
@@ -107,6 +110,11 @@ public final class InsektenService implements Runnable, Listener {
     }
 
     /** Läuft alle 5 Ticks. */
+    /** Wer gerade Insekten anlockt, z. B. nach einer Honigmilch aus dem Café. */
+    public void lockt(Predicate<Player> lockt) {
+        this.lockt = lockt == null ? p -> false : lockt;
+    }
+
     @Override
     public void run() {
         tick++;
@@ -134,7 +142,10 @@ public final class InsektenService implements Runnable, Listener {
         if (tick % 8 == 0) {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (!pfotenhainWelt.test(p.getWorld()) || imDialog.test(p) || p.isFlying()) continue;
-                if (inDerNaehe(p.getLocation(), 32) < MAX_IN_DER_NAEHE && r.nextDouble() < 0.55) versuche(p);
+                boolean duft = lockt.test(p);
+                int hoechstens = MAX_IN_DER_NAEHE + (duft ? Wirkung.LOCKEN_MEHR : 0);
+                double chance = duft ? Wirkung.LOCKEN_CHANCE : 0.55;
+                if (inDerNaehe(p.getLocation(), 32) < hoechstens && r.nextDouble() < chance) versuche(p);
             }
         }
     }

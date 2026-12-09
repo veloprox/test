@@ -1,9 +1,8 @@
-# Weitere Figuren. Bruno baut Häuser aus, Penny führt die Bank. Die Läden und Aufgaben der anderen
-# kommen in späteren Versionen, bis dahin plaudern sie. (Dr. Tamsin führt das Museum: tamsin.yml.)
-#   Bruno (Dachs): Handwerker, Bau und Kredite
-#   Sasha (Schneeleopardin): Mode und Muster         Penny (Hamster): Bank, hortet alles
-#   Wilma (Honigdachs): Honighandel am Sonntag      Greta (Gans): Heißluftballon zur Wolkeninsel
-#   Zara (Hyäne): wandernde Händlerin, seltene (manchmal fast echte) Waren
+# Weitere Figuren. Bruno baut Häuser aus, Penny führt die Bank. Die Aufgaben der anderen kommen in
+# späteren Versionen, bis dahin plaudern sie. (Dr. Tamsin führt das Museum: tamsin.yml; Zara mit
+# ihren Schatzkarten und Sasha mit dem Atelier stehen in lindengasse.yml.)
+#   Bruno (Dachs): Handwerker, Bau und Kredite       Penny (Hamster): Bank, hortet alles
+#   Greta (Gans): Heißluftballon zur Wolkeninsel
 
 # ---- Bruno ---------------------------------------------------------------------------------------
 # Aktionen: haus:angebot (springt zu bruno.haus.angebot oder dem Grund, warum es gerade nicht geht:
@@ -196,49 +195,6 @@ bruno.tschuess:
   seiten:
     - "{abschied}, {spieler}! Und denk dran: Ein Haus ist erst fertig, wenn ein Kuchen drin steht. {haus}"
 
-# ---- Sasha ---------------------------------------------------------------------------------------
-
-sasha.kennenlernen:
-  sprecher: sasha
-  seiten:
-    - "Ah. Hallo. Ich bin Sasha. Ich entwerfe Muster für Stoffe, Tapeten und Fahnen."
-    - "Meine Lehrer sind die Schneeflocken. Keine zwei sind gleich. Deine Muster sollten das auch nicht sein. {schnee}"
-
-sasha.gruss:
-  sprecher: sasha
-  seiten:
-    - "{gruss}, {spieler}. Dein Fell sieht heute fantastisch aus. Ganz ehrlich. Ich merke mir die Farbe."
-
-sasha.gruss.2:
-  sprecher: sasha
-  seiten:
-    - "Ich arbeite an einem neuen Muster: Mondlicht auf Wasser. Es ist fast fertig. Es fehlt nur noch … das Mondlicht."
-
-sasha.gruss.winter:
-  sprecher: sasha
-  seiten:
-    - "Winter. Endlich. Ich liebe die Kälte. Alle anderen tragen drei Schals, und ich trage gute Laune. {schnee}"
-
-sasha.gruss.herbst:
-  sprecher: sasha
-  seiten:
-    - "Die Farben im Herbst sind das schönste Musterbuch der Welt. Rost, Honig, Zimt … Ich könnte stundenlang schauen. {blatt}"
-
-sasha.gruss.geburtstag:
-  sprecher: sasha
-  seiten:
-    - "Alles Gute zum Geburtstag, {spieler}! Du strahlst heute regelrecht. Diese Farbe merke ich mir: Geburtstagsglanz."
-
-sasha.gruss.fest.laternenfest:
-  sprecher: sasha
-  seiten:
-    - "Laternenlicht ist das schmeichelhafteste Licht überhaupt. Heute sehen alle fantastisch aus. Wirklich alle."
-
-sasha.gruss.fest.geschenketag:
-  sprecher: sasha
-  seiten:
-    - "Frohen Geschenketag! Ich hab Schals gestrickt. Für alle. Mit Streifen. Streifen sind dieses Jahr das ganz große Ding."
-
 # ---- Penny ---------------------------------------------------------------------------------------
 # Aktionen: bank:konto (öffnet das Bank-Menü), bank:stand (schreibt fällige Zinsen gut und springt zu
 #           penny.zinsen, penny.stand.kredit oder penny.stand)
@@ -372,40 +328,6 @@ penny.tschuess:
   seiten:
     - "{abschied}, {spieler}! Und denk dran: Jede Eichel zählt! Ich hab nachgezählt. {eichel}"
 
-# ---- Wilma ---------------------------------------------------------------------------------------
-
-wilma.kennenlernen:
-  sprecher: wilma
-  seiten:
-    - "Wilma. Honig. Sonntags. Fragen?"
-    - "… Gut. Ich mag Leute, die nicht so viel fragen. Sonntagmorgen gibt's frische Waben. Sei pünktlich. {blume}"
-
-wilma.gruss:
-  sprecher: wilma
-  seiten:
-    - "Heute kein Honig. Sonntag wieder. Dann aber richtig."
-
-wilma.gruss.2:
-  sprecher: wilma
-  seiten:
-    - "Die Bienen hier mögen dich. Sagen sie. Ich glaub ihnen. Bienen lügen nicht."
-
-wilma.gruss.sonntag:
-  sprecher: wilma
-  seiten:
-    - "Sonntag! Frische Waben, direkt von den Blumen in {stadt}. Je mehr Blumen, desto besser der Honig. Merk dir das."
-    - "Der Honighandel startet bald richtig. Bis dahin: Pflanz Blumen. Viele Blumen. Die Bienen danken es dir. {blume}"
-
-wilma.gruss.regen:
-  sprecher: wilma
-  seiten:
-    - "Regen. Die Bienen bleiben im Stock. Ich auch. Mit Honigbrot. Ich bin nur zum Plaudern rausgekommen. Fertig geplaudert."
-
-wilma.gruss.fest.geschenketag:
-  sprecher: wilma
-  seiten:
-    - "Geschenketag. Honig ist das beste Geschenk. Hält ewig. Klebt überall. Wie Freundschaft."
-
 # ---- Greta ---------------------------------------------------------------------------------------
 
 greta.kennenlernen:
@@ -438,31 +360,3 @@ greta.gruss.fest.neujahr:
   sprecher: greta
   seiten:
     - "Feuerwerk von oben wäre fantastisch! Aber mein Ballon und Raketen … das ist keine gute Mischung. Heute gucke ich von unten. {stern}"
-
-# ---- Zara ----------------------------------------------------------------------------------------
-
-zara.kennenlernen:
-  sprecher: zara
-  seiten:
-    - "Hihi! Ein neuer Kunde! Ich bin Zara, reisende Händlerin für seltene, wertvolle und fast echte Schätze!"
-    - "Fast echt heißt: Sie sehen echt aus. Sie fühlen sich echt an. Und manchmal sind sie es sogar! Hihi! {stern}"
-
-zara.gruss:
-  sprecher: zara
-  seiten:
-    - "Psst, {spieler}! Ich hab da was ganz Besonderes. Ein echtes Gemälde! … Das Echteste, das ich habe. Hihi!"
-
-zara.gruss.2:
-  sprecher: zara
-  seiten:
-    - "Mein Wagen ist bald wieder in der Stadt. Mit Waren aus fernen Ländern! Und ein paar aus dem Nachbardorf."
-
-zara.gruss.nacht:
-  sprecher: zara
-  seiten:
-    - "Nachts sind die Sterne meine Kundschaft. Die kaufen aber nie was. Hihi! Du vielleicht? {mond}"
-
-zara.gruss.fest.geschenketag:
-  sprecher: zara
-  seiten:
-    - "Psst, {spieler}! Frohen Geschenketag! Ich schenke dir einen Rabatt! … Auf Sachen, die ich gerade nicht habe. Hihi!"

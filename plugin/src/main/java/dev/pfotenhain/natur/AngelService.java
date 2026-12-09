@@ -37,12 +37,15 @@ public final class AngelService implements Listener {
     private final Predicate<World> pfotenhainWelt;
     private final Function<Location, Optional<Kreatur.Ort>> gewaesserHinweis;
     private final boolean sued;
-    /** Wie lange man an diesem Ort auf einen Biss wartet (1 = normal, mit „Anglerglück“ weniger). */
-    private final ToDoubleFunction<Location> wartezeit;
+    /**
+     * Wie lange dieser Spieler an seinem Ort auf einen Biss wartet (1 = normal; mit der Charta
+     * „Anglerglück“ oder Elios Geduldstee weniger).
+     */
+    private final ToDoubleFunction<Player> wartezeit;
 
     public AngelService(ItemCatalog catalog, ItemFactory items, TimeService time, Fang fang,
                         Predicate<World> pfotenhainWelt, Function<Location, Optional<Kreatur.Ort>> gewaesserHinweis,
-                        boolean sued, ToDoubleFunction<Location> wartezeit) {
+                        boolean sued, ToDoubleFunction<Player> wartezeit) {
         this.catalog = catalog;
         this.items = items;
         this.time = time;
@@ -53,11 +56,11 @@ public final class AngelService implements Listener {
         this.wartezeit = wartezeit;
     }
 
-    /** Beim Auswerfen: In Städten mit der Regel „Anglerglück“ beißen die Fische schneller an. */
+    /** Beim Auswerfen: Mit der Regel „Anglerglück“ oder nach einem Geduldstee beißen die Fische schneller an. */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onAuswerfen(PlayerFishEvent e) {
         if (e.getState() != PlayerFishEvent.State.FISHING || !pfotenhainWelt.test(e.getPlayer().getWorld())) return;
-        double faktor = wartezeit.applyAsDouble(e.getPlayer().getLocation());
+        double faktor = wartezeit.applyAsDouble(e.getPlayer());
         if (faktor >= 1.0 || faktor <= 0) return;
         FishHook haken = e.getHook();
         int min = Math.max(1, (int) Math.round(haken.getMinWaitTime() * faktor));

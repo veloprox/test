@@ -11,6 +11,9 @@ import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Pose;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.profile.PlayerTextures;
@@ -20,6 +23,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 /**
@@ -36,6 +40,11 @@ public final class NpcService implements Runnable {
     private final Map<String, UUID> entities = new HashMap<>();
     /** Spieler, mit dem ein NPC gerade spricht (NPC schaut ihn an). */
     private final Map<String, UUID> talkingTo = new HashMap<>();
+    /** Wer gerade da ist (Zara nur an ihren Tagen) und wer gerade döst (Elio mittags). */
+    private Predicate<String> da = id -> true;
+    private Predicate<String> doest = id -> false;
+    /** Das „z Z z“ über einer dösenden Figur. */
+    private final Map<String, UUID> zzz = new HashMap<>();
     private long tick;
 
     public NpcService(Plugin plugin, NpcRegistry registry, Logger log) {
@@ -43,6 +52,17 @@ public final class NpcService implements Runnable {
         this.registry = registry;
         this.log = log;
         this.tag = new NamespacedKey(plugin, "npc");
+    }
+
+    /** Wer da ist und wer döst; beides wird laufend abgefragt (also bitte schnell). */
+    public void anwesenheit(Predicate<String> da, Predicate<String> doest) {
+        this.da = da;
+        this.doest = doest;
+    }
+
+    /** Döst die Figur gerade? (Dann begrüßt sie mit der Variante {@code .schlaf}.) */
+    public boolean doest(String id) {
+        return doest.test(id);
     }
 
     @Override
@@ -54,6 +74,7 @@ public final class NpcService implements Runnable {
         for (NpcDefinition def : registry.all()) {
             Entity e = entity(def.id());
             if (e == null) continue;
+            if (doesen(def, e)) continue;
             Player target = null;
             UUID talking = talkingTo.get(def.id());
             if (talking != null) {
@@ -80,9 +101,61 @@ public final class NpcService implements Runnable {
         }
     }
 
+    /** Lässt eine Figur dösen (geduckt, Kopf gesenkt, „z Z z“) oder weckt sie wieder. */
+    private boolean doesen(NpcDefinition def, Entity e) {
+        boolean schlaeft = doest.test(def.id());
+        if (!schlaeft) {
+            if (e.hasFixedPose()) {
+                e.setPose(Pose.STANDING, false);
+                if (e instanceof Mannequin mq && !def.species().isBlank()) {
+                    mq.setDescription(Component.text(def.species(), TextColor.color(0xF3E6CC)));
+                }
+            }
+            weg(zzz.remove(def.id()));
+            return false;
+        }
+        if (!e.hasFixedPose()) {
+            e.setPose(Pose.SNEAKING, true);
+            if (e instanceof Mannequin mq) mq.setDescription(Component.text("döst gerade …", TextColor.color(0xC9A27E)));
+        }
+        if (def.position() != null && tick % 20 == 0) e.setRotation(def.position().yaw(), 35f);
+        UUID u = zzz.get(def.id());
+        Entity z = u == null ? null : Bukkit.getEntity(u);
+        if (z == null || !z.isValid()) {
+            z = e.getWorld().spawn(e.getLocation().add(0, 2.05, 0), TextDisplay.class, td -> {
+                td.setPersistent(false);
+                td.setBillboard(Display.Billboard.CENTER);
+                td.setDefaultBackground(false);
+                td.setBackgroundColor(org.bukkit.Color.fromARGB(0, 0, 0, 0));
+                td.setShadowed(true);
+                td.text(Component.text("z", TextColor.color(0xDDE6F2)));
+            });
+            zzz.put(def.id(), z.getUniqueId());
+        }
+        if (tick % 15 == 0 && z instanceof TextDisplay td) {
+            String[] bilder = {"z", "z Z", "z Z z", "Z z", " "};
+            td.text(Component.text(bilder[(int) ((tick / 15) % bilder.length)], TextColor.color(0xDDE6F2)));
+        }
+        return true;
+    }
+
+    private static void weg(UUID u) {
+        if (u == null) return;
+        Entity e = Bukkit.getEntity(u);
+        if (e != null) e.remove();
+    }
+
     public void ensureSpawned() {
         for (NpcDefinition def : registry.all()) {
             if (def.position() == null) continue;
+            if (!da.test(def.id())) {
+                // heute nicht da (z. B. Zara an anderen Tagen)
+                Entity weg = entity(def.id());
+                if (weg != null) weg.remove();
+                entities.remove(def.id());
+                weg(zzz.remove(def.id()));
+                continue;
+            }
             Entity e = entity(def.id());
             if (e != null && e.isValid()) continue;
             World w = Bukkit.getWorld(def.position().world());
@@ -154,6 +227,8 @@ public final class NpcService implements Runnable {
         }
         entities.clear();
         talkingTo.clear();
+        zzz.values().forEach(NpcService::weg);
+        zzz.clear();
     }
 
     public NpcRegistry registry() {

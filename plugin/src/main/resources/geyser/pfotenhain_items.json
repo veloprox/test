@@ -11,6 +11,9 @@
           "icon": "pfotenhain.aal",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -22,6 +25,9 @@
           "icon": "pfotenhain.admiral",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -33,6 +39,9 @@
           "icon": "pfotenhain.ameise",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -44,6 +53,9 @@
           "icon": "pfotenhain.ammonit",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -55,6 +67,9 @@
           "icon": "pfotenhain.bachforelle",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -77,6 +92,9 @@
           "icon": "pfotenhain.bauschild",
           "allow_offhand": true,
           "display_handheld": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
         }
       },
       {
@@ -99,6 +117,9 @@
           "icon": "pfotenhain.bernstein",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -110,6 +131,9 @@
           "icon": "pfotenhain.bitterling",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -136,6 +160,17 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:cafe_tafel",
+        "bedrock_identifier": "pfotenhain:cafe_tafel",
+        "display_name": "Karte",
+        "bedrock_options": {
+          "icon": "pfotenhain.cafe_tafel",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:charta",
         "bedrock_identifier": "pfotenhain:charta",
         "display_name": "Stadt-Charta",
@@ -154,6 +189,9 @@
           "icon": "pfotenhain.doebel",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -176,6 +214,23 @@
           "icon": "pfotenhain.dose",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:drachenei",
+        "bedrock_identifier": "pfotenhain:drachenei",
+        "display_name": "Fast echtes Drachenei",
+        "bedrock_options": {
+          "icon": "pfotenhain.drachenei",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -187,6 +242,24 @@
           "icon": "pfotenhain.eichelbeutel",
           "allow_offhand": true,
           "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:espresso",
+        "bedrock_identifier": "pfotenhain:espresso",
+        "display_name": "Espresso",
+        "bedrock_options": {
+          "icon": "pfotenhain.espresso",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:consumable": {
+            "animation": "drink",
+            "consume_seconds": 1.6
+          }
         }
       },
       {
@@ -209,6 +282,37 @@
           "icon": "pfotenhain.farnabdruck",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:flaschenpost",
+        "bedrock_identifier": "pfotenhain:flaschenpost",
+        "display_name": "Fast echte Flaschenpost",
+        "bedrock_options": {
+          "icon": "pfotenhain.flaschenpost",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:fliederhonig",
+        "bedrock_identifier": "pfotenhain:fliederhonig",
+        "display_name": "Fliederhonig",
+        "bedrock_options": {
+          "icon": "pfotenhain.fliederhonig",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -220,6 +324,9 @@
           "icon": "pfotenhain.flussbarsch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -231,6 +338,9 @@
           "icon": "pfotenhain.fossil_unbestimmt",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -242,6 +352,9 @@
           "icon": "pfotenhain.frosch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -253,6 +366,41 @@
           "icon": "pfotenhain.frostspanner",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:geduldstee",
+        "bedrock_identifier": "pfotenhain:geduldstee",
+        "display_name": "Geduldstee",
+        "bedrock_options": {
+          "icon": "pfotenhain.geduldstee",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:consumable": {
+            "animation": "drink",
+            "consume_seconds": 1.6
+          }
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:glasperle",
+        "bedrock_identifier": "pfotenhain:glasperle",
+        "display_name": "Fast echte Perle",
+        "bedrock_options": {
+          "icon": "pfotenhain.glasperle",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -264,6 +412,9 @@
           "icon": "pfotenhain.gluehwuermchen",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -275,6 +426,9 @@
           "icon": "pfotenhain.goldfisch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -286,6 +440,9 @@
           "icon": "pfotenhain.gottesanbeterin",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -308,6 +465,9 @@
           "icon": "pfotenhain.grashuepfer",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -319,6 +479,9 @@
           "icon": "pfotenhain.grille",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -330,6 +493,9 @@
           "icon": "pfotenhain.haizahn",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -352,6 +518,9 @@
           "icon": "pfotenhain.hecht",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -363,6 +532,9 @@
           "icon": "pfotenhain.hering",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -374,6 +546,27 @@
           "icon": "pfotenhain.hirschkaefer",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:honigmilch",
+        "bedrock_identifier": "pfotenhain:honigmilch",
+        "display_name": "Honigmilch",
+        "bedrock_options": {
+          "icon": "pfotenhain.honigmilch",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:consumable": {
+            "animation": "drink",
+            "consume_seconds": 1.6
+          }
         }
       },
       {
@@ -385,6 +578,27 @@
           "icon": "pfotenhain.hummel",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:kakao",
+        "bedrock_identifier": "pfotenhain:kakao",
+        "display_name": "Kakao mit Sahne",
+        "bedrock_options": {
+          "icon": "pfotenhain.kakao",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:consumable": {
+            "animation": "drink",
+            "consume_seconds": 1.6
+          }
         }
       },
       {
@@ -396,6 +610,9 @@
           "icon": "pfotenhain.karpfen",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -418,6 +635,41 @@
           "icon": "pfotenhain.kaulquappe",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:kirschbluetenhonig",
+        "bedrock_identifier": "pfotenhain:kirschbluetenhonig",
+        "display_name": "Kirschblütenhonig",
+        "bedrock_options": {
+          "icon": "pfotenhain.kirschbluetenhonig",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:kirschbluetenlimo",
+        "bedrock_identifier": "pfotenhain:kirschbluetenlimo",
+        "display_name": "Kirschblütenlimo",
+        "bedrock_options": {
+          "icon": "pfotenhain.kirschbluetenlimo",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:consumable": {
+            "animation": "drink",
+            "consume_seconds": 1.6
+          }
         }
       },
       {
@@ -451,6 +703,9 @@
           "icon": "pfotenhain.kohlweissling",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -462,6 +717,9 @@
           "icon": "pfotenhain.koi",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -473,6 +731,27 @@
           "icon": "pfotenhain.kreuzspinne",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:kuerbis_chai",
+        "bedrock_identifier": "pfotenhain:kuerbis_chai",
+        "display_name": "Kürbis-Chai",
+        "bedrock_options": {
+          "icon": "pfotenhain.kuerbis_chai",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:consumable": {
+            "animation": "drink",
+            "consume_seconds": 1.6
+          }
         }
       },
       {
@@ -484,6 +763,9 @@
           "icon": "pfotenhain.kugelfisch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -495,6 +777,9 @@
           "icon": "pfotenhain.lachs",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -506,6 +791,52 @@
           "icon": "pfotenhain.libelle",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:lindenbluetentee",
+        "bedrock_identifier": "pfotenhain:lindenbluetentee",
+        "display_name": "Lindenblütentee",
+        "bedrock_options": {
+          "icon": "pfotenhain.lindenbluetentee",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:consumable": {
+            "animation": "drink",
+            "consume_seconds": 1.6
+          }
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:lindengasse",
+        "bedrock_identifier": "pfotenhain:lindengasse",
+        "display_name": "Lindengasse",
+        "bedrock_options": {
+          "icon": "pfotenhain.lindengasse",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:loewenzahnhonig",
+        "bedrock_identifier": "pfotenhain:loewenzahnhonig",
+        "display_name": "Löwenzahnhonig",
+        "bedrock_options": {
+          "icon": "pfotenhain.loewenzahnhonig",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -517,6 +848,9 @@
           "icon": "pfotenhain.maikaefer",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -528,6 +862,9 @@
           "icon": "pfotenhain.makrele",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -539,6 +876,9 @@
           "icon": "pfotenhain.mammutzahn",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -550,6 +890,23 @@
           "icon": "pfotenhain.marienkaefer",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:meteorit",
+        "bedrock_identifier": "pfotenhain:meteorit",
+        "display_name": "Fast echter Meteorit",
+        "bedrock_options": {
+          "icon": "pfotenhain.meteorit",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -561,6 +918,9 @@
           "icon": "pfotenhain.nachtpfauenauge",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -572,6 +932,9 @@
           "icon": "pfotenhain.nashornkaefer",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -583,6 +946,23 @@
           "icon": "pfotenhain.netz",
           "allow_offhand": true,
           "display_handheld": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:papierkrone",
+        "bedrock_identifier": "pfotenhain:papierkrone",
+        "display_name": "Fast echte Krone",
+        "bedrock_options": {
+          "icon": "pfotenhain.papierkrone",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -609,6 +989,24 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:pfirsicheistee",
+        "bedrock_identifier": "pfotenhain:pfirsicheistee",
+        "display_name": "Pfirsich-Eistee",
+        "bedrock_options": {
+          "icon": "pfotenhain.pfirsicheistee",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:consumable": {
+            "animation": "drink",
+            "consume_seconds": 1.6
+          }
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:prachtlibelle",
         "bedrock_identifier": "pfotenhain:prachtlibelle",
         "display_name": "Prachtlibelle",
@@ -616,6 +1014,9 @@
           "icon": "pfotenhain.prachtlibelle",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -627,6 +1028,23 @@
           "icon": "pfotenhain.qualle",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:rosenhonig",
+        "bedrock_identifier": "pfotenhain:rosenhonig",
+        "display_name": "Rosenhonig",
+        "bedrock_options": {
+          "icon": "pfotenhain.rosenhonig",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -638,6 +1056,9 @@
           "icon": "pfotenhain.rosenkaefer",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -649,6 +1070,9 @@
           "icon": "pfotenhain.rotfeder",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -660,6 +1084,9 @@
           "icon": "pfotenhain.saebelzahn",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -671,6 +1098,9 @@
           "icon": "pfotenhain.saurierspur",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -682,6 +1112,9 @@
           "icon": "pfotenhain.schleie",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -693,6 +1126,23 @@
           "icon": "pfotenhain.schneefloh",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:schokotaler",
+        "bedrock_identifier": "pfotenhain:schokotaler",
+        "display_name": "Fast echter Goldtaler",
+        "bedrock_options": {
+          "icon": "pfotenhain.schokotaler",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -704,6 +1154,9 @@
           "icon": "pfotenhain.scholle",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -715,6 +1168,9 @@
           "icon": "pfotenhain.schwalbenschwanz",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -726,6 +1182,9 @@
           "icon": "pfotenhain.seebarsch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -737,6 +1196,9 @@
           "icon": "pfotenhain.seeigel",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -748,6 +1210,9 @@
           "icon": "pfotenhain.seepferdchen",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -759,6 +1224,9 @@
           "icon": "pfotenhain.seetang",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -774,6 +1242,28 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:staffelei",
+        "bedrock_identifier": "pfotenhain:staffelei",
+        "display_name": "Porträt",
+        "bedrock_options": {
+          "icon": "pfotenhain.staffelei",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:stempelkarte",
+        "bedrock_identifier": "pfotenhain:stempelkarte",
+        "display_name": "Stempelkarte",
+        "bedrock_options": {
+          "icon": "pfotenhain.stempelkarte",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:stichling",
         "bedrock_identifier": "pfotenhain:stichling",
         "display_name": "Stichling",
@@ -781,6 +1271,9 @@
           "icon": "pfotenhain.stichling",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -792,6 +1285,9 @@
           "icon": "pfotenhain.stiefel",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -803,6 +1299,9 @@
           "icon": "pfotenhain.tagpfauenauge",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -814,6 +1313,9 @@
           "icon": "pfotenhain.thunfisch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -825,6 +1327,9 @@
           "icon": "pfotenhain.tintenfisch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -836,6 +1341,9 @@
           "icon": "pfotenhain.trilobit",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -851,6 +1359,20 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:ungeheuerfoto",
+        "bedrock_identifier": "pfotenhain:ungeheuerfoto",
+        "display_name": "Fast echtes Ungeheuerfoto",
+        "bedrock_options": {
+          "icon": "pfotenhain.ungeheuerfoto",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:urvogelfeder",
         "bedrock_identifier": "pfotenhain:urvogelfeder",
         "display_name": "Urvogelfeder",
@@ -858,6 +1380,23 @@
           "icon": "pfotenhain.urvogelfeder",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:waldhonig",
+        "bedrock_identifier": "pfotenhain:waldhonig",
+        "display_name": "Waldhonig",
+        "bedrock_options": {
+          "icon": "pfotenhain.waldhonig",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -869,6 +1408,9 @@
           "icon": "pfotenhain.wasserlaeufer",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -880,6 +1422,9 @@
           "icon": "pfotenhain.weinbergschnecke",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -891,6 +1436,23 @@
           "icon": "pfotenhain.wels",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:wiesenhonig",
+        "bedrock_identifier": "pfotenhain:wiesenhonig",
+        "display_name": "Wiesenhonig",
+        "bedrock_options": {
+          "icon": "pfotenhain.wiesenhonig",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -902,6 +1464,23 @@
           "icon": "pfotenhain.wintermuecke",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:zauberstab",
+        "bedrock_identifier": "pfotenhain:zauberstab",
+        "display_name": "Fast echter Zauberstab",
+        "bedrock_options": {
+          "icon": "pfotenhain.zauberstab",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -913,6 +1492,9 @@
           "icon": "pfotenhain.zikade",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -924,6 +1506,37 @@
           "icon": "pfotenhain.zitronenfalter",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/bienenkasten",
+        "bedrock_identifier": "pfotenhain:moebel_bienenkasten",
+        "display_name": "Bienenkasten",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_bienenkasten",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/bienentraenke",
+        "bedrock_identifier": "pfotenhain:moebel_bienentraenke",
+        "display_name": "Bienentränke",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_bienentraenke",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -935,6 +1548,9 @@
           "icon": "pfotenhain.moebel_bluetenvase",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -946,6 +1562,9 @@
           "icon": "pfotenhain.moebel_blumenampel",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -957,6 +1576,9 @@
           "icon": "pfotenhain.moebel_brotkorb",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -968,6 +1590,9 @@
           "icon": "pfotenhain.moebel_buddelschiff",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -979,6 +1604,9 @@
           "icon": "pfotenhain.moebel_buecherregal",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -990,6 +1618,9 @@
           "icon": "pfotenhain.moebel_buecherstapel",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1001,6 +1632,23 @@
           "icon": "pfotenhain.moebel_fensterblatt",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/fernrohr",
+        "bedrock_identifier": "pfotenhain:moebel_fernrohr",
+        "display_name": "Fernrohr",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_fernrohr",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1012,6 +1660,9 @@
           "icon": "pfotenhain.moebel_flickenteppich",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1023,6 +1674,9 @@
           "icon": "pfotenhain.moebel_globus",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1034,6 +1688,9 @@
           "icon": "pfotenhain.moebel_haengelampe",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1045,6 +1702,9 @@
           "icon": "pfotenhain.moebel_herd",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1056,6 +1716,9 @@
           "icon": "pfotenhain.moebel_huettentisch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1067,6 +1730,9 @@
           "icon": "pfotenhain.moebel_kaktus",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1078,6 +1744,9 @@
           "icon": "pfotenhain.moebel_kaminofen",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1089,6 +1758,9 @@
           "icon": "pfotenhain.moebel_kirsch_bett",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1100,6 +1772,9 @@
           "icon": "pfotenhain.moebel_kirsch_kommode",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1111,6 +1786,9 @@
           "icon": "pfotenhain.moebel_kirsch_sofa",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1122,6 +1800,9 @@
           "icon": "pfotenhain.moebel_kirsch_stuhl",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1133,6 +1814,37 @@
           "icon": "pfotenhain.moebel_kirsch_tisch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kofferstapel",
+        "bedrock_identifier": "pfotenhain:moebel_kofferstapel",
+        "display_name": "Kofferstapel",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kofferstapel",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/kompassteppich",
+        "bedrock_identifier": "pfotenhain:moebel_kompassteppich",
+        "display_name": "Kompassteppich",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_kompassteppich",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1144,6 +1856,9 @@
           "icon": "pfotenhain.moebel_korbsessel",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1155,6 +1870,9 @@
           "icon": "pfotenhain.moebel_kuechenschrank",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1166,6 +1884,23 @@
           "icon": "pfotenhain.moebel_laeufer",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/lampion",
+        "bedrock_identifier": "pfotenhain:moebel_lampion",
+        "display_name": "Lampion",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_lampion",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1177,6 +1912,9 @@
           "icon": "pfotenhain.moebel_landschaftsbild",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1188,6 +1926,9 @@
           "icon": "pfotenhain.moebel_leselampe",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1199,6 +1940,9 @@
           "icon": "pfotenhain.moebel_lichterkette",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1210,6 +1954,9 @@
           "icon": "pfotenhain.moebel_liegestuhl",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1221,6 +1968,9 @@
           "icon": "pfotenhain.moebel_muschellampe",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1232,6 +1982,9 @@
           "icon": "pfotenhain.moebel_ohrensessel",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1243,6 +1996,9 @@
           "icon": "pfotenhain.moebel_pfotenbild",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1254,6 +2010,9 @@
           "icon": "pfotenhain.moebel_pfotenteppich",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1265,6 +2024,9 @@
           "icon": "pfotenhain.moebel_rettungsring",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1276,6 +2038,23 @@
           "icon": "pfotenhain.moebel_schreibtisch",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/seekiste",
+        "bedrock_identifier": "pfotenhain:moebel_seekiste",
+        "display_name": "Seekiste",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_seekiste",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1287,6 +2066,9 @@
           "icon": "pfotenhain.moebel_stammhocker",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1298,6 +2080,9 @@
           "icon": "pfotenhain.moebel_standuhr",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1309,6 +2094,9 @@
           "icon": "pfotenhain.moebel_strandtischchen",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1320,6 +2108,9 @@
           "icon": "pfotenhain.moebel_sturmlaterne",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1331,6 +2122,9 @@
           "icon": "pfotenhain.moebel_teekanne",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1342,6 +2136,23 @@
           "icon": "pfotenhain.moebel_tulpentopf",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/wabenlampe",
+        "bedrock_identifier": "pfotenhain:moebel_wabenlampe",
+        "display_name": "Wabenlampe",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_wabenlampe",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
         }
       },
       {
@@ -1353,6 +2164,227 @@
           "icon": "pfotenhain.moebel_wanduhr",
           "allow_offhand": true,
           "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/weltkarte",
+        "bedrock_identifier": "pfotenhain:moebel_weltkarte",
+        "display_name": "Weltkarte",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_weltkarte",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/barett",
+        "bedrock_identifier": "pfotenhain:accessoire_barett",
+        "display_name": "Barett",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_barett",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/blumenkranz",
+        "bedrock_identifier": "pfotenhain:accessoire_blumenkranz",
+        "display_name": "Blumenkranz",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_blumenkranz",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/bommelmuetze",
+        "bedrock_identifier": "pfotenhain:accessoire_bommelmuetze",
+        "display_name": "Bommelmütze",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_bommelmuetze",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/fuchsohren",
+        "bedrock_identifier": "pfotenhain:accessoire_fuchsohren",
+        "display_name": "Fuchsohren-Reif",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_fuchsohren",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/hasenohren",
+        "bedrock_identifier": "pfotenhain:accessoire_hasenohren",
+        "display_name": "Hasenohren-Reif",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_hasenohren",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/herzbrille",
+        "bedrock_identifier": "pfotenhain:accessoire_herzbrille",
+        "display_name": "Herzbrille",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_herzbrille",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/kapitaensmuetze",
+        "bedrock_identifier": "pfotenhain:accessoire_kapitaensmuetze",
+        "display_name": "Kapitänsmütze",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_kapitaensmuetze",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/katzenohren",
+        "bedrock_identifier": "pfotenhain:accessoire_katzenohren",
+        "display_name": "Katzenohren-Reif",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_katzenohren",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/regenhut",
+        "bedrock_identifier": "pfotenhain:accessoire_regenhut",
+        "display_name": "Regenhut",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_regenhut",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/rundbrille",
+        "bedrock_identifier": "pfotenhain:accessoire_rundbrille",
+        "display_name": "Rundbrille",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_rundbrille",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/strohhut",
+        "bedrock_identifier": "pfotenhain:accessoire_strohhut",
+        "display_name": "Strohhut",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_strohhut",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:accessoire/zylinder",
+        "bedrock_identifier": "pfotenhain:accessoire_zylinder",
+        "display_name": "Zylinder",
+        "bedrock_options": {
+          "icon": "pfotenhain.accessoire_zylinder",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head"
+          },
+          "minecraft:max_stack_size": 1
         }
       }
     ]

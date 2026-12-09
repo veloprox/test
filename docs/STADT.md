@@ -1,4 +1,4 @@
-# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte und Möbel (Version 0.2 bis 0.8)
+# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel und die Lindengasse (Version 0.2 bis 0.9)
 
 Mit Version 0.2 wird Pfotenhain zum Spiel: Jeder bekommt seine eigene kleine Stadt, sammelt Fische,
 Insekten und Fossilien, verdient damit Eicheln und füllt gemeinsam mit den anderen das Museum.
@@ -16,7 +16,10 @@ Was man einmal hatte oder bei anderen gesehen hat, steht in Momos Möbelkatalog 
 nachbestellen. Mit Version 0.8 werden es 24 Nachbarn mit zwei neuen Charakteren, verträumt und
 neugierig. Jeder bringt ein Lieblingsmöbel mit, erinnert sich an schöne Geschenke und lässt sich von
 guten Freunden ein neues Lieblingswort beibringen. Manchmal möchte auch jemand weiterziehen, aber nur,
-wenn die Gründer:in einverstanden ist.
+wenn die Gründer:in einverstanden ist. Mit Version 0.9 öffnet die Lindengasse, eine Einkaufsstraße für
+alle: Wilma bringt Bienenkästen für die eigene Stadt, Zara verkauft an zwei Tagen pro Woche
+Schatzkarten, Sasha hat Hüte, Brillen und Porträts, und im Café Gemächlich macht Elio Getränke, die
+eine Weile lang etwas Schönes bewirken.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -60,6 +63,9 @@ weiße Linie ist die Stadtgrenze.*
 9. **Die Stadt gestalten.** An der Stadttafel am Dorfplatz suchst du ein Bauwerk aus und steckst die
    Baustelle ab. Spenden können alle, auch Freunde und Gäste. Miras Stadtbericht zeigt jeden Morgen,
    wo es noch fehlt, und mehr Pfoten bringen größere Bauprojekte.
+10. **In der Lindengasse bummeln.** Über den Fahrplan oder mit `/pfote lindengasse` geht es in die
+    Einkaufsstraße. Dort holst du dir einen Bienenkasten, eine Schatzkarte, einen neuen Hut oder einen
+    Becher Tee, und am Schwarzen Brett steht, was diese Woche los ist.
 
 Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote geldbeutel`, den
 Stand von Haus, Konto und Kredit mit `/pfote haus` und den Möbelkatalog mit `/pfote katalog`.
@@ -409,9 +415,10 @@ als acht Stück liegen nie herum (`stadtprojekte.treibgut-hoechstens`; 0 schalte
 
 ## Möbel (Version 0.7)
 
-![Die 39 Möbel in acht Sets](bilder/moebel.png)
+![Die 48 Möbel in zehn Sets](bilder/moebel.png)
 
-*Alle 39 Möbel in ihren acht Sets, so wie das Ressourcenpaket sie zeigt (Vorschau aus dem Paketbau).*
+*Alle 48 Möbel in ihren zehn Sets, so wie das Ressourcenpaket sie zeigt (Vorschau aus dem Paketbau).
+Die Sets Imkerei und Fernweh kamen mit Version 0.9 dazu; es gibt sie nur in der Lindengasse.*
 
 Eingerichtet wird mit eigenen Möbeln: 39 Stücke in acht Sets, vom Kirschholzstuhl bis zur
 Hängelampe, jedes mit eigenem 3D-Modell. Sie stehen auf dem Blockraster, drinnen im Haus und draußen
@@ -455,17 +462,128 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 
 ### Momos Möbelecke und der Möbelkatalog
 
-- **Momos Möbelecke:** Momo im Dorf hat jeden Tag acht Möbel aus allen Sets im Angebot; die Auswahl
-  wechselt um Mitternacht. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein
+- **Momos Möbelecke:** Momo im Dorf hat jeden Tag acht Möbel aus acht Sets im Angebot; die Auswahl
+  wechselt um Mitternacht. Die Sets Imkerei und Fernweh gibt es nur in der Lindengasse. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein
   Viertel des Preises wieder an.
 - **Der Katalog:** Jedes Möbel, das du kaufst, aufstellst oder einpackst, kommt in deinen
   Möbelkatalog. Möbel aus anderen Städten auch: Ein Rechtsklick auf ein Stück, das du noch nicht
-  kennst, und schon hast du es dir „abgeguckt“. Im Chat steht dann, wie viele der 39 du schon hast.
+  kennst, und schon hast du es dir „abgeguckt“. Im Chat steht dann, wie viele der 48 du schon hast.
 - **Nachbestellen:** `/pfote katalog` oder bei Momo „Mein Möbelkatalog“. Jedes Set hat eine Seite,
   unbekannte Möbel sind Fragezeichen. Ein Klick auf ein Möbel bestellt 1, 2 oder 4 Stück zum
   Ladenpreis, dazu kommt einmal Porto. Momo baut es nach, und Otto bringt das Paket mit der nächsten
   Postrunde in den Briefkasten, zusammen mit einem Brief von Momo. Ist die Post ausgeschaltet, reicht
   Momo es dir sofort.
+
+## Die Lindengasse (Version 0.9)
+
+![Die Lindengasse von Süden](bilder/lindengasse.png)
+
+*Die Lindengasse von Süden (Vorschau aus den Tests): links der Bahnhof am Bach, in der Mitte der
+Lindenplatz mit der alten Linde und dem Brunnen, rechts Gretas Ballonwiese. An der Gasse liegen
+Sashas Atelier, das Café Gemächlich, Wilmas Imkerei, Zaras Wagen und das Schwarze Brett.*
+
+Die Lindengasse ist die Einkaufsstraße für alle auf dem Server. Sie liegt in einer eigenen Welt
+(`pfotenhain_lindengasse`), die das Plugin selbst anlegt und bebaut: eine gepflasterte Gasse mit
+Linden, Laternen, Blumenkästen und Bänken, ringsum Wald und ein Bach.
+
+- **Hinkommen:** Jeder Fahrplan hat einen Eintrag „Lindengasse“, dazu gibt es `/pfote lindengasse`.
+  Zurück geht es mit der Glocke am Bahnhof der Gasse.
+- **Gemütlich wie in den Städten:** kein Hunger, kein Schaden, keine Monster. Die Gasse färbt sich mit
+  den Jahreszeiten, und es regnet und schneit wie überall. Tagsüber läuft das Stück „Lindengasse“, im
+  Café knistert der Kamin.
+- **Für alle gleich:** Die Gasse gehört allen. Bauen und abbauen darf dort niemand außer der
+  Verwaltung (`pfotenhain.admin`), Türen und Glocke gehen aber.
+- **Wer wann da ist:** Die Figuren stehen von selbst an ihren Plätzen. Zara kommt an zwei Tagen pro
+  Woche, nie an zwei Tagen hintereinander; welche das sind, wechselt jede Woche und ist für alle
+  gleich. Elio hält jeden Tag von 13 bis halb drei Mittagsschlaf und döst dann hinter der Theke. Beides
+  richtet sich nach der Uhr des Servers.
+- **Schilder:** Am Schwarzen Brett hängen Wilmas Wochenbestellung und Zaras Tage. Am Wagen steht, ob
+  Zara heute da ist oder wann sie wiederkommt, und auf der Tafel vor dem Café das Getränk der
+  Jahreszeit (mittags: „Pssst! Mittagsschlaf“).
+- **Greta** wartet mit dem Heißluftballon auf der Wiese im Osten. Losfliegen geht ab Version 1.0.
+
+### Wilmas Imkerei
+
+Bei Wilma gibt es den **Bienenkasten** (3.000 Eicheln), die Bienentränke und jeden Tag ein paar
+Blumen. Der Kasten ist ein Möbel für draußen und kommt in die eigene Stadt.
+
+- **Honig sammeln:** Über Nacht sammeln die Bienen den Honig des Vortags. In einen Kasten passen drei
+  Gläser; ein Rechtsklick erntet sie, und Bienen summen um den Kasten. Mit zwölf oder mehr Blüten im
+  Umkreis (sechs Blöcke zur Seite, drei nach oben und unten) gibt es im Frühling etwa ein Glas am Tag,
+  im Sommer etwas mehr, im Herbst gut die Hälfte. Im Winter ruhen die Bienen. Regnet es in den
+  Flugstunden (6 bis 20 Uhr), wird es weniger, bei Dauerregen halb so viel. Topfblumen zählen auch.
+- **Sechs Sorten:** Die Sorte richtet sich nach der Blütenfarbe, die ringsum überwiegt: gelb
+  (Löwenzahn, Sonnenblume) gibt Löwenzahnhonig, rot und rosa Rosenhonig, lila und blau Fliederhonig,
+  weiß und bunt gemischt Wiesenhonig. Kirschblütenhonig gibt es nur im Frühling unter blühenden
+  Kirschbäumen. Fast ohne Blüten, aber mit viel Laub ringsum, machen die Bienen Waldhonig.
+- **Wilmas Wochenbestellung:** Jede Woche sucht Wilma zwei bis vier Gläser einer Sorte (im Winter
+  irgendeine). Wer liefert, bekommt das Anderthalbfache von Kikos Preis, einmal pro Woche. Nach der
+  dritten Lieferung bedankt sich Wilma mit einer Wabenlampe.
+- **Und sonst:** Kiko kauft Honig an, und Nachbarn freuen sich über Honig als Geschenk.
+
+### Zaras Schatzkarten
+
+An ihren beiden Tagen verkauft Zara **Schatzkarten** der eigenen Stadt (1.000 Eicheln, eine pro Tag,
+höchstens drei mit ungehobenem Schatz). Die Karte ist eine Zeichnung der Stadt von oben mit einem
+Kreuz und einem Pfeil für die eigene Position.
+
+- **Suchen:** Mit der Karte in der Hand verrät die Anzeige über der Leiste „Eiskalt … Lauwarm … Heiß!“
+  und ob man näher kommt. Bei „Glühend heiß!“ gräbt man mit der Schaufel (ein Block daneben geht auch).
+  Ist auf dem Kreuz inzwischen gebaut, rückt der Schatz zur nächsten freien Stelle, und die Zeichnung
+  zieht mit.
+- **Die Truhe:** Kurz taucht eine Truhe auf, und der Fund schwebt heraus: meist ein Stück aus dem
+  Möbelset **Fernweh** (Kofferstapel, Fernrohr, Weltkarte, Seekiste, Kompassteppich, Lampion), das es
+  nur so gibt, sonst ein Beutel mit 800 bis 2.000 Eicheln oder etwas „fast Echtes“: eine Krone aus
+  Goldpapier, ein Drachenei, das ein bemalter Kiesel ist, ein Meteorit, der verdächtig nach Kartoffel
+  aussieht, und mehr. Spätestens jede dritte Truhe hat ein Möbel, bis das Set komplett ist.
+  Verträumte und neugierige Nachbarn lieben die Fundstücke, grummelige können damit nichts anfangen.
+- **Zaras Geschichten:** Wer fragt, hört von ihren Reisen in die Berge, ans Meer, in den Wald und in die
+  Wüste.
+
+### Sashas Atelier
+
+![Die zwölf Accessoires aus Sashas Atelier](bilder/accessoires.png)
+
+- **Accessoires:** Zwölf Stücke für den Kopf mit eigenen 3D-Modellen: Strohhut, Bommelmütze, Zylinder,
+  Barett, Regenhut, Kapitänsmütze, Blumenkranz, Rund- und Herzbrille und Ohrenreifen (Katze, Fuchs,
+  Hase). Barett und Rundbrille gibt es immer, von den anderen jeden Tag vier. Aufgesetzt wird wie ein
+  Helm: Rechtsklick mit dem Accessoire in der Hand oder in den Kopf-Platz legen. Schicke und fröhliche
+  Nachbarn freuen sich, wenn man ihnen eins schenkt.
+
+![Sashas Porträts von allen 24 Nachbarn](bilder/portraets.png)
+
+- **Porträts:** Sasha malt Nachbarn, mit denen man beste Freunde ist, auch wenn sie inzwischen
+  woanders wohnen (2.500 Eicheln). Otto bringt das Bild mit der nächsten Post, zusammen mit einem
+  Brief von Sasha (ist die Post ausgeschaltet, reicht Sasha es gleich). Es ist eine Karte für den
+  Bilderrahmen.
+
+### Café Gemächlich
+
+Im Café arbeitet **Elio**, ein Faultier, das sich für alles Zeit nimmt. Elio macht Getränke zum
+Mitnehmen; getrunken wird mit gedrückter rechter Maustaste. Danach wirkt das Getränk eine Weile, und
+eine Leiste oben am Bildschirm zeigt, wie lange noch. Es wirkt immer nur ein Getränk; ein neues löst
+das alte ab. `/pfote zeit` zeigt die Restzeit auch.
+
+| Getränk | Wann | Wirkung | Dauer | Eicheln |
+|---|---|---|---|---|
+| Espresso | immer | Flinke Pfoten: schneller laufen | 10 Min. | 120 |
+| Lindenblütentee | immer | Plauderlaune: Das erste Gespräch des Tages mit einem Nachbarn bringt einen Freundschaftspunkt mehr | 30 Min. | 150 |
+| Honigmilch | immer | Süßer Duft: mehr Insekten in der Nähe | 20 Min. | 140 |
+| Geduldstee | immer | Anglerruhe: Fische beißen schneller an | 20 Min. | 140 |
+| Kirschblütenlimo | Frühling | Frühlingshüpfer: höher springen | 20 Min. | 160 |
+| Pfirsich-Eistee | Sommer | Spürnase: Erdhügel und Treibgut funkeln, die Schatzkarte zählt die Schritte | 20 Min. | 160 |
+| Kürbis-Chai | Herbst | Zimtduft: Kiko zahlt beim Ankauf 10 % mehr | 15 Min. | 180 |
+| Kakao mit Sahne | Winter | Winterlicht: im Dunkeln gut sehen | 30 Min. | 160 |
+
+- **Bestellen:** Ansprechen, „Die Karte, bitte.“ wählen und ein Getränk anklicken. Elio lässt sich ein
+  paar Sekunden Zeit (es dampft und zischt), dann landet der Becher im Inventar. Was Elio empfiehlt,
+  hängt von der Jahreszeit ab.
+- **Stempelkarte:** Jeder zehnte Becher geht aufs Haus.
+- **Das Übliche:** Elio merkt sich, was man bestellt. Ab drei Bechern derselben Sorte fragt Elio „Wie
+  immer?“, und ein Klick genügt. Beim ersten Mal kommt ein Brief mit einem Becher davon.
+- **Mittagsschlaf:** Von 13 bis halb drei döst Elio, dann gibt es nichts. Wer während der Zubereitung
+  geht, bekommt den Becher beim nächsten Betreten des Servers.
+- **Verschenken:** Nachbarn freuen sich über Getränke und Honig wie über eine Leckerei.
 
 ## Für Admins
 
@@ -478,7 +596,10 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
    `/pfote dorf setzen` eingeben. Ohne diesen Schritt gilt der Spawn der Hauptwelt. Eine Glocke in
    der Nähe (bis 8 Blöcke) öffnet beim Läuten den Fahrplan.
 3. Die Figuren im Dorf aufstellen: `/pfote npc setzen kiko`, `… juniper`, `… tamsin` und so weiter.
-4. Die **Museumswände** einrichten: Vor die Wand stellen, an der die Ausstellung beginnen soll
+4. Die **Lindengasse** legt das Plugin beim ersten Start ebenfalls selbst an (Welt
+   `pfotenhain_lindengasse`) und baut alle Häuser aus `lindengasse.yml`. Auch diese Welt nicht mit
+   Multiverse laden. Ihre Figuren stellt das Plugin selbst auf; `/pfote npc setzen` geht für sie nicht.
+5. Die **Museumswände** einrichten: Vor die Wand stellen, an der die Ausstellung beginnen soll
    (unten links), und `/pfote museum wand fische` eingeben, ebenso `insekten` und `fossilien`.
    Die Stücke hängen in Reihen zu 8, die Reihen stapeln sich nach oben. Für 26 Insekten braucht
    die Wand also etwa 11 Blöcke Breite und 6 Blöcke Höhe. Noch fehlende Stücke erscheinen als
@@ -520,6 +641,8 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 | `stadtprojekte.treibgut-hoechstens` | `8` | Höchstens so viel Treibgut liegt gleichzeitig herum (0 = kein Treibgut) |
 | `sitzen.aktiv` | `true` | Auf Treppen, Stufen und Sitzmöbeln sitzen |
 | `moebel.hoechstens` | `400` | Höchstens so viele Möbel pro Stadt (Display-Entities kosten Leistung) |
+| `lindengasse.aktiv` | `true` | Die Lindengasse an oder aus |
+| `lindengasse.automatisch-bauen` | `true` | Häuser beim Start neu bauen, wenn sich ihr Plan in `lindengasse.yml` geändert hat |
 | `gemuetlich.kein-hunger` | `true` | Kein Hunger in den Pfotenhain-Welten |
 | `gemuetlich.kein-schaden` | `true` | Kein Schaden (außer durch die Leere) |
 
@@ -590,9 +713,12 @@ der Grund steht beim Start im Log. Blöcke, die Minecraft nicht kennt, prüft da
 
 ### Möbel (`moebel.yml`)
 
-Unter `sets` stehen die acht Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
+Unter `sets` stehen die zehn Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
 Möbel mit `nr` (Reihenfolge im Katalog), `name` (bis 20 Zeichen), `genus` (`m`, `f`, `n`), `set`,
-`preis` in Eicheln, einem `text` (bis 60 Zeichen) und optional `aktion` (`uhr`, `globus`, `buch`).
+`preis` in Eicheln, einem `text` (bis 60 Zeichen) und optional `aktion` (`uhr`, `globus`, `buch`,
+`bienen`). Ein Set mit `laden: <id>` gibt es nicht bei Momo, sondern nur in diesem Laden aus
+`laden.yml` (`laden: schatz` heißt: nur aus Zaras Schatztruhen). Was man einmal hatte, lässt sich
+trotzdem bei Momo nachbestellen.
 Unter `buecher` stehen die Buchtitel, in denen man im Regal blättert. Name, Preis, Text und Bücher
 lassen sich hier ändern. Neue Möbel dagegen brauchen ein Modell: Form, Sitze, Ablagen und Licht
 stehen in `tools/pack/moebel.py`, und der Paketbau schreibt daraus `moebel-modelle.json` ins Plugin
@@ -618,6 +744,42 @@ Geöffnet wird ein Laden aus einem Dialog mit der Aktion `laden:kaufen <id>`, ve
 `laden:verkaufen` (siehe [DIALOGE.md](DIALOGE.md)). Momos Möbelecke (`moebelecke`) stellt das Plugin
 selbst aus dem Möbelkatalog zusammen: acht Möbel am Tag zum Preis aus `moebel.yml`. Wer sie anders
 haben möchte, legt in `laden.yml` einen eigenen Laden `moebelecke` an; der hat dann Vorrang.
+
+### Die Lindengasse (`lindengasse.yml`)
+
+Die Häuser der Gasse sind Baupläne im selben Format wie die Stadtprojekte: `name`, `zeichen` und
+`schichten`, dazu `figur` (wer dort arbeitet; steht auf dem Zeichen `@` und schaut nach vorn),
+`schilder` (Text der Schilder, je höchstens 15 Zeichen pro Zeile) und `wie` (übernimmt den Plan eines
+anderen Hauses, mit eigenen `werte`). Jedes Haus hat einen festen Bauplatz mit Höchstmaßen; die stehen
+oben in der Datei. Das Plugin dreht jedes Haus zur Gasse. Schilder mit den Zeichen `1` bis `5`
+beschreibt es selbst (Aushänge, Tageskarte, Zaras Wagen). Wer einen Plan ändert, baut mit
+`/pfote lindengasse bauen [haus]` neu. Beim Start baut das Plugin nur Häuser, deren Plan sich geändert
+hat; was es zuletzt gebaut hat, steht in `lindengasse-stand.yml`. Von Hand Gebautes an einem Haus geht
+beim Neubau verloren. Die mitgelieferten Pläne entstehen aus `tools/lindengasse.py`, eine Vorschau
+zeichnet der Test `LindengasseVorschauTest` nach `plugin/build/lindengasse/`.
+
+### Elios Karte (`cafe.yml`)
+
+Unter `getraenke` steht jedes Getränk mit `preis` in Eicheln, `wirkung` (`flink`, `plaudern`,
+`locken`, `geduld`, `leicht`, `spuernase`, `zimt`, `winterlicht`), `minuten` (1 bis 120) und `zeit`
+(`immer` oder eine Jahreszeit). Name, Bild und Beschreibung stehen in `items.yml` unter `getraenke`; ein
+neues Getränk braucht dort einen Eintrag und ein Bild. Dazu kommen `stempelkarte` (jeder wievielte
+Becher aufs Haus geht, 0 = keine Stempel) und `stammgast` (ab wie vielen Bechern einer Sorte Elio sie
+sich als „das Übliche“ merkt). Laufende Wirkungen, Stempel und Bestellungen stehen im Spielstand
+(`spieler/<uuid>.yml`, Einträge `cafe.*`) und überstehen einen Neustart.
+
+### Weitere Dateien der Lindengasse
+
+| Datei | Inhalt |
+|---|---|
+| `imkerei.yml` | Jeder Bienenkasten mit Gläsern, Sorte und der letzten Blütenzählung |
+| `schatzkarten.yml` | Jede Schatzkarte mit Stadt, Kreuz, Fund und ob sie schon gehoben ist |
+| `portraets.yml` | Welche Karte welchen Nachbarn zeigt (die Bilder selbst sind im Plugin) |
+| `lindengasse-stand.yml` | Mit welchem Plan jedes Haus der Gasse zuletzt gebaut wurde |
+
+Die Karten der Schatzsuche und die Porträts bekommen ihr Bild beim Start zurück, auch die in
+Bilderrahmen. Wilmas Bienenkästen zählen die Blüten, wenn jemand sie anklickt und jeden Morgen, falls
+ihr Chunk gerade geladen ist; sonst gilt die letzte Zählung.
 
 ### Admin-Befehle
 
@@ -649,6 +811,8 @@ haben möchte, legt in `laden.yml` einen eigenen Laden `moebelecke` an; der hat 
 | `/pfote moebel alle` | Von jedem Möbel eines nehmen; alle kommen in den eigenen Katalog |
 | `/pfote moebel zaehlen` | Wie viele Möbel in der Stadt stehen, in der du stehst, und welche |
 | `/pfote moebel pruefen` | Möbel, die nicht mehr richtig stehen, in die Lagerfässer räumen |
+| `/pfote lindengasse liste` | Die Häuser der Lindengasse mit ihrem Stand |
+| `/pfote lindengasse bauen [haus]` | Ein Haus der Gasse (oder alle) nach `lindengasse.yml` neu bauen |
 
 Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten.
 
@@ -681,3 +845,18 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
   Floodgate sehen Bedrock-Spieler die Möbel nicht, stoßen aber an die Barrieren. Die Vorschau beim
   Aufstellen sind dort grüne oder rote Funken. Mit echten Bedrock-Spielern ausprobiert ist das alles
   noch nicht.
+- **Lindengasse:** Die Gasse ist eine normale Welt mit normalen Blöcken; die Figuren erscheinen dort
+  wie im Dorf mit Standard-Skin. Elios Karte, Wilmas und Sashas Laden und die Auswahl der Porträts sind
+  Truhen-Menüs.
+- **Accessoires:** Das Bedrock-Paket enthält jedes Accessoire als eigenes 3D-Modell, das auf dem Kopf
+  sitzt (Aufbau wie bei [java2bedrock.sh](https://github.com/Kas-tle/java2bedrock.sh)). Die Zuordnung
+  macht sie mit der Komponente `minecraft:equippable` aufsetzbar.
+- **Getränke:** Sie sind in der Zuordnung mit `minecraft:consumable` als trinkbar eingetragen (gleiche
+  Trinkdauer wie auf Java). Die Leiste mit der Restzeit ist eine normale Boss-Leiste.
+- **Stapelgrößen:** Gegenstände, die auf Java nicht zu 64 stapeln (Möbel, Fische, Insekten, Getränke
+  und mehr: meist 16), tragen in der Zuordnung `minecraft:max_stack_size`, damit sie auf Bedrock
+  genauso stapeln. Format der Zuordnung nach
+  [Geyser: Custom Items](https://geysermc.org/wiki/geyser/custom-items) (Format 2, `components`).
+- **Karten:** Schatzkarten und Porträts sind Minecraft-Karten mit eigenem Bild. Ob Geyser sie auf
+  Bedrock genauso zeigt, ist noch nicht ausprobiert, ebenso Accessoires und Getränke mit echten
+  Bedrock-Spielern.

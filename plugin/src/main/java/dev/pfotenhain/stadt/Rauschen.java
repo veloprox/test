@@ -1,11 +1,11 @@
 package dev.pfotenhain.stadt;
 
 /** Glattes Wertrauschen (value noise) für Gelände und Ränder, deterministisch pro Startwert. */
-final class Rauschen {
+public final class Rauschen {
 
     private final long seed;
 
-    Rauschen(long seed) {
+    public Rauschen(long seed) {
         this.seed = seed;
     }
 
@@ -20,7 +20,7 @@ final class Rauschen {
     }
 
     /** Wert zwischen -1 und 1. */
-    double wert(double x, double z) {
+    public double wert(double x, double z) {
         int x0 = (int) Math.floor(x);
         int z0 = (int) Math.floor(z);
         double fx = x - x0;
@@ -37,7 +37,7 @@ final class Rauschen {
     }
 
     /** Mehrere Oktaven übereinander, ebenfalls zwischen -1 und 1. */
-    double fbm(double x, double z, int oktaven) {
+    public double fbm(double x, double z, int oktaven) {
         double summe = 0;
         double amp = 1;
         double norm = 0;

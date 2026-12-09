@@ -93,6 +93,15 @@ staedte:
   # (bis 8 Blöcke) öffnet beim Läuten den Fahrplan, genau wie die Glocke am Bahnhof jeder Stadt.
   dorf: {}
 
+lindengasse:
+  # Die Einkaufsstraße für alle: eine eigene Welt "pfotenhain_lindengasse", die das Plugin selbst
+  # anlegt und bebaut (auch diese Welt NICHT mit Multiverse o. Ä. laden). Hin geht es über jeden
+  # Fahrplan (Glocke am Bahnhof) oder mit /pfote lindengasse.
+  aktiv: true
+  # Häuser aus lindengasse.yml beim Start bauen, wenn sich ihr Plan geändert hat. Von Hand gebaute
+  # Änderungen an einem Haus gehen dabei verloren; dauerhaft ändern also lieber in lindengasse.yml.
+  automatisch-bauen: true
+
 stadtprojekte:
   # Bauwerke aus projekte.yml: Die Gründer:in steckt an der Stadttafel eine Baustelle ab, alle
   # spenden Eicheln dazu, und am nächsten Spieltag steht das Bauwerk. Höchstens so viele pro Stadt.

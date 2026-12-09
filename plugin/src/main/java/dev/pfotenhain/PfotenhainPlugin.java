@@ -1,5 +1,9 @@
 package dev.pfotenhain;
 
+import dev.pfotenhain.atelier.AtelierService;
+import dev.pfotenhain.cafe.CafeService;
+import dev.pfotenhain.cafe.Karte;
+import dev.pfotenhain.cafe.Wirkung;
 import dev.pfotenhain.befehl.PfoteCommand;
 import dev.pfotenhain.bewohner.Bewohner;
 import dev.pfotenhain.bewohner.BewohnerKatalog;
@@ -41,10 +45,14 @@ import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.npc.NpcRegistry;
 import dev.pfotenhain.npc.NpcService;
 import dev.pfotenhain.ort.PlaceRegistry;
+import dev.pfotenhain.gasse.LindengasseGenerator;
+import dev.pfotenhain.gasse.LindengasseService;
+import dev.pfotenhain.imkerei.ImkereiService;
 import dev.pfotenhain.pack.ResourcePackService;
 import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.post.BriefVorlagen;
 import dev.pfotenhain.post.PostService;
+import dev.pfotenhain.schatz.SchatzService;
 import dev.pfotenhain.spieler.PlayerPrefs;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Gemuetlich;
@@ -111,10 +119,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             "dialoge/rowan.yml", "dialoge/otto.yml", "dialoge/juniper.yml", "dialoge/nebenfiguren.yml",
             "dialoge/tamsin.yml", "dialoge/bewohner/gemuetlich.yml", "dialoge/bewohner/sportlich.yml",
             "dialoge/bewohner/grummelig.yml", "dialoge/bewohner/schick.yml", "dialoge/bewohner/froehlich.yml",
-            "dialoge/bewohner/fuersorglich.yml", "dialoge/bewohner/vertraeumt.yml", "dialoge/bewohner/neugierig.yml");
+            "dialoge/bewohner/fuersorglich.yml", "dialoge/bewohner/vertraeumt.yml", "dialoge/bewohner/neugierig.yml",
+            "dialoge/lindengasse.yml");
     /** Weitere Dateien für den Datenordner (auch in FESTE von tools/inhalte_fassungen.py). */
     static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml",
-            "briefe.yml", "feste.yml", "projekte.yml", "moebel.yml");
+            "briefe.yml", "feste.yml", "projekte.yml", "moebel.yml", "lindengasse.yml", "cafe.yml");
     /** Geyser-Zuordnungen im Plugin (Gegenstände und Möbel-Blöcke für Bedrock). */
     private static final List<String> GEYSER = List.of("pfotenhain_items.json", "pfotenhain_moebel.json");
     /** Miras Kommentar zum Stadtbericht, je nach Pfoten (1 bis 5). */
@@ -148,6 +157,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private LadenService laeden;
     private Fang fang;
     private StadtService staedte;
+    private LindengasseService gasse;
     private InsektenService insekten;
     private FossilService fossilien;
     private MuseumService museum;
@@ -162,6 +172,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private BerichtService berichte;
     private MoebelKatalog moebelKatalog = MoebelKatalog.leer();
     private MoebelService moebel;
+    private ImkereiService imkerei;
+    private SchatzService schatz;
+    private AtelierService atelier;
+    private CafeService cafe;
     private MoebelMenue moebelMenue;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
@@ -195,7 +209,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private void startServices() {
         config = PfotenhainConfig.from(getConfig(), getLogger());
-        places = PlaceRegistry.load(getConfig().getConfigurationSection("orte"), getLogger());
+        places = PlaceRegistry.load(getConfig().getConfigurationSection("orte"), getLogger()).mit(LindengasseService.orte());
         time = new TimeService(new GameClock(Clock.systemUTC(), config.zone()),
                 new WeatherForecast(config.weatherSeed(), config.weatherFactor()), prefs, config);
         clockService = new PlayerClockService(time, config);
@@ -205,7 +219,13 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         ambience = new AmbienceDirector(sounds, places, prefs, time, config, packs::ready);
         NpcRegistry registry = new NpcRegistry(new File(getDataFolder(), "npcs.yml"));
         registry.load();
+        // Die Figuren der Lindengasse stehen fest in ihren Häusern
+        gasse = new LindengasseService(this);
+        gasse.figuren().forEach(registry::festerPlatz);
+        gasse.uhr(() -> time.clock().now());
         npcs = new NpcService(this, registry, getLogger());
+        // Zara kommt an zwei Tagen pro Woche, Elio hält Mittagsschlaf
+        npcs.anwesenheit(gasse::da, gasse::doest);
         dialogs = new DialogEngine(this, hud, sounds, platform, registry, npcs, prefs, time, config);
         dialogs.setActionHandler(this::extraAction);
         loadDialogs();
@@ -225,15 +245,23 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         staedte = new StadtService(this, items, this::heute);
         staedte.start(Season.biomeFor(heute(), sued));
         staedte.nachGruendung(this::nachGruendung);
-        seasons = new SeasonPainter(this, config, time.clock(), StadtService.WELT::equals, staedte::jahreszeit);
+        // Die Lindengasse: eigene Welt mit den Häusern aus lindengasse.yml, erreichbar über jeden Fahrplan
+        gasse.start(Season.biomeFor(heute(), sued));
+        staedte.lindengasse(gasse.aktiv() ? gasse::reisen : null, gasse::istGlocke);
+        seasons = new SeasonPainter(this, config, time.clock(),
+                w -> StadtService.WELT.equals(w) || LindengasseService.WELT.equals(w), biom -> {
+                    staedte.jahreszeit(biom);
+                    gasse.jahreszeit(biom);
+                });
         seasons.start();
 
         // Natur und Museum
         java.util.function.Predicate<World> pfotenhainWelt = w -> config.isTownWorld(w.getName());
-        // Stadt-Charta „Anglerglück“: In der eigenen Stadt beißen die Fische schneller an
+        // Stadt-Charta „Anglerglück“ (in der Stadt) und Elios Geduldstee (überall): Die Fische beißen schneller an
         AngelService angel = new AngelService(catalog, items, time, fang, pfotenhainWelt, staedte::gewaesser, sued,
-                ort -> staedte.stadtBei(ort).map(s -> s.gemeinde().regel(spieltag()) == Charta.ANGLERGLUECK ? Charta.ANGEL_ZEIT : 1.0)
-                        .orElse(1.0));
+                p -> staedte.stadtBei(p.getLocation())
+                        .map(s -> s.gemeinde().regel(spieltag()) == Charta.ANGLERGLUECK ? Charta.ANGEL_ZEIT : 1.0).orElse(1.0)
+                        * (wirkt(p, Wirkung.GEDULD) ? Wirkung.GEDULD_ZEIT : 1.0));
         insekten = new InsektenService(this, catalog, items, time, fang, platform, pfotenhainWelt, dialogs::inDialog, sued);
         int proTag = Math.max(0, Math.min(8, getConfig().getInt("staedte.fossilien-pro-tag", 4)));
         // Stadt-Charta „Fundgrube“: zwei Erdhügel mehr am Tag
@@ -315,6 +343,23 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 return moebel.nachbarLicht(s, b.id(), an);
             }
         });
+        // Lindengasse: Wilmas Imkerei (Bienenkästen in den Städten, Wochenbestellung am Schwarzen Brett)
+        imkerei = new ImkereiService(this, staedte, items, geldbeutel, staende, dialogs, time, sued);
+        imkerei.anMoebel(moebel);
+        gasse.aushang("brett", '1', imkerei::aushang);
+        // Lindengasse: Zaras Schatzkarten (Karte der eigenen Stadt, kalt/warm, Truhe ausgraben)
+        schatz = new SchatzService(this, staedte, items, moebelKatalog, moebel, geldbeutel, staende, dialogs, this::spieltag);
+        // Sashas Atelier: Porträts von besten Freunden (die Accessoires gibt es im Laden "sasha")
+        atelier = new AtelierService(this, staende, bewohner.katalog(), geldbeutel, post, items, dialogs, this::spieltag);
+        // Elios Café Gemächlich: Getränke zum Mitnehmen, die eine Weile an anderen Systemen drehen
+        cafe = new CafeService(this, staende, items, geldbeutel, dialogs, time, post, npcs, ladeKarte());
+        gasse.tageskarte(cafe::tafel);
+        insekten.lockt(p -> wirkt(p, Wirkung.LOCKEN));
+        bewohner.plauderlaune(p -> wirkt(p, Wirkung.PLAUDERN));
+        fossilien.spuernase(p -> wirkt(p, Wirkung.SPUERNASE));
+        berichte.spuernase(p -> wirkt(p, Wirkung.SPUERNASE));
+        schatz.spuernase(p -> wirkt(p, Wirkung.SPUERNASE));
+        laeden.aufschlag(p -> wirkt(p, Wirkung.ZIMT) ? 1 + Wirkung.ZIMT_AUFSCHLAG : 1.0);
         bewohner.umzugsPost(new BewohnerService.UmzugsPost() {
             @Override
             public void abschied(Stadt alt, Bewohner b) {
@@ -328,7 +373,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         });
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
-                new StadtSchutz(staedte, this::eigeneFigur, b -> projekte.istKasse(b) || tafel.istTafel(b)),
+                new StadtSchutz(staedte, gasse::istGasse, this::eigeneFigur, b -> projekte.istKasse(b) || tafel.istTafel(b)),
+                gasse, schatz, cafe,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 
@@ -341,6 +387,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, insekten, 80L, 5L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, fossilien, 60L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, gasse, 60L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, imkerei, 80L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, schatz, 60L, 10L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, cafe, 40L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, museum, 100L, 100L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, bewohner, 60L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, haus, 200L, 200L));
@@ -350,6 +400,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, berichte, 100L, 20L));
         moebel.start();
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, moebel, 20L, 2L));
+        schatz.start();
+        atelier.start();
+        cafe.start();
         if (sitzen) {
             registrieren(sitze);
             tasks.add(Bukkit.getScheduler().runTaskTimer(this, sitze, 20L, 20L));
@@ -383,6 +436,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (sitze != null) sitze.alleAufstehen();
         if (moebel != null) moebel.stop();
         if (staedte != null) staedte.stop();
+        if (gasse != null) gasse.stop();
+        if (imkerei != null) imkerei.stop();
+        if (schatz != null) schatz.stop();
+        if (atelier != null) atelier.stop();
+        if (cafe != null) cafe.stop();
         if (post != null) post.stop();
         if (feste != null) feste.stop();
         if (staende != null) staende.saveAll();
@@ -410,10 +468,18 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** Für bukkit.yml oder Multiverse: {@code generator: Pfotenhain} erzeugt die Stadtwelt. */
+    /**
+     * Für bukkit.yml oder Multiverse: {@code generator: Pfotenhain} erzeugt die Stadtwelt,
+     * {@code generator: Pfotenhain:lindengasse} (oder der Weltname der Lindengasse) die Lindengasse.
+     */
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
-        return StadtService.neuerGenerator(getLogger(), Season.biomeFor(LocalDate.now(), getConfig().getBoolean("zeit.suedhalbkugel")));
+        String biom = Season.biomeFor(LocalDate.now(), getConfig().getBoolean("zeit.suedhalbkugel"));
+        if (LindengasseService.WELT.equals(worldName) || "lindengasse".equalsIgnoreCase(id)) {
+            return new LindengasseGenerator(new dev.pfotenhain.stadt.StadtBiome(StadtService.biom(biom), StadtService.alleBiome()),
+                    getLogger());
+        }
+        return StadtService.neuerGenerator(getLogger(), biom);
     }
 
     private LocalDate heute() {
@@ -543,6 +609,20 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         return k;
     }
 
+    /** Elios Karte aus cafe.yml; nur Getränke, die es in items.yml unter "getraenke" gibt. */
+    private Karte ladeKarte() {
+        List<String> probleme = new ArrayList<>();
+        Karte k = Karte.laden(yaml("cafe.yml"),
+                id -> catalog.item(id).map(d -> d.gruppe() == ItemDef.Gruppe.GETRAENK).orElse(false), probleme);
+        probleme.forEach(p -> getLogger().warning("Café: " + p));
+        return k;
+    }
+
+    /** Wirkt bei diesem Spieler gerade ein Getränk aus Elios Café mit dieser Wirkung? */
+    private boolean wirkt(Player p, Wirkung w) {
+        return cafe != null && cafe.wirkt(p, w);
+    }
+
     private BewohnerKatalog ladeBewohner() {
         List<String> probleme = new ArrayList<>();
         BewohnerKatalog k = BewohnerKatalog.laden(yaml("bewohner.yml"), probleme);
@@ -635,6 +715,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         v.putAll(post.platzhalter());
         long moebelBekannt = moebelKatalog.alle().stream().filter(m -> stand.kenntMoebel(m.id())).count();
         v.put("moebel_katalog", moebelBekannt + " von " + moebelKatalog.groesse());
+        if (imkerei != null) v.putAll(imkerei.platzhalter(p));
+        if (schatz != null) v.putAll(schatz.platzhalter(p));
+        if (atelier != null) v.putAll(atelier.platzhalter(p));
+        if (cafe != null) v.putAll(cafe.platzhalter(p));
         return v;
     }
 
@@ -649,7 +733,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private void nachVerkauf(Player p, long erloes) {
         Bukkit.getScheduler().runTask(this, () -> {
             if (p.isOnline() && !dialogs.inDialog(p)) {
-                mitFigur(p, "kiko.verkauft", "kiko", Map.of("erloes", Eicheln.format(erloes)));
+                // Nach einem Kürbis-Chai schnuppert Kiko erst einmal
+                String id = wirkt(p, Wirkung.ZIMT) ? "kiko.verkauft.zimt" : "kiko.verkauft";
+                mitFigur(p, id, "kiko", Map.of("erloes", Eicheln.format(erloes)));
             }
         });
     }
@@ -818,6 +904,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             }
             case "bewohner" -> bewohner.aktion(p, arg);
             case "haus" -> haus.aktion(p, arg);
+            case "imkerei" -> imkerei.aktion(p, arg);
+            case "schatz" -> schatz.aktion(p, arg);
+            case "atelier" -> atelier.aktion(p, arg);
+            case "cafe" -> cafe.aktion(p, arg);
             case "bank" -> bank.aktion(p, arg);
             case "post" -> post.aktion(p, arg);
             case "moebel" -> {
@@ -992,6 +1082,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         return staedte;
     }
 
+    public LindengasseService gasse() {
+        return gasse;
+    }
+
     public MuseumService museum() {
         return museum;
     }
@@ -1038,6 +1132,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public MoebelMenue moebelMenue() {
         return moebelMenue;
+    }
+
+    public CafeService cafe() {
+        return cafe;
     }
 
     public Optional<Stadt> stadt(Player p) {

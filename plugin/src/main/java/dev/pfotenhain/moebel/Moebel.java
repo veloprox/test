@@ -49,9 +49,9 @@ public record Moebel(String id, int nr, String name, Genus genus, String set, in
         }
     }
 
-    /** Was ein Rechtsklick macht (neben Sitzen und Licht). */
+    /** Was ein Rechtsklick macht (neben Sitzen und Licht). BIENEN übernimmt die Imkerei. */
     public enum Aktion {
-        KEINE, UHR, GLOBUS, BUCH;
+        KEINE, UHR, GLOBUS, BUCH, BIENEN;
 
         public static Optional<Aktion> von(String s) {
             if (s == null || s.isBlank()) return Optional.of(KEINE);

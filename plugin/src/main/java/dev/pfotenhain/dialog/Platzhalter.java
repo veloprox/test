@@ -53,7 +53,18 @@ public final class Platzhalter {
             Map.entry("blumen", "12.345"),
             Map.entry("treibgut", "123"),
             Map.entry("bauwerke", "123"),
-            Map.entry("moebel_katalog", "399 von 399"));
+            Map.entry("moebel_katalog", "399 von 399"),
+            // Wilmas Imkerei (Lindengasse)
+            Map.entry("honig_bestellung", "4 Gläser Honig, egal welche Sorte"),
+            Map.entry("honig_lohn", "12.345"),
+            Map.entry("honig_gesamt", "1.234"),
+            Map.entry("honig_dabei", "3 Gläser"),
+            Map.entry("schatz_preis", "1.000"),
+            Map.entry("portraet_preis", "2.500"),
+            Map.entry("lieblingsgetraenk", "einen Kakao mit Sahne"),
+            Map.entry("stempelkarte", "10"),
+            Map.entry("schatz_offen", "3"),
+            Map.entry("schatz_funde", "12"));
 
     private Platzhalter() {
     }

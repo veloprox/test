@@ -96,6 +96,8 @@ public final class Erinnerungen {
             case BAU -> "das Baumaterial";
             case MOEBEL -> "das Möbelstück";
             case MUELL -> "den Krempel";
+            case KURIOS -> "das Fundstück";
+            case ACCESSOIRE -> "das Accessoire";
             case SONSTIGES -> "das Geschenk";
         };
     }

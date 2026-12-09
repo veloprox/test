@@ -25,8 +25,20 @@ import java.util.Optional;
  */
 public final class MoebelKatalog {
 
-    /** Ein Set aus moebel.yml (Kirschgarten, Waldhütte …). */
-    public record Moebelset(String id, String name, String text) {
+    /**
+     * Ein Set aus moebel.yml (Kirschgarten, Waldhütte …).
+     *
+     * @param laden ID des Ladens, in dem es das Set gibt (z. B. "wilma"), leer = Momos Möbelecke
+     */
+    public record Moebelset(String id, String name, String text, String laden) {
+        public Moebelset {
+            laden = laden == null ? "" : laden.trim();
+        }
+
+        /** Gibt es das Set in Momos Möbelecke? */
+        public boolean beiMomo() {
+            return laden.isEmpty();
+        }
     }
 
     private final Map<String, Moebel> moebel = new LinkedHashMap<>();
@@ -60,7 +72,8 @@ public final class MoebelKatalog {
         ConfigurationSection s = yml.getConfigurationSection("sets");
         if (s != null) {
             for (String id : s.getKeys(false)) {
-                k.sets.put(id, new Moebelset(id, s.getString(id + ".name", id), s.getString(id + ".text", "")));
+                k.sets.put(id, new Moebelset(id, s.getString(id + ".name", id), s.getString(id + ".text", ""),
+                        s.getString(id + ".laden", "")));
             }
         }
         ConfigurationSection m = yml.getConfigurationSection("moebel");
@@ -215,6 +228,12 @@ public final class MoebelKatalog {
 
     public Map<String, Moebelset> sets() {
         return java.util.Collections.unmodifiableMap(sets);
+    }
+
+    /** Gibt es dieses Möbel in Momos Möbelecke (oder nur in einem anderen Laden)? */
+    public boolean beiMomo(Moebel m) {
+        Moebelset s = sets.get(m.set());
+        return s == null || s.beiMomo();
     }
 
     public List<Moebel> set(String id) {

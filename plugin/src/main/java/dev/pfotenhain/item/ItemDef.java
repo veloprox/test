@@ -3,10 +3,12 @@ package dev.pfotenhain.item;
 /**
  * Ein Gegenstand von Pfotenhain.
  *
- * @param id     ID, zugleich Item-Modell {@code pfotenhain:<id>} (Möbel: {@code pfotenhain:moebel/<id>})
+ * @param id     ID, zugleich Item-Modell {@code pfotenhain:<id>} (Möbel: {@code pfotenhain:moebel/<id>},
+ *               Accessoires: {@code pfotenhain:accessoire/<id>})
  * @param name   Anzeigename
  * @param genus  für Artikel in Texten
- * @param gruppe Fisch, Insekt, Fossil, Kram, Werkzeug, Möbel oder Menü-Symbol
+ * @param gruppe Fisch, Insekt, Fossil, Kram, Werkzeug, Möbel, Leckerei (Honig), Getränk (aus dem Café,
+ *               zum Trinken), Fundstück, Accessoire (für den Kopf) oder Menü-Symbol
  * @param preis  Ankaufspreis bei Kiko in Eicheln (0 = unverkäuflich)
  * @param stapel Stapelgröße
  * @param text   Beschreibung (bei Fossilien: Tamsins Erklärung)
@@ -15,7 +17,7 @@ public record ItemDef(String id, String name, Genus genus, Gruppe gruppe, int pr
 
     public enum Gruppe {
         FISCH("Fisch"), INSEKT("Insekt"), FOSSIL("Fossil"), KRAM("Kram"), WERKZEUG("Werkzeug"), MOEBEL("Möbel"),
-        GUI("Symbol");
+        ESSEN("Leckerei"), GETRAENK("Getränk"), KURIOS("Fundstück"), ACCESSOIRE("Accessoire"), GUI("Symbol");
 
         private final String anzeige;
 
@@ -33,9 +35,13 @@ public record ItemDef(String id, String name, Genus genus, Gruppe gruppe, int pr
         }
     }
 
-    /** Pfad des Item-Modells im Namensraum pfotenhain: "hecht" oder "moebel/kirsch_stuhl". */
+    /** Pfad des Item-Modells im Namensraum pfotenhain: "hecht", "moebel/kirsch_stuhl" oder "accessoire/strohhut". */
     public String modell() {
-        return gruppe == Gruppe.MOEBEL ? "moebel/" + id : id;
+        return switch (gruppe) {
+            case MOEBEL -> "moebel/" + id;
+            case ACCESSOIRE -> "accessoire/" + id;
+            default -> id;
+        };
     }
 
     /** "einen Hecht" */

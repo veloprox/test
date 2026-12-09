@@ -13,7 +13,8 @@
 #               anderen Häuschen), besuch (vor deinem Haus) und zuhause (eine Pause daheim)
 #   mag         Geschenk-Arten, über die sich der Charakter besonders freut …
 #   mag-nicht   … und welche eher nicht. Arten: fisch, insekt, fossil, blume, essen, schmuck, musik,
-#               stoff, pflanze, werkzeug, bau, moebel (Möbel von Momo), muell, sonstiges
+#               stoff, pflanze, werkzeug, bau, moebel (Möbel von Momo), muell, kurios (Zaras fast
+#               echte Fundstücke), accessoire (Hüte, Brillen und Ohrenreifen von Sasha), sonstiges
 #   wuensche    Gewichte, was man sich von dir wünscht: fisch, insekt, blume, essen
 #   hobby       ein Block im Häuschen
 #   dankeschoen Was man dir schenkt, wenn ihr bessere Freunde werdet ("MATERIAL" oder "MATERIAL menge")
@@ -53,7 +54,7 @@ charaktere:
     wach: [8, 2]
     orte: {platz: 1, ufer: 3, wiese: 2, strand: 1, nachbarn: 1, besuch: 1, zuhause: 4}
     mag: [fossil, werkzeug, bau]
-    mag-nicht: [blume, stoff]
+    mag-nicht: [blume, stoff, kurios]
     wuensche: {fisch: 2, insekt: 1, essen: 1}
     hobby: "minecraft:lectern[facing=south]"
     dankeschoen: ["LANTERN 2", "BOOKSHELF", "IRON_SHOVEL", "COMPASS"]
@@ -62,7 +63,7 @@ charaktere:
     name: schick
     wach: [9, 0]
     orte: {platz: 4, ufer: 1, wiese: 1, strand: 1, bahnsteig: 1, nachbarn: 2, besuch: 1, zuhause: 2}
-    mag: [schmuck, stoff, blume, musik, moebel]
+    mag: [schmuck, stoff, blume, musik, moebel, accessoire]
     mag-nicht: [muell, insekt, bau]
     wuensche: {blume: 3, fisch: 1}
     hobby: "minecraft:amethyst_cluster[facing=up]"
@@ -73,7 +74,7 @@ charaktere:
     name: fröhlich
     wach: [7, 22]
     orte: {platz: 3, ufer: 1, wiese: 3, strand: 2, bahnsteig: 1, nachbarn: 3, besuch: 2, zuhause: 1}
-    mag: [musik, blume, insekt, essen]
+    mag: [musik, blume, insekt, essen, accessoire]
     mag-nicht: [muell, werkzeug]
     wuensche: {insekt: 3, blume: 2}
     hobby: "minecraft:jukebox"
@@ -95,7 +96,7 @@ charaktere:
     name: verträumt
     wach: [10, 2]
     orte: {platz: 1, ufer: 3, wiese: 4, strand: 2, bahnsteig: 2, nachbarn: 1, besuch: 1, zuhause: 2}
-    mag: [musik, pflanze, insekt, schmuck]
+    mag: [musik, pflanze, insekt, schmuck, kurios]
     mag-nicht: [werkzeug, bau]
     wuensche: {insekt: 3, blume: 2, fisch: 1}
     hobby: "minecraft:candle[candles=3,lit=true]"
@@ -107,7 +108,7 @@ charaktere:
     name: neugierig
     wach: [7, 23]
     orte: {platz: 2, ufer: 2, wiese: 3, strand: 3, bahnsteig: 2, nachbarn: 2, besuch: 2, zuhause: 1}
-    mag: [fossil, insekt, muell, sonstiges]
+    mag: [fossil, insekt, muell, kurios, sonstiges]
     mag-nicht: [stoff, schmuck]
     wuensche: {insekt: 3, fisch: 2, blume: 1}
     hobby: "minecraft:cartography_table"

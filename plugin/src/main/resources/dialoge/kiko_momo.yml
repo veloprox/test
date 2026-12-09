@@ -157,6 +157,13 @@ kiko.verkauft:
     - "Macht zusammen {erloes} {eichel}! Ein Vergnügen, mit dir Geschäfte zu machen!"
     - "Jetzt hast du {eicheln} {eichel} im Geldbeutel. Gib sie nicht alle auf einmal aus! … Oder doch. Am besten bei uns!"
 
+# Mit Zimtduft (nach einem Kürbis-Chai aus Elios Café zahlt Kiko etwas mehr, {erloes} ist schon mit Aufschlag)
+kiko.verkauft.zimt:
+  sprecher: kiko
+  seiten:
+    - "*schnupper* … Ist das Zimt? Und Kürbis? Oh, da werde ich ganz weich. Na gut: {erloes} {eichel}, mit Zimtzuschlag!"
+    - "Jetzt hast du {eicheln} {eichel} im Geldbeutel. Sag Elio, ich hätte gern auch so einen. Nur zum Riechen. Ehrlich!"
+
 kiko.wo_momo.1:
   sprecher: kiko
   seiten:

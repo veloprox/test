@@ -2,7 +2,7 @@
 #
 #   name    Anzeigename
 #   genus   m / f / n
-#   preis   So viele Eicheln zahlt Kiko dafür (0 = kauft er nicht an)
+#   preis   So viele Eicheln zahlt Kiko dafür (0 = kein Ankauf)
 #   stapel  So viele passen auf einen Stapel (Standard 16)
 #   text    Fossilien: Das erzählt Dr. Tamsin beim Bestimmen. Sonst: Beschreibung im Tooltip.
 #
@@ -97,10 +97,202 @@ werkzeug:
     stapel: 1
     text: "Von Bruno. Damit steckst du in deiner Stadt eine Baustelle ab."
 
+# Leckereien aus der Lindengasse. Nachbarn freuen sich darüber immer ein bisschen mehr.
+essen:
+  # Honig aus dem Bienenkasten (Wilmas Imkerei). Die Sorte richtet sich nach den Blüten ringsum.
+  wiesenhonig:
+    name: Wiesenhonig
+    genus: m
+    preis: 160
+    text: "Golden und mild, von allen Blumen ein bisschen."
+  loewenzahnhonig:
+    name: Löwenzahnhonig
+    genus: m
+    preis: 200
+    text: "Leuchtend gelb und cremig. Schmeckt nach Sonnenschein."
+  kirschbluetenhonig:
+    name: Kirschblütenhonig
+    genus: m
+    preis: 320
+    text: "Hell, zart und ein bisschen rosa. Gibt es nur im Frühling."
+  fliederhonig:
+    name: Fliederhonig
+    genus: m
+    preis: 240
+    text: "Von lila und blauen Blüten. Duftet fein nach Flieder."
+  rosenhonig:
+    name: Rosenhonig
+    genus: m
+    preis: 240
+    text: "Schimmert rötlich und ist süß wie ein Sommergarten."
+  waldhonig:
+    name: Waldhonig
+    genus: m
+    preis: 260
+    text: "Dunkel und kräftig, aus dem Schatten der Bäume."
+
+# Fundstücke aus Zaras Schatztruhen: „fast echt“, mit einem Augenzwinkern. Neugierige Nachbarn
+# freuen sich darüber besonders.
+kurios:
+  papierkrone:
+    name: Fast echte Krone
+    genus: f
+    preis: 400
+    text: "Aus Goldpapier und viel Selbstvertrauen. Steht allen."
+  schokotaler:
+    name: Fast echter Goldtaler
+    genus: m
+    preis: 250
+    text: "Innen Schokolade, außen fast Gold. Schmilzt in der Sonne."
+  drachenei:
+    name: Fast echtes Drachenei
+    genus: n
+    preis: 500
+    text: "Ein bemalter Kiesel. Bisher ist nichts geschlüpft."
+  glasperle:
+    name: Fast echte Perle
+    genus: f
+    preis: 300
+    text: "Eine Glasmurmel. Rollt sehr elegant."
+  meteorit:
+    name: Fast echter Meteorit
+    genus: m
+    preis: 350
+    text: "Sieht aus wie eine Kartoffel. Ist auch eine. Eine weitgereiste."
+  ungeheuerfoto:
+    name: Fast echtes Ungeheuerfoto
+    genus: n
+    preis: 450
+    text: "Verschwommen, aber eindeutig ein Seeungeheuer! Oder ein Ast."
+  flaschenpost:
+    name: Fast echte Flaschenpost
+    genus: f
+    preis: 300
+    text: "Darin ein Zettel: „Viele Grüße aus der Ferne! Zara“"
+  zauberstab:
+    name: Fast echter Zauberstab
+    genus: m
+    preis: 400
+    text: "Ein Zweig mit Glitzer. Zaubert ein Lächeln, mehr nicht."
+
+# Getränke aus Elios Café Gemächlich (in der Lindengasse) zum Mitnehmen. Mit Rechtsklick gedrückt
+# halten trinkt man sie; dann wirken sie eine Weile. Preis, Wirkung, Dauer und Jahreszeit stehen in
+# cafe.yml. Kiko kauft sie nicht an, aber Nachbarn freuen sich darüber wie über eine Leckerei.
+getraenke:
+  espresso:
+    name: Espresso
+    genus: m
+    preis: 0
+    text: "Klein, stark und schnell getrunken. Elio selbst trinkt nie einen: „Ich will ja nicht hetzen.“"
+  lindenbluetentee:
+    name: Lindenblütentee
+    genus: m
+    preis: 0
+    text: "Aus den Blüten der alten Linde. Macht das Herz weit und die Gespräche lang."
+  honigmilch:
+    name: Honigmilch
+    genus: f
+    preis: 0
+    text: "Warme Milch mit Honig aus Wilmas Imkerei. Der süße Duft lockt Insekten an."
+  geduldstee:
+    name: Geduldstee
+    genus: m
+    preis: 0
+    text: "Elios Hausmischung. Wer ihn trinkt, sitzt ruhiger am Wasser, und die Fische merken das."
+  kirschbluetenlimo:
+    name: Kirschblütenlimo
+    genus: f
+    preis: 0
+    text: "Rosa, prickelnd und ein bisschen albern. Nach einem Glas hüpft man wie ein junges Häschen."
+  pfirsicheistee:
+    name: Pfirsich-Eistee
+    genus: m
+    preis: 0
+    text: "Kalt und süß, mit Eiswürfeln. Macht die Augen wach für alles, was im Sand funkelt."
+  kuerbis_chai:
+    name: Kürbis-Chai
+    genus: m
+    preis: 0
+    text: "Kürbis, Zimt und ein Hauch Nelke. Bei diesem Duft kann Kiko einfach nicht knausern."
+  kakao:
+    name: Kakao mit Sahne
+    genus: m
+    preis: 0
+    text: "Mit einer Sahnehaube, so hoch wie ein Schneemann. Macht die langen Winterabende hell."
+
+# Accessoires aus Sashas Atelier (in der Lindengasse): kommen auf den Kopf, per Rechtsklick oder
+# über den Helmplatz. Für Bedrock gibt es eigene Modelle (Attachables, tools/pack/accessoires.py).
+# Stapeln sich nicht. preis = Ankauf bei Kiko (ein Viertel des Atelierpreises).
+accessoires:
+  strohhut:
+    name: Strohhut
+    genus: m
+    preis: 300
+    text: "Breite Krempe, rosa Band und eine Blüte. Riecht nach Sommerwiese."
+  bommelmuetze:
+    name: Bommelmütze
+    genus: f
+    preis: 250
+    text: "Von Sasha gestrickt. Der Bommel wippt bei jedem Schritt."
+  zylinder:
+    name: Zylinder
+    genus: m
+    preis: 450
+    text: "Hoch, schwarz und sehr feierlich. Es wohnt kein Kaninchen darin."
+  barett:
+    name: Barett
+    genus: n
+    preis: 350
+    text: "Schräg aufgesetzt, wie bei Sasha. Macht sofort kreativ, sagt Sasha."
+  regenhut:
+    name: Regenhut
+    genus: m
+    preis: 300
+    text: "Gelbes Ölzeug, hinten lang. Soll der Regen ruhig kommen."
+  kapitaensmuetze:
+    name: Kapitänsmütze
+    genus: f
+    preis: 400
+    text: "Mit goldenem Abzeichen. Für das Kommando über jedes Ruderboot."
+  blumenkranz:
+    name: Blumenkranz
+    genus: m
+    preis: 250
+    text: "Bunte Blüten fürs Haar. Welken nie, verspricht Sasha."
+  rundbrille:
+    name: Rundbrille
+    genus: f
+    preis: 300
+    text: "Runde Gläser in Messing. Man sieht damit nicht besser, aber klüger aus."
+  herzbrille:
+    name: Herzbrille
+    genus: f
+    preis: 250
+    text: "Rosa Herzgläser. Damit sieht alles ein bisschen netter aus."
+  katzenohren:
+    name: Katzenohren-Reif
+    genus: m
+    preis: 300
+    text: "Ein Haarreif mit grauen Spitzohren. Schnurren nicht inbegriffen."
+  fuchsohren:
+    name: Fuchsohren-Reif
+    genus: m
+    preis: 300
+    text: "Große Fuchsohren mit dunklen Spitzen. Hören alles, fast."
+  hasenohren:
+    name: Hasenohren-Reif
+    genus: m
+    preis: 300
+    text: "Lange Hasenohren. Eins knickt immer um, ganz von selbst."
+
 # Bilder für Menüs und Markierungen in der Welt (nicht zum Verkaufen)
 gui:
   eichelbeutel:
     name: Geldbeutel
+  cafe_tafel:
+    name: Karte
+  stempelkarte:
+    name: Stempelkarte
   knopf_ok:
     name: Bestätigen
   knopf_nein:
@@ -117,6 +309,8 @@ gui:
     name: Nach Pfotenhain
   fahrkarte:
     name: Fahrkarte
+  lindengasse:
+    name: Lindengasse
   grabstelle:
     name: Grabstelle
   brief:
@@ -133,3 +327,5 @@ gui:
     name: Bauwerke
   katalog:
     name: Möbelkatalog
+  staffelei:
+    name: Porträt

@@ -2,15 +2,21 @@ package dev.pfotenhain.item;
 
 import dev.pfotenhain.natur.Kreatur;
 import dev.pfotenhain.wirtschaft.Eicheln;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -18,6 +24,7 @@ import org.bukkit.plugin.Plugin;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * Baut die Pfotenhain-Gegenstände. Alle liegen auf demselben Grundgegenstand (Feuerstein) und
@@ -28,12 +35,18 @@ public final class ItemFactory implements Listener {
 
     public static final Material BASIS = Material.FLINT;
     public static final String NS = "pfotenhain";
+    /** So lange trinkt man an einem Getränk aus dem Café (wie in der Geyser-Zuordnung für Bedrock). */
+    public static final float TRINKEN_SEKUNDEN = 1.6f;
     private static final TextColor GRAU = TextColor.color(0xA89A86);
     private static final TextColor GOLD = TextColor.color(0xE0A84A);
+    /** Zeichen pro Tooltip-Zeile für Beschreibungen. */
+    private static final int ZEILE = 44;
 
     private final ItemCatalog catalog;
     private final NamespacedKey idKey;
     private final NamespacedKey guiKey;
+    /** Weitere Tooltip-Zeilen, z. B. die Wirkung eines Getränks (kommt vom Café). */
+    private Function<ItemDef, List<String>> zusatz = d -> List.of();
 
     public ItemFactory(Plugin plugin, ItemCatalog catalog) {
         this.catalog = catalog;
@@ -43,6 +56,11 @@ public final class ItemFactory implements Listener {
 
     public ItemCatalog catalog() {
         return catalog;
+    }
+
+    /** Weitere Tooltip-Zeilen für neue Gegenstände (grau, unter der Beschreibung). */
+    public void zusatz(Function<ItemDef, List<String>> zusatz) {
+        this.zusatz = zusatz == null ? d -> List.of() : zusatz;
     }
 
     /** Ein Gegenstand zum Behalten (mit Tooltip, Preis und Markierung). */
@@ -55,7 +73,27 @@ public final class ItemFactory implements Listener {
             meta.setMaxStackSize(def.stapel());
             meta.lore(lore(def));
             meta.getPersistentDataContainer().set(idKey, PersistentDataType.STRING, id);
+            if (def.gruppe() == ItemDef.Gruppe.ACCESSOIRE) {
+                // Aufsetzbar wie ein Helm. Ohne eigenes Ausrüstungsmodell zeichnet der Client das
+                // Item-Modell auf dem Kopf (Anzeige "head"); schützt nicht und nutzt sich nicht ab.
+                var platz = meta.getEquippable();
+                platz.setSlot(EquipmentSlot.HEAD);
+                platz.setEquipSound(Sound.ITEM_ARMOR_EQUIP_LEATHER);
+                platz.setSwappable(true);
+                platz.setDamageOnHurt(false);
+                meta.setEquippable(platz);
+            }
         });
+        if (def.gruppe() == ItemDef.Gruppe.GETRAENK) {
+            // Trinkbar wie ein Trank, aber ohne Sättigung: Rechtsklick gedrückt halten. Was es bewirkt,
+            // entscheidet das Café beim Trinken (PlayerItemConsumeEvent).
+            st.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable()
+                    .consumeSeconds(TRINKEN_SEKUNDEN)
+                    .animation(ItemUseAnimation.DRINK)
+                    .sound(Key.key("minecraft:entity.generic.drink"))
+                    .hasConsumeParticles(false)
+                    .build());
+        }
         return st;
     }
 
@@ -123,15 +161,47 @@ public final class ItemFactory implements Listener {
         } else if (def.gruppe() == ItemDef.Gruppe.FOSSIL) {
             out.add(plain(Component.text("Fossil · bestimmt von Dr. Tamsin", GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.MOEBEL) {
-            out.add(plain(Component.text(def.text(), GRAU)));
+            text(out, def.text());
             out.add(plain(Component.text("Möbel · Rechtsklick stellt es auf", GRAU)));
+        } else if (def.gruppe() == ItemDef.Gruppe.KURIOS) {
+            text(out, def.text());
+            out.add(plain(Component.text("Fundstück aus Zaras Truhe · fast echt", GRAU)));
+        } else if (def.gruppe() == ItemDef.Gruppe.ACCESSOIRE) {
+            text(out, def.text());
+            out.add(plain(Component.text("Accessoire aus Sashas Atelier · Rechtsklick setzt es auf", GRAU)));
+        } else if (def.gruppe() == ItemDef.Gruppe.GETRAENK) {
+            text(out, def.text());
+            for (String z : zusatz.apply(def)) out.add(plain(Component.text(z, GOLD)));
+            out.add(plain(Component.text("Aus dem Café Gemächlich · Rechtsklick halten zum Trinken", GRAU)));
         } else if (!def.text().isBlank()) {
-            out.add(plain(Component.text(def.text(), GRAU)));
+            text(out, def.text());
         }
         if (def.preis() > 0) {
             out.add(plain(Component.text("Wert: " + Eicheln.format(def.preis()) + " Eicheln", GOLD)));
         }
         return out;
+    }
+
+    /** Eine Beschreibung, umbrochen auf handliche Zeilen (Java bricht Tooltips nicht selbst um). */
+    private static void text(List<Component> out, String text) {
+        for (String z : umbrechen(text, ZEILE)) out.add(plain(Component.text(z, GRAU)));
+    }
+
+    /** Bricht an Leerzeichen um, sobald eine Zeile länger als {@code breite} Zeichen würde. */
+    public static List<String> umbrechen(String text, int breite) {
+        List<String> zeilen = new ArrayList<>();
+        StringBuilder z = new StringBuilder();
+        for (String wort : text.trim().split("\\s+")) {
+            if (wort.isEmpty()) continue;
+            if (!z.isEmpty() && z.length() + 1 + wort.length() > breite) {
+                zeilen.add(z.toString());
+                z.setLength(0);
+            }
+            if (!z.isEmpty()) z.append(' ');
+            z.append(wort);
+        }
+        if (!z.isEmpty()) zeilen.add(z.toString());
+        return zeilen;
     }
 
     static Component plain(Component c) {

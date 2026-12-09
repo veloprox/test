@@ -161,3 +161,14 @@ zara:
   schmal: true
   dialog: zara.gruss
   erstes-treffen: zara.kennenlernen
+
+elio:
+  name: Elio
+  art: Faultier
+  farbe: "#6f8a5b"
+  stimme: tief
+  tonhoehe: 0.85
+  tempo: 0.6
+  skin: pfotenhain:entity/npc/elio
+  dialog: elio.gruss
+  erstes-treffen: elio.kennenlernen

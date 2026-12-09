@@ -15,6 +15,8 @@ public final class NpcRegistry {
 
     private final File file;
     private final Map<String, NpcDefinition> npcs = new LinkedHashMap<>();
+    /** Feste Plätze, z. B. in den Häusern der Lindengasse: Sie gelten vor der Position aus npcs.yml. */
+    private final Map<String, NpcDefinition.NpcPosition> fest = new LinkedHashMap<>();
 
     public NpcRegistry(File file) {
         this.file = file;
@@ -36,8 +38,19 @@ public final class NpcRegistry {
                     s.getString("farbe", "#e07b39"), s.getString("stimme", "mittel"), (float) s.getDouble("tonhoehe", 1.0),
                     (float) s.getDouble("tempo", 1.0),
                     s.getString("skin", ""), s.getBoolean("schmal", false), s.getString("dialog", id + ".gruss"),
-                    s.getString("erstes-treffen", ""), pos));
+                    s.getString("erstes-treffen", ""), fest.getOrDefault(id, pos)));
         }
+    }
+
+    /** Gibt einer Figur einen festen Platz (nur im Speicher, npcs.yml bleibt, wie sie ist). */
+    public void festerPlatz(String id, NpcDefinition.NpcPosition pos) {
+        fest.put(id, pos);
+        npcs.computeIfPresent(id, (k, d) -> d.withPosition(pos));
+    }
+
+    /** Hat die Figur einen festen Platz (dann ändert /pfote npc setzen nichts)? */
+    public boolean hatFestenPlatz(String id) {
+        return fest.containsKey(id);
     }
 
     public Optional<NpcDefinition> get(String id) {

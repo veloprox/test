@@ -76,6 +76,8 @@ public final class FossilService implements Runnable, Listener {
     private final NamespacedKey marke;
     private final Map<String, UUID> anzeigen = new HashMap<>();
     private long ticks;
+    /** Wer gerade eine Spürnase hat (Pfirsich-Eistee aus dem Café): Grabstellen funkeln für diese Person. */
+    private java.util.function.Predicate<Player> spuernase = p -> false;
 
     public FossilService(Plugin plugin, StadtService staedte, ItemCatalog catalog, ItemFactory items, Fang fang,
                          Platform platform, Supplier<LocalDate> heute, ToIntFunction<Stadt> proTag) {
@@ -90,6 +92,10 @@ public final class FossilService implements Runnable, Listener {
         this.marke = new NamespacedKey(plugin, "grabstelle");
     }
 
+    public void spuernase(java.util.function.Predicate<Player> p) {
+        this.spuernase = p == null ? x -> false : p;
+    }
+
     /** Läuft alle 10 Ticks. */
     @Override
     public void run() {
@@ -102,10 +108,12 @@ public final class FossilService implements Runnable, Listener {
         for (Player p : welt.getPlayers()) {
             Optional<StadtService.Lage> lage = staedte.lage(p.getLocation());
             if (lage.isEmpty() || lage.get().stadt() == null || !lage.get().stadt().gebaut()) continue;
+            boolean funkeln = ticks % 20 == 0 && spuernase.test(p);
             for (Stelle s : stellen(lage.get(), tag)) {
                 if (s.boden().getLocation().distanceSquared(p.getLocation()) > 40 * 40) continue;
                 sichtbar.putIfAbsent(s.key(), s);
                 if (platform.isBedrock(p)) bedrock.computeIfAbsent(s.key(), k -> new HashSet<>()).add(p);
+                if (funkeln) funkeln(p, s.boden().getLocation().add(0.5, 1.3, 0.5));
             }
         }
         for (Stelle s : sichtbar.values()) {
@@ -124,6 +132,11 @@ public final class FossilService implements Runnable, Listener {
             if (ent != null) ent.remove();
             it.remove();
         }
+    }
+
+    /** Glitzer nur für diese Person, auch von weiter weg sichtbar. */
+    static void funkeln(Player p, Location ort) {
+        p.spawnParticle(Particle.END_ROD, ort, 3, 0.18, 0.35, 0.18, 0.004, null, true);
     }
 
     /** Die heute noch nicht ausgegrabenen Stellen in der Stadt dieser Lage. */

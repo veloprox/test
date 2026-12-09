@@ -55,33 +55,44 @@ import java.util.function.Predicate;
 /**
  * Grundstücksschutz in der Stadtwelt: Bauen, Graben, Truhen und Rahmen nur für Besitzer, Freunde
  * und die Verwaltung. Gäste dürfen herumlaufen, Türen öffnen, angeln und Insekten fangen.
+ * In der Lindengasse, die allen gehört, verändert nur die Verwaltung etwas.
  */
 public final class StadtSchutz implements Listener {
 
     private static final TextColor HINWEIS = TextColor.color(0xC9A27E);
 
     private final StadtService staedte;
+    private final Predicate<org.bukkit.World> gasse;
     private final Predicate<Entity> eigeneFigur;
     private final Predicate<Block> oeffentlich;
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
 
     /**
+     * @param gasse       die Welt der Lindengasse
      * @param eigeneFigur Figuren und Insekten des Plugins, die nicht geschützt werden müssen
      * @param oeffentlich Blöcke, die alle anklicken dürfen (Stadttafel, Spendenkasse)
      */
-    public StadtSchutz(StadtService staedte, Predicate<Entity> eigeneFigur, Predicate<Block> oeffentlich) {
+    public StadtSchutz(StadtService staedte, Predicate<org.bukkit.World> gasse, Predicate<Entity> eigeneFigur,
+                       Predicate<Block> oeffentlich) {
         this.staedte = staedte;
+        this.gasse = gasse;
         this.eigeneFigur = eigeneFigur;
         this.oeffentlich = oeffentlich;
     }
 
+    private boolean darf(Player p, Location l) {
+        return gasse.test(l.getWorld()) ? p.hasPermission(StadtService.ADMIN) : staedte.darfBauen(p, l);
+    }
+
     private boolean erlaubt(Player p, Location l) {
-        if (staedte.darfBauen(p, l)) return true;
+        if (darf(p, l)) return true;
         long jetzt = System.currentTimeMillis();
         Long vorher = letzterHinweis.get(p.getUniqueId());
         if (vorher == null || jetzt - vorher > 2500) {
             letzterHinweis.put(p.getUniqueId(), jetzt);
-            if (staedte.aufGrundstueck(l)) {
+            if (gasse.test(l.getWorld())) {
+                p.sendActionBar(Component.text("Die Lindengasse gehört allen. Hier bleibt alles, wie es ist.", HINWEIS));
+            } else if (staedte.aufGrundstueck(l)) {
                 p.sendActionBar(Component.text("Das ist das Grundstück eines Nachbarn. Hier bleibt alles, wie es ist.", HINWEIS));
             } else {
                 String wer = staedte.stadtBei(l).map(s -> s.besitzerName() + " und Freunde").orElse("die Verwaltung");
@@ -92,7 +103,7 @@ public final class StadtSchutz implements Listener {
     }
 
     private boolean stadtwelt(Location l) {
-        return l != null && staedte.istStadtwelt(l.getWorld());
+        return l != null && (staedte.istStadtwelt(l.getWorld()) || gasse.test(l.getWorld()));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -123,9 +134,9 @@ public final class StadtSchutz implements Listener {
             if (b.getType() == Material.FARMLAND) e.setUseInteractedBlock(Event.Result.DENY);
             return;
         }
-        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || staedte.darfBauen(e.getPlayer(), b.getLocation())) return;
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || darf(e.getPlayer(), b.getLocation())) return;
         if (oeffentlich.test(b)) return;
-        boolean luke = Tag.WOODEN_TRAPDOORS.isTagged(b.getType()) && staedte.imInnenraum(b.getLocation());
+        boolean luke = Tag.WOODEN_TRAPDOORS.isTagged(b.getType()) && !gasse.test(b.getWorld()) && staedte.imInnenraum(b.getLocation());
         if (!luke && fuerGaesteGesperrt(b)) {
             e.setUseInteractedBlock(Event.Result.DENY);
             erlaubt(e.getPlayer(), b.getLocation());

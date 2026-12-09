@@ -7,7 +7,12 @@
 #   preis  Preis in Momos Möbelecke und im Katalog. Kiko kauft für ein Viertel an.
 #   text   Beschreibung im Tooltip
 #   aktion optional, was ein Rechtsklick macht: uhr (zeigt die Uhrzeit), globus (dreht sich und zeigt
-#          auf eine Stadt zum Besuchen), buch (ein Buch aus der Liste „buecher“ herausziehen)
+#          auf eine Stadt zum Besuchen), buch (ein Buch aus der Liste „buecher“ herausziehen),
+#          bienen (Bienenkasten: sammelt Honig aus den Blüten ringsum, siehe docs/STADT.md)
+#
+# Ein Set mit „laden: <id>“ gibt es nicht in Momos Möbelecke, sondern nur in diesem Laden aus
+# laden.yml (oder als Geschenk). Wer ein Stück einmal hatte, kann es trotzdem bei Momo nachbestellen.
+# „laden: schatz“ heißt: nur aus Zaras Schatztruhen (Schatzkarten, siehe docs/STADT.md).
 #
 # Größe, Sitzplätze, Licht, Ablageflächen und die Bedrock-Darstellung stehen im Modell und kommen
 # beim Bauen der Pakete nach moebel-modelle.json (python -m tools.pack.build).
@@ -37,6 +42,14 @@ sets:
   wand_decke:
     name: Wand und Decke
     text: "Bilder, Uhren und Lichter für Wände und Decken."
+  imkerei:
+    name: Imkerei
+    text: "Von Wilma aus der Lindengasse: alles für Bienen und Honig."
+    laden: wilma
+  fernweh:
+    name: Fernweh
+    text: "Aus Zaras Schatztruhen: Dinge, die nach Reisen duften."
+    laden: schatz
 
 moebel:
   # ---- Kirschgarten ----------------------------------------------------------------------------
@@ -332,6 +345,74 @@ moebel:
     set: wand_decke
     preis: 2000
     text: "Eine grüne Emaillelampe für die Decke."
+
+  # ---- Imkerei (nur bei Wilma) ------------------------------------------------------------------
+  bienenkasten:
+    nr: 40
+    name: Bienenkasten
+    genus: m
+    set: imkerei
+    preis: 3000
+    text: "Fleißige Bienen. Je mehr Blüten ringsum, desto mehr Honig."
+    aktion: bienen
+  bienentraenke:
+    nr: 41
+    name: Bienentränke
+    genus: f
+    set: imkerei
+    preis: 900
+    text: "Wasser mit Korken zum Landen. Auch Bienen haben mal Durst."
+  wabenlampe:
+    nr: 42
+    name: Wabenlampe
+    genus: f
+    set: imkerei
+    preis: 2400
+    text: "Leuchtet warm wie Honig in der Sonne. Ein Dank von Wilma."
+
+  # ---- Fernweh (nur aus Zaras Schatztruhen, siehe docs/STADT.md) ------------------------------
+  kofferstapel:
+    nr: 43
+    name: Kofferstapel
+    genus: m
+    set: fernweh
+    preis: 2600
+    text: "Drei Koffer voller Aufkleber. Wohin wohl als Nächstes?"
+  fernrohr:
+    nr: 44
+    name: Fernrohr
+    genus: n
+    set: fernweh
+    preis: 3200
+    text: "Zeigt Wolken, Vögel und ganz hinten das Meer."
+  weltkarte:
+    nr: 45
+    name: Weltkarte
+    genus: f
+    set: fernweh
+    preis: 2800
+    text: "Eine Welt, die es so nicht gibt. Noch nicht."
+  seekiste:
+    nr: 46
+    name: Seekiste
+    genus: f
+    set: fernweh
+    preis: 3000
+    text: "Riecht nach Salz und Abenteuer. Innen: Socken."
+  kompassteppich:
+    nr: 47
+    name: Kompassteppich
+    genus: m
+    set: fernweh
+    preis: 2400
+    text: "Norden ist da, wo die rote Spitze hinzeigt."
+  lampion:
+    nr: 48
+    name: Lampion
+    genus: m
+    set: fernweh
+    preis: 1800
+    text: "Papier, Sterne und warmes Licht für laue Abende."
 
 # Bücher in Regal und Stapel (aktion: buch): Rechtsklick zieht eins davon heraus.
 buecher:

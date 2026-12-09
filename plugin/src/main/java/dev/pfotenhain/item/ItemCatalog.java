@@ -24,6 +24,10 @@ public final class ItemCatalog {
         c.readItems(itemsYml.getConfigurationSection("fossilien"), ItemDef.Gruppe.FOSSIL, problems);
         c.readItems(itemsYml.getConfigurationSection("kram"), ItemDef.Gruppe.KRAM, problems);
         c.readItems(itemsYml.getConfigurationSection("werkzeug"), ItemDef.Gruppe.WERKZEUG, problems);
+        c.readItems(itemsYml.getConfigurationSection("essen"), ItemDef.Gruppe.ESSEN, problems);
+        c.readItems(itemsYml.getConfigurationSection("getraenke"), ItemDef.Gruppe.GETRAENK, problems);
+        c.readItems(itemsYml.getConfigurationSection("kurios"), ItemDef.Gruppe.KURIOS, problems);
+        c.readItems(itemsYml.getConfigurationSection("accessoires"), ItemDef.Gruppe.ACCESSOIRE, problems);
         c.readItems(itemsYml.getConfigurationSection("gui"), ItemDef.Gruppe.GUI, problems);
         return c;
     }
@@ -95,8 +99,10 @@ public final class ItemCatalog {
             ConfigurationSection s = sec.getConfigurationSection(id);
             if (s == null) continue;
             if (items.containsKey(id)) problems.add("doppelte ID " + id);
+            // Was man aufsetzt, stapelt sich nicht (Bedrock kann keine stapelbaren Kleidungsstücke)
+            int stapel = gruppe == ItemDef.Gruppe.ACCESSOIRE ? 1 : Math.max(1, Math.min(99, s.getInt("stapel", 16)));
             items.put(id, new ItemDef(id, s.getString("name", id), Genus.of(s.getString("genus")), gruppe,
-                    s.getInt("preis", 0), Math.max(1, Math.min(99, s.getInt("stapel", 16))), s.getString("text", "")));
+                    s.getInt("preis", 0), stapel, s.getString("text", "")));
         }
     }
 

@@ -99,6 +99,8 @@ public final class BerichtService implements Runnable, Listener {
     private BiConsumer<Stadt, Integer> bestnote = (s, p) -> { };
     private Consumer<Stadt> neu = s -> { };
     private long ticks;
+    /** Wer gerade eine Spürnase hat (Pfirsich-Eistee aus dem Café): Treibgut funkelt für diese Person. */
+    private java.util.function.Predicate<Player> spuernase = p -> false;
 
     public BerichtService(Plugin plugin, StadtService staedte, ProjektService projekte, ItemFactory items, Platform platform,
                           Geldbeutel beutel, Supplier<LocalDate> spieltag, int treibgutHoechstens) {
@@ -133,6 +135,10 @@ public final class BerichtService implements Runnable, Listener {
     /** Wird nach jedem neuen Bericht aufgerufen (z. B. für die Stadttafel). */
     public void beiNeuemBericht(Consumer<Stadt> r) {
         this.neu = r;
+    }
+
+    public void spuernase(java.util.function.Predicate<Player> p) {
+        this.spuernase = p == null ? x -> false : p;
     }
 
     /** Jede Sekunde: Treibgut, Wildblumen und Bericht für Städte, in denen gerade jemand ist. */
@@ -194,6 +200,7 @@ public final class BerichtService implements Runnable, Listener {
             if (liste.isEmpty()) continue;
             StadtLayout l = staedte.layout(s);
             boolean bedrock = platform.isBedrock(p);
+            boolean funkeln = spuernase.test(p); // läuft jede Sekunde
             for (Treibgut t : liste) {
                 int wx = s.zelle().mitteX() + t.x();
                 int wz = s.zelle().mitteZ() + t.z();
@@ -212,6 +219,10 @@ public final class BerichtService implements Runnable, Listener {
                 sichtbar.add(key);
                 anzeigen.computeIfAbsent(key, k -> anzeige(grund, t, k));
                 if (bedrock && ticks % 40 == 0 && oben.getType().isAir()) p.sendBlockChange(oben.getLocation(), BEDROCK_TREIBGUT);
+                if (funkeln) {
+                    p.spawnParticle(org.bukkit.Particle.END_ROD, oben.getLocation().add(0.5, 0.35, 0.5), 3, 0.18, 0.3, 0.18, 0.004,
+                            null, true);
+                }
             }
         }
         Iterator<Map.Entry<String, UUID>> it = anzeigen.entrySet().iterator();

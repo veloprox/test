@@ -33,6 +33,12 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Aufstellregeln, Einrichtung pro Stadt, Belegung der Blöcke, Vorschau,
                         Darstellung (Java: Item-Display, Bedrock: Notenblock-Träger), Möbelkatalog
                         zum Nachbestellen und Momos Möbelecke
+    gasse/              die Lindengasse: Welt-Generator, Layout, Baupläne der Häuser (lindengasse.yml),
+                        Bauen nur bei geändertem Plan, Aushänge auf Schildern, wer wann da ist
+    imkerei/            Wilmas Imkerei: Bienenkästen, Honigsorten, Ertrag, Wochenbestellung
+    schatz/             Zaras Schatzkarten: Kreuz, kalt und warm, Kartenbild, Grabung und Truhe
+    atelier/            Sashas Porträts als Karten mit fertigem Bild (die Accessoires sind Gegenstände)
+    cafe/               Elios Café: Karte (cafe.yml), Wirkungen, Stempelkarte, das Übliche
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
     natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
@@ -41,7 +47,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     spieler/            Spielstand pro Spieler (plugins/Pfotenhain/spieler/<uuid>.yml)
     gui/                Truhen-Menüs (gehen auch auf Bedrock)
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
-                        briefe.yml, feste.yml, projekte.yml, moebel.yml,
+                        briefe.yml, feste.yml, projekte.yml, moebel.yml, lindengasse.yml, cafe.yml,
+                        portraets/ (die Bilder der Porträts),
                         Datapack (Jahreszeiten-Biome), geyser/pfotenhain_items.json und
                         pfotenhain_moebel.json, moebel-modelle.json, hud-layout.json,
                         klang-manifest.json und inhalte-fassungen.txt (alles ab den Geyser-Dateien
@@ -51,7 +58,8 @@ resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skin
 tools/music/            Komponist und Klang-Synthese (Python)
 tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Dorf, bewohner_skins.py:
                         Nachbarn), Möbel (moebel.py: Modelle aus Quadern für Java und Bedrock),
-                        Pakete (Python)
+                        Accessoires (accessoires.py), Porträts (portraets.py), Pakete (Python)
+tools/lindengasse.py    schreibt die Baupläne der Lindengasse (lindengasse.yml)
 tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
 dist/                   Ausgabe: Pakete und Vorschauen (nicht im Git)
 ```
@@ -73,7 +81,8 @@ pip install -r tools/requirements.txt
 | Schritt | Befehl | Ergebnis |
 |---|---|---|
 | Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json` |
-| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Möbelmodelle, `moebel-modelle.json`, Datapack, Geyser-Zuordnungen, `docs/bilder/moebel.png`, `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
+| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Möbel- und Accessoire-Modelle, Porträts, `moebel-modelle.json`, Datapack, Geyser-Zuordnungen, die Bilder in `docs/bilder/` (Möbel, Gegenstände, Accessoires, Porträts, Nachbarn), `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
+| Lindengasse | `python tools/lindengasse.py` | `plugin/src/main/resources/lindengasse.yml` (überschreibt Änderungen von Hand) |
 | Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox in `dist/vorschau/`, `hud-golden.json` |
 | Hörseite | `python -m tools.pack.hoerseite` | Webseite mit allen Stücken, Jingles, Ambiente und der Dialogbox zum Ausprobieren in `dist/hoerseite/` |
 | Frühere Fassungen | `python tools/inhalte_fassungen.py` | `plugin/src/main/resources/inhalte-fassungen.txt` (vor jedem Release, siehe unten) |
@@ -181,9 +190,9 @@ der Golden-Test fehl.
   Treibgut liegt nur auf trockenem Strand und direkt am Fluss, ist am selben Tag für alle gleich, hält
   Abstand und häuft sich nie über die Grenze. Wegweiser-Zeilen passen auf ein Schild, und die
   Blickrichtung beim Abstecken dreht die Vorderseite zur Gründer:in.
-- **Möbelkatalog**: 39 Möbel mit lückenlosen Nummern in acht Sets, Namen, Texte und Preise in den
+- **Möbelkatalog**: 48 Möbel mit lückenlosen Nummern in zehn Sets, Namen, Texte und Preise in den
   Grenzen der Menüs, Ankauf ein Viertel, Sitze nur auf Bodenmöbeln, jede Art kommt vor. Uhren, Globus
-  und Bücher gehören zu den richtigen Möbeln, Buchtitel sind kurz und einmalig. Jede der sechs Lampen
+  und Bücher gehören zu den richtigen Möbeln, Buchtitel sind kurz und einmalig. Jede der acht Lampen
   hat ein Aus-Modell und eine Lichtzelle ohne Barriere, die beim Schalten wechselt. Jeder
   Notenblock-Träger steht genau einmal in der Geyser-Zuordnung, und dort steht nichts zu viel. Momos
   Möbelecke zeigt acht Möbel am Tag, für alle gleich. Kaputte Einträge in `moebel.yml` und
@@ -199,6 +208,28 @@ der Golden-Test fehl.
   Möbelkatalog des Spielers übersteht Speichern und Laden. Im Menü stehen die Möbel mittig, und eine
   Bestellung kostet Preis mal Menge plus einmal Porto. Möbel von Nachbarn zählen nicht zur Grenze
   der Stadt und behalten ihren Nachbarn beim Drehen, Schalten und Speichern.
+- **Lindengasse**: Jeder Bauplatz hat sein Haus, die Plätze liegen in der Gasse und mit Abstand
+  zueinander, jedes Haus passt auf seinen Platz und schaut zur Gasse. Alle Blöcke und Zustände gibt
+  es, Angehängtes (Laternen, Schilder) hat Halt, die Figuren stehen frei und sind von der Gasse aus
+  erreichbar. Schilder haben ihre Texte, das Schwarze Brett seine Aushänge, der Brunnen fließt, und
+  der Fingerabdruck eines Hauses ändert sich mit dem Plan. Schreibt eine Karte, zwei schräge
+  Ansichten und jedes Haus einzeln nach `plugin/build/lindengasse/`.
+- **Anwesenheit**: Zara kommt an genau zwei Tagen pro Woche, nie an zwei Tagen hintereinander, die
+  Tage wechseln, und die Schilder sagen, wann sie wiederkommt. Elio döst von 13 bis halb drei.
+- **Imkerei**: Blüten nach Farbe, die Sorte nach der Hauptfarbe, mehr Blüten mehr Kraft, Ertrag nach
+  Jahreszeit und Regen, der Kasten füllt sich über Nacht bis drei Gläser, im Winter und ohne Blüten
+  ruht er, nach langer Pause holt er höchstens zwei Wochen nach. Wilmas Bestellung gilt die ganze
+  Woche, Texte und Lohn passen, jede Sorte gibt es in `items.yml`.
+- **Schatzkarten**: kalt bis glühend, wärmer oder kälter, Karte und Stadt liegen übereinander, der
+  Pfeil zeigt richtig. Das Kreuz liegt auf ebener Wiese oder am Strand und weicht aus, wenn dort
+  gebaut wurde; ein Block daneben trifft auch. Die erste Truhe hat sicher ein Möbel, die Beute
+  verteilt sich fair, und wer alles hat, bekommt Eicheln und Fundstücke. Das Kartenbild hat Kreuz,
+  Rand und Haus, wird nach dem Ausgraben blass und kommt ohne unbekannte Schriftzeichen aus.
+- **Atelier und Café**: Jeder Nachbar hat ein Porträt, der Preis passt zum Dialog. Jedes Getränk aus
+  `items.yml` steht auf Elios Karte und umgekehrt, jede Jahreszeit hat etwas, jede Wirkung kommt vor.
+  Stempelkarte, das Übliche, Restzeit, Tooltip, die Tafel vor dem Café (auch lange Namen), Elios
+  Brief mit `{getraenk}`, und kein Laden verkauft Getränke. Gegenstände, die nicht zu 64 stapeln,
+  tragen ihre Stapelgröße in der Geyser-Zuordnung, Getränke sind dort trinkbar.
 - **Abgleich bei Updates**: Entscheidungstabelle, unveränderte Dateien werden ersetzt und geänderte
   behalten, frühere Fassungen werden auch ohne `inhalte-stand.txt` erkannt, `config.yml` bekommt
   fehlende Einstellungen mit Kommentaren, ohne dass ein Wert des Admins angefasst wird,
@@ -327,7 +358,31 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   erkannt) bekommen deshalb pro Möbelzelle per `sendMultiBlockChange` einen Notenblock-Zustand mit
   Instrument, Note und `powered`, den es in der Welt so kaum gibt. Die Geyser-Zuordnung
   `pfotenhain_moebel.json` (`only_override_states: true`) macht daraus eigene Bedrock-Blöcke mit der
-  Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 268 Zustände für 39 Möbel
+  Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 332 Zustände für 48 Möbel
   in vier Drehungen, Lampenzellen doppelt (an und aus). Die Blöcke werden geschickt, wenn ein Chunk beim
   Spieler ankommt, nach jeder Änderung und alle zehn Sekunden in der Nähe, falls der Server einen
   Block neu geschickt hat. Die `Interaction`s übersetzt Geyser, darüber klicken Bedrock-Spieler.
+- **Lindengasse**: Der `LindengasseGenerator` erzeugt Gelände, Bach, Gasse, Platz, Linden,
+  Laternen und Bänke nach dem `LindengasseLayout`, mit demselben Jahreszeiten-Biom wie die Stadtwelt
+  (also ohne Spawns). Die Häuser baut der `LindengasseService` danach aus `lindengasse.yml`: Jeder
+  Plan wird zur Gasse gedreht, sein Fingerabdruck (Bau-Fassung, Platz, gedrehter Plan, Schilder)
+  steht in `lindengasse-stand.yml`, und nur Häuser mit neuem Fingerabdruck werden geräumt und neu
+  gebaut, eins nach dem anderen, sobald ihre Chunks geladen sind. Schilder mit den Zeichen `1` bis `5` sind Aushänge, deren Text
+  andere Dienste liefern (`aushang(haus, zeichen, text)`); sie werden alle fünf Sekunden in geladenen
+  Chunks aufgefrischt. Die Figuren der Gasse haben einen festen Platz aus dem Plan (`@`).
+- **Schatzkarten und Porträts**: echte Minecraft-Karten (`MapView`) ohne Weltdarstellung, gesperrt
+  und mit eigenem `MapRenderer`: die Zeichnung der Stadt (`KartenBild`, nur neu gemalt, wenn das
+  Kreuz wandert oder der Schatz gehoben ist) und bei
+  Schatzkarten ein Pfeil für die eigene Position. Welche Karten-ID was zeigt, steht in
+  `schatzkarten.yml` bzw. `portraets.yml`; beim Start bekommen alle Karten ihre Renderer zurück, auch
+  die in Bilderrahmen. Die Porträts sind fertige Bilder aus `portraets/<id>.png`
+  (`tools/pack/portraets.py` malt sie aus den Skins der Nachbarn).
+- **Accessoires**: auf Java ein Gegenstand mit der Komponente `equippable` (Kopf) und einem
+  Item-Modell, das je nach Anzeige wechselt (auf dem Kopf ein 3D-Modell, sonst ein mittiges fürs
+  Inventar). Auf Bedrock ein Attachable mit eigener Geometrie und Animation; die Geyser-Zuordnung
+  setzt `minecraft:equippable`.
+- **Café**: Getränke haben die Komponente `consumable` (Trinken, 1,6 Sekunden, ohne Sättigung).
+  Beim Trinken (`PlayerItemConsumeEvent`) merkt sich der `CafeService` Getränk und Ablaufzeit im
+  Spielstand; andere Dienste fragen `wirkt(Spieler, Wirkung)` ab. Laufen, Springen und Sehen im
+  Dunkeln sind Minecraft-Effekte, als `ambient` markiert, damit der Dienst nur seine eigenen
+  wegnimmt. Die Restzeit zeigt eine Boss-Leiste, jede Sekunde aufgefrischt.

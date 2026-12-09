@@ -1,5 +1,5 @@
 """Pixel-Bilder (16×16) für alle Gegenstände von Pfotenhain: Fische, Insekten, Fossilien, Kram,
-Werkzeug und Menü-Symbole. Alles wird hier prozedural gezeichnet, es gibt keine fremden Grafiken.
+Werkzeug, Leckereien, Getränke, Fundstücke und Menü-Symbole. Alles wird hier prozedural gezeichnet, es gibt keine fremden Grafiken.
 
     python -m tools.pack.items            # nur Bilder + Vorschau (docs/bilder/gegenstaende.png)
 
@@ -998,6 +998,303 @@ def sack_free_lump():
     return s
 
 
+# ---- Leckereien -------------------------------------------------------------------------------
+def honigglas(honig: Color, tuch: Color, muster: str = "karo") -> Sprite:
+    """Ein Honigglas mit Stofftuch über dem Deckel, Schnur und kleinem Etikett."""
+    s = Sprite()
+    glas = c("#dfe9ea")
+    s.poly([(4, 6), (12, 6), (12.6, 7.2), (12.6, 13.6), (11.6, 14.6), (4.4, 14.6), (3.4, 13.6), (3.4, 7.2)], glas)
+    s.poly([(4.5, 7.6), (11.5, 7.6), (11.6, 13.4), (11, 14), (5, 14), (4.4, 13.4)], honig)
+    s.rect(5, 8, 5, 12, light(honig, 0.35))                         # Glanz im Glas
+    s.set(6, 8, light(honig, 0.5), keep=True)
+    s.rect(10, 9, 11, 13, dark(honig, 0.12))                        # Schatten
+    s.rect(5, 10, 10, 12, c("#f6eedb"))                             # Etikett
+    s.line(6, 11, 9, 11, dark(honig, 0.15), keep=True)
+    s.set(10, 10, c("#e6d6b0"), keep=True)
+    # Tuch über dem Deckel, unten gezackt
+    for x in range(3, 14):
+        for y in range(2, 6 + (x % 2)):
+            dunkler = muster == "karo" and ((x // 2) + (y // 2)) % 2 == 0
+            s.set(x, y, dark(tuch, 0.22) if dunkler else tuch)
+    s.rect(4, 1, 12, 1, light(tuch, 0.15))
+    s.line(3, 5, 13, 5, c("#d8c8a8"), keep=True)                    # Schnur
+    s.set(13, 6, c("#d8c8a8"), keep=True)
+    s.set(14, 7, c("#d8c8a8"), keep=True)
+    return s
+
+
+def draw_essen():
+    out = {}
+    out["wiesenhonig"] = honigglas(c("#e8a52a"), c("#6aa84f"))
+    out["loewenzahnhonig"] = honigglas(c("#f4c534"), c("#f08a3c"))
+    out["kirschbluetenhonig"] = honigglas(c("#f2d3a2"), c("#f3a6c2"), muster="glatt")
+    out["fliederhonig"] = honigglas(c("#e2ad4e"), c("#a98bd8"))
+    out["rosenhonig"] = honigglas(c("#d8812c"), c("#d6504a"))
+    out["waldhonig"] = honigglas(c("#7a4318"), c("#3f6b3a"), muster="glatt")
+    return {k: finish(v) for k, v in out.items()}
+
+
+# ---- Getränke aus Elios Café Gemächlich --------------------------------------------------------
+def dampf(img: Image.Image, pts, alpha=150) -> Image.Image:
+    """Halb durchsichtige Dampfwölkchen ohne Umrandung (nach finish)."""
+    for x, y in pts:
+        img.putpixel((x, y), (250, 246, 240, alpha))
+    return img
+
+
+def draw_getraenke():
+    out, nachher = {}, {}
+
+    # Espresso: kleine weiße Tasse auf der Untertasse, dunkle Crema
+    s = Sprite()
+    porzellan = c("#f7f1e6")
+    s.ellipse(7.5, 13.2, 6.3, 1.45, c("#e6dccb"))
+    s.poly([(4.2, 8), (11.0, 8), (10.3, 12.6), (4.9, 12.6)], porzellan)
+    s.dots([(11, 9), (12, 9), (12, 10), (11, 11)], porzellan, keep=False)
+    s.line(5, 8, 10, 8, c("#6b4226"), keep=True)                   # Kaffee mit Crema in der Mitte
+    s.line(6, 8, 9, 8, c("#b07a48"), keep=True)
+    s.line(5, 10, 9, 10, c("#ece2d2"), keep=True)
+    out["espresso"] = s
+    nachher["espresso"] = [(6, 6), (7, 5), (7, 4), (9, 6), (9, 5), (10, 4)]
+
+    # Lindenblütentee: Teetasse mit grünem Rand, goldener Tee, eine Lindenblüte und ein Herzblatt
+    s = Sprite()
+    s.ellipse(7.5, 13.4, 6.8, 1.5, c("#efe8da"))
+    s.poly([(3, 7.6), (12, 7.6), (11.2, 11.4), (9.9, 12.6), (5.1, 12.6), (3.8, 11.4)], c("#fbf7ee"))
+    s.dots([(12, 8), (13, 8), (13, 9), (12, 10)], c("#fbf7ee"), keep=False)
+    s.line(4, 9, 11, 9, c("#8fbf74"), keep=True)
+    s.ellipse(7.5, 8.0, 4.2, 0.85, c("#e2c160"))
+    s.dots([(7, 8), (9, 8)], c("#fff3b0"))
+    s.dots([(8, 8)], c("#f2d266"))
+    blatt = c("#7fae5a")
+    s.dots([(1, 11), (2, 11), (1, 12), (2, 12), (3, 12), (2, 13)], blatt, keep=False)
+    s.set(2, 12, dark(blatt, 0.2), keep=True)
+    out["lindenbluetentee"] = s
+    nachher["lindenbluetentee"] = [(6, 5), (6, 4), (7, 3), (9, 5), (10, 4)]
+
+    # Honigmilch: hoher Becher, Milchschaum, Honig läuft am Rand herunter, ein Honiglöffel
+    s = Sprite()
+    becher, honig = c("#f2e3c6"), c("#e8a52a")
+    s.rect(4, 6, 10, 14, becher)
+    s.dots([(11, 8), (12, 8), (12, 9), (12, 10), (12, 11), (11, 11)], becher, keep=False)
+    s.ellipse(7.5, 6.3, 3.6, 0.95, c("#fffaf0"))
+    s.dots([(4, 6), (5, 6), (4, 7), (4, 8), (4, 9), (9, 6), (10, 6), (10, 7)], honig)
+    s.set(4, 10, dark(honig, 0.1), keep=True)
+    s.line(9, 5, 11, 1, c("#b07a40"), keep=True)
+    s.ellipse(11.6, 1.4, 1.2, 1.1, c("#d79a3a"))
+    s.line(5, 12, 9, 12, c("#e6d2ad"), keep=True)
+    out["honigmilch"] = s
+    nachher["honigmilch"] = [(6, 4), (6, 3), (7, 2)]
+
+    # Geduldstee: salbeigrüner Tonbecher mit Teebeutel, auf dem Anhänger ein Blatt
+    s = Sprite()
+    ton = c("#7f9e6a")
+    s.poly([(3.6, 6), (11.4, 6), (11.2, 13.6), (10.4, 14.4), (4.6, 14.4), (3.8, 13.6)], ton)
+    s.dots([(12, 8), (13, 8), (13, 9), (13, 10), (12, 11)], ton, keep=False)
+    s.ellipse(7.5, 6.4, 3.7, 0.9, c("#b98a3e"))
+    s.line(6, 6, 5, 3, c("#efe6d2"), keep=True)
+    s.rect(3, 1, 5, 3, c("#f1e2b8"))
+    s.set(4, 2, c("#5f8f46"), keep=True)
+    s.dots([(5, 10), (7, 10), (9, 10)], light(ton, 0.35))
+    out["geduldstee"] = s
+    nachher["geduldstee"] = [(8, 4), (9, 3), (9, 2)]
+
+    # Kirschblütenlimo: hohes Glas, rosa Limo mit Bläschen, Strohhalm und Blüte am Rand
+    s = Sprite()
+    s.poly([(4.2, 3.5), (11.8, 3.5), (11.2, 14.5), (4.8, 14.5)], c("#e3f1f3"))
+    s.poly([(4.9, 5.5), (11.1, 5.5), (10.6, 13.9), (5.4, 13.9)], c("#f4a6c4"))
+    s.dots([(6, 8), (9, 7), (7, 11), (10, 10), (8, 13)], c("#fde4ee"))
+    s.line(9, 5, 12, 0, c("#fbfbfb"), keep=True)
+    s.dots([(10, 3), (11, 1)], c("#ff7aa8"))
+    s.dots([(3, 3), (5, 3), (4, 2), (4, 4)], c("#ffc2d9"), keep=False)
+    s.set(4, 3, c("#f7d26a"), keep=True)
+    out["kirschbluetenlimo"] = s
+
+    # Pfirsich-Eistee: hohes Glas mit Eiswürfeln, Pfirsichspalte am Rand
+    s = Sprite()
+    s.poly([(4.2, 3.5), (11.8, 3.5), (11.2, 14.5), (4.8, 14.5)], c("#e3f1f3"))
+    s.poly([(4.9, 5.0), (11.1, 5.0), (10.6, 13.9), (5.4, 13.9)], lambda x, y: mix(c("#f6be7a"), c("#e8873e"), (y - 5) / 9))
+    s.rect(6, 6, 7, 7, c("#f6fbff"))
+    s.rect(9, 8, 10, 9, c("#eef7fb"))
+    s.set(7, 10, c("#f6fbff"), keep=True)
+    s.line(6, 5, 4, 0, c("#7cc4b8"), keep=True)
+    s.ellipse(12.2, 4.0, 1.9, 1.6, c("#f7a86a"))
+    s.dots([(12, 3), (13, 4)], c("#ffd9a8"))
+    out["pfirsicheistee"] = s
+
+    # Kürbis-Chai: Becher zum Mitnehmen mit Deckel und kürbisfarbener Manschette
+    s = Sprite()
+    becher_ = c("#fbf6ea")
+    form = [(3.8, 4.6), (12.2, 4.6), (11.0, 14.6), (5.0, 14.6)]
+    s.poly(form, becher_)
+    manschette = c("#d9822b")
+
+    def innen(x, y, pts=form):
+        hit, j = False, len(pts) - 1
+        for i in range(len(pts)):
+            xi, yi = pts[i]
+            xj, yj = pts[j]
+            if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi:
+                hit = not hit
+            j = i
+        return hit
+    s.fill(lambda x, y: 8 <= y <= 12 and innen(x, y), manschette)
+    s.dots([(7, 9), (8, 9), (8, 10)], c("#f6d9a8"))
+    s.set(8, 8, c("#5f8f46"), keep=True)
+    s.rect(3, 3, 12, 4, c("#7a4a2a"))
+    s.rect(4, 2, 11, 2, c("#8e5a34"))
+    s.set(9, 2, c("#3e2616"), keep=True)
+    out["kuerbis_chai"] = s
+    nachher["kuerbis_chai"] = [(9, 1), (10, 0)]
+
+    # Kakao mit Sahne: roter Becher mit weißen Tupfen und einer hohen Sahnehaube
+    s = Sprite()
+    rot, sahne = c("#c8483a"), c("#fffaf2")
+    s.rect(3, 7, 11, 14, rot)
+    s.dots([(3, 14), (11, 14)], None)
+    s.dots([(12, 8), (13, 8), (13, 9), (13, 10), (13, 11), (12, 11)], rot, keep=False)
+    s.dots([(5, 10), (9, 9), (7, 12), (10, 12), (4, 13)], c("#f6e0da"))
+    s.ellipse(7.0, 6.6, 4.7, 1.5, sahne)
+    s.ellipse(7.0, 4.9, 3.4, 1.3, sahne)
+    s.ellipse(7.3, 3.3, 2.0, 1.0, sahne)
+    s.set(8, 1, sahne)
+    s.dots([(5, 6), (8, 5), (7, 3), (9, 6)], c("#8a5a3a"))
+    out["kakao"] = s
+
+    imgs = {k: finish(v) for k, v in out.items()}
+    for k, pts in nachher.items():
+        dampf(imgs[k], pts)
+    return imgs
+
+
+# ---- Fundstücke aus Zaras Schatztruhen („fast echt“) ------------------------------------------
+def funkeln(img: Image.Image, pts, col=c("#fff6c8")) -> Image.Image:
+    """Einzelne Glitzerpixel ohne Umrandung (nach finish), damit sie wie Funken wirken."""
+    for x, y in pts:
+        img.putpixel((x, y), col)
+    return img
+
+
+def schraeg(cx, cy, winkel, pts):
+    """Punkte (u längs, v quer) einer gedrehten Form in Bildkoordinaten (für Flasche und Stab)."""
+    ca, sa = math.cos(math.radians(winkel)), math.sin(math.radians(winkel))
+    return [(cx + u * ca - v * sa, cy + u * sa + v * ca) for u, v in pts]
+
+
+def draw_kurios():
+    out, funken = {}, {}
+
+    # Krone aus Goldpapier: drei Zacken, aufgeklebte Papier-„Edelsteine“, ein Knick in der Mitte
+    s = Sprite()
+    gold, gold_d = c("#efc64e"), c("#c8962c")
+    s.poly([(1.6, 13.4), (1.6, 3.2), (5, 8.2), (8, 2.2), (11, 8.2), (14.4, 3.2), (14.4, 13.4)], gold)
+    s.rect(2, 10, 13, 12, gold_d)
+    s.line(2, 10, 13, 10, light(gold, 0.25), keep=True)
+    s.line(8, 4, 8, 9, light(gold, 0.35), keep=True)               # Papierknick
+    s.dots([(4, 11), (5, 11)], c("#d8463e"))
+    s.dots([(8, 11)], c("#4a86d8"))
+    s.dots([(11, 11), (12, 11)], c("#4fae5c"))
+    s.dots([(2, 4), (8, 3), (13, 4)], light(gold, 0.5))
+    out["papierkrone"] = s
+    funken["papierkrone"] = [(15, 1)]
+
+    # Goldtaler aus Schokolade: Goldfolie mit Eichel-Prägung, unten rechts aufgerissen
+    s = Sprite()
+    s.ellipse(8, 8, 6.4, 6.4, c("#c99a30"))
+    s.ellipse(8, 8, 5.2, 5.2, c("#ebc350"))
+    eichel = pixmap([".d.", "ddd", "ddd", "lll", "lll", ".l."], {"d": c("#a87a22"), "l": c("#cf9f32")})
+    for y, zeile in enumerate(eichel.px[:6]):
+        for x, col in enumerate(zeile[:3]):
+            if col is not None:
+                s.set(7 + x, 4 + y, col, keep=True)                 # geprägte Eichel
+    s.fill(lambda x, y: (x - 8) ** 2 + (y - 8) ** 2 <= 41 and x + y > 19.2, c("#6e3c22"))
+    s.fill(lambda x, y: (x - 8) ** 2 + (y - 8) ** 2 <= 41 and 18.4 < x + y <= 19.2, c("#f6e6a0"))
+    s.dots([(11, 12), (12, 11)], c("#8a5030"))
+    out["schokotaler"] = s
+    funken["schokotaler"] = [(4, 3)]
+
+    # „Drachenei“: ein bemalter Kiesel mit Schuppenbogen und Tupfen, unten blättert die Farbe ab
+    s = Sprite()
+    lila, gruen, gelb = c("#8a6ac8"), c("#5ab08a"), c("#f2cf5a")
+    s.fill(lambda x, y: ((x - 8) / 4.9) ** 2 + ((y - 8.6) / (6.2 if y < 8.6 else 5.4)) ** 2 <= 1, lila)
+    for i, x0 in enumerate((4, 7, 10)):
+        s.line(x0, 9, x0 + 1, 8, gruen, keep=True)
+        s.line(x0 + 1, 8, x0 + 2, 9, gruen, keep=True)
+    s.dots([(6, 4), (9, 5), (7, 6), (10, 12), (6, 12)], gelb)
+    s.dots([(8, 13), (9, 13), (9, 12)], c("#9a9a92"))                # Kiesel schaut durch
+    out["drachenei"] = s
+
+    # Glasmurmel: hellblaues Glas mit orangem Wirbel
+    s = Sprite()
+    s.ellipse(8, 8, 5.6, 5.6, c("#8fc8e6"))
+    s.ellipse(8.6, 8.8, 4.2, 4.2, c("#6fb0d8"))
+    for t in range(0, 26):
+        a = t / 25 * math.pi * 1.6
+        r = 0.6 + t / 25 * 3.6
+        s.set(int(8 + math.cos(a) * r * 0.8), int(8 + math.sin(a) * r), c("#f08a3c"), keep=True)
+    s.dots([(5, 5), (6, 4), (5, 6)], c("#eef8ff"))
+    out["glasperle"] = s
+
+    # „Meteorit“: eine Kartoffel mit Augen und einem angesengten Ende
+    s = Sprite()
+    knolle = c("#c9a05e")
+    s.poly([(2.4, 9), (3.6, 5.6), (7, 4), (11.2, 4.4), (13.8, 6.6), (14, 10), (11.6, 12.8), (6.4, 13.2), (3.2, 12)],
+           knolle)
+    s.dots([(5, 8), (9, 6), (11, 10), (7, 11)], c("#8a6236"))
+    s.dots([(6, 9), (10, 7)], light(knolle, 0.3))
+    s.dots([(13, 7), (13, 8), (12, 6), (13, 9)], c("#6a4a30"))         # angesengt vom „Eintritt“
+    out["meteorit"] = s
+    funken["meteorit"] = [(15, 3), (1, 2)]
+
+    # Ungeheuerfoto: Sofortbild mit See und einer verdächtigen Silhouette (oder einem Ast)
+    s = Sprite()
+    s.rect(1, 1, 14, 14, c("#f4efe2"))
+    s.rect(2, 2, 13, 6, c("#bcd8e4"))
+    s.rect(2, 7, 13, 11, c("#5a8aa8"))
+    s.line(2, 7, 13, 7, c("#8ab4c8"), keep=True)
+    hals = c("#3e4e58")
+    s.dots([(5, 8), (5, 7), (5, 6), (6, 5), (6, 4), (7, 4), (8, 4), (8, 5)], hals)
+    s.dots([(8, 8), (9, 7), (10, 7), (11, 8), (12, 8)], hals)
+    s.rect(1, 12, 14, 14, c("#f4efe2"))
+    s.line(3, 13, 7, 13, c("#c8bfae"), keep=True)                     # Beschriftung
+    out["ungeheuerfoto"] = s
+
+    # Flaschenpost: grünliche Flasche, Korken, Zettel mit roter Schnur
+    s = Sprite()
+    glas = c("#9fd6b0")
+    form = [(0, -2.8), (8.6, -2.8), (10, -1.3), (12.4, -1.3), (12.4, 1.3), (10, 1.3), (8.6, 2.8), (0, 2.8)]
+    s.poly(schraeg(3.4, 12.6, -45, form), glas)
+    s.poly(schraeg(3.4, 12.6, -45, [(12.4, -1.2), (14.6, -1.2), (14.6, 1.2), (12.4, 1.2)]), c("#b07a46"))
+    s.poly(schraeg(3.4, 12.6, -45, [(2.2, -1.5), (7.4, -1.5), (7.4, 1.5), (2.2, 1.5)]), c("#f4e8c6"))
+    for u, v in ((4.8, -1), (4.8, 0), (4.8, 1)):
+        x, y = schraeg(3.4, 12.6, -45, [(u, v)])[0]
+        s.set(int(x), int(y), c("#d04a40"), keep=True)
+    for u in (1, 3, 5, 7):
+        x, y = schraeg(3.4, 12.6, -45, [(u, -2.2)])[0]
+        s.set(int(x), int(y), light(glas, 0.45), keep=True)
+    out["flaschenpost"] = s
+
+    # Zauberstab: ein Zweig mit Glitzerstern an der Spitze
+    s = Sprite()
+    holz = c("#8a5a32")
+    s.line(2, 14, 10, 6, holz)
+    s.line(3, 14, 11, 6, dark(holz, 0.15))
+    s.line(5, 11, 4, 8, holz)
+    s.set(4, 7, c("#6aa84f"))
+    stern = c("#ffd84a")
+    s.dots([(12, 2), (12, 3), (12, 4), (12, 5), (12, 6), (10, 4), (11, 4), (13, 4), (14, 4)], stern)
+    s.dots([(11, 3), (13, 5), (11, 5), (13, 3)], c("#ffe98a"))
+    s.set(12, 4, c("#fffbe6"), keep=True)
+    out["zauberstab"] = s
+    funken["zauberstab"] = [(15, 1), (9, 1), (15, 7), (8, 3)]
+
+    fertig = {}
+    for k, v in out.items():
+        img = finish(v)
+        fertig[k] = funkeln(img, funken.get(k, []))
+    return fertig
+
+
 # ---- Menü-Symbole ----------------------------------------------------------------------------
 GLYPHS = {
     "?": ["0110", "1001", "0001", "0010", "0100", "0000", "0100"],
@@ -1067,6 +1364,21 @@ def draw_gui():
     s.rect(3, 9, 4, 10, c("#8ec8e8"))
     s.rect(11, 9, 12, 10, c("#8ec8e8"))
     out["dorf"] = s
+
+    # Lindengasse: eine Linde vor einem Ladenhaus mit gestreifter Markise
+    s = Sprite()
+    s.rect(7, 6, 14, 14, c("#f2e6cc"))
+    s.poly([(6.5, 6.5), (10.5, 2.5), (14.5, 6.5)], c("#5a7bb5"))
+    for x in range(7, 15):
+        s.rect(x, 8, x, 9, c("#d0483a") if x % 2 else c("#fbf6ea"))
+    s.rect(8, 11, 9, 14, c("#8a5a32"))
+    s.rect(11, 11, 13, 12, c("#8ec8e8"))
+    s.rect(4, 9, 5, 14, c("#6a4a2a"))
+    s.ellipse(4.5, 6.0, 3.9, 4.2, c("#5f9a3e"))
+    s.ellipse(3.6, 4.8, 1.6, 1.4, c("#82bd5c"))
+    s.set(6, 7, c("#4c7f30"), keep=True)
+    s.rect(1, 14, 14, 14, c("#9a958c"))
+    out["lindengasse"] = s
 
     s = Sprite()
     s.rect(1, 4, 14, 11, c("#f6ecd2"))
@@ -1177,6 +1489,46 @@ def draw_gui():
     s.set(5, 11, c("#6a4226"))
     s.set(11, 11, c("#6a4226"))
     out["katalog"] = s
+
+    # Staffelei: Sashas Porträts (ein kleines Bild auf drei Holzbeinen)
+    s = Sprite()
+    holz_ = c("#a0703e")
+    s.line(4, 15, 6, 3, holz_)
+    s.line(11, 15, 9, 3, holz_)
+    s.line(8, 11, 8, 15, dark(holz_, 0.2))
+    s.rect(2, 2, 13, 10, c("#f3e6c8"))
+    s.rect(3, 3, 12, 9, c("#a8cce6"))
+    s.ellipse(8, 5.9, 2.2, 2.0, c("#e0a868"))
+    s.set(7, 5, c("#3a2a30"), keep=True)
+    s.set(9, 5, c("#3a2a30"), keep=True)
+    s.rect(5, 8, 10, 9, c("#d0583a"))
+    s.rect(1, 11, 14, 11, dark(holz_, 0.1))
+    s.dots([(12, 4)], c("#ffffff"))
+    out["staffelei"] = s
+
+    # Elios Karte: eine Kreidetafel mit einer gezeichneten Tasse
+    s = Sprite()
+    holz_ = c("#a0703e")
+    s.line(4, 12, 3, 15, holz_)
+    s.line(11, 12, 12, 15, holz_)
+    s.rect(2, 1, 13, 11, holz_)
+    s.rect(3, 2, 12, 10, c("#2f3b36"))
+    kreide = c("#eef0e6")
+    s.dots([(6, 5), (7, 5), (8, 5), (9, 5), (6, 6), (9, 6), (6, 7), (9, 7), (7, 8), (8, 8), (10, 6), (10, 7)], kreide)
+    s.dots([(7, 3), (8, 4)], c("#c9cfc2"))
+    s.line(4, 9, 11, 9, c("#9aa79c"), keep=True)
+    out["cafe_tafel"] = s
+
+    # Stempelkarte: zwei Reihen Stempel, die ersten schon gestempelt
+    s = Sprite()
+    s.rect(1, 4, 14, 12, c("#f6ecd2"))
+    s.line(2, 5, 8, 5, c("#c9a27e"), keep=True)
+    voll, leer = c("#9b5a32"), c("#e2cfa8")
+    for i, x in enumerate((3, 5, 7, 9, 11)):
+        s.set(x, 8, voll if i < 4 else leer, keep=True)
+        s.set(x, 10, voll if i < 1 else leer, keep=True)
+    s.set(12, 5, c("#d9822b"), keep=True)
+    out["stempelkarte"] = s
     return {k: finish(v, shade=k not in ("grabstelle",), outline=k != "grabstelle") for k, v in out.items()}
 
 
@@ -1189,15 +1541,18 @@ def catalog() -> dict[str, dict]:
     for group in ("fische", "insekten"):
         for k, v in kre[group].items():
             out[k] = {"name": v["name"], "gruppe": group}
-    for group in ("fossilien", "kram", "werkzeug", "gui"):
+    for group in ("fossilien", "kram", "werkzeug", "essen", "getraenke", "kurios", "gui"):
         for k, v in (items.get(group) or {}).items():
-            out[k] = {"name": v["name"], "gruppe": group}
+            out[k] = {"name": v["name"], "gruppe": group, "stapel": int(v.get("stapel", 16))}
+    for group in ("fische", "insekten"):
+        for k, v in kre[group].items():
+            out[k]["stapel"] = int(v.get("stapel", 16))
     return out
 
 
 def draw_all() -> dict[str, Image.Image]:
     imgs = {}
-    for fn in (draw_fish, draw_bugs, draw_fossils, draw_misc, draw_gui):
+    for fn in (draw_fish, draw_bugs, draw_fossils, draw_misc, draw_essen, draw_getraenke, draw_kurios, draw_gui):
         imgs.update(fn())
     return imgs
 
@@ -1233,9 +1588,17 @@ def write_bedrock(out: Path, imgs: dict[str, Image.Image]):
         {"resource_pack_name": NS, "texture_name": "atlas.items", "texture_data": data}, indent=2) + "\n", "utf-8")
 
 
+# So lange trinkt man an einem Getränk (wie TRINKEN_SEKUNDEN in ItemFactory.java)
+TRINKEN_SEKUNDEN = 1.6
+# Stapelgröße des Grundgegenstands; weicht ein Gegenstand davon ab, muss Bedrock es wissen
+BASIS_STAPEL = 64
+
+
 def geyser_mapping(cat: dict[str, dict], extra: list[dict] = ()) -> dict:
     """Geyser Custom Items, Mapping-Format 2: ein Eintrag pro Item-Modell auf dem Grundgegenstand.
 
+    Komponenten, die vom Feuerstein abweichen, stehen dabei: die Stapelgröße (sonst stapelt der
+    Bedrock-Client bis 64 und der Server muss nachkorrigieren) und bei Getränken das Trinken.
     extra: weitere fertige Einträge, z. B. die Möbel aus tools/pack/moebel.py."""
     defs = []
     for key in sorted(cat):
@@ -1247,6 +1610,14 @@ def geyser_mapping(cat: dict[str, dict], extra: list[dict] = ()) -> dict:
             "bedrock_options": {"icon": f"{NS}.{key}", "allow_offhand": True,
                                 "display_handheld": cat[key]["gruppe"] == "werkzeug"},
         }
+        komponenten = {}
+        stapel = cat[key].get("stapel", BASIS_STAPEL)
+        if cat[key]["gruppe"] != "gui" and stapel != BASIS_STAPEL:
+            komponenten["minecraft:max_stack_size"] = stapel
+        if cat[key]["gruppe"] == "getraenke":
+            komponenten["minecraft:consumable"] = {"animation": "drink", "consume_seconds": TRINKEN_SEKUNDEN}
+        if komponenten:
+            entry["components"] = komponenten
         defs.append(entry)
     return {"format_version": 2, "items": {BASE_ITEM: defs + list(extra)}}
 
@@ -1268,9 +1639,11 @@ def preview(imgs: dict[str, Image.Image], cat: dict[str, dict], out: Path, scale
     from .hud import FONT_FILE  # Varela Round aus dem Projekt
     font = ImageFont.truetype(str(FONT_FILE), 13)
     head = ImageFont.truetype(str(FONT_FILE), 18)
-    groups = ["fische", "insekten", "fossilien", "kram", "werkzeug", "gui"]
+    groups = ["fische", "insekten", "fossilien", "kram", "werkzeug", "essen", "getraenke", "kurios", "gui"]
     titles = {"fische": "Fische", "insekten": "Insekten", "fossilien": "Fossilien", "kram": "Kram",
-              "werkzeug": "Werkzeug", "gui": "Menü-Symbole"}
+              "werkzeug": "Werkzeug", "essen": "Leckereien", "getraenke": "Getränke aus Elios Café",
+              "kurios": "Fundstücke aus Zaras Truhen",
+              "gui": "Menü-Symbole"}
     cols, cell_w, cell_h = 9, 112, 112
     rows = []
     for g in groups:

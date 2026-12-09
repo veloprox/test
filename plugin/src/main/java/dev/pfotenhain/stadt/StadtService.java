@@ -112,6 +112,9 @@ public final class StadtService implements Listener, Runnable {
     private int vorlageVersatz;
     private BiConsumer<Player, Stadt> nachGruendung = (p, s) -> { };
     private BiConsumer<Player, Stadt> nachAnkunft = (p, s) -> { };
+    /** Die Lindengasse: Reise dorthin und ihre Bahnhofsglocke (oder null, wenn sie aus ist). */
+    private java.util.function.Consumer<Player> zurGasse;
+    private java.util.function.Predicate<Location> gassenGlocke = l -> false;
 
     public StadtService(Plugin plugin, ItemFactory items, Supplier<LocalDate> heute) {
         this.plugin = plugin;
@@ -168,7 +171,8 @@ public final class StadtService implements Listener, Runnable {
         if (biome != null) biome.setzen(biom(biomId));
     }
 
-    private void regeln(World w) {
+    /** Die gemütlichen Regeln einer Pfotenhain-Welt: kein Schaden, keine Monster, Zeit und Wetter pro Spieler. */
+    public static void regeln(World w) {
         w.setGameRule(GameRules.ADVANCE_TIME, false);
         w.setGameRule(GameRules.ADVANCE_WEATHER, false);
         w.setGameRule(GameRules.SPAWN_MOBS, false);
@@ -190,12 +194,12 @@ public final class StadtService implements Listener, Runnable {
         w.setTime(6000);
     }
 
-    static Biome biom(String id) {
+    public static Biome biom(String id) {
         Biome b = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(Key.key("pfotenhain", id));
         return b != null ? b : Biome.PLAINS;
     }
 
-    static List<Biome> alleBiome() {
+    public static List<Biome> alleBiome() {
         List<Biome> alle = new ArrayList<>();
         for (String id : JAHRESZEITEN) {
             Biome b = biom(id);
@@ -583,6 +587,12 @@ public final class StadtService implements Listener, Runnable {
     }
 
     /** Wird nach jeder Ankunft in einer Stadt aufgerufen (Reise, Heimweg, Gründung). */
+    /** Bindet die Lindengasse ins Reisemenü ein; ihre Bahnhofsglocke öffnet es ebenfalls. */
+    public void lindengasse(java.util.function.Consumer<Player> reise, java.util.function.Predicate<Location> glocke) {
+        this.zurGasse = reise;
+        this.gassenGlocke = glocke == null ? l -> false : glocke;
+    }
+
     public void nachAnkunft(BiConsumer<Player, Stadt> handler) {
         this.nachAnkunft = handler;
     }
@@ -932,9 +942,20 @@ public final class StadtService implements Listener, Runnable {
             if (hatStadt) heim(p);
             else fehler(p, "Du hast noch keine eigene Stadt. Mira im Rathaus hilft dir dabei!");
         });
-        m.set(4, items.icon("fahrkarte", Component.text("Reiseziele", AKZENT), List.of(
-                Component.text("Dein Zuhause, das Dorf und alle Städte,", SANFT),
+        java.util.function.Consumer<Player> gasse = zurGasse;
+        m.set(gasse == null ? 4 : 13, items.icon("fahrkarte", Component.text("Reiseziele", AKZENT), List.of(
+                Component.text(gasse == null ? "Dein Zuhause, das Dorf und alle Städte," : "Darunter alle Städte,", SANFT),
                 Component.text("deren Tor für dich offen steht.", SANFT))));
+        if (gasse != null) {
+            boolean schonDa = p.getWorld().getName().equals(dev.pfotenhain.PfotenhainConfig.GASSE_WELT);
+            m.set(4, items.icon("lindengasse", Component.text("In die Lindengasse", AKZENT), List.of(
+                    Component.text("Die Einkaufsstraße für alle:", SANFT),
+                    Component.text("Atelier, Café, Imkerei und mehr", SANFT),
+                    Component.text(schonDa ? "Du bist schon da." : "Abfahrt sofort", SANFT))), e -> {
+                p.closeInventory();
+                if (!schonDa) gasse.accept(p);
+            });
+        }
         m.set(6, items.icon("dorf", Component.text("Ins Dorf", AKZENT), List.of(Component.text("Rathaus, Laden und Museum", SANFT))), e -> {
             p.closeInventory();
             insDorf(p);
@@ -1017,6 +1038,7 @@ public final class StadtService implements Listener, Runnable {
     }
 
     private boolean istReiseglocke(Location l) {
+        if (gassenGlocke.test(l)) return true;
         if (istStadtwelt(l.getWorld())) {
             Parzellen.Zelle z = Parzellen.zelleBei(l.getBlockX(), l.getBlockZ());
             double dx = l.getX() - z.mitteX();

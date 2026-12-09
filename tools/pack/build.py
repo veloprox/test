@@ -10,11 +10,12 @@ Ausgabe:
     resourcepack/                      Java-Pack (Quelle, eingecheckt)
     dist/Pfotenhain-Java.zip           Java-Pack zum Ausliefern (+ .sha1)
     dist/Pfotenhain-Bedrock.mcpack     Bedrock-Pack für Geyser (packs/-Ordner)
-    dist/geyser/pfotenhain_items.json  Geyser-Zuordnung der Gegenstände und Möbel (custom_mappings/-Ordner)
+    dist/geyser/pfotenhain_items.json  Geyser-Zuordnung der Gegenstände, Möbel und Accessoires (custom_mappings/-Ordner)
     dist/geyser/pfotenhain_moebel.json Geyser-Zuordnung der Möbelblöcke für Bedrock (custom_mappings/-Ordner)
     plugin/src/main/resources/moebel-modelle.json  Zellen, Sitze, Licht und Bedrock-Träger der Möbel
     plugin/src/main/resources/datapack Datapack (wird vom Plugin beim Start registriert)
     plugin/src/main/resources/hud-layout.json
+    plugin/src/main/resources/portraets/  Porträts der Nachbarn für Sashas Atelier (Kartenbilder)
 """
 from __future__ import annotations
 
@@ -29,7 +30,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import bewohner_skins, hud, icons, items, moebel, skins
+from . import accessoires, bewohner_skins, hud, icons, items, moebel, portraets, skins
 
 ROOT = Path(__file__).resolve().parents[2]
 RP = ROOT / "resourcepack"
@@ -376,8 +377,10 @@ def main(argv=None):
     layout = hud.build(ASSETS, PLUGIN_RES)
     n_hud = cozy_hud(not a.vanilla_hud)
     figuren = skins.build() + bewohner_skins.build()
+    bilder = portraets.build()
     moebel_erg = moebel.build(ASSETS, DIST)
-    gegenstaende = items.build(ASSETS, None, DIST, moebel_erg.geyser_items)
+    acc = accessoires.build(ASSETS)
+    gegenstaende = items.build(ASSETS, None, DIST, moebel_erg.geyser_items + acc.geyser_items)
     dump(RP / "pack.mcmeta", {"pack": {"description": DESCRIPTION, **RESOURCE_FORMAT}})
     pack_icon(128).save(RP / "pack.png")
     biomes = datapack()
@@ -388,8 +391,9 @@ def main(argv=None):
     java_files += files_under(ASSETS, "assets/")
     sha_java = deterministic_zip(java_files, DIST / "Pfotenhain-Java.zip")
     bedrock_dir = bedrock_pack(manifest, silenced)
-    items.write_bedrock(bedrock_dir, {**gegenstaende, **moebel_erg.symbole})
+    items.write_bedrock(bedrock_dir, {**gegenstaende, **moebel_erg.symbole, **acc.symbole})
     n_bloecke = moebel.write_bedrock(bedrock_dir, moebel_erg.daten)
+    accessoires.write_bedrock(bedrock_dir, acc.daten)
     licenses(bedrock_dir / "LIZENZEN")
     sha_bedrock = deterministic_zip(files_under(bedrock_dir), DIST / "Pfotenhain-Bedrock.mcpack")
 
@@ -401,6 +405,8 @@ def main(argv=None):
     print(f"Gegenstände: {len(gegenstaende)} Bilder, Geyser-Zuordnung: dist/geyser/pfotenhain_items.json")
     print(f"Möbel: {len(moebel_erg.daten)} Modelle, Bedrock: {moebel_erg.zustaende} Blockzustände, "
           f"{n_bloecke} Texturen, Zuordnung: dist/geyser/pfotenhain_moebel.json")
+    print(f"Accessoires: {len(acc.daten)} Modelle (Java: auf dem Kopf und im Inventar, Bedrock: Attachables)")
+    print(f"Porträts: {len(bilder)} Bilder für Sashas Atelier (plugin/src/main/resources/portraets/)")
 
 
 if __name__ == "__main__":

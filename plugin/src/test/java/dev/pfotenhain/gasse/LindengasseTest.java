@@ -1,0 +1,565 @@
+package dev.pfotenhain.gasse;
+
+import dev.pfotenhain.ort.Place;
+import dev.pfotenhain.stadt.Bauplan;
+import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Prüft die Lindengasse ohne Server: Lageplan, Bauplätze und die Häuser aus lindengasse.yml. Weil die
+ * Häuser ohne Blockphysik gebaut werden, prüft der Test selbst, was Minecraft sonst täte: Schilder,
+ * Laternen und Pflanzen brauchen Halt, Laub muss dauerhaft sein, und jede Figur muss man von der
+ * Gasse aus erreichen können.
+ */
+class LindengasseTest {
+
+    private static final Gassenplan PLAENE = LindengasseVorschauTest.plaene();
+    private static final Welt WELT = new Welt();
+
+    @Test
+    void everyPlotHasItsHouse() {
+        assertEquals(LindengasseLayout.PLAETZE.size(), PLAENE.groesse());
+        for (LindengasseLayout.Bauplatz p : LindengasseLayout.PLAETZE) {
+            assertTrue(PLAENE.haus(p.id()).isPresent(), "Haus für Bauplatz " + p.id());
+        }
+        assertEquals("ballon", LindengasseLayout.PLAETZE.getLast().id(), "der Ballon steht zuletzt (Wiese)");
+    }
+
+    @Test
+    void plotsLieInsideTheBorderAndApart() {
+        List<LindengasseLayout.Bauplatz> alle = LindengasseLayout.PLAETZE;
+        for (LindengasseLayout.Bauplatz p : alle) {
+            int[] f = p.flaeche();
+            assertTrue(LindengasseLayout.drinnen(f[0], f[1]) && LindengasseLayout.drinnen(f[2], f[3]), p.id() + " in der Grenze");
+            for (int x = f[0]; x <= f[2]; x++) {
+                for (int z = f[1]; z <= f[3]; z++) {
+                    assertFalse(LindengasseLayout.gasse(x, z), p.id() + " liegt auf dem Pflaster bei " + x + ", " + z);
+                    assertFalse(LindengasseLayout.platz(x, z), p.id() + " liegt auf dem Lindenplatz bei " + x + ", " + z);
+                    assertEquals(0, LindengasseLayout.get().wasser(x, z), p.id() + " liegt im Bach bei " + x + ", " + z);
+                    assertEquals(LindengasseLayout.BODEN, LindengasseLayout.get().hoehe(x, z), p.id() + " eben bei " + x + ", " + z);
+                }
+            }
+            for (LindengasseLayout.Bauplatz q : alle) {
+                if (q == p) continue;
+                int[] g = q.flaeche();
+                boolean getrennt = f[2] < g[0] || g[2] < f[0] || f[3] < g[1] || g[3] < f[1];
+                assertTrue(getrennt, p.id() + " und " + q.id() + " überschneiden sich");
+            }
+        }
+    }
+
+    @Test
+    void housesFitTheirPlotsAndFaceTheStreet() {
+        for (Gassenplan.Haus h : PLAENE.alle()) {
+            int[] f = Gassenplan.flaeche(h);
+            int[] p = Gassenplan.platz(h).flaeche();
+            assertTrue(f[0] >= p[0] && f[1] >= p[1] && f[2] <= p[2] && f[3] <= p[3], h.id() + " passt auf den Platz");
+            // die Mitte der vorderen Reihe liegt auf der Vorderkante des Platzes
+            Gassenplan.Stelle vorn = Gassenplan.inWelt(h, new int[]{h.plan().breite() / 2, 0, h.plan().tiefe() - 1});
+            assertEquals(Gassenplan.platz(h).x(), vorn.x(), h.id());
+            assertEquals(Gassenplan.platz(h).z(), vorn.z(), h.id());
+        }
+    }
+
+    @Test
+    void everyBlockAndStateExists() {
+        List<String> fehler = new ArrayList<>();
+        for (String id : PLAENE.alleBloecke()) Zustaende.pruefen(id, fehler);
+        for (String id : LindengasseLayout.get().alleBloecke()) Zustaende.pruefen(id, fehler);
+        assertEquals(List.of(), fehler);
+    }
+
+    @Test
+    void attachedBlocksHaveSomethingToHoldOn() {
+        List<String> fehler = new ArrayList<>();
+        Map<String, Integer> geprueft = new HashMap<>();
+        for (Map.Entry<Long, String> e : WELT.haeuser.entrySet()) {
+            int[] p = Welt.pos(e.getKey());
+            String b = e.getValue();
+            String n = Zustaende.name(b);
+            String art = n.endsWith("_sign") ? "Schild" : n.endsWith("lantern") ? "Laterne" : n.endsWith("_door") ? "Tür"
+                    : n.endsWith("_bed") ? "Bett" : Zustaende.pflanze(n) ? "Pflanze" : n.endsWith("_carpet") ? "Teppich" : "";
+            if (!art.isEmpty()) geprueft.merge(art, 1, Integer::sum);
+            Map<String, String> z = Zustaende.zustand(b);
+            String wo = WELT.haus(e.getKey()) + " " + n + " bei " + p[0] + ", " + p[1] + ", " + p[2];
+            if (n.endsWith("_wall_sign") && !n.endsWith("_wall_hanging_sign")) {
+                int[] d = Zustaende.richtung(z.get("facing"));
+                if (!WELT.traegt(p[0] - d[0], p[1], p[2] - d[1])) fehler.add(wo + ": Wandschild ohne Wand");
+            } else if (n.endsWith("_hanging_sign") && !n.endsWith("_wall_hanging_sign")) {
+                if (!WELT.haeltVonOben(p[0], p[1] + 1, p[2])) fehler.add(wo + ": Hängeschild ohne Halt oben");
+            } else if (n.endsWith("_sign")) {
+                if (!WELT.traegt(p[0], p[1] - 1, p[2])) fehler.add(wo + ": Schild ohne Boden");
+            } else if (n.equals("lantern") || n.equals("soul_lantern")) {
+                boolean haengt = "true".equals(z.get("hanging"));
+                if (haengt ? !WELT.haeltVonOben(p[0], p[1] + 1, p[2]) : !WELT.traegt(p[0], p[1] - 1, p[2])) {
+                    fehler.add(wo + ": Laterne ohne Halt");
+                }
+            } else if (n.equals("bell") && "ceiling".equals(z.get("attachment"))) {
+                if (!WELT.haeltVonOben(p[0], p[1] + 1, p[2])) fehler.add(wo + ": Glocke ohne Halt oben");
+            } else if (n.endsWith("_carpet") || n.endsWith("_pressure_plate") || n.equals("rail")) {
+                if (!WELT.traegt(p[0], p[1] - 1, p[2])) fehler.add(wo + ": schwebt");
+            } else if (n.endsWith("_door") && "lower".equals(z.get("half"))) {
+                if (!WELT.traegt(p[0], p[1] - 1, p[2])) fehler.add(wo + ": Tür ohne Boden");
+                String oben = WELT.block(p[0], p[1] + 1, p[2]);
+                if (!Zustaende.name(oben).equals(n) || !"upper".equals(Zustaende.zustand(oben).get("half"))) {
+                    fehler.add(wo + ": Tür ohne obere Hälfte");
+                }
+            } else if (n.endsWith("_bed") && "foot".equals(z.get("part"))) {
+                int[] d = Zustaende.richtung(z.get("facing"));
+                String kopf = WELT.block(p[0] + d[0], p[1], p[2] + d[1]);
+                if (!Zustaende.name(kopf).equals(n) || !"head".equals(Zustaende.zustand(kopf).get("part"))) {
+                    fehler.add(wo + ": Bett ohne Kopfende");
+                }
+            } else if (Zustaende.pflanze(n)) {
+                if (z.containsKey("half")) {
+                    boolean unten = "lower".equals(z.get("half"));
+                    String partner = WELT.block(p[0], p[1] + (unten ? 1 : -1), p[2]);
+                    if (!Zustaende.name(partner).equals(n)) fehler.add(wo + ": hohe Blume nur halb");
+                    if (unten && !Zustaende.erde(Zustaende.name(WELT.block(p[0], p[1] - 1, p[2])))) fehler.add(wo + ": ohne Erde");
+                } else if (!Zustaende.erde(Zustaende.name(WELT.block(p[0], p[1] - 1, p[2])))) {
+                    fehler.add(wo + ": Pflanze ohne Erde");
+                }
+            } else if (n.equals("lily_pad")) {
+                if (!Zustaende.name(WELT.block(p[0], p[1] - 1, p[2])).equals("water")) fehler.add(wo + ": Seerose ohne Wasser");
+            }
+            if (n.endsWith("_leaves") && !"true".equals(z.get("persistent"))) fehler.add(wo + ": Laub welkt (persistent=true fehlt)");
+        }
+        assertEquals(List.of(), fehler);
+        // der Test sieht wirklich etwas: so viel davon steht in der Gasse mindestens
+        for (Map.Entry<String, Integer> m : Map.of("Schild", 20, "Laterne", 15, "Tür", 20, "Bett", 10, "Pflanze", 20,
+                "Teppich", 10).entrySet()) {
+            assertTrue(geprueft.getOrDefault(m.getKey(), 0) >= m.getValue(), m.getKey() + ": " + geprueft);
+        }
+    }
+
+    @Test
+    void figuresExistStandFreeAndCanBeReachedFromTheStreet() throws Exception {
+        YamlConfiguration npcs = YamlConfiguration.loadConfiguration(new File("src/main/resources/npcs.yml"));
+        Set<String> figuren = new TreeSet<>();
+        for (Gassenplan.Haus h : PLAENE.alle()) {
+            if (h.figur().isEmpty()) continue;
+            assertTrue(figuren.add(h.figur()), h.figur() + " steht nur in einem Haus");
+            assertTrue(npcs.isConfigurationSection(h.figur()), h.figur() + " fehlt in npcs.yml");
+            assertFalse(npcs.isConfigurationSection(h.figur() + ".position"), h.figur() + " braucht keine Position in npcs.yml");
+            List<Gassenplan.Stelle> stellen = Gassenplan.finde(h, Gassenplan.FIGUR);
+            assertEquals(1, stellen.size(), h.id());
+            Gassenplan.Stelle s = stellen.getFirst();
+            assertTrue(WELT.frei(s.x(), s.y(), s.z()) && WELT.frei(s.x(), s.y() + 1, s.z()), h.figur() + " hat keinen Platz zum Stehen");
+            assertTrue(WELT.traegt(s.x(), s.y() - 1, s.z()), h.figur() + " schwebt");
+            assertTrue(WELT.erreichbar(h, s), h.figur() + " ist von der Gasse aus nicht zu erreichen");
+        }
+        assertEquals(new TreeSet<>(List.of("elio", "greta", "sasha", "wilma", "zara")), figuren);
+    }
+
+    @Test
+    void signsHaveTheirTextsAndTheBoardItsNotices() {
+        for (Gassenplan.Haus h : PLAENE.alle()) {
+            Bauplan p = h.plan();
+            for (Map.Entry<Character, String> e : p.palette().entrySet()) {
+                if (!Gassenplan.istSchild(e.getValue())) continue;
+                assertTrue(h.schilder().containsKey(e.getKey()), h.id() + ": Schild " + e.getKey() + " ohne Text");
+            }
+            for (List<String> zeilen : h.schilder().values()) assertEquals(4, zeilen.size(), h.id() + ": vier Zeilen");
+        }
+        for (char c : "12345".toCharArray()) {
+            assertEquals(1, PLAENE.haus("brett").orElseThrow().plan().finde(c).size(), "Aushang " + c + " am Brett");
+        }
+        assertEquals(1, PLAENE.haus("cafe").orElseThrow().plan().finde('1').size(), "Karte vor dem Café");
+        assertEquals(1, PLAENE.haus("wagen").orElseThrow().plan().finde('1').size(), "Schild an Zaras Wagen");
+        assertEquals(1, Gassenplan.bloecke(PLAENE.haus("bahnhof").orElseThrow(), "minecraft:bell").size(), "Glocke am Bahnhof");
+    }
+
+    @Test
+    void theFountainHasRunningWaterInABasin() {
+        Gassenplan.Haus b = PLAENE.haus("brunnen").orElseThrow();
+        List<Gassenplan.Stelle> wasser = Gassenplan.bloecke(b, "minecraft:water");
+        assertTrue(wasser.size() > 20);
+        for (Gassenplan.Stelle s : wasser) {
+            // Wasser läuft nur nach innen: rundum Wasser, Stein oder Luft über dem Becken
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                String n = WELT.block(s.x() + d[0], s.y(), s.z() + d[1]);
+                if (!Zustaende.name(n).equals("air")) continue;
+                int y = s.y() - 1;
+                while (Zustaende.name(WELT.block(s.x() + d[0], y, s.z() + d[1])).equals("air")) y--;
+                assertEquals("water", Zustaende.name(WELT.block(s.x() + d[0], y, s.z() + d[1])), "Wasser läuft aus bei " + s);
+            }
+        }
+    }
+
+    @Test
+    void fingerprintChangesWithThePlan() {
+        Gassenplan.Haus h = PLAENE.haus("haus_no").orElseThrow();
+        String a = LindengasseService.fingerabdruck(h);
+        assertEquals(a, LindengasseService.fingerabdruck(h));
+        Map<String, String> werte = new LinkedHashMap<>(h.werte());
+        werte.put("wand", "blue_terracotta");
+        Gassenplan.Haus anders = new Gassenplan.Haus(h.id(), h.name(), h.figur(), h.plan(), werte, h.schilder());
+        assertNotEquals(a, LindengasseService.fingerabdruck(anders));
+        Gassenplan.Haus gleich = PLAENE.haus("haus_nw").orElseThrow();
+        assertNotEquals(a, LindengasseService.fingerabdruck(gleich), "gleicher Plan, anderer Platz");
+    }
+
+    @Test
+    void streetHasItsMusicAndTheCafeItsFireplace() throws Exception {
+        String manifest = Files.readString(Path.of("src/main/resources/klang-manifest.json"));
+        List<Place> orte = LindengasseService.orte();
+        assertEquals(2, orte.size());
+        Place gasse = orte.getFirst();
+        assertEquals("lindengasse", gasse.music());
+        assertTrue(manifest.contains("\"musik.lindengasse\""));
+        double[] a = LindengasseLayout.ankunft();
+        assertTrue(gasse.contains(LindengasseService.WELT, a[0], a[1], a[2]), "Musik schon am Bahnhof");
+        Place cafe = orte.get(1);
+        assertEquals("kamin", cafe.ambience());
+        assertTrue(manifest.contains("\"ambiente.kamin\""));
+        assertTrue(cafe.volume() < gasse.volume(), "das Café gewinnt gegen die Gasse");
+        Gassenplan.Haus c = PLAENE.haus("cafe").orElseThrow();
+        Gassenplan.Stelle elio = Gassenplan.finde(c, Gassenplan.FIGUR).getFirst();
+        assertTrue(cafe.contains(LindengasseService.WELT, elio.x() + 0.5, elio.y(), elio.z() + 0.5), "Elio steht im Café");
+        for (Gassenplan.Stelle s : Gassenplan.bloecke(c, "minecraft:campfire")) {
+            if (s.y() <= LindengasseLayout.BODEN + 2) assertTrue(cafe.contains(LindengasseService.WELT, s.x(), s.y(), s.z()), "Kamin im Café");
+        }
+    }
+
+    @Test
+    void darkSignsGetLightLetters() {
+        assertTrue(LindengasseService.dunklesHolz(Material.DARK_OAK_SIGN));
+        assertTrue(LindengasseService.dunklesHolz(Material.SPRUCE_HANGING_SIGN));
+        assertFalse(LindengasseService.dunklesHolz(Material.BIRCH_WALL_SIGN));
+    }
+
+    /** Die gebaute Gasse als Blockkarte: Gelände aus dem Lageplan, darüber die Häuser. */
+    static final class Welt {
+
+        final Map<Long, String> haeuser = new HashMap<>();
+        private final Map<Long, String> wem = new HashMap<>();
+        private final LindengasseLayout l = LindengasseLayout.get();
+
+        Welt() {
+            for (Gassenplan.Haus h : PLAENE.alle()) {
+                LindengasseVorschauTest.setzen(h, (x, y, z, b) -> {
+                    haeuser.put(key(x, y, z), b);
+                    wem.put(key(x, y, z), h.id());
+                });
+            }
+        }
+
+        static long key(int x, int y, int z) {
+            return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFF);
+        }
+
+        static int[] pos(long k) {
+            int x = (int) (k >> 38);
+            int z = (int) (k << 26 >> 38);
+            int y = (int) (k << 52 >> 52);
+            return new int[]{x, y, z};
+        }
+
+        String haus(long k) {
+            return wem.getOrDefault(k, "?");
+        }
+
+        String block(int x, int y, int z) {
+            String h = haeuser.get(key(x, y, z));
+            if (h != null) return h;
+            int boden = l.hoehe(x, z);
+            if (y < boden) return "minecraft:dirt";
+            if (y == boden) return l.oben(x, z);
+            if (y <= l.wasser(x, z)) return "minecraft:water";
+            for (LindengasseLayout.Stueck s : l.stuecke(x, z)) {
+                if (s.y() == y) return s.block();
+            }
+            return "minecraft:air";
+        }
+
+        /** Kann man hier hindurchgehen (Füße oder Kopf)? */
+        boolean frei(int x, int y, int z) {
+            return Zustaende.durchlaessig(block(x, y, z));
+        }
+
+        /** Trägt der Block etwas, das darauf steht oder seitlich daran hängt? */
+        boolean traegt(int x, int y, int z) {
+            String b = block(x, y, z);
+            String n = Zustaende.name(b);
+            return !Zustaende.durchlaessig(b) && !n.equals("water") && !n.endsWith("lantern") && !n.equals("flower_pot")
+                    && !n.startsWith("potted_") && !n.equals("lily_pad");
+        }
+
+        /** Hält der Block etwas, das von unten an ihm hängt (Laterne, Glocke, Hängeschild)? */
+        boolean haeltVonOben(int x, int y, int z) {
+            String n = Zustaende.name(block(x, y, z));
+            return traegt(x, y, z) || n.endsWith("_chain") || n.equals("chain");
+        }
+
+        /**
+         * Sucht von der Gasse vor dem Haus einen Weg bis auf drei Blöcke an die Figur heran (Schritte
+         * auf gleicher Höhe, einen Block hinauf oder hinunter; Türen und Tore gehen auf).
+         */
+        boolean erreichbar(Gassenplan.Haus h, Gassenplan.Stelle ziel) {
+            Bauplan p = h.plan();
+            Gassenplan.Stelle start = Gassenplan.inWelt(h, new int[]{p.breite() / 2, 1, p.tiefe() + 1});
+            int[] f = Gassenplan.platz(h).flaeche();
+            ArrayDeque<int[]> offen = new ArrayDeque<>();
+            Set<Long> gesehen = new HashSet<>();
+            offen.add(new int[]{start.x(), start.y(), start.z()});
+            gesehen.add(key(start.x(), start.y(), start.z()));
+            while (!offen.isEmpty()) {
+                int[] c = offen.poll();
+                double dx = c[0] - ziel.x();
+                double dz = c[2] - ziel.z();
+                if (Math.abs(c[1] - ziel.y()) <= 1 && dx * dx + dz * dz <= 9.0) return true;
+                for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int nx = c[0] + d[0];
+                    int nz = c[2] + d[1];
+                    if (nx < f[0] - 3 || nx > f[2] + 3 || nz < f[1] - 3 || nz > f[3] + 3) continue;
+                    for (int dy = -1; dy <= 1; dy++) {
+                        int ny = c[1] + dy;
+                        if (!frei(nx, ny, nz) || !frei(nx, ny + 1, nz) || !traegt(nx, ny - 1, nz)) continue;
+                        if (dy == 1 && !frei(c[0], c[1] + 2, c[2])) continue;
+                        if (dy == -1 && !frei(nx, ny + 2, nz)) continue;
+                        if (gesehen.add(key(nx, ny, nz))) offen.add(new int[]{nx, ny, nz});
+                    }
+                }
+            }
+            return false;
+        }
+    }
+
+    /** Was Minecraft an Blockzuständen kennt, soweit die Gasse es benutzt (ohne Server). */
+    static final class Zustaende {
+
+        private static final Set<String> RICHTUNG = Set.of("north", "east", "south", "west");
+        private static final Set<String> RICHTUNG6 = Set.of("north", "east", "south", "west", "up", "down");
+        private static final Set<String> JA_NEIN = Set.of("true", "false");
+        private static final Set<String> BLUMEN = Set.of("dandelion", "poppy", "blue_orchid", "allium", "azure_bluet",
+                "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "oxeye_daisy", "cornflower", "lily_of_the_valley",
+                "short_grass", "fern", "sunflower", "lilac", "rose_bush", "peony", "tall_grass", "large_fern", "sweet_berry_bush",
+                "pink_petals", "wildflowers", "torchflower", "closed_eyeblossom", "open_eyeblossom");
+        private static final Set<String> ERDE = Set.of("grass_block", "dirt", "coarse_dirt", "podzol", "rooted_dirt",
+                "moss_block", "mud", "muddy_mangrove_roots", "farmland", "pale_moss_block");
+
+        static String name(String id) {
+            String n = id.startsWith("minecraft:") ? id.substring(10) : id;
+            return n.contains("[") ? n.substring(0, n.indexOf('[')) : n;
+        }
+
+        static Map<String, String> zustand(String id) {
+            Map<String, String> out = new LinkedHashMap<>();
+            int i = id.indexOf('[');
+            if (i < 0) return out;
+            for (String kv : id.substring(i + 1, id.length() - 1).split(",")) {
+                String[] t = kv.split("=", 2);
+                out.put(t[0], t.length > 1 ? t[1] : "");
+            }
+            return out;
+        }
+
+        static int[] richtung(String facing) {
+            return switch (facing == null ? "" : facing) {
+                case "north" -> new int[]{0, -1};
+                case "south" -> new int[]{0, 1};
+                case "east" -> new int[]{1, 0};
+                case "west" -> new int[]{-1, 0};
+                default -> new int[]{0, 0};
+            };
+        }
+
+        static boolean pflanze(String n) {
+            return BLUMEN.contains(n);
+        }
+
+        static boolean erde(String n) {
+            return ERDE.contains(n);
+        }
+
+        /** Kein Hindernis für Füße und Kopf: Luft, Blumen, Teppich, Schilder, offene Türen und Tore … */
+        static boolean durchlaessig(String id) {
+            String n = name(id);
+            Map<String, String> z = zustand(id);
+            if (n.equals("air") || n.equals("cave_air") || BLUMEN.contains(n)) return true;
+            if (n.endsWith("_carpet") || n.endsWith("_sign") || n.endsWith("_pressure_plate") || n.endsWith("_button")) return true;
+            if (n.endsWith("_door") || n.endsWith("_fence_gate") || n.equals("rail") || n.equals("ladder") || n.equals("scaffolding")) {
+                return true;
+            }
+            if (n.endsWith("_trapdoor")) return "true".equals(z.get("open"));
+            return n.equals("sugar_cane") || n.equals("vine") || n.endsWith("_banner") || n.equals("torch") || n.equals("light");
+        }
+
+        static void pruefen(String id, List<String> fehler) {
+            if (!id.matches("minecraft:[a-z0-9_]+(\\[[a-z0-9_]+=[a-z0-9_]+(,[a-z0-9_]+=[a-z0-9_]+)*])?")) {
+                fehler.add(id + ": Schreibweise");
+                return;
+            }
+            String n = name(id);
+            Material m = Material.matchMaterial(n);
+            if (m == null) {
+                fehler.add(id + ": unbekannter Block");
+                return;
+            }
+            for (Map.Entry<String, String> e : zustand(id).entrySet()) {
+                Set<String> werte = erlaubt(n, e.getKey());
+                if (werte == null) fehler.add(id + ": " + n + " hat kein " + e.getKey());
+                else if (!werte.contains(e.getValue())) fehler.add(id + ": " + e.getKey() + "=" + e.getValue() + " gibt es nicht");
+            }
+        }
+
+        private static Set<String> zahlen(int von, int bis) {
+            Set<String> s = new HashSet<>();
+            for (int i = von; i <= bis; i++) s.add(Integer.toString(i));
+            return s;
+        }
+
+        /** Erlaubte Werte einer Eigenschaft, null = diese Eigenschaft hat der Block nicht. */
+        private static Set<String> erlaubt(String n, String k) {
+            if (k.equals("waterlogged") && !n.endsWith("_log") && !n.endsWith("_planks")) return JA_NEIN;
+            if (n.endsWith("_stairs")) {
+                return switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "half" -> Set.of("top", "bottom");
+                    case "shape" -> Set.of("straight", "inner_left", "inner_right", "outer_left", "outer_right");
+                    default -> null;
+                };
+            }
+            if (n.endsWith("_slab")) return k.equals("type") ? Set.of("top", "bottom", "double") : null;
+            if (n.endsWith("_log") || n.endsWith("_wood") || n.endsWith("_stem") || n.endsWith("_hyphae") || n.equals("hay_block")
+                    || n.equals("bone_block") || n.endsWith("bamboo_block") || n.endsWith("_pillar") || n.endsWith("chain")
+                    || n.equals("basalt") || n.equals("polished_basalt") || n.equals("deepslate") || n.equals("muddy_mangrove_roots")) {
+                return k.equals("axis") ? Set.of("x", "y", "z") : null;
+            }
+            if (n.endsWith("_fence_gate")) {
+                return switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "open", "powered", "in_wall" -> JA_NEIN;
+                    default -> null;
+                };
+            }
+            if (n.endsWith("_fence") || n.endsWith("_pane") || n.equals("iron_bars")) {
+                return RICHTUNG.contains(k) ? JA_NEIN : null;
+            }
+            if (n.endsWith("_wall") && !n.endsWith("_sign")) {
+                if (RICHTUNG.contains(k)) return Set.of("none", "low", "tall");
+                return k.equals("up") ? JA_NEIN : null;
+            }
+            if (n.endsWith("_door")) {
+                return switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "half" -> Set.of("upper", "lower");
+                    case "hinge" -> Set.of("left", "right");
+                    case "open", "powered" -> JA_NEIN;
+                    default -> null;
+                };
+            }
+            if (n.endsWith("_trapdoor")) {
+                return switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "half" -> Set.of("top", "bottom");
+                    case "open", "powered" -> JA_NEIN;
+                    default -> null;
+                };
+            }
+            if (n.endsWith("_wall_hanging_sign") || n.endsWith("_wall_sign")) return k.equals("facing") ? RICHTUNG : null;
+            if (n.endsWith("_hanging_sign")) {
+                return switch (k) {
+                    case "rotation" -> zahlen(0, 15);
+                    case "attached" -> JA_NEIN;
+                    default -> null;
+                };
+            }
+            if (n.endsWith("_sign")) return k.equals("rotation") ? zahlen(0, 15) : null;
+            if (n.endsWith("_leaves")) {
+                return switch (k) {
+                    case "persistent" -> JA_NEIN;
+                    case "distance" -> zahlen(1, 7);
+                    default -> null;
+                };
+            }
+            if (n.endsWith("_bed")) {
+                return switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "part" -> Set.of("head", "foot");
+                    case "occupied" -> JA_NEIN;
+                    default -> null;
+                };
+            }
+            if (Set.of("sunflower", "lilac", "rose_bush", "peony", "tall_grass", "large_fern").contains(n)) {
+                return k.equals("half") ? Set.of("upper", "lower") : null;
+            }
+            return switch (n) {
+                case "lantern", "soul_lantern" -> k.equals("hanging") ? JA_NEIN : null;
+                case "campfire", "soul_campfire" -> switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "lit", "signal_fire" -> JA_NEIN;
+                    default -> null;
+                };
+                case "bell" -> switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "attachment" -> Set.of("floor", "ceiling", "single_wall", "double_wall");
+                    case "powered" -> JA_NEIN;
+                    default -> null;
+                };
+                case "beehive", "bee_nest" -> switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "honey_level" -> zahlen(0, 5);
+                    default -> null;
+                };
+                case "barrel" -> switch (k) {
+                    case "facing" -> RICHTUNG6;
+                    case "open" -> JA_NEIN;
+                    default -> null;
+                };
+                case "chest", "trapped_chest" -> switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "type" -> Set.of("single", "left", "right");
+                    default -> null;
+                };
+                case "furnace", "smoker", "blast_furnace" -> switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "lit" -> JA_NEIN;
+                    default -> null;
+                };
+                case "loom", "stonecutter", "decorated_pot", "carved_pumpkin", "jack_o_lantern" ->
+                        k.equals("facing") ? RICHTUNG : null;
+                case "lectern" -> switch (k) {
+                    case "facing" -> RICHTUNG;
+                    case "has_book", "powered" -> JA_NEIN;
+                    default -> null;
+                };
+                case "scaffolding" -> switch (k) {
+                    case "bottom" -> JA_NEIN;
+                    case "distance" -> zahlen(0, 7);
+                    default -> null;
+                };
+                case "rail" -> k.equals("shape") ? Set.of("north_south", "east_west", "ascending_east", "ascending_west",
+                        "ascending_north", "ascending_south", "south_east", "south_west", "north_west", "north_east") : null;
+                case "brewing_stand" -> k.startsWith("has_bottle_") ? JA_NEIN : null;
+                case "cake" -> k.equals("bites") ? zahlen(0, 6) : null;
+                case "composter" -> k.equals("level") ? zahlen(0, 8) : null;
+                case "candle" -> switch (k) {
+                    case "candles" -> zahlen(1, 4);
+                    case "lit" -> JA_NEIN;
+                    default -> null;
+                };
+                default -> null;
+            };
+        }
+    }
+}

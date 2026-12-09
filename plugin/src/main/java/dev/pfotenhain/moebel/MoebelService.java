@@ -156,6 +156,22 @@ public final class MoebelService implements Listener, Runnable {
     private record Treffer(Stadt stadt, Einrichtung.Stueck stueck, Moebel moebel, int zelle) {
     }
 
+    /** Was ein Möbel mit eigener Aktion beim Rechtsklick macht (z. B. der Bienenkasten). */
+    @FunctionalInterface
+    public interface Handgriff {
+        /** @param darf gehört zur Stadt der Gründer:in oder ihrer Freunde (oder Admin) */
+        void klick(Player p, Stadt stadt, Einrichtung.Stueck stueck, Moebel moebel, boolean darf);
+    }
+
+    /** Wird gerufen, kurz bevor jemand ein Stück einpackt (z. B. damit der Honig nicht verloren geht). */
+    @FunctionalInterface
+    public interface BeimEinpacken {
+        void einpacken(Player p, Stadt stadt, Einrichtung.Stueck stueck, Moebel moebel);
+    }
+
+    private final Map<Moebel.Aktion, Handgriff> handgriffe = new java.util.EnumMap<>(Moebel.Aktion.class);
+    private final List<BeimEinpacken> beimEinpacken = new ArrayList<>();
+
     /**
      * @param sitze      null, wenn Sitzen ausgeschaltet ist (config.yml: sitzen.aktiv)
      * @param uhr        Ortszeit eines Spielers (für Stand- und Wanduhr)
@@ -192,6 +208,15 @@ public final class MoebelService implements Listener, Runnable {
     /** Woher die Namen der Nachbarn kommen (ID → Name). */
     public void nachbarNamen(Function<String, String> f) {
         this.nachbarName = f;
+    }
+
+    /** Eigene Aktion für alle Möbel mit dieser {@code aktion} aus moebel.yml. */
+    public void handgriff(Moebel.Aktion a, Handgriff h) {
+        handgriffe.put(a, h);
+    }
+
+    public void beimEinpacken(BeimEinpacken b) {
+        beimEinpacken.add(b);
     }
 
     // ---- Start und Ende -----------------------------------------------------------------------------
@@ -816,11 +841,16 @@ public final class MoebelService implements Listener, Runnable {
             else hinweis(p, "Das Licht schalten hier nur " + tr.stadt().besitzerName() + " und Freunde.");
             return;
         }
+        Handgriff h = handgriffe.get(tr.moebel().aktion());
+        if (h != null) {
+            h.klick(p, tr.stadt(), tr.stueck(), tr.moebel(), darf);
+            return;
+        }
         switch (tr.moebel().aktion()) {
             case UHR -> uhrZeigen(p, tr);
             case GLOBUS -> globus(p, tr);
             case BUCH -> buch(p, tr);
-            case KEINE -> hinweis(p, tr.moebel().name() + " · " + tr.moebel().text());
+            case KEINE, BIENEN -> hinweis(p, tr.moebel().name() + " · " + tr.moebel().text());
         }
     }
 
@@ -877,6 +907,7 @@ public final class MoebelService implements Listener, Runnable {
     public void einpacken(Player p, Stadt s, Einrichtung.Stueck st) {
         Optional<Moebel> om = moebel(st);
         if (om.isEmpty()) return;
+        for (BeimEinpacken b : beimEinpacken) b.einpacken(p, s, st, om.get());
         List<Einrichtung.Stueck> mit = obendrauf(s, om.get(), st);
         int dazu = 0;
         for (Einrichtung.Stueck oben : mit) {
@@ -1417,9 +1448,13 @@ public final class MoebelService implements Listener, Runnable {
         ungespeichert = true;
     }
 
-    /** Momos Möbelecke: jeden Tag {@link #ANGEBOT_PRO_TAG} Möbel aus dem ganzen Katalog. */
+    /**
+     * Momos Möbelecke: jeden Tag {@link #ANGEBOT_PRO_TAG} Möbel aus dem Katalog, außer den Sets, die es
+     * nur in einem anderen Laden gibt (z. B. die Imkerei bei Wilma).
+     */
     public static Laden moebelecke(MoebelKatalog k) {
-        List<Laden.Angebot> alle = k.alle().stream().map(m -> new Laden.Angebot(m.id(), null, 1, m.preis())).toList();
+        List<Laden.Angebot> alle = k.alle().stream().filter(k::beiMomo)
+                .map(m -> new Laden.Angebot(m.id(), null, 1, m.preis())).toList();
         return new Laden(LADEN, "Momos Möbelecke", List.of(), ANGEBOT_PRO_TAG, alle);
     }
 

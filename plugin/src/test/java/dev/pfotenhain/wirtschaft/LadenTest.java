@@ -1,6 +1,9 @@
 package dev.pfotenhain.wirtschaft;
 
 import dev.pfotenhain.item.ItemCatalog;
+import dev.pfotenhain.item.ItemDef;
+import dev.pfotenhain.moebel.Moebel;
+import dev.pfotenhain.moebel.MoebelKatalog;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -36,6 +39,17 @@ class LadenTest {
     static void load() {
         catalog = ItemCatalog.load(YamlConfiguration.loadConfiguration(RES.resolve("items.yml").toFile()),
                 YamlConfiguration.loadConfiguration(RES.resolve("kreaturen.yml").toFile()), PROBLEME);
+        // Möbel sind Gegenstände wie alle anderen (so lädt sie auch das Plugin), Wilma verkauft welche
+        try (java.io.Reader r = java.nio.file.Files.newBufferedReader(RES.resolve("moebel-modelle.json"))) {
+            MoebelKatalog k = MoebelKatalog.laden(YamlConfiguration.loadConfiguration(RES.resolve("moebel.yml").toFile()),
+                    r, PROBLEME);
+            for (Moebel m : k.alle()) {
+                catalog.hinzufuegen(new ItemDef(m.id(), m.name(), m.genus(), ItemDef.Gruppe.MOEBEL, m.ankauf(), 16, m.text()),
+                        PROBLEME);
+            }
+        } catch (java.io.IOException e) {
+            PROBLEME.add("moebel-modelle.json: " + e.getMessage());
+        }
         YamlConfiguration y = YamlConfiguration.loadConfiguration(RES.resolve("laden.yml").toFile());
         ConfigurationSection sec = y.getConfigurationSection("laeden");
         for (String id : sec.getKeys(false)) {
@@ -73,12 +87,41 @@ class LadenTest {
     @Test
     void everyOfferIsKnown() {
         assertEquals(List.of(), PROBLEME);
-        assertTrue(LAEDEN.keySet().containsAll(Set.of("kiko", "juniper")));
+        assertTrue(LAEDEN.keySet().containsAll(Set.of("kiko", "juniper", "wilma", "sasha")));
         Set<String> immer = new HashSet<>();
         LAEDEN.get("kiko").immer().forEach(a -> immer.add(a.schluessel()));
         // Ohne Netz, Angel und Schaufel kann niemand Eicheln verdienen.
         assertTrue(immer.containsAll(Set.of("netz", "fishing_rod", "stone_shovel")), immer.toString());
         assertTrue(ANKAUF.size() >= 10);
+    }
+
+    @Test
+    void sashaVerkauftAlleAccessoiresUndNurSasha() {
+        Set<String> beiSasha = new HashSet<>();
+        Laden sasha = LAEDEN.get("sasha");
+        for (Laden.Angebot a : concat(sasha.immer(), sasha.auswahl())) {
+            ItemDef d = catalog.item(a.item()).orElseThrow();
+            assertEquals(ItemDef.Gruppe.ACCESSOIRE, d.gruppe(), a.item());
+            assertEquals(1, a.menge(), a.item());
+            // Kiko zahlt beim Ankauf ein Viertel des Atelierpreises
+            assertEquals(a.preis() / 4, d.preis(), a.item());
+            beiSasha.add(a.item());
+        }
+        Set<String> alle = new HashSet<>();
+        catalog.gruppe(ItemDef.Gruppe.ACCESSOIRE).forEach(d -> alle.add(d.id()));
+        assertEquals(alle, beiSasha);
+        for (Laden l : LAEDEN.values()) {
+            if (l.id().equals("sasha")) continue;
+            for (Laden.Angebot a : concat(l.immer(), l.auswahl())) {
+                assertTrue(a.item() == null || !alle.contains(a.item()), l.id() + ": " + a.item());
+            }
+        }
+    }
+
+    private static List<Laden.Angebot> concat(List<Laden.Angebot> a, List<Laden.Angebot> b) {
+        List<Laden.Angebot> out = new ArrayList<>(a);
+        out.addAll(b);
+        return out;
     }
 
     @Test

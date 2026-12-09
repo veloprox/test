@@ -146,6 +146,7 @@ public final class DialogEngine implements Runnable {
     /**
      * Passender Gesprächsanfang für einen NPC.
      * <ol>
+     *   <li>döst die Figur gerade (Elio beim Mittagsschlaf): {@code <dialog>.schlaf}, falls vorhanden</li>
      *   <li>erstes Treffen ({@code erstes-treffen} in npcs.yml)</li>
      *   <li>feste Termine: {@code <dialog>.<wochentag>.<tageszeit>}, dann {@code <dialog>.<wochentag>}
      *       (nicht an Festen und am Geburtstag, wenn es dafür eine Variante gibt)</li>
@@ -157,6 +158,11 @@ public final class DialogEngine implements Runnable {
      * </ol>
      */
     public Optional<String> greeting(Player p, NpcDefinition npc) {
+        if (npcService.doest(npc.id())) {
+            Optional<String> schlaf = pickGreeting(Map.of(npc.dialog() + ".schlaf", 1), dialogs.keySet()::contains, null,
+                    ThreadLocalRandom.current());
+            if (schlaf.isPresent()) return schlaf;
+        }
         if (!npc.firstMeet().isBlank() && !prefs.flag(p, "getroffen." + npc.id()) && dialogs.containsKey(npc.firstMeet())) {
             return Optional.of(npc.firstMeet());
         }

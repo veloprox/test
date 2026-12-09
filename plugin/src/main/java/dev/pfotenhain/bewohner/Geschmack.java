@@ -12,7 +12,8 @@ import java.util.Set;
 public final class Geschmack {
 
     public enum Art {
-        FISCH, INSEKT, FOSSIL, BLUME, ESSEN, SCHMUCK, MUSIK, STOFF, PFLANZE, WERKZEUG, BAU, MOEBEL, MUELL, SONSTIGES
+        FISCH, INSEKT, FOSSIL, BLUME, ESSEN, SCHMUCK, MUSIK, STOFF, PFLANZE, WERKZEUG, BAU, MOEBEL, MUELL, KURIOS,
+        ACCESSOIRE, SONSTIGES
     }
 
     /** Wie sehr sich jemand freut; {@code punkte} zählen für die Freundschaft. */
@@ -77,6 +78,9 @@ public final class Geschmack {
             case FOSSIL -> Art.FOSSIL;
             case WERKZEUG -> Art.WERKZEUG;
             case MOEBEL -> Art.MOEBEL;
+            case ESSEN, GETRAENK -> Art.ESSEN; // Honig und Getränke aus der Lindengasse
+            case KURIOS -> Art.KURIOS; // Zaras „fast echte“ Fundstücke
+            case ACCESSOIRE -> Art.ACCESSOIRE; // Hüte, Brillen und Ohrenreifen aus Sashas Atelier
             case KRAM -> def.id().startsWith("fossil") ? Art.FOSSIL : Art.MUELL;
             case GUI -> Art.SONSTIGES;
         };
@@ -110,9 +114,14 @@ public final class Geschmack {
         return Art.SONSTIGES;
     }
 
-    /** Extra-Freude für Wertvolles: 0, 1 oder 2. */
+    /**
+     * Extra-Freude für Wertvolles: 0, 1 oder 2. Leckereien aus der Lindengasse (Honig, Getränke) freuen
+     * alle ein bisschen mehr, wie ein Glas Honig aus Minecraft.
+     */
     public static int wert(ItemDef def) {
-        return def.preis() >= 4000 ? 2 : def.preis() >= 1000 ? 1 : 0;
+        int w = def.preis() >= 4000 ? 2 : def.preis() >= 1000 ? 1 : 0;
+        boolean leckerei = def.gruppe() == ItemDef.Gruppe.ESSEN || def.gruppe() == ItemDef.Gruppe.GETRAENK;
+        return leckerei ? Math.max(1, w) : w;
     }
 
     public static int wert(String material) {

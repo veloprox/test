@@ -5,12 +5,34 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
-- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte und Möbel: [docs/STADT.md](docs/STADT.md)
+- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel und die Lindengasse: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Was schon drin ist
+
+### Version 0.9: Lindengasse
+
+![Die Lindengasse von Süden: Bahnhof am Bach, Lindenplatz mit der alten Linde, Gretas Ballonwiese](docs/bilder/lindengasse.png)
+
+| Bereich | Was es kann |
+|---|---|
+| **Die Gasse** | Eine Einkaufsstraße für alle in einer eigenen Welt, die das Plugin selbst anlegt und bebaut: eine gepflasterte Gasse mit Linden, Laternen, Blumenkästen und Bänken, der Lindenplatz mit der alten Linde und einem Brunnen, Bahnhof, Bach, Wald und Gretas Ballonwiese. Hin geht es über jeden Fahrplan oder mit `/pfote lindengasse`. Die Häuser sind Baupläne in `lindengasse.yml`. |
+| **Wer wann da ist** | Zara kommt an zwei Tagen pro Woche, für alle dieselben. Elio hält von 13 bis halb drei Mittagsschlaf. Was los ist, steht am Schwarzen Brett, am Wagen und auf der Tafel vor dem Café. |
+| **Wilmas Imkerei** | Bienenkästen für die eigene Stadt. Sie füllen sich über Nacht mit Honig: mehr bei vielen Blüten, weniger bei Regen, und im Winter ruhen die Bienen. Sechs Sorten je nach Blütenfarbe ringsum, von Löwenzahn- bis Waldhonig. Jede Woche bestellt Wilma ein paar Gläser einer Sorte und zahlt gut dafür. |
+| **Zaras Schatzkarten** | Eine Karte der eigenen Stadt mit einem Kreuz. In der Hand verrät sie „kalt … warm … heiß“, gegraben wird mit der Schaufel. In der Truhe liegt ein Stück aus dem Möbelset Fernweh, das es nur so gibt, ein Beutel Eicheln oder etwas „fast Echtes“, etwa ein Drachenei, das ein bemalter Kiesel ist. |
+| **Sashas Atelier** | Zwölf Accessoires für den Kopf mit eigenen 3D-Modellen: Hüte, Mützen, Brillen, Ohrenreifen und ein Blumenkranz, aufgesetzt wie ein Helm. Dazu Porträts von Nachbarn, mit denen man beste Freunde ist, als Bild für die Wand. |
+| **Café Gemächlich** | Elio, ein Faultier, macht acht Getränke, die eine Weile lang sanft wirken: schneller laufen, Fische beißen schneller, Nachbarn plaudern lieber, im Dunkeln sehen und mehr. Vier gibt es immer, eins je Jahreszeit. Jeder zehnte Becher geht aufs Haus, und Elio merkt sich „das Übliche“. |
+| **Neue Möbel** | Zwei Sets, die es nur in der Gasse gibt: Imkerei (Bienenkasten, Bienentränke, Wabenlampe) und Fernweh (Kofferstapel, Fernrohr, Weltkarte, Seekiste, Kompassteppich, Lampion). Zusammen 48 Möbel in zehn Sets. |
+
+![Die zwölf Accessoires aus Sashas Atelier](docs/bilder/accessoires.png)
+
+Die neue Figur:
+
+| | Figur | Rolle |
+|---|---|---|
+| ![](docs/bilder/elio.png) | **Elio**, Faultier | Café Gemächlich: Getränke zum Mitnehmen, ganz in Ruhe, mittags ein Schläfchen |
 
 ### Version 0.8: Mehr Nachbarn
 
@@ -43,7 +65,7 @@ Die neuen Nachbarn:
 
 ### Version 0.7: Eigene Möbel
 
-![Die 39 Möbel in acht Sets](docs/bilder/moebel.png)
+![Alle Möbel in ihren Sets (seit Version 0.9 sind es 48 in zehn Sets)](docs/bilder/moebel.png)
 
 | Bereich | Was es kann |
 |---|---|
@@ -158,14 +180,14 @@ Die Figuren:
 | ![](docs/bilder/juniper.png) | **Juniper**, Schildkrötenfrosch | Gärtnerei mit Blumen und Setzlingen, spricht sehr langsam |
 | ![](docs/bilder/bruno.png) | **Bruno**, Dachs | Handwerker: baut dein Haus aus und gibt Tipps zum Einrichten |
 | ![](docs/bilder/tamsin.png) | **Dr. Tamsin**, Gürteltier | Museum: bestimmt Fossilien, nimmt Spenden an, hat Angst vor Käfern |
-| ![](docs/bilder/sasha.png) | **Sasha**, Schneeleopardin | Mode und Muster |
+| ![](docs/bilder/sasha.png) | **Sasha**, Schneeleopardin | Atelier in der Lindengasse: Accessoires und Porträts, bald auch Muster |
 | ![](docs/bilder/penny.png) | **Penny**, Hamster | Bank: Konto, Zinsen und der Kredit fürs Haus, hortet Sonnenblumenkerne |
-| ![](docs/bilder/wilma.png) | **Wilma**, Honigdachs | Honighandel am Sonntag |
-| ![](docs/bilder/greta.png) | **Greta**, Gans | Heißluftballon zur Wolkeninsel |
-| ![](docs/bilder/zara.png) | **Zara**, Hyäne | Reisende Händlerin für „fast echte“ Schätze |
+| ![](docs/bilder/wilma.png) | **Wilma**, Honigdachs | Imkerei in der Lindengasse: Bienenkästen und die Wochenbestellung |
+| ![](docs/bilder/greta.png) | **Greta**, Gans | Heißluftballon auf der Wiese der Lindengasse, bald zur Wolkeninsel |
+| ![](docs/bilder/zara.png) | **Zara**, Hyäne | Reisende Händlerin mit Schatzkarten, zwei Tage pro Woche in der Lindengasse |
 
-Die Einkaufsstraße Lindengasse, die Wolkeninsel und der Muster-Designer folgen in den nächsten
-Phasen (siehe [docs/PLAN.md](docs/PLAN.md)).
+Die Wolkeninsel, der Muster-Designer, Wettbewerbe und das Tagebuch folgen mit Version 1.0 (siehe
+[docs/PLAN.md](docs/PLAN.md)).
 
 ## Installation auf dem Server
 
@@ -173,7 +195,7 @@ Phasen (siehe [docs/PLAN.md](docs/PLAN.md)).
 2. Die Datei `Pfotenhain-<version>.jar` nach `plugins/` legen und den Server einmal starten.
    Dabei entsteht `plugins/Pfotenhain/` mit `config.yml`, `npcs.yml`, `dialoge/` und den
    Inhaltsdateien (`items.yml`, `kreaturen.yml`, `laden.yml`, `bewohner.yml`, `briefe.yml`,
-   `feste.yml`, `projekte.yml`, `moebel.yml`).
+   `feste.yml`, `projekte.yml`, `moebel.yml`, `lindengasse.yml`, `cafe.yml`).
    - **Update:** Einfach die neue `.jar` einlegen. Beim Start bringt das Plugin seine Dateien selbst
      auf den neuen Stand. Was du nicht verändert hast, wird ersetzt. Hast du eine Datei geändert,
      bleibt sie, wie sie ist, und die neue Fassung liegt als `<datei>.neu` daneben. Übernimm daraus,
@@ -201,8 +223,9 @@ Phasen (siehe [docs/PLAN.md](docs/PLAN.md)).
    `/pfote jahreszeiten bereich 200`. Dabei werden die Biome in diesem Bereich **dauerhaft**
    ersetzt. Nimm deshalb nur den Stadtbereich und nicht eine ganze Survival-Welt.
 8. Für die eigenen Städte: das Dorf mit `/pfote dorf setzen` festlegen und die Museumswände
-   einrichten. Die Stadtwelt legt das Plugin selbst an; sie darf nicht von Multiverse geladen
-   werden. Details: [docs/STADT.md](docs/STADT.md).
+   einrichten. Die Stadtwelt und die Lindengasse legt das Plugin selbst an; beide Welten dürfen nicht
+   von Multiverse geladen werden. Die Figuren der Lindengasse stellt es selbst an ihre Plätze.
+   Details: [docs/STADT.md](docs/STADT.md).
 
 Neue Spieler werden beim ersten Betreten automatisch von Mira begrüßt. Sie bietet ihnen auch gleich
 eine eigene Stadt an.
@@ -211,7 +234,7 @@ eine eigene Stadt an.
 
 | Befehl | Wer | Was |
 |---|---|---|
-| `/pfote zeit` | alle | Uhrzeit, Wochentag, Jahreszeit, Wetter und nächste Wetteränderung |
+| `/pfote zeit` | alle | Uhrzeit, Wochentag, Jahreszeit, Wetter, nächste Wetteränderung und was aus Elios Café gerade wirkt |
 | `/pfote musik` · `an` · `aus` | alle | Zeigt, was gerade läuft; Musik an- oder ausschalten |
 | `/pfote ambiente an` · `aus` | alle | Umgebungsgeräusche an- oder ausschalten |
 | `/pfote zeitzone <Zone>` · `zuruecksetzen` | alle | Eigene Zeitzone, z. B. `Europe/Vienna` |
@@ -220,7 +243,7 @@ eine eigene Stadt an.
 | `/pfote stadt name <Name>` | alle | Stadt umbenennen |
 | `/pfote stadt freund <Spieler>` | alle | Freund eintragen oder austragen (darf bauen und immer besuchen) |
 | `/pfote stadt tor offen` · `freunde` · `zu` | alle | Wer zu Besuch kommen darf |
-| `/pfote heim` · `/pfote dorf` · `/pfote besuchen <Name>` | alle | Reisen |
+| `/pfote heim` · `/pfote dorf` · `/pfote lindengasse` · `/pfote besuchen <Name>` | alle | Reisen |
 | `/pfote geldbeutel` · `/pfote sammlung` | alle | Eicheln (mit Konto und Kredit); Sammelbuch mit Fischen, Insekten und Fossilien |
 | `/pfote haus` | alle | Dein Haus (Stufe, Zimmer, nächster Ausbau), dein Konto und der Kredit |
 | `/pfote bewohner` | alle | Die Nachbarn der Stadt, in der du stehst (sonst deiner), mit euren Freundschaftsherzen |
@@ -241,6 +264,7 @@ eine eigene Stadt an.
 | `/pfote geburtstag TT.MM. <Spieler>` | Admin | Den Geburtstag von jemandem setzen oder ändern |
 | `/pfote haus stufe <1–8>` · `fertig` · `rein` | Admin | Das Haus der Stadt, in der du stehst, sofort auf eine Stufe bringen; Brunos Baustelle fertig bauen; hineingehen |
 | `/pfote stadt bauen` · `zaehlen` · `treibgut` · `tafel` · `regel <id>` | Admin | In der Stadt, in der du stehst: Baustelle sofort fertig bauen; Mira nachzählen lassen; Treibgut anspülen; Stadttafel aufstellen; eine Charta-Regel sofort gelten lassen |
+| `/pfote lindengasse liste` · `bauen [haus]` | Admin | Die Häuser der Lindengasse; ein Haus (oder alle) nach `lindengasse.yml` neu bauen |
 | `/pfote moebel geben <id> [Anzahl]` · `alle` · `zaehlen` · `pruefen` | Admin | Ein Möbel nehmen; von jedem eines (alle kommen in den Katalog); die Möbel der Stadt zählen, in der du stehst; Möbel, die nicht mehr stehen können, in die Lagerfässer räumen |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
@@ -261,6 +285,11 @@ schon ist neu tapeziert. Mit leerer Hand auf eine Treppe oder Stufe rechtsklicke
 es passt). Rechtsklick stellt es auf, Schleichen und Rechtsklick dreht es, ein Linksklick packt es
 ein. Ein Rechtsklick auf ein aufgestelltes Möbel setzt dich hin, schaltet das Licht oder zeigt Uhr,
 Buch oder Globus.
+
+**Lindengasse:** Ein Rechtsklick auf den eigenen Bienenkasten erntet den Honig (sonst zeigt er, was
+die Bienen gerade sammeln). Die Schatzkarte in die Hand nehmen und auf die Anzeige über der Leiste
+achten; bei „Glühend heiß!“ mit der Schaufel graben. Ein Accessoire setzt du mit Rechtsklick auf, ein
+Getränk trinkst du mit gedrückter rechter Maustaste.
 
 **Steuerung im Gespräch (Java):** Rechtsklick auf eine Figur oder einen Nachbarn startet das Gespräch.
 Ein Geschenk hältst du dabei einfach in der Hand.
@@ -292,9 +321,12 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Hausstufen, Innenräume, Bank, Briefe, Briefkasten-Speicher, Festkalender, Geburtstage, Bauplätze
   und Baupläne der Stadtprojekte, Spenden, Charta, Stadtbericht, Treibgut, Möbelkatalog, Raster und
   Aufstellregeln der Möbel, Einrichtung, Bestellungen, Lieblingsmöbel, Erinnerungen, Lieblingswörter
-  und Umzüge der Nachbarn, Abschiedsbriefe und Postkarten und der Abgleich der Dateien bei Updates
-  (224 Tests). Wie die 15 Bauwerke, die 39 Möbel und die 24 Nachbarn in der echten Welt aussehen,
-  hat noch niemand angeschaut; die Bilder der Möbel und Nachbarn oben stammen aus dem Paketbau.
+  und Umzüge der Nachbarn, Abschiedsbriefe und Postkarten, die Baupläne der Lindengasse, wer dort wann
+  da ist, Honig und Wilmas Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe),
+  Porträts, Elios Karte, Stempelkarte und das Übliche und der Abgleich der Dateien bei Updates
+  (286 Tests). Wie die 15 Bauwerke, die 48 Möbel, die 24 Nachbarn, die Lindengasse und die
+  Accessoires in der echten Welt aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus
+  dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.
 - Hinsetzen, Tapezieren, Briefe schreiben, das Abstecken von Bauprojekten und das Aufstellen von
@@ -313,6 +345,13 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Gespräch, der Auszug am Tag nach dem Ja beim nächsten Besuch. Eine Postkarte kommt nur, wenn der
   Nachbar innerhalb von zwei Wochen in einer anderen Stadt auf demselben Server einzieht; auf Servern
   mit wenigen Städten bleibt sie deshalb oft aus.
+- Die Lindengasse gibt es einmal für alle. Zaras Tage und Elios Mittagsschlaf richten sich nach der
+  Uhr des Servers, nicht nach der eigenen Zeitzone. Von Hand Gebautes an einem Haus der Gasse geht
+  verloren, sobald das Haus nach einer Änderung an `lindengasse.yml` neu gebaut wird.
+- Bienenkästen zählen die Blüten ringsum nur, wenn jemand sie anklickt oder ihr Chunk am Morgen
+  geladen ist. Neue Blumen wirken deshalb manchmal erst nach dem nächsten Besuch.
+- Die Wirkung eines Getränks läuft nach der Uhr ab, auch während man offline ist. Accessoires,
+  Getränke, Schatzkarten und Porträts sind mit Bedrock-Spielern noch nicht ausprobiert.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

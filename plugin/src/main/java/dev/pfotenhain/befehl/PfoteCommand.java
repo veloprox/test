@@ -66,6 +66,9 @@ public final class PfoteCommand {
             p.sendMessage(Component.text("  Wetter: " + wetter
                     + (change >= 0 ? " – ändert sich gegen " + change + " Uhr" : " – bleibt so"), SOFT));
             p.sendMessage(Component.text("  Zeitzone: " + plugin.time().zone(p).getId(), SOFT));
+            if (plugin.cafe() != null) {
+                plugin.cafe().stand(p).ifPresent(s -> p.sendMessage(Component.text("  ☕ " + s, SOFT)));
+            }
             return 1;
         }).orElse(0)));
 
@@ -152,6 +155,11 @@ public final class PfoteCommand {
                             String id = StringArgumentType.getString(ctx, "id");
                             if (plugin.npcs().registry().get(id).isEmpty()) {
                                 p.sendMessage(Component.text("Unbekannter NPC: " + id + " (siehe npcs.yml)", NamedTextColor.RED));
+                                return 0;
+                            }
+                            if (plugin.npcs().registry().hatFestenPlatz(id)) {
+                                p.sendMessage(Component.text(id + " hat einen festen Platz in der Lindengasse. Verschieben geht dort "
+                                        + "über das @ im Bauplan (lindengasse.yml).", NamedTextColor.RED));
                                 return 0;
                             }
                             Location l = p.getLocation();
@@ -337,6 +345,23 @@ public final class PfoteCommand {
                     p.sendMessage(Component.text("✿ Hier kommt man jetzt im Dorf an. Eine Glocke in der Nähe öffnet das Reisemenü.", ACCENT));
                     return 1;
                 }).orElse(0))));
+
+        root.then(Commands.literal("lindengasse")
+                .executes(ctx -> player(ctx).map(p -> {
+                    plugin.gasse().reisen(p);
+                    return 1;
+                }).orElse(0))
+                .then(Commands.literal("liste").requires(PfoteCommand::admin).executes(ctx -> {
+                    var sender = ctx.getSource().getSender();
+                    sender.sendMessage(Component.text("✿ Häuser der Lindengasse:", ACCENT));
+                    for (String zeile : plugin.gasse().uebersicht()) sender.sendMessage(Component.text("• " + zeile, SOFT));
+                    return 1;
+                }))
+                .then(Commands.literal("bauen").requires(PfoteCommand::admin)
+                        .executes(ctx -> gasseBauen(plugin, ctx.getSource(), null))
+                        .then(Commands.argument("haus", StringArgumentType.word())
+                                .suggests((c, b) -> suggest(b, plugin.gasse().hausIds()))
+                                .executes(ctx -> gasseBauen(plugin, ctx.getSource(), StringArgumentType.getString(ctx, "haus"))))));
 
         root.then(Commands.literal("besuchen").then(Commands.argument("wen", StringArgumentType.greedyString())
                 .suggests((c, b) -> suggest(b, besuchsziele(plugin, c.getSource())))
@@ -638,6 +663,23 @@ public final class PfoteCommand {
     }
 
     /** Für die Stadt, in der man gerade steht (sonst die eigene), etwas tun. */
+    /** Baut ein Haus der Lindengasse (oder alle) neu, auch wenn sich der Plan nicht geändert hat. */
+    private static int gasseBauen(PfotenhainPlugin plugin, CommandSourceStack src, String haus) {
+        var sender = src.getSender();
+        if (!plugin.gasse().aktiv()) {
+            sender.sendMessage(Component.text("Die Lindengasse ist ausgeschaltet (lindengasse.aktiv).", NamedTextColor.RED));
+            return 0;
+        }
+        if (haus != null && !plugin.gasse().hausIds().contains(haus)) {
+            sender.sendMessage(Component.text("Kein Haus mit der ID " + haus + " (siehe /pfote lindengasse liste).", NamedTextColor.RED));
+            return 0;
+        }
+        sender.sendMessage(Component.text("✿ Baue " + (haus == null ? "alle Häuser" : haus) + " neu …", SOFT));
+        plugin.gasse().bauen(haus, true).thenAccept(n -> sender.sendMessage(Component.text("✿ Fertig: " + n
+                + (n == 1 ? " Haus" : " Häuser") + " neu gebaut.", ACCENT)));
+        return 1;
+    }
+
     private static int mitStadt(PfotenhainPlugin plugin, Player p, java.util.function.Consumer<Stadt> was) {
         var s = hierOderEigene(plugin, p);
         if (s.isEmpty()) {

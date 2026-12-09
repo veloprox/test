@@ -965,6 +965,267 @@ def _():
     return gewebe("#c79c5b", "korken", staerke=0.12)
 
 
+# Imkerei: bemalte Bienenkästen, Zinkdach, Waben und winzige Bienen
+@stoff("beute_blau")
+def _():
+    return holz("#86b4c9", "beute_blau", maser=4.2, ast=False)
+
+
+@stoff("beute_gelb")
+def _():
+    return holz("#e6bd58", "beute_gelb", maser=4.2, ast=False)
+
+
+@stoff("beute_weiss")
+def _():
+    return holz("#efe6d0", "beute_weiss", maser=4.0, ast=False)
+
+
+@stoff("zinkblech")
+def _():
+    img = metall("#a9b2b6", "zink")
+    img[:, 7] = dunkel(c("#a9b2b6"), 0.25)   # Falz
+    img[:, 15] = dunkel(c("#a9b2b6"), 0.25)
+    return img
+
+
+@stoff("flugloch")
+def _():
+    return flaeche("#2b2019", "flugloch", streu=0.3)
+
+
+@stoff("biene_gelb")
+def _():
+    return flaeche("#f2be2e", "biene_gelb", streu=0.2)
+
+
+@stoff("biene_schwarz")
+def _():
+    return flaeche("#2a2220", "biene_schwarz", streu=0.2)
+
+
+@stoff("fluegel")
+def _():
+    return flaeche("#e9f3f6", "fluegel", streu=0.2)
+
+
+@stoff("wasser")
+def _():
+    blau, hell_, tief = c("#5aa7d6"), c("#bfe6f7"), c("#3f86b8")
+    n = rauschen("wasser", 16)
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        if (xi + 2 * yi) % 11 == 0 and n[yi, xi] > 0.5:
+            return hell_
+        return tief if n[yi, xi] < 0.18 else blau
+    return male(16, f)
+
+
+@stoff("kiesel")
+def _():
+    farben = [c("#9d968a"), c("#b9b2a5"), c("#d3cdbf"), c("#8a8378")]
+    n = rauschen("kiesel", 16)
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        k = ((xi // 3) * 7 + (yi // 3) * 3 + (yi // 3) % 2) % 4
+        return dunkel(farben[k], 0.12) if n[yi, xi] < 0.12 else farben[k]
+    return male(16, f)
+
+
+def _wabe(wand: Color, zellen: list[Color], licht: Color | None) -> np.ndarray:
+    """Bienenwaben: Zellen auf einem versetzten Gitter (4 Pixel), kachelbar auf 16 Pixel."""
+    mitten = [(4 * i + 2, 4 * j + 2 + 2 * (i % 2)) for i in range(-1, 6) for j in range(-1, 6)]
+    def f(x, y):
+        d = sorted(((x - mx) ** 2 + (y - my) ** 2, mx, my) for mx, my in mitten)
+        if math.sqrt(d[1][0]) - math.sqrt(d[0][0]) < 0.55:
+            return wand
+        mx, my = d[0][1] % 16, d[0][2] % 16
+        col = zellen[(mx * 5 + my * 3 + (mx * my) % 7) % len(zellen)]
+        if licht is not None and math.sqrt(d[0][0]) < 0.9:
+            return licht
+        return col
+    return male(16, f)
+
+
+@stoff("wabe_an", leuchtet=True, aus="wabe_aus")
+def _():
+    return _wabe(c("#d9973a"), [c("#ffd166"), c("#ffc24a"), c("#ffe08a")], c("#fff3c4"))
+
+
+@stoff("wabe_aus")
+def _():
+    return _wabe(c("#9a6e34"), [c("#c99b4a"), c("#b98a3c"), c("#d3ac62")], None)
+
+
+@stoff("wabe_honig")
+def _():
+    return _wabe(c("#f0d89a"), [c("#e0a12a"), c("#d48d1c"), c("#f3d27a"), c("#e8a93a")], None)
+
+
+# Fernweh: Reisekoffer mit Aufklebern, Seekiste, Weltkarte, Kompassteppich und Lampion
+def _koffer(basis: str, seed: str, kleber: list[tuple[int, int, list[str], dict[str, str]]]) -> np.ndarray:
+    """Leder mit feiner Narbung; Reiseaufkleber liegen fest in der Kachel (planar, also auch an den Seiten)."""
+    img = gewebe(basis, seed, staerke=0.05)
+    for x0, y0, zeilen_, farben in kleber:
+        for dy, zeile in enumerate(zeilen_):
+            for dx, ch in enumerate(zeile):
+                if ch != ".":
+                    img[y0 + dy, x0 + dx] = c(farben[ch])
+    return img
+
+
+@stoff("koffer_braun")
+def _():
+    # Ein runder Aufkleber mit roter Sonne (Zeilen 12–14 liegen vorn am unteren Koffer)
+    return _koffer("#8a5a3a", "koffer_braun", [
+        (8, 11, [".www.", "wrrrw", "wrrrw", ".www."], {"w": "#f4ead2", "r": "#d8503a"})])
+
+
+@stoff("koffer_tuerkis")
+def _():
+    return _koffer("#3f8a86", "koffer_tuerkis", [
+        (3, 7, ["yyyy", "bbbb", "yyyy"], {"y": "#f2cf5a", "b": "#3f5fa2"}),
+        (10, 7, ["www", "wgw", "www"], {"w": "#f4ead2", "g": "#4f9a58"})])
+
+
+@stoff("koffer_rot")
+def _():
+    return _koffer("#a8443a", "koffer_rot", [
+        (6, 3, ["gggg", "gwwg", "gggg"], {"g": "#5aa06a", "w": "#f4ead2"})])
+
+
+@stoff("riemen")
+def _():
+    img = flaeche("#4e3324", "riemen", streu=0.25)
+    img[:, 0] = img[:, 15] = c("#3a2419")
+    return img
+
+
+@stoff("seekiste")
+def _():
+    # Bretter in verwaschenem Seeblau, Fugen alle vier Pixel
+    b = c("#4f7f8c")
+    img = holz("#4f7f8c", "seekiste", maser=4.2, ast=False)
+    for yy in range(3, 16, 4):
+        img[yy, :] = dunkel(b, 0.32)
+    return img
+
+
+@stoff("weltkarte")
+def _():
+    """Ausgedachte Welt auf Pergament: Zeilen 20–31, Spalten 0–27 (28 × 12) sind die Karte."""
+    T = 32
+    img = leer(T)
+    papier, rand = c("#efdcae"), c("#8c6a40")
+    img[:, :] = papier
+    meer, welle = c("#9cc4d8"), c("#cfe5ee")
+    land, wald, berg, tinte = c("#e7d39a"), c("#7aa860"), c("#a8805a"), c("#5a4128")
+    route, kreuz = c("#c8322a"), c("#c8322a")
+    inseln = [(5.5, 6.5, 4.6, 3.6), (14.5, 3.6, 3.4, 2.2), (21.5, 7.2, 4.2, 3.0), (12.5, 9.2, 1.6, 1.2)]
+    n = rauschen("weltkarte", T)
+    def landform(x, y):
+        for cx, cy, rx, ry in inseln:
+            wob = 0.18 * math.sin(x * 1.7 + cy) + 0.14 * math.cos(y * 2.3 + cx)
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 + wob:
+                return True
+        return False
+    for ly in range(12):
+        for xx in range(28):
+            x, y = xx + 0.5, ly + 0.5
+            if landform(x, y):
+                f = land
+                if n[ly, xx] < 0.09 or (n[ly, xx] < 0.2 and (xx + ly) % 3 == 0):
+                    f = wald
+                elif n[ly, xx] > 0.95:
+                    f = berg
+            else:
+                f = welle if (xx + 3 * ly) % 9 == 0 else meer
+                if any(landform(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    f = mix(meer, tinte, 0.22)      # Küstenlinie
+            img[20 + ly, xx] = f
+    for xx, ly in ((9, 5), (11, 5), (13, 6), (15, 6), (17, 6)):    # gestrichelte Reiseroute
+        img[20 + ly, xx] = route
+    for dx, dy in ((0, 0), (1, 1), (2, 2), (2, 0), (0, 2)):         # das X
+        img[20 + 6 + dy, 19 + dx] = kreuz
+    for dx, dy in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2)):         # kleine Windrose
+        img[20 + 8 + dy, 24 + dx] = tinte
+    img[20, 0:28] = img[31, 0:28] = rand
+    img[20:32, 0] = img[20:32, 27] = rand
+    return img
+
+
+@stoff("kompassteppich")
+def _():
+    """Runder Teppich mit Windrose: Mitte (16, 16), Norden oben (Zeile klein = Norden in der Welt)."""
+    T = 32
+    tief, creme, gold, hellblau, rot = c("#34507e"), c("#f1e2c2"), c("#e2b04c"), c("#8fb4dc"), c("#c8463a")
+    def f(x, y):
+        dx, dy = x - 16, y - 16
+        r = math.hypot(dx, dy)
+        if r > 13.6:
+            return gold if r > 14.6 else creme                      # Ränder
+        if 12.2 < r <= 12.9:
+            return gold
+        a = math.atan2(dy, dx)
+        # vier lange Spitzen (N, O, S, W) und vier kurze dazwischen
+        for k in range(8):
+            w = k * math.pi / 4
+            d = (a - w + math.pi) % (2 * math.pi) - math.pi
+            laenge = 11.6 if k % 2 == 0 else 7.2
+            breite = 2.6 if k % 2 == 0 else 1.9
+            if r <= laenge and abs(d) * max(r, 0.8) <= breite * (1 - r / laenge) + 0.35:
+                if k % 2 == 1:
+                    return hellblau
+                if k == 6 and r > 4:                               # Norden (oben) rot
+                    return rot
+                return creme if d > 0 else gold
+        if r < 2.2:
+            return gold
+        return tief if (int(x) + int(y)) % 2 else dunkel(tief, 0.08)
+    return male(T, f)
+
+
+def _lampion(papier: str, rippe: str, stern: str) -> np.ndarray:
+    """Papier mit waagerechten Rippen alle drei Pixel und ein paar aufgemalten Sternen."""
+    p, r, st = c(papier), c(rippe), c(stern)
+    n = rauschen("lampion" + papier, 16)
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            f = r if yy % 3 == 1 else (hell(p, 0.08) if n[yy, xx] > 0.85 else p)
+            img[yy, xx] = f
+    for xx, yy in ((3, 3), (10, 6), (6, 9), (13, 12), (1, 14)):
+        img[yy, xx] = st
+    return img
+
+
+@stoff("lampion_an", leuchtet=True, aus="lampion_aus")
+def _():
+    return _lampion("#ffb45a", "#e07a3a", "#fff0b8")
+
+
+@stoff("lampion_aus")
+def _():
+    return _lampion("#d89a5a", "#a8603a", "#e8cf9a")
+
+
+@stoff("quaste")
+def _():
+    img = flaeche("#c8463a", "quaste", streu=0.3)
+    img[::3, :] = c("#e2b04c")
+    return img
+
+
+@stoff("linse")
+def _():
+    blau, glanz = c("#5a8fc0"), c("#e8f4ff")
+    def f(x, y):
+        if (int(x) + int(y)) % 7 == 0:
+            return glanz
+        return blau
+    return male(16, f)
+
+
 # ---- Modelle: Quader in Pixeln -----------------------------------------------------------------
 SEITEN = ("north", "south", "east", "west", "up", "down")
 TYPEN = ("boden", "teppich", "wand", "klein", "decke")
@@ -1042,10 +1303,10 @@ def zeilen(mitte: float, r: float, r2: float | None, schritt=1.0):
     return out
 
 
-def kreis(m: Moebel, cx, cz, r, y1, y2, stoff_name, rz=None, **seiten):
+def kreis(m: Moebel, cx, cz, r, y1, y2, stoff_name, rz=None, uv=(0, 0, 0), **seiten):
     """Liegende Scheibe (Tischplatte, Stamm, Teppich): waagerechte Zeilen entlang z."""
     for z1, z2, halb in zeilen(cz, r, rz):
-        m.q(cx - halb, y1, z1, cx + halb, y2, z2, stoff_name, **seiten)
+        m.q(cx - halb, y1, z1, cx + halb, y2, z2, stoff_name, uv=uv, **seiten)
 
 
 def scheibe(m: Moebel, cx, cy, r, z1, z2, stoff_name, uv=(0, 0, 0), **seiten):
@@ -1602,6 +1863,162 @@ def _(m):
     m.q(2.75, 6, 2.75, 13.25, 7.25, 4, G).q(2.75, 6, 12, 13.25, 7.25, 13.25, G)  # Rand unten (Ring)
     m.q(2.75, 6, 4, 4, 7.25, 12, G).q(12, 6, 4, 13.25, 7.25, 12, G)
     m.q(7, 5.5, 7, 9, 7.25, 9, "birne_an")                           # Birne
+
+
+# ---- Imkerei (bei Wilma in der Lindengasse) -------------------------------------------------------
+def biene(m: Moebel, x, y, z, quer=False):
+    """Eine winzige Biene, gut zwei Pixel lang, Kopf nach vorn (Süden) oder quer (Osten)."""
+    if quer:
+        m.q(x, y, z, x + 0.7, y + 0.75, z + 0.75, "biene_schwarz")
+        m.q(x + 0.7, y, z, x + 1.5, y + 0.75, z + 0.75, "biene_gelb")
+        m.q(x + 1.5, y, z, x + 2, y + 0.75, z + 0.75, "biene_schwarz")
+        m.q(x + 0.6, y + 0.75, z - 0.5, x + 1.3, y + 0.85, z + 1.25, "fluegel")
+    else:
+        m.q(x, y, z, x + 0.75, y + 0.75, z + 0.7, "biene_schwarz")
+        m.q(x, y, z + 0.7, x + 0.75, y + 0.75, z + 1.5, "biene_gelb")
+        m.q(x, y, z + 1.5, x + 0.75, y + 0.75, z + 2, "biene_schwarz")
+        m.q(x - 0.5, y + 0.75, z + 0.6, x + 1.25, y + 0.85, z + 1.3, "fluegel")
+
+
+@moebel("bienenkasten", "boden")
+def _(m):
+    BL, GE, WE, FI, FD = "beute_blau", "beute_gelb", "beute_weiss", "fichte", "fichte_dunkel"
+    beine(m, 2.5, 3, 13.5, 13, 3, 1.5, FD)                           # Bock
+    m.q(2, 3, 2.5, 14, 4, 13.5, FI)                                  # Bodenbrett
+    m.q(4.5, 3.25, 13.5, 11.5, 3.75, 15.5, FI)                       # Flugbrett
+    m.q(2.5, 4, 3, 13.5, 8.75, 13, BL)                               # untere Zarge
+    m.q(5.5, 4, 13, 10.5, 4.75, 13.25, "flugloch")                   # Flugloch
+    m.q(2.25, 8.75, 2.75, 13.75, 9.25, 13.25, WE)                    # weiße Fuge
+    m.q(2.5, 9.25, 3, 13.5, 13.25, 13, GE)                           # obere Zarge
+    for y in (5.75, 10.5):                                           # Griffleisten
+        m.q(1.75, y, 6, 2.5, y + 1, 10, FI).q(13.5, y, 6, 14.25, y + 1, 10, FI)
+        m.q(6, y, 13, 10, y + 1, 13.75, FI)
+    m.q(2, 13.25, 2.5, 14, 14.25, 13.5, FD)                          # Deckel
+    m.q(1.5, 14.25, 2, 14.5, 15, 14, "zinkblech")                    # Zinkdach
+    m.q(1.5, 13.75, 13.5, 14.5, 14.25, 14, "zinkblech")              # Dachkante vorn
+    biene(m, 6, 3.75, 13.6)                                          # auf dem Flugbrett
+    biene(m, 9, 3.75, 14.2, quer=True)
+    biene(m, 7.75, 6.5, 13.75)                                       # im Anflug
+    biene(m, 11.5, 9.75, 13.75, quer=True)
+
+
+@moebel("bienentraenke", "klein")
+def _(m):
+    T = "terrakotta"
+    m.q(4, 0, 4, 12, 1, 12, T)                                       # Fuß
+    m.q(2.5, 1, 2.5, 13.5, 2, 13.5, T)                               # Boden der Schale
+    m.q(2, 2, 2, 14, 3.75, 3, T).q(2, 2, 13, 14, 3.75, 14, T)        # Rand
+    m.q(2, 2, 3, 3, 3.75, 13, T).q(13, 2, 3, 14, 3.75, 13, T)
+    m.q(3, 2, 3, 13, 3, 13, "wasser")                                # Wasser
+    for x, z, w, h in ((4, 4.5, 2.5, 1.5), (9.5, 9.5, 2.5, 1.25), (8, 4, 1.75, 1), (4.5, 10, 2, 1)):
+        m.q(x, 3, z, x + w, 3 + h, z + w * 0.8, "kiesel")            # Kiesel schauen heraus
+    for x, z in ((8.5, 7), (11, 5), (6, 8)):
+        m.q(x, 3, z, x + 1.5, 3.5, z + 1.5, "korken")                # Korken zum Landen
+    biene(m, 4.5, 4.5, 4.75)                                         # trinkt am Kiesel
+    biene(m, 8.75, 3.5, 6.75, quer=True)
+
+
+@moebel("wabenlampe", "decke", licht=((0, 0, 0), 13))
+def _(m):
+    m.q(7.75, 11, 7.75, 8.25, 15.5, 8.25, "seil")                    # Schnur
+    m.q(6.5, 15.5, 6.5, 9.5, 16, 9.5, "fichte_dunkel")               # Baldachin
+    m.q(5, 10, 5, 11, 11, 11, "fichte_dunkel")                       # Deckel
+    W = "wabe_an"
+    m.q(5.5, 4, 4, 10.5, 10, 12, W)                                  # sechseckiger Körper:
+    m.q(4, 4, 5.5, 5.5, 10, 10.5, W).q(10.5, 4, 5.5, 12, 10, 10.5, W)  # Mitte und zwei Flanken
+    m.q(5, 3, 5, 11, 4, 11, "fichte_dunkel")                         # Boden
+    m.q(7.5, 2.25, 7.5, 8.5, 3, 8.5, "beute_gelb")                   # Tropfen unten
+    biene(m, 6, 11, 6.25)                                            # eine Biene ruht sich aus
+
+
+# ---- Fernweh (nur aus Zaras Schatztruhen) ---------------------------------------------------------
+@moebel("kofferstapel", "boden")
+def _(m):
+    m.q(1, 0, 2, 15, 5, 14, "koffer_braun")                          # unten: großer Lederkoffer
+    for x in (3.5, 11):                                              # zwei Riemen rundherum
+        m.q(x, 0, 14, x + 1.5, 5, 14.25, "riemen").q(x, 5, 2, x + 1.5, 5.25, 14.25, "riemen")
+        m.q(x, 0, 1.75, x + 1.5, 5.25, 2, "riemen")
+    for x in (0.75, 14.25):                                          # Messingecken vorn
+        m.q(x, 0.25, 13.25, x + 1, 1.5, 14.25, "messing").q(x, 3.5, 13.25, x + 1, 4.75, 14.25, "messing")
+    m.q(6.5, 2.75, 14, 9.5, 3.25, 15, "riemen")                      # Griff vorn
+    m.q(6.5, 1.75, 14.75, 7, 3.25, 15, "riemen").q(9, 1.75, 14.75, 9.5, 3.25, 15, "riemen")
+    m.q(2.5, 5, 3.5, 13.5, 9.5, 13, "koffer_tuerkis")                # Mitte: türkiser Koffer
+    m.q(2.25, 7, 3.25, 13.75, 7.5, 13.25, "messing")                 # Messingleiste
+    m.q(7, 8, 13, 9, 9, 13.5, "messing")                             # Schloss
+    m.q(4, 9.5, 4.5, 12, 13, 11.5, "koffer_rot")                     # oben: kleiner roter Koffer
+    m.q(6.5, 13, 7.5, 7, 14.25, 8.5, "riemen").q(9, 13, 7.5, 9.5, 14.25, 8.5, "riemen")  # Tragegriff
+    m.q(6.5, 14.25, 7.5, 9.5, 14.75, 8.5, "riemen")
+    m.q(3.75, 9.5, 11.25, 12.25, 10, 11.75, "messing")               # Kantenschutz vorn unten
+
+
+@moebel("fernrohr", "boden")
+def _(m):
+    FD = "fichte_dunkel"
+    m.q(6.5, 13, 6.5, 9.5, 14.5, 9.5, FD)                            # Stativkopf
+    for fx, fz in ((2.5, 13.5), (13.5, 13.5), (8, 2)):               # drei Beine in Stufen nach außen
+        for i in range(10):
+            t = (i + 0.5) / 10
+            x, z, y = 8 + (fx - 8) * (1 - t), 8 + (fz - 8) * (1 - t), 13 * t
+            m.q(x - 0.6, 0 if i == 0 else y - 0.85, z - 0.6, x + 0.6, y + 0.85, z + 0.6, FD)
+    m.q(7.25, 14.5, 7.25, 8.75, 17, 8.75, "messing")                 # Gabel bis ins Rohr
+    # Rohr, schräg nach oben (Norden), Okular hinten zum Schauen (Süden)
+    stufen = ((0.5, 4, 18.5, 22.5, 2.25), (4, 7, 17.75, 21.25, 1.85), (7, 10, 16.75, 20, 1.6),
+              (10, 12.5, 16, 18.75, 1.35), (12.5, 14.5, 15.5, 17.75, 1.1))
+    for i, (z1, z2, y1, y2, halb) in enumerate(stufen):
+        m.q(8 - halb, y1, z1, 8 + halb, y2, z2, "leder_gruen" if i == 2 else "messing")
+    m.q(5.5, 18.25, 0.25, 10.5, 22.75, 0.75, "messing", north="linse")  # Objektiv mit Glas
+    m.q(7.25, 15.75, 14.5, 8.75, 17.25, 15.75, "fichte_dunkel")      # Okular
+
+
+@moebel("weltkarte", "wand")
+def _(m):
+    m.q(2, 2, 0.5, 30, 14, 1, "weltkarte", uv=(2, 2, 0), north="papier", east="papier", west="papier")
+    for y in (1, 14):                                                # Rollstäbe oben und unten
+        m.q(1, y, 0.25, 31, y + 1.25, 1.5, "nussbaum")
+        m.q(0, y - 0.25, 0, 1, y + 1.5, 1.75, "messing").q(31, y - 0.25, 0, 32, y + 1.5, 1.75, "messing")
+    m.q(2, 15.25, 0.75, 30, 15.5, 1, "seil")                         # Schnur zum Nagel
+    m.q(15.5, 15.5, 0, 16.5, 16, 0.75, "eisen")
+
+
+@moebel("seekiste", "boden")
+def _(m):
+    SK, FD = "seekiste", "fichte_dunkel"
+    m.q(1.5, 0, 3, 14.5, 0.75, 4, FD).q(1.5, 0, 12, 14.5, 0.75, 13, FD)  # Kufen
+    m.q(1, 0.75, 2.5, 15, 10, 13.5, SK)                              # Kasten
+    m.q(0.75, 10, 2.25, 15.25, 12, 13.75, SK)                        # Deckel, gewölbt in Stufen
+    m.q(0.75, 12, 3.5, 15.25, 13, 12.5, SK)
+    m.q(0.75, 13, 5.5, 15.25, 13.5, 10.5, SK)
+    for x in (3, 12):                                                # Eisenbänder über Kasten und Deckel
+        m.q(x, 0.75, 13.5, x + 1, 10, 13.75, "eisen").q(x, 10, 13.75, x + 1, 12, 14, "eisen")
+        m.q(x, 12, 12.5, x + 1, 13.25, 12.75, "eisen").q(x, 13, 10.5, x + 1, 13.75, 12.5, "eisen")
+        m.q(x, 13.5, 5.5, x + 1, 13.75, 10.5, "eisen").q(x, 13, 3.5, x + 1, 13.75, 5.5, "eisen")
+        m.q(x, 12, 3.25, x + 1, 13.25, 3.5, "eisen").q(x, 10, 2, x + 1, 12, 2.25, "eisen")
+        m.q(x, 0.75, 2.25, x + 1, 10, 2.5, "eisen")
+    m.q(7, 8, 13.5, 9, 11, 14.25, "messing")                         # Schloss
+    m.q(7.75, 8.75, 14.25, 8.25, 9.75, 14.4, "fichte_dunkel")        # Schlüsselloch
+    for x1, x2, k1, k2 in ((0.25, 1, 0, 1.25), (15, 15.75, 14.75, 16)):  # Seilgriffe an den Seiten
+        m.q(x1, 6.5, 5.5, x2, 7.25, 10.5, "seil")
+        m.q(x1, 7.25, 5.5, x2, 8.75, 6.25, "seil").q(x1, 7.25, 9.75, x2, 8.75, 10.5, "seil")
+        m.q(k1, 8.5, 4.5, k2, 9.5, 6.75, FD).q(k1, 8.5, 9.5, k2, 9.5, 11.75, FD)  # Klampen
+
+
+@moebel("kompassteppich", "teppich")
+def _(m):
+    kreis(m, 16, 0, 15, 0, 1, "kompassteppich", uv=(0, 0, -16), **TEPPICH_RAND)
+
+
+@moebel("lampion", "decke", licht=((0, 0, 0), 12))
+def _(m):
+    L = "lampion_an"
+    m.q(7.75, 13, 7.75, 8.25, 16, 8.25, "seil")                      # Schnur
+    m.q(6, 12, 6, 10, 13, 10, "rot_weiss")                           # Kappe oben
+    for y1, y2, halb in ((10.5, 12, 3.5), (5, 10.5, 5), (3.5, 5, 3.5)):  # bauchiger Körper, achteckig
+        m.q(8 - halb, y1, 8 - halb * 0.45, 8 + halb, y2, 8 + halb * 0.45, L)
+        m.q(8 - halb * 0.45, y1, 8 - halb, 8 + halb * 0.45, y2, 8 + halb, L)
+        m.q(8 - halb * 0.8, y1, 8 - halb * 0.8, 8 + halb * 0.8, y2, 8 + halb * 0.8, L)
+    m.q(6, 2.75, 6, 10, 3.5, 10, "rot_weiss")                        # Kappe unten
+    m.q(7.75, 1.75, 7.75, 8.25, 2.75, 8.25, "seil")
+    m.q(7.25, 0, 7.25, 8.75, 1.75, 8.75, "quaste")                   # Quaste
 
 
 # ---- Zerlegen, Verdecken, Texturkoordinaten ----------------------------------------------------
@@ -2176,6 +2593,10 @@ def write_bedrock(out: Path, daten: dict[str, list[Stueck]]) -> int:
     return len(terrain)
 
 
+# So viele Möbel passen auf einen Stapel (wie in PfotenhainPlugin.ladeMoebel); der Feuerstein darunter hat 64
+STAPEL = 16
+
+
 def geyser_items(kat: dict) -> list[dict]:
     """Einträge für pfotenhain_items.json (Format 2): die Möbel als Gegenstände."""
     out = []
@@ -2183,7 +2604,8 @@ def geyser_items(kat: dict) -> list[dict]:
         out.append({"type": "definition", "model": f"{NS}:moebel/{mid}", "bedrock_identifier": f"{NS}:moebel_{mid}",
                     "display_name": kat["moebel"][mid]["name"],
                     "bedrock_options": {"icon": f"{NS}.moebel_{mid}", "allow_offhand": True,
-                                        "display_handheld": False}})
+                                        "display_handheld": False},
+                    "components": {"minecraft:max_stack_size": STAPEL}})
     return out
 
 

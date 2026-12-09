@@ -1,0 +1,692 @@
+# Die Lindengasse, die Einkaufsstraße für alle (Version 0.9).
+#   Elio (Faultier): Café Gemächlich
+#   Sasha (Schneeleopardin): Atelier mit Hüten und Porträts
+#   Wilma (Honigdachs): Imkerei
+#   Zara (Hyäne): Schatzkarten, an zwei Tagen in der Woche
+#   Greta (Gans): Ballon auf der Wiese
+
+# ---- Elio ----------------------------------------------------------------------------------------
+# Ruhig, langsam und herzlich, sagt gern „Ganz in Ruhe.“ Mag die alte Linde, warme Tassen und lange
+# Nickerchen. Hält jeden Tag von 13 bis halb drei Mittagsschlaf hinter der Theke (dann begrüßt
+# elio.gruss.schlaf, und es gibt nichts). Macht Getränke zum Mitnehmen, die eine Weile wirken
+# (cafe.yml), merkt sich „das Übliche“ und führt eine Stempelkarte.
+# Aktionen: cafe:fragen (auf elio.fragen: gibt es das Übliche heute, geht es zu elio.fragen.stammgast),
+#           cafe:karte (öffnet nach dem Gespräch die Karte), cafe:ueblich (bestellt das Übliche),
+#           cafe:empfehlung (springt zu elio.empfehlung.<jahreszeit>). Döst Elio inzwischen, geht es
+#           bei karte und ueblich zu elio.gruss.schlaf.
+# Platzhalter: {lieblingsgetraenk} (mit Artikel, z. B. „einen Lindenblütentee“), {stempelkarte}
+
+elio.kennenlernen:
+  sprecher: elio
+  seiten:
+    - "Oh … hallo. Du bist neu in der Lindengasse, oder? Ich bin Elio. Willkommen im Café Gemächlich."
+    - "Hier muss sich niemand beeilen. Der Tee zieht von ganz allein. Setz dich ruhig, so lange du magst. {blatt}"
+    - "Ich mache Getränke zum Mitnehmen. Langsam, aber mit Liebe. Und jedes wirkt ein kleines bisschen nach. Schau ruhig mal auf die Karte."
+  danach: elio.fragen
+
+elio.gruss:
+  sprecher: elio
+  seiten:
+    - "{gruss}, {spieler}. Schön, dass du da bist. Ganz in Ruhe, ja?"
+  danach: elio.fragen
+
+elio.gruss.2:
+  sprecher: elio
+  seiten:
+    - "Oh, {spieler}. Ich wollte gerade die Tassen spülen. Das hat Zeit. Die Tassen laufen ja nicht weg."
+  danach: elio.fragen
+
+elio.gruss.3:
+  sprecher: elio
+  seiten:
+    - "Weißt du, was das Schönste an Tee ist? Man kann ihn nicht hetzen. Er ist fertig, wenn er fertig ist. Wie ich."
+  danach: elio.fragen
+
+elio.gruss.morgen:
+  sprecher: elio
+  seiten:
+    - "{gruss} … (gähnt) Entschuldige. Der Morgen kommt mir immer ein bisschen zu früh. Egal, wann er kommt. {sonne}"
+  danach: elio.fragen
+
+elio.gruss.abend:
+  sprecher: elio
+  seiten:
+    - "{gruss}. Abends wird es hier ganz still. Nur die Linde rauscht. Das ist meine liebste Musik. {mond}"
+  danach: elio.fragen
+
+elio.gruss.nacht:
+  sprecher: elio
+  seiten:
+    - "Du bist noch wach? Ich auch. Eigentlich bin ich ein Nachttier. Aber nur auf dem Papier. {mond}"
+  danach: elio.fragen
+
+elio.gruss.regen:
+  sprecher: elio
+  seiten:
+    - "Regen. Hörst du, wie er aufs Dach tippt? Ganz langsam. Der Regen hat es auch nicht eilig. {regen}"
+  danach: elio.fragen
+
+elio.gruss.schnee:
+  sprecher: elio
+  seiten:
+    - "Schnee … Jede Flocke fällt ganz in Ruhe. Ich glaube, die Flocken und ich, wir verstehen uns. {schnee}"
+  danach: elio.fragen
+
+elio.gruss.fruehling:
+  sprecher: elio
+  seiten:
+    - "Frühling. Alles wächst so schnell, ich komme kaum hinterher. Die Kirschblütenlimo ist wieder da. Rosa und albern. {blume}"
+  danach: elio.fragen
+
+elio.gruss.sommer:
+  sprecher: elio
+  seiten:
+    - "Puh, warm heute. Ich hänge am liebsten im Schatten der Linde ab. Für dich gibt es Eistee mit Pfirsich. {sonne}"
+  danach: elio.fragen
+
+elio.gruss.herbst:
+  sprecher: elio
+  seiten:
+    - "Die Blätter fallen ganz gemächlich. Endlich hat die Welt mein Tempo. Und es gibt wieder Kürbis-Chai. {blatt}"
+  danach: elio.fragen
+
+elio.gruss.winter:
+  sprecher: elio
+  seiten:
+    - "Winter. Draußen kalt, drinnen warm. Und Kakao mit Sahne. Davon träume ich das ganze Jahr. Jetzt ist er echt. {schnee}"
+  danach: elio.fragen
+
+elio.gruss.geburtstag:
+  sprecher: elio
+  seiten:
+    - "Alles Gute zum Geburtstag, {spieler}! Ganz in Ruhe feiern, ja? Ein Jahr ist lang. Da darf der Tag auch lang sein. {herz}"
+  danach: elio.fragen
+
+elio.gruss.fest.kirschbluetenfest:
+  sprecher: elio
+  seiten:
+    - "Kirschblütenfest … Die Blüten fallen so langsam, man kann jeder einzelnen zuschauen. Das mache ich seit heute früh. {blume}"
+  danach: elio.fragen
+
+elio.gruss.fest.laternenfest:
+  sprecher: elio
+  seiten:
+    - "Laternenfest. Ich hab eine Laterne ins Fenster gestellt. Sie leuchtet ganz ruhig. Wie eine Tasse Tee, nur heller."
+  danach: elio.fragen
+
+elio.gruss.fest.geschenketag:
+  sprecher: elio
+  seiten:
+    - "Frohen Geschenketag! Ich hab für alle Kekse gebacken. Sie sind noch im Ofen. Seit gestern. Sie werden bestimmt knusprig. {geschenk}"
+  danach: elio.fragen
+
+elio.gruss.fest.neujahr:
+  sprecher: elio
+  seiten:
+    - "Ein neues Jahr. Ich hab mir vorgenommen, mir nichts vorzunehmen. Das klappt bei mir jedes Jahr am besten. {stern}"
+  danach: elio.fragen
+
+elio.gruss.schlaf:
+  sprecher: elio
+  seiten:
+    - "Zzz … hm? … Oh. Ein Gast … Ich mach nur … ein kleines Nickerchen … bis halb drei … Zzz"
+
+elio.gruss.schlaf.2:
+  sprecher: elio
+  seiten:
+    - "Zzz … Kakao … mit … Sahne … Zzz … Oh, {spieler}. Ich träume gerade … von der Arbeit. Gleich. Gleich bin ich wach … Zzz"
+
+elio.fragen:
+  sprecher: elio
+  seiten:
+    - text: "Was darf es sein? Ganz in Ruhe."
+      aktion: cafe:fragen
+      auswahl:
+        - text: "Die Karte, bitte."
+          aktion: cafe:karte
+        - text: "Was empfiehlst du?"
+          aktion: cafe:empfehlung
+        - text: "Wie geht das?"
+          weiter: elio.erklaerung
+        - text: "Nur kurz hallo."
+          weiter: elio.tschuess
+
+elio.fragen.stammgast:
+  sprecher: elio
+  seiten:
+    - text: "Oh, {spieler}. Wie immer {lieblingsgetraenk}?"
+      auswahl:
+        - text: "Ja, das Übliche!"
+          aktion: cafe:ueblich
+        - text: "Die Karte, bitte."
+          aktion: cafe:karte
+        - text: "Was empfiehlst du?"
+          aktion: cafe:empfehlung
+        - text: "Nur kurz hallo."
+          weiter: elio.tschuess
+
+elio.erklaerung:
+  sprecher: elio
+  seiten:
+    - "Alles gibt es zum Mitnehmen. Zum Trinken hältst du die Benutzen-Taste gedrückt, wie bei einem Trank. Und bitte nicht hinunterstürzen."
+    - "Jedes Getränk wirkt eine Weile nach. Mit Espresso läufst du flinker, mit Geduldstee beißen die Fische schneller. Was genau, steht auf der Karte."
+    - "Es wirkt immer nur eins. Trinkst du ein neues, löst es das alte ab. Oben siehst du, wie lange es noch hält. {uhr}"
+    - "Was du oft bestellst, merke ich mir. Und jeder {stempelkarte}. Becher geht aufs Haus. Dafür gibt es die Stempelkarte. {stempel}"
+    - "Ach ja: Von eins bis halb drei mache ich Mittagsschlaf. Dann ist zu. Also, zu heißt: Ich bin da, aber ich schlafe."
+  danach: elio.fragen
+
+elio.empfehlung.fruehling:
+  sprecher: elio
+  seiten:
+    - "Jetzt im Frühling? Die Kirschblütenlimo. Rosa, prickelnd und ein bisschen albern. Danach hüpfst du wie ein junges Häschen. {blume}"
+    - "Ich trinke sie selbst nicht. Ich hüpfe nicht so gern. Aber ich schaue gern zu."
+  danach: elio.fragen
+
+elio.empfehlung.sommer:
+  sprecher: elio
+  seiten:
+    - "Im Sommer? Pfirsich-Eistee, ganz klar. Kalt und süß. Und er macht die Augen wach für alles, was funkelt. {sonne}"
+    - "Grabstellen, Treibgut am Ufer, sogar Zaras Schätze. Mit dem Eistee zählt die Schatzkarte die Schritte mit."
+  danach: elio.fragen
+
+elio.empfehlung.herbst:
+  sprecher: elio
+  seiten:
+    - "Im Herbst? Kürbis-Chai. Kürbis, Zimt und ein Hauch Nelke. Mein Lieblingsduft, gleich nach Lindenblüten. {blatt}"
+    - "Ein kleines Geheimnis: Bei Zimtduft wird Kiko ganz weich und zahlt beim Ankauf etwas mehr. Nicht weitersagen."
+  danach: elio.fragen
+
+elio.empfehlung.winter:
+  sprecher: elio
+  seiten:
+    - "Im Winter? Kakao mit Sahne. Die Haube mache ich so hoch wie einen Schneemann. Manchmal höher. {schnee}"
+    - "Danach siehst du auch an langen Winterabenden gut. Ich trinke ihn auch. Danach schlafe ich. Sehr gut sogar."
+  danach: elio.fragen
+
+elio.tschuess:
+  sprecher: elio
+  seiten:
+    - "Bis bald, {spieler}. Und denk dran: Wer langsam geht, sieht mehr. {blatt}"
+
+# ---- Wilma ---------------------------------------------------------------------------------------
+# Wortkarg, herzlich, mag Ordnung und Bienen. Verkauft Bienenkästen (laden:kaufen wilma) und sucht
+# jede Woche eine Honigsorte (Aushang am Schwarzen Brett).
+# Aktionen: imkerei:bestellung (setzt {honig_bestellung} und {honig_lohn}; springt zu
+#           wilma.bestellung.schon, wenn diese Woche schon geliefert ist), imkerei:liefern (nimmt die
+#           Gläser und zahlt; springt zu wilma.bestellung.danke, bei der dritten Lieferung zu .dank
+#           mit Wabenlampe, sonst zu .fehlt, .zuwenig mit {honig_dabei} oder .schon)
+
+wilma.kennenlernen:
+  sprecher: wilma
+  seiten:
+    - "Wilma. Ich mach Honig. Du stehst in meiner Imkerei. Also: willkommen."
+    - "Bei mir gibt's Bienenkästen. Stell einen in deine Stadt und pflanz Blumen drumherum. Den Rest machen die Bienen. Jeden Morgen frischer Honig. {blume}"
+    - "Und jede Woche hängt ein Zettel am Schwarzen Brett. Da steht, welchen Honig ich suche. Bring ihn mir, ich zahl gut. Fragen? … Gut."
+  danach: wilma.fragen
+
+wilma.gruss:
+  sprecher: wilma
+  seiten:
+    - "{gruss}. Die Bienen summen. Ich auch. Innerlich."
+  danach: wilma.fragen
+
+wilma.gruss.2:
+  sprecher: wilma
+  seiten:
+    - "Du schon wieder. Gut. Stammkundschaft mag ich. Stellt keine komischen Fragen."
+  danach: wilma.fragen
+
+wilma.gruss.3:
+  sprecher: wilma
+  seiten:
+    - "Die Bienen mögen dich. Sagen sie. Ich glaub ihnen. Bienen lügen nicht."
+  danach: wilma.fragen
+
+wilma.gruss.morgen:
+  sprecher: wilma
+  seiten:
+    - "Früh auf den Beinen. Wie meine Bienen. Die schauen um sechs aus dem Kasten. Ich auch. Mit Kaffee."
+  danach: wilma.fragen
+
+wilma.gruss.regen:
+  sprecher: wilma
+  seiten:
+    - "Regen. Die Bienen bleiben lieber im Stock. Heute gibt's weniger Honig. Ich trink Tee und warte."
+  danach: wilma.fragen
+
+wilma.gruss.schnee:
+  sprecher: wilma
+  seiten:
+    - "Schnee. Die Bienen kuscheln sich im Kasten zusammen und halten sich warm. Kluge Tiere. Ich mach's genauso. {herz}"
+  danach: wilma.fragen
+
+wilma.gruss.winter:
+  sprecher: wilma
+  seiten:
+    - "Winterruhe. Kein frischer Honig bis zum Frühling. Wer jetzt noch Gläser hat, hat vorgesorgt. Sehr gut."
+  danach: wilma.fragen
+
+wilma.gruss.fruehling:
+  sprecher: wilma
+  seiten:
+    - "Frühling. Die Bienen sind wach und hungrig. Pflanz Blumen. Viele. Jetzt. {blume}"
+  danach: wilma.fragen
+
+wilma.gruss.sommer:
+  sprecher: wilma
+  seiten:
+    - "Sommer. Die fleißigste Zeit. Meine Bienen arbeiten mehr als ich. Und ich arbeite viel."
+  danach: wilma.fragen
+
+wilma.gruss.kirschbluete:
+  sprecher: wilma
+  seiten:
+    - "Die Kirschen blühen. Wer jetzt einen Kasten bei Kirschbäumen hat, kriegt Kirschblütenhonig. Gibt's nur im Frühling. Beeil dich."
+  danach: wilma.fragen
+
+wilma.gruss.fest.geschenketag:
+  sprecher: wilma
+  seiten:
+    - "Geschenketag. Honig ist das beste Geschenk. Hält ewig. Klebt überall. Wie Freundschaft."
+  danach: wilma.fragen
+
+wilma.fragen:
+  sprecher: wilma
+  seiten:
+    - text: "Was brauchst du?"
+      auswahl:
+        - text: "Was suchst du?"
+          aktion: imkerei:bestellung
+          weiter: wilma.bestellung
+        - text: "Zeig mir den Laden."
+          aktion: laden:kaufen wilma
+        - text: "Wie geht Imkern?"
+          weiter: wilma.bienen
+        - text: "Nichts, danke."
+          weiter: wilma.tschuess
+
+wilma.bestellung:
+  sprecher: wilma
+  seiten:
+    - text: "Diese Woche such ich {honig_bestellung}. Dafür gibt's {honig_lohn} {eichel}. Hast du was dabei?"
+      auswahl:
+        - text: "Hier, bitte!"
+          aktion: imkerei:liefern
+          weiter: wilma.bestellung.danke
+        - text: "Bring ich später."
+          weiter: wilma.tschuess
+
+wilma.bestellung.schon:
+  sprecher: wilma
+  seiten:
+    - "Du hast diese Woche schon geliefert. Ab Montag hängt ein neuer Zettel am Brett. Bis dahin: Bienen pflegen."
+
+wilma.bestellung.fehlt:
+  sprecher: wilma
+  seiten:
+    - "Honig? Wo? Ich seh keinen. Ich brauch {honig_bestellung}. Die Bienen in deiner Stadt helfen dir bestimmt."
+
+wilma.bestellung.zuwenig:
+  sprecher: wilma
+  seiten:
+    - "Ich seh nur {honig_dabei}. Ich brauch {honig_bestellung}. Alle auf einmal. Ich mag's ordentlich."
+
+wilma.bestellung.danke:
+  sprecher: wilma
+  seiten:
+    - "… Riecht gut. Sieht gut aus. Ist gut. Hier, {honig_lohn} {eichel}. Ehrlich verdient. {stern}"
+
+wilma.bestellung.dank:
+  sprecher: wilma
+  seiten:
+    - "Das ist schon deine dritte Lieferung. Du meinst das ernst mit den Bienen. Gefällt mir."
+    - "Hier. Eine Wabenlampe. Hab ich selbst gebaut. Leuchtet wie Honig in der Sonne. Häng sie dir an die Decke. {herz}"
+    - "Und die {honig_lohn} {eichel} gibt's natürlich trotzdem. Ordnung muss sein."
+
+wilma.bienen:
+  sprecher: wilma
+  seiten:
+    - "Imkern. Ganz einfach. Kasten aufstellen, Blumen drumherum. Sechs Blöcke weit fliegen die Bienen. Je mehr Blüten, desto mehr Honig."
+    - "Morgens ist frischer Honig im Kasten. Rechtsklick, ernten. Drei Gläser passen rein, dann machen die Bienen Pause. Also: regelmäßig vorbeischauen."
+    - "Bei Regen fliegen sie weniger. Im Winter gar nicht, da ruhen sie. Im Sommer sind sie am fleißigsten."
+    - text: "Und die Sorte hängt an den Blüten. Willst du's genau wissen?"
+      auswahl:
+        - text: "Ja, erzähl!"
+          weiter: wilma.sorten
+        - text: "Reicht schon."
+          weiter: wilma.tschuess
+
+wilma.sorten:
+  sprecher: wilma
+  seiten:
+    - "Gelbe Blüten wie Löwenzahn und Sonnenblumen: Löwenzahnhonig. Rote und rosa Blüten: Rosenhonig. Lila und blaue: Fliederhonig."
+    - "Kirschbäume im Frühling: Kirschblütenhonig. Bunt gemischt: Wiesenhonig. Kaum Blüten, aber viele Bäume: Waldhonig."
+    - "Eine Farbe muss deutlich überwiegen, sonst wird's Wiesenhonig. Auch gut. Ehrlicher Honig."
+  danach: wilma.tschuess
+
+wilma.tschuess:
+  sprecher: wilma
+  seiten:
+    - "Gut. Grüß die Bienen."
+
+# ---- Sasha ---------------------------------------------------------------------------------------
+# Ruhig, ein wenig theatralisch, sagt gern „Ganz ehrlich.“ und merkt sich Farben. Liebt Kälte und
+# Schnee. Verkauft im Atelier Accessoires für den Kopf (laden:kaufen sasha) und malt Porträts.
+# Aktionen: atelier:portraet (öffnet nach dem Gespräch die Auswahl der besten Freunde; gibt es
+#           niemanden zu malen, geht es zu sasha.portraet.keiner)
+# Platzhalter: {portraet_preis}
+
+sasha.kennenlernen:
+  sprecher: sasha
+  seiten:
+    - "Ah. Hallo. Ich bin Sasha. Willkommen in meinem Atelier. Vorsicht, die Farbe ist noch frisch. Überall."
+    - "Ich mache Hüte, Brillen und Haarreifen. Dinge für den Kopf, für alle, die gesehen werden wollen. Ganz ehrlich: Du willst gesehen werden. {stern}"
+    - "Und ich male Porträts. Nur von Nachbarn, die dir ganz nah sind. Beste Freunde. Dann leuchten die Augen von ganz allein."
+  danach: sasha.fragen
+
+sasha.gruss:
+  sprecher: sasha
+  seiten:
+    - "{gruss}, {spieler}. Dein Fell sieht heute fantastisch aus. Ganz ehrlich. Ich merke mir die Farbe."
+  danach: sasha.fragen
+
+sasha.gruss.2:
+  sprecher: sasha
+  seiten:
+    - "Ich arbeite an einem neuen Muster: Mondlicht auf Wasser. Es ist fast fertig. Es fehlt nur noch … das Mondlicht."
+  danach: sasha.fragen
+
+sasha.gruss.3:
+  sprecher: sasha
+  seiten:
+    - "Ich hab heute einen Hut entworfen, der sich nach dem Wetter richtet. Er ist noch nicht fertig. Das Wetter auch nicht."
+  danach: sasha.fragen
+
+sasha.gruss.morgen:
+  sprecher: sasha
+  seiten:
+    - "{gruss}. Morgenlicht ist ehrlich. Es zeigt jede Farbe, wie sie ist. Ich male am liebsten vor dem Frühstück."
+  danach: sasha.fragen
+
+sasha.gruss.abend:
+  sprecher: sasha
+  seiten:
+    - "Abends wird alles golden. Sogar die Pinsel. Ich räume gleich auf. Vielleicht. Wahrscheinlich nicht."
+  danach: sasha.fragen
+
+sasha.gruss.regen:
+  sprecher: sasha
+  seiten:
+    - "Regen! Nasse Farben leuchten doppelt. Und der gelbe Regenhut hat endlich seinen großen Auftritt. {regen}"
+  danach: sasha.fragen
+
+sasha.gruss.schnee:
+  sprecher: sasha
+  seiten:
+    - "Schnee. Jede Flocke ein eigenes Muster, und keine zwei sind gleich. Ich könnte stundenlang hinausschauen. {schnee}"
+  danach: sasha.fragen
+
+sasha.gruss.fruehling:
+  sprecher: sasha
+  seiten:
+    - "Frühling. Die Welt probiert neue Farben aus, wie ich. Blumenkränze sind jetzt das ganz große Ding. {blume}"
+  danach: sasha.fragen
+
+sasha.gruss.sommer:
+  sprecher: sasha
+  seiten:
+    - "Zu warm. Viel zu warm. Ich bewege mich heute nur im Schatten. Strohhüte helfen. Mir nicht, aber dir bestimmt."
+  danach: sasha.fragen
+
+sasha.gruss.winter:
+  sprecher: sasha
+  seiten:
+    - "Winter. Endlich. Ich liebe die Kälte. Alle anderen tragen drei Schals, und ich trage gute Laune. {schnee}"
+  danach: sasha.fragen
+
+sasha.gruss.herbst:
+  sprecher: sasha
+  seiten:
+    - "Die Farben im Herbst sind das schönste Musterbuch der Welt. Rost, Honig, Zimt … Ich könnte stundenlang schauen. {blatt}"
+  danach: sasha.fragen
+
+sasha.gruss.geburtstag:
+  sprecher: sasha
+  seiten:
+    - "Alles Gute zum Geburtstag, {spieler}! Du strahlst heute regelrecht. Diese Farbe merke ich mir: Geburtstagsglanz."
+  danach: sasha.fragen
+
+sasha.gruss.fest.laternenfest:
+  sprecher: sasha
+  seiten:
+    - "Laternenlicht ist das schmeichelhafteste Licht überhaupt. Heute sehen alle fantastisch aus. Wirklich alle."
+  danach: sasha.fragen
+
+sasha.gruss.fest.geschenketag:
+  sprecher: sasha
+  seiten:
+    - "Frohen Geschenketag! Ich hab Schals gestrickt. Für alle. Mit Streifen. Streifen sind dieses Jahr das ganz große Ding."
+  danach: sasha.fragen
+
+sasha.fragen:
+  sprecher: sasha
+  seiten:
+    - text: "Was darf es sein?"
+      auswahl:
+        - text: "Accessoires!"
+          aktion: laden:kaufen sasha
+        - text: "Ein Porträt, bitte!"
+          aktion: atelier:portraet
+        - text: "Wie geht das?"
+          weiter: sasha.erklaerung
+        - text: "Nur schauen."
+          weiter: sasha.tschuess
+
+sasha.erklaerung:
+  sprecher: sasha
+  seiten:
+    - "Accessoires setzt du auf wie einen Helm: mit Rechtsklick oder ins Kopffeld im Inventar. Sie schützen vor nichts, außer vor Langeweile."
+    - "Barett und Rundbrille hab ich immer da. Der Rest wechselt jeden Tag. Inspiration lässt sich nicht planen. {stern}"
+    - "Porträts male ich nur von Nachbarn, mit denen du beste Freunde bist. Ein Bild kostet {portraet_preis} {eichel}. Otto bringt es mit der Post."
+    - "Häng es in einen Rahmen an die Wand, wo gutes Licht ist. Und schau es ab und zu an. Das ist wichtig. Ganz ehrlich."
+  danach: sasha.fragen
+
+sasha.portraet.keiner:
+  sprecher: sasha
+  seiten:
+    - "Hm. Ich male nur Nachbarn, die dir ganz nah sind. Beste Freunde. Sonst wird der Blick auf dem Bild nicht weich genug."
+    - "Plaudere viel, bring kleine Geschenke, sei einfach da. Wenn die Herzen voll sind, komm wieder. Die Leinwand wartet. {herz}"
+  danach: sasha.fragen
+
+sasha.tschuess:
+  sprecher: sasha
+  seiten:
+    - "Bis bald, {spieler}. Und trag es mit Haltung. Was auch immer es ist."
+
+# ---- Zara ----------------------------------------------------------------------------------------
+# Kichert gern („Hihi!“), reist viel und verkauft Schatzkarten der eigenen Stadt. Den Schatz hat sie
+# selbst vergraben, natürlich. Kommt an zwei Tagen pro Woche mit ihrem Wagen in die Lindengasse.
+# Aktionen: schatz:angebot (springt zu zara.karte.keinestadt, .schon oder .voll, wenn es heute keine
+#           Karte gibt), schatz:kaufen (zahlt und gibt die Karte, sonst zu zara.karte.geld oder einem
+#           der Gründe oben), schatz:geschichte (springt zu einer zufälligen zara.reise.*)
+# Platzhalter: {schatz_preis} {schatz_offen} {schatz_funde}
+
+zara.kennenlernen:
+  sprecher: zara
+  seiten:
+    - "Hihi! Neue Kundschaft! Ich bin Zara, reisende Händlerin für seltene, wertvolle und fast echte Schätze. Zweimal die Woche steht mein Wagen hier in der Lindengasse."
+    - "Und weißt du, was ich verkaufe? Schatzkarten! Von deiner eigenen Stadt. Irgendwo da draußen ist ein Kreuz. Und unter dem Kreuz … eine Truhe. {stern}"
+    - "Woher ich das weiß? Ich hab sie selbst vergraben. Hihi! Was drin ist, verrate ich nicht. Nur so viel: Manches ist echt. Manches fast."
+  danach: zara.fragen
+
+zara.gruss:
+  sprecher: zara
+  seiten:
+    - "Psst, {spieler}! Komm näher. Noch näher. Ich hab Karten. Mit Kreuz drauf. Du weißt, was das heißt! Hihi!"
+  danach: zara.fragen
+
+zara.gruss.2:
+  sprecher: zara
+  seiten:
+    - "{gruss}, {spieler}! Mein Wagen quietscht, meine Pfoten sind müde, aber meine Karten sind frisch gezeichnet. Hihi!"
+  danach: zara.fragen
+
+zara.gruss.3:
+  sprecher: zara
+  seiten:
+    - "Du schon wieder! Schatzsuche lässt einen nicht mehr los, was? Bei mir fing es mit einem einzigen Knopf im Sand an. Hihi!"
+  danach: zara.fragen
+
+zara.gruss.morgen:
+  sprecher: zara
+  seiten:
+    - "So früh schon wach? Die besten Schätze findet man im Morgentau. Sagt man. Ich sag das. Hihi! {sonne}"
+  danach: zara.fragen
+
+zara.gruss.abend:
+  sprecher: zara
+  seiten:
+    - "Abends glitzern Schätze am schönsten. Das liegt am Licht. Und an der Goldfarbe. Hihi!"
+  danach: zara.fragen
+
+zara.gruss.nacht:
+  sprecher: zara
+  seiten:
+    - "Nachts sind die Sterne meine Kundschaft. Die kaufen aber nie was. Hihi! Du vielleicht? {mond}"
+  danach: zara.fragen
+
+zara.gruss.regen:
+  sprecher: zara
+  seiten:
+    - "Regen ist gut für die Schatzsuche! Der Boden wird weich, die Schaufel gleitet. Und ich bleibe schön trocken im Wagen. Hihi! {regen}"
+  danach: zara.fragen
+
+zara.gruss.schnee:
+  sprecher: zara
+  seiten:
+    - "Schnee! Darunter sieht man kein Kreuz. Aber meine Karten wissen trotzdem, wo es ist. Die sind schlau. Fast so schlau wie ich. Hihi! {schnee}"
+  danach: zara.fragen
+
+zara.gruss.fruehling:
+  sprecher: zara
+  seiten:
+    - "Frühling! Die Wege sind wieder frei, und mein Wagen will los. Wohin? Na, zu dir! {blume}"
+  danach: zara.fragen
+
+zara.gruss.sommer:
+  sprecher: zara
+  seiten:
+    - "Sommer! Im Süden ist der Sand jetzt so heiß, dass man auf Zehenspitzen läuft. Hier ist es viel gemütlicher. Und die Schätze sind auch hier. {sonne}"
+  danach: zara.fragen
+
+zara.gruss.herbst:
+  sprecher: zara
+  seiten:
+    - "Herbst. Die Blätter fallen und decken alles zu. Die beste Zeit, um Schätze zu verstecken. Hihi!"
+  danach: zara.fragen
+
+zara.gruss.winter:
+  sprecher: zara
+  seiten:
+    - "Brrr! Im Winter reise ich langsamer, die Räder frieren fest. Aber meine Karten sind warm. Fast heiß, wenn man nah genug rankommt. Hihi! {schnee}"
+  danach: zara.fragen
+
+zara.gruss.fest.geschenketag:
+  sprecher: zara
+  seiten:
+    - "Psst, {spieler}! Frohen Geschenketag! Ich schenke dir einen Rabatt! … Auf Sachen, die ich gerade nicht habe. Hihi!"
+  danach: zara.fragen
+
+zara.fragen:
+  sprecher: zara
+  seiten:
+    - text: "Na? Was darf's sein?"
+      auswahl:
+        - text: "Eine Karte, bitte!"
+          aktion: schatz:angebot
+          weiter: zara.karte
+        - text: "Wie geht das?"
+          weiter: zara.erklaerung
+        - text: "Wo warst du schon?"
+          aktion: schatz:geschichte
+        - text: "Heute nicht, danke."
+          weiter: zara.tschuess
+
+zara.karte:
+  sprecher: zara
+  seiten:
+    - text: "Eine Schatzkarte von deiner Stadt, frisch gezeichnet, mit Kreuz: {schatz_preis} {eichel}. Was unter dem Kreuz liegt, gehört dir. Abgemacht?"
+      auswahl:
+        - text: "Abgemacht!"
+          aktion: schatz:kaufen
+          weiter: zara.karte.danke
+        - text: "Lieber nicht."
+          weiter: zara.tschuess
+
+zara.karte.danke:
+  sprecher: zara
+  seiten:
+    - "Bitte sehr! Halt die Karte in der Pfote, dann zeigt dir ein Pfeil, wo du gerade stehst. Und je näher du dem Kreuz kommst, desto wärmer wird's."
+    - "Bei „Glühend heiß“ stehst du genau drauf. Dann: Schaufel raus und graben! Viel Glück. Du wirst es nicht brauchen. Hihi! {stern}"
+
+zara.karte.keinestadt:
+  sprecher: zara
+  seiten:
+    - "Hm. Für eine Schatzkarte braucht es eine Stadt, und deine ist noch nicht fertig. Komm wieder, wenn sie steht. Dann zeichne ich dir das Kreuz hinein!"
+
+zara.karte.schon:
+  sprecher: zara
+  seiten:
+    - "Eine Karte pro Besuch! Sonst wird's zu leicht. Und ich muss die Schätze ja auch erst mal vergraben. Komm beim nächsten Mal wieder! Hihi!"
+
+zara.karte.voll:
+  sprecher: zara
+  seiten:
+    - "Du hast schon {schatz_offen} Karten mit ungehobenen Schätzen! Grab die erst mal aus, sonst verlierst du noch den Überblick. Ich spreche aus Erfahrung. Hihi!"
+
+zara.karte.geld:
+  sprecher: zara
+  seiten:
+    - "Oh. Da fehlen ein paar Eicheln. Die Karte kostet {schatz_preis} {eichel}. Ich bin großzügig, aber nicht ganz so großzügig. Hihi!"
+
+zara.erklaerung:
+  sprecher: zara
+  seiten:
+    - "Ganz einfach! Du kaufst eine Karte von deiner Stadt. Darauf ist ein rotes Kreuz, da liegt die Truhe. Halt die Karte in der Pfote, dann zeigt ein Pfeil, wo du bist."
+    - "Unterwegs flüstert dir die Karte zu, wie warm es ist: eiskalt, kühl, lauwarm, heiß … Bei „Glühend heiß“ stehst du genau drauf. Dann grab mit einer Schaufel ins Gras oder in den Sand."
+    - "In der Truhe ist immer was Schönes: Möbel, die es nur bei mir gibt, ein Beutel Eicheln oder ein fast echtes Fundstück. In der ersten Truhe liegt immer ein Möbelstück. Versprochen!"
+    - "Und wenn jemand genau aufs Kreuz baut? Keine Sorge, dann wandert der Schatz ein Stückchen weiter. Schätze sind flexibel. Hihi!"
+  danach: zara.fragen
+
+zara.reise.berge:
+  sprecher: zara
+  seiten:
+    - "In den Bergen hab ich mal eine Ziege getroffen, die Karten lesen kann. Verkehrt herum. Angekommen ist sie trotzdem. Irgendwo. Hihi!"
+    - "Seitdem zeichne ich meine Karten so, dass man sie in beide Richtungen lesen kann. Fast. {stern}"
+  danach: zara.fragen
+
+zara.reise.meer:
+  sprecher: zara
+  seiten:
+    - "Am Meer hab ich eine Flaschenpost gefunden. Darin stand: „Bitte nicht öffnen.“ Ich hab sie natürlich geöffnet."
+    - "Darin war … noch eine Flaschenpost. Und darin noch eine. Die kleinste hab ich bis heute nicht aufbekommen. Hihi!"
+  danach: zara.fragen
+
+zara.reise.wueste:
+  sprecher: zara
+  seiten:
+    - "In der Wüste ist der Sand so heiß, dass man auf Zehenspitzen läuft. Ich hab dort einem Kaktus eine Karte verkauft."
+    - "Na ja. Verkauft. Er hat nichts gesagt, und ich hab das als Ja genommen. Sehr stacheliges Geschäft. Hihi!"
+  danach: zara.fragen
+
+zara.reise.wald:
+  sprecher: zara
+  seiten:
+    - "Im großen Wald gibt es Bäume, so alt, dass ihnen Bärte aus Moos wachsen. Unter einem davon hab ich meinen allerersten Schatz vergraben."
+    - "Ich weiß nur nicht mehr, unter welchem. Es sind sehr viele Bäume. Hihi! Falls du mal hinkommst: Grab nicht alles um. {blatt}"
+  danach: zara.fragen
+
+zara.tschuess:
+  sprecher: zara
+  seiten:
+    - "Bis bald! Und denk dran: Kreuz heißt graben. Hihi!"

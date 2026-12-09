@@ -26,6 +26,11 @@ public final class Spielstand {
     private final Map<String, Integer> rekord = new TreeMap<>();
     private final Map<String, Beziehung> beziehungen = new TreeMap<>();
     private final java.util.Set<String> moebel = new java.util.TreeSet<>();
+    /**
+     * Kleine Merkzettel der Läden in der Lindengasse, z. B. "imkerei.woche" → "2026-W49". Ein Schlüssel ist
+     * nie zugleich Abschnitt eines anderen ("imkerei.woche" und "imkerei.woche.x" gehen nicht zusammen).
+     */
+    private final Map<String, String> notizen = new TreeMap<>();
     private boolean dirty;
 
     public Spielstand(UUID uuid, String name) {
@@ -157,6 +162,27 @@ public final class Spielstand {
     /** Alle Möbel im Katalog (einmal besessen, darf nachbestellt werden). */
     public java.util.Set<String> moebelKatalog() {
         return Collections.unmodifiableSet(moebel);
+    }
+
+    /** Ein Merkzettel (null, wenn es keinen gibt). */
+    public String notiz(String key) {
+        return notizen.get(key);
+    }
+
+    /** Ein Merkzettel als Zahl (0, wenn es keinen gibt). */
+    public int notizZahl(String key) {
+        try {
+            String v = notizen.get(key);
+            return v == null ? 0 : Integer.parseInt(v.trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** Schreibt einen Merkzettel; null oder leer löscht ihn. */
+    public void notiz(String key, String wert) {
+        String alt = wert == null || wert.isBlank() ? notizen.remove(key) : notizen.put(key, wert);
+        if (!java.util.Objects.equals(alt, wert)) dirty = true;
     }
 
     public Beziehung beziehung(String bewohner) {
@@ -323,6 +349,7 @@ public final class Spielstand {
         sammlung.forEach((k, v) -> y.set("sammlung." + k, v));
         rekord.forEach((k, v) -> y.set("rekord." + k, v));
         if (!moebel.isEmpty()) y.set("moebel", new java.util.ArrayList<>(moebel));
+        notizen.forEach((k, v) -> y.set("notizen." + k, v));
         beziehungen.forEach((k, b) -> {
             String p = "beziehung." + k + ".";
             y.set(p + "punkte", b.punkte);
@@ -364,6 +391,15 @@ public final class Spielstand {
         }
         for (String m : y.getStringList("moebel")) {
             if (!m.isBlank()) s.moebel.add(m);
+        }
+        ConfigurationSection no = y.getConfigurationSection("notizen");
+        if (no != null) {
+            // "imkerei.woche" steht in der Datei als Abschnitt imkerei mit dem Eintrag woche
+            for (String k : no.getKeys(true)) {
+                if (no.isConfigurationSection(k)) continue;
+                String v = no.getString(k);
+                if (v != null && !v.isBlank()) s.notizen.put(k, v);
+            }
         }
         ConfigurationSection bz = y.getConfigurationSection("beziehung");
         if (bz != null) {

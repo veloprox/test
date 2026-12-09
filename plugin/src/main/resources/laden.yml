@@ -73,6 +73,44 @@ laeden:
       - {material: PUMPKIN_SEEDS, menge: 4, preis: 300}
       - {material: MELON_SEEDS, menge: 4, preis: 300}
 
+  # Lindengasse: Wilmas Imkerei. Die Möbel aus dem Set „imkerei“ gibt es nur hier (moebel.yml).
+  wilma:
+    titel: "Wilmas Imkerei"
+    immer:
+      - {item: bienenkasten, preis: 3000}
+      - {item: bienentraenke, preis: 900}
+    taeglich: 4
+    auswahl:
+      - {material: DANDELION, menge: 6, preis: 100}
+      - {material: CORNFLOWER, menge: 6, preis: 120}
+      - {material: ALLIUM, menge: 6, preis: 120}
+      - {material: POPPY, menge: 6, preis: 100}
+      - {material: OXEYE_DAISY, menge: 6, preis: 120}
+      - {material: SUNFLOWER, menge: 2, preis: 160}
+      - {material: LILAC, menge: 2, preis: 160}
+      - {material: PEONY, menge: 2, preis: 160}
+      - {material: CHERRY_SAPLING, preis: 320}
+      - {material: FLOWERING_AZALEA, preis: 500}
+
+  # Lindengasse: Sashas Atelier. Die Accessoires (items.yml, accessoires) gibt es nur hier.
+  sasha:
+    titel: "Sashas Atelier"
+    immer:
+      - {item: barett, preis: 1400}
+      - {item: rundbrille, preis: 1200}
+    taeglich: 4
+    auswahl:
+      - {item: strohhut, preis: 1200}
+      - {item: bommelmuetze, preis: 1000}
+      - {item: zylinder, preis: 1800}
+      - {item: regenhut, preis: 1200}
+      - {item: kapitaensmuetze, preis: 1600}
+      - {item: blumenkranz, preis: 1000}
+      - {item: herzbrille, preis: 1000}
+      - {item: katzenohren, preis: 1200}
+      - {item: fuchsohren, preis: 1200}
+      - {item: hasenohren, preis: 1200}
+
 # Was Kiko außer Pfotenhain-Gegenständen ankauft (Preis pro Stück)
 ankauf:
   APPLE: 40

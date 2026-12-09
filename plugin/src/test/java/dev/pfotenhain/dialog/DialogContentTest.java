@@ -61,6 +61,10 @@ class DialogContentTest {
     private static final Set<String> POST = Set.of("schreiben", "abholen", "papier");
     /** Unterbefehle von moebel: (siehe PfotenhainPlugin#extraAction). */
     private static final Set<String> MOEBEL = Set.of("katalog");
+    private static final Set<String> IMKEREI = Set.of("bestellung", "liefern");
+    private static final Set<String> SCHATZ = Set.of("angebot", "kaufen", "geschichte");
+    private static final Set<String> ATELIER = Set.of("portraet");
+    private static final Set<String> CAFE = Set.of("fragen", "karte", "ueblich", "empfehlung");
     /** Gespräche, die jeder Charakter braucht, weil das Plugin sie startet oder dorthin weiterleitet. */
     private static final List<String> BEWOHNER_PFLICHT = List.of("kennenlernen", "gruss", "fragen", "fragen.noch",
             "tschuess", "schlaf", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
@@ -406,6 +410,10 @@ class DialogContentTest {
             case "bank" -> BANK.contains(arg);
             case "post" -> POST.contains(arg);
             case "moebel" -> MOEBEL.contains(arg);
+            case "imkerei" -> IMKEREI.contains(arg);
+            case "schatz" -> SCHATZ.contains(arg);
+            case "atelier" -> ATELIER.contains(arg);
+            case "cafe" -> CAFE.contains(arg);
             case "item" -> {
                 String[] a = arg.split("\\s+");
                 yield catalog.item(a[0]).isPresent() && (a.length == 1 || (a.length == 2 && a[1].matches("[1-9][0-9]?")));

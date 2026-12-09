@@ -4,7 +4,7 @@ Alle Texte liegen nach dem ersten Start in `plugins/Pfotenhain/`. Bei einem Plug
 neue Gespräche von selbst dazu. Eine Datei, die du geändert hast, bleibt dabei, wie sie ist; die neue
 Fassung liegt als `<datei>.neu` daneben (Details im [README](../README.md#installation-auf-dem-server)).
 
-- `npcs.yml`: die Figuren im Dorf (Name, Tierart, Stimme, Skin, Begrüßung)
+- `npcs.yml`: die Figuren im Dorf und in der Lindengasse (Name, Tierart, Stimme, Skin, Begrüßung)
 - `bewohner.yml`: die Nachbarn in den Städten der Spieler (siehe [STADT.md](STADT.md))
 - `dialoge/*.yml`: die Gespräche. Jede `.yml`-Datei im Ordner wird geladen, auch in Unterordnern.
   Die Gespräche der Nachbarn liegen in `dialoge/bewohner/`, eine Datei pro Charakter.
@@ -61,6 +61,9 @@ Der `sprecher` bestimmt Namensschild, Farbe und Stimme. Wechselt der Sprecher mi
 
 Steht bei einer Figur `dialog: mira.gruss`, sucht das Plugin in dieser Reihenfolge:
 
+0. **Mittagsschlaf**: Döst die Figur gerade (Elio im Café von 13 bis halb drei), kommt
+   `elio.gruss.schlaf` (oder eine Schwester wie `.schlaf.2`), falls es die Variante gibt. Sie hat
+   Vorrang vor allem anderen, auch vor dem ersten Treffen. Ohne sie geht es normal weiter.
 1. **Erstes Treffen**: `erstes-treffen` aus `npcs.yml`, solange der Spieler die Figur noch nie
    gesprochen hat.
 2. **Feste Termine** (haben Vorrang): `mira.gruss.samstag.abend`, dann `mira.gruss.samstag`.
@@ -105,6 +108,11 @@ ohnehin kommt.
 | `{porto}`, `{papier_preis}` | 50, 20 (Eicheln, aus `config.yml`: `post`) |
 | `{runden}`, `{runden_sonntag}` | „um 9, um 13 und um 18 Uhr“, „um 13 Uhr“ (wann Otto die Post bringt) |
 | `{moebel_katalog}` | „12 von 39“ (so viele Möbel stehen im eigenen Möbelkatalog) |
+| `{lieblingsgetraenk}` | „einen Kakao mit Sahne“ (Elios „Übliches“ im Akkusativ, sonst „etwas Warmes“) |
+| `{stempelkarte}` | 10 (jeder wievielte Becher bei Elio aufs Haus geht, aus `cafe.yml`) |
+| `{schatz_preis}`, `{portraet_preis}` | 1.000, 2.500 (Eicheln für eine Schatzkarte bei Zara und ein Porträt bei Sasha) |
+| `{schatz_offen}`, `{schatz_funde}` | 2, 12 (Schatzkarten mit ungehobenem Schatz; Truhen, die man schon ausgegraben hat) |
+| `{honig_bestellung}`, `{honig_lohn}`, `{honig_gesamt}` | „4 Gläser Fliederhonig“, „1.440“, „3“ (Wilmas Wochenbestellung, ihr Dank in Eicheln und wie oft man schon geliefert hat) |
 
 Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 
@@ -126,6 +134,7 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{konto}`, `{kredit}`, `{zinsen}`, `{zinssatz}` | `penny.*` nach `bank:stand`: „12.500“, „60.000“, „62“, „0,5 %“ (`{kredit}` auch in `bruno.haus.kredit`) |
 | `{otto_kommt}` | `otto.abholen.leer` nach `post:abholen`: „heute um 13 Uhr“, „am Montag um 9 Uhr“ |
 | `{pfoten}`, `{baeume}`, `{blumen}`, `{treibgut}`, `{bauwerke}` | `mira.bericht.*` nach `stadt:bericht`: Miras letzter Stadtbericht der eigenen Stadt, z. B. „4“, „183“, „131“, „0“, „2“ |
+| `{honig_dabei}` | `wilma.bestellung.zuwenig` nach `imkerei:liefern`: „2 Gläser“ (so viele passende hat man dabei) |
 
 **Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
 `{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
@@ -173,12 +182,23 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `post:abholen` | Beendet das Gespräch und öffnet den eigenen Briefkasten; ist er leer, weiter zu `otto.abholen.leer` |
 | `post:papier` | Verkauft Briefpapier (ein Buch mit Feder); weiter zu `otto.papier.danke` oder `otto.papier.pleite` |
 | `moebel:katalog` | Beendet das Gespräch und öffnet den eigenen Möbelkatalog zum Nachbestellen |
+| `imkerei:bestellung` | Setzt die `{honig_*}`-Platzhalter; hat man diese Woche schon geliefert, weiter zu `wilma.bestellung.schon` |
+| `imkerei:liefern` | Nimmt die bestellten Gläser aus dem Inventar und zahlt Wilmas Dank; weiter zu `wilma.bestellung.danke` (beim dritten Mal `.dank`, mit Wabenlampe), `.fehlt` (kein passendes Glas), `.zuwenig` (`{honig_dabei}`) oder `.schon` |
+| `schatz:angebot` | Weiter zu `zara.karte.keinestadt` (keine eigene Stadt), `.schon` (heute schon gekauft) oder `.voll` (drei Karten offen); sonst gilt das `weiter` der Antwort |
+| `schatz:kaufen` | Zahlt `{schatz_preis}` und gibt die Karte der eigenen Stadt; sonst weiter wie bei `schatz:angebot` oder zu `zara.karte.geld` (zu wenig Eicheln) |
+| `schatz:geschichte` | Weiter zu einer von Zaras Reisegeschichten: `zara.reise.berge`, `.meer`, `.wald` oder `.wueste` |
+| `atelier:portraet` | Beendet das Gespräch und öffnet Sashas Auswahl der besten Freunde; gibt es niemanden, weiter zu `sasha.portraet.keiner` |
+| `cafe:fragen` | Auf `elio.fragen`: Gibt es heute „das Übliche“, weiter zu `elio.fragen.stammgast` |
+| `cafe:karte` | Beendet das Gespräch und öffnet Elios Karte |
+| `cafe:ueblich` | Bestellt das Übliche (gibt es keins, öffnet sich die Karte) |
+| `cafe:empfehlung` | Weiter zu `elio.empfehlung.fruehling`, `.sommer`, `.herbst` oder `.winter` |
 | `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` (auch Möbel: `item:kirsch_stuhl`) |
 | `eicheln:<anzahl>` | Gibt Eicheln |
 
 Aktionen, die „weiter zu“ einem Dialog springen, haben Vorrang vor `weiter`. Ein `weiter` an derselben
 Antwort gilt nur, falls die Aktion nicht springt. Ist die Post in `config.yml` ausgeschaltet, springen
-alle `post:`-Aktionen zu `otto.post.aus`.
+alle `post:`-Aktionen zu `otto.post.aus`. Döst Elio gerade, springen `cafe:karte` und `cafe:ueblich`
+zu `elio.gruss.schlaf`.
 
 ## Gespräche der Nachbarn
 
@@ -239,8 +259,11 @@ steht dort für das, was beiliegt („Kirschholzstuhl“ oder „4× Kirschholzs
 Plugin selbst bei, ein `geschenk` braucht diese Vorlage deshalb nicht. Zieht ein Nachbar weiter, bekommt
 die Gründer:in den Brief `bewohner.<charakter>.abschied` mit `geschenk: lieblingsmoebel` (das
 Lieblingsmöbel liegt bei), und findet sich ein neues Zuhause in einer anderen Stadt, kommt
-`bewohner.<charakter>.postkarte` mit `{neue_stadt}`. Wie bei
-den Dialogen gilt: Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut, „Lieber {spieler}“ nicht.
+`bewohner.<charakter>.postkarte` mit `{neue_stadt}`. Merkt sich Elio zum ersten Mal ein
+Lieblingsgetränk, kommt der Brief `figuren.elio.stammgast`; `{getraenk}` steht dort für den Namen
+(„Lindenblütentee“), und einen Becher davon legt das Plugin selbst bei. Wie bei den Dialogen gilt:
+Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut,
+„Lieber {spieler}“ nicht.
 
 ## Was die Tests prüfen
 

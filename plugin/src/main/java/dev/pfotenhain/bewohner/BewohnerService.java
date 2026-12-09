@@ -152,6 +152,7 @@ public final class BewohnerService implements Runnable {
     };
     /** Laternenfest: Alle tragen eine Laterne und treffen sich gern auf dem Platz. */
     private java.util.function.BooleanSupplier laternen = () -> false;
+    private java.util.function.Predicate<Player> plauderlaune = x -> false;
 
     /** Was nach einem Geschenk an einen Nachbarn passiert (z. B. manchmal ein Dankesbrief). */
     @FunctionalInterface
@@ -236,6 +237,11 @@ public final class BewohnerService implements Runnable {
 
     public void lieblingsmoebel(Lieblingsmoebel m) {
         this.lieblingsmoebel = m;
+    }
+
+    /** Wer gerade in Plauderlaune ist (Lindenblütentee aus dem Café): Das erste Gespräch bringt mehr. */
+    public void plauderlaune(java.util.function.Predicate<Player> p) {
+        this.plauderlaune = p == null ? x -> false : p;
     }
 
     /** Das Lieblingswort eines Nachbarn in dieser Stadt: beigebracht oder das eigene. */
@@ -540,9 +546,12 @@ public final class BewohnerService implements Runnable {
             boolean ersterBesuch = !bz.heuteGesprochen(heute);
             if (ersterBesuch) {
                 bz.gesprochen(heute);
-                // Stadt-Charta „Gute Nachbarschaft“: Plaudern bringt mehr Freundschaft
+                // Stadt-Charta „Gute Nachbarschaft“ und Elios Lindenblütentee: Plaudern bringt mehr Freundschaft
                 Charta regel = stadt.gemeinde().regel(GameClock.gameDay(zeit.clock().now()));
-                bz.plus(1 + (regel == Charta.NACHBARSCHAFT ? Charta.EXTRA_FREUNDSCHAFT : 0));
+                boolean laune = plauderlaune.test(p);
+                bz.plus(1 + (regel == Charta.NACHBARSCHAFT ? Charta.EXTRA_FREUNDSCHAFT : 0)
+                        + (laune ? dev.pfotenhain.cafe.Wirkung.PLAUDERN_EXTRA : 0));
+                if (laune) e.getWorld().spawnParticle(org.bukkit.Particle.HEART, e.getLocation().add(0, 2.2, 0), 2, 0.25, 0.1, 0.25, 0);
             }
             String wunsch = bz.wunsch(heute);
             boolean besitzer = p.getUniqueId().equals(stadt.besitzer());

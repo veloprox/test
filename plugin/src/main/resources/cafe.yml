@@ -1,0 +1,63 @@
+# Café Gemächlich in der Lindengasse: Elios Karte.
+#
+# Getränke (Name, Bild und Beschreibung stehen in items.yml unter "getraenke"):
+#   preis    Eicheln pro Becher
+#   wirkung  flink        du läufst schneller
+#            plaudern     das erste Gespräch des Tages mit einem Nachbarn bringt mehr Freundschaft
+#            locken       Insekten zeigen sich öfter
+#            geduld       Fische beißen schneller
+#            leicht       du hüpfst höher
+#            spuernase    Grabstellen und Treibgut funkeln, Schatzkarten zählen die Schritte
+#            zimt         Kiko zahlt beim Ankauf mehr
+#            winterlicht  du siehst im Dunkeln gut
+#   minuten  so lange hält die Wirkung (1 bis 120)
+#   zeit     immer oder nur in einer Jahreszeit: fruehling, sommer, herbst, winter
+#
+# Es wirkt immer nur ein Getränk. Trinkt man ein neues, löst es das alte ab.
+
+# Jeder zehnte Becher geht aufs Haus (0 = keine Stempelkarte).
+stempelkarte: 10
+# Ab so vielen Bestellungen einer Sorte merkt sich Elio sie als „das Übliche“.
+stammgast: 3
+
+getraenke:
+  espresso:
+    preis: 120
+    wirkung: flink
+    minuten: 10
+    zeit: immer
+  lindenbluetentee:
+    preis: 150
+    wirkung: plaudern
+    minuten: 30
+    zeit: immer
+  honigmilch:
+    preis: 140
+    wirkung: locken
+    minuten: 20
+    zeit: immer
+  geduldstee:
+    preis: 140
+    wirkung: geduld
+    minuten: 20
+    zeit: immer
+  kirschbluetenlimo:
+    preis: 160
+    wirkung: leicht
+    minuten: 20
+    zeit: fruehling
+  pfirsicheistee:
+    preis: 160
+    wirkung: spuernase
+    minuten: 20
+    zeit: sommer
+  kuerbis_chai:
+    preis: 180
+    wirkung: zimt
+    minuten: 15
+    zeit: herbst
+  kakao:
+    preis: 160
+    wirkung: winterlicht
+    minuten: 30
+    zeit: winter

@@ -102,6 +102,38 @@ figuren:
         seiten:
           - "Hallo {spieler} …\n\nOtto wollte wissen, warum das Paket so gut riecht. Das ist frisches Holz. Und ein bisschen Kekse. Drin ist: {moebel}."
           - "Bevor ich es eingepackt hab, hab ich es nach Farben sortiert. Es war nur eine Farbe. Aber man weiß ja nie.\n\nLiebe Grüße,\ndeine Momo"
+  # Sashas Porträts (atelier:portraet): {nachbar} = wer auf dem Bild ist
+  sasha:
+    portraet:
+      - titel: "Ein Bild von {nachbar}"
+        seiten:
+          - "Hallo {spieler},\n\nhier ist es: das Porträt von {nachbar}. Ich hab einen ganzen Tag nur die Augen gemalt. Augen sind das Schwierigste. Und das Schönste."
+          - "Häng es in einen Rahmen an die Wand, wo gutes Licht ist. Eine Freundschaft wie eure gehört an die Wand.\n\nGanz ehrlich,\nSasha"
+      - titel: "Frisch aus dem Atelier"
+        seiten:
+          - "Hallo {spieler}.\n\nDie Farbe ist trocken, das Bild ist fertig: {nachbar}, mit diesem Lächeln, das man eigentlich nicht malen kann. Ich hab es trotzdem versucht."
+          - "Am schönsten wirkt es in einem Rahmen. Und bitte nicht in die pralle Sonne, sonst verblasst das Blau. Ich liebe dieses Blau.\n\nSasha"
+      - titel: "Ein Porträt für dich"
+        seiten:
+          - "Hallo {spieler}!\n\nIch hab {nachbar} beim Malen erzählt, für wen das Bild ist. Seitdem wird auf dem Bild noch ein bisschen breiter gelächelt. Sieh selbst."
+          - "Ein Bild ist eine Erinnerung, die man an die Wand hängen kann. Pass gut darauf auf. Auf die Freundschaft auch.\n\nHerzlich,\nSasha"
+
+  # Elios Café: ein Becher aufs Haus, wenn sich Elio zum ersten Mal „das Übliche“ merkt
+  # ({getraenk} = das Getränk, ohne Artikel; der Becher liegt bei)
+  elio:
+    stammgast:
+      - titel: "Das Übliche"
+        seiten:
+          - "Hallo {spieler},\n\nich hab es mir gemerkt: Du trinkst gern {getraenk}. Jetzt kann ich es auswendig. Das passiert mir selten. Sonst vergesse ich sogar, welcher Tag ist."
+          - "Darum liegt ein Becher bei, aufs Haus. Trink ganz in Ruhe, und dann komm wieder vorbei. Die Linde und ich freuen uns.\n\nLiebe Grüße aus dem Café,\nElio"
+      - titel: "Ein Becher aufs Haus"
+        seiten:
+          - "Hallo {spieler}.\n\nIm Café gibt es eine Regel: Wer oft dasselbe bestellt, gehört zu den Stammgästen. Du bestellst gern {getraenk}. Also gehörst du jetzt dazu. Herzlichen Glückwunsch."
+          - "Für Stammgäste gibt es einen Becher geschenkt. Er liegt bei. Vielleicht ist er nicht mehr ganz warm. Otto war schnell, aber ich war langsam.\n\nLiebe Grüße,\nElio"
+      - titel: "Aus dem Café Gemächlich"
+        seiten:
+          - "Hallo {spieler} …\n\nheute früh hab ich beim Teekochen an dich gedacht. Du magst doch {getraenk}. Also hab ich gleich einen Becher mehr gemacht. Ganz in Ruhe natürlich."
+          - "Wenn du ins Café kommst, sag einfach: das Übliche. Dann weiß ich Bescheid. Auch wenn ich gerade ein bisschen döse.\n\nLiebe Grüße,\nElio"
 
 bewohner:
   gemuetlich:

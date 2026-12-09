@@ -651,7 +651,41 @@ def zara() -> Skin:
     return sk
 
 
-FIGUREN = {f.__name__: f for f in (mira, kiko, momo, otto, rowan, juniper, bruno, tamsin, sasha, penny, wilma, greta, zara)}
+
+def elio() -> Skin:
+    """Elio, ein Faultier, führt das Café Gemächlich: Barista-Schürze, Fliege, lange helle Krallen."""
+    sk = Skin("elio", slim=False)
+    fur, hell, face, mask = "#8f7a5e", "#a8937a", "#e8dcc2", "#4a3826"
+    pal = P(F=fur, H=hell, L=face, D=mask, N="#2a1d14", M="#6a4a36")
+    head(sk, [
+        "F H F F H F F H",
+        "F F L L L L F F",
+        "F L L L L L L F",
+        "D W E L L W E D",
+        "D E E L L E E D",
+        "L D L N N L D L",
+        "L L M L L M L L",
+        "F L L M M L L F",
+    ], pal, fur, top=["F H F F H F F F", "F F F H F F H F", "H F F F F F F H", "F F H F F H F F"] * 2,
+        sides={"right": ["F H F F F H F F", "F F F H F F F H", "D D F F F F F F", "L D F F F F F F"],
+               "left": ["F F H F F F H F", "H F F F H F F F", "F F F F F F D D", "F F F F F F D L"]})
+    for x, y in ((1, 2), (5, 1), (3, 5), (6, 6)):
+        sk.px("head", "back", x, y, hell)
+    shirt, apron_c, tie = "#efe6d2", "#2f5d4a", "#b5542f"
+    torso(sk, shirt, "#4a3a2c", waist=9, inner=fur, neck="round")
+    apron(sk, apron_c, top=2, pocket="#e8dcc2")
+    for x in (2, 3, 4, 5):
+        sk.px("body", "front", x, 0, tie if x in (2, 5) else "#8e3f22")
+    sk.px("body", "front", 3, 1, tie)
+    sk.px("body", "front", 4, 1, tie)
+    arms(sk, shirt, fur, "#d8cdb4", sleeve_rows=5, cuff="#ddd2bb")
+    legs(sk, "#4a3a2c", fur, "#2e2219", pants_rows=9, shoe_rows=2)
+    tail(sk, [fur, hell], start=9, length=1)
+    return sk
+
+
+FIGUREN = {f.__name__: f for f in (mira, kiko, momo, otto, rowan, juniper, bruno, tamsin, sasha, penny, wilma, greta, zara,
+                                   elio)}
 
 
 # ---- Vorschau ------------------------------------------------------------------------------------

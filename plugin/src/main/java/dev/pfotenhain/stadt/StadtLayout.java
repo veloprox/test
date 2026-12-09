@@ -139,6 +139,7 @@ public final class StadtLayout {
     private final double[] flussX = new double[S];
     private final double[] flussB = new double[S];
     private final List<Punkt> grabKandidaten = new ArrayList<>();
+    private final List<Punkt> schatzstellen = new ArrayList<>();
     private final List<Punkt> grundstuecke = new ArrayList<>();
     /** Wo Bewohner nicht gehen: Stämme, Zäune, Laternen, Bänke, Hauswände. */
     private final boolean[] gesperrt = new boolean[S * S];
@@ -352,6 +353,15 @@ public final class StadtLayout {
         return wahl;
     }
 
+    /**
+     * Stellen für Zaras Schatzkarten: ebene Wiese wie bei den Grabstellen, aber nicht auf den
+     * Grundstücken und nicht ums Haus, dazu trockener Strand. Ob dort inzwischen gebaut wurde, weiß
+     * der Plan nicht; das prüft das Plugin in der Welt.
+     */
+    public List<Punkt> schatzstellen() {
+        return Collections.unmodifiableList(schatzstellen);
+    }
+
     // ---- Aufbau -----------------------------------------------------------------------------------
 
     private void bauen() {
@@ -379,6 +389,7 @@ public final class StadtLayout {
         baeume(r, n);
         blumen(r);
         grabKandidatenSammeln();
+        schatzstellenSammeln();
         sperren();
     }
 
@@ -976,6 +987,31 @@ public final class StadtLayout {
                     }
                 }
                 if (ok) grabKandidaten.add(new Punkt(x, z));
+            }
+        }
+    }
+
+    private void schatzstellenSammeln() {
+        for (Punkt p : grabKandidaten) {
+            if (grundstueckBei(p.x(), p.z()) >= 0) continue;
+            if (Math.abs(p.x() - hausX) <= HAUS_RAND + 4 && Math.abs(p.z() - hausZ) <= HAUS_RAND + 4) continue;
+            schatzstellen.add(p);
+        }
+        // trockener Strand: Sand ringsum, kein Wasser in der Nähe
+        for (int z = NORD + 4; z <= GRENZE - 4; z++) {
+            for (int x = -HALB + 3; x <= HALB - 3; x++) {
+                int i = idx(x, z);
+                if (feld[i] != Feld.SAND.ordinal() || reserviert[i] || besetzt[i] || stuecke.containsKey(i)) continue;
+                boolean ok = true;
+                for (int dz = -2; dz <= 2 && ok; dz++) {
+                    for (int dx = -2; dx <= 2 && ok; dx++) {
+                        int j = idx(x + dx, z + dz);
+                        Feld f = Feld.values()[feld[j]];
+                        if (f.nass() || baum[j]) ok = false;
+                        else if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && (f != Feld.SAND || hoehe[j] != hoehe[i])) ok = false;
+                    }
+                }
+                if (ok) schatzstellen.add(new Punkt(x, z));
             }
         }
     }

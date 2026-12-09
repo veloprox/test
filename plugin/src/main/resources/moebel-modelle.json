@@ -2207,6 +2207,502 @@
       "sitze": [],
       "ablage": [],
       "licht": 14
+    },
+    "bienenkasten": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/bienenkasten",
+      "modell_aus": "pfotenhain:moebel/bienenkasten",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            1.5,
+            0,
+            2,
+            14.5,
+            15,
+            15.75
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_oxidized,note=12,powered=true]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=13,powered=true]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=14,powered=true]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=15,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_oxidized,note=12,powered=true]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=13,powered=true]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=14,powered=true]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=15,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "bienentraenke": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/bienentraenke",
+      "modell_aus": "pfotenhain:moebel/bienentraenke",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            2,
+            0,
+            2,
+            14,
+            5.35,
+            14
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_oxidized,note=0,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=1,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=2,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=3,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_oxidized,note=0,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=1,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=2,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=3,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "wabenlampe": {
+      "typ": "decke",
+      "modell": "pfotenhain:moebel/wabenlampe",
+      "modell_aus": "pfotenhain:moebel/wabenlampe_aus",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            4,
+            2.25,
+            4,
+            12,
+            16,
+            12
+          ],
+          "licht": 13,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_oxidized,note=4,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=6,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=8,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=10,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_oxidized,note=5,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=7,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=9,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=11,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 13
+    },
+    "kofferstapel": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/kofferstapel",
+      "modell_aus": "pfotenhain:moebel/kofferstapel",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            0.75,
+            0,
+            1.75,
+            15.25,
+            14.75,
+            15
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_oxidized,note=12,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=13,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=14,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=15,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_oxidized,note=12,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=13,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=14,powered=false]",
+            "minecraft:note_block[instrument=trumpet_oxidized,note=15,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "fernrohr": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/fernrohr",
+      "modell_aus": "pfotenhain:moebel/fernrohr",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            2.175,
+            0,
+            1.7,
+            13.825,
+            16,
+            15.75
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=0,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=1,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=2,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=3,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=0,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=1,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=2,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=3,powered=true]"
+          ]
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "fest": true,
+          "box": [
+            5.5,
+            0,
+            0.25,
+            10.5,
+            6.75,
+            15.75
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=4,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=5,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=6,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=7,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=4,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=5,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=6,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=7,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "weltkarte": {
+      "typ": "wand",
+      "modell": "pfotenhain:moebel/weltkarte",
+      "modell_aus": "pfotenhain:moebel/weltkarte",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            0,
+            0.75,
+            0,
+            16,
+            16,
+            1.75
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=8,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=9,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=10,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=11,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=8,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=9,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=10,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=11,powered=true]"
+          ]
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            0,
+            0.75,
+            0,
+            16,
+            16,
+            1.75
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=12,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=13,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=14,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=15,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=12,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=13,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=14,powered=true]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=15,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "seekiste": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/seekiste",
+      "modell_aus": "pfotenhain:moebel/seekiste",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            0,
+            0,
+            2,
+            16,
+            13.75,
+            14.4
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=0,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=1,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=2,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=3,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=0,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=1,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=2,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=3,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "kompassteppich": {
+      "typ": "teppich",
+      "modell": "pfotenhain:moebel/kompassteppich",
+      "modell_aus": "pfotenhain:moebel/kompassteppich",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            -1
+          ],
+          "fest": false,
+          "box": [
+            1,
+            0,
+            1,
+            16,
+            1,
+            16
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=4,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=5,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=6,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=7,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=4,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=5,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=6,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=7,powered=false]"
+          ]
+        },
+        {
+          "pos": [
+            1,
+            0,
+            -1
+          ],
+          "fest": false,
+          "box": [
+            0,
+            0,
+            1,
+            15,
+            1,
+            16
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=8,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=9,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=10,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=11,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=8,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=9,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=10,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=11,powered=false]"
+          ]
+        },
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            1,
+            0,
+            0,
+            16,
+            1,
+            15
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=12,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=13,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=14,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=15,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet_exposed,note=12,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=13,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=14,powered=false]",
+            "minecraft:note_block[instrument=trumpet_exposed,note=15,powered=false]"
+          ]
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            0,
+            0,
+            0,
+            15,
+            1,
+            15
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet,note=0,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=1,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=2,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=3,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet,note=0,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=1,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=2,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=3,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "lampion": {
+      "typ": "decke",
+      "modell": "pfotenhain:moebel/lampion",
+      "modell_aus": "pfotenhain:moebel/lampion_aus",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            3,
+            0,
+            3,
+            13,
+            16,
+            13
+          ],
+          "licht": 12,
+          "traeger": [
+            "minecraft:note_block[instrument=trumpet,note=4,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=6,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=8,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=10,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=trumpet,note=5,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=7,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=9,powered=true]",
+            "minecraft:note_block[instrument=trumpet,note=11,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 12
     }
   }
 }
