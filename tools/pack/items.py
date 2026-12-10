@@ -1327,6 +1327,277 @@ def button(col, symbol=None, glyph=None):
     return s
 
 
+# ---- Wolkeninsel: tropische Fische und Insekten ------------------------------------------------
+def draw_inseltiere():
+    out = {}
+    tinte = c("#1d1420")
+
+    # Anemonenfisch: orange mit drei weißen, schwarz gesäumten Bändern
+    def anemone(t, v, x, y, base):
+        for q in (0.16, 0.5, 0.84):
+            d = abs(t - q)
+            if d < 0.055:
+                return c("#f8f4ec")
+            if d < 0.09:
+                return c("#2a1e1e")
+        return None
+    out["anemonenfisch"] = fish(c("#e8661a"), c("#f28a2a"), c("#f6a848"), c("#f07a1e"), length=9.5, height=6.4,
+                                x0=2.4, tail="rund", tail_len=3.4, pattern=anemone)
+
+    # Doktorfisch: königsblau mit schwarzer Zeichnung, gelbe Flossen
+    def doktor(t, v, x, y, base):
+        welle = -0.42 + 0.28 * math.sin(t * math.pi)
+        if 0.18 < t < 0.88 and abs(v - welle) < 0.2:
+            return c("#1a1a2e")
+        return None
+    out["doktorfisch"] = fish(c("#1f4fb8"), c("#2e6fe0"), c("#5a8ff0"), c("#f2c81e"), length=11.0, height=7.4,
+                              pattern=doktor)
+
+    # Falterfisch: hoch, gelb und weiß, schwarzer Augenstreif, Fleck am Rücken
+    def falter_f(t, v, x, y, base):
+        if abs(t - 0.13) < 0.05:
+            return c("#26202a")
+        if abs(t - 0.74) < 0.08 and -0.75 < v < -0.25:
+            return c("#26202a")
+        if v > 0.15:
+            return c("#fbf6e6")
+        return None
+    out["falterfisch"] = fish(c("#f4d83a"), c("#f6e070"), c("#fbf6e6"), c("#f2c81e"), length=10.0, height=8.6,
+                              x0=2.0, tail="rund", tail_len=2.8, head=0.42, pattern=falter_f)
+
+    # Kofferfisch: eckig, knallgelb mit schwarzen Punkten
+    s = Sprite()
+    gelb = c("#f4cf2a")
+    s.rect(3, 5, 11, 11, gelb)
+    for x, y in ((3, 5), (11, 5), (3, 11), (11, 11)):
+        s.set(x, y, None)
+    s.poly([(11.5, 7.0), (15.2, 5.0), (15.2, 11.0), (11.5, 9.0)], c("#e8b81e"))
+    s.poly([(6.5, 5.0), (8.0, 3.6), (9.5, 5.0)], c("#e8b81e"))
+    for x, y in ((5, 7), (7, 9), (9, 7), (10, 10), (6, 10), (8, 6)):
+        s.set(x, y, c("#2a2226"), keep=True)
+    s.set(4, 7, tinte, keep=True)
+    s.set(2, 9, c("#e8763a"), keep=True)
+    out["kofferfisch"] = s
+
+    # Papageifisch: türkis und grün, rosa Flossen und Schuppenlinien, heller Schnabel
+    def papagei(t, v, x, y, base):
+        if t < 0.07 and v > -0.6:
+            return c("#eef2d8")
+        if (int(x) + int(y)) % 3 == 0 and 0.15 < t < 0.85 and -0.6 < v < 0.5:
+            return c("#f08aa8")
+        return None
+    out["papageifisch"] = fish(c("#2a9e86"), c("#46c8a2"), c("#8ae8c4"), c("#f0789a"), length=12.5, height=7.0,
+                               x0=1.2, pattern=papagei)
+
+    # Feuerfisch: rot-weiß gestreift, lange Stacheln wie Federn
+    def feuer_streifen(t, v, x, y, base):
+        return c("#f6eee6") if int(t * 14) % 2 else None
+
+    def stacheln(s, x0, x1, cy, half):
+        for i in range(6):
+            x = x0 + 2.2 + i * 1.4
+            s.line(x, cy - half(0.3 + i * 0.08) + 0.4, x - 1, cy - half(0.3) - 3.8 + (i % 2), c("#c8402e"))
+        s.poly([(x0 + 2.6, cy + 1.0), (x0 + 0.8, cy + 5.5), (x0 + 5.5, cy + 4.6)], c("#e8c8b8", 200))
+    out["feuerfisch"] = fish(c("#a8321e"), c("#c8442e"), c("#e8b8a0"), c("#e07a62"), length=10.0, height=6.0,
+                             x0=2.0, cy=9.0, tail="rund", fin_top=False, pattern=feuer_streifen, extra=stacheln)
+
+    # Mantarochen (von oben, Kopf nach oben): breite Flügel, dunkler Rücken, helle Schultern
+    s = Sprite()
+    ruecken = c("#2e3440")
+    s.poly([(0.4, 9.2), (5.6, 4.6), (7.5, 4.0), (9.4, 4.6), (14.6, 9.2), (9.6, 11.6), (7.5, 12.8), (5.4, 11.6)], ruecken)
+    s.poly([(5.8, 5.0), (6.4, 2.4), (7.2, 4.4)], dark(ruecken, 0.1))
+    s.poly([(9.2, 5.0), (8.6, 2.4), (7.8, 4.4)], dark(ruecken, 0.1))
+    s.line(7.5, 12, 7.5, 15, dark(ruecken, 0.1))
+    s.ellipse(5.0, 7.6, 1.6, 1.0, c("#e8ecf0"))
+    s.ellipse(10.0, 7.6, 1.6, 1.0, c("#e8ecf0"))
+    s.dots([(1, 9), (14, 9), (2, 9), (13, 9)], c("#4a5464"))
+    out["mantarochen"] = s
+
+    # Neonsalmler: winzig, leuchtend blauer Streifen, hinten rot
+    def neon(t, v, x, y, base):
+        if -0.35 < v < 0.1 and t > 0.08:
+            return c("#36d4f4")
+        if v > 0.2 and t > 0.45:
+            return c("#e8403a")
+        return None
+    out["neonsalmler"] = fish(c("#4a5a6e"), c("#c8d8e8"), c("#e8eef4"), c("#c8d8e8", 200), length=8.0, height=3.8,
+                              x0=3.4, tail_len=2.6, pattern=neon)
+
+    # Skalar: hoch wie ein Segel, silbern mit schwarzen Bändern
+    s = Sprite()
+    silber = c("#dcdfe2")
+    s.poly([(7.5, 0.6), (11.5, 6.0), (8.5, 6.0)], c("#c8ccd2"))
+    s.poly([(7.5, 15.4), (11.5, 10.0), (8.5, 10.0)], c("#c8ccd2"))
+    s.poly([(11.0, 8.0), (14.8, 5.2), (14.8, 10.8)], c("#c8ccd2", 220))
+    s.ellipse(7.2, 8.0, 4.4, 4.6, silber)
+    for x in (5, 8, 11):
+        for y in range(1, 16):
+            if s.get(x, y) is not None:
+                s.set(x, y, c("#2a2a32"), keep=True)
+    s.set(4, 7, tinte, keep=True)
+    s.set(4, 6, c("#c84a3a"), keep=True)
+    out["skalar"] = s
+
+    # Arowana: lang und silbern, große Schuppen, Barteln am Kinn
+    def schuppen(t, v, x, y, base):
+        if -0.7 < v < 0.6 and 0.2 < t < 0.92 and (int(x) + int(y)) % 2 == 0:
+            return dark(base, 0.12)
+        return None
+
+    def barteln(s, x0, x1, cy, half):
+        s.dots([(int(x0) + 1, int(cy) + 2), (int(x0), int(cy) + 3)], c("#8a8a6a"))
+    out["arowana"] = fish(c("#6a7a62"), c("#d8dcc8"), c("#f2f2e4"), c("#c8b478"), length=13.5, height=4.8, x0=0.8,
+                          head=0.3, pattern=schuppen, extra=barteln)
+
+    # Morphofalter: leuchtend blau, schwarzer Saum mit weißen Pünktchen
+    def morpho(u, v, wing, x, y):
+        rand = u > 0.82 or (wing == "up" and v < 0.1) or (wing == "lo" and v > 0.9)
+        if rand:
+            return c("#f4f4f0") if hash01("morpho", int(x), int(y)) < 0.25 else c("#1a1e2a")
+        return None
+    out["morphofalter"] = butterfly(c("#2a7af0"), c("#1f5ad0"), pattern=morpho)
+
+    # Glasflügelfalter: durchsichtige Flügel mit braunem Saum
+    def glas(u, v, wing, x, y):
+        if wing == "up":
+            e = ((x - 4.0) / 3.9) ** 2 + ((y - 5.6) / 3.6) ** 2
+            if e > 0.55:
+                return c("#4a3022")
+            if u > 0.6 and 0.2 < v < 0.3:
+                return c("#f8f4ee")
+        else:
+            e = ((x - 5.0) / 2.9) ** 2 + ((y - 10.2) / 3.0) ** 2
+            if e > 0.5:
+                return c("#4a3022")
+        return None
+    out["glasfluegelfalter"] = butterfly(c("#e4eef2", 110), c("#e4eef2", 110), body=c("#3a2a22"), pattern=glas)
+
+    # Vogelfalter: schwarz mit grünen Bändern, Hinterflügel golden mit schwarzen Punkten
+    def vogel(u, v, wing, x, y):
+        if wing == "up" and 0.15 < v < 0.32 and u > 0.2:
+            return c("#36c45a")
+        if wing == "up" and 0.5 < v and u > 0.45 and u < 0.7:
+            return c("#2aa04a")
+        if wing == "lo" and hash01("vogel", int(x), int(y)) < 0.2:
+            return c("#1e1e22")
+        return None
+    out["vogelfalter"] = butterfly(c("#1e1e22"), c("#f2c62a"), pattern=vogel)
+
+    # Orchideenmantis: rosa und weiß, Beine wie Blütenblätter (Seitenansicht)
+    s = Sprite()
+    rosa, hellrosa = c("#f2b8d2"), c("#fbe6ef")
+    s.ellipse(4.5, 12.6, 2.6, 1.6, hellrosa)
+    s.ellipse(10.0, 13.0, 2.6, 1.6, hellrosa)
+    s.ellipse(12.0, 10.2, 3.4, 1.8, rosa)
+    s.line(5, 6, 12, 10, rosa)
+    s.line(6, 6, 12, 9, rosa)
+    s.poly([(2.5, 3.0), (5.5, 2.6), (4.6, 5.6)], rosa)
+    s.line(5, 7, 3, 10, dark(rosa, 0.15))
+    s.line(3, 10, 4, 8, dark(rosa, 0.15))
+    s.set(3, 3, c("#5a2a4a"), keep=True)
+    s.dots([(11, 10), (13, 10)], c("#e88ab0"))
+    out["orchideenmantis"] = s
+
+    # Atlasspinner: rostrot, helle Fenster, Flügelspitzen wie Schlangenköpfe
+    def atlas(u, v, wing, x, y):
+        if wing == "up" and u > 0.78 and v < 0.35:
+            if int(x) == 1 and int(y) == 3:
+                return c("#1d1420")
+            return c("#e8c46a")
+        if abs(u - 0.45) < 0.08 and abs(v - (0.42 if wing == "up" else 0.75)) < 0.06:
+            return c("#f6eedc")
+        if wing == "up" and v > 0.55 and u > 0.3:
+            return c("#d89a5a")
+        return None
+    out["atlasspinner"] = butterfly(c("#b8582a"), c("#a84a26"), body=c("#8a4a2a"), pattern=atlas, moth=True)
+
+    # Wandelndes Blatt (von oben): ein Blatt mit Beinen
+    s = Sprite()
+    blatt = c("#8ac24a")
+    for (x0, y0, x1, y1) in ((6, 5, 3, 4), (6, 8, 2, 9), (6, 11, 3, 14)):
+        s.line(x0, y0, x1, y1, dark(blatt, 0.2))
+        s.line(15 - x0, y0, 15 - x1, y1, dark(blatt, 0.2))
+    s.ellipse(7.5, 9.0, 4.2, 5.8, blatt)
+    s.ellipse(7.5, 2.6, 1.4, 1.4, blatt)
+    for y in range(4, 15):
+        if s.get(7, y) is not None:
+            s.set(7, y, dark(blatt, 0.22), keep=True)
+    for y in (6, 9, 12):
+        s.line(7, y, 4, y - 2, light(blatt, 0.25))
+        s.line(8, y, 11, y - 2, light(blatt, 0.25))
+    s.dots([(6, 1), (9, 1)], dark(blatt, 0.3))
+    out["wandelndes_blatt"] = s
+
+    # Laternenträger (Seitenansicht): langer Kopf wie eine Erdnuss, Augenflecken auf den Flügeln
+    s = Sprite()
+    s.ellipse(9.5, 9.0, 5.0, 3.0, c("#a89878"))
+    s.ellipse(3.6, 7.6, 3.0, 2.0, c("#e0cc8a"))
+    s.line(1, 7, 5, 6, c("#c8503a"))
+    s.ellipse(10.5, 9.4, 1.8, 1.6, c("#f2c84a"))
+    s.set(10, 9, c("#2a2226"), keep=True)
+    s.set(11, 9, c("#2a2226"), keep=True)
+    s.dots([(7, 8), (13, 8), (8, 10)], c("#8a7a5a"))
+    s.line(6, 11, 5, 13, c("#6a5a42"))
+    s.line(9, 12, 9, 14, c("#6a5a42"))
+    s.set(5, 8, tinte, keep=True)
+    out["laternentraeger"] = s
+
+    # Goliathkäfer: kastanienbraun, Halsschild weiß mit schwarzen Streifen
+    s = beetle(c("#6a3e1e"), head=c("#2a2224"), pronotum=c("#f0eee6"), rx=4.6, ry=5.0)
+    for x in (5, 7, 8, 10):
+        for y in (4, 5, 6):
+            if s.get(x, y) == c("#f0eee6"):
+                s.set(x, y, c("#2a2224"), keep=True)
+    out["goliathkaefer"] = s
+
+    # Herkuleskäfer: olivgelbe Flügel mit Flecken, langes Horn nach vorn
+    def herkules(x, y):
+        if hash01("herk", int(x), int(y)) < 0.12:
+            return c("#2a2224")
+        return None
+    s = beetle(c("#c8b46a"), head=c("#1e1a1c"), pronotum=c("#1e1a1c"), pattern=herkules, cy=10.0, antenna=None)
+    s.line(7, 4, 7, 0, c("#1e1a1c"))
+    s.line(8, 4, 8, 1, c("#1e1a1c"))
+    s.dots([(6, 1), (9, 2)], c("#3a3234"))
+    out["herkuleskaefer"] = s
+
+    # Helikopterlibelle: lang und dünn, an den Flügelspitzen ein blauer und ein weißer Fleck
+    s = Sprite()
+    fluegel = c("#e6eef6", 150)
+    s.ellipse(3.8, 5.6, 3.8, 1.2, fluegel)
+    s.ellipse(11.2, 5.6, 3.8, 1.2, fluegel)
+    s.ellipse(4.0, 8.0, 3.6, 1.1, fluegel)
+    s.ellipse(11.0, 8.0, 3.6, 1.1, fluegel)
+    s.dots([(0, 5), (1, 5), (14, 5), (15, 5)], c("#2a4ac8"))
+    s.dots([(2, 5), (13, 5)], c("#f8f8f8"))
+    s.dots([(0, 8), (1, 8), (14, 8), (15, 8)], c("#2a4ac8"))
+    s.rect(7, 4, 8, 15, c("#2a3a7a"))
+    s.rect(7, 4, 8, 7, c("#1e2a5a"))
+    s.dots([(6, 3), (9, 3)], c("#3a5a3a"))
+    s.rect(7, 3, 8, 3, c("#2a3a7a"))
+    out["helikopterlibelle"] = s
+    return {k: finish(v) for k, v in out.items()}
+
+
+def gretas_feder() -> Image.Image:
+    """Eine von Gretas Federn (für die Federsuche auf der Wolkeninsel): weiß mit orangefarbener Spitze."""
+    s = Sprite()
+    for i in range(0, 100):
+        t = i / 99
+        x = 3.0 + t * 9.5
+        y = 13.0 - t * 11.0
+        breite = 2.6 * math.sin(min(1.0, t * 1.15) * math.pi) if t > 0.12 else 0
+        if breite <= 0:
+            continue
+        col = c("#f0a03a") if t > 0.78 else (c("#f8f2e6") if t > 0.3 else c("#dfe4ea"))
+        s.ellipse(x + 0.6, y + 0.6, max(0.6, breite * 0.7), max(0.6, breite * 0.7), col)
+    s.line(2, 15, 12, 2, c("#b88a52"), keep=True)
+    for t in (0.35, 0.5, 0.65):
+        x, y = 3.0 + t * 9.5, 13.0 - t * 11.0
+        s.set(int(x) + 2, int(y) + 1, c("#e6dccb"), keep=True)
+    return finish(s)
+
+
 def draw_gui():
     out = {}
     s = Sprite()
@@ -1529,7 +1800,9 @@ def draw_gui():
         s.set(x, 10, voll if i < 1 else leer, keep=True)
     s.set(12, 5, c("#d9822b"), keep=True)
     out["stempelkarte"] = s
-    return {k: finish(v, shade=k not in ("grabstelle",), outline=k != "grabstelle") for k, v in out.items()}
+    bilder = {k: finish(v, shade=k not in ("grabstelle",), outline=k != "grabstelle") for k, v in out.items()}
+    bilder["gretas_feder"] = gretas_feder()
+    return bilder
 
 
 # ---- Inhalte lesen ----------------------------------------------------------------------------
@@ -1552,7 +1825,8 @@ def catalog() -> dict[str, dict]:
 
 def draw_all() -> dict[str, Image.Image]:
     imgs = {}
-    for fn in (draw_fish, draw_bugs, draw_fossils, draw_misc, draw_essen, draw_getraenke, draw_kurios, draw_gui):
+    for fn in (draw_fish, draw_bugs, draw_inseltiere, draw_fossils, draw_misc, draw_essen, draw_getraenke, draw_kurios,
+               draw_gui):
         imgs.update(fn())
     return imgs
 

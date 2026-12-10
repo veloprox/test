@@ -1227,6 +1227,135 @@ def _():
 
 
 # ---- Modelle: Quader in Pixeln -----------------------------------------------------------------
+# Wolkeninsel (nur als Dank von Greta)
+@stoff("bambus")
+def _():
+    """Bambusrohr, senkrecht: Knoten alle acht Pixel, feine Längsrillen."""
+    b = c("#cdbf5e")
+    n = rauschen("bambus", 16)
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            if yy % 8 == 0:
+                f = dunkel(b, 0.32)
+            elif yy % 8 == 1:
+                f = hell(b, 0.22)
+            elif xx % 4 == 0:
+                f = dunkel(b, 0.12)
+            else:
+                f = hell(b, 0.08) if n[yy, xx] > 0.8 else b
+            img[yy, xx] = f
+    return img
+
+
+@stoff("palmholz")
+def _():
+    """Palmstamm mit Ringen."""
+    b = c("#9a7650")
+    n = rauschen("palmholz", 16)
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            t = (yy + (1 if xx % 8 < 4 else 0)) % 4
+            f = dunkel(b, 0.25) if t == 0 else (hell(b, 0.14) if t == 1 else b)
+            img[yy, xx] = dunkel(f, 0.1) if n[yy, xx] > 0.9 else f
+    return img
+
+
+@stoff("streifen_tuerkis")
+def _():
+    tuerkis, weiss, koralle = c("#3fbfb5"), c("#f6f2e8"), c("#f08a6c")
+    n = rauschen("streifen_tuerkis", 16)
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            s = xx % 8
+            f = tuerkis if s < 3 else (koralle if s == 5 else weiss)
+            img[yy, xx] = dunkel(f, 0.07) if n[yy, xx] < 0.18 else f
+    return img
+
+
+@stoff("lagune")
+def _():
+    return gewebe("#46c4bb", "lagune", staerke=0.08)
+
+
+@stoff("kokos")
+def _():
+    img = flaeche("#6b4a2e", "kokos", streu=0.6)
+    img[::4, ::3] = c("#8a6644")
+    return img
+
+
+def _koralle(basis: str, punkt: str) -> np.ndarray:
+    b, pk = c(basis), c(punkt)
+    n = rauschen("koralle" + basis, 16)
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            img[yy, xx] = pk if (xx * 3 + yy * 5) % 7 == 0 else (hell(b, 0.15) if n[yy, xx] > 0.7 else b)
+    return img
+
+
+@stoff("koralle_an", leuchtet=True, aus="koralle_aus")
+def _():
+    return _koralle("#ff8a8a", "#fff0d8")
+
+
+@stoff("koralle_aus")
+def _():
+    return _koralle("#c8646c", "#eec4b4")
+
+
+@stoff("palmwedel")
+def _():
+    """Wedel der Topfpalme als gekreuzte Ebenen (32er Kachel; Zeile 31 = unten bei y 12, Zeile 12 = oben)."""
+    T = 32
+    img = leer(T)
+    gruen, dunkel_g, hell_g = c("#3f9a4a"), c("#2c7438"), c("#67bf5c")
+    kx, ky = 8.0, 20.5                                               # Krone: dort endet der Stamm (y 23)
+    for winkel, laenge, haengt in ((-160, 7.5, 0.10), (-125, 6.5, 0.05), (-90, 5.5, 0.0), (-55, 6.5, 0.05),
+                                   (-20, 7.5, 0.10), (-178, 6.0, 0.16), (2, 6.0, 0.16)):
+        a = math.radians(winkel)
+        for i in range(60):
+            t = i / 59 * laenge
+            x = kx + math.cos(a) * t
+            y = ky + math.sin(a) * t + haengt * t * t                # Wedel biegen sich nach unten
+            for d in (-1, 0, 1):                                     # Fiederblättchen quer zur Rippe
+                if d and (i % 4 > 2 or t < 1.0):
+                    continue
+                spitze = 1.0 - t / laenge
+                xx, yy = int(x + d * 0.9 * (0.6 + spitze)), int(y + abs(d) * 1.1)
+                if 0 <= xx < 16 and 12 <= yy < 32:
+                    img[yy, xx] = hell_g if d == 0 and t < laenge * 0.7 else (gruen if spitze > 0.3 else dunkel_g)
+    img[:, 16:32] = img[:, 0:16][:, ::-1]
+    return img
+
+
+@stoff("wolkenteppich")
+def _():
+    """Flauschig wie eine Wolke: Weiß mit hellblauen Tälern und ein paar Glanzpunkten."""
+    T = 32
+    weiss, hellblau, schatten, glanz = c("#f7f9fc"), c("#dce9f7"), c("#c3d6ec"), c("#ffffff")
+    def f(x, y):
+        v = (math.sin(x * 0.55) + math.sin(y * 0.6 + 1.3) + math.sin((x + y) * 0.35)) / 3
+        if (int(x) * 7 + int(y) * 13) % 29 == 0:
+            return glanz
+        return weiss if v > 0.1 else (hellblau if v > -0.45 else schatten)
+    return male(T, f)
+
+
+@stoff("ballon_streifen")
+def _():
+    farben = [c("#e0902a"), c("#f6f2e8"), c("#d0503a"), c("#f2c648")]
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            f = farben[(xx // 2) % 4]
+            img[yy, xx] = dunkel(f, 0.1) if yy % 5 == 4 else f
+    return img
+
+
 SEITEN = ("north", "south", "east", "west", "up", "down")
 TYPEN = ("boden", "teppich", "wand", "klein", "decke")
 
@@ -2021,6 +2150,113 @@ def _(m):
     m.q(7.25, 0, 7.25, 8.75, 1.75, 8.75, "quaste")                   # Quaste
 
 
+# ---- Wolkeninsel (nur als Dank von Greta) ------------------------------------------------------
+def wolke_form(m: Moebel, innen, x0, x1, z0, z1, y1, y2, stoff_name, uv=(0, 0, 0), **seiten):
+    """Liegende freie Form aus Pixelzeilen: innen(x, z) sagt, welche Pixel dazugehören."""
+    zeilen_alt, start = None, z0
+    def raus(za, ze, laeufe):
+        for a, b in laeufe:
+            m.q(a, y1, za, b, y2, ze, stoff_name, uv=uv, **seiten)
+    for z in range(z0, z1 + 1):
+        laeufe = []
+        if z < z1:
+            x = x0
+            while x < x1:
+                if innen(x + 0.5, z + 0.5):
+                    a = x
+                    while x < x1 and innen(x + 0.5, z + 0.5):
+                        x += 1
+                    laeufe.append((a, x))
+                else:
+                    x += 1
+        if laeufe != zeilen_alt:
+            if zeilen_alt:
+                raus(start, z, zeilen_alt)
+            zeilen_alt, start = laeufe, z
+
+
+@moebel("haengematte", "boden", sitze=[(16, 7, 8)])
+def _(m):
+    PH, ST = "palmholz", "streifen_tuerkis"
+    m.q(0.5, 0, 6.5, 3, 16, 9.5, PH).q(29, 0, 6.5, 31.5, 16, 9.5, PH)   # Pfosten
+    m.q(0, 0, 6, 3.5, 1, 10, PH).q(28.5, 0, 6, 32, 1, 10, PH)         # Fußplatten
+    for i in range(12):                                              # durchhängendes Tuch in Stufen
+        x1, x2 = 4 + i * 2, 6 + i * 2
+        mitte = (x1 + x2) / 2 - 16
+        y = 6 + 5.5 * (mitte / 12) ** 2
+        m.q(x1, y, 4.5, x2, y + 0.75, 11.5, ST)
+        m.q(x1, y + 0.75, 4.25, x2, y + 2, 4.5, ST).q(x1, y + 0.75, 11.5, x2, y + 2, 11.75, ST)  # Ränder
+    for x1, x2, ya in ((3, 4, 12.5), (28, 29, 12.5)):                # Seile zum Pfosten
+        m.q(x1, ya - 1, 7.5, x2, ya + 1.5, 8.5, "seil")
+    m.q(4.5, 11.5, 5, 7, 12.25, 11, "seil").q(25, 11.5, 5, 27.5, 12.25, 11, "seil")
+    m.q(8.25, 8.625, 5.5, 9.75, 10.125, 10.5, "lagune")              # Kissen am Kopfende
+
+
+@moebel("bambussessel", "boden", sitze=[(8, 8.5, 9)])
+def _(m):
+    BA = "bambus"
+    beine(m, 2, 3, 14, 14, 7, 1.5, BA)
+    m.q(1.5, 6, 2.5, 14.5, 7, 14.5, BA)                              # Sitzrahmen
+    m.q(2.5, 7, 4, 13.5, 8.5, 13.5, "lagune")                        # Sitzkissen
+    for x in (2, 5.5, 9, 12.5):                                      # Rückenstäbe
+        m.q(x, 7, 2, x + 1.5, 16, 3.5, BA)
+    m.q(1.5, 14.5, 1.75, 14.5, 16, 3.75, BA)                          # Querholm oben
+    m.q(3.5, 8.5, 3.5, 12.5, 14, 4.5, "streifen_tuerkis")            # Rückenkissen
+    m.q(1, 7, 3.5, 2.5, 11, 14, BA).q(13.5, 7, 3.5, 15, 11, 14, BA)  # Armlehnen
+    m.q(0.75, 11, 3, 2.75, 12, 14.5, BA).q(13.25, 11, 3, 15.25, 12, 14.5, BA)
+
+
+@moebel("korallenlampe", "klein", licht=((0, 0, 0), 11))
+def _(m):
+    K = "koralle_an"
+    m.q(4, 0, 4, 12, 1.5, 12, "sand")                                # Sockel aus Sand
+    m.q(5, 1.5, 5, 11, 2, 11, "sand")
+    m.q(7, 2, 7, 9, 7, 9, K)                                         # Stamm
+    for x1, y1, z1, x2, y2, z2 in ((5, 5, 7.25, 7, 6.5, 8.75), (4, 6.5, 7.25, 5.5, 11, 8.75),  # Äste links
+                                   (9, 4, 7.25, 11, 5.5, 8.75), (10.5, 5.5, 7.25, 12, 10, 8.75),  # rechts
+                                   (7.25, 7, 7.25, 8.75, 13, 8.75), (7.25, 6, 5, 8.75, 7.5, 7.25),
+                                   (7.25, 7.5, 3.5, 8.75, 11, 5), (7.25, 5, 8.75, 8.75, 6.5, 11),
+                                   (7.25, 6.5, 11, 8.75, 9.5, 12.5)):
+        m.q(x1, y1, z1, x2, y2, z2, K)
+    for x, y, z in ((4.25, 11, 7.5), (10.75, 10, 7.5), (7.5, 13, 7.5), (7.5, 11, 3.75), (7.5, 9.5, 11.25)):
+        m.q(x, y, z, x + 1, y + 1, z + 1, "koralle_aus")             # dunklere Spitzen
+    m.q(5.5, 1.5, 10, 7, 2.5, 11.5, "muschel_aus")                   # kleine Muschel
+
+
+@moebel("topfpalme", "boden", luftig=[(0, 1, 0)])
+def _(m):
+    T = "terrakotta"
+    m.q(4.5, 0, 4.5, 11.5, 1, 11.5, T)
+    m.q(4, 1, 4, 12, 7, 12, T, up="erde")                            # Topf
+    m.q(3.5, 7, 3.5, 12.5, 8, 4.5, T).q(3.5, 7, 11.5, 12.5, 8, 12.5, T)  # Rand
+    m.q(3.5, 7, 4.5, 4.5, 8, 11.5, T).q(11.5, 7, 4.5, 12.5, 8, 11.5, T)
+    for i, (dx, y1, y2) in enumerate(((0, 7, 11), (0.5, 11, 15), (1, 15, 19), (0.75, 19, 22.5))):  # leicht krumm
+        m.q(6.75 + dx, y1, 6.75, 9.25 + dx, y2, 9.25, "palmholz")
+    for x, z in ((5.9, 7.1), (9.9, 7.4), (7.9, 9.15)):               # Kokosnüsse unter der Krone, halb im Stamm
+        m.q(x, 20.5, z, x + 1.7, 22.25, z + 1.7, "kokos")
+    m.q(0, 12, 8, 16, 32, 8, "palmwedel", uv=(0, 12, 0))              # gekreuzte Ebenen
+    m.q(8, 12, 0, 8, 32, 16, "palmwedel", uv=(0, 12, 0))
+
+
+@moebel("wolkenteppich", "teppich")
+def _(m):
+    bausche = ((9, -5, 7.5), (17.5, -8, 7.5), (25, -3, 6.5), (11, 5, 7.5), (21, 6, 8), (16, -1, 8))
+    def innen(x, z):
+        return any((x - bx) ** 2 + (z - bz) ** 2 <= r * r for bx, bz, r in bausche)
+    wolke_form(m, innen, 0, 32, -16, 16, 0, 1, "wolkenteppich", uv=(0, 0, -16), **TEPPICH_RAND)
+
+
+@moebel("ballonmobile", "decke")
+def _(m):
+    m.q(7.75, 14.75, 7.75, 8.25, 16, 8.25, "seil")                   # Faden zur Decke
+    kugel(m, 8, 10.25, 8, 4.5, "ballon_streifen")                    # Hülle
+    m.q(7, 5.5, 7, 9, 6.25, 9, "ballon_streifen")                    # Hals
+    for x, z in ((6.75, 6.75), (8.75, 6.75), (6.75, 8.75), (8.75, 8.75)):  # Leinen zum Korb
+        m.q(x, 3, z, x + 0.5, 5.5, z + 0.5, "seil")
+    m.q(6.5, 1, 6.5, 9.5, 3, 9.5, "korb")                            # Korb
+    m.q(6.25, 2.75, 6.25, 9.75, 3.25, 9.75, "korb_dunkel")           # Korbrand
+
+
 # ---- Zerlegen, Verdecken, Texturkoordinaten ----------------------------------------------------
 ACHSE = {"east": (0, 1), "west": (0, -1), "up": (1, 1), "down": (1, -1), "south": (2, 1), "north": (2, -1)}
 EPS = 1e-6
@@ -2445,11 +2681,16 @@ def bedrock_geometrie(m: Moebel, teile: list[Stueck]) -> tuple[dict, Atlas]:
 
 
 # ---- Träger: seltene Notenblock-Zustände --------------------------------------------------------
-# Nur Instrumente, die im Spiel fast nie vorkommen: Mob-Köpfe auf dem Notenblock und die Trompeten
-# auf Kupfer. Geyser warnt bei mehr als 16 Werten je Eigenschaft, deshalb nur die Noten 0–15.
+# Nur Instrumente, die im Spiel fast nie vorkommen: Mob-Köpfe auf dem Notenblock, die Trompeten auf
+# Kupfer und (seit 1.0) Notenblöcke auf Smaragd-, Packeis-, Seelensand-, Knochen- und Goldblöcken.
+# Die Zustände gehen nur als Ansicht an Bedrock-Spieler, in der Welt stehen sie nie. Geyser warnt bei
+# mehr als 16 Werten je Eigenschaft: deshalb nur die Noten 0–15 und höchstens 16 Instrumente. Neue
+# Instrumente nur hinten anhängen, dann behalten alle Möbel ihre bisherigen Zustände.
 TRAEGER_BLOCK = "minecraft:note_block"
 INSTRUMENTE = ["custom_head", "dragon", "piglin", "wither_skeleton", "creeper", "skeleton", "zombie",
-               "trumpet_weathered", "trumpet_oxidized", "trumpet_exposed", "trumpet"]
+               "trumpet_weathered", "trumpet_oxidized", "trumpet_exposed", "trumpet",
+               "bit", "chime", "cow_bell", "xylophone", "bell"]
+assert len(INSTRUMENTE) <= 16
 
 
 def traeger_vorrat() -> list[str]:

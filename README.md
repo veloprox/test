@@ -5,12 +5,25 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
-- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel und die Lindengasse: [docs/STADT.md](docs/STADT.md)
+- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, die Lindengasse und die Wolkeninsel: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Was schon drin ist
+
+### Version 1.0 (in Arbeit): Die Wolkeninsel
+
+![Zwei Wolkeninseln: Strand, Palmen, Blütenbaum, türkise Lagune mit Steg und Gretas Ballon](docs/bilder/wolkeninsel.png)
+
+| Bereich | Was es kann |
+|---|---|
+| **Gretas Ballonfahrten** | Bis zu vier Spieler fliegen mit Greta im Heißluftballon von der Lindengasse zur Wolkeninsel: eine von 32 Inseln über einem Wolkenmeer, mit Strand, Palmen, Bambus, einem Blütenbaum, einem Quellteich und einer türkisen Lagune mit Korallen und Steg. Eine Fahrt kostet 800 Eicheln, geht einmal am Tag und dauert 25 Minuten. Oben regnet es nie, und wer herunterfällt, den fängt Greta mit dem Ballonseil wieder ein. |
+| **Gemeinsame Aufgabe** | Jede Fahrt hat eine: Gretas verwehte Federn suchen, Fische fürs Logbuch angeln oder Insekten zählen. Je größer die Gruppe, desto mehr braucht es. Als Dank gibt es Eicheln und ein Stück aus dem Möbelset Wolkeninsel, das es nur so gibt: Hängematte, Bambussessel, Korallenlampe, Topfpalme, Wolkenteppich und Ballon-Mobile. Zusammen sind es jetzt 54 Möbel in elf Sets. |
+| **Inseltiere** | Zehn Fische und zehn Insekten leben nur auf der Wolkeninsel, dafür das ganze Jahr: vom Anemonenfisch bis zum Mantarochen, vom Morphofalter bis zum Herkuleskäfer. Sie kommen ins Sammelbuch und ins Museum. |
+
+Der Muster-Designer, Wettbewerbe, das Tagebuch und noch mehr Nachbarn folgen mit Version 1.0 (siehe
+[docs/PLAN.md](docs/PLAN.md)).
 
 ### Version 0.9: Lindengasse
 
@@ -183,11 +196,8 @@ Die Figuren:
 | ![](docs/bilder/sasha.png) | **Sasha**, Schneeleopardin | Atelier in der Lindengasse: Accessoires und Porträts, bald auch Muster |
 | ![](docs/bilder/penny.png) | **Penny**, Hamster | Bank: Konto, Zinsen und der Kredit fürs Haus, hortet Sonnenblumenkerne |
 | ![](docs/bilder/wilma.png) | **Wilma**, Honigdachs | Imkerei in der Lindengasse: Bienenkästen und die Wochenbestellung |
-| ![](docs/bilder/greta.png) | **Greta**, Gans | Heißluftballon auf der Wiese der Lindengasse, bald zur Wolkeninsel |
+| ![](docs/bilder/greta.png) | **Greta**, Gans | Fliegt mit dem Heißluftballon von der Lindengasse zur Wolkeninsel |
 | ![](docs/bilder/zara.png) | **Zara**, Hyäne | Reisende Händlerin mit Schatzkarten, zwei Tage pro Woche in der Lindengasse |
-
-Die Wolkeninsel, der Muster-Designer, Wettbewerbe und das Tagebuch folgen mit Version 1.0 (siehe
-[docs/PLAN.md](docs/PLAN.md)).
 
 ## Installation auf dem Server
 
@@ -265,6 +275,7 @@ eine eigene Stadt an.
 | `/pfote haus stufe <1–8>` · `fertig` · `rein` | Admin | Das Haus der Stadt, in der du stehst, sofort auf eine Stufe bringen; Brunos Baustelle fertig bauen; hineingehen |
 | `/pfote stadt bauen` · `zaehlen` · `treibgut` · `tafel` · `regel <id>` | Admin | In der Stadt, in der du stehst: Baustelle sofort fertig bauen; Mira nachzählen lassen; Treibgut anspülen; Stadttafel aufstellen; eine Charta-Regel sofort gelten lassen |
 | `/pfote lindengasse liste` · `bauen [haus]` | Admin | Die Häuser der Lindengasse; ein Haus (oder alle) nach `lindengasse.yml` neu bauen |
+| `/pfote wolkeninsel` · `probeflug` | Admin | Wer gerade auf welcher Wolkeninsel ist; sofort allein hinfliegen, ohne Preis und Tagesgrenze |
 | `/pfote moebel geben <id> [Anzahl]` · `alle` · `zaehlen` · `pruefen` | Admin | Ein Möbel nehmen; von jedem eines (alle kommen in den Katalog); die Möbel der Stadt zählen, in der du stehst; Möbel, die nicht mehr stehen können, in die Lagerfässer räumen |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
@@ -323,10 +334,10 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Aufstellregeln der Möbel, Einrichtung, Bestellungen, Lieblingsmöbel, Erinnerungen, Lieblingswörter
   und Umzüge der Nachbarn, Abschiedsbriefe und Postkarten, die Baupläne der Lindengasse, wer dort wann
   da ist, Honig und Wilmas Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe),
-  Porträts, Elios Karte, Stempelkarte und das Übliche und der Abgleich der Dateien bei Updates
-  (286 Tests). Wie die 15 Bauwerke, die 48 Möbel, die 24 Nachbarn, die Lindengasse und die
-  Accessoires in der echten Welt aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus
-  dem Paketbau und aus den Tests.
+  Porträts, Elios Karte, Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn,
+  Inseltiere, Aufgaben) und der Abgleich der Dateien bei Updates (296 Tests). Wie die 15 Bauwerke, die
+  54 Möbel, die 24 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
+  aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.
 - Hinsetzen, Tapezieren, Briefe schreiben, das Abstecken von Bauprojekten und das Aufstellen von
@@ -352,6 +363,10 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   geladen ist. Neue Blumen wirken deshalb manchmal erst nach dem nächsten Besuch.
 - Die Wirkung eines Getränks läuft nach der Uhr ab, auch während man offline ist. Accessoires,
   Getränke, Schatzkarten und Porträts sind mit Bedrock-Spielern noch nicht ausprobiert.
+- Ein Ausflug zur Wolkeninsel überdauert keinen Neustart: Beim Herunterfahren landen alle wieder in
+  der Lindengasse, und wer noch auf den Abflug wartet, bekommt die Eicheln zurück. Die Wolkeninsel
+  braucht die Lindengasse, denn dort steht Gretas Ballon. Fliegen, Federn und das Einfangen sind mit
+  echten Spielern noch nicht ausprobiert, auf Bedrock auch nicht die Farben des Inselbioms.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

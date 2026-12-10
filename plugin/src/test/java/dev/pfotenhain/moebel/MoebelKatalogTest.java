@@ -52,10 +52,10 @@ class MoebelKatalogTest {
 
     @Test
     void derKatalogIstVollstaendig() {
-        assertEquals(48, katalog.groesse());
+        assertEquals(54, katalog.groesse());
         List<Integer> nummern = katalog.alle().stream().map(Moebel::nr).toList();
         for (int i = 0; i < nummern.size(); i++) assertEquals(i + 1, nummern.get(i), "Nummern ohne Lücke, sortiert");
-        assertEquals(10, katalog.sets().size());
+        assertEquals(11, katalog.sets().size());
         for (String set : katalog.sets().keySet()) {
             assertTrue(katalog.set(set).size() >= 3, set + ": ein Set hat mindestens drei Teile");
             assertFalse(katalog.sets().get(set).text().isBlank(), set);
@@ -106,18 +106,24 @@ class MoebelKatalogTest {
         assertEquals(List.of(), katalog.alsLieblingsmoebel("teekanne", null), "Kleines darf auch auf dem Boden stehen");
     }
 
-    /** Die Imkerei gibt es nur bei Wilma, Fernweh nur in Zaras Schatztruhen, alles andere in Momos Möbelecke. */
+    /**
+     * Die Imkerei gibt es nur bei Wilma, Fernweh nur in Zaras Schatztruhen, die Wolkeninsel nur als Dank
+     * von Greta, alles andere in Momos Möbelecke.
+     */
     @Test
     void setsAusAnderenLaeden() {
         assertEquals("wilma", katalog.sets().get("imkerei").laden());
         assertEquals("schatz", katalog.sets().get("fernweh").laden());
+        assertEquals("insel", katalog.sets().get("wolkeninsel").laden());
+        assertEquals(List.of("haengematte", "bambussessel", "korallenlampe", "topfpalme", "wolkenteppich", "ballonmobile"),
+                katalog.set(dev.pfotenhain.insel.WolkeninselService.SET).stream().map(Moebel::id).toList());
         assertEquals(List.of("kofferstapel", "fernrohr", "weltkarte", "seekiste", "kompassteppich", "lampion"),
                 katalog.set("fernweh").stream().map(Moebel::id).toList());
         Laden ecke = MoebelService.moebelecke(katalog);
         Set<String> beiMomo = new HashSet<>();
         ecke.auswahl().forEach(a -> beiMomo.add(a.item()));
         for (Moebel m : katalog.alle()) {
-            assertEquals(!Set.of("imkerei", "fernweh").contains(m.set()), beiMomo.contains(m.id()), m.id());
+            assertEquals(!Set.of("imkerei", "fernweh", "wolkeninsel").contains(m.set()), beiMomo.contains(m.id()), m.id());
         }
     }
 
@@ -156,7 +162,7 @@ class MoebelKatalogTest {
                 assertNotEquals(licht.traeger(d, true), licht.traeger(d, false), m.id() + " Drehung " + d);
             }
         }
-        assertEquals(8, lampen);
+        assertEquals(9, lampen);
     }
 
     @Test
@@ -192,9 +198,10 @@ class MoebelKatalogTest {
         Laden l = MoebelService.moebelecke(katalog);
         assertEquals(MoebelService.LADEN, l.id());
         assertEquals(List.of(), l.immer());
-        // alles außer den Sets, die es nur anderswo gibt (Imkerei bei Wilma, Fernweh in Zaras Truhen)
-        assertEquals(katalog.groesse() - katalog.set("imkerei").size() - katalog.set("fernweh").size(),
-                l.auswahl().size());
+        // alles außer den Sets, die es nur anderswo gibt (Imkerei bei Wilma, Fernweh in Zaras Truhen,
+        // Wolkeninsel als Dank von Greta)
+        assertEquals(katalog.groesse() - katalog.set("imkerei").size() - katalog.set("fernweh").size()
+                - katalog.set("wolkeninsel").size(), l.auswahl().size());
         for (Laden.Angebot a : l.auswahl()) {
             Moebel m = katalog.moebel(a.item()).orElseThrow();
             assertEquals(m.preis(), a.preis());

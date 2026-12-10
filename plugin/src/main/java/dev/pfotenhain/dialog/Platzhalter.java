@@ -64,7 +64,18 @@ public final class Platzhalter {
             Map.entry("lieblingsgetraenk", "einen Kakao mit Sahne"),
             Map.entry("stempelkarte", "10"),
             Map.entry("schatz_offen", "3"),
-            Map.entry("schatz_funde", "12"));
+            Map.entry("schatz_funde", "12"),
+            // Gretas Ballonfahrten zur Wolkeninsel
+            Map.entry("insel_preis", "12.345"),
+            Map.entry("insel_minuten", "120"),
+            Map.entry("insel_pro_tag", "jeden Tag, so oft du magst"),
+            Map.entry("sekunden", "120"),
+            Map.entry("mitflieger", "Wwwwwwwwwwwwwwww, Wwwwwwwwwwwwwwww und Wwwwwwwwwwwwwwww"),
+            Map.entry("insel_name", "Pusteblumenhügel"),
+            Map.entry("aufgabe_menge", "14 Insekten"),
+            Map.entry("aufgabe_stand", "14 von 14"),
+            Map.entry("insel_rest", "120 Minuten"),
+            Map.entry("inselgeschenk", "12.345 Eicheln und ein Wolkenwolkenwolkenmobile"));
 
     private Platzhalter() {
     }

@@ -614,9 +614,9 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Bestellung per Post), Version 0.8 (24 Nachbarn mit acht Charakteren, Lieblingsmöbel,
 > Erinnerungen, Lieblingswörter zum Beibringen, Umzüge mit Zustimmung, Abschiedsbrief und Postkarte)
 > und Version 0.9 (die Lindengasse mit Wilmas Imkerei, Zaras Schatzkarten, Sashas Atelier und Elios
-> Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt. Als Nächstes kommt Version 1.0: die
-> Wolkeninsel mit Greta, der Muster-Designer, Wettbewerbe, das Tagebuch und ein noch größerer Kreis an
-> Nachbarn.
+> Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt. Jetzt entsteht Version 1.0: Die Wolkeninsel
+> mit Greta steht schon, es folgen der Muster-Designer, Wettbewerbe, das Tagebuch und ein noch größerer
+> Kreis an Nachbarn.
 
 ### Der Weg zu 1.0
 
@@ -670,6 +670,45 @@ Schatzkarten, und Porträts verschenken die Nachbarn nicht selbst, sondern Sasha
 - **40 Nachbarn** (16 neue) und eine **Haus-Bewertung**, bei der Nachbarn zu Besuch kommen und sagen,
   was ihnen gefällt.
 - **Feinschliff**: Moderation (Melden, Übersicht für Admins), Leistung, Doku.
+
+So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
+
+1. **Wolkeninsel.** Eine eigene Welt (`pfotenhain_wolkeninsel`), die das Plugin selbst anlegt. Ein
+   eigener Generator erzeugt dort viele kleine Atolle über einem Wolkenmeer, jedes aus seiner Nummer
+   und damit immer gleich: ein Ring aus Strand und Wiese mit Palmen, in der Mitte eine türkise Lagune,
+   dazu ein Quellteich, ein Steg und Gretas Landeplatz. Spieler können dort nichts abbauen, also
+   bleiben die Inseln unverändert und werden einfach wiederverwendet; ändert sich der Generator, zieht
+   er auf neue Plätze weiter. Über den Wolken ist immer schönes Wetter, es gelten die gemütlichen
+   Regeln, es läuft das Stück „Wolkeninsel“.
+   - **Abflug:** Greta in der Lindengasse verkauft die Fahrt (Preis einstellbar, einmal pro Spieltag).
+     Wer zuerst bucht, eröffnet eine Fahrgemeinschaft; 30 Sekunden lang können bis zu drei weitere
+     Spieler mitbuchen, dann hebt der Ballon ab.
+   - **Auf der Insel** wartet Greta neben dem gelandeten Ballon. 20 neue Tiere leben nur hier (zehn
+     Fische in Lagune und Teich, zehn Insekten), ganzjährig, aber mit Tag und Nacht.
+   - **Gemeinsame Aufgabe**, je Fahrt eine von dreien: Gretas verlorene Federn einsammeln, zusammen
+     Inselfische fangen oder Inselinsekten zählen. Die Menge richtet sich nach der Gruppengröße, der
+     Stand steht in einer Leiste oben. Geschafft: Eicheln für alle und ein Stück aus dem neuen
+     Möbelset „Wolkeninsel“, das es nur so gibt.
+   - **Heimflug** jederzeit bei Greta oder spätestens nach der Flugzeit (einstellbar). Wer abstürzt,
+     den Server verlässt oder von der Insel fällt, landet sicher wieder bei Greta.
+   - **Stand:** umgesetzt, mit 32 Inseln, Gretas Federn als dritter Aufgabe neben Fischen und
+     Insekten und sechs Möbeln im Set „Wolkeninsel“ (siehe [STADT.md](STADT.md#die-wolkeninsel-version-10)).
+2. **16 neue Nachbarn** (zwei je Charakter, also 40), mit Skins, Lieblingsmöbeln, Geburtstagen und
+   Lieblingswörtern. **Haus-Bewertung:** Nachbarn, mit denen man befreundet ist, kann man zu sich
+   einladen. Sie schauen sich die Einrichtung an (Menge, Vielfalt, ganze Sets, Licht, Pflanzen,
+   Lieblingsmöbel) und sagen in ihrem eigenen Ton, was ihnen gefällt; dazu gibt es Pfoten wie beim
+   Stadtbericht.
+3. **Tagebuch.** Ein Buch, das jede Gründer:in bekommt und das sich selbst schreibt: erste Fänge,
+   Rekorde, Feste, Freundschaften, Ballonfahrten. Kapitel wie „Angelglück“ oder „Gute Nachbarschaft“
+   schalten sich frei, wenn man genug erlebt hat. Lesbar als echtes Buch, auch auf Bedrock.
+4. **Wettbewerbe.** Im Herbst der **Riesenkürbis**: Samen bei Wilma, täglich gießen, am Wiegetag in
+   der Lindengasse wiegen, Plätze mit Preisen und Briefen. Im Sommer die **Glühwürmchen-Nacht**: Alle
+   lassen gefangene Glühwürmchen an der alten Linde frei, und mit jedem Zwischenziel leuchtet die Gasse
+   heller.
+5. **Muster-Designer** bei Sasha: Einmal-Code, Editor im Browser (eingebauter Webserver), Muster als
+   Kartenbild für Rahmen; geteilte Muster erst nach Freigabe durch Admins im Musterbuch.
+6. **Feinschliff:** Melden (Spieler und Muster) mit Übersicht für Admins, Leistung prüfen, Doku,
+   Release 1.0.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.

@@ -35,6 +35,8 @@ public final class AngelService implements Listener {
     private final TimeService time;
     private final Fang fang;
     private final Predicate<World> pfotenhainWelt;
+    /** Die Welt der Wolkeninsel: Dort beißen nur ihre eigenen Fische an (und anderswo nie). */
+    private Predicate<World> inselWelt = w -> false;
     private final Function<Location, Optional<Kreatur.Ort>> gewaesserHinweis;
     private final boolean sued;
     /**
@@ -77,9 +79,12 @@ public final class AngelService implements Listener {
         Kreatur.Ort ort = gewaesserHinweis.apply(haken).orElseGet(() -> gewaesser(haken));
         var r = ThreadLocalRandom.current();
         Moment m = time.moment(p);
-        List<Kreatur> moeglich = Verfuegbarkeit.verfuegbar(catalog.kreaturen(Kreatur.Art.FISCH), ort, m, sued);
+        boolean insel = inselWelt.test(p.getWorld());
+        List<Kreatur> moeglich = Verfuegbarkeit.verfuegbar(catalog.kreaturen(Kreatur.Art.FISCH), ort, m, sued, insel);
         if (r.nextDouble() < KRAM_CHANCE || moeglich.isEmpty()) {
-            String id = ort == Kreatur.Ort.MEER && r.nextBoolean() ? "seetang" : List.of("stiefel", "dose", "seetang").get(r.nextInt(3));
+            // über den Wolken wirft niemand Stiefel weg: dort hängt höchstens Seetang am Haken
+            String id = insel || ort == Kreatur.Ort.MEER && r.nextBoolean() ? "seetang"
+                    : List.of("stiefel", "dose", "seetang").get(r.nextInt(3));
             Optional<ItemDef> kram = catalog.item(id);
             if (kram.isEmpty()) return;
             beute.setItemStack(items.create(id, 1));
@@ -90,6 +95,11 @@ public final class AngelService implements Listener {
         int cm = Verfuegbarkeit.groesse(k, r);
         beute.setItemStack(items.create(k.id(), 1));
         fang.gefangen(p, k, cm);
+    }
+
+    /** Welche Welt die Wolkeninsel ist (dort gibt es nur deren Fische). */
+    public void wolkeninsel(Predicate<World> insel) {
+        this.inselWelt = insel == null ? w -> false : insel;
     }
 
     /** Fluss, Teich oder Meer? Erst nach Biom, sonst nach der Größe der Wasserfläche. */

@@ -11,7 +11,7 @@ Das Leitmotiv aus dem Hauptthema kehrt mittags, bei der Ankunft und im Gute-Nach
 Der Musik-Director wählt das Stück pro Spieler in dieser Reihenfolge:
 
 1. **Ort** mit eigener Musik (Laden, Museum, Rathaus, Lagerfeuer …), siehe `orte` in `config.yml`
-2. **Wolkeninsel** (Welten unter `stadt.inselwelten`)
+2. **Wolkeninsel** (Gretas Inselwelt `pfotenhain_wolkeninsel` und Welten unter `stadt.inselwelten`)
 3. **Ankunft**: in den ersten Minuten nach dem allerersten Besuch (`musik.ankunft-minuten`)
 4. **Schnee**, dann **Regen** (tagsüber und nachts verschieden)
 5. sonst das **Stundenstück** der aktuellen Uhrzeit des Spielers

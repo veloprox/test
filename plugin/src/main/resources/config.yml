@@ -7,7 +7,7 @@ stadt:
   name: "Pfotenhain"
   # Welten, in denen Uhrzeit, Wetter, Musik und Ambiente von Pfotenhain gelten
   welten: ["world"]
-  # Welten der Wolkeninsel-Ausflüge (eigene Musik)
+  # Weitere Welten mit dem Stück „Wolkeninsel“ (Gretas eigene Inselwelt hat es immer)
   inselwelten: []
 
 zeit:
@@ -101,6 +101,24 @@ lindengasse:
   # Häuser aus lindengasse.yml beim Start bauen, wenn sich ihr Plan geändert hat. Von Hand gebaute
   # Änderungen an einem Haus gehen dabei verloren; dauerhaft ändern also lieber in lindengasse.yml.
   automatisch-bauen: true
+
+wolkeninsel:
+  # Greta fliegt mit dem Heißluftballon von der Lindengasse zur Wolkeninsel: eine eigene Welt
+  # "pfotenhain_wolkeninsel", die das Plugin selbst anlegt (auch diese Welt NICHT mit Multiverse
+  # o. Ä. laden). Jede Fahrt landet auf einer von 32 Inseln mit eigenen Fischen und Insekten und
+  # einer gemeinsamen Aufgabe. Braucht die Lindengasse (lindengasse.aktiv).
+  aktiv: true
+  # Preis einer Fahrt in Eicheln (pro Person)
+  preis: 800
+  # So lange dauert ein Ausflug, in Minuten (3 bis 120). Heim geht es jederzeit über Greta.
+  minuten: 25
+  # So lange wartet Greta nach der ersten Buchung auf Mitflieger (höchstens vier im Korb)
+  einsteigen-sekunden: 30
+  # Fahrten pro Spieltag und Person (0 = beliebig viele)
+  fahrten-pro-tag: 1
+  # Eicheln für eine geschaffte Aufgabe, dazu ein fehlendes Stück aus dem Möbelset „Wolkeninsel“
+  # (wer das ganze Set hat, bekommt stattdessen mehr Eicheln)
+  belohnung: 1500
 
 stadtprojekte:
   # Bauwerke aus projekte.yml: Die Gründer:in steckt an der Stadttafel eine Baustelle ab, alle

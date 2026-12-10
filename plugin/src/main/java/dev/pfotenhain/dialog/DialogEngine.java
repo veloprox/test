@@ -75,6 +75,7 @@ public final class DialogEngine implements Runnable {
     private Function<Player, Map<String, String>> variableProvider = p -> Map.of();
     /** Besondere Anlässe eines Spielers ("fest.neujahr", "geburtstag") für die Begrüßung. */
     private Function<Player, List<String>> anlaesse = p -> List.of();
+    private Function<Player, Optional<String>> ort = p -> Optional.empty();
 
     public DialogEngine(Plugin plugin, HudLayout layout, SoundCatalog sounds, Platform platform, NpcRegistry npcs,
                         NpcService npcService, PlayerPrefs prefs, TimeService time, PfotenhainConfig config) {
@@ -128,6 +129,14 @@ public final class DialogEngine implements Runnable {
         this.anlaesse = provider;
     }
 
+    /**
+     * Besondere Orte für die Begrüßung, z. B. "insel" auf der Wolkeninsel: Gibt es dazu Varianten
+     * ({@code <dialog>.insel}, {@code <dialog>.insel.<tageszeit>}), kommen nur sie in Frage.
+     */
+    public void setOrtProvider(Function<Player, Optional<String>> provider) {
+        this.ort = provider == null ? p -> Optional.empty() : provider;
+    }
+
     /** Zusätzliche Aktionen (Musik, Befehle …), die nicht in der Engine selbst stecken. */
     public void setActionHandler(BiConsumer<Player, String> handler) {
         this.actionHandler = handler;
@@ -147,6 +156,7 @@ public final class DialogEngine implements Runnable {
      * Passender Gesprächsanfang für einen NPC.
      * <ol>
      *   <li>döst die Figur gerade (Elio beim Mittagsschlaf): {@code <dialog>.schlaf}, falls vorhanden</li>
+     *   <li>an besonderen Orten (Wolkeninsel): {@code <dialog>.<ort>} ×1 und {@code <dialog>.<ort>.<tageszeit>} ×2</li>
      *   <li>erstes Treffen ({@code erstes-treffen} in npcs.yml)</li>
      *   <li>feste Termine: {@code <dialog>.<wochentag>.<tageszeit>}, dann {@code <dialog>.<wochentag>}
      *       (nicht an Festen und am Geburtstag, wenn es dafür eine Variante gibt)</li>
@@ -163,11 +173,23 @@ public final class DialogEngine implements Runnable {
                     ThreadLocalRandom.current());
             if (schlaf.isPresent()) return schlaf;
         }
+        Moment m = time.moment(p);
+        String base = npc.dialog();
+        String memory = p.getUniqueId() + "|" + npc.id();
+        Optional<String> hier = ort.apply(p);
+        if (hier.isPresent()) {
+            Map<String, Integer> g = new LinkedHashMap<>();
+            g.put(base + "." + hier.get(), 1);
+            g.put(base + "." + hier.get() + "." + m.phase().id(), 2);
+            Optional<String> pick = pickGreeting(g, dialogs.keySet()::contains, lastGreeting.get(memory), ThreadLocalRandom.current());
+            if (pick.isPresent()) {
+                lastGreeting.put(memory, pick.get());
+                return pick;
+            }
+        }
         if (!npc.firstMeet().isBlank() && !prefs.flag(p, "getroffen." + npc.id()) && dialogs.containsKey(npc.firstMeet())) {
             return Optional.of(npc.firstMeet());
         }
-        Moment m = time.moment(p);
-        String base = npc.dialog();
         List<String> besonders = anlaesse.apply(p).stream().map(a -> base + "." + a)
                 .filter(id -> dialogs.containsKey(id) || dialogs.containsKey(id + ".2")).toList();
         String day = WOCHENTAGE[m.dayOfWeek().getValue() - 1];
@@ -185,7 +207,6 @@ public final class DialogEngine implements Runnable {
         }
         if (m.cherryBlossom()) groups.put(base + ".kirschbluete", 3);
         besonders.forEach(id -> groups.put(id, 50));
-        String memory = p.getUniqueId() + "|" + npc.id();
         Optional<String> pick = pickGreeting(groups, dialogs.keySet()::contains, lastGreeting.get(memory),
                 ThreadLocalRandom.current());
         pick.ifPresent(id -> lastGreeting.put(memory, id));

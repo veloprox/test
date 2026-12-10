@@ -12,9 +12,18 @@ import java.util.Locale;
  * @param zeiten     Zeitfenster [von, bis) in Stunden, über Mitternacht erlaubt; leer = ganztags
  * @param seltenheit Gewicht beim Auswürfeln (größer = häufiger)
  * @param fliegt     Insekt flattert herum (sonst sitzt es still)
+ * @param insel      lebt nur auf der Wolkeninsel (und nur dort): in der Lagune ({@link Ort#MEER}), im
+ *                   Quellteich ({@link Ort#TEICH}) oder an Land
  */
 public record Kreatur(String id, String name, Genus genus, Art art, Ort ort, int monate, List<int[]> zeiten,
-                      Wetter wetter, int minCm, int maxCm, int preis, int seltenheit, String satz, boolean fliegt) {
+                      Wetter wetter, int minCm, int maxCm, int preis, int seltenheit, String satz, boolean fliegt,
+                      boolean insel) {
+
+    /** Ohne Angabe lebt eine Kreatur in Pfotenhain, nicht auf der Wolkeninsel. */
+    public Kreatur(String id, String name, Genus genus, Art art, Ort ort, int monate, List<int[]> zeiten,
+                   Wetter wetter, int minCm, int maxCm, int preis, int seltenheit, String satz, boolean fliegt) {
+        this(id, name, genus, art, ort, monate, zeiten, wetter, minCm, maxCm, preis, seltenheit, satz, fliegt, false);
+    }
 
     public enum Art {
         FISCH, INSEKT
@@ -61,6 +70,17 @@ public record Kreatur(String id, String name, Genus genus, Art art, Ort ort, int
 
     public boolean ganztags() {
         return zeiten.isEmpty();
+    }
+
+    /** Wo man sie findet, für Sammelbuch und Museum: "Meer" oder "Wolkeninsel, Lagune". */
+    public String ortText() {
+        if (!insel) return ort.anzeige();
+        return "Wolkeninsel, " + switch (ort) {
+            case MEER -> "Lagune";
+            case TEICH -> "Quellteich";
+            case FLUSS -> "Bach";
+            default -> ort.anzeige();
+        };
     }
 
     /** "einen Hecht" */

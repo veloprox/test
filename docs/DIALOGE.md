@@ -64,12 +64,16 @@ Steht bei einer Figur `dialog: mira.gruss`, sucht das Plugin in dieser Reihenfol
 0. **Mittagsschlaf**: Döst die Figur gerade (Elio im Café von 13 bis halb drei), kommt
    `elio.gruss.schlaf` (oder eine Schwester wie `.schlaf.2`), falls es die Variante gibt. Sie hat
    Vorrang vor allem anderen, auch vor dem ersten Treffen. Ohne sie geht es normal weiter.
-1. **Erstes Treffen**: `erstes-treffen` aus `npcs.yml`, solange der Spieler die Figur noch nie
+1. **Besonderer Ort**: Auf der Wolkeninsel kommen nur Begrüßungen für diesen Ort, also
+   `greta.gruss.insel` (Gewicht 1) und `greta.gruss.insel.<tageszeit>` (Gewicht 2, z. B.
+   `greta.gruss.insel.abend`), jeweils mit Geschwistern wie `.insel.2`. Gibt es keine davon, geht es
+   normal weiter.
+2. **Erstes Treffen**: `erstes-treffen` aus `npcs.yml`, solange der Spieler die Figur noch nie
    gesprochen hat.
-2. **Feste Termine** (haben Vorrang): `mira.gruss.samstag.abend`, dann `mira.gruss.samstag`.
+3. **Feste Termine** (haben Vorrang): `mira.gruss.samstag.abend`, dann `mira.gruss.samstag`.
    An einem Fest oder am Geburtstag des Spielers gilt das nur, wenn die Figur dafür keine eigene
    Begrüßung hat.
-3. **Zufall mit Gewichtung** unter allen vorhandenen Varianten:
+4. **Zufall mit Gewichtung** unter allen vorhandenen Varianten:
 
 | Variante | Gewicht | Wann |
 |---|---|---|
@@ -113,6 +117,9 @@ ohnehin kommt.
 | `{schatz_preis}`, `{portraet_preis}` | 1.000, 2.500 (Eicheln für eine Schatzkarte bei Zara und ein Porträt bei Sasha) |
 | `{schatz_offen}`, `{schatz_funde}` | 2, 12 (Schatzkarten mit ungehobenem Schatz; Truhen, die man schon ausgegraben hat) |
 | `{honig_bestellung}`, `{honig_lohn}`, `{honig_gesamt}` | „4 Gläser Fliederhonig“, „1.440“, „3“ (Wilmas Wochenbestellung, ihr Dank in Eicheln und wie oft man schon geliefert hat) |
+| `{insel_preis}`, `{insel_minuten}`, `{insel_pro_tag}` | „800“, „25“, „einmal am Tag“ (Gretas Fahrten, aus `config.yml`: `wolkeninsel`) |
+| `{sekunden}`, `{mitflieger}` | „30“, „Mia und Jo“ (bis zum Abflug; wer sonst schon im Korb sitzt, sonst „den Sandsäcken“) |
+| `{insel_name}`, `{aufgabe_menge}`, `{aufgabe_stand}`, `{insel_rest}` | „Federleicht“, „8 Federn“, „3 von 8“, „12 Minuten“ (der laufende Ausflug) |
 
 Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 
@@ -135,6 +142,7 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{otto_kommt}` | `otto.abholen.leer` nach `post:abholen`: „heute um 13 Uhr“, „am Montag um 9 Uhr“ |
 | `{pfoten}`, `{baeume}`, `{blumen}`, `{treibgut}`, `{bauwerke}` | `mira.bericht.*` nach `stadt:bericht`: Miras letzter Stadtbericht der eigenen Stadt, z. B. „4“, „183“, „131“, „0“, „2“ |
 | `{honig_dabei}` | `wilma.bestellung.zuwenig` nach `imkerei:liefern`: „2 Gläser“ (so viele passende hat man dabei) |
+| `{inselgeschenk}` | `greta.insel.geschafft`: „1.500 Eicheln und einen Bambussessel“ (Gretas Dank) |
 
 **Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
 `{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
@@ -192,6 +200,9 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `cafe:karte` | Beendet das Gespräch und öffnet Elios Karte |
 | `cafe:ueblich` | Bestellt das Übliche (gibt es keins, öffnet sich die Karte) |
 | `cafe:empfehlung` | Weiter zu `elio.empfehlung.fruehling`, `.sommer`, `.herbst` oder `.winter` |
+| `insel:start` | Bucht einen Platz im Ballon und zahlt `{insel_preis}`; weiter zu `greta.flug.los` (erste Buchung, Greta wartet `{sekunden}`) oder `.mit` (zu `{mitflieger}` in den Korb). Sonst zu `.aus` (abgeschaltet), `.schon` (schon gebucht oder unterwegs), `.heute` (heute schon geflogen), `.voll` (vier im Korb), `.inseln` (alle Inseln besucht) oder `.geld` |
+| `insel:aufgabe` | Auf der Insel: weiter zu `greta.insel.aufgabe.federn`, `.fische` oder `.insekten` (mit `{aufgabe_stand}`), ist sie geschafft, zu `.geschafft` |
+| `insel:heim` | Beendet das Gespräch und fliegt heim in die Lindengasse; die anderen der Gruppe bleiben |
 | `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` (auch Möbel: `item:kirsch_stuhl`) |
 | `eicheln:<anzahl>` | Gibt Eicheln |
 
@@ -261,7 +272,9 @@ die Gründer:in den Brief `bewohner.<charakter>.abschied` mit `geschenk: lieblin
 Lieblingsmöbel liegt bei), und findet sich ein neues Zuhause in einer anderen Stadt, kommt
 `bewohner.<charakter>.postkarte` mit `{neue_stadt}`. Merkt sich Elio zum ersten Mal ein
 Lieblingsgetränk, kommt der Brief `figuren.elio.stammgast`; `{getraenk}` steht dort für den Namen
-(„Lindenblütentee“), und einen Becher davon legt das Plugin selbst bei. Wie bei den Dialogen gilt:
+(„Lindenblütentee“), und einen Becher davon legt das Plugin selbst bei. Nach dem ersten geschafften
+Ausflug zur Wolkeninsel schreibt Greta `figuren.greta.ausflug`; `{insel}` steht dort für den Namen der
+Insel („Federleicht“). Wie bei den Dialogen gilt:
 Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut,
 „Lieber {spieler}“ nicht.
 

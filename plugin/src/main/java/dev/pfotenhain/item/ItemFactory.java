@@ -157,7 +157,7 @@ public final class ItemFactory implements Listener {
         List<Component> out = new ArrayList<>();
         Optional<Kreatur> k = catalog.kreatur(def.id());
         if (k.isPresent()) {
-            out.add(plain(Component.text(def.gruppe().anzeige() + " · " + k.get().ort().anzeige(), GRAU)));
+            out.add(plain(Component.text(def.gruppe().anzeige() + " · " + k.get().ortText(), GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.FOSSIL) {
             out.add(plain(Component.text("Fossil · bestimmt von Dr. Tamsin", GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.MOEBEL) {

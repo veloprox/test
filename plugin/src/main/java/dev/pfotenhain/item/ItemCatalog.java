@@ -42,11 +42,14 @@ public final class ItemCatalog {
                 if (ort.art() != art) {
                     problems.add(id + ": Ort " + ort + " passt nicht zu " + art);
                 }
+                boolean insel = s.getBoolean("insel", false);
                 int maske = 0;
                 for (int m : s.getIntegerList("monate")) {
                     if (m < 1 || m > 12) problems.add(id + ": ungültiger Monat " + m);
                     else maske |= 1 << m;
                 }
+                // Über den Wolken ist immer Sommer: Inseltiere gibt es ohne Angabe das ganze Jahr
+                if (maske == 0 && insel && !s.contains("monate")) maske = 0b1_1111_1111_1110;
                 if (maske == 0) problems.add(id + ": keine Monate");
                 List<int[]> zeiten = zeiten(s.getList("zeit"), id, problems);
                 List<Integer> g = s.getIntegerList("groesse");
@@ -58,7 +61,7 @@ public final class ItemCatalog {
                 Kreatur k = new Kreatur(id, s.getString("name", id), Genus.of(s.getString("genus")), art, ort, maske,
                         zeiten, Kreatur.Wetter.of(s.getString("wetter")), min, max, s.getInt("preis", 0),
                         Math.max(1, s.getInt("seltenheit", 50)), s.getString("satz", ""),
-                        art == Kreatur.Art.INSEKT && s.getBoolean("fliegt", ort.fliegend()));
+                        art == Kreatur.Art.INSEKT && s.getBoolean("fliegt", ort.fliegend()), insel);
                 kreaturen.put(id, k);
                 items.put(id, new ItemDef(id, k.name(), k.genus(),
                         art == Kreatur.Art.FISCH ? ItemDef.Gruppe.FISCH : ItemDef.Gruppe.INSEKT,

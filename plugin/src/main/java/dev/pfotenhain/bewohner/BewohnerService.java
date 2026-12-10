@@ -762,7 +762,8 @@ public final class BewohnerService implements Runnable {
         int monat = heute.getMonthValue();
         for (Kreatur.Art art : Kreatur.Art.values()) {
             for (Kreatur k : catalog.kreaturen(art)) {
-                if (!Verfuegbarkeit.imMonat(k, monat, sued)) continue;
+                // Tiere der Wolkeninsel wünscht sich niemand: Die kennt hier kaum jemand
+                if (k.insel() || !Verfuegbarkeit.imMonat(k, monat, sued)) continue;
                 int preis = catalog.item(k.id()).map(ItemDef::preis).orElse(500);
                 liste.add(new Wunsch(ItemFactory.NS + ":" + k.id(), k.mitArtikelAkk(),
                         art == Kreatur.Art.FISCH ? "fisch" : "insekt", Wunsch.belohnung(preis)));

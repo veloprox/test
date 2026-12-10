@@ -48,6 +48,8 @@ import dev.pfotenhain.ort.PlaceRegistry;
 import dev.pfotenhain.gasse.LindengasseGenerator;
 import dev.pfotenhain.gasse.LindengasseService;
 import dev.pfotenhain.imkerei.ImkereiService;
+import dev.pfotenhain.insel.WolkeninselGenerator;
+import dev.pfotenhain.insel.WolkeninselService;
 import dev.pfotenhain.pack.ResourcePackService;
 import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.post.BriefVorlagen;
@@ -173,6 +175,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private MoebelKatalog moebelKatalog = MoebelKatalog.leer();
     private MoebelService moebel;
     private ImkereiService imkerei;
+    private WolkeninselService insel;
     private SchatzService schatz;
     private AtelierService atelier;
     private CafeService cafe;
@@ -258,7 +261,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         // Natur und Museum
         java.util.function.Predicate<World> pfotenhainWelt = w -> config.isTownWorld(w.getName());
         // Stadt-Charta „Anglerglück“ (in der Stadt) und Elios Geduldstee (überall): Die Fische beißen schneller an
-        AngelService angel = new AngelService(catalog, items, time, fang, pfotenhainWelt, staedte::gewaesser, sued,
+        AngelService angel = new AngelService(catalog, items, time, fang, pfotenhainWelt,
+                l -> insel != null && insel.istInsel(l.getWorld()) ? insel.gewaesser(l) : staedte.gewaesser(l), sued,
                 p -> staedte.stadtBei(p.getLocation())
                         .map(s -> s.gemeinde().regel(spieltag()) == Charta.ANGLERGLUECK ? Charta.ANGEL_ZEIT : 1.0).orElse(1.0)
                         * (wirkt(p, Wirkung.GEDULD) ? Wirkung.GEDULD_ZEIT : 1.0));
@@ -354,6 +358,15 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         // Elios Café Gemächlich: Getränke zum Mitnehmen, die eine Weile an anderen Systemen drehen
         cafe = new CafeService(this, staende, items, geldbeutel, dialogs, time, post, npcs, ladeKarte());
         gasse.tageskarte(cafe::tafel);
+        // Gretas Ballonfahrten zur Wolkeninsel: eigene Welt, Inseltiere und eine gemeinsame Aufgabe
+        insel = new WolkeninselService(this, npcs, dialogs, geldbeutel, staende, items, moebelKatalog, moebel, post,
+                this::spieltag, this::beiGreta);
+        insel.start();
+        insel.sprich((p, id, vars) -> mitFigur(p, id, "greta", vars));
+        angel.wolkeninsel(insel::istInsel);
+        insekten.wolkeninsel(insel::istInsel);
+        fang.danach(insel::gefangen);
+        dialogs.setOrtProvider(p -> insel.istInsel(p.getWorld()) ? Optional.of("insel") : Optional.empty());
         insekten.lockt(p -> wirkt(p, Wirkung.LOCKEN));
         bewohner.plauderlaune(p -> wirkt(p, Wirkung.PLAUDERN));
         fossilien.spuernase(p -> wirkt(p, Wirkung.SPUERNASE));
@@ -373,8 +386,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         });
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
-                new StadtSchutz(staedte, gasse::istGasse, this::eigeneFigur, b -> projekte.istKasse(b) || tafel.istTafel(b)),
-                gasse, schatz, cafe,
+                new StadtSchutz(staedte, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
+                        b -> projekte.istKasse(b) || tafel.istTafel(b)),
+                gasse, schatz, cafe, insel,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 
@@ -391,6 +405,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, imkerei, 80L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, schatz, 60L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, cafe, 40L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, insel, 40L, 5L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, museum, 100L, 100L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, bewohner, 60L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, haus, 200L, 200L));
@@ -423,6 +438,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         listeners.forEach(HandlerList::unregisterAll);
         listeners.clear();
         if (dialogs != null) dialogs.endAll();
+        if (insel != null) insel.stop();
         if (music != null) music.stopAll();
         if (ambience != null) ambience.stopAll();
         if (npcs != null) npcs.removeAll();
@@ -470,7 +486,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     /**
      * Für bukkit.yml oder Multiverse: {@code generator: Pfotenhain} erzeugt die Stadtwelt,
-     * {@code generator: Pfotenhain:lindengasse} (oder der Weltname der Lindengasse) die Lindengasse.
+     * {@code generator: Pfotenhain:lindengasse} (oder der Weltname der Lindengasse) die Lindengasse,
+     * {@code generator: Pfotenhain:wolkeninsel} die Wolkeninseln.
      */
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
@@ -478,6 +495,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (LindengasseService.WELT.equals(worldName) || "lindengasse".equalsIgnoreCase(id)) {
             return new LindengasseGenerator(new dev.pfotenhain.stadt.StadtBiome(StadtService.biom(biom), StadtService.alleBiome()),
                     getLogger());
+        }
+        if (PfotenhainConfig.INSEL_WELT.equals(worldName) || "wolkeninsel".equalsIgnoreCase(id)) {
+            return new WolkeninselGenerator(StadtService.biom("wolkeninsel"), getLogger());
         }
         return StadtService.neuerGenerator(getLogger(), biom);
     }
@@ -719,7 +739,18 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (schatz != null) v.putAll(schatz.platzhalter(p));
         if (atelier != null) v.putAll(atelier.platzhalter(p));
         if (cafe != null) v.putAll(cafe.platzhalter(p));
+        if (insel != null) v.putAll(insel.platzhalter(p));
         return v;
+    }
+
+    /** Vor Gretas Ballon in der Lindengasse, mit Blick zu ihr: Hier geht es nach dem Ausflug weiter. */
+    private Optional<Location> beiGreta() {
+        if (gasse == null || !gasse.aktiv()) return Optional.empty();
+        NpcDefinition.NpcPosition g = gasse.figuren().get("greta");
+        if (g == null) return Optional.of(gasse.ankunft());
+        double r = Math.toRadians(g.yaw());
+        return Optional.of(new Location(gasse.welt(), g.x() - Math.sin(r) * 2.5, g.y(), g.z() + Math.cos(r) * 2.5,
+                g.yaw() + 180f, 0f));
     }
 
     /** Startet einen Dialog mit einer Figur, samt Figur, falls sie in der Welt steht. */
@@ -727,6 +758,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         NpcDefinition npc = npcs.registry().get(npcId).orElse(null);
         Entity entity = npc == null ? null : npcs.entity(npc.id());
         if (entity != null && !entity.getWorld().equals(p.getWorld())) entity = null;
+        // auf der Wolkeninsel spricht Gretas Kopie dort
+        if (entity == null && npc != null) entity = npcs.kopieNahe(npc.id(), p.getLocation(), 48).orElse(null);
         dialogs.start(p, dialogId, npc, entity, vars);
     }
 
@@ -908,6 +941,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             case "schatz" -> schatz.aktion(p, arg);
             case "atelier" -> atelier.aktion(p, arg);
             case "cafe" -> cafe.aktion(p, arg);
+            case "insel" -> insel.aktion(p, arg);
             case "bank" -> bank.aktion(p, arg);
             case "post" -> post.aktion(p, arg);
             case "moebel" -> {
@@ -1132,6 +1166,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public MoebelMenue moebelMenue() {
         return moebelMenue;
+    }
+
+    public WolkeninselService insel() {
+        return insel;
     }
 
     public CafeService cafe() {

@@ -86,6 +86,8 @@ public final class InsektenService implements Runnable, Listener {
     private final Fang fang;
     private final Platform platform;
     private final Predicate<World> pfotenhainWelt;
+    /** Die Welt der Wolkeninsel: Dort leben nur ihre eigenen Insekten (und anderswo nie). */
+    private Predicate<World> inselWelt = w -> false;
     private final Predicate<Player> imDialog;
     private final boolean sued;
     private final NamespacedKey tag;
@@ -111,6 +113,11 @@ public final class InsektenService implements Runnable, Listener {
 
     /** Läuft alle 5 Ticks. */
     /** Wer gerade Insekten anlockt, z. B. nach einer Honigmilch aus dem Café. */
+    /** Welche Welt die Wolkeninsel ist (dort gibt es nur deren Insekten). */
+    public void wolkeninsel(Predicate<World> insel) {
+        this.inselWelt = insel == null ? w -> false : insel;
+    }
+
     public void lockt(Predicate<Player> lockt) {
         this.lockt = lockt == null ? p -> false : lockt;
     }
@@ -191,8 +198,9 @@ public final class InsektenService implements Runnable, Listener {
         var r = ThreadLocalRandom.current();
         List<Kreatur> jetzt = new ArrayList<>();
         Set<Kreatur.Ort> orte = EnumSet.noneOf(Kreatur.Ort.class);
+        boolean insel = inselWelt.test(p.getWorld());
         for (Kreatur k : catalog.kreaturen(Kreatur.Art.INSEKT)) {
-            if (Verfuegbarkeit.jetzt(k, m, sued)) {
+            if (k.insel() == insel && Verfuegbarkeit.jetzt(k, m, sued)) {
                 jetzt.add(k);
                 orte.add(k.ort());
             }

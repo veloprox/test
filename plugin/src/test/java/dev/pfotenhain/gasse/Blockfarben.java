@@ -44,7 +44,20 @@ final class Blockfarben {
                 {"cherry_leaves", 0xF0B0CC}, {"spruce_leaves", 0x3E6A3E}, {"birch_leaves", 0x7EA35A},
                 {"bamboo", 0x8DAA3A}, {"potted", 0x7B4232}, {"white_carpet", 0xF0EFEA},
                 {"iron_chain", 0x3E4247}, {"cartography_table", 0x5C4A3A}, {"decorated_pot", 0x9C5B3E},
-                {"brewing_stand", 0x6E6A5A}, {"cake", 0xF2E8DC}, {"polished_deepslate", 0x4A4A50}};
+                {"brewing_stand", 0x6E6A5A}, {"cake", 0xF2E8DC}, {"polished_deepslate", 0x4A4A50},
+                // Wolkeninsel
+                {"clay", 0xA0A6B4}, {"hanging_roots", 0x9A7454}, {"jungle_leaves", 0x4E9A2A},
+                {"seagrass", 0x3E8C3A}, {"tall_seagrass", 0x3E8C3A}, {"sea_pickle", 0x6B7A33},
+                {"torchflower", 0xE8762E}, {"blue_orchid", 0x2AA6D8}, {"pitcher_plant", 0x6C8DB8},
+                {"flowering_azalea", 0x7D9150}, {"azalea", 0x5E8030}, {"large_fern", 0x5E9446},
+                {"cocoa", 0x9A5A2A}, {"tube_coral_block", 0x3156D2}, {"brain_coral_block", 0xCF5FA0},
+                {"bubble_coral_block", 0xA318A3}, {"fire_coral_block", 0xC42A35}, {"horn_coral_block", 0xD9C43A},
+                {"tube_coral", 0x3A66E0}, {"brain_coral", 0xDB72AE}, {"bubble_coral", 0xB430B4},
+                {"fire_coral", 0xD23C45}, {"horn_coral", 0xE3CF4A}, {"tube_coral_fan", 0x3A66E0},
+                {"brain_coral_fan", 0xDB72AE}, {"bubble_coral_fan", 0xB430B4}, {"fire_coral_fan", 0xD23C45},
+                {"horn_coral_fan", 0xE3CF4A},
+                // Wasser und Wiese der Wolkeninsel in den Farben ihres Bioms
+                {"pfotenhain:inselwasser", 0x3FD8CF}, {"pfotenhain:inselwiese", 0x78C850}};
         for (Object[] e : t) GENAU.put((String) e[0], (Integer) e[1]);
     }
 
@@ -94,7 +107,7 @@ final class Blockfarben {
 
     static boolean durchsichtig(String block) {
         String b = block.replace("minecraft:", "");
-        return b.contains("glass") || b.startsWith("water");
+        return b.contains("glass") || b.startsWith("water") || b.equals("pfotenhain:inselwasser");
     }
 
     /** Wie hoch ein Block ungefähr ist (für die schräge Ansicht): 1 = voller Block. */
@@ -115,8 +128,11 @@ final class Blockfarben {
         if (b.contains("lantern") || b.contains("candle") || b.contains("chain") || b.contains("bars")
                 || b.contains("rod")) return 0.4;
         if (b.contains("pane")) return 0.3;
+        if (b.startsWith("bamboo[") || b.equals("bamboo")) return 0.3;
+        if (b.endsWith("_coral") || b.contains("coral_fan")) return 0.5;
         String[] pflanzen = {"dandelion", "poppy", "cornflower", "oxeye", "bluet", "allium", "tulip", "lily_of",
-                "short_grass", "fern", "sugar_cane", "sunflower", "lilac", "rose_bush", "peony", "torch", "sapling"};
+                "short_grass", "fern", "sugar_cane", "sunflower", "lilac", "rose_bush", "peony", "torch", "sapling",
+                "seagrass", "sea_pickle", "orchid", "pitcher", "hanging_roots", "cocoa"};
         for (String p : pflanzen) {
             if (b.contains(p)) return 0.45;
         }

@@ -328,35 +328,261 @@ penny.tschuess:
   seiten:
     - "{abschied}, {spieler}! Und denk dran: Jede Eichel zählt! Ich hab nachgezählt. {eichel}"
 
-# ---- Greta ---------------------------------------------------------------------------------------
+# ---- Greta ----------------------------------------------------------------------------------------
+# Fliegt mit dem Heißluftballon von der Lindengasse zur Wolkeninsel (WolkeninselService).
+# Aktionen: insel:start (bucht und bezahlt; springt zu greta.flug.los, .mit, .schon, .heute, .voll,
+#           .inseln, .geld oder .aus), insel:aufgabe (auf der Insel: springt zu
+#           greta.insel.aufgabe.federn, .fische, .insekten oder .geschafft), insel:heim (fliegt heim).
+# Platzhalter: {insel_preis}, {insel_minuten}, {insel_pro_tag}, {sekunden}, {mitflieger}, {insel_name},
+#           {aufgabe_menge}, {aufgabe_stand}, {insel_rest}; nach der Aufgabe {inselgeschenk}.
+# Auf der Insel begrüßt Greta nur mit greta.gruss.insel (und .insel.<tageszeit>).
 
 greta.kennenlernen:
   sprecher: greta
   seiten:
-    - "Ahoi! Greta, Kapitänin der Lüfte! Mein Heißluftballon bringt dich bald zur Wolkeninsel! {wolke}"
-    - "Sobald ich das kleine Loch geflickt hab. Und das andere kleine Loch. Und meine Höhenangst. Kleinigkeiten!"
+    - "Ahoi! Greta, Kapitänin der Lüfte! Mein Heißluftballon bringt dich zur Wolkeninsel! {wolke}"
+    - "Die Löcher sind geflickt, der Brenner faucht, und meine Höhenangst … die fliegt einfach mit. Kleinigkeiten!"
+  danach: greta.fragen
 
 greta.gruss:
   sprecher: greta
   seiten:
-    - "{gruss}, {spieler}! Perfektes Flugwetter heute! Also theoretisch. Praktisch flicke ich noch."
+    - "{gruss}, {spieler}! Perfektes Flugwetter heute! Der Ballon zappelt schon an den Ketten. Ich auch! {wolke}"
+  danach: greta.fragen
 
 greta.gruss.2:
   sprecher: greta
   seiten:
     - "Weißt du, warum Gänse in V-Form fliegen? Weil es gut aussieht! Glaube ich. Ich fliege lieber mit Ballon."
+  danach: greta.fragen
+
+greta.gruss.3:
+  sprecher: greta
+  seiten:
+    - "Ich hab heute schon dreimal den Brenner geputzt. Und einmal mich. Über den Wolken will man ja ordentlich aussehen."
+  danach: greta.fragen
+
+greta.gruss.morgen:
+  sprecher: greta
+  seiten:
+    - "{gruss}! Morgens ist die Luft so still, da gleitet der Ballon wie auf Watte. Und die Wolken sind noch ganz frisch gebügelt. {sonne}"
+  danach: greta.fragen
 
 greta.gruss.regen:
   sprecher: greta
   seiten:
-    - "Regen! Heute wird nicht geflogen. Heute wird gewatschelt. Durch alle Pfützen! {regen}"
+    - "Regen? Nur hier unten! Über den Wolken scheint immer die Sonne. Das ist das Schöne am Fliegen. {regen}"
+  danach: greta.fragen
+
+greta.gruss.schnee:
+  sprecher: greta
+  seiten:
+    - "Schnee auf dem Ballon! Den schüttle ich vor dem Start ab. Oben ist es warm, versprochen. Fast tropisch! {schnee}"
+  danach: greta.fragen
 
 greta.gruss.abend:
   sprecher: greta
   seiten:
-    - "Siehst du die rosa Wolken da oben? Genau da liegt die Wolkeninsel. Fast. Ungefähr. Irgendwo da. {wolke}"
+    - "Siehst du die rosa Wolken da oben? Genau dahinter liegt die Wolkeninsel. Fast. Ungefähr. Irgendwo da. {wolke}"
+  danach: greta.fragen
+
+greta.gruss.nacht:
+  sprecher: greta
+  seiten:
+    - "Nachts fliegen? Aber klar! Auf der Insel brennen dann die Laternen, und die Sterne sind zum Greifen nah. {stern}"
+  danach: greta.fragen
 
 greta.gruss.fest.neujahr:
   sprecher: greta
   seiten:
-    - "Feuerwerk von oben wäre fantastisch! Aber mein Ballon und Raketen … das ist keine gute Mischung. Heute gucke ich von unten. {stern}"
+    - "Feuerwerk von oben wäre fantastisch! Aber mein Ballon und Raketen … das ist keine gute Mischung. Um Mitternacht gucke ich von unten. {stern}"
+  danach: greta.fragen
+
+greta.fragen:
+  sprecher: greta
+  seiten:
+    - text: "Eine Fahrt zur Wolkeninsel kostet {insel_preis} {eichel}. Bis zu vier passen in den Korb. Steigst du ein?"
+      auswahl:
+        - text: "Ab in die Wolken!"
+          aktion: insel:start
+        - text: "Was gibt es da oben?"
+          weiter: greta.flug.info
+        - text: "Wie geht das?"
+          weiter: greta.flug.erklaerung
+        - text: "Heute nicht."
+          weiter: greta.tschuess
+
+greta.flug.info:
+  sprecher: greta
+  seiten:
+    - "Die Wolkeninsel! Eigentlich sind es ganz viele. Kleine Inseln mit Palmen, einer Lagune und einem Quellteich, mitten im Wolkenmeer. {wolke}"
+    - "Da oben leben Fische und Insekten, die es unten nicht gibt. Knallbunte! Dr. Tamsin wird Augen machen. {fisch}"
+    - "Und jedes Mal brauche ich ein bisschen Hilfe. Wer mithilft, bekommt etwas Schönes für zu Hause. Was, verrate ich nicht! {geschenk}"
+  danach: greta.fragen
+
+greta.flug.erklaerung:
+  sprecher: greta
+  seiten:
+    - "Ganz einfach: Du buchst, ich heize den Brenner an. Wer in den nächsten Sekunden auch bucht, fliegt mit. Bis zu vier passen in den Korb."
+    - "Bleib beim Ballon, bis wir abheben! Oben bleiben wir {insel_minuten} Minuten. Wer früher heim will, sagt mir Bescheid. {uhr}"
+    - "Und keine Sorge: Wer über den Rand purzelt, den fange ich mit dem Ballonseil wieder ein. Das kann ich gut. Ich übe es ja oft."
+    - "Fliegen können wir {insel_pro_tag}. Der Brenner braucht ja auch mal eine Pause. {wolke}"
+  danach: greta.fragen
+
+greta.flug.los:
+  sprecher: greta
+  seiten:
+    - "Wunderbar! Ich heize den Brenner an. In {sekunden} Sekunden heben wir ab. Bleib hier am Ballon! {wolke}"
+    - "Wer mitwill, kann jetzt noch bei mir buchen. Bis dahin zähle ich die Sandsäcke. Eins, zwei … vier. Alle da!"
+
+greta.flug.mit:
+  sprecher: greta
+  seiten:
+    - "Noch jemand! Rein in den Korb, zu {mitflieger}. In {sekunden} Sekunden geht es los! {wolke}"
+
+greta.flug.schon:
+  sprecher: greta
+  seiten:
+    - "Du bist doch schon gebucht! Bleib einfach hier am Ballon. In {sekunden} Sekunden heben wir ab. {uhr}"
+
+greta.flug.heute:
+  sprecher: greta
+  seiten:
+    - "Heute warst du schon oben! Mein Brenner muss sich ausruhen. Und ich mich auch. Morgen wieder, ja? {mond}"
+
+greta.flug.voll:
+  sprecher: greta
+  seiten:
+    - "Oh nein, der Korb ist voll! Mehr als vier, und wir kratzen an den Dächern. Die nächste Fahrt kommt gleich danach!"
+
+greta.flug.inseln:
+  sprecher: greta
+  seiten:
+    - "Puh, alle Inseln sind gerade besucht! So viel war da oben noch nie los. Versuch es gleich noch mal. {wolke}"
+
+greta.flug.geld:
+  sprecher: greta
+  seiten:
+    - "Eine Fahrt kostet {insel_preis} {eichel}. Das Gas ist leider nicht umsonst. Und die Kekse für unterwegs auch nicht."
+
+greta.flug.aus:
+  sprecher: greta
+  seiten:
+    - "Heute bleibt der Ballon am Boden. Über den Wolken pfeift ein wilder Wind. Ein anderes Mal! {wolke}"
+
+greta.tschuess:
+  sprecher: greta
+  seiten:
+    - "{abschied}, {spieler}! Wenn du mal hoch hinaus willst: Du weißt ja, wo mein Ballon steht. {wolke}"
+
+# ---- Greta auf der Wolkeninsel ------------------------------------------------------------------
+
+greta.insel.ankunft.federn:
+  sprecher: greta
+  seiten:
+    - "Gelandet! Willkommen auf der Insel {insel_name}! {wolke}"
+    - "Oh nein. Beim Landen hab ich Federn verloren. Mal wieder. Jetzt liegen sie überall auf der Insel verstreut."
+    - "Hilfst du mir, {aufgabe_menge} wiederzufinden? Sie glitzern ein bisschen. Geh einfach nah heran, dann sammelst du sie ein."
+    - "In {insel_rest} fliegen wir heim. Bis dahin: Viel Spaß! Und nicht zu nah an den Rand."
+
+greta.insel.ankunft.fische:
+  sprecher: greta
+  seiten:
+    - "Gelandet! Willkommen auf der Insel {insel_name}! {wolke}"
+    - "Ich führe ein Logbuch über alle Fische hier oben. Diesmal fehlen mir noch {aufgabe_menge}. Angelst du welche für mich? {fisch}"
+    - "In der Lagune und im Quellteich wimmelt es. Und behalten darfst du sie natürlich! In {insel_rest} fliegen wir heim."
+
+greta.insel.ankunft.insekten:
+  sprecher: greta
+  seiten:
+    - "Gelandet! Willkommen auf der Insel {insel_name}! {wolke}"
+    - "Heute ist Insektenzählung! Ich muss wissen, was hier oben alles summt und krabbelt. Fängst du {aufgabe_menge} für mich? {kaefer}"
+    - "Schau in den Blüten, an den Palmen und über dem Teich. In {insel_rest} fliegen wir heim!"
+
+greta.gruss.insel:
+  sprecher: greta
+  seiten:
+    - "Na, wie gefällt dir die Insel {insel_name}? Keine Pfützen, kein Regen, nur Wolken bis zum Horizont. {wolke}"
+  danach: greta.insel.fragen
+
+greta.gruss.insel.2:
+  sprecher: greta
+  seiten:
+    - "Psst! Hast du den Fisch mit den Streifen gesehen? Der hat mich vorhin angeguckt. Ganz frech! {fisch}"
+  danach: greta.insel.fragen
+
+greta.gruss.insel.3:
+  sprecher: greta
+  seiten:
+    - "Ich mache hier nur kurz Pause. Ballonfahren ist anstrengend. Vor allem das Sitzen im Korb. {sonne}"
+  danach: greta.insel.fragen
+
+greta.gruss.insel.abend:
+  sprecher: greta
+  seiten:
+    - "Schau mal, die Sonne geht unter den Wolken unter! Von hier oben sieht man, wie sie sich ins Wolkenbett kuschelt. {sonne}"
+  danach: greta.insel.fragen
+
+greta.gruss.insel.nacht:
+  sprecher: greta
+  seiten:
+    - "Hörst du das? Nichts! Nachts ist es hier oben ganz still. Nur die Laternen summen ein bisschen. {mond}"
+  danach: greta.insel.fragen
+
+greta.insel.fragen:
+  sprecher: greta
+  seiten:
+    - text: "Brauchst du was? Noch {insel_rest}, dann geht es heim."
+      auswahl:
+        - text: "Wie weit sind wir?"
+          aktion: insel:aufgabe
+        - text: "Ich möchte heim."
+          weiter: greta.insel.heim
+        - text: "Ich schau mich um!"
+          weiter: greta.insel.tschuess
+
+greta.insel.aufgabe.federn:
+  sprecher: greta
+  seiten:
+    - "Federn gefunden: {aufgabe_stand}. Die übrigen glitzern noch irgendwo. Schau auch hinter den Palmen und am Steg!"
+  danach: greta.insel.fragen
+
+greta.insel.aufgabe.fische:
+  sprecher: greta
+  seiten:
+    - "Stand im Logbuch: {aufgabe_stand}. Zählen tun nur Fische von hier oben. In der Lagune und im Teich beißen sie bestimmt! {fisch}"
+  danach: greta.insel.fragen
+
+greta.insel.aufgabe.insekten:
+  sprecher: greta
+  seiten:
+    - "Stand der Zählung: {aufgabe_stand}. Zählen tun nur Insekten von hier oben. Schau in Blüten, an Palmen und über dem Wasser! {kaefer}"
+  danach: greta.insel.fragen
+
+greta.insel.aufgabe.geschafft:
+  sprecher: greta
+  seiten:
+    - "Die Aufgabe ist geschafft! Jetzt ist Zeit zum Faulenzen. Oder Angeln. Oder Faulenzen beim Angeln. {sonne}"
+  danach: greta.insel.fragen
+
+greta.insel.geschafft:
+  sprecher: greta
+  seiten:
+    - "Geschafft! Großartig! Ich schnattere gleich vor Freude. Schnatter! Schnatter! {herz}"
+    - "Als Dank bekommst du {inselgeschenk}. Ein kleines Andenken an die Wolken! {geschenk}"
+    - "Wir haben noch {insel_rest}. Genieß die Insel! Ich mache solange ein Nickerchen im Korb."
+
+greta.insel.heim:
+  sprecher: greta
+  seiten:
+    - text: "Schon heim? Die Insel läuft nicht weg. Na gut, sie schwebt nicht weg. Soll ich dich zurückfliegen?"
+      auswahl:
+        - text: "Ja, bitte!"
+          aktion: insel:heim
+        - text: "Doch noch nicht."
+          weiter: greta.insel.fragen
+
+greta.insel.tschuess:
+  sprecher: greta
+  seiten:
+    - "Viel Spaß! Und nicht zu nah an den Rand. Das Ballonseil ist lang, aber meine Nerven sind kurz. {wolke}"

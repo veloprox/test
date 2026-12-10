@@ -363,6 +363,31 @@ public final class PfoteCommand {
                                 .suggests((c, b) -> suggest(b, plugin.gasse().hausIds()))
                                 .executes(ctx -> gasseBauen(plugin, ctx.getSource(), StringArgumentType.getString(ctx, "haus"))))));
 
+        root.then(Commands.literal("wolkeninsel").requires(PfoteCommand::admin)
+                .executes(ctx -> {
+                    var sender = ctx.getSource().getSender();
+                    var insel = plugin.insel();
+                    if (insel == null || !insel.aktiv()) {
+                        sender.sendMessage(Component.text("Die Wolkeninsel ist aus (wolkeninsel.aktiv) oder die Lindengasse fehlt.",
+                                NamedTextColor.RED));
+                        return 0;
+                    }
+                    List<String> zeilen = insel.uebersicht();
+                    sender.sendMessage(Component.text("✿ Ausflüge zur Wolkeninsel:", ACCENT));
+                    if (zeilen.isEmpty()) sender.sendMessage(Component.text("  Gerade ist niemand unterwegs.", SOFT));
+                    zeilen.forEach(z -> sender.sendMessage(Component.text("• " + z, SOFT)));
+                    return 1;
+                })
+                .then(Commands.literal("probeflug").executes(ctx -> player(ctx).map(p -> {
+                    if (plugin.insel() == null || !plugin.insel().probeflug(p)) {
+                        p.sendMessage(Component.text("Gerade geht kein Probeflug (Insel aus, schon unterwegs oder alle Inseln besucht).",
+                                NamedTextColor.RED));
+                        return 0;
+                    }
+                    p.sendMessage(Component.text("✿ Probeflug zur Wolkeninsel, ohne Preis und ohne Tagesgrenze.", ACCENT));
+                    return 1;
+                }).orElse(0))));
+
         root.then(Commands.literal("besuchen").then(Commands.argument("wen", StringArgumentType.greedyString())
                 .suggests((c, b) -> suggest(b, besuchsziele(plugin, c.getSource())))
                 .executes(ctx -> player(ctx).map(p -> {

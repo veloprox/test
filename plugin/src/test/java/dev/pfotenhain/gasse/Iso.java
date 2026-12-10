@@ -19,7 +19,7 @@ import java.util.Map;
  * Vierteldrehungen im Uhrzeigersinn (0 zeigt Süd- und Ostseiten, 2 Nord- und Westseiten, 3 Süd- und
  * Westseiten). Treppen, Stufen, Falltüren, Türen, Schilder, Zäune, Scheiben und Mauern haben ihre Form.
  */
-final class Iso {
+public final class Iso {
 
     record Voxel(int x, int y, int z, String block) {
     }
@@ -27,7 +27,7 @@ final class Iso {
     private final Map<Long, Voxel> voxel = new LinkedHashMap<>();
     private final int u;
 
-    Iso(int pixelProBlock) {
+    public Iso(int pixelProBlock) {
         this.u = pixelProBlock;
     }
 
@@ -36,7 +36,7 @@ final class Iso {
     }
 
     /** Setzt einen Block; Luft entfernt, was an der Stelle war. */
-    void add(int x, int y, int z, String block) {
+    public void add(int x, int y, int z, String block) {
         long k = schluessel(x, y, z);
         if (block == null || block.endsWith(":air") || block.equals("air")) {
             voxel.remove(k);
@@ -45,12 +45,12 @@ final class Iso {
         voxel.put(k, new Voxel(x, y, z, block));
     }
 
-    BufferedImage bild(int drehung) {
+    public BufferedImage bild(int drehung) {
         return bild(drehung, Integer.MAX_VALUE);
     }
 
     /** Zeichnet alles bis zur Höhe {@code bisY} (darüber weggeschnitten); Hintergrund hell, mit Rand. */
-    BufferedImage bild(int drehung, int bisY) {
+    public BufferedImage bild(int drehung, int bisY) {
         int d = Math.floorMod(drehung, 4);
         List<Voxel> v = new ArrayList<>();
         for (Voxel a : voxel.values()) {
@@ -90,8 +90,13 @@ final class Iso {
         return img;
     }
 
+    /** Ungefähre Farbe eines Blocks (für Karten von oben). */
+    public static int farbe(String block) {
+        return Blockfarben.farbe(block);
+    }
+
     /** Mehrere Bilder nebeneinander, unten bündig. */
-    static BufferedImage nebeneinander(BufferedImage... bilder) {
+    public static BufferedImage nebeneinander(BufferedImage... bilder) {
         int w = 0;
         int h = 0;
         for (BufferedImage b : bilder) {

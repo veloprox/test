@@ -13,6 +13,8 @@
 #   seltenheit  Gewicht beim Auswürfeln: 100 = sehr häufig, 1 = sehr selten
 #   satz        Was du beim Fangen sagst
 #   fliegt      Insekt flattert herum (Standard: ja bei blumen, luft, wasser, licht)
+#   insel       lebt nur auf der Wolkeninsel (und nur dort; Ausflüge mit Greta). Fische: meer heißt dort
+#               Lagune, teich der Quellteich. Ohne "monate" das ganze Jahr: Über den Wolken ist immer Sommer.
 
 fische:
 
@@ -253,6 +255,107 @@ fische:
     preis: 100
     seltenheit: 40
     satz: "Wabbelig! Gut, dass ich nur die Angel anfasse."
+
+  # ---- Wolkeninsel: Lagune ----------------------------------------------------------------------
+  anemonenfisch:
+    name: Anemonenfisch
+    genus: m
+    ort: meer
+    insel: true
+    groesse: [6, 11]
+    preis: 900
+    seltenheit: 60
+    satz: "Orange mit weißen Streifen! Der wohnt bestimmt zwischen den Anemonen."
+  doktorfisch:
+    name: Doktorfisch
+    genus: m
+    ort: meer
+    insel: true
+    zeit: [7, 19]
+    groesse: [15, 30]
+    preis: 1200
+    seltenheit: 45
+    satz: "Ein Doktorfisch! Ob der auch Hausbesuche macht?"
+  falterfisch:
+    name: Falterfisch
+    genus: m
+    ort: meer
+    insel: true
+    zeit: [6, 18]
+    groesse: [10, 20]
+    preis: 1100
+    seltenheit: 45
+    satz: "Ein Falter, der schwimmt? Oder ein Fisch, der flattert?"
+  kofferfisch:
+    name: Kofferfisch
+    genus: m
+    ort: meer
+    insel: true
+    groesse: [10, 25]
+    preis: 1500
+    seltenheit: 35
+    satz: "Eckig wie ein Koffer! Wohin der wohl verreisen will?"
+  papageifisch:
+    name: Papageifisch
+    genus: m
+    ort: meer
+    insel: true
+    zeit: [6, 19]
+    groesse: [30, 70]
+    preis: 1800
+    seltenheit: 30
+    satz: "So bunt! Und vorne hat er einen Schnabel wie ein Papagei."
+  feuerfisch:
+    name: Feuerfisch
+    genus: m
+    ort: meer
+    insel: true
+    zeit: [17, 7]
+    groesse: [20, 38]
+    preis: 3000
+    seltenheit: 15
+    satz: "Lauter Flossen wie Federn. Wunderschön, aber bitte nicht anfassen!"
+  mantarochen:
+    name: Mantarochen
+    genus: m
+    ort: meer
+    insel: true
+    zeit: [15, 21]
+    groesse: [300, 600]
+    preis: 9000
+    seltenheit: 3
+    satz: "Ein Mantarochen! Der fliegt unter Wasser, und ich hab ihn erwischt!"
+
+  # ---- Wolkeninsel: Quellteich ------------------------------------------------------------------
+  neonsalmler:
+    name: Neonsalmler
+    genus: m
+    ort: teich
+    insel: true
+    groesse: [2, 4]
+    preis: 600
+    seltenheit: 70
+    satz: "Winzig, aber er leuchtet wie eine kleine Lichterkette!"
+  skalar:
+    name: Skalar
+    genus: m
+    ort: teich
+    insel: true
+    zeit: [6, 20]
+    groesse: [10, 18]
+    preis: 1400
+    seltenheit: 40
+    satz: "Hoch wie ein Segel und gestreift wie ein Zebra."
+  arowana:
+    name: Arowana
+    genus: m
+    ort: teich
+    insel: true
+    zeit: [17, 5]
+    groesse: [50, 90]
+    preis: 5000
+    seltenheit: 8
+    satz: "Silbern wie ein Mondstrahl! Der sieht aus wie ein kleiner Drache."
 
 insekten:
 
@@ -498,3 +601,95 @@ insekten:
     preis: 300
     seltenheit: 40
     satz: "Eine Mücke im Winter? Die hat wohl den Kalender verlegt."
+
+  # ---- Wolkeninsel ------------------------------------------------------------------------------
+  morphofalter:
+    name: Morphofalter
+    genus: m
+    ort: luft
+    insel: true
+    zeit: [7, 17]
+    preis: 1500
+    seltenheit: 40
+    satz: "So blau, dass der Himmel neidisch wird!"
+  glasfluegelfalter:
+    name: Glasflügelfalter
+    genus: m
+    ort: blumen
+    insel: true
+    zeit: [6, 20]
+    preis: 900
+    seltenheit: 55
+    satz: "Durch seine Flügel kann ich hindurchschauen!"
+  vogelfalter:
+    name: Vogelfalter
+    genus: m
+    ort: blumen
+    insel: true
+    zeit: [8, 16]
+    preis: 4000
+    seltenheit: 10
+    satz: "So groß wie ein kleiner Vogel! Daher hat er wohl seinen Namen."
+  orchideenmantis:
+    name: Orchideenmantis
+    genus: f
+    ort: blumen
+    insel: true
+    zeit: [9, 17]
+    preis: 5000
+    seltenheit: 8
+    satz: "Ich dachte, das ist eine Blüte. Dann hat die Blüte mich angeschaut!"
+  atlasspinner:
+    name: Atlasspinner
+    genus: m
+    ort: licht
+    insel: true
+    zeit: [19, 4]
+    preis: 3500
+    seltenheit: 15
+    satz: "Riesig! Die Flügelspitzen sehen aus wie kleine Schlangenköpfe."
+  wandelndes_blatt:
+    name: Wandelndes Blatt
+    genus: n
+    ort: baum
+    insel: true
+    preis: 2500
+    seltenheit: 20
+    fliegt: false
+    satz: "Moment mal, das Blatt hat Beine!"
+  laternentraeger:
+    name: Laternenträger
+    genus: m
+    ort: baum
+    insel: true
+    zeit: [16, 22]
+    preis: 2200
+    seltenheit: 22
+    satz: "Sein Kopf sieht aus wie eine Erdnuss. Leuchten tut er aber nicht."
+  goliathkaefer:
+    name: Goliathkäfer
+    genus: m
+    ort: baum
+    insel: true
+    zeit: [9, 18]
+    preis: 6000
+    seltenheit: 6
+    satz: "Einer der schwersten Käfer der Welt, und er sitzt auf meiner Pfote!"
+  herkuleskaefer:
+    name: Herkuleskäfer
+    genus: m
+    ort: boden
+    insel: true
+    zeit: [18, 5]
+    preis: 7000
+    seltenheit: 5
+    satz: "Mit dem langen Horn sieht er aus wie ein kleiner Ritter."
+  helikopterlibelle:
+    name: Helikopterlibelle
+    genus: f
+    ort: wasser
+    insel: true
+    zeit: [8, 17]
+    preis: 3000
+    seltenheit: 14
+    satz: "Ihre Flügel schwirren fast wie bei einem Hubschrauber!"

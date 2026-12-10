@@ -265,14 +265,18 @@ SEASON_BIOMES = {
     "stadt_herbst": (0.6, 0.6, "#a2b9e2", "#4a86b8", "#3a6c96", "#c2ad52", "#e08a35", "#b0702c"),
     "stadt_winter": (-0.3, 0.6, "#b7cbe8", "#5d8fc2", "#4a77a6", "#9fbea8", "#8faf9f", "#a09a8a"),
 }
+# Biome ohne Jahreszeiten und ohne Regen: die Wolkeninsel mit türkisem Wasser und sattem Grün
+SUNNY_BIOMES = {
+    "wolkeninsel": (0.95, 0.0, "#86c8ff", "#3fd8cf", "#27b3ad", "#78d24e", "#4cc23a", "#b9a46a"),
+}
 
 
 def datapack():
     if DATAPACK.exists():
         shutil.rmtree(DATAPACK)
-    dump(DATAPACK / "pack.mcmeta", {"pack": {"description": "Pfotenhain: Jahreszeiten-Biome ohne Vanilla-Musik",
+    dump(DATAPACK / "pack.mcmeta", {"pack": {"description": "Pfotenhain: Jahreszeiten-Biome und Wolkeninsel ohne Vanilla-Musik",
                                              **DATA_FORMAT}})
-    for name, (temp, down, sky, water, wfog, grass, foliage, dry) in SEASON_BIOMES.items():
+    for name, (temp, down, sky, water, wfog, grass, foliage, dry) in (SEASON_BIOMES | SUNNY_BIOMES).items():
         dump(DATAPACK / "data" / NS / "worldgen" / "biome" / f"{name}.json", {
             "attributes": {
                 "minecraft:audio/background_music": {},
@@ -285,10 +289,10 @@ def datapack():
             "effects": {"dry_foliage_color": dry, "foliage_color": foliage, "grass_color": grass,
                         "water_color": water},
             "features": [[] for _ in range(11)],
-            "has_precipitation": True,
+            "has_precipitation": name not in SUNNY_BIOMES,
             "temperature": temp,
         })
-    return list(SEASON_BIOMES)
+    return list(SEASON_BIOMES) + list(SUNNY_BIOMES)
 
 
 # ---- Zip -------------------------------------------------------------------------------------

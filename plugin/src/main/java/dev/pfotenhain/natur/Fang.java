@@ -10,12 +10,14 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 /** Was nach einem Fang passiert: Sammlung, Rekord und der kleine Jubel in der Dialogbox. */
 public final class Fang {
 
     private final SpielstandService staende;
     private final DialogEngine dialogs;
+    private BiConsumer<Player, Kreatur> danach = (p, k) -> { };
 
     public Fang(SpielstandService staende, DialogEngine dialogs) {
         this.staende = staende;
@@ -29,6 +31,12 @@ public final class Fang {
         boolean rekord = cm > 0 && s.rekord(k.id(), cm);
         List<Dialog.Page> seiten = new ArrayList<>(seiten(k, cm, neu, rekord));
         dialogs.startInline(p, new Dialog("fang." + k.id(), "", seiten, null, List.of()), "Gefangen!", Map.of());
+        danach.accept(p, k);
+    }
+
+    /** Wird nach jedem Fisch und Insekt gerufen (z. B. für die Aufgabe auf der Wolkeninsel). */
+    public void danach(BiConsumer<Player, Kreatur> danach) {
+        this.danach = danach == null ? (p, k) -> { } : danach;
     }
 
     /** Die Seiten der Fang-Meldung (öffentlich für die Inhaltstests). */

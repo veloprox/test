@@ -1,4 +1,4 @@
-# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel und die Lindengasse (Version 0.2 bis 0.9)
+# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, die Lindengasse und die Wolkeninsel (Version 0.2 bis 1.0)
 
 Mit Version 0.2 wird Pfotenhain zum Spiel: Jeder bekommt seine eigene kleine Stadt, sammelt Fische,
 Insekten und Fossilien, verdient damit Eicheln und füllt gemeinsam mit den anderen das Museum.
@@ -19,7 +19,9 @@ guten Freunden ein neues Lieblingswort beibringen. Manchmal möchte auch jemand 
 wenn die Gründer:in einverstanden ist. Mit Version 0.9 öffnet die Lindengasse, eine Einkaufsstraße für
 alle: Wilma bringt Bienenkästen für die eigene Stadt, Zara verkauft an zwei Tagen pro Woche
 Schatzkarten, Sasha hat Hüte, Brillen und Porträts, und im Café Gemächlich macht Elio Getränke, die
-eine Weile lang etwas Schönes bewirken.
+eine Weile lang etwas Schönes bewirken. Mit Version 1.0 hebt Gretas Heißluftballon ab: Bis zu vier
+Spieler fliegen zusammen zur Wolkeninsel, lösen dort eine gemeinsame Aufgabe und finden zwanzig Tiere,
+die es nur über den Wolken gibt.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -500,7 +502,8 @@ Linden, Laternen, Blumenkästen und Bänken, ringsum Wald und ein Bach.
 - **Schilder:** Am Schwarzen Brett hängen Wilmas Wochenbestellung und Zaras Tage. Am Wagen steht, ob
   Zara heute da ist oder wann sie wiederkommt, und auf der Tafel vor dem Café das Getränk der
   Jahreszeit (mittags: „Pssst! Mittagsschlaf“).
-- **Greta** wartet mit dem Heißluftballon auf der Wiese im Osten. Losfliegen geht ab Version 1.0.
+- **Greta** wartet mit dem Heißluftballon auf der Wiese im Osten und fliegt zur
+  [Wolkeninsel](#die-wolkeninsel-version-10).
 
 ### Wilmas Imkerei
 
@@ -585,6 +588,66 @@ das alte ab. `/pfote zeit` zeigt die Restzeit auch.
   geht, bekommt den Becher beim nächsten Betreten des Servers.
 - **Verschenken:** Nachbarn freuen sich über Getränke und Honig wie über eine Leckerei.
 
+## Die Wolkeninsel (Version 1.0)
+
+![Zwei Wolkeninseln](bilder/wolkeninsel.png)
+
+*Zwei der 32 Wolkeninseln (Vorschau aus den Tests): ein Ring aus Strand und Wiese um eine türkise
+Lagune mit Steg, dazu Palmen, Bambus, der Blütenbaum auf dem Hügel, ein Quellteich und Gretas
+gelandeter Ballon mit dem Korb.*
+
+Greta fliegt mit dem Heißluftballon von der Lindengasse zur Wolkeninsel. Die Inseln liegen in einer
+eigenen Welt über einem Wolkenmeer (`pfotenhain_wolkeninsel`), die das Plugin selbst anlegt. Jede
+Fahrt landet auf einer von 32 Inseln, jede mit eigenem Namen und eigener Form: ein Ring aus Strand
+und Wiese, innen eine türkise Lagune mit Korallen und einem Steg, auf dem Ring Palmen mit
+Kokosnüssen, Bambus, ein Hügel mit Blütenbaum und ein Quellteich. Gleichzeitig können so 32 Gruppen
+unterwegs sein, jede auf ihrer eigenen Insel.
+
+- **Buchen:** Greta ansprechen und „Ab in die Wolken!“ wählen. Eine Fahrt kostet 800 Eicheln, einmal
+  pro Spieltag. Nach der ersten Buchung wartet Greta 30 Sekunden auf Mitflieger; bis zu vier passen in
+  den Korb. Die Anzeige über der Leiste zählt herunter. Wer sich bis dahin mehr als 24 Blöcke vom
+  Ballon entfernt oder den Server verlässt, bekommt die Eicheln zurück.
+- **Der Flug:** Der Ballon steigt auf, und kurz darauf steht die Gruppe im Korb auf der Insel. Greta
+  ist mitgeflogen und wartet neben dem Ballon. Auf der Insel regnet es nie, und es läuft das Stück
+  „Wolkeninsel“. Die Tageszeit ist dieselbe wie überall.
+- **Die Aufgabe:** Jede Fahrt hat eine gemeinsame Aufgabe, die Greta bei der Landung erklärt:
+  - **Gretas Federn** einsammeln, die beim Landen davongeweht sind. Sie leuchten und liegen überall
+    auf der Insel, auch am Ende des Stegs. Aufgesammelt werden sie im Vorbeigehen.
+  - **Fische fürs Logbuch** angeln oder
+  - **Insekten zählen**, also mit dem Kescher fangen.
+
+  Es zählen nur Tiere der Insel. Wie viel es braucht, hängt von der Gruppe ab: allein 8 Federn oder
+  5 Tiere, jede weitere Person bringt 2 dazu (zu viert 14 Federn oder 11 Tiere). Die Leiste oben am
+  Bildschirm zeigt den Stand und die Restzeit, und alle sehen, wer gerade etwas beigetragen hat.
+  „Wie weit sind wir?“ fragt Greta nach dem Stand.
+- **Gretas Dank:** Ist die Aufgabe geschafft, bekommt jeder in der Gruppe 1.500 Eicheln und ein Stück
+  aus dem Möbelset **Wolkeninsel**, das es nur so gibt: Hängematte, Bambussessel, Korallenlampe,
+  Topfpalme, Wolkenteppich und Ballon-Mobile. Es ist immer ein Stück, das im eigenen Möbelkatalog
+  noch fehlt. Wer das Set schon ganz hat, bekommt stattdessen die Hälfte mehr Eicheln (mindestens
+  500 extra). Nach dem ersten geschafften Ausflug schreibt Greta einen Brief.
+- **Heimflug:** Ein Ausflug dauert 25 Minuten. Fünf Minuten und eine Minute vorher ruft Greta, dann
+  landen alle wieder am Ballon in der Lindengasse. Wer früher heim möchte, sagt es Greta; die anderen
+  bleiben, bis die Zeit um ist.
+- **Sicher oben:** Wer von der Insel fällt oder zu weit hinausläuft, fängt Greta mit dem Ballonseil
+  wieder ein, zurück in den Korb. Wer sich auf der Insel abmeldet, wacht beim nächsten Mal in der
+  Lindengasse auf. Bauen und abbauen darf auf der Insel niemand außer der Verwaltung, so bleibt jede
+  Insel für den nächsten Ausflug, wie sie ist.
+
+### Die Tiere der Wolkeninsel
+
+Zehn Fische und zehn Insekten leben nur auf der Wolkeninsel, dafür das ganze Jahr und auf Nord- und
+Südhalbkugel gleich. Umgekehrt gibt es dort oben keine Tiere aus den Städten. Wie alle anderen kommen
+sie ins Sammelbuch und ins Museum, mit dem Fundort „Wolkeninsel“.
+
+| Wo | Tiere |
+|---|---|
+| Lagune | Anemonenfisch, Kofferfisch (immer), Doktorfisch, Falterfisch, Papageifisch (tagsüber), Feuerfisch (abends und nachts), Mantarochen (nachmittags bis abends) |
+| Quellteich | Neonsalmler (immer), Skalar (tagsüber), Arowana (abends und nachts) |
+| Blumen | Glasflügelfalter, Vogelfalter, Orchideenmantis (tagsüber) |
+| Luft und Licht | Morphofalter (tagsüber), Atlasspinner (nachts an den Laternen) |
+| Bäume | Wandelndes Blatt (immer), Goliathkäfer (tagsüber), Laternenträger (abends) |
+| Boden und Wasser | Herkuleskäfer (abends und nachts), Helikopterlibelle (tagsüber am Wasser) |
+
 ## Für Admins
 
 ### Einrichten
@@ -599,10 +662,12 @@ das alte ab. `/pfote zeit` zeigt die Restzeit auch.
 4. Die **Lindengasse** legt das Plugin beim ersten Start ebenfalls selbst an (Welt
    `pfotenhain_lindengasse`) und baut alle Häuser aus `lindengasse.yml`. Auch diese Welt nicht mit
    Multiverse laden. Ihre Figuren stellt das Plugin selbst auf; `/pfote npc setzen` geht für sie nicht.
+   Genauso entsteht die **Wolkeninsel** (Welt `pfotenhain_wolkeninsel`, ebenfalls nicht mit Multiverse
+   laden). Neue Inseln wachsen erst beim ersten Ausflug dorthin.
 5. Die **Museumswände** einrichten: Vor die Wand stellen, an der die Ausstellung beginnen soll
    (unten links), und `/pfote museum wand fische` eingeben, ebenso `insekten` und `fossilien`.
-   Die Stücke hängen in Reihen zu 8, die Reihen stapeln sich nach oben. Für 26 Insekten braucht
-   die Wand also etwa 11 Blöcke Breite und 6 Blöcke Höhe. Noch fehlende Stücke erscheinen als
+   Die Stücke hängen in Reihen zu 8, die Reihen stapeln sich nach oben. Für 36 Insekten (mit denen
+   der Wolkeninsel) braucht die Wand also etwa 11 Blöcke Breite und 8 Blöcke Höhe. Noch fehlende Stücke erscheinen als
    Fragezeichen.
 
 ### Einstellungen (`config.yml`)
@@ -643,6 +708,12 @@ das alte ab. `/pfote zeit` zeigt die Restzeit auch.
 | `moebel.hoechstens` | `400` | Höchstens so viele Möbel pro Stadt (Display-Entities kosten Leistung) |
 | `lindengasse.aktiv` | `true` | Die Lindengasse an oder aus |
 | `lindengasse.automatisch-bauen` | `true` | Häuser beim Start neu bauen, wenn sich ihr Plan in `lindengasse.yml` geändert hat |
+| `wolkeninsel.aktiv` | `true` | Gretas Ausflüge zur Wolkeninsel an oder aus (braucht die Lindengasse) |
+| `wolkeninsel.preis` | `800` | Preis einer Fahrt in Eicheln, pro Person |
+| `wolkeninsel.minuten` | `25` | So lange dauert ein Ausflug (3 bis 120); heim geht es jederzeit über Greta |
+| `wolkeninsel.einsteigen-sekunden` | `30` | So lange wartet Greta nach der ersten Buchung auf Mitflieger (5 bis 120) |
+| `wolkeninsel.fahrten-pro-tag` | `1` | Fahrten pro Spieltag und Person (0 = beliebig viele) |
+| `wolkeninsel.belohnung` | `1500` | Eicheln für eine geschaffte Aufgabe, dazu ein fehlendes Stück aus dem Set „Wolkeninsel“ |
 | `gemuetlich.kein-hunger` | `true` | Kein Hunger in den Pfotenhain-Welten |
 | `gemuetlich.kein-schaden` | `true` | Kein Schaden (außer durch die Leere) |
 
@@ -713,12 +784,12 @@ der Grund steht beim Start im Log. Blöcke, die Minecraft nicht kennt, prüft da
 
 ### Möbel (`moebel.yml`)
 
-Unter `sets` stehen die zehn Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
+Unter `sets` stehen die elf Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
 Möbel mit `nr` (Reihenfolge im Katalog), `name` (bis 20 Zeichen), `genus` (`m`, `f`, `n`), `set`,
 `preis` in Eicheln, einem `text` (bis 60 Zeichen) und optional `aktion` (`uhr`, `globus`, `buch`,
 `bienen`). Ein Set mit `laden: <id>` gibt es nicht bei Momo, sondern nur in diesem Laden aus
-`laden.yml` (`laden: schatz` heißt: nur aus Zaras Schatztruhen). Was man einmal hatte, lässt sich
-trotzdem bei Momo nachbestellen.
+`laden.yml` (`laden: schatz` heißt: nur aus Zaras Schatztruhen, `laden: insel` nur als Gretas Dank
+auf der Wolkeninsel). Was man einmal hatte, lässt sich trotzdem bei Momo nachbestellen.
 Unter `buecher` stehen die Buchtitel, in denen man im Regal blättert. Name, Preis, Text und Bücher
 lassen sich hier ändern. Neue Möbel dagegen brauchen ein Modell: Form, Sitze, Ablagen und Licht
 stehen in `tools/pack/moebel.py`, und der Paketbau schreibt daraus `moebel-modelle.json` ins Plugin
@@ -813,6 +884,8 @@ ihr Chunk gerade geladen ist; sonst gilt die letzte Zählung.
 | `/pfote moebel pruefen` | Möbel, die nicht mehr richtig stehen, in die Lagerfässer räumen |
 | `/pfote lindengasse liste` | Die Häuser der Lindengasse mit ihrem Stand |
 | `/pfote lindengasse bauen [haus]` | Ein Haus der Gasse (oder alle) nach `lindengasse.yml` neu bauen |
+| `/pfote wolkeninsel` | Wer gerade auf welcher Insel ist, mit Aufgabe, Stand und Restzeit |
+| `/pfote wolkeninsel probeflug` | Sofort allein zur Wolkeninsel fliegen, ohne Preis und Tagesgrenze |
 
 Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten.
 
@@ -848,6 +921,10 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - **Lindengasse:** Die Gasse ist eine normale Welt mit normalen Blöcken; die Figuren erscheinen dort
   wie im Dorf mit Standard-Skin. Elios Karte, Wilmas und Sashas Laden und die Auswahl der Porträts sind
   Truhen-Menüs.
+- **Wolkeninsel:** Auch die Inseln sind eine normale Welt mit normalen Blöcken. Buchen geht über das
+  Gesprächsformular, Stand und Restzeit stehen in einer normalen Boss-Leiste, und Gretas Federn sind
+  leuchtende, liegende Gegenstände mit eigenem Bild. Die Farben des Inselbioms (türkises Wasser, helle
+  Wiese) kommen aus dem Datenpaket; ob Bedrock sie genauso zeigt, ist noch nicht ausprobiert.
 - **Accessoires:** Das Bedrock-Paket enthält jedes Accessoire als eigenes 3D-Modell, das auf dem Kopf
   sitzt (Aufbau wie bei [java2bedrock.sh](https://github.com/Kas-tle/java2bedrock.sh)). Die Zuordnung
   macht sie mit der Komponente `minecraft:equippable` aufsetzbar.

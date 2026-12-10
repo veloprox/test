@@ -134,6 +134,14 @@ figuren:
         seiten:
           - "Hallo {spieler} …\n\nheute früh hab ich beim Teekochen an dich gedacht. Du magst doch {getraenk}. Also hab ich gleich einen Becher mehr gemacht. Ganz in Ruhe natürlich."
           - "Wenn du ins Café kommst, sag einfach: das Übliche. Dann weiß ich Bescheid. Auch wenn ich gerade ein bisschen döse.\n\nLiebe Grüße,\nElio"
+  # Greta schreibt nach der ersten geschafften Aufgabe auf der Wolkeninsel ({insel}: ihr Name)
+  greta:
+    ausflug:
+      - titel: "Grüße von ganz oben!"
+        seiten:
+          - "Ahoi {spieler}!\n\nIch sitze im Korb und schreibe mit einer meiner eigenen Federn. Die verliere ich ja ständig, also ist immer eine zur Hand."
+          - "Danke für deine Hilfe auf der Insel {insel}! Ohne dich hätte ich mich da oben bestimmt verheddert. Im Ballonseil. Schon wieder."
+          - "Der Brenner ist geputzt, die Sandsäcke sind gezählt. Komm bald wieder mit!\n\nAhoi und bis zum nächsten Flug,\nGreta"
 
 bewohner:
   gemuetlich:

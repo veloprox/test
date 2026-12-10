@@ -45,7 +45,12 @@ public final class NpcService implements Runnable {
     private Predicate<String> doest = id -> false;
     /** Das „z Z z“ über einer dösenden Figur. */
     private final Map<String, UUID> zzz = new HashMap<>();
+    /** Zweitbesetzungen: dieselbe Figur noch einmal an einem anderen Ort (Greta auf der Wolkeninsel). */
+    private final Map<String, Kopie> kopien = new HashMap<>();
     private long tick;
+
+    private record Kopie(String id, UUID entity, Location ort) {
+    }
 
     public NpcService(Plugin plugin, NpcRegistry registry, Logger log) {
         this.plugin = plugin;
@@ -75,30 +80,93 @@ public final class NpcService implements Runnable {
             Entity e = entity(def.id());
             if (e == null) continue;
             if (doesen(def, e)) continue;
-            Player target = null;
-            UUID talking = talkingTo.get(def.id());
-            if (talking != null) {
-                target = Bukkit.getPlayer(talking);
+            anschauen(def, e, def.position() == null ? null : def.position().yaw());
+        }
+        for (Map.Entry<String, Kopie> k : kopien.entrySet()) {
+            Kopie kopie = k.getValue();
+            Entity e = Bukkit.getEntity(kopie.entity());
+            Optional<NpcDefinition> def = registry.get(kopie.id());
+            if (def.isEmpty()) continue;
+            if (e == null || !e.isValid()) {
+                // nach dem Entladen des Chunks neu aufstellen, sobald er wieder geladen ist
+                Location o = kopie.ort();
+                if (tick % 25 == 0 && o.getWorld() != null && o.getWorld().isChunkLoaded(o.getBlockX() >> 4, o.getBlockZ() >> 4)) {
+                    k.setValue(new Kopie(kopie.id(), spawnen(def.get(), o).getUniqueId(), o));
+                }
+                continue;
             }
-            if (target == null) {
-                double best = 8 * 8;
-                for (Player p : e.getWorld().getPlayers()) {
-                    double d = p.getLocation().distanceSquared(e.getLocation());
-                    if (d < best) {
-                        best = d;
-                        target = p;
-                    }
+            anschauen(def.get(), e, kopie.ort().getYaw());
+        }
+    }
+
+    /** Die Figur schaut zum Gesprächspartner oder zum nächsten Spieler, sonst in ihre Grundrichtung. */
+    private void anschauen(NpcDefinition def, Entity e, Float grundBlick) {
+        Player target = null;
+        UUID talking = talkingTo.get(def.id());
+        if (talking != null) {
+            target = Bukkit.getPlayer(talking);
+            if (target != null && (target.getWorld() != e.getWorld()
+                    || target.getLocation().distanceSquared(e.getLocation()) > 12 * 12)) target = null;
+        }
+        if (target == null) {
+            double best = 8 * 8;
+            for (Player p : e.getWorld().getPlayers()) {
+                double d = p.getLocation().distanceSquared(e.getLocation());
+                if (d < best) {
+                    best = d;
+                    target = p;
                 }
             }
-            if (target != null) {
-                Vector dir = target.getEyeLocation().toVector().subtract(e.getLocation().add(0, 1.62, 0).toVector());
-                float yaw = (float) Math.toDegrees(Math.atan2(-dir.getX(), dir.getZ()));
-                float pitch = (float) Math.toDegrees(-Math.atan2(dir.getY(), Math.hypot(dir.getX(), dir.getZ())));
-                e.setRotation(yaw, Math.max(-30f, Math.min(30f, pitch)));
-            } else if (def.position() != null && tick % 40 == 0) {
-                e.setRotation(def.position().yaw(), 0f);
+        }
+        if (target != null) {
+            Vector dir = target.getEyeLocation().toVector().subtract(e.getLocation().add(0, 1.62, 0).toVector());
+            float yaw = (float) Math.toDegrees(Math.atan2(-dir.getX(), dir.getZ()));
+            float pitch = (float) Math.toDegrees(-Math.atan2(dir.getY(), Math.hypot(dir.getX(), dir.getZ())));
+            e.setRotation(yaw, Math.max(-30f, Math.min(30f, pitch)));
+        } else if (grundBlick != null && tick % 40 == 0) {
+            e.setRotation(grundBlick, 0f);
+        }
+    }
+
+    /**
+     * Stellt eine Figur ein zweites Mal auf, z. B. Greta auf einer Wolkeninsel, während sie auch in der
+     * Lindengasse steht. Die Kopie spricht wie die Figur selbst (gleiche ID) und verschwindet mit
+     * {@link #zweitbesetzungWeg(String)}. Eine vorhandene Kopie mit demselben Schlüssel wird ersetzt.
+     */
+    public Optional<Entity> zweitbesetzung(String schluessel, String id, Location ort) {
+        zweitbesetzungWeg(schluessel);
+        Optional<NpcDefinition> def = registry.get(id);
+        if (def.isEmpty() || ort.getWorld() == null) return Optional.empty();
+        Mannequin m = spawnen(def.get(), ort);
+        kopien.put(schluessel, new Kopie(id, m.getUniqueId(), ort.clone()));
+        return Optional.of(m);
+    }
+
+    /** Die Kopie der Figur in der Nähe (höchstens {@code radius} Blöcke), falls es eine gibt. */
+    public Optional<Entity> kopieNahe(String id, Location ort, double radius) {
+        Entity best = null;
+        double d = radius * radius;
+        for (Kopie k : kopien.values()) {
+            if (!k.id().equals(id)) continue;
+            Entity e = Bukkit.getEntity(k.entity());
+            if (e == null || !e.isValid() || !e.getWorld().equals(ort.getWorld())) continue;
+            double x = e.getLocation().distanceSquared(ort);
+            if (x <= d) {
+                d = x;
+                best = e;
             }
         }
+        return Optional.ofNullable(best);
+    }
+
+    /** Ob es die Kopie gibt (fehlt ihr Wesen, stellt {@link #run()} es von selbst neu auf). */
+    public boolean zweitbesetzungDa(String schluessel) {
+        return kopien.containsKey(schluessel);
+    }
+
+    public void zweitbesetzungWeg(String schluessel) {
+        Kopie k = kopien.remove(schluessel);
+        if (k != null) weg(k.entity());
     }
 
     /** Lässt eine Figur dösen (geduckt, Kopf gesenkt, „z Z z“) oder weckt sie wieder. */
@@ -167,7 +235,11 @@ public final class NpcService implements Runnable {
     }
 
     private void spawn(NpcDefinition def, Location loc) {
-        Mannequin m = loc.getWorld().spawn(loc, Mannequin.class, mq -> {
+        entities.put(def.id(), spawnen(def, loc).getUniqueId());
+    }
+
+    private Mannequin spawnen(NpcDefinition def, Location loc) {
+        return loc.getWorld().spawn(loc, Mannequin.class, mq -> {
             mq.setPersistent(false);
             mq.setInvulnerable(true);
             mq.setImmovable(true);
@@ -185,7 +257,6 @@ public final class NpcService implements Runnable {
             }
             mq.getPersistentDataContainer().set(tag, PersistentDataType.STRING, def.id());
         });
-        entities.put(def.id(), m.getUniqueId());
     }
 
     public void respawn(String id) {
@@ -210,7 +281,8 @@ public final class NpcService implements Runnable {
     /** Entfernt NPC-Mannequins, die nicht mehr zur aktuellen Sitzung gehören (z. B. nach Absturz). */
     public void cleanupStale(Entity e) {
         String id = e.getPersistentDataContainer().get(tag, PersistentDataType.STRING);
-        if (id != null && !e.getUniqueId().equals(entities.get(id))) {
+        if (id != null && !e.getUniqueId().equals(entities.get(id))
+                && kopien.values().stream().noneMatch(k -> k.entity().equals(e.getUniqueId()))) {
             e.remove();
         }
     }
@@ -229,6 +301,8 @@ public final class NpcService implements Runnable {
         talkingTo.clear();
         zzz.values().forEach(NpcService::weg);
         zzz.clear();
+        kopien.values().forEach(k -> weg(k.entity()));
+        kopien.clear();
     }
 
     public NpcRegistry registry() {

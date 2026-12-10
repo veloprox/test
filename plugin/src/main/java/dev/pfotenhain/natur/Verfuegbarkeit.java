@@ -53,11 +53,16 @@ public final class Verfuegbarkeit {
         return imMonat(k, m.time().getMonthValue(), sued) && zurStunde(k, m.hour()) && beiWetter(k, m.weather());
     }
 
-    /** Alle Kreaturen, die jetzt an diesem Ort zu finden sind. */
+    /** Alle Kreaturen, die jetzt an diesem Ort in Pfotenhain zu finden sind (ohne die der Wolkeninsel). */
     public static List<Kreatur> verfuegbar(Collection<Kreatur> alle, Kreatur.Ort ort, Moment m, boolean sued) {
+        return verfuegbar(alle, ort, m, sued, false);
+    }
+
+    /** Alle Kreaturen, die jetzt an diesem Ort zu finden sind: auf der Wolkeninsel nur deren eigene. */
+    public static List<Kreatur> verfuegbar(Collection<Kreatur> alle, Kreatur.Ort ort, Moment m, boolean sued, boolean insel) {
         List<Kreatur> out = new ArrayList<>();
         for (Kreatur k : alle) {
-            if (k.ort() == ort && jetzt(k, m, sued)) out.add(k);
+            if (k.ort() == ort && k.insel() == insel && jetzt(k, m, sued)) out.add(k);
         }
         return out;
     }

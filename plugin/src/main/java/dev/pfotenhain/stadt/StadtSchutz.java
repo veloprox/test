@@ -1,5 +1,6 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.PfotenhainConfig;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Location;
@@ -55,7 +56,7 @@ import java.util.function.Predicate;
 /**
  * Grundstücksschutz in der Stadtwelt: Bauen, Graben, Truhen und Rahmen nur für Besitzer, Freunde
  * und die Verwaltung. Gäste dürfen herumlaufen, Türen öffnen, angeln und Insekten fangen.
- * In der Lindengasse, die allen gehört, verändert nur die Verwaltung etwas.
+ * In der Lindengasse, die allen gehört, und auf der Wolkeninsel verändert nur die Verwaltung etwas.
  */
 public final class StadtSchutz implements Listener {
 
@@ -68,7 +69,7 @@ public final class StadtSchutz implements Listener {
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
 
     /**
-     * @param gasse       die Welt der Lindengasse
+     * @param gasse       die gemeinsamen Welten (Lindengasse, Wolkeninsel)
      * @param eigeneFigur Figuren und Insekten des Plugins, die nicht geschützt werden müssen
      * @param oeffentlich Blöcke, die alle anklicken dürfen (Stadttafel, Spendenkasse)
      */
@@ -90,7 +91,9 @@ public final class StadtSchutz implements Listener {
         Long vorher = letzterHinweis.get(p.getUniqueId());
         if (vorher == null || jetzt - vorher > 2500) {
             letzterHinweis.put(p.getUniqueId(), jetzt);
-            if (gasse.test(l.getWorld())) {
+            if (gasse.test(l.getWorld()) && PfotenhainConfig.INSEL_WELT.equals(l.getWorld().getName())) {
+                p.sendActionBar(Component.text("Die Wolkeninsel bleibt, wie sie ist. Greta passt gut auf sie auf.", HINWEIS));
+            } else if (gasse.test(l.getWorld())) {
                 p.sendActionBar(Component.text("Die Lindengasse gehört allen. Hier bleibt alles, wie es ist.", HINWEIS));
             } else if (staedte.aufGrundstueck(l)) {
                 p.sendActionBar(Component.text("Das ist das Grundstück eines Nachbarn. Hier bleibt alles, wie es ist.", HINWEIS));

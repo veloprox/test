@@ -28,7 +28,12 @@ public final class TimeService {
     }
 
     public Moment moment(Player p) {
-        return moment(clock.now(zone(p)));
+        Moment m = moment(clock.now(zone(p)));
+        // Über den Wolken scheint immer die Sonne (oder der Mond)
+        if (m.weather() != WeatherForecast.Weather.KLAR && config != null && config.isIslandWorld(p.getWorld().getName())) {
+            return new Moment(m.time(), m.gameDay(), m.season(), WeatherForecast.Weather.KLAR, m.cherryBlossom());
+        }
+        return m;
     }
 
     public Moment moment(ZonedDateTime t) {

@@ -12,7 +12,8 @@
 #
 # Ein Set mit „laden: <id>“ gibt es nicht in Momos Möbelecke, sondern nur in diesem Laden aus
 # laden.yml (oder als Geschenk). Wer ein Stück einmal hatte, kann es trotzdem bei Momo nachbestellen.
-# „laden: schatz“ heißt: nur aus Zaras Schatztruhen (Schatzkarten, siehe docs/STADT.md).
+# „laden: schatz“ heißt: nur aus Zaras Schatztruhen (Schatzkarten, siehe docs/STADT.md),
+# „laden: insel“: nur als Dank von Greta für eine geschaffte Aufgabe auf der Wolkeninsel.
 #
 # Größe, Sitzplätze, Licht, Ablageflächen und die Bedrock-Darstellung stehen im Modell und kommen
 # beim Bauen der Pakete nach moebel-modelle.json (python -m tools.pack.build).
@@ -50,6 +51,10 @@ sets:
     name: Fernweh
     text: "Aus Zaras Schatztruhen: Dinge, die nach Reisen duften."
     laden: schatz
+  wolkeninsel:
+    name: Wolkeninsel
+    text: "Gretas Dank für die Hilfe über den Wolken: Ferien für zu Hause."
+    laden: insel
 
 moebel:
   # ---- Kirschgarten ----------------------------------------------------------------------------
@@ -413,6 +418,50 @@ moebel:
     set: fernweh
     preis: 1800
     text: "Papier, Sterne und warmes Licht für laue Abende."
+
+  # ---- Wolkeninsel (nur als Dank von Greta) ------------------------------------------------------
+  haengematte:
+    nr: 49
+    name: Hängematte
+    genus: f
+    set: wolkeninsel
+    preis: 3400
+    text: "Zwischen zwei Palmpfosten gespannt. Schaukeln erlaubt!"
+  bambussessel:
+    nr: 50
+    name: Bambussessel
+    genus: m
+    set: wolkeninsel
+    preis: 2600
+    text: "Leicht, luftig und mit Kissen in Lagunenblau."
+  korallenlampe:
+    nr: 51
+    name: Korallenlampe
+    genus: f
+    set: wolkeninsel
+    preis: 2200
+    text: "Leuchtet wie ein Riff im Abendlicht."
+  topfpalme:
+    nr: 52
+    name: Topfpalme
+    genus: f
+    set: wolkeninsel
+    preis: 2400
+    text: "Eine kleine Palme. Kokosnüsse nur zum Anschauen."
+  wolkenteppich:
+    nr: 53
+    name: Wolkenteppich
+    genus: m
+    set: wolkeninsel
+    preis: 2000
+    text: "So weich, als liefe man auf Wolken."
+  ballonmobile:
+    nr: 54
+    name: Ballon-Mobile
+    genus: n
+    set: wolkeninsel
+    preis: 2800
+    text: "Ein kleiner Heißluftballon für die Zimmerdecke."
 
 # Bücher in Regal und Stapel (aktion: buch): Rechtsklick zieht eins davon heraus.
 buecher:

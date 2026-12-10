@@ -38,6 +38,8 @@ public record PfotenhainConfig(
     public static final String STAEDTE_WELT = "pfotenhain_staedte";
     /** Die Welt der Lindengasse, der gemeinsamen Einkaufsstraße (legt das Plugin selbst an). */
     public static final String GASSE_WELT = "pfotenhain_lindengasse";
+    /** Die Welt der Wolkeninseln, zu denen Greta fliegt (legt das Plugin selbst an). */
+    public static final String INSEL_WELT = "pfotenhain_wolkeninsel";
 
     public record Pack(boolean enabled, String file, boolean required, String url, String host, int port,
                        String publicAddress, String prompt) {
@@ -112,12 +114,17 @@ public record PfotenhainConfig(
                 seasons);
     }
 
-    /** Gelten hier Uhrzeit, Wetter, Musik und Ambiente von Pfotenhain? Stadtwelt und Lindengasse immer. */
+    /**
+     * Gelten hier Uhrzeit, Wetter, Musik und Ambiente von Pfotenhain? Stadtwelt, Lindengasse und
+     * Wolkeninsel immer.
+     */
     public boolean isTownWorld(String world) {
-        return townWorlds.isEmpty() || townWorlds.contains(world) || STAEDTE_WELT.equals(world) || GASSE_WELT.equals(world);
+        return townWorlds.isEmpty() || townWorlds.contains(world) || STAEDTE_WELT.equals(world) || GASSE_WELT.equals(world)
+                || INSEL_WELT.equals(world);
     }
 
+    /** Läuft hier das Stück „Wolkeninsel“ (und scheint immer die Sonne)? */
     public boolean isIslandWorld(String world) {
-        return islandWorlds.contains(world);
+        return islandWorlds.contains(world) || INSEL_WELT.equals(world);
     }
 }

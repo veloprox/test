@@ -757,7 +757,7 @@ def ballon() -> Plan:
                     continue
                 winkel = (math.degrees(math.atan2(z + 0.5 - cz, x + 0.5 - cx)) + 360) % 360
                 p.s(x, y, z, "orange_wool" if dy > 5.2 else farben[int(winkel // 30) % 4])
-    # Flicken: Greta flickt noch
+    # Flicken: Hier hat Greta die Löcher gestopft
     for x, y, z in ((1, 14, 7), (1, 15, 7), (1, 14, 8), (13, 15, 6), (13, 16, 6)):
         if p.get(x, y, z) != " ":
             p.s(x, y, z, "light_blue_wool")
@@ -766,17 +766,16 @@ def ballon() -> Plan:
         h = next(y for y in range(8, 22) if p.get(x, y, z) != " ")
         p.f(x, 1, z, x, h - 1, z, "iron_chain[axis=y]")
         p.s(x, 0, z, "stripped_spruce_log[axis=y]")
-    # Sandsäcke, Fässer, ein Gerüst zum Flicken, Greta und ihr Schild vorn
+    # Sandsäcke, Fässer, Greta und ihr Schild vorn
     for x, z in ((5, 6), (5, 8), (9, 6), (9, 8)):
         p.s(x, 1, z, "brown_wool")
     p.s(9, 2, 8, "brown_carpet")
     p.s(11, 1, 10, "barrel[facing=up]")
     p.s(12, 1, 10, "barrel[facing=up]")
     p.s(11, 2, 10, "barrel[facing=north]")
-    p.f(3, 1, 3, 3, 12, 3, "scaffolding[bottom=false,distance=0]")
     p.s(7, 1, 11, "@")
     p.s(4, 1, 12, "spruce_fence")
-    p.schild(4, 2, 12, "spruce_sign[rotation=0]", ["Ballonfahrten", "zur Wolkeninsel", "bald!", ""])
+    p.schild(4, 2, 12, "spruce_sign[rotation=0]", ["Ballonfahrten", "zur Wolkeninsel", "bei Greta", ""])
     return p
 
 

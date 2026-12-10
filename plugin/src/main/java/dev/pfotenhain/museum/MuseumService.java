@@ -308,7 +308,7 @@ public final class MuseumService implements Runnable {
                         NamedTextColor.WHITE));
                 if (s.rekord(d.id()) > 0) lore.add(Component.text("Rekord: " + s.rekord(d.id()) + " cm", NamedTextColor.WHITE));
                 k.ifPresent(kr -> {
-                    lore.add(Component.text("Ort: " + kr.ort().anzeige(), GRAU));
+                    lore.add(Component.text("Ort: " + kr.ortText(), GRAU));
                     lore.add(Component.text("Monate: " + Verfuegbarkeit.monate(kr, sued), GRAU));
                     lore.add(Component.text("Zeit: " + Verfuegbarkeit.zeiten(kr)
                             + (kr.wetter() == Kreatur.Wetter.REGEN ? " · nur bei Regen" : ""), GRAU));
@@ -317,7 +317,7 @@ public final class MuseumService implements Runnable {
             } else {
                 lore.add(Component.text(gruppe == ItemDef.Gruppe.FOSSIL ? "Noch nicht gefunden" : "Noch nicht gefangen", GRAU));
                 if (k.isPresent() && Verfuegbarkeit.jetzt(k.get(), jetzt, sued)) {
-                    lore.add(Component.text("Gerade unterwegs!", GRUEN));
+                    lore.add(Component.text(k.get().insel() ? "Gerade auf der Wolkeninsel unterwegs!" : "Gerade unterwegs!", GRUEN));
                 }
             }
             Spende sp = spenden.get(d.id());

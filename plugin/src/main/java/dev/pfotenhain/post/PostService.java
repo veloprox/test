@@ -432,7 +432,7 @@ public final class PostService implements Listener, Runnable {
 
     /**
      * Ein Paket von einer Figur: ein Brief aus der Vorlage {@code figuren.<figur>.<anlass>} mit
-     * {@code inhalt} als Beilage. Otto bringt es mit der nächsten Runde.
+     * {@code inhalt} als Beilage (oder ohne, wenn {@code null}). Otto bringt es mit der nächsten Runde.
      *
      * @param extra weitere Platzhalter, z. B. {@code moebel}
      * @return wann es ankommt; leer, wenn die Post aus ist, die Vorlage fehlt oder der Briefkasten voll ist
@@ -449,7 +449,8 @@ public final class PostService implements Listener, Runnable {
         w.putAll(extra);
         BriefVorlagen.Vorlage f = v.get().fuellen(w);
         ZonedDateTime ankunft = zustellung.naechste(uhr.get());
-        Brief b = new Brief(neueId(), name, null, f.titel(), f.seiten(), verpacken(inhalt), jetzt(), ankunft.toInstant(), false);
+        Brief b = new Brief(neueId(), name, null, f.titel(), f.seiten(), inhalt == null ? null : verpacken(inhalt), jetzt(),
+                ankunft.toInstant(), false);
         return einwerfen(p.getUniqueId(), b) ? Optional.of(ankunft) : Optional.empty();
     }
 

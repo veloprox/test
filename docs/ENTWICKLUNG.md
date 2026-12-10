@@ -39,6 +39,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     schatz/             Zaras Schatzkarten: Kreuz, kalt und warm, Kartenbild, Grabung und Truhe
     atelier/            Sashas Porträts als Karten mit fertigem Bild (die Accessoires sind Gegenstände)
     cafe/               Elios Café: Karte (cafe.yml), Wirkungen, Stempelkarte, das Übliche
+    insel/              die Wolkeninsel: Inselplan (32 Inseln, reine Rechnung), Welt-Generator mit
+                        Wolkenmeer, Gretas Ausflüge (Buchen, Flug, Aufgabe, Federn, Dank, Heimflug)
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
     natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
@@ -49,7 +51,7 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
                         briefe.yml, feste.yml, projekte.yml, moebel.yml, lindengasse.yml, cafe.yml,
                         portraets/ (die Bilder der Porträts),
-                        Datapack (Jahreszeiten-Biome), geyser/pfotenhain_items.json und
+                        Datapack (Jahreszeiten-Biome und das Inselbiom), geyser/pfotenhain_items.json und
                         pfotenhain_moebel.json, moebel-modelle.json, hud-layout.json,
                         klang-manifest.json und inhalte-fassungen.txt (alles ab den Geyser-Dateien
                         generiert)
@@ -190,9 +192,9 @@ der Golden-Test fehl.
   Treibgut liegt nur auf trockenem Strand und direkt am Fluss, ist am selben Tag für alle gleich, hält
   Abstand und häuft sich nie über die Grenze. Wegweiser-Zeilen passen auf ein Schild, und die
   Blickrichtung beim Abstecken dreht die Vorderseite zur Gründer:in.
-- **Möbelkatalog**: 48 Möbel mit lückenlosen Nummern in zehn Sets, Namen, Texte und Preise in den
+- **Möbelkatalog**: 54 Möbel mit lückenlosen Nummern in elf Sets, Namen, Texte und Preise in den
   Grenzen der Menüs, Ankauf ein Viertel, Sitze nur auf Bodenmöbeln, jede Art kommt vor. Uhren, Globus
-  und Bücher gehören zu den richtigen Möbeln, Buchtitel sind kurz und einmalig. Jede der acht Lampen
+  und Bücher gehören zu den richtigen Möbeln, Buchtitel sind kurz und einmalig. Jede der neun Lampen
   hat ein Aus-Modell und eine Lichtzelle ohne Barriere, die beim Schalten wechselt. Jeder
   Notenblock-Träger steht genau einmal in der Geyser-Zuordnung, und dort steht nichts zu viel. Momos
   Möbelecke zeigt acht Möbel am Tag, für alle gleich. Kaputte Einträge in `moebel.yml` und
@@ -214,6 +216,14 @@ der Golden-Test fehl.
   erreichbar. Schilder haben ihre Texte, das Schwarze Brett seine Aushänge, der Brunnen fließt, und
   der Fingerabdruck eines Hauses ändert sich mit dem Plan. Schreibt eine Karte, zwei schräge
   Ansichten und jedes Haus einzeln nach `plugin/build/lindengasse/`.
+- **Wolkeninsel**: Die Inseln liegen in einer Reihe mit Abstand, jede hat genug Land, eine Lagune, einen
+  Quellteich und einen Steg übers Wasser. Die Ankunftsplätze im Korb und Gretas Platz sind frei, die
+  Federn liegen auf trockenem Boden und nicht in Gebautem (eine am Ende des Stegs) und reichen für vier.
+  Jeden Block gibt es, und der Generator kennt ihn vorab. Das Wolkenmeer hat Lücken und Bausche. Die
+  zwanzig Inseltiere leben nur oben, das ganze Jahr, und zu jeder Stunde gibt es auf beiden Halbkugeln
+  welche. Die Aufgabe richtet sich nach der Gruppe, Gretas Aufzählungen und Zeitangaben stimmen.
+  `WolkeninselVorschauTest` zeichnet einige Inseln schräg und als Karte (mit Federn, Greta und den
+  Plätzen im Korb) nach `plugin/build/wolkeninsel/`.
 - **Anwesenheit**: Zara kommt an genau zwei Tagen pro Woche, nie an zwei Tagen hintereinander, die
   Tage wechseln, und die Schilder sagen, wann sie wiederkommt. Elio döst von 13 bis halb drei.
 - **Imkerei**: Blüten nach Farbe, die Sorte nach der Hauptfarbe, mehr Blüten mehr Kraft, Ertrag nach
@@ -358,8 +368,10 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   erkannt) bekommen deshalb pro Möbelzelle per `sendMultiBlockChange` einen Notenblock-Zustand mit
   Instrument, Note und `powered`, den es in der Welt so kaum gibt. Die Geyser-Zuordnung
   `pfotenhain_moebel.json` (`only_override_states: true`) macht daraus eigene Bedrock-Blöcke mit der
-  Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 332 Zustände für 48 Möbel
-  in vier Drehungen, Lampenzellen doppelt (an und aus). Die Blöcke werden geschickt, wenn ein Chunk beim
+  Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 380 Zustände für 54 Möbel
+  in vier Drehungen, Lampenzellen doppelt (an und aus). Platz ist für 512 (16 Instrumente, 16 Noten,
+  `powered` an oder aus); neue Instrumente kommen nur hinten an die Liste in `moebel.py`, damit die
+  Zustände der alten Möbel gleich bleiben. Die Blöcke werden geschickt, wenn ein Chunk beim
   Spieler ankommt, nach jeder Änderung und alle zehn Sekunden in der Nähe, falls der Server einen
   Block neu geschickt hat. Die `Interaction`s übersetzt Geyser, darüber klicken Bedrock-Spieler.
 - **Lindengasse**: Der `LindengasseGenerator` erzeugt Gelände, Bach, Gasse, Platz, Linden,
@@ -370,6 +382,18 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   gebaut, eins nach dem anderen, sobald ihre Chunks geladen sind. Schilder mit den Zeichen `1` bis `5` sind Aushänge, deren Text
   andere Dienste liefern (`aushang(haus, zeichen, text)`); sie werden alle fünf Sekunden in geladenen
   Chunks aufgefrischt. Die Figuren der Gasse haben einen festen Platz aus dem Plan (`@`).
+- **Wolkeninsel**: `Inselplan` berechnet jede der 32 Inseln allein aus ihrem Platz (eigenes Rauschen,
+  ohne Server): Form, Säulen, Gestein, Bewuchs, Gebautes (Ballon, Steg, Pfad, Laternen, Blütenbaum,
+  Palmen, Bambus) und die Stellen für Federn, Greta und die Ankunft. Der `WolkeninselGenerator`
+  setzt daraus die Chunks, darunter das Wolkenmeer. Weil niemand dort etwas verändert, bleibt jede
+  Insel gleich und wird wiederverwendet; ändert sich der Plan, verlegt `Inselplan.FASSUNG` die Reihe,
+  und alle Inseln entstehen neu. Der `WolkeninselService` verwaltet den Abflug, die Ausflüge (einer
+  pro Insel), Greta auf der Insel (eine Zweitbesetzung der Figur aus dem `NpcService`), die Federn
+  (nicht persistente, leuchtende Items, die man nicht aufhebt; gesammelt wird über die Nähe), die
+  Boss-Leiste und das Einfangen. Fische und Insekten zählen über einen Haken in `Fang` (`danach`). Auf
+  der Insel wählt die `DialogEngine` die Begrüßung über einen Ort-Anbieter, und das Wetter ist dort
+  für Tiere und Musik immer klar. Das Inselbiom im Datenpaket hat keinen Niederschlag und türkises
+  Wasser.
 - **Schatzkarten und Porträts**: echte Minecraft-Karten (`MapView`) ohne Weltdarstellung, gesperrt
   und mit eigenem `MapRenderer`: die Zeichnung der Stadt (`KartenBild`, nur neu gemalt, wenn das
   Kreuz wandert oder der Schatz gehoben ist) und bei
