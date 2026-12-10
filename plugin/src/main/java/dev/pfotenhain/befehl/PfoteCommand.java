@@ -759,6 +759,36 @@ public final class PfoteCommand {
             return 1;
         }).orElse(0)));
 
+        root.then(Commands.literal("wettbewerb")
+                .executes(ctx -> player(ctx).map(p -> {
+                    plugin.wettbewerbe().stand(p).forEach(p::sendMessage);
+                    return 1;
+                }).orElse(0))
+                .then(Commands.literal("wachsen").requires(PfoteCommand::admin)
+                        .then(Commands.argument("tage", IntegerArgumentType.integer(1, 60)).executes(ctx -> player(ctx).map(p -> {
+                            int tage = IntegerArgumentType.getInteger(ctx, "tage");
+                            p.sendMessage(plugin.wettbewerbe().wachsen(p, tage)
+                                    .map(kg -> Component.text("✿ Dein Riesenkürbis wiegt jetzt etwa " + kg + ".", ACCENT))
+                                    .orElse(Component.text("Du hast gerade keinen wachsenden Riesenkürbis.", NamedTextColor.RED)));
+                            return 1;
+                        }).orElse(0))))
+                .then(Commands.literal("probe").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> {
+                    p.sendMessage(plugin.wettbewerbe().probe(p)
+                            ? Component.text("✿ Probe-Samen: In der eigenen Stadt säen, mit /pfote wettbewerb wachsen <tage> "
+                            + "wachsen lassen, /pfote fest test kuerbiswiegen starten und bei Wilma wiegen. "
+                            + "/pfote wettbewerb auswerten schickt danach die Briefe. Zählt nicht für den echten Wettbewerb.", ACCENT)
+                            : Component.text("Es wächst schon ein Riesenkürbis von dir, oder in feste.yml steht kein Kürbiswiegen.",
+                            NamedTextColor.RED));
+                    return 1;
+                }).orElse(0)))
+                .then(Commands.literal("auswerten").requires(PfoteCommand::admin).executes(ctx -> {
+                    List<String> erledigt = plugin.wettbewerbe().auswertenSofort();
+                    ctx.getSource().getSender().sendMessage(Component.text(erledigt.isEmpty()
+                            ? "Nichts auszuwerten: Die Wettbewerbe sind schon ausgewertet oder noch nicht dran, und es läuft keine Probe."
+                            : "Ausgewertet: " + String.join(", ", erledigt) + ". Die Briefe kommen mit der nächsten Post.", ACCENT));
+                    return 1;
+                })));
+
         root.then(Commands.literal("tagebuch").executes(ctx -> player(ctx).map(p -> {
             plugin.tagebuch().oeffnen(p);
             return 1;

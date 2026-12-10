@@ -1,4 +1,4 @@
-# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, die Lindengasse und die Wolkeninsel (Version 0.2 bis 1.0)
+# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, die Lindengasse, die Wolkeninsel und Wettbewerbe (Version 0.2 bis 1.0)
 
 Mit Version 0.2 wird Pfotenhain zum Spiel: Jeder bekommt seine eigene kleine Stadt, sammelt Fische,
 Insekten und Fossilien, verdient damit Eicheln und füllt gemeinsam mit den anderen das Museum.
@@ -23,7 +23,8 @@ eine Weile lang etwas Schönes bewirken. Mit Version 1.0 hebt Gretas Heißluftba
 Spieler fliegen zusammen zur Wolkeninsel, lösen dort eine gemeinsame Aufgabe und finden zwanzig Tiere,
 die es nur über den Wolken gibt. Dazu ziehen 16 neue Nachbarn herum, fünf gibt es jetzt von jedem
 Charakter, und Momo verkauft die Möbelsets Hobbyzimmer und Flohmarkt, aus denen ihre Lieblingsmöbel
-stammen.
+stammen. Wer mag, macht bei zwei Wettbewerben mit: Im Herbst zieht man für Wilmas Kürbiswiegen einen
+Riesenkürbis groß, und in der Glühwürmchen-Nacht bringen alle zusammen die Lindengasse zum Leuchten.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -356,6 +357,8 @@ als Beilage.
 | Fest | Wann | Was passiert |
 |---|---|---|
 | Kirschblütenfest | 1. bis 10. April | Rosa Blüten wehen durch die Luft, Juniper schickt einen Kirschbaum |
+| Glühwürmchen-Nacht | 24. Juni, 21 bis 3 Uhr | Alle lassen Glühwürmchen an der alten Linde frei, die Lindengasse leuchtet (siehe [Wettbewerbe](#wettbewerbe-version-10)) |
+| Kürbiswiegen | 25. Oktober, 9 bis 20 Uhr | Wilma wiegt die Riesenkürbisse (siehe [Wettbewerbe](#wettbewerbe-version-10)) |
 | Laternenfest | 11. November ab 16 Uhr | Figuren und Nachbarn tragen Laternen, die Nachbarn treffen sich auf dem Platz, Mira schickt eine Laterne |
 | Winter-Geschenketag | 24. Dezember | Päckchen von allen Nachbarn ab „Bekannte“ und Kekse von Mira |
 | Neujahrsfeuerwerk | 31. Dezember ab 18 Uhr | Raketen am Himmel, Countdown um Mitternacht, acht Raketen von Mira zum Selberzünden |
@@ -713,6 +716,7 @@ darin.
 | Ein Fest | „„Laternenfest“ mitgefeiert.“ |
 | Der eigene Geburtstag | „Heute hatte ich Geburtstag! Das ganze Dorf hat an mich gedacht.“ |
 | Ein Brief bei Otto | „Einen Brief an Brösel geschrieben.“ |
+| Wettbewerbe: säen, wiegen, Glühwürmchen freilassen | „Beim Kürbiswiegen: 512,3 kg!“ |
 
 **Kapitel.** Zwölf Kapitel schlagen sich nach und nach auf. Ein neues kommt mit Titel, Klang und
 einem Eintrag („Neues Kapitel: Angelglück“) und erzählt im Buch eine kleine Geschichte aus Sicht der
@@ -745,6 +749,78 @@ werden es mehr, stehen die neuesten Einträge darin. Der Spielstand merkt sich d
 frisch beschrieben, sobald man es in die Hand nimmt, und lässt sich dann wie jedes Buch lesen. Ist
 es verloren gegangen, gibt `/pfote tagebuch` ein neues. Wer das Tagebuch von jemand anderem in die
 Hand bekommt, liest den Stand, den es beim Weitergeben hatte.
+
+## Wettbewerbe (Version 1.0)
+
+Zwei Feste im Jahr sind Wettbewerbe zum Mitmachen. Beide stehen in `feste.yml` (Effekt `kuerbis`
+bzw. `gluehwuermchen`) und lassen sich dort verschieben; Saat und Einladung wandern mit.
+`/pfote wettbewerb` zeigt den Stand von beiden.
+
+### Riesenkürbis
+
+| Wann | Was |
+|---|---|
+| ab 1. September | Wilma gibt Samen aus („Ich hab Fragen.“, dann „Riesenkürbisse?“), dazu eine Gießkanne, wenn man keine hat. Wer eine Stadt hat, bekommt außerdem einen Brief von Wilma. |
+| bis 25. Oktober, 9 Uhr | säen und gießen |
+| 25. Oktober, 9 bis 20 Uhr | Kürbiswiegen bei Wilma in der Lindengasse |
+| zwölf Stunden danach | Auswertung; die Briefe kommen mit der nächsten Post |
+
+**Säen.** Mit dem Samen in der Hand oben auf einen Block klicken. Das Beet braucht 3 × 3 Blöcke Wiese,
+Erde oder Acker draußen in der eigenen Stadt und darüber vier Blöcke Platz; Gras und Blumen dürfen
+dort stehen. Pro Jahr wächst ein Kürbis. Ist der Samen verloren gegangen, gibt Wilma einen neuen, und
+eine verlorene Gießkanne ersetzt sie auch.
+
+**Gießen.** Mit der Gießkanne auf den Kürbis klicken, einmal am Spieltag. Freunde und Gäste dürfen
+mitgießen, es zählt aber auch dann nur einmal am Tag. Ohne Gießkanne zeigt ein Klick, wie schwer er
+ist und ob er heute schon Wasser hatte.
+
+**Wachsen.** Der Kürbis legt an jedem gegossenen Tag zu, erst langsam, dann immer schneller und über
+900 kg kaum noch. Wer jeden Tag gießt, bekommt einen Bonus, der bis zum siebten Tag am Stück steigt.
+Ein bisschen Glück ist auch dabei.
+
+| Stufe | ab | So sieht er aus |
+|---|---|---|
+| 1 | dem Säen | ein einzelner Kürbis mit Stiel |
+| 2 | 25 kg | ein Kreuz aus fünf Kürbissen, darauf einer |
+| 3 | 120 kg | 3 × 3 Kürbisse, darauf ein Kreuz |
+| 4 | 350 kg | zwei volle Lagen und oben ein Kreuz: 3 × 3 × 3 Blöcke |
+
+Über die ganze Saison (54 Tage) wird ein Kürbis, der jeden Tag Wasser bekommt, rund 800 kg schwer;
+bei jedem zweiten Tag sind es etwa 150 kg, bei jedem dritten 70 kg. Solange er wächst, lässt er sich
+nicht abbauen, verschieben, sprengen oder anzünden.
+
+**Wiegen.** Am Wiegetag begrüßt Wilma mit „Kürbiswiegen!“, und „Wieg meinen Kürbis!“ wiegt ihn. Ihre
+Helfer holen ihn dafür aus der Stadt ab, und es gibt Kürbiskuchen: ein Stück pro 50 kg, mindestens
+eins, höchstens 16. „Wer liegt vorn?“ nennt den bisher schwersten. Bei gleichem Gewicht liegt vorn,
+wer zuerst gewogen hat. Ein Kürbis, der nicht gewogen wurde, bleibt nach der Auswertung als Deko
+stehen und lässt sich abbauen.
+
+**Preise** (per Brief von Wilma): Platz 1 eine Pokalvitrine, Platz 2 drei Kürbis-Chai, Platz 3
+sechs Kürbiskuchen, alle anderen zwei Kürbiskuchen.
+
+### Glühwürmchen-Nacht
+
+Am 24. Juni von 21 bis 3 Uhr. Zwei Wochen vorher lädt Elio per Brief ein; Glühwürmchen gibt es im
+Juni von 19 bis 4 Uhr. In der Nacht nimmt man an der alten Linde (bis zehn Blöcke vom Stamm) ein
+Glühwürmchen in die Hand und klickt: Es fliegt als Lichtspur hinauf unter das Blätterdach. Wer dabei schleicht,
+lässt alle aus der Hand auf einmal fliegen.
+
+Gezählt wird für alle zusammen:
+
+| Glühwürmchen | Es leuchtet … |
+|---|---|
+| unter 5 | ein paar Lichter unter dem Blätterdach |
+| ab 5 | „Die alte Linde funkelt.“ |
+| ab 15 | „Der ganze Lindenplatz leuchtet.“ |
+| ab 30 | „Bis in die Gasse hinein glitzert es.“ |
+| ab 50 | „Die Lindengasse strahlt wie ein Sternenhimmel!“ |
+
+Jede neue Stufe kündigt sich bei allen in der Gasse mit Titel und Klang an, und Elio nennt in seiner
+Begrüßung den Stand. Nach der Nacht bedankt sich Elio bei allen, die mitgemacht haben, mit zwei
+Bechern Lindenblütentee, bei 50 oder mehr mit zwei Glühwürmchenbüschen.
+
+Ausgewertet wird jeweils zwölf Stunden nach dem Ende (Serverzeit), damit auch Spieler mit einer
+anderen Zeitzone ihr Fest ganz haben. Der Stand liegt in `plugins/Pfotenhain/wettbewerbe.yml`.
 
 ## Für Admins
 
@@ -859,12 +935,14 @@ In `briefe.yml` stehen die Briefe der Figuren (`figuren.<figur>.<anlass>`) und d
 (`bewohner.<charakter>.<anlass>`), jeweils als Liste von Fassungen, aus der eine zufällig gewählt
 wird. Eine Fassung hat bis zu drei `seiten`, optional einen `titel` und optional ein `geschenk`:
 ein Minecraft-Material (`"CAKE"`, `"COOKIE 6"`), `"feuerwerk 8"`, einen Pfotenhain-Gegenstand
-(`"netz"`) oder `dankeschoen` (etwas aus der Dankeschön-Liste des Charakters). Welche Anlässe es
+(`"netz"`, `"kuerbis_chai 3"`), ein Möbel (`"pokalvitrine"`) oder `dankeschoen` (etwas aus der
+Dankeschön-Liste des Charakters). Welche Anlässe es
 gibt und welche Platzhalter gehen, steht oben in der Datei.
 
 In `feste.yml` steht jedes Fest mit `name`, `von` und `bis` (`"MM-TT"` oder `"MM-TT HH:MM"`, auch
-über den Jahreswechsel), `effekt` (`blueten`, `laternen`, `feuerwerk` oder leer) und dem `text` der
-Ankündigung. Ein neues Fest braucht nur einen Eintrag; Briefe dazu heißen `fest.<id>`, Begrüßungen
+über den Jahreswechsel), `effekt` (`blueten`, `laternen`, `feuerwerk`, `kuerbis`, `gluehwuermchen`
+oder leer) und dem `text` der Ankündigung. Die beiden Wettbewerbe finden ihr Fest über den Effekt,
+deshalb gibt es `kuerbis` und `gluehwuermchen` je nur einmal. Ein neues Fest braucht nur einen Eintrag; Briefe dazu heißen `fest.<id>`, Begrüßungen
 `<figur>.gruss.fest.<id>` (siehe [DIALOGE.md](DIALOGE.md)). `/pfote fest test <id>` lässt ein Fest
 zehn Minuten lang laufen. Die Briefe dazu kommen auch beim Ausprobieren nur einmal im Jahr.
 
@@ -986,6 +1064,15 @@ ihr Chunk gerade geladen ist; sonst gilt die letzte Zählung.
 | `/pfote lindengasse bauen [haus]` | Ein Haus der Gasse (oder alle) nach `lindengasse.yml` neu bauen |
 | `/pfote wolkeninsel` | Wer gerade auf welcher Insel ist, mit Aufgabe, Stand und Restzeit |
 | `/pfote wolkeninsel probeflug` | Sofort allein zur Wolkeninsel fliegen, ohne Preis und Tagesgrenze |
+| `/pfote wettbewerb probe` | Ein Probe-Samen, der auch außerhalb der Saat aufgeht; der Kürbis zählt nur für den Probelauf |
+| `/pfote wettbewerb wachsen <tage>` | Den eigenen Riesenkürbis um so viele gegossene Tage wachsen lassen |
+| `/pfote wettbewerb auswerten` | Probeläufe und Wettbewerbe, die schon begonnen haben, sofort auswerten (mit Briefen). Achtung: Ein echter Wettbewerb, der gerade läuft, ist damit für alle vorbei. |
+
+**Wettbewerbe ausprobieren.** `/pfote wettbewerb probe`, den Samen in der eigenen Stadt säen,
+`/pfote wettbewerb wachsen 54`, dann `/pfote fest test kuerbiswiegen` und bei Wilma wiegen lassen.
+Für die Nacht: `/pfote fest test gluehwuermchennacht`, `/pfote item gluehwuermchen 10` und an der
+alten Linde freilassen. `/pfote wettbewerb auswerten` schickt danach die Briefe. Probeläufe zählen nie
+für den echten Wettbewerb und kommen nicht ins Tagebuch.
 
 Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten.
 
@@ -1024,6 +1111,9 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - **Tagebuch:** Es ist ein normales signiertes Buch. Weil Bedrock Bücher selbst aufschlägt, schreibt
   das Plugin es frisch, sobald man es in die Hand nimmt (oder nach `/pfote tagebuch`). Mit echten
   Bedrock-Spielern ausprobiert ist das noch nicht.
+- **Wettbewerbe:** Der Riesenkürbis besteht aus normalen Kürbissen mit einem Fichtenzaun als Stiel,
+  die Lichter der Glühwürmchen-Nacht sind normale Partikel, und Säen, Gießen und Freilassen sind
+  normale Klicks. Mit echten Bedrock-Spielern ausprobiert ist das noch nicht.
 - **Wolkeninsel:** Auch die Inseln sind eine normale Welt mit normalen Blöcken. Buchen geht über das
   Gesprächsformular, Stand und Restzeit stehen in einer normalen Boss-Leiste, und Gretas Federn sind
   leuchtende, liegende Gegenstände mit eigenem Bild. Die Farben des Inselbioms (türkises Wasser, helle

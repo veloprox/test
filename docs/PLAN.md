@@ -616,7 +616,8 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > und Version 0.9 (die Lindengasse mit Wilmas Imkerei, Zaras Schatzkarten, Sashas Atelier und Elios
 > Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt. Jetzt entsteht Version 1.0: Die Wolkeninsel
 > mit Greta, die Möbelsets Hobbyzimmer und Flohmarkt, 16 neue Nachbarn (zusammen 40), Hausbesuche mit
-> Haus-Bewertung und das Tagebuch stehen schon, es folgen Wettbewerbe und der Muster-Designer.
+> Haus-Bewertung, das Tagebuch und die Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht) stehen schon,
+> es folgen der Muster-Designer und der Feinschliff.
 
 ### Der Weg zu 1.0
 
@@ -719,6 +720,14 @@ So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
    der Lindengasse wiegen, Plätze mit Preisen und Briefen. Im Sommer die **Glühwürmchen-Nacht**: Alle
    lassen gefangene Glühwürmchen an der alten Linde frei, und mit jedem Zwischenziel leuchtet die Gasse
    heller.
+   - **Stand:** Umgesetzt als zwei Feste in `feste.yml` (Kürbiswiegen am 25. Oktober, Glühwürmchen-Nacht
+     am 24. Juni). Samen gibt es 54 Tage vorher, Wilma und Elio laden per Brief ein. Der Kürbis wächst
+     aus echten Kürbisblöcken in vier Stufen bis 3 × 3 × 3, mit Bonus für tägliches Gießen; wer nicht
+     täglich gießt, bleibt deutlich kleiner. Ausgewertet wird zwölf Stunden nach dem Fest, damit andere
+     Zeitzonen mitfeiern können. Die Glühwürmchen-Nacht leuchtet in vier Stufen von der Krone bis über
+     die ganze Gasse. Für Admins gibt es einen Probelauf, der nie für den echten Wettbewerb zählt (siehe
+     [STADT.md](STADT.md#wettbewerbe-version-10)). Der „Große Angelpokal“ aus Abschnitt 3.10 bleibt
+     eine Idee für später.
 5. **Muster-Designer** bei Sasha: Einmal-Code, Editor im Browser (eingebauter Webserver), Muster als
    Kartenbild für Rahmen; geteilte Muster erst nach Freigabe durch Admins im Musterbuch.
 6. **Feinschliff:** Melden (Spieler und Muster) mit Übersicht für Admins, Leistung prüfen, Doku,

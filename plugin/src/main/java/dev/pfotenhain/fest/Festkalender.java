@@ -19,7 +19,7 @@ import java.util.Set;
 public final class Festkalender {
 
     /** Effekte, die das Plugin kennt. */
-    public static final Set<String> EFFEKTE = Set.of("", "feuerwerk", "blueten", "laternen");
+    public static final Set<String> EFFEKTE = Set.of("", "feuerwerk", "blueten", "laternen", "kuerbis", "gluehwuermchen");
 
     /** Ein laufendes Fest und das Jahr, in dem es begonnen hat (für „einmal pro Fest“). */
     public record Laufend(Fest fest, int jahr) {

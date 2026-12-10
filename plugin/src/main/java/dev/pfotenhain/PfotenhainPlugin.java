@@ -62,6 +62,7 @@ import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Gemuetlich;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.tagebuch.TagebuchService;
+import dev.pfotenhain.wettbewerb.WettbewerbService;
 import dev.pfotenhain.stadt.StadtSchutz;
 import dev.pfotenhain.stadt.StadtService;
 import dev.pfotenhain.wirtschaft.Eicheln;
@@ -185,6 +186,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private CafeService cafe;
     private MoebelMenue moebelMenue;
     private TagebuchService tagebuch;
+    private WettbewerbService wettbewerbe;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
@@ -416,11 +418,15 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         feste.tagebuch(tagebuch);
         post.tagebuch(tagebuch);
         post.keinBrief(tagebuch::istTagebuch);
+        // Wettbewerbe: Riesenkürbis (Herbst, Samen bei Wilma) und Glühwürmchen-Nacht (Sommer, alte Linde)
+        wettbewerbe = new WettbewerbService(this, staende, staedte, gasse, feste, time, items, dialogs, post, geldbeutel,
+                this::spieltag);
+        wettbewerbe.tagebuch(tagebuch);
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
                 new StadtSchutz(staedte, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b)),
-                gasse, schatz, cafe, insel, tagebuch,
+                gasse, schatz, cafe, insel, tagebuch, wettbewerbe,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 
@@ -446,6 +452,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, projekte, 80L, 4L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, berichte, 100L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, tagebuch, 100L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, wettbewerbe, 120L, 20L));
         moebel.start();
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, moebel, 20L, 2L));
         schatz.start();
@@ -492,6 +499,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (cafe != null) cafe.stop();
         if (post != null) post.stop();
         if (feste != null) feste.stop();
+        if (wettbewerbe != null) wettbewerbe.stop();
         if (staende != null) staende.saveAll();
     }
 
@@ -773,6 +781,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (atelier != null) v.putAll(atelier.platzhalter(p));
         if (cafe != null) v.putAll(cafe.platzhalter(p));
         if (insel != null) v.putAll(insel.platzhalter(p));
+        if (wettbewerbe != null) v.putAll(wettbewerbe.platzhalter(p));
         return v;
     }
 
@@ -976,6 +985,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             case "atelier" -> atelier.aktion(p, arg);
             case "cafe" -> cafe.aktion(p, arg);
             case "insel" -> insel.aktion(p, arg);
+            case "wettbewerb" -> wettbewerbe.aktion(p, arg);
             case "bank" -> bank.aktion(p, arg);
             case "post" -> post.aktion(p, arg);
             case "moebel" -> {
@@ -1156,6 +1166,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public MuseumService museum() {
         return museum;
+    }
+
+    public WettbewerbService wettbewerbe() {
+        return wettbewerbe;
     }
 
     public TagebuchService tagebuch() {

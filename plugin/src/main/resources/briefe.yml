@@ -23,6 +23,14 @@
 #   figuren.<figur>.fest.<fest>  zu einem Fest aus feste.yml (einmal pro Fest und Jahr)
 #   figuren.momo.bestellung      Paket mit Möbeln aus Momos Katalog ({moebel}: „Kirschholzstuhl“ oder
 #                                „4× Kirschholzstuhl“); das Möbel legt das Plugin selbst bei
+#   figuren.wilma.wettbewerb.kuerbis.samen   sobald es Riesenkürbis-Samen gibt ({wiegetag})
+#   figuren.wilma.wettbewerb.kuerbis.1/2/3   nach dem Kürbiswiegen für die ersten drei Plätze,
+#   figuren.wilma.wettbewerb.kuerbis.dabei   … und für alle anderen ({kuerbis_gewicht}, {kuerbis_platz},
+#                                            {kuerbis_teilnehmer})
+#   figuren.elio.wettbewerb.nacht.einladung  14 Tage vor der Glühwürmchen-Nacht ({nacht_tag})
+#   figuren.elio.wettbewerb.nacht            nach der Nacht an alle, die mitgemacht haben, und
+#   figuren.elio.wettbewerb.nacht.hell       … wenn es zusammen 50 oder mehr Glühwürmchen waren
+#                                            ({nacht_anzahl}: eigene, {nacht_gesamt}: alle zusammen)
 #   bewohner.<c>.dank            manchmal nach einem tollen oder guten Geschenk
 #   bewohner.<c>.antwort         Antwort auf einen Brief des Spielers
 #   bewohner.<c>.geburtstag      am Geburtstag des Spielers (ab „Bekannte“)
@@ -35,6 +43,8 @@
 # Platzhalter: {spieler} {npc} {meine_stadt} {stadt} {jahr} {datum} {spruch} {nachbar}
 #              {runden} {runden_sonntag} (wann Otto kommt, aus config.yml: post)
 #              {moebel} (nur in figuren.momo.bestellung), {neue_stadt} (nur in bewohner.<c>.postkarte)
+#              Wettbewerbe: {wiegetag} {kuerbis_gewicht} {kuerbis_platz} {kuerbis_teilnehmer}
+#              {nacht_tag} {nacht_anzahl} {nacht_gesamt} (nur in den Briefen dazu, siehe oben)
 # Die Icons der Dialogschrift ({eichel}, {herz} …) gehen in Büchern nicht.
 
 figuren:
@@ -134,6 +144,61 @@ figuren:
         seiten:
           - "Hallo {spieler} …\n\nheute früh hab ich beim Teekochen an dich gedacht. Du magst doch {getraenk}. Also hab ich gleich einen Becher mehr gemacht. Ganz in Ruhe natürlich."
           - "Wenn du ins Café kommst, sag einfach: das Übliche. Dann weiß ich Bescheid. Auch wenn ich gerade ein bisschen döse.\n\nLiebe Grüße,\nElio"
+    # Glühwürmchen-Nacht (feste.yml, effekt: gluehwuermchen)
+    wettbewerb.nacht.einladung:
+      - titel: "Glühwürmchen-Nacht"
+        seiten:
+          - "Hallo {spieler} …\n\nbald ist Glühwürmchen-Nacht. Am {nacht_tag}, wenn es dunkel wird, an der alten Linde. Ich freu mich schon. Ganz in Ruhe natürlich."
+          - "Fang bis dahin ein paar Glühwürmchen. An warmen Abenden blinken sie im Gras. Heb sie gut auf. In der Nacht lassen wir sie zusammen frei."
+          - "Je mehr wir freilassen, desto heller leuchtet die Gasse. Ich bring Tee mit. Und eine Decke.\n\nLiebe Grüße aus dem Café,\nElio"
+    wettbewerb.nacht:
+      - titel: "Danke für dein Licht"
+        geschenk: "lindenbluetentee 2"
+        seiten:
+          - "Hallo {spieler} …\n\nwas für eine Nacht. {nacht_gesamt} Glühwürmchen haben wir zusammen freigelassen. Von dir waren es {nacht_anzahl}. Ich hab mitgezählt. Langsam, aber genau."
+          - "Die alte Linde hat geleuchtet, und ich hab ganz lange nur geschaut. Danke dafür. Zwei Becher Lindenblütentee liegen bei.\n\nLiebe Grüße,\nElio"
+      - titel: "Die Linde leuchtet noch"
+        geschenk: "lindenbluetentee 2"
+        seiten:
+          - "Hallo {spieler} …\n\nheute früh hab ich in die alte Linde geschaut. Ein paar Glühwürmchen sitzen noch drin. Sie mögen es da. Ich auch."
+          - "Zusammen waren es {nacht_gesamt}, von dir {nacht_anzahl}. Danke, dass du dabei warst. Der Tee ist aus Lindenblüten. Passt, finde ich.\n\nLiebe Grüße,\nElio"
+    wettbewerb.nacht.hell:
+      - titel: "Wie ein Sternenhimmel"
+        geschenk: "FIREFLY_BUSH 2"
+        seiten:
+          - "Hallo {spieler} …\n\n{nacht_gesamt} Glühwürmchen! Die ganze Gasse hat gestrahlt wie ein Sternenhimmel. Von dir waren es {nacht_anzahl}. Ich hab mitgezählt. Langsam, aber genau."
+          - "Hier sind zwei Glühwürmchenbüsche für deine Stadt. Dann leuchtet es bei dir auch ein bisschen. Danke, dass du dabei warst.\n\nLiebe Grüße,\nElio"
+  # Wilmas Kürbiswiegen (feste.yml, effekt: kuerbis)
+  wilma:
+    wettbewerb.kuerbis.samen:
+      - titel: "Riesenkürbis-Samen"
+        seiten:
+          - "Hallo {spieler}.\n\nDie Samen sind da. Riesenkürbisse. Hol dir einen bei mir in der Lindengasse. Eine Gießkanne gibt's dazu."
+          - "Säen, jeden Tag gießen, am {wiegetag} wiegen. Wer keinen Tag auslässt, gewinnt. Meistens.\n\nWilma\n\nPS: Die Bienen sind auch gespannt."
+    wettbewerb.kuerbis.1:
+      - titel: "Erster Platz!"
+        geschenk: "pokalvitrine"
+        seiten:
+          - "Hallo {spieler}.\n\nAbgerechnet. Dein Kürbis: {kuerbis_gewicht}. Der dickste von allen {kuerbis_teilnehmer}. Erster Platz. Ich hab dreimal nachgewogen."
+          - "Dafür gibt's eine Pokalvitrine. Stell sie auf, wo alle sie sehen. Ehrlich verdient.\n\nWilma\n\nPS: Die Bienen haben gejubelt. Leise."
+    wettbewerb.kuerbis.2:
+      - titel: "Zweiter Platz!"
+        geschenk: "kuerbis_chai 3"
+        seiten:
+          - "Hallo {spieler}.\n\nAbgerechnet. Dein Kürbis: {kuerbis_gewicht}. Platz 2 von {kuerbis_teilnehmer}. Knapp. Sehr knapp. Ich hab's gesehen."
+          - "Dafür gibt's Kürbis-Chai aus dem Café. Elio hat ihn ganz langsam gemacht. Trink ihn warm. Und nächstes Jahr: noch mehr gießen.\n\nWilma"
+    wettbewerb.kuerbis.3:
+      - titel: "Dritter Platz!"
+        geschenk: "PUMPKIN_PIE 6"
+        seiten:
+          - "Hallo {spieler}.\n\nAbgerechnet. Dein Kürbis: {kuerbis_gewicht}. Platz 3 von {kuerbis_teilnehmer}. Auf dem Treppchen. Gut gemacht."
+          - "Dafür gibt's Kürbiskuchen. Sechs Stück. Aus Kürbissen, die nicht gewonnen haben. Die schmecken trotzdem.\n\nWilma"
+    wettbewerb.kuerbis.dabei:
+      - titel: "Danke fürs Mitmachen"
+        geschenk: "PUMPKIN_PIE 2"
+        seiten:
+          - "Hallo {spieler}.\n\nAbgerechnet. Dein Kürbis: {kuerbis_gewicht}. Platz {kuerbis_platz} von {kuerbis_teilnehmer}. Mitgemacht ist mitgemacht. Das zählt."
+          - "Zwei Stück Kürbiskuchen liegen bei. Nächstes Jahr: jeden Tag gießen. Auch sonntags. Kürbisse kennen kein Wochenende.\n\nWilma"
   # Greta schreibt nach der ersten geschafften Aufgabe auf der Wolkeninsel ({insel}: ihr Name)
   greta:
     ausflug:

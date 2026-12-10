@@ -1000,6 +1000,36 @@ def draw_misc():
     s.rect(8, 3, 11, 4, c("#8a94a6"))
     s.set(10, 5, c("#8a94a6"), keep=True)
     out["bauschild"] = s
+
+    # Riesenkürbis-Samen: Tütchen aus Packpapier mit Kürbis-Aufdruck
+    s = Sprite()
+    papier, falz = c("#ead7ae"), c("#cfb184")
+    s.rect(3, 3, 11, 14, papier)
+    s.rect(3, 2, 11, 3, falz)
+    s.dots([(x, 1) for x in range(3, 12, 2)], falz, keep=False)
+    s.ellipse(7.5, 9.5, 3.6, 3.0, c("#e8862a"))
+    s.line(7, 7, 7, 11, c("#c4661c"), keep=True)
+    s.line(5, 8, 5, 10, c("#d0701f"), keep=True)
+    s.line(9, 8, 9, 10, c("#d0701f"), keep=True)
+    s.dots([(7, 4), (7, 5)], c("#4f8a3a"))
+    s.set(8, 5, c("#6aa84a"), keep=True)
+    s.line(4, 13, 10, 13, c("#b8956a"), keep=True)
+    out["riesenkuerbis_samen"] = s
+
+    # Gießkanne: türkis, Bügel oben, lange Tülle mit Brause
+    s = Sprite()
+    kanne = c("#3f9e9a")
+    s.rect(2, 7, 9, 14, kanne)
+    s.line(2, 6, 9, 6, light(kanne, 0.25))
+    buegel = dark(kanne, 0.15)
+    s.line(3, 2, 3, 5, buegel)
+    s.line(4, 1, 7, 1, buegel)
+    s.line(8, 2, 8, 5, buegel)
+    s.line(10, 12, 13, 6, kanne)
+    s.line(10, 13, 13, 7, kanne)
+    s.rect(12, 4, 14, 5, dark(kanne, 0.25))
+    s.line(4, 8, 4, 12, light(kanne, 0.35), keep=True)
+    out["giesskanne"] = s
     return {k: finish(v, shade=k != "netz") for k, v in out.items()}
 
 

@@ -122,6 +122,8 @@ ohnehin kommt.
 | `{insel_preis}`, `{insel_minuten}`, `{insel_pro_tag}` | „800“, „25“, „einmal am Tag“ (Gretas Fahrten, aus `config.yml`: `wolkeninsel`) |
 | `{sekunden}`, `{mitflieger}` | „30“, „Mia und Jo“ (bis zum Abflug; wer sonst schon im Korb sitzt, sonst „den Sandsäcken“) |
 | `{insel_name}`, `{aufgabe_menge}`, `{aufgabe_stand}`, `{insel_rest}` | „Federleicht“, „8 Federn“, „3 von 8“, „12 Minuten“ (der laufende Ausflug) |
+| `{wiegetag}`, `{samen_ab}` | „25. Oktober“, „1. September“ (das nächste oder heutige Kürbiswiegen und ab wann es Samen dafür gibt) |
+| `{nacht_tag}`, `{nacht_gesamt}` | „24. Juni“, „37“ (die nächste oder laufende Glühwürmchen-Nacht; wie viele Glühwürmchen schon in der alten Linde sind, außerhalb der Nacht 0) |
 
 Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 
@@ -145,6 +147,8 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{pfoten}`, `{baeume}`, `{blumen}`, `{treibgut}`, `{bauwerke}` | `mira.bericht.*` nach `stadt:bericht`: Miras letzter Stadtbericht der eigenen Stadt, z. B. „4“, „183“, „131“, „0“, „2“ |
 | `{honig_dabei}` | `wilma.bestellung.zuwenig` nach `imkerei:liefern`: „2 Gläser“ (so viele passende hat man dabei) |
 | `{inselgeschenk}` | `greta.insel.geschafft`: „1.500 Eicheln und einen Bambussessel“ (Gretas Dank) |
+| `{kuerbis_gewicht}`, `{kuerbis_platz}`, `{kuerbis_teilnehmer}` | `wilma.kuerbis.gewogen*` nach `wettbewerb:wiegen`: „512,3 kg“, „2“, „7“ (bisheriger Platz und wie viele schon gewogen sind) |
+| `{kuerbis_erster}`, `{kuerbis_bestwert}` | `wilma.kuerbis.stand` nach `wettbewerb:stand`: wer vorn liegt und mit wie viel, z. B. „Lena“, „612,0 kg“ |
 
 **Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
 `{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
@@ -205,6 +209,9 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `insel:start` | Bucht einen Platz im Ballon und zahlt `{insel_preis}`; weiter zu `greta.flug.los` (erste Buchung, Greta wartet `{sekunden}`) oder `.mit` (zu `{mitflieger}` in den Korb). Sonst zu `.aus` (abgeschaltet), `.schon` (schon gebucht oder unterwegs), `.heute` (heute schon geflogen), `.voll` (vier im Korb), `.inseln` (alle Inseln besucht) oder `.geld` |
 | `insel:aufgabe` | Auf der Insel: weiter zu `greta.insel.aufgabe.federn`, `.fische` oder `.insekten` (mit `{aufgabe_stand}`), ist sie geschafft, zu `.geschafft` |
 | `insel:heim` | Beendet das Gespräch und fliegt heim in die Lindengasse; die anderen der Gruppe bleiben |
+| `wettbewerb:samen` | Gibt Riesenkürbis-Samen und, falls nötig, eine Gießkanne; gilt das Gespräch als fertig, steht `weiter` auf `wilma.kuerbis.samen`. Sonst weiter zu `wilma.kuerbis.spaeter` (keine Saatzeit), `.keinfest` (kein Kürbiswiegen in `feste.yml`), `.keinestadt`, `.schon` (Samen oder Kürbis schon da), `.kanne` (neue Gießkanne) oder am Wiegetag zu `wilma.gruss.fest.kuerbiswiegen` |
+| `wettbewerb:wiegen` | Am Wiegetag: wiegt den eigenen Kürbis, holt ihn ab und gibt Kuchen; weiter zu `wilma.kuerbis.gewogen` (`.klein` unter 50 kg, `.riesig` ab 400 kg), `.gewogen.schon`, `.keiner`, `.zuspaet` (schon ausgewertet) oder `.spaeter` |
+| `wettbewerb:stand` | Weiter zu `wilma.kuerbis.stand` (`{kuerbis_erster}`, `{kuerbis_bestwert}`) oder `.stand.leer` |
 | `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` (auch Möbel: `item:kirsch_stuhl`) |
 | `eicheln:<anzahl>` | Gibt Eicheln |
 

@@ -43,6 +43,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     insel/              die Wolkeninsel: Inselplan (32 Inseln, reine Rechnung), Welt-Generator mit
                         Wolkenmeer, Gretas Ausflüge (Buchen, Flug, Aufgabe, Federn, Dank, Heimflug)
     tagebuch/           das Tagebuch: Erlebnisse, Kapitel, Seitenaufbau (reine Rechnung) und das Buch
+    wettbewerb/         Riesenkürbis (Wachstum, Form, Rangliste) und Glühwürmchen-Nacht (Stufen,
+                        Lichter) als reine Rechnung; Säen, Gießen, Wiegen, Freilassen, Briefe
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
     natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
@@ -239,6 +241,10 @@ der Golden-Test fehl.
   Namen und 250 Einträgen; dann bleiben die neuesten. Jedes Kapitel passt auf eine Seite, schlägt sich
   bei seinem Ziel auf und nur einmal, Fortschritt und Bedingungen stimmen, Einträge und Kapitel
   überstehen Speichern und Laden.
+- **Wettbewerbe**: Wer jeden Tag gießt, bekommt einen Kürbis von rund 800 kg und deutlich mehr als bei
+  jedem zweiten Tag; jede Stufe enthält die kleinere, passt aufs 3 × 3-Beet und hat den Stiel oben
+  drauf. Rangliste bei Gleichstand nach Uhrzeit, Saat und Wiegetag über den Jahreswechsel, Auswertung
+  erst nach dem Nachlauf, die Lichter der Glühwürmchen-Nacht bleiben in Krone, Platz und Gasse.
 - **Anwesenheit**: Zara kommt an genau zwei Tagen pro Woche, nie an zwei Tagen hintereinander, die
   Tage wechseln, und die Schilder sagen, wann sie wiederkommt. Elio döst von 13 bis halb drei.
 - **Imkerei**: Blüten nach Farbe, die Sorte nach der Hauptfarbe, mehr Blüten mehr Kraft, Ertrag nach

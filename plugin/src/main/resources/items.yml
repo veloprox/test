@@ -87,6 +87,11 @@ kram:
     genus: f
     preis: 0
     text: "Nimm sie in die Hand und sprich gute Bekannte aus der Nachbarschaft an. Dann gibt es Besuch bei dir zu Hause!"
+  riesenkuerbis_samen:
+    name: Riesenkürbis-Samen
+    genus: m
+    preis: 0
+    text: "Von Wilma. Säe ihn oben auf freie Wiese in deiner Stadt (3 × 3 Blöcke, darüber vier Blöcke Platz)."
 
 werkzeug:
   netz:
@@ -101,6 +106,12 @@ werkzeug:
     preis: 0
     stapel: 1
     text: "Von Bruno. Damit steckst du in deiner Stadt eine Baustelle ab."
+  giesskanne:
+    name: Gießkanne
+    genus: f
+    preis: 0
+    stapel: 1
+    text: "Von Wilma. Einmal am Tag den Riesenkürbis gießen, am besten jeden Tag. Klappt auch bei Kürbissen von Freunden."
 
 # Leckereien aus der Lindengasse. Nachbarn freuen sich darüber immer ein bisschen mehr.
 essen:

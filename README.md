@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.0 (in Arbeit): Wolkeninsel, neue Nachbarn, Hausbesuche und Tagebuch
+### Version 1.0 (in Arbeit): Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch und Wettbewerbe
 
 ![Zwei Wolkeninseln: Strand, Palmen, Blütenbaum, türkise Lagune mit Steg und Gretas Ballon](docs/bilder/wolkeninsel.png)
 
@@ -24,6 +24,8 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Zwei neue Möbelsets bei Momo** | Hobbyzimmer (Staffelei, Nähmaschine, Wollkorb, Werkbank, Mikroskop, Schachtisch, Hantelständer, Pokalvitrine) und Flohmarkt (Sitzsack, Schaukelstuhl, Grammophon, Frisierkommode, Mondlampe, Aquarium, Schlagzeug, Kaugummiautomat). Das Grammophon spielt einen kleinen Walzer, das Schlagzeug einen Trommelwirbel, und unter dem Mikroskop liegt jedes Mal etwas anderes. Zusammen sind es jetzt 70 Möbel in 13 Sets. |
 | **Hausbesuche** | Mit einer Einladungskarte (drei Stück für 150 Eicheln bei Kiko) lädst du Nachbarn ein, mit denen du befreundet bist. Sie spazieren zu deinem Haus, klopfen an und schauen sich drinnen jedes Zimmer an, über die Leiter auch Dachboden und Keller. Dann sagen sie in ihrem eigenen Ton, was ihnen am besten gefallen hat und was noch fehlt, und geben 1 bis 5 Pfoten. Bewertet werden Menge, Vielfalt, Stil (Möbel aus einem Set, umgestaltete Wände), Licht und Pflanzen in jedem Zimmer; leere Zimmer zählen mit. Steht das Lieblingsmöbel des Gastes im Haus oder viel aus einem Lieblingsset des Gastes, gibt es eine Pfote mehr. Ein Besuch am Tag, und jeder bringt Freundschaftspunkte. |
 | **Tagebuch** | Jede Gründer:in bekommt ein Tagebuch, das sich selbst schreibt: neue Fische und Insekten, Rekorde, neue Nachbarn und Freundschaften, Hausbesuche, Ballonfahrten, Feste, der eigene Geburtstag und geschriebene Briefe, jeweils mit Datum. Zwölf Kapitel wie „Angelglück“, „Gute Nachbarschaft“ oder „Über den Wolken“ schlagen sich auf, wenn man genug erlebt hat, und erzählen dann eine kleine Geschichte. Das Inhaltsverzeichnis zeigt, wie weit man bei den übrigen ist. Es ist ein echtes Buch, das bei jeder Neuigkeit frisch beschrieben wird; `/pfote tagebuch` schlägt es auf. |
+| **Riesenkürbis** | Ab dem 1. September gibt Wilma Riesenkürbis-Samen und eine Gießkanne aus. Gesät wird auf 3 × 3 Blöcken Wiese in der eigenen Stadt, gegossen einmal am Tag, auch von Freunden. Wer keinen Tag auslässt, bekommt einen Bonus. Der Kürbis wächst sichtbar in vier Stufen bis auf 3 × 3 × 3 Blöcke und wird so rund 800 kg schwer, bei jedem zweiten Tag etwa 150 kg. Am 25. Oktober ist Kürbiswiegen bei Wilma; danach kommen Briefe mit Platz und Preis (Pokalvitrine, Kürbis-Chai oder Kürbiskuchen). |
+| **Glühwürmchen-Nacht** | Am 24. Juni lassen alle zusammen ihre gefangenen Glühwürmchen an der alten Linde in der Lindengasse frei. Bei 5, 15, 30 und 50 Glühwürmchen leuchtet es jeweils heller: erst rings um die Linde, dann der Platz, dann die ganze Gasse wie ein Sternenhimmel. Elio lädt zwei Wochen vorher per Brief ein und bedankt sich danach mit Tee, bei einer strahlenden Nacht mit Glühwürmchenbüschen. `/pfote wettbewerb` zeigt bei beiden den Stand. |
 | **16 neue Nachbarn** | Zwei mehr für jeden der acht Charaktere, zusammen 40: vom Murmeltier Mümmel, das im Schlafanzug durch die Stadt schlurft, bis zum Chamäleon Kringel, dessen Augen in zwei Richtungen schauen. Ihre Lieblingsmöbel stammen aus den neuen Sets, etwa Samts Grammophon, Konfettis Schlagzeug oder Schnüffels Mikroskop, und auch dort darf jeder Musik machen und durchs Mikroskop schauen. Sasha malt die Neuen genauso gern. |
 
 ![Die 40 Nachbarn nach Charakter, von vorn und von hinten](docs/bilder/nachbarn.png)
@@ -49,8 +51,7 @@ Die neuen Nachbarn:
 | ![](docs/bilder/schnueffel.png) | **Schnüffel**, Ameisenbär | neugierig, im Laborkittel mit Kopflupe |
 | ![](docs/bilder/kringel.png) | **Kringel**, Chamäleon | neugierig, mit Kamera und Ringelschwanz |
 
-Der Muster-Designer, Wettbewerbe und das Tagebuch folgen mit Version 1.0 (siehe
-[docs/PLAN.md](docs/PLAN.md)).
+Der Muster-Designer folgt mit Version 1.0 (siehe [docs/PLAN.md](docs/PLAN.md)).
 
 ### Version 0.9: Lindengasse
 
@@ -287,6 +288,7 @@ eine eigene Stadt an.
 | `/pfote geburtstag TT.MM.` | alle | Deinen Geburtstag eintragen (einmal; ohne Datum: zeigt ihn) |
 | `/pfote katalog` | alle | Dein Möbelkatalog: alles nachbestellen, was du schon kennst |
 | `/pfote tagebuch` | alle | Dein Tagebuch aufschlagen (ist es weg, gibt es ein neues) |
+| `/pfote wettbewerb` | alle | Riesenkürbis und Glühwürmchen-Nacht: Termine, dein Kürbis und wer vorn liegt |
 | `/pfote stadt mappe` · `projekte` · `charta` · `bericht` · `bauwerke` | alle | Stadtmappe, Baukatalog, Stadt-Charta, Stadtbericht oder die fertigen Bauwerke der Stadt, in der du stehst (sonst deiner) |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
@@ -297,6 +299,7 @@ eine eigene Stadt an.
 | `/pfote bewohner liste` · `einziehen [id]` · `ausziehen <id>` · `umzug <id>` | Admin | Alle Nachbarn; jemanden (bestimmten) in die Stadt ziehen lassen, in der du stehst; ausziehen lassen (das Häuschen wird abgerissen, ohne Abschiedsbrief); jemanden die Gründer:in gleich nach einem Umzug fragen lassen (ohne ihr Ja zieht niemand aus) |
 | `/pfote post zustellen` · `briefkasten` | Admin | Alle Briefe, die unterwegs sind, sofort zustellen; den eigenen Briefkasten von überall öffnen |
 | `/pfote fest test <id>` | Admin | Ein Fest zehn Minuten lang ausprobieren (Briefe dazu einmal im Jahr) |
+| `/pfote wettbewerb probe` · `wachsen <tage>` · `auswerten` | Admin | Probelauf: ein Samen, der auch außerhalb der Saat aufgeht; den eigenen Kürbis um so viele gegossene Tage wachsen lassen; Wettbewerbe und Probeläufe gleich auswerten (mit Briefen). Wiegen und Freilassen gehen in der Probe mit `/pfote fest test kuerbiswiegen` bzw. `gluehwuermchennacht`; nichts davon zählt für den echten Wettbewerb |
 | `/pfote geburtstag TT.MM. <Spieler>` | Admin | Den Geburtstag von jemandem setzen oder ändern |
 | `/pfote haus stufe <1–8>` · `fertig` · `rein` | Admin | Das Haus der Stadt, in der du stehst, sofort auf eine Stufe bringen; Brunos Baustelle fertig bauen; hineingehen |
 | `/pfote stadt bauen` · `zaehlen` · `treibgut` · `tafel` · `regel <id>` | Admin | In der Stadt, in der du stehst: Baustelle sofort fertig bauen; Mira nachzählen lassen; Treibgut anspülen; Stadttafel aufstellen; eine Charta-Regel sofort gelten lassen |
@@ -362,8 +365,8 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   da ist, Honig und Wilmas Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe),
   Porträts, Elios Karte, Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn,
   Inseltiere, Aufgaben), die Haus-Bewertung samt Wegen durch die Zimmer, das Tagebuch (Kapitel und
-  Seiten) und der Abgleich der Dateien
-  bei Updates (323 Tests). Wie die 15 Bauwerke, die
+  Seiten), die Wettbewerbe (Wachstum, Kürbisform, Rangliste, Termine, Lichter der Glühwürmchen-Nacht)
+  und der Abgleich der Dateien bei Updates (331 Tests). Wie die 15 Bauwerke, die
   70 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
@@ -404,6 +407,11 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   erst ab 1.0. Ins Buch passen 50 Seiten; werden es mehr, stehen die neuesten Einträge darin (der
   Spielstand merkt sich 250). Auf Bedrock wird das Buch frisch beschrieben, sobald man es in die Hand
   nimmt; mit Bedrock-Spielern ist das noch nicht ausprobiert.
+- Wettbewerbe: Ausgewertet wird zwölf Stunden nach dem Ende des Fests (Serverzeit), damit auch
+  Spieler in anderen Zeitzonen ihr Fest haben; wer erst danach zur Waage kommt, ist zu spät. Ein
+  Riesenkürbis, der nicht gewogen wurde, bleibt als Deko stehen. Die Lichter der Glühwürmchen-Nacht
+  sind Partikel, die Glühwürmchen fliegen nicht als Tiere herum. Säen, Gießen, Wiegen und Freilassen
+  sind mit echten Spielern noch nicht ausprobiert.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

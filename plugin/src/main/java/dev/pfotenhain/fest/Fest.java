@@ -14,7 +14,8 @@ import java.time.MonthDay;
  * @param vonZeit Uhrzeit am ersten Tag
  * @param bisTag  Tag, an dem das Fest endet
  * @param bisZeit Uhrzeit, zu der es endet (ausschließlich)
- * @param effekt  was dazu passiert: {@code feuerwerk}, {@code blueten}, {@code laternen} oder leer
+ * @param effekt  was dazu passiert: {@code feuerwerk}, {@code blueten}, {@code laternen}, {@code kuerbis}
+ *                (Kürbiswiegen), {@code gluehwuermchen} (Glühwürmchen-Nacht) oder leer
  * @param text    ein Satz, der zu Beginn im Chat erscheint (oder leer)
  */
 public record Fest(String id, String name, MonthDay vonTag, LocalTime vonZeit, MonthDay bisTag, LocalTime bisZeit,

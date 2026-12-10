@@ -70,12 +70,14 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
@@ -133,6 +135,8 @@ public final class PostService implements Listener, Runnable {
     private final NamespacedKey briefKey;
     private final Map<UUID, Postfach> faecher = new HashMap<>();
     private final Map<UUID, Entwurf> entwuerfe = new HashMap<>();
+    /** Fehlende Vorlagen, die schon im Log stehen (damit es nicht bei jedem Versuch wieder kommt). */
+    private final Set<String> fehlendGemeldet = new HashSet<>();
 
     /**
      * @param uhr        jetzt (Zeitzone des Servers)
@@ -384,6 +388,26 @@ public final class PostService implements Listener, Runnable {
         BriefVorlagen.Vorlage v = vorlagen.figur("mira", anlass, ThreadLocalRandom.current()).orElseThrow();
         String name = figurName.apply("mira");
         return einwerfen(spieler, brief(v, name, werte(spieler, spielerName, name, null, uhr.get().getYear()), null, jetzt()));
+    }
+
+    /**
+     * Ein Brief einer Figur (Vorlage {@code figuren.<figur>.<anlass>}) an jemanden, der nicht online sein
+     * muss, z. B. nach einem Wettbewerb. Kommt mit der nächsten Runde.
+     *
+     * @param extra weitere Platzhalter
+     * @return false, wenn die Post aus ist, die Vorlage fehlt oder der Briefkasten voll ist
+     */
+    public boolean figurBrief(UUID an, String name, String figur, String anlass, Map<String, String> extra) {
+        if (!aktiv) return false;
+        Optional<BriefVorlagen.Vorlage> v = vorlagen.figur(figur, anlass, ThreadLocalRandom.current());
+        if (v.isEmpty()) {
+            if (fehlendGemeldet.add(figur + "." + anlass)) log.warning("briefe.yml: figuren." + figur + "." + anlass + " fehlt");
+            return false;
+        }
+        String von = figurName.apply(figur);
+        Map<String, String> w = werte(an, name, von, null, uhr.get().getYear());
+        w.putAll(extra);
+        return einwerfen(an, brief(v.get(), von, w, null, zustellung.naechste(uhr.get()).toInstant()));
     }
 
     /** Nach dem Gründen: Mira schreibt gleich (der Brief liegt schon im neuen Briefkasten). */

@@ -77,7 +77,17 @@ public final class Platzhalter {
             Map.entry("aufgabe_menge", "14 Insekten"),
             Map.entry("aufgabe_stand", "14 von 14"),
             Map.entry("insel_rest", "120 Minuten"),
-            Map.entry("inselgeschenk", "12.345 Eicheln und ein Wolkenwolkenwolkenmobile"));
+            Map.entry("inselgeschenk", "12.345 Eicheln und ein Wolkenwolkenwolkenmobile"),
+            // Wettbewerbe: Riesenkürbis bei Wilma, Glühwürmchen-Nacht bei Elio
+            Map.entry("wiegetag", "30. September"),
+            Map.entry("samen_ab", "30. September"),
+            Map.entry("kuerbis_gewicht", "1.234,5 kg"),
+            Map.entry("kuerbis_platz", "123"),
+            Map.entry("kuerbis_teilnehmer", "123"),
+            Map.entry("kuerbis_erster", "Wwwwwwwwwwwwwwww"),
+            Map.entry("kuerbis_bestwert", "1.234,5 kg"),
+            Map.entry("nacht_tag", "30. September"),
+            Map.entry("nacht_gesamt", "12345"));
 
     private Platzhalter() {
     }

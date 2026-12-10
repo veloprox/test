@@ -489,6 +489,20 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:giesskanne",
+        "bedrock_identifier": "pfotenhain:giesskanne",
+        "display_name": "Gießkanne",
+        "bedrock_options": {
+          "icon": "pfotenhain.giesskanne",
+          "allow_offhand": true,
+          "display_handheld": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:glasfluegelfalter",
         "bedrock_identifier": "pfotenhain:glasfluegelfalter",
         "display_name": "Glasflügelfalter",
@@ -1289,6 +1303,20 @@
         "display_name": "Qualle",
         "bedrock_options": {
           "icon": "pfotenhain.qualle",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:riesenkuerbis_samen",
+        "bedrock_identifier": "pfotenhain:riesenkuerbis_samen",
+        "display_name": "Riesenkürbis-Samen",
+        "bedrock_options": {
+          "icon": "pfotenhain.riesenkuerbis_samen",
           "allow_offhand": true,
           "display_handheld": false
         },

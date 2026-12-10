@@ -66,6 +66,7 @@ class DialogContentTest {
     private static final Set<String> ATELIER = Set.of("portraet");
     private static final Set<String> CAFE = Set.of("fragen", "karte", "ueblich", "empfehlung");
     private static final Set<String> INSEL = Set.of("start", "aufgabe", "heim");
+    private static final Set<String> WETTBEWERB = Set.of("samen", "wiegen", "stand");
     /** Gespräche, die jeder Charakter braucht, weil das Plugin sie startet oder dorthin weiterleitet. */
     private static final List<String> BEWOHNER_PFLICHT = List.of("kennenlernen", "gruss", "fragen", "fragen.noch",
             "tschuess", "schlaf", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
@@ -418,6 +419,7 @@ class DialogContentTest {
             case "atelier" -> ATELIER.contains(arg);
             case "cafe" -> CAFE.contains(arg);
             case "insel" -> INSEL.contains(arg);
+            case "wettbewerb" -> WETTBEWERB.contains(arg);
             case "item" -> {
                 String[] a = arg.split("\\s+");
                 yield catalog.item(a[0]).isPresent() && (a.length == 1 || (a.length == 2 && a[1].matches("[1-9][0-9]?")));

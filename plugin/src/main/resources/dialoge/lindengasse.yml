@@ -15,6 +15,8 @@
 #           cafe:empfehlung (springt zu elio.empfehlung.<jahreszeit>). Döst Elio inzwischen, geht es
 #           bei karte und ueblich zu elio.gruss.schlaf.
 # Platzhalter: {lieblingsgetraenk} (mit Artikel, z. B. „einen Lindenblütentee“), {stempelkarte}
+# Glühwürmchen-Nacht (feste.yml, effekt: gluehwuermchen): elio.gruss.fest.gluehwuermchennacht erklärt das
+# Freilassen an der alten Linde; {nacht_gesamt} = so viele sind schon in der Krone.
 
 elio.kennenlernen:
   sprecher: elio
@@ -126,6 +128,22 @@ elio.gruss.fest.neujahr:
     - "Ein neues Jahr. Ich hab mir vorgenommen, mir nichts vorzunehmen. Das klappt bei mir jedes Jahr am besten. {stern}"
   danach: elio.fragen
 
+elio.gruss.fest.gluehwuermchennacht:
+  sprecher: elio
+  seiten:
+    - "Glühwürmchen-Nacht … Meine Lieblingsnacht im ganzen Jahr. Heute schaut man nach oben. Ganz in Ruhe. {stern}"
+    - "Hast du Glühwürmchen gefangen? Bring sie zur alten Linde. Nimm eins in die Hand, Rechtsklick, und es fliegt hinauf in die Krone."
+    - "Wer dabei schleicht, lässt alle auf einmal fliegen. Je mehr wir zusammen freilassen, desto heller wird die Gasse."
+    - "Gezählt hab ich bisher: {nacht_gesamt}. Langsam, aber genau. Es wird ganz langsam heller. Wie bei allem Guten."
+  danach: elio.fragen
+
+elio.gruss.fest.gluehwuermchennacht.2:
+  sprecher: elio
+  seiten:
+    - "Schau mal nach oben, {spieler}. Glühwürmchen in der alten Linde bisher: {nacht_gesamt}. Jedes leuchtet für sich. Und zusammen für alle."
+    - "Hast du noch welche? An der Linde in die Hand nehmen, Rechtsklick. Mit Schleichen alle auf einmal. Ganz in Ruhe."
+  danach: elio.fragen
+
 elio.gruss.schlaf:
   sprecher: elio
   seiten:
@@ -215,6 +233,15 @@ elio.tschuess:
 #           wilma.bestellung.schon, wenn diese Woche schon geliefert ist), imkerei:liefern (nimmt die
 #           Gläser und zahlt; springt zu wilma.bestellung.danke, bei der dritten Lieferung zu .dank
 #           mit Wabenlampe, sonst zu .fehlt, .zuwenig mit {honig_dabei} oder .schon)
+# Riesenkürbis (feste.yml, effekt: kuerbis; Samen gibt es 54 Tage vorher):
+#   wettbewerb:samen  gibt Samen und Gießkanne; springt sonst zu wilma.kuerbis.spaeter (keine Saatzeit),
+#                     .keinfest (kein Kürbiswiegen im Kalender), .keinestadt, .schon, .kanne (neue
+#                     Gießkanne) oder am Wiegetag zu wilma.gruss.fest.kuerbiswiegen
+#   wettbewerb:wiegen wiegt und gibt Kuchen; springt zu wilma.kuerbis.gewogen (.klein unter 50 kg,
+#                     .riesig ab 400 kg), .gewogen.schon, .keiner, .zuspaet oder .spaeter
+#   wettbewerb:stand  springt zu wilma.kuerbis.stand oder .stand.leer
+# Platzhalter: {wiegetag} {samen_ab} {kuerbis_gewicht} {kuerbis_platz} {kuerbis_teilnehmer}
+#              {kuerbis_erster} {kuerbis_bestwert}
 
 wilma.kennenlernen:
   sprecher: wilma
@@ -290,6 +317,38 @@ wilma.gruss.fest.geschenketag:
     - "Geschenketag. Honig ist das beste Geschenk. Hält ewig. Klebt überall. Wie Freundschaft."
   danach: wilma.fragen
 
+wilma.gruss.fest.kuerbiswiegen:
+  sprecher: wilma
+  seiten:
+    - text: "Kürbiswiegen! Mein Lieblingstag. Die Waage ist geölt. Ich auch. Also: gekämmt. Hast du einen Kürbis?"
+      auswahl:
+        - text: "Wieg meinen Kürbis!"
+          aktion: wettbewerb:wiegen
+          weiter: wilma.tschuess
+        - text: "Wer liegt vorn?"
+          aktion: wettbewerb:stand
+          weiter: wilma.tschuess
+        - text: "Was gibt's sonst?"
+          weiter: wilma.fragen
+        - text: "Nur schauen."
+          weiter: wilma.tschuess
+
+wilma.gruss.fest.kuerbiswiegen.2:
+  sprecher: wilma
+  seiten:
+    - text: "Heute wird gewogen. Sag Bescheid, dann holen meine Helfer deinen Kürbis. Ganz vorsichtig. Meistens."
+      auswahl:
+        - text: "Wieg meinen Kürbis!"
+          aktion: wettbewerb:wiegen
+          weiter: wilma.tschuess
+        - text: "Wer liegt vorn?"
+          aktion: wettbewerb:stand
+          weiter: wilma.tschuess
+        - text: "Was gibt's sonst?"
+          weiter: wilma.fragen
+        - text: "Nur schauen."
+          weiter: wilma.tschuess
+
 wilma.fragen:
   sprecher: wilma
   seiten:
@@ -300,9 +359,22 @@ wilma.fragen:
           weiter: wilma.bestellung
         - text: "Zeig mir den Laden."
           aktion: laden:kaufen wilma
+        - text: "Ich hab Fragen."
+          weiter: wilma.erzaehlen
+        - text: "Nichts, danke."
+          weiter: wilma.tschuess
+
+wilma.erzaehlen:
+  sprecher: wilma
+  seiten:
+    - text: "Fragen. Gut. Aber kurz."
+      auswahl:
         - text: "Wie geht Imkern?"
           weiter: wilma.bienen
-        - text: "Nichts, danke."
+        - text: "Riesenkürbisse?"
+          aktion: wettbewerb:samen
+          weiter: wilma.kuerbis.samen
+        - text: "Schon gut."
           weiter: wilma.tschuess
 
 wilma.bestellung:
@@ -363,6 +435,86 @@ wilma.sorten:
     - "Kirschbäume im Frühling: Kirschblütenhonig. Bunt gemischt: Wiesenhonig. Kaum Blüten, aber viele Bäume: Waldhonig."
     - "Eine Farbe muss deutlich überwiegen, sonst wird's Wiesenhonig. Auch gut. Ehrlicher Honig."
   danach: wilma.tschuess
+
+# -- Riesenkürbis --
+wilma.kuerbis.samen:
+  sprecher: wilma
+  seiten:
+    - "Riesenkürbisse. Ernste Sache. Hier: ein Samen. Und eine Gießkanne, falls du noch keine hast. {blume}"
+    - "Säen: oben auf freie Wiese in deiner Stadt. Drei mal drei Blöcke. Darüber vier Blöcke Platz. Der wird groß. Glaub mir."
+    - "Dann gießen. Einmal am Tag. Jeden Tag. Wer keinen Tag auslässt, kriegt den dicksten Kürbis. Freunde dürfen mitgießen."
+    - "Gewogen wird am {wiegetag}, hier bei mir. Du sagst Bescheid, meine Helfer holen den Kürbis. Die sind stark. Und neugierig."
+
+wilma.kuerbis.schon:
+  sprecher: wilma
+  seiten:
+    - "Hast du doch schon. Säen, gießen, jeden Tag. Am {wiegetag} wird gewogen. Ich freu mich drauf. Innerlich."
+
+wilma.kuerbis.kanne:
+  sprecher: wilma
+  seiten:
+    - "Gießkanne verbummelt? Hier, eine neue. Der Kürbis hat Durst. Jeden Tag. Vergiss das nicht."
+
+wilma.kuerbis.spaeter:
+  sprecher: wilma
+  seiten:
+    - "Riesenkürbisse. Mein Lieblingswettbewerb. Samen gibt's bei mir ab dem {samen_ab}. Gewogen wird am {wiegetag}."
+    - "Bis dahin: Platz in der Stadt freihalten. Drei mal drei Blöcke Wiese. Und Geduld. Kürbisse mögen Geduld."
+
+wilma.kuerbis.keinfest:
+  sprecher: wilma
+  seiten:
+    - "Riesenkürbisse? Dieses Jahr nicht. Kein Kürbiswiegen im Kalender. Schade. Ich hab extra die Waage geölt."
+
+wilma.kuerbis.keinestadt:
+  sprecher: wilma
+  seiten:
+    - "Ein Riesenkürbis braucht Platz. Eine eigene Stadt. Hast du noch nicht. Erst gründen, dann säen. Frag Mira im Rathaus."
+
+wilma.kuerbis.keiner:
+  sprecher: wilma
+  seiten:
+    - "Kein Kürbis? Kein Wiegen. Nächstes Jahr. Samen gibt's ab dem {samen_ab}. Ich leg einen für dich zurück."
+
+wilma.kuerbis.zuspaet:
+  sprecher: wilma
+  seiten:
+    - "Die Waage ist schon weggeräumt. Das Wiegen ist vorbei. Nächstes Jahr. Pünktlich."
+
+wilma.kuerbis.gewogen:
+  sprecher: wilma
+  seiten:
+    - "Mal sehen … Hau ruck … Die Waage sagt: {kuerbis_gewicht}. Ordentlich. Sehr ordentlich. {stern}"
+    - "Damit bist du gerade auf Platz {kuerbis_platz} von {kuerbis_teilnehmer}. Nach dem Fest wird abgerechnet. Dann kommt Post."
+    - "Und der Kürbis wird Kuchen. Hier, ein paar Stücke für dich. Hab ich nicht selbst gebacken. Aber selbst probiert."
+
+wilma.kuerbis.gewogen.klein:
+  sprecher: wilma
+  seiten:
+    - "Mal sehen … oh. Die Waage sagt: {kuerbis_gewicht}. Klein, aber mit Herz. Nächstes Jahr jeden Tag gießen. Dann wird das was."
+    - "Platz {kuerbis_platz} von {kuerbis_teilnehmer}, Stand jetzt. Nach dem Fest kommt Post. Und hier: Kürbiskuchen. Klein, aber lecker."
+
+wilma.kuerbis.gewogen.riesig:
+  sprecher: wilma
+  seiten:
+    - "Mal sehen … Hau ruck … HAU RUCK … {kuerbis_gewicht}! Ich bin sprachlos. Fast. Das ist ein Prachtstück! {herz}"
+    - "Platz {kuerbis_platz} von {kuerbis_teilnehmer}, Stand jetzt. Nach dem Fest wird abgerechnet. Dann kommt Post."
+    - "Aus dem Riesen backen wir Kuchen. Viel Kuchen. Hier, deine Stücke. Iss nicht alle auf einmal. … Oder doch. War ja dein Kürbis."
+
+wilma.kuerbis.gewogen.schon:
+  sprecher: wilma
+  seiten:
+    - "Deiner ist schon gewogen: {kuerbis_gewicht}. Platz {kuerbis_platz} von {kuerbis_teilnehmer}, Stand jetzt. Abgerechnet wird nach dem Fest."
+
+wilma.kuerbis.stand:
+  sprecher: wilma
+  seiten:
+    - "Vorn liegt {kuerbis_erster} mit {kuerbis_bestwert}. Gewogen bisher: {kuerbis_teilnehmer}. Spannend. Innerlich."
+
+wilma.kuerbis.stand.leer:
+  sprecher: wilma
+  seiten:
+    - "Noch keiner gewogen. Die Waage wartet. Ich auch."
 
 wilma.tschuess:
   sprecher: wilma

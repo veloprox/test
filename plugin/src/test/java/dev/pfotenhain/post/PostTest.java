@@ -146,6 +146,13 @@ class PostTest {
         laengste.put("runden", "um 7, um 9, um 11, um 13, um 16 und um 18 Uhr");
         laengste.put("runden_sonntag", "um 11 und um 13 Uhr");
         laengste.put("moebel", "16× Kirschholzkommode");
+        laengste.put("wiegetag", "30. September");
+        laengste.put("kuerbis_gewicht", "1.234,5 kg");
+        laengste.put("kuerbis_platz", "123");
+        laengste.put("kuerbis_teilnehmer", "123");
+        laengste.put("nacht_tag", "30. September");
+        laengste.put("nacht_anzahl", "1234");
+        laengste.put("nacht_gesamt", "12345");
         for (Map.Entry<String, List<BriefVorlagen.Vorlage>> e : v.alle().entrySet()) {
             for (BriefVorlagen.Vorlage f : e.getValue()) {
                 assertFalse(f.seiten().isEmpty(), e.getKey());
@@ -184,7 +191,18 @@ class PostTest {
             assertTrue(f.geschenk().isEmpty());
             assertTrue(String.join(" ", f.seiten()).contains("{moebel}"));
         }
-        // Geschenke: ein Minecraft-Gegenstand (mit Anzahl), Raketen oder etwas aus der Dankeschön-Liste
+        // Geschenke: ein Minecraft-Gegenstand (mit Anzahl), Raketen, ein Pfotenhain-Gegenstand oder Möbel
+        // (items.yml, kreaturen.yml, moebel.yml) oder etwas aus der Dankeschön-Liste
+        Set<String> eigene = new java.util.HashSet<>();
+        for (String datei : List.of("items.yml", "kreaturen.yml")) {
+            YamlConfiguration y = yaml(datei);
+            for (String gruppe : y.getKeys(false)) {
+                var g = y.getConfigurationSection(gruppe);
+                if (g != null) eigene.addAll(g.getKeys(false));
+            }
+        }
+        var moebel = yaml("moebel.yml").getConfigurationSection("moebel");
+        if (moebel != null) eigene.addAll(moebel.getKeys(false));
         for (Map.Entry<String, List<BriefVorlagen.Vorlage>> e : v.alle().entrySet()) {
             for (BriefVorlagen.Vorlage f : e.getValue()) {
                 String g = f.geschenk();
@@ -200,7 +218,9 @@ class PostTest {
                 }
                 String[] t = g.split("\\s+");
                 assertTrue(t.length <= 2 && (t.length == 1 || t[1].matches("[1-9][0-9]?")), e.getKey() + ": " + g);
-                assertTrue(t[0].equals("feuerwerk") || Material.matchMaterial(t[0]) != null, e.getKey() + ": kein Gegenstand " + g);
+                assertTrue(t[0].equals("feuerwerk") || Material.matchMaterial(t[0]) != null
+                        || eigene.contains(t[0]),
+                        e.getKey() + ": kein Gegenstand " + g);
             }
         }
         assertEquals(List.of("mira"), v.figurenMit("fest.neujahr"));

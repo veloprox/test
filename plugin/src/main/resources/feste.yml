@@ -8,8 +8,10 @@
 #   von     Beginn als "MM-TT HH:MM" (ohne Uhrzeit: 05:00, wenn der Spieltag beginnt)
 #   bis     Ende (ausschließlich). Liegt es vor dem Beginn, endet das Fest im Jahr danach.
 #   effekt  feuerwerk (Raketen am Himmel, Countdown um Mitternacht), blueten (Kirschblüten in der
-#           Luft), laternen (Nachbarn und Figuren tragen Laternen und treffen sich am Dorfplatz)
-#           oder leer lassen
+#           Luft), laternen (Nachbarn und Figuren tragen Laternen und treffen sich am Dorfplatz),
+#           kuerbis (Kürbiswiegen bei Wilma; Samen gibt es 54 Tage vorher) oder gluehwuermchen
+#           (Glühwürmchen an der alten Linde freilassen; Elio lädt 14 Tage vorher ein). Diese beiden
+#           Wettbewerbe gibt es nur je einmal im Kalender. Oder leer lassen.
 #   text    ein Satz, der zu Beginn des Fests im Chat erscheint (optional)
 #
 # Zeiten gelten in der Zeitzone des Spielers (wie Uhrzeit und Spieltag).
@@ -24,6 +26,20 @@ feste:
     bis: "04-11 05:00"
     effekt: blueten
     text: "Die Kirschbäume blühen! Zehn Tage lang tanzen rosa Blüten durch die Luft."
+
+  gluehwuermchennacht:
+    name: "Glühwürmchen-Nacht"
+    von: "06-24 21:00"
+    bis: "06-25 03:00"
+    effekt: gluehwuermchen
+    text: "Bring deine Glühwürmchen zur alten Linde in der Lindengasse und lass sie frei!"
+
+  kuerbiswiegen:
+    name: "Kürbiswiegen"
+    von: "10-25 09:00"
+    bis: "10-25 20:00"
+    effekt: kuerbis
+    text: "Wilma wartet mit der großen Waage in der Lindengasse. Wer hat den dicksten Kürbis?"
 
   laternenfest:
     name: "Laternenfest"

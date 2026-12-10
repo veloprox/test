@@ -24,7 +24,8 @@ public final class BriefVorlagen {
 
     /** Platzhalter, die in Briefen erlaubt sind (Icons der Dialogschrift gehen in Büchern nicht). */
     public static final Set<String> PLATZHALTER = Set.of("spieler", "npc", "stadt", "meine_stadt", "jahr", "datum",
-            "spruch", "nachbar", "runden", "runden_sonntag", "moebel", "neue_stadt", "getraenk", "insel");
+            "spruch", "nachbar", "runden", "runden_sonntag", "moebel", "neue_stadt", "getraenk", "insel",
+            "wiegetag", "kuerbis_gewicht", "kuerbis_platz", "kuerbis_teilnehmer", "nacht_tag", "nacht_anzahl", "nacht_gesamt");
 
     private static final Pattern PLATZ = Pattern.compile("\\{([a-z_]+)}");
 

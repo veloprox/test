@@ -22,6 +22,8 @@ public enum Erlebnis {
     BRIEF,
     /** jemand ist in die Stadt gezogen */
     EINZUG,
+    /** bei einem Wettbewerb mitgemacht (Riesenkürbis, Glühwürmchen-Nacht) */
+    WETTBEWERB,
     /** ein neues Kapitel ist aufgeschlagen */
     KAPITEL;
 

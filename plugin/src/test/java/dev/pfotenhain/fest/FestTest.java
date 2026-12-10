@@ -59,8 +59,16 @@ class FestTest {
         assertEquals(List.of(), laufend(k, "2027-11-11T15:00"));
         assertEquals(List.of("kirschbluetenfest.2027"), laufend(k, "2027-04-10T23:00"));
         assertEquals(List.of(), laufend(k, "2027-04-11T05:00"));
-        assertEquals(4, k.feste().size());
+        assertEquals(List.of("gluehwuermchennacht.2027"), laufend(k, "2027-06-24T23:30"));
+        assertEquals(List.of("gluehwuermchennacht.2027"), laufend(k, "2027-06-25T02:59"));
+        assertEquals(List.of(), laufend(k, "2027-06-25T03:00"));
+        assertEquals(List.of("kuerbiswiegen.2027"), laufend(k, "2027-10-25T09:00"));
+        assertEquals(List.of(), laufend(k, "2027-10-25T20:00"));
+        assertEquals(6, k.feste().size());
         assertTrue(k.fest("neujahr").orElseThrow().effekt().equals("feuerwerk"));
+        // Die Wettbewerbe finden ihr Fest über den Effekt, darum je genau eins
+        assertEquals(1, k.feste().stream().filter(f -> f.effekt().equals("kuerbis")).count());
+        assertEquals(1, k.feste().stream().filter(f -> f.effekt().equals("gluehwuermchen")).count());
     }
 
     /** Dialog-Varianten ("mira.gruss.fest.neujahr") und Briefe ("fest.neujahr:") gibt es nur zu echten Festen. */
