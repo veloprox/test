@@ -124,6 +124,7 @@ ohnehin kommt.
 | `{insel_name}`, `{aufgabe_menge}`, `{aufgabe_stand}`, `{insel_rest}` | „Federleicht“, „8 Federn“, „3 von 8“, „12 Minuten“ (der laufende Ausflug) |
 | `{wiegetag}`, `{samen_ab}` | „25. Oktober“, „1. September“ (das nächste oder heutige Kürbiswiegen und ab wann es Samen dafür gibt) |
 | `{nacht_tag}`, `{nacht_gesamt}` | „24. Juni“, „37“ (die nächste oder laufende Glühwürmchen-Nacht; wie viele Glühwürmchen schon in der alten Linde sind, außerhalb der Nacht 0) |
+| `{muster_preis}`, `{muster_hoechstens}`, `{muster_minuten}` | „100“, „12“, „60“ (Sashas Muster, aus `config.yml`: `muster`: Preis einer gedruckten Karte, eigene Muster pro Person, wie lange ein Code nach dem letzten Speichern gilt) |
 
 Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 
@@ -149,6 +150,7 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{inselgeschenk}` | `greta.insel.geschafft`: „1.500 Eicheln und einen Bambussessel“ (Gretas Dank) |
 | `{kuerbis_gewicht}`, `{kuerbis_platz}`, `{kuerbis_teilnehmer}` | `wilma.kuerbis.gewogen*` nach `wettbewerb:wiegen`: „512,3 kg“, „2“, „7“ (bisheriger Platz und wie viele schon gewogen sind) |
 | `{kuerbis_erster}`, `{kuerbis_bestwert}` | `wilma.kuerbis.stand` nach `wettbewerb:stand`: wer vorn liegt und mit wie viel, z. B. „Lena“, „612,0 kg“ |
+| `{muster_code}` | `sasha.muster.code` nach `muster:neu`: „K7P2QX“ (der Code für Sashas Leinwand im Browser) |
 
 **Icons** in der Dialogschrift: `{eichel}` `{pfote}` `{herz}` `{stern}` `{note}` `{sonne}` `{wolke}`
 `{regen}` `{schnee}` `{blatt}` `{blume}` `{fisch}` `{kaefer}` `{muschel}` `{geschenk}` `{brief}`
@@ -202,6 +204,9 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `schatz:kaufen` | Zahlt `{schatz_preis}` und gibt die Karte der eigenen Stadt; sonst weiter wie bei `schatz:angebot` oder zu `zara.karte.geld` (zu wenig Eicheln) |
 | `schatz:geschichte` | Weiter zu einer von Zaras Reisegeschichten: `zara.reise.berge`, `.meer`, `.wald` oder `.wueste` |
 | `atelier:portraet` | Beendet das Gespräch und öffnet Sashas Auswahl der besten Freunde; gibt es niemanden, weiter zu `sasha.portraet.keiner` |
+| `muster:neu` | Gibt einen Code für Sashas Leinwand (`{muster_code}`), schreibt den Link in den Chat und springt zu `sasha.muster.code`. Sonst weiter zu `sasha.muster.aus` (Muster abgeschaltet oder der Webserver läuft nicht) oder `.voll` (schon `{muster_hoechstens}` eigene Muster) |
+| `muster:meine` | Beendet das Gespräch und öffnet „Meine Muster“ (drucken, bearbeiten, teilen, löschen) |
+| `muster:buch` | Beendet das Gespräch und öffnet das Musterbuch |
 | `cafe:fragen` | Auf `elio.fragen`: Gibt es heute „das Übliche“, weiter zu `elio.fragen.stammgast` |
 | `cafe:karte` | Beendet das Gespräch und öffnet Elios Karte |
 | `cafe:ueblich` | Bestellt das Übliche (gibt es keins, öffnet sich die Karte) |
@@ -287,7 +292,9 @@ Lieblingsmöbel liegt bei), und findet sich ein neues Zuhause in einer anderen S
 Lieblingsgetränk, kommt der Brief `figuren.elio.stammgast`; `{getraenk}` steht dort für den Namen
 („Lindenblütentee“), und einen Becher davon legt das Plugin selbst bei. Nach dem ersten geschafften
 Ausflug zur Wolkeninsel schreibt Greta `figuren.greta.ausflug`; `{insel}` steht dort für den Namen der
-Insel („Federleicht“). Wie bei den Dialogen gilt:
+Insel („Federleicht“). Zu geteilten Mustern schreibt Sasha `figuren.sasha.muster.frei` (steht jetzt im
+Musterbuch), `.abgelehnt` (kommt nicht hinein) oder `.entfernt` (von Admins ganz entfernt, die Karten
+sind leer); `{muster_name}` steht dort für den Namen des Musters. Wie bei den Dialogen gilt:
 Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut,
 „Lieber {spieler}“ nicht.
 

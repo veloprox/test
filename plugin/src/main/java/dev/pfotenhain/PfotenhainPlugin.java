@@ -52,6 +52,7 @@ import dev.pfotenhain.gasse.LindengasseService;
 import dev.pfotenhain.imkerei.ImkereiService;
 import dev.pfotenhain.insel.WolkeninselGenerator;
 import dev.pfotenhain.insel.WolkeninselService;
+import dev.pfotenhain.muster.MusterRahmen;
 import dev.pfotenhain.muster.MusterService;
 import dev.pfotenhain.pack.ResourcePackService;
 import dev.pfotenhain.plattform.Platform;
@@ -437,7 +438,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
                 new StadtSchutz(staedte, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b)),
-                gasse, schatz, cafe, insel, tagebuch, wettbewerbe,
+                gasse, schatz, cafe, insel, tagebuch, wettbewerbe, new MusterRahmen(this),
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 

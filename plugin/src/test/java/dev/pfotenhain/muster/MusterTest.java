@@ -291,4 +291,21 @@ class MusterTest {
         assertEquals(Set.of(7), ablage.laden().keySet());
         assertNotEquals(0, new File(ordner, "muster/7.yml").length());
     }
+
+    @Test
+    void rahmenVersteckenUndZeigen() {
+        // Karte eingesetzt, ohne zu schleichen: Rahmen verschwindet
+        assertEquals(MusterRahmen.Schritt.VERSTECKEN, MusterRahmen.schritt(true, true, false, true));
+        // geschlichen: Rahmen bleibt
+        assertEquals(MusterRahmen.Schritt.NICHTS, MusterRahmen.schritt(true, true, false, false));
+        // schon unsichtbar (etwa von Admins): nichts tun, auch beim Herausnehmen nicht
+        assertEquals(MusterRahmen.Schritt.NICHTS, MusterRahmen.schritt(true, false, false, true));
+        assertEquals(MusterRahmen.Schritt.NICHTS, MusterRahmen.schritt(false, false, false, false));
+        // Karte heraus: von uns versteckter Rahmen kommt zurück
+        assertEquals(MusterRahmen.Schritt.ZEIGEN, MusterRahmen.schritt(false, false, true, false));
+        // anderer Gegenstand hinein (Einsetzen ohne Muster): ebenfalls zurück
+        assertEquals(MusterRahmen.Schritt.ZEIGEN, MusterRahmen.schritt(false, false, true, false));
+        // Karte steckt noch (Treffer ohne Herausfallen): bleibt versteckt
+        assertEquals(MusterRahmen.Schritt.NICHTS, MusterRahmen.schritt(true, false, true, false));
+    }
 }

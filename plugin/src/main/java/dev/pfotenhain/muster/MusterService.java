@@ -449,7 +449,8 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
             meta.setMapView(v);
             meta.itemName(Component.text(name));
             meta.lore(List.of(zeile("Muster von " + mu.besitzerName() + (zusatz == null ? "" : ", " + zusatz) + "."),
-                    zeile("Für einen Rahmen an der Wand oder auf dem Boden.")));
+                    zeile("Für einen Rahmen an der Wand oder auf dem Boden."),
+                    zeile("Der Rahmen verschwindet, außer beim Schleichen.")));
             meta.getPersistentDataContainer().set(keyMuster, PersistentDataType.INTEGER, mu.id());
             if (zusatz != null) meta.getPersistentDataContainer().set(keyBuch, PersistentDataType.BYTE, (byte) 1);
         });

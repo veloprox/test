@@ -11,7 +11,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     dialog/hud/         Dialogbox als Actionbar-Bild (gleicher Algorithmus wie tools/pack/vorschau.py)
     npc/                Figuren (Mannequin-Entities mit Skin aus dem Ressourcenpaket)
     ort/                Orte mit eigener Musik/Ambiente
-    pack/               eingebauter Webserver für das Ressourcenpaket
+    pack/               Ressourcenpaket: Prüfsumme, Auslieferung über den Webserver, Senden an Spieler
+    web/                eingebauter Webserver (JDK-HttpServer), den Ressourcenpaket und Muster-Leinwand teilen
     plattform/          Bedrock-Erkennung und Formulare über Floodgate (optional)
     befehl/             /pfote
     stadt/              eigene Städte: Parzellen, Layout-Generator, Chunk-Generator, Baupläne,
@@ -43,6 +44,10 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     insel/              die Wolkeninsel: Inselplan (32 Inseln, reine Rechnung), Welt-Generator mit
                         Wolkenmeer, Gretas Ausflüge (Buchen, Flug, Aufgabe, Federn, Dank, Heimflug)
     tagebuch/           das Tagebuch: Erlebnisse, Kapitel, Seitenaufbau (reine Rechnung) und das Buch
+    muster/             Sashas Muster-Designer: Kartenfarben, Muster mit Fassungen, Codes, Bremse,
+                        Speicher (plugins/Pfotenhain/muster/<id>.yml), die Leinwand im Browser
+                        (MusterWeb: feste Seiten, kleine Formulare, Sicherheits-Header), Druck als
+                        Karte, Musterbuch, Prüfung und unsichtbare Rahmen (MusterRahmen)
     wettbewerb/         Riesenkürbis (Wachstum, Form, Rangliste) und Glühwürmchen-Nacht (Stufen,
                         Lichter) als reine Rechnung; Säen, Gießen, Wiegen, Freilassen, Briefe
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
@@ -54,7 +59,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     gui/                Truhen-Menüs (gehen auch auf Bedrock)
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
                         briefe.yml, feste.yml, projekte.yml, moebel.yml, lindengasse.yml, cafe.yml,
-                        portraets/ (die Bilder der Porträts),
+                        portraets/ (die Bilder der Porträts), web/muster/ (Leinwand und Prüfliste:
+                        HTML, CSS, JavaScript ohne fremde Bibliotheken),
                         Datapack (Jahreszeiten-Biome und das Inselbiom), geyser/pfotenhain_items.json und
                         pfotenhain_moebel.json, moebel-modelle.json, hud-layout.json,
                         klang-manifest.json und inhalte-fassungen.txt (alles ab den Geyser-Dateien
@@ -261,6 +267,13 @@ der Golden-Test fehl.
   Stempelkarte, das Übliche, Restzeit, Tooltip, die Tafel vor dem Café (auch lange Namen), Elios
   Brief mit `{getraenk}`, und kein Laden verkauft Getränke. Gegenstände, die nicht zu 64 stapeln,
   tragen ihre Stapelgröße in der Geyser-Zuordnung, Getränke sind dort trinkbar.
+- **Muster**: Die eingebaute Farbtabelle stimmt mit `MapPalette` überein (jede Farbe trifft sich
+  selbst). Namen, Punkte als Hex, die Abbildung 32 × 32 auf 128 × 128, Teilen, Prüfen, neue
+  Fassungen und das Musterbuch, Codes (Alphabet, Ablauf, Ersetzen, Binden), die Bremse, Speichern und
+  Laden der Muster und wann ein Rahmen verschwindet. `MusterWebTest` startet die Leinwand auf einem
+  echten Port: nur feste Pfade, die Sicherheits-Header samt Content-Security-Policy, Grenzen für
+  Formulare (Typ, Größe, Felder), Bremse mit `429`, und HTML und JavaScript kommen ohne Inline-Skripte,
+  fremde Adressen, `innerHTML` und `eval` aus.
 - **Abgleich bei Updates**: Entscheidungstabelle, unveränderte Dateien werden ersetzt und geänderte
   behalten, frühere Fassungen werden auch ohne `inhalte-stand.txt` erkannt, `config.yml` bekommt
   fehlende Einstellungen mit Kommentaren, ohne dass ein Wert des Admins angefasst wird,

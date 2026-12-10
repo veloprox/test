@@ -822,6 +822,72 @@ Bechern Lindenblütentee, bei 50 oder mehr mit zwei Glühwürmchenbüschen.
 Ausgewertet wird jeweils zwölf Stunden nach dem Ende (Serverzeit), damit auch Spieler mit einer
 anderen Zeitzone ihr Fest ganz haben. Der Stand liegt in `plugins/Pfotenhain/wettbewerbe.yml`.
 
+## Der Muster-Designer (Version 1.0)
+
+![Sashas Muster-Leinwand im Browser mit einem Kirschblütenzweig](bilder/muster.png)
+
+Bei Sasha in der Lindengasse lassen sich eigene Muster entwerfen: 32 × 32 Punkte in den Farben, die
+Minecraft auf Karten kennt. Gezeichnet wird im Browser, am Handy oder am Rechner. Ins Spiel kommt ein
+Muster als Karte für einen Rahmen, an der Wand oder auf dem Boden.
+
+**Ein neues Muster.** Bei Sasha „Bilder und Muster!“ und dann „Neues Muster!“ wählen, oder von
+überall mit `/pfote muster` das eigene Musterheft öffnen und dort „Neues Muster“ anklicken. Sasha nennt
+einen Code aus sechs Zeichen und schreibt die Adresse der Leinwand in den Chat; ein Klick darauf öffnet
+sie mit dem Code schon eingetragen. Wer den Link nicht anklicken kann, etwa auf Bedrock, gibt die
+Adresse im Browser ein und tippt den Code ab. Ein Code gilt 60 Minuten, gezählt ab dem letzten Öffnen
+oder Speichern, und ein neuer Code ersetzt den vorigen.
+
+**Zeichnen.** Stift, Füllen, Radierer und Pipette, dazu Spiegeln (was links entsteht, erscheint auch
+rechts), ein Raster, Zurück und Vor (bis zu 100 Schritte) und Leeren. Die Farbleiste hat die 61
+Grundfarben der Karten und „durchsichtig“; jede Grundfarbe gibt es in vier Helligkeiten. Mit der
+Tastatur: B Stift, F Füllen, E Radierer, I Pipette, M Spiegeln, G Raster, Strg+Z zurück, Strg+Y vor,
+Strg+S speichern. Geht die Seite vor dem Speichern zu, merkt sich der Browser einen Entwurf und bietet
+ihn beim nächsten Öffnen wieder an.
+
+**Speichern.** Ein Muster braucht einen Namen mit 1 bis 24 Zeichen: Buchstaben, Ziffern, Leerzeichen
+und `. , ! ? ' & ( ) + : -`. Gespeichert werden kann beliebig oft, danach liegt das Muster im eigenen
+Musterheft. Darin ist Platz für 12 Muster.
+
+**Meine Muster** (`/pfote muster` oder bei Sasha „Meine Muster“), ein Klick auf ein Muster:
+
+| Knopf | Was passiert |
+|---|---|
+| Drucken | Eine Karte für 100 Eicheln. Sie zeigt immer die aktuelle Fassung: Wird das Muster später bearbeitet, ändern sich alle gedruckten Karten mit. |
+| Bearbeiten | Ein neuer Code, der zu diesem Muster gehört; die Leinwand öffnet es zum Weitermalen. |
+| Teilen | Das Muster wartet auf die Prüfung und steht danach im Musterbuch. Nach dem Bearbeiten heißt der Knopf „Neue Fassung teilen“. |
+| Nicht mehr teilen | Das Muster verschwindet aus dem Musterbuch. Schon gedruckte Karten bleiben, wie sie sind. |
+| Löschen | Mit Rückfrage. Alle gedruckten Karten davon werden leer, auch die aus dem Musterbuch. |
+
+**In den Rahmen.** Eine gedruckte Karte kommt in einen Rahmen (auch einen leuchtenden), an der Wand
+oder auf dem Boden. Dabei wird der Rahmen unsichtbar: Das Muster liegt wie aufgemalt da, und
+durchsichtige Punkte zeigen die Wand oder den Boden dahinter. Wer beim Einsetzen schleicht, behält den
+Rahmen. Kommt die Karte wieder heraus, ist auch der Rahmen wieder zu sehen. Rahmen, die vorher schon
+unsichtbar waren, bleiben es. Auf der Karte ist jeder Musterpunkt 4 × 4 Kartenpunkte groß.
+
+**Das Musterbuch** zeigt die geteilten und freigegebenen Muster aller, die neuesten zuerst, und wie oft
+jedes schon gedruckt wurde. Ein Klick druckt eine Karte für 100 Eicheln. Solche Karten zeigen die
+geprüfte Fassung: Bearbeitet jemand ein geteiltes Muster, bleibt im Buch die alte Fassung, bis die neue
+geteilt und freigegeben ist.
+
+**Prüfen.** Teilt jemand ein Muster, bekommen Admins, die gerade spielen, einen Hinweis im Chat.
+`/pfote muster pruefen` gibt einen Link zur Prüfliste im Browser, mit einem eigenen Code aus zehn
+Zeichen. Dort stehen die wartenden Muster als Bild mit „Freigeben“ und „Ablehnen“, darunter das ganze
+Musterbuch mit „Entfernen“. Im Spiel geht dasselbe mit `/pfote muster liste`, `ansehen`, `freigeben`,
+`ablehnen` und `entfernen` (siehe [Admin-Befehle](#admin-befehle)). Sasha schreibt der Person jedes Mal
+einen Brief. „Entfernen“ löscht ein Muster ganz, auch aus dem Musterbuch, und alle Karten davon werden
+leer.
+
+**Die Leinwand im Netz.** Sie läuft auf dem eingebauten Webserver des Plugins, auf demselben Port wie
+das Ressourcenpaket (`ressourcenpaket.webserver`, Standard 8163), auch wenn das Paket über eine feste
+URL kommt. Damit die Links im Chat stimmen, muss dort die `oeffentliche-adresse` eingetragen sein; sonst
+zeigen sie auf `server-ip` aus `server.properties` oder auf 127.0.0.1. Ausgeliefert werden nur die
+eigenen Seiten der Leinwand, und ohne gültigen Code passiert nichts. Nach 20 falschen Codes in zehn
+Minuten muss eine Adresse warten, und mehr als 240 Anfragen in der Minute nimmt die Leinwand von einer
+Adresse nicht an. Steht ein Reverse-Proxy davor, etwa für HTTPS, sieht sie nur dessen Adresse; die
+Grenzen gelten dann für alle zusammen. Mit `muster.aktiv: false` gibt es keine neuen Muster und keine
+Leinwand, gedruckte Karten und „Meine Muster“ bleiben. Gespeichert sind die Muster in
+`plugins/Pfotenhain/muster/`, eine Datei pro Muster.
+
 ## Für Admins
 
 ### Einrichten
@@ -888,6 +954,12 @@ anderen Zeitzone ihr Fest ganz haben. Der Stand liegt in `plugins/Pfotenhain/wet
 | `wolkeninsel.einsteigen-sekunden` | `30` | So lange wartet Greta nach der ersten Buchung auf Mitflieger (5 bis 120) |
 | `wolkeninsel.fahrten-pro-tag` | `1` | Fahrten pro Spieltag und Person (0 = beliebig viele) |
 | `wolkeninsel.belohnung` | `1500` | Eicheln für eine geschaffte Aufgabe, dazu ein fehlendes Stück aus dem Set „Wolkeninsel“ |
+| `muster.aktiv` | `true` | Sashas Muster-Designer; aus: keine neuen Muster und keine Leinwand im Browser |
+| `muster.hoechstens` | `12` | So viele eigene Muster hat jede Person höchstens (1 bis 28) |
+| `muster.code-minuten` | `60` | So lange gilt ein Code für die Leinwand nach dem letzten Öffnen oder Speichern (5 bis 1.440) |
+| `muster.druckpreis` | `100` | Eicheln für eine gedruckte Karte, ob eigenes Muster oder aus dem Musterbuch |
+| `ressourcenpaket.webserver.port` | `8163` | Port des eingebauten Webservers für das Ressourcenpaket und Sashas Leinwand |
+| `ressourcenpaket.webserver.oeffentliche-adresse` | leer | Wie Spieler den Webserver erreichen, z. B. `http://mein-server.de:8163`; daraus entstehen die Links |
 | `gemuetlich.kein-hunger` | `true` | Kein Hunger in den Pfotenhain-Welten |
 | `gemuetlich.kein-schaden` | `true` | Kein Schaden (außer durch die Leere) |
 
@@ -1066,6 +1138,12 @@ ihr Chunk gerade geladen ist; sonst gilt die letzte Zählung.
 | `/pfote wolkeninsel probeflug` | Sofort allein zur Wolkeninsel fliegen, ohne Preis und Tagesgrenze |
 | `/pfote wettbewerb probe` | Ein Probe-Samen, der auch außerhalb der Saat aufgeht; der Kürbis zählt nur für den Probelauf |
 | `/pfote wettbewerb wachsen <tage>` | Den eigenen Riesenkürbis um so viele gegossene Tage wachsen lassen |
+| `/pfote muster pruefen` | Link zur Prüfliste im Browser; der Code darin gilt wie die Codes der Spieler (`muster.code-minuten`) |
+| `/pfote muster liste` | Wartende Muster im Chat, mit Knöpfen zum Ansehen, Freigeben und Ablehnen |
+| `/pfote muster ansehen <id>` | Eine Vorschau-Karte ins Inventar (die wartende Fassung); nach einem Neustart ist sie leer |
+| `/pfote muster freigeben <id>` | Ein geteiltes Muster ins Musterbuch stellen; Sasha schreibt der Person |
+| `/pfote muster ablehnen <id>` | Ein geteiltes Muster nicht ins Musterbuch stellen; Sasha schreibt der Person |
+| `/pfote muster entfernen <id>` | Ein Muster ganz löschen, auch aus dem Musterbuch; alle Karten davon werden leer |
 | `/pfote wettbewerb auswerten` | Probeläufe und Wettbewerbe, die schon begonnen haben, sofort auswerten (mit Briefen). Achtung: Ein echter Wettbewerb, der gerade läuft, ist damit für alle vorbei. |
 
 **Wettbewerbe ausprobieren.** `/pfote wettbewerb probe`, den Samen in der eigenen Stadt säen,

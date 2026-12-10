@@ -392,7 +392,7 @@ pfotenhain/
 ├── content/        # YAML-Daten (Items, Kreaturen, Dialoge, NPCs, Preise)
 ├── resourcepack/   # Quell-Assets + Build-Skripte (Java- und Bedrock-Pack)
 ├── datapack/       # Biome (Jahreszeiten), Advancements, Dimension-Types
-└── web/ (später)   # Muster-Editor, Stadt-Karte, Admin-Panel
+└── web/             # eingebauter Webserver (Ressourcenpaket, Muster-Leinwand); später Stadt-Karte
 ```
 
 ### 5.3 Welten-System (deine Frage zur „Schematic beim Joinen“)
@@ -616,8 +616,8 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > und Version 0.9 (die Lindengasse mit Wilmas Imkerei, Zaras Schatzkarten, Sashas Atelier und Elios
 > Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt. Jetzt entsteht Version 1.0: Die Wolkeninsel
 > mit Greta, die Möbelsets Hobbyzimmer und Flohmarkt, 16 neue Nachbarn (zusammen 40), Hausbesuche mit
-> Haus-Bewertung, das Tagebuch und die Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht) stehen schon,
-> es folgen der Muster-Designer und der Feinschliff.
+> Haus-Bewertung, das Tagebuch, die Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht) und der
+> Muster-Designer mit Musterbuch stehen schon, es folgt der Feinschliff.
 
 ### Der Weg zu 1.0
 
@@ -730,6 +730,16 @@ So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
      eine Idee für später.
 5. **Muster-Designer** bei Sasha: Einmal-Code, Editor im Browser (eingebauter Webserver), Muster als
    Kartenbild für Rahmen; geteilte Muster erst nach Freigabe durch Admins im Musterbuch.
+   - **Stand:** Umgesetzt. Sasha gibt einen Code aus sechs Zeichen und schickt den Link in den Chat.
+     Die Leinwand (`/muster/` auf dem Webserver des Ressourcenpakets) hat Stift, Füllen, Radierer,
+     Pipette, Spiegeln, Raster, Zurück und Vor und malt mit den 244 Kartenfarben plus „durchsichtig“.
+     Gedruckt wird eine Karte (32 × 32 Punkte, jeder 4 × 4 Kartenpunkte groß), die immer die aktuelle
+     Fassung zeigt. Steckt sie in einem Rahmen, wird der Rahmen unsichtbar, außer man schleicht.
+     Geteilte Muster prüfen Admins auf einer eigenen Seite im Browser oder mit Befehlen. Das Musterbuch
+     zeigt die geprüfte Fassung, und Sasha schreibt zu jeder Entscheidung einen Brief. Die Leinwand
+     liefert nur feste Seiten aus und nimmt nur kleine Formulare mit gültigem Code an. Falsche Codes
+     und zu viele Anfragen bremst sie pro Adresse (siehe [STADT.md](STADT.md#der-muster-designer-version-10)).
+     Kleidung und Flaggen mit Mustern bleiben eine Idee für später.
 6. **Feinschliff:** Melden (Spieler und Muster) mit Übersicht für Admins, Leistung prüfen, Doku,
    Release 1.0.
 

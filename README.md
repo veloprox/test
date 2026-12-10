@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.0 (in Arbeit): Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch und Wettbewerbe
+### Version 1.0 (in Arbeit): Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch, Wettbewerbe und Muster
 
 ![Zwei Wolkeninseln: Strand, Palmen, Blütenbaum, türkise Lagune mit Steg und Gretas Ballon](docs/bilder/wolkeninsel.png)
 
@@ -26,6 +26,8 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Tagebuch** | Jede Gründer:in bekommt ein Tagebuch, das sich selbst schreibt: neue Fische und Insekten, Rekorde, neue Nachbarn und Freundschaften, Hausbesuche, Ballonfahrten, Feste, der eigene Geburtstag und geschriebene Briefe, jeweils mit Datum. Zwölf Kapitel wie „Angelglück“, „Gute Nachbarschaft“ oder „Über den Wolken“ schlagen sich auf, wenn man genug erlebt hat, und erzählen dann eine kleine Geschichte. Das Inhaltsverzeichnis zeigt, wie weit man bei den übrigen ist. Es ist ein echtes Buch, das bei jeder Neuigkeit frisch beschrieben wird; `/pfote tagebuch` schlägt es auf. |
 | **Riesenkürbis** | Ab dem 1. September gibt Wilma Riesenkürbis-Samen und eine Gießkanne aus. Gesät wird auf 3 × 3 Blöcken Wiese in der eigenen Stadt, gegossen einmal am Tag, auch von Freunden. Wer keinen Tag auslässt, bekommt einen Bonus. Der Kürbis wächst sichtbar in vier Stufen bis auf 3 × 3 × 3 Blöcke und wird so rund 800 kg schwer, bei jedem zweiten Tag etwa 150 kg. Am 25. Oktober ist Kürbiswiegen bei Wilma; danach kommen Briefe mit Platz und Preis (Pokalvitrine, Kürbis-Chai oder Kürbiskuchen). |
 | **Glühwürmchen-Nacht** | Am 24. Juni lassen alle zusammen ihre gefangenen Glühwürmchen an der alten Linde in der Lindengasse frei. Bei 5, 15, 30 und 50 Glühwürmchen leuchtet es jeweils heller: erst rings um die Linde, dann der Platz, dann die ganze Gasse wie ein Sternenhimmel. Elio lädt zwei Wochen vorher per Brief ein und bedankt sich danach mit Tee, bei einer strahlenden Nacht mit Glühwürmchenbüschen. `/pfote wettbewerb` zeigt bei beiden den Stand. |
+| **Muster-Designer** | Bei Sasha eigene Muster entwerfen: 32 × 32 Punkte in den Farben der Karten, gezeichnet im Browser, am Handy oder am Rechner. Sasha gibt einen Code und schickt den Link in den Chat; die Leinwand hat Stift, Füllen, Radierer, Pipette, Spiegeln, Raster und Zurück. Bis zu 12 Muster passen ins eigene Musterheft. Gedruckt (100 Eicheln) wird ein Muster eine Karte für einen Rahmen an der Wand oder auf dem Boden. Der Rahmen verschwindet dabei, damit das Muster wie aufgemalt aussieht; wer schleicht, behält ihn. Bearbeitet man ein Muster, ändern sich alle gedruckten Karten mit. `/pfote muster` öffnet das Musterheft von überall. |
+| **Musterbuch** | Geteilte Muster kommen nach einer kurzen Prüfung durch Admins ins Musterbuch, und alle können sie dort nachdrucken. Geprüft wird bequem im Browser oder mit Befehlen im Spiel; Sasha schreibt jedes Mal einen Brief. |
 | **16 neue Nachbarn** | Zwei mehr für jeden der acht Charaktere, zusammen 40: vom Murmeltier Mümmel, das im Schlafanzug durch die Stadt schlurft, bis zum Chamäleon Kringel, dessen Augen in zwei Richtungen schauen. Ihre Lieblingsmöbel stammen aus den neuen Sets, etwa Samts Grammophon, Konfettis Schlagzeug oder Schnüffels Mikroskop, und auch dort darf jeder Musik machen und durchs Mikroskop schauen. Sasha malt die Neuen genauso gern. |
 
 ![Die 40 Nachbarn nach Charakter, von vorn und von hinten](docs/bilder/nachbarn.png)
@@ -51,7 +53,7 @@ Die neuen Nachbarn:
 | ![](docs/bilder/schnueffel.png) | **Schnüffel**, Ameisenbär | neugierig, im Laborkittel mit Kopflupe |
 | ![](docs/bilder/kringel.png) | **Kringel**, Chamäleon | neugierig, mit Kamera und Ringelschwanz |
 
-Der Muster-Designer folgt mit Version 1.0 (siehe [docs/PLAN.md](docs/PLAN.md)).
+![Sashas Muster-Leinwand im Browser: ein Kirschblütenzweig, 32 × 32 Punkte in Kartenfarben](docs/bilder/muster.png)
 
 ### Version 0.9: Lindengasse
 
@@ -219,7 +221,7 @@ Die Figuren:
 | ![](docs/bilder/juniper.png) | **Juniper**, Schildkrötenfrosch | Gärtnerei mit Blumen und Setzlingen, spricht sehr langsam |
 | ![](docs/bilder/bruno.png) | **Bruno**, Dachs | Handwerker: baut dein Haus aus und gibt Tipps zum Einrichten |
 | ![](docs/bilder/tamsin.png) | **Dr. Tamsin**, Gürteltier | Museum: bestimmt Fossilien, nimmt Spenden an, hat Angst vor Käfern |
-| ![](docs/bilder/sasha.png) | **Sasha**, Schneeleopardin | Atelier in der Lindengasse: Accessoires und Porträts, bald auch Muster |
+| ![](docs/bilder/sasha.png) | **Sasha**, Schneeleopardin | Atelier in der Lindengasse: Accessoires, Porträts und Muster |
 | ![](docs/bilder/penny.png) | **Penny**, Hamster | Bank: Konto, Zinsen und der Kredit fürs Haus, hortet Sonnenblumenkerne |
 | ![](docs/bilder/wilma.png) | **Wilma**, Honigdachs | Imkerei in der Lindengasse: Bienenkästen und die Wochenbestellung |
 | ![](docs/bilder/greta.png) | **Greta**, Gans | Fliegt mit dem Heißluftballon von der Lindengasse zur Wolkeninsel |
@@ -245,6 +247,9 @@ Die Figuren:
      Firewall öffnen.
    - Alternativ das Paket selbst hochladen (z. B. auf ein CDN) und unter `ressourcenpaket.url`
      eintragen.
+   - Der Webserver trägt auch Sashas Muster-Leinwand im Browser. Dafür braucht es die öffentliche
+     Adresse und den offenen Port auch dann, wenn das Paket über eine feste URL kommt. Wer keine
+     Leinwand möchte, stellt `muster.aktiv: false` ein.
 4. **Bedrock (optional)**: Geyser installieren und `Pfotenhain-Bedrock.mcpack` nach
    `plugins/Geyser-Spigot/packs/` legen. Mit **Floodgate** erscheinen die Dialoge als Formulare;
    ohne Floodgate gibt es eine Textfassung im Chat, und die Möbel bleiben unsichtbar. Die
@@ -289,6 +294,7 @@ eine eigene Stadt an.
 | `/pfote katalog` | alle | Dein Möbelkatalog: alles nachbestellen, was du schon kennst |
 | `/pfote tagebuch` | alle | Dein Tagebuch aufschlagen (ist es weg, gibt es ein neues) |
 | `/pfote wettbewerb` | alle | Riesenkürbis und Glühwürmchen-Nacht: Termine, dein Kürbis und wer vorn liegt |
+| `/pfote muster` | alle | Dein Musterheft: neue Muster, drucken, bearbeiten, teilen, löschen; von dort ins Musterbuch |
 | `/pfote stadt mappe` · `projekte` · `charta` · `bericht` · `bauwerke` | alle | Stadtmappe, Baukatalog, Stadt-Charta, Stadtbericht oder die fertigen Bauwerke der Stadt, in der du stehst (sonst deiner) |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
@@ -305,6 +311,7 @@ eine eigene Stadt an.
 | `/pfote stadt bauen` · `zaehlen` · `treibgut` · `tafel` · `regel <id>` | Admin | In der Stadt, in der du stehst: Baustelle sofort fertig bauen; Mira nachzählen lassen; Treibgut anspülen; Stadttafel aufstellen; eine Charta-Regel sofort gelten lassen |
 | `/pfote lindengasse liste` · `bauen [haus]` | Admin | Die Häuser der Lindengasse; ein Haus (oder alle) nach `lindengasse.yml` neu bauen |
 | `/pfote wolkeninsel` · `probeflug` | Admin | Wer gerade auf welcher Wolkeninsel ist; sofort allein hinfliegen, ohne Preis und Tagesgrenze |
+| `/pfote muster pruefen` · `liste` · `ansehen <id>` · `freigeben <id>` · `ablehnen <id>` · `entfernen <id>` | Admin | Geteilte Muster prüfen: Link zur Prüfliste im Browser; wartende Muster im Chat; eine Vorschau-Karte nehmen; ins Musterbuch lassen oder nicht (Sasha schreibt der Person); ein Muster ganz löschen, alle Karten davon werden leer |
 | `/pfote moebel geben <id> [Anzahl]` · `alle` · `zaehlen` · `pruefen` | Admin | Ein Möbel nehmen; von jedem eines (alle kommen in den Katalog); die Möbel der Stadt zählen, in der du stehst; Möbel, die nicht mehr stehen können, in die Lagerfässer räumen |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
@@ -325,6 +332,9 @@ schon ist neu tapeziert. Mit leerer Hand auf eine Treppe oder Stufe rechtsklicke
 es passt). Rechtsklick stellt es auf, Schleichen und Rechtsklick dreht es, ein Linksklick packt es
 ein. Ein Rechtsklick auf ein aufgestelltes Möbel setzt dich hin, schaltet das Licht oder zeigt Uhr,
 Buch oder Globus.
+
+**Muster:** Eine gedruckte Muster-Karte in einen Rahmen setzen; der Rahmen wird dabei unsichtbar.
+Wer beim Einsetzen schleicht, behält ihn.
 
 **Lindengasse:** Ein Rechtsklick auf den eigenen Bienenkasten erntet den Honig (sonst zeigt er, was
 die Bienen gerade sammeln). Die Schatzkarte in die Hand nehmen und auf die Anzeige über der Leiste
@@ -365,8 +375,9 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   da ist, Honig und Wilmas Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe),
   Porträts, Elios Karte, Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn,
   Inseltiere, Aufgaben), die Haus-Bewertung samt Wegen durch die Zimmer, das Tagebuch (Kapitel und
-  Seiten), die Wettbewerbe (Wachstum, Kürbisform, Rangliste, Termine, Lichter der Glühwürmchen-Nacht)
-  und der Abgleich der Dateien bei Updates (331 Tests). Wie die 15 Bauwerke, die
+  Seiten), die Wettbewerbe (Wachstum, Kürbisform, Rangliste, Termine, Lichter der Glühwürmchen-Nacht),
+  der Muster-Designer (Kartenfarben, Codes, Musterbuch, Speicher, die Leinwand im Browser samt ihrer
+  Schutzregeln) und der Abgleich der Dateien bei Updates (348 Tests). Wie die 15 Bauwerke, die
   70 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
@@ -412,6 +423,11 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Riesenkürbis, der nicht gewogen wurde, bleibt als Deko stehen. Die Lichter der Glühwürmchen-Nacht
   sind Partikel, die Glühwürmchen fliegen nicht als Tiere herum. Säen, Gießen, Wiegen und Freilassen
   sind mit echten Spielern noch nicht ausprobiert.
+- Muster: Die Leinwand braucht den offenen Port des Webservers und die öffentliche Adresse in
+  `config.yml`. Sie spricht nur HTTP; für HTTPS gehört ein Reverse-Proxy davor. Wer auf Bedrock spielt,
+  tippt Adresse und Code im Browser ab, und ob Bedrock den Rahmen dann auch unsichtbar zeigt, ist offen.
+  Muster gibt es nur für Rahmen, nicht für Kleidung oder Flaggen. Drucken, Rahmen und Prüfen sind mit
+  echten Spielern noch nicht ausprobiert; die Leinwand selbst ist im Browser getestet.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

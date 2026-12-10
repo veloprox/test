@@ -660,7 +660,8 @@ sasha.erklaerung:
     - "Porträts male ich nur von Nachbarn, mit denen du beste Freunde bist. Ein Bild kostet {portraet_preis} {eichel}. Otto bringt es mit der Post."
     - "Häng es in einen Rahmen an die Wand, wo gutes Licht ist. Und schau es ab und zu an. Das ist wichtig. Ganz ehrlich."
     - "Muster malst du selbst, auf meiner Leinwand im Browser. Am Handy oder am Rechner, ganz wie du magst. Ich gebe dir einen Code, damit kommst du hinein."
-    - "Gedruckt kostet ein Muster {muster_preis} {eichel}. Rahmen an die Wand, Rahmen auf den Boden, fertig. Teilst du es, kommt es nach einer kurzen Prüfung ins Musterbuch. {stern}"
+    - "Gedruckt kostet ein Muster {muster_preis} {eichel}. Steck die Karte in einen Rahmen, an der Wand oder auf dem Boden: Der Rahmen verschwindet, das Muster bleibt. Wer dabei schleicht, behält ihn."
+    - "Teilst du ein Muster, kommt es nach einer kurzen Prüfung ins Musterbuch. Dort können alle es nachdrucken. {stern}"
   danach: sasha.fragen
 
 sasha.muster.code:
