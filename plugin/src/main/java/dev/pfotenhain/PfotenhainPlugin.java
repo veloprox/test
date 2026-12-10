@@ -300,7 +300,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         // Zuhause: Innenräume, Ausbau bei Bruno, Bank bei Penny
         haus = new HausService(this, staedte, staende, geldbeutel, dialogs, this::spieltag);
         bank = new BankService(this, staende, geldbeutel, items, dialogs, () -> YearMonth.from(time.clock().now()));
-        ambience.drinnen(haus::drinnen);
+        ambience.drinnen(haus::drinnen, p -> moebel != null && moebel.feuerNah(p, 12));
 
         // Post: Briefkasten vor dem Haus, Otto im Dorf, Briefe von Figuren und Nachbarn
         post = new PostService(this, staende, staedte, bewohner.katalog(), geldbeutel, dialogs, items, time.clock()::now,
@@ -443,7 +443,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 muster, config.zone());
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
-                new StadtSchutz(staedte, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
+                new StadtSchutz(staedte, new dev.pfotenhain.stadt.Gesetzt(this), w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b)),
                 gasse, schatz, cafe, insel, tagebuch, wettbewerbe, new MusterRahmen(this), melden,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),

@@ -153,15 +153,7 @@ public final class TafelService implements Listener {
             int z = s.zelle().mitteZ() + t[1] + d[1];
             if (!w.isChunkLoaded(x >> 4, z >> 4)) return;
             if (!(w.getBlockAt(x, StadtLayout.BODEN + SCHILDER[i][1], z).getState() instanceof Sign sign)) continue;
-            List<String> zeilen = texte.get(i);
-            for (Side seite : Side.values()) {
-                SignSide ss = sign.getSide(seite);
-                for (int n = 0; n < 4; n++) {
-                    ss.line(n, Component.text(n < zeilen.size() ? zeilen.get(n) : "", n == 0 ? NamedTextColor.DARK_GRAY : HOLZ));
-                }
-            }
-            sign.setWaxed(true);
-            sign.update(true, false);
+            dev.pfotenhain.stadt.Schild.schreiben(sign, texte.get(i));
         }
     }
 
@@ -229,8 +221,8 @@ public final class TafelService implements Listener {
 
     // ---- Stadtmappe ---------------------------------------------------------------------------------
 
-    private static boolean gruender(Player p, Stadt s) {
-        return s.besitzer().equals(p.getUniqueId()) || p.hasPermission(StadtService.ADMIN);
+    private boolean gruender(Player p, Stadt s) {
+        return s.besitzer().equals(p.getUniqueId()) || staedte.baumodus(p);
     }
 
     /** Die Stadtmappe: vier Seiten zum Aufklappen. */

@@ -240,13 +240,6 @@ class LindengasseTest {
         }
     }
 
-    @Test
-    void darkSignsGetLightLetters() {
-        assertTrue(LindengasseService.dunklesHolz(Material.DARK_OAK_SIGN));
-        assertTrue(LindengasseService.dunklesHolz(Material.SPRUCE_HANGING_SIGN));
-        assertFalse(LindengasseService.dunklesHolz(Material.BIRCH_WALL_SIGN));
-    }
-
     /** Die gebaute Gasse als Blockkarte: Gelände aus dem Lageplan, darüber die Häuser. */
     static final class Welt {
 

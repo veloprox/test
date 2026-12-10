@@ -533,7 +533,7 @@ public final class SchatzService implements Listener, Runnable {
         Block boden = boden(b.getWorld(), s, treffer.x(), treffer.z());
         if (boden == null || Math.abs(b.getY() - boden.getY()) > 1) return;
         e.setCancelled(true);
-        if (!s.darfBauen(p.getUniqueId()) && !p.hasPermission(StadtService.ADMIN)) {
+        if (!s.darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
             leiste(p, "Hier dürfen nur " + s.besitzerName() + " und Freunde graben.", SANFT);
             return;
         }

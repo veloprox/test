@@ -363,4 +363,12 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
     public void onQuit(PlayerQuitEvent e) {
         ankuendigen.remove(e.getPlayer().getUniqueId());
     }
+
+    /** Das Tagebuch bleibt bei einem: Fallenlassen geht nicht. */
+    @EventHandler(ignoreCancelled = true)
+    public void onDrop(org.bukkit.event.player.PlayerDropItemEvent e) {
+        if (!istTagebuch(e.getItemDrop().getItemStack())) return;
+        e.setCancelled(true);
+        e.getPlayer().sendActionBar(Component.text("Dein Tagebuch bleibt bei dir.", SANFT));
+    }
 }

@@ -46,6 +46,8 @@ public final class AmbienceDirector implements Runnable {
     private final Map<UUID, Map<String, Long>> layers = new HashMap<>();
     private final Map<UUID, String> water = new HashMap<>();
     private Predicate<Player> drinnen = p -> false;
+    /** Brennt drinnen in der Nähe ein Feuer (Kaminofen an, Lagerfeuer)? */
+    private Predicate<Player> feuer = p -> false;
     private long tick;
 
     public AmbienceDirector(SoundCatalog sounds, PlaceRegistry places, PlayerPrefs prefs, TimeService time,
@@ -74,7 +76,7 @@ public final class AmbienceDirector implements Runnable {
         // nicht mehr gewünschte Schichten stoppen
         active.entrySet().removeIf(e -> {
             if (!want.contains(e.getKey())) {
-                p.stopSound(SoundStop.named(sounds.get("ambiente." + e.getKey()).key()));
+                p.stopSound(SoundStop.named(sounds.get("ambiente." + klang(e.getKey())).key()));
                 return true;
             }
             return false;
@@ -82,16 +84,24 @@ public final class AmbienceDirector implements Runnable {
         for (String layer : want) {
             Long endsAt = active.get(layer);
             if (endsAt == null || now >= endsAt - OVERLAP_TICKS) {
-                Klang k = sounds.get("ambiente." + layer);
+                Klang k = sounds.get("ambiente." + klang(layer));
                 p.playSound(k.sound(Sound.Source.AMBIENT, volume(layer), 1f), Sound.Emitter.self());
                 active.put(layer, now + k.durationTicks());
             }
         }
     }
 
+    /** Leise Varianten drinnen ("regen_drinnen") spielen denselben Klang wie draußen. */
+    public static String klang(String layer) {
+        return layer.endsWith(DRINNEN) ? layer.substring(0, layer.length() - DRINNEN.length()) : layer;
+    }
+
+    private static final String DRINNEN = "_drinnen";
+
     private float volume(String layer) {
         float base = config.ambienceVolume();
         return switch (layer) {
+            case "regen_drinnen" -> base * 0.35f;
             case "regen" -> base * 1.1f;
             case "wind", "meer" -> base * 0.9f;
             case "kamin" -> base * 1.2f;
@@ -99,19 +109,24 @@ public final class AmbienceDirector implements Runnable {
         };
     }
 
-    /** Wer gerade in seinem Haus ist, hört nur das Knistern im Kamin. */
-    public void drinnen(Predicate<Player> drinnen) {
+    /**
+     * Wer gerade in seinem Haus ist, hört drinnen nur, was dort ist: das Knistern, wenn ein Kaminofen
+     * brennt, und leise den Regen auf dem Dach.
+     */
+    public void drinnen(Predicate<Player> drinnen, Predicate<Player> feuer) {
         this.drinnen = drinnen;
+        this.feuer = feuer;
     }
 
     /** Gewünschte Schichten für den Spieler (höchstens drei). */
     public Set<String> desired(Player p) {
         Set<String> out = new LinkedHashSet<>();
+        Moment m = time.moment(p);
         if (drinnen.test(p)) {
-            add(out, "kamin");
+            if (feuer.test(p)) add(out, "kamin");
+            if (m.weather() == WeatherForecast.Weather.REGEN && sounds.has("ambiente.regen")) out.add("regen_drinnen");
             return out;
         }
-        Moment m = time.moment(p);
         Location l = p.getLocation();
         Optional<Place> place = places.at(p.getWorld().getName(), l.getX(), l.getY(), l.getZ(), m.dayOfWeek(), m.hour());
         if (place.isPresent() && !place.get().ambience().isBlank()) {

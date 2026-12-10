@@ -102,12 +102,16 @@ public final class StadtService implements Listener, Runnable {
     private final Map<Long, Stadt> nachZelle = new ConcurrentHashMap<>();
     private final Set<UUID> imBau = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> grenze = new HashMap<>();
+    /** Admins, die gerade im Baumodus sind: Nur sie dürfen überall alles verändern. */
+    private final Set<UUID> baumodus = ConcurrentHashMap.newKeySet();
     private int naechste = 1;
     private volatile World welt;
     private StadtGenerator generator;
     private StadtBiome biome;
     private boolean aktiv;
     private boolean heimBeimBeitreten;
+    /** Darf man draußen in der Stadt alles abbauen (wie in Minecraft) oder nur Selbstgesetztes? */
+    private boolean freiesBauen;
     private Stadt.Tor standardTor;
     private int vorlageVersatz;
     private BiConsumer<Player, Stadt> nachGruendung = (p, s) -> { };
@@ -125,6 +129,7 @@ public final class StadtService implements Listener, Runnable {
         ConfigurationSection c = plugin.getConfig().getConfigurationSection("staedte");
         aktiv = c == null || c.getBoolean("aktiv", true);
         heimBeimBeitreten = c == null || c.getBoolean("heim-beim-beitreten", true);
+        freiesBauen = c != null && c.getBoolean("freies-bauen", false);
         standardTor = Stadt.Tor.of(c == null ? "freunde" : c.getString("tor", "freunde"));
         vorlageVersatz = c == null ? 0 : c.getInt("vorlage-versatz", 0);
         laden();
@@ -383,13 +388,33 @@ public final class StadtService implements Listener, Runnable {
     /** Darf der Spieler hier bauen, graben, Truhen öffnen? Außerhalb der Stadtwelt immer. */
     public boolean darfBauen(Player p, Location l) {
         if (!istStadtwelt(l.getWorld())) return true;
-        if (p.hasPermission(ADMIN)) return true;
+        if (baumodus(p)) return true;
         Optional<Lage> g = lage(l);
         if (g.isEmpty() || g.get().stadt() == null) return false;
         if (imInnenraum(g.get(), l.getBlockY())) return g.get().stadt().darfBauen(p.getUniqueId());
         if (!StadtLayout.inStadt(g.get().x(), g.get().z())) return false;
         if (g.get().layout().grundstueckBei(g.get().x(), g.get().z()) >= 0) return false;
         return g.get().stadt().darfBauen(p.getUniqueId());
+    }
+
+    /**
+     * Ist der Admin im Baumodus? Nur dann darf er überall alles verändern, auch Nachbarhäuser und die
+     * Lindengasse. Ohne Baumodus gelten für Admins dieselben Regeln wie für alle.
+     */
+    public boolean baumodus(Player p) {
+        return baumodus.contains(p.getUniqueId()) && p.hasPermission(ADMIN);
+    }
+
+    /** Schaltet den Baumodus um und sagt, ob er jetzt an ist. */
+    public boolean baumodusUmschalten(Player p) {
+        if (baumodus.remove(p.getUniqueId())) return false;
+        baumodus.add(p.getUniqueId());
+        return true;
+    }
+
+    /** Darf man draußen alles abbauen (config.yml: staedte.freies-bauen)? Sonst nur Selbstgesetztes. */
+    public boolean freiesBauen() {
+        return freiesBauen;
     }
 
     /** Liegt der Ort im Bereich der Innenräume unter einem Haus? */
@@ -470,15 +495,8 @@ public final class StadtService implements Listener, Runnable {
             for (int[] pos : plan.finde('Y')) {
                 Block b = welt.getBlockAt(x0 + pos[0], y0 + pos[1], z0 + pos[2]);
                 if (!(b.getState() instanceof Sign sign)) continue;
-                for (Side seite : Side.values()) {
-                    SignSide ss = sign.getSide(seite);
-                    ss.line(0, Component.empty());
-                    ss.line(1, Component.text(name, TextColor.color(0x6A3A1A)));
-                    ss.line(2, Component.text("wohnt hier", NamedTextColor.GRAY));
-                    ss.line(3, Component.empty());
-                }
-                sign.setWaxed(true);
-                sign.update(true, false);
+                Schild.schreiben(sign, Component.empty(), Component.text(name, Schild.TITEL),
+                        Component.text("wohnt hier", Schild.LEISE), Component.empty());
             }
         }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
@@ -852,15 +870,8 @@ public final class StadtService implements Listener, Runnable {
             Block b = welt.getBlockAt(s.zelle().mitteX() - 3 + pos[0], StadtLayout.OBEN + pos[1],
                     s.zelle().mitteZ() + StadtLayout.GLEIS + 1 + pos[2]);
             if (!(b.getState() instanceof Sign sign)) continue;
-            for (Side seite : Side.values()) {
-                SignSide ss = sign.getSide(seite);
-                ss.line(0, Component.text("✿ Bahnhof ✿", NamedTextColor.DARK_GRAY));
-                ss.line(1, Component.text(s.name(), TextColor.color(0x6A3A1A)));
-                ss.line(2, Component.empty());
-                ss.line(3, Component.text("Glocke = Abfahrt", NamedTextColor.GRAY));
-            }
-            sign.setWaxed(true);
-            sign.update(true, false);
+            Schild.schreiben(sign, Component.text("✿ Bahnhof ✿", Schild.TITEL), Component.text(s.name(), Schild.TEXT),
+                    Component.empty(), Component.text("Glocke = Abfahrt", Schild.LEISE));
         }
     }
 
@@ -1023,6 +1034,7 @@ public final class StadtService implements Listener, Runnable {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         grenze.remove(e.getPlayer().getUniqueId());
+        baumodus.remove(e.getPlayer().getUniqueId());
     }
 
     /** Die Abfahrtsglocke am Bahnhof (und eine Glocke am Dorfpunkt) öffnet das Reisemenü. */

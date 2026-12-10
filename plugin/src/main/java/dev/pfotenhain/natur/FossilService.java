@@ -199,7 +199,7 @@ public final class FossilService implements Runnable, Listener {
         e.setCancelled(true);
         Player p = e.getPlayer();
         Stadt stadt = treffer.stadt();
-        if (!stadt.darfBauen(p.getUniqueId()) && !p.hasPermission(StadtService.ADMIN)) {
+        if (!stadt.darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
             p.sendActionBar(Component.text("Hier dürfen nur " + stadt.besitzerName() + " und Freunde graben.", HINWEIS));
             return;
         }

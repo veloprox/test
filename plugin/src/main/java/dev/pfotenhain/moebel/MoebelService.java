@@ -825,7 +825,7 @@ public final class MoebelService implements Listener, Runnable {
             entdecken(p, tr.moebel(), nachbar != null ? nachbarName.apply(nachbar)
                     : tr.stadt().besitzer().equals(p.getUniqueId()) ? null : tr.stadt().besitzerName());
         }
-        boolean darf = nachbar == null && (tr.stadt().darfBauen(p.getUniqueId()) || p.hasPermission(StadtService.ADMIN));
+        boolean darf = nachbar == null && (tr.stadt().darfBauen(p.getUniqueId()) || staedte.baumodus(p));
         if (p.isSneaking()) {
             if (darf) drehen(p, tr);
             else if (nachbar != null) hinweis(p, nachbarName.apply(nachbar) + " mag es genau so, wie es steht.");
@@ -873,7 +873,7 @@ public final class MoebelService implements Listener, Runnable {
                     : "Das gehört " + wem + ". Mit Rechtsklick guckst du es dir ab.");
             return;
         }
-        if (!tr.stadt().darfBauen(p.getUniqueId()) && !p.hasPermission(StadtService.ADMIN)) {
+        if (!tr.stadt().darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
             hinweis(p, "Das gehört zur Einrichtung von " + tr.stadt().besitzerName() + ".");
             return;
         }
@@ -1423,6 +1423,26 @@ public final class MoebelService implements Listener, Runnable {
             }
             wegraeumen(s, st);
         }
+    }
+
+    /** Möbel, die knistern, wenn sie an sind (für das Ambiente drinnen). */
+    private static final Set<String> FEUER = Set.of("kaminofen");
+
+    /**
+     * Brennt in der Nähe ein Kaminofen (oder ein anderes knisterndes Möbel), das angeschaltet ist?
+     * Dann gibt es drinnen das Kaminknistern; sonst ist es still.
+     */
+    public boolean feuerNah(Player p, double radius) {
+        Location l = p.getLocation();
+        Optional<Stadt> s = staedte.stadtBei(l);
+        if (s.isEmpty()) return false;
+        double r2 = radius * radius;
+        for (Einrichtung.Stueck st : s.get().einrichtung().alle()) {
+            if (!st.an() || !FEUER.contains(st.moebel())) continue;
+            double dx = st.x() + 0.5 - l.getX(), dy = st.y() + 0.5 - l.getY(), dz = st.z() + 0.5 - l.getZ();
+            if (dx * dx + dy * dy + dz * dz <= r2) return true;
+        }
+        return false;
     }
 
     /**

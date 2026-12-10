@@ -70,8 +70,6 @@ public final class LindengasseService implements Listener, Runnable {
     static final int BAU_FASSUNG = 1;
     private static final TextColor AKZENT = TextColor.color(0xE07B39);
     private static final TextColor SANFT = TextColor.color(0xC9A27E);
-    private static final TextColor SCHRIFT_DUNKEL = TextColor.color(0x3B2A1A);
-    private static final TextColor SCHRIFT_HELL = TextColor.color(0xF3E6CC);
     private static final PlainTextComponentSerializer TEXT = PlainTextComponentSerializer.plainText();
 
     private final Plugin plugin;
@@ -421,24 +419,7 @@ public final class LindengasseService implements Listener, Runnable {
     /** Schreibt bis zu vier Zeilen auf beide Seiten, gewachst (Spieler können es nicht ändern). */
     private static void beschriften(Block b, List<String> zeilen) {
         if (!(b.getState() instanceof Sign sign)) return;
-        boolean dunkel = dunklesHolz(b.getType());
-        TextColor farbe = dunkel ? SCHRIFT_HELL : SCHRIFT_DUNKEL;
-        for (Side seite : Side.values()) {
-            SignSide ss = sign.getSide(seite);
-            for (int i = 0; i < 4; i++) {
-                String z = i < zeilen.size() ? zeilen.get(i) : "";
-                ss.line(i, z.isEmpty() ? Component.empty() : Component.text(z, farbe));
-            }
-            ss.setGlowingText(dunkel);
-        }
-        sign.setWaxed(true);
-        sign.update(true, false);
-    }
-
-    /** Auf dunklem Holz ist helle Schrift besser zu lesen. */
-    static boolean dunklesHolz(Material m) {
-        String n = m.name();
-        return n.startsWith("DARK_OAK_") || n.startsWith("CRIMSON_") || n.startsWith("SPRUCE_");
+        dev.pfotenhain.stadt.Schild.schreiben(sign, zeilen);
     }
 
     /** Steht auf dem Schild schon genau dieser Text? */

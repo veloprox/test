@@ -221,6 +221,14 @@ public final class PfoteCommand {
         postUndFeste(plugin, root);
         sammelBefehle(plugin, root);
 
+        root.then(Commands.literal("baumodus").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> {
+            boolean an = plugin.staedte().baumodusUmschalten(p);
+            p.sendMessage(Component.text(an
+                    ? "✿ Baumodus an: Du kannst überall alles verändern, auch Nachbarhäuser und die Lindengasse."
+                    : "✿ Baumodus aus: Für dich gelten wieder dieselben Regeln wie für alle.", ACCENT));
+            return 1;
+        }).orElse(0)));
+
         root.then(Commands.literal("neuladen").requires(PfoteCommand::admin).executes(ctx -> {
             plugin.reloadEverything();
             ctx.getSource().getSender().sendMessage(Component.text("✿ Pfotenhain neu geladen.", ACCENT));

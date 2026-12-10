@@ -8,6 +8,9 @@ import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
+import org.bukkit.HeightMap;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Lightable;
 import org.bukkit.block.data.Openable;
@@ -30,8 +33,12 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockFertilizeEvent;
+import org.bukkit.event.block.BlockFormEvent;
 import org.bukkit.event.block.BlockIgniteEvent;
+import org.bukkit.event.block.BlockMultiPlaceEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -47,16 +54,21 @@ import org.bukkit.event.player.PlayerTakeLecternBookEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Grundstücksschutz in der Stadtwelt: Bauen, Graben, Truhen und Rahmen nur für Besitzer, Freunde
- * und die Verwaltung. Gäste dürfen herumlaufen, Türen öffnen, angeln und Insekten fangen.
- * In der Lindengasse, die allen gehört, und auf der Wolkeninsel verändert nur die Verwaltung etwas.
+ * Grundstücksschutz in der Stadtwelt: Bauen, Graben, Truhen und Rahmen nur für Besitzer und Freunde.
+ * Gäste dürfen herumlaufen, Türen öffnen, angeln und Insekten fangen. Draußen bleibt die Landschaft,
+ * wie sie ist: Abbauen kann man nur, was man selbst gesetzt hat, dazu Blumen, Gras und Setzlinge
+ * (abschaltbar mit staedte.freies-bauen). Die Häuser der Nachbarn bleiben immer stehen.
+ * In der Lindengasse, die allen gehört, und auf der Wolkeninsel verändert nur ein Admin im Baumodus
+ * etwas; auch Admins brauchen den Baumodus, um geschützte Dinge abzubauen.
  */
 public final class StadtSchutz implements Listener {
 
@@ -66,23 +78,59 @@ public final class StadtSchutz implements Listener {
     private final Predicate<org.bukkit.World> gasse;
     private final Predicate<Entity> eigeneFigur;
     private final Predicate<Block> oeffentlich;
+    private final Gesetzt gesetzt;
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
+
+    /** Pflanzen, die Besitzer und Freunde draußen immer pflücken oder ausgraben dürfen. */
+    private static final Set<Material> PFLANZEN = pflanzen();
 
     /**
      * @param gasse       die gemeinsamen Welten (Lindengasse, Wolkeninsel)
      * @param eigeneFigur Figuren und Insekten des Plugins, die nicht geschützt werden müssen
      * @param oeffentlich Blöcke, die alle anklicken dürfen (Stadttafel, Spendenkasse)
      */
-    public StadtSchutz(StadtService staedte, Predicate<org.bukkit.World> gasse, Predicate<Entity> eigeneFigur,
-                       Predicate<Block> oeffentlich) {
+    public StadtSchutz(StadtService staedte, Gesetzt gesetzt, Predicate<org.bukkit.World> gasse,
+                       Predicate<Entity> eigeneFigur, Predicate<Block> oeffentlich) {
         this.staedte = staedte;
+        this.gesetzt = gesetzt;
         this.gasse = gasse;
         this.eigeneFigur = eigeneFigur;
         this.oeffentlich = oeffentlich;
     }
 
+    private static Set<Material> pflanzen() {
+        Set<Material> m = EnumSet.noneOf(Material.class);
+        for (Material t : Material.values()) {
+            String n = t.name();
+            if (n.startsWith("LEGACY_") || n.startsWith("POTTED_")) continue;
+            if (n.endsWith("_SAPLING") || n.endsWith("_TULIP")) m.add(t);
+        }
+        for (String n : new String[]{"DANDELION", "POPPY", "BLUE_ORCHID", "ALLIUM", "AZURE_BLUET", "OXEYE_DAISY",
+                "CORNFLOWER", "LILY_OF_THE_VALLEY", "TORCHFLOWER", "OPEN_EYEBLOSSOM", "CLOSED_EYEBLOSSOM", "CACTUS_FLOWER",
+                "MANGROVE_PROPAGULE", "AZALEA", "FLOWERING_AZALEA", "SUNFLOWER", "LILAC", "ROSE_BUSH", "PEONY",
+                "PITCHER_PLANT", "SHORT_GRASS", "TALL_GRASS", "FERN", "LARGE_FERN", "DEAD_BUSH", "PINK_PETALS",
+                "WILDFLOWERS", "LEAF_LITTER", "BUSH", "FIREFLY_BUSH", "SHORT_DRY_GRASS", "TALL_DRY_GRASS", "SNOW",
+                "SWEET_BERRY_BUSH", "BROWN_MUSHROOM", "RED_MUSHROOM", "SEAGRASS", "TALL_SEAGRASS", "KELP", "KELP_PLANT",
+                "LILY_PAD"}) {
+            Material t = Material.getMaterial(n);
+            if (t != null) m.add(t);
+        }
+        return m;
+    }
+
+    /** Pflanzen, Gras und Setzlinge darf man draußen immer pflücken (wenn man dort bauen darf). */
+    static boolean pflanze(Material m) {
+        return PFLANZEN.contains(m);
+    }
+
     private boolean darf(Player p, Location l) {
-        return gasse.test(l.getWorld()) ? p.hasPermission(StadtService.ADMIN) : staedte.darfBauen(p, l);
+        return gasse.test(l.getWorld()) ? staedte.baumodus(p) : staedte.darfBauen(p, l);
+    }
+
+    /** Gelten hier die Regeln für draußen (nur Selbstgesetztes abbauen)? */
+    private boolean draussenGeschuetzt(Player p, Block b) {
+        return staedte.istStadtwelt(b.getWorld()) && !staedte.freiesBauen() && !staedte.baumodus(p)
+                && !staedte.imInnenraum(b.getLocation());
     }
 
     private boolean erlaubt(Player p, Location l) {
@@ -111,12 +159,95 @@ public final class StadtSchutz implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
-        if (stadtwelt(e.getBlock().getLocation()) && !erlaubt(e.getPlayer(), e.getBlock().getLocation())) e.setCancelled(true);
+        Block b = e.getBlock();
+        if (!stadtwelt(b.getLocation())) return;
+        if (!erlaubt(e.getPlayer(), b.getLocation())) {
+            e.setCancelled(true);
+            return;
+        }
+        if (!draussenGeschuetzt(e.getPlayer(), b) || pflanze(b.getType())) return;
+        if (selbstGesetzt(b)) return;
+        e.setCancelled(true);
+        hinweis(e.getPlayer(), "Die Landschaft bleibt, wie sie ist. Abbauen kannst du, was du selbst gesetzt hast, "
+                + "dazu Blumen und Gras.");
+    }
+
+    /** Hat ein Spieler den Block (oder bei Türen und hohen Blumen die andere Hälfte) selbst gesetzt? */
+    private boolean selbstGesetzt(Block b) {
+        if (gesetzt.enthaelt(b)) return true;
+        if (b.getBlockData() instanceof Bisected h) {
+            Block andere = b.getRelative(h.getHalf() == Bisected.Half.TOP ? org.bukkit.block.BlockFace.DOWN
+                    : org.bukkit.block.BlockFace.UP);
+            return gesetzt.enthaelt(andere);
+        }
+        return false;
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent e) {
         if (stadtwelt(e.getBlock().getLocation()) && !erlaubt(e.getPlayer(), e.getBlock().getLocation())) e.setCancelled(true);
+    }
+
+    /** Was Spieler in einer Stadt setzen, dürfen sie später wieder abbauen. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlaceMerken(BlockPlaceEvent e) {
+        Block b = e.getBlockPlaced();
+        if (!staedte.istStadtwelt(b.getWorld()) || staedte.imInnenraum(b.getLocation())) return;
+        if (e instanceof BlockMultiPlaceEvent mehr) {
+            for (BlockState st : mehr.getReplacedBlockStates()) gesetzt.merken(st.getBlock());
+        }
+        gesetzt.merken(b);
+        if (b.getBlockData() instanceof Bisected h && h.getHalf() == Bisected.Half.BOTTOM) {
+            gesetzt.merken(b.getRelative(org.bukkit.block.BlockFace.UP));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBreakVergessen(BlockBreakEvent e) {
+        Block b = e.getBlock();
+        if (staedte.istStadtwelt(b.getWorld()) && !staedte.imInnenraum(b.getLocation())) gesetzt.vergessen(b);
+    }
+
+    /** Wächst ein selbst gepflanzter Setzling zum Baum, gehört der ganze Baum dem, der ihn gepflanzt hat. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWachsen(StructureGrowEvent e) {
+        if (!staedte.istStadtwelt(e.getWorld())) return;
+        if (!gesetzt.enthaelt(e.getLocation().getBlock())) return;
+        for (BlockState st : e.getBlocks()) gesetzt.merken(st.getBlock());
+    }
+
+    /**
+     * Kein Eis in den Pfotenhain-Welten: Im Winter schneit es, aber Flüsse, Teiche und das Meer frieren
+     * nicht zu (sonst könnte man nicht mehr angeln).
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onForm(BlockFormEvent e) {
+        if (!stadtwelt(e.getBlock().getLocation())) return;
+        Material neu = e.getNewState().getType();
+        if (neu == Material.ICE || neu == Material.FROSTED_ICE) e.setCancelled(true);
+    }
+
+    /** Was schon zugefroren war (vor dieser Version), taut beim Laden des Chunks wieder auf. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onChunkLoad(ChunkLoadEvent e) {
+        if (e.isNewChunk() || !stadtwelt(new Location(e.getWorld(), 0, 0, 0))) return;
+        org.bukkit.Chunk c = e.getChunk();
+        int bx = c.getX() << 4;
+        int bz = c.getZ() << 4;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                Block b = e.getWorld().getHighestBlockAt(bx + x, bz + z, HeightMap.MOTION_BLOCKING);
+                if (b.getType() == Material.ICE) b.setType(Material.WATER, false);
+            }
+        }
+    }
+
+    private void hinweis(Player p, String text) {
+        long jetzt = System.currentTimeMillis();
+        Long vorher = letzterHinweis.get(p.getUniqueId());
+        if (vorher != null && jetzt - vorher < 2500) return;
+        letzterHinweis.put(p.getUniqueId(), jetzt);
+        p.sendActionBar(Component.text(text, HINWEIS));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)

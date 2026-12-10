@@ -1911,7 +1911,7 @@ def catalog() -> dict[str, dict]:
             out[k] = {"name": v["name"], "gruppe": group, "stapel": int(v.get("stapel", 16))}
     for group in ("fische", "insekten"):
         for k, v in kre[group].items():
-            out[k]["stapel"] = int(v.get("stapel", 16))
+            out[k]["stapel"] = int(v.get("stapel", 1))  # jedes Tier einzeln, wie im Plugin
     return out
 
 

@@ -158,6 +158,13 @@ def cozy_hud(enabled: bool):
     return len(HUD_SPRITES)
 
 
+def unsichtbare_grenze():
+    """Die Weltgrenze um jede Stadt bleibt fest, aber unsichtbar: keine blaue Wand am Stadtrand."""
+    p = ASSETS / "minecraft" / "textures" / "misc" / "forcefield.png"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGBA", (16, 16), (0, 0, 0, 0)).save(p)
+
+
 # ---- Icons -----------------------------------------------------------------------------------
 def pack_icon(size: int) -> Image.Image:
     k = 4
@@ -380,6 +387,7 @@ def main(argv=None):
     java_lang()
     layout = hud.build(ASSETS, PLUGIN_RES)
     n_hud = cozy_hud(not a.vanilla_hud)
+    unsichtbare_grenze()
     figuren = skins.build() + bewohner_skins.build()
     bilder = portraets.build()
     moebel_erg = moebel.build(ASSETS, DIST)

@@ -65,7 +65,7 @@ public final class ItemCatalog {
                 kreaturen.put(id, k);
                 items.put(id, new ItemDef(id, k.name(), k.genus(),
                         art == Kreatur.Art.FISCH ? ItemDef.Gruppe.FISCH : ItemDef.Gruppe.INSEKT,
-                        k.preis(), s.getInt("stapel", 16), k.satz()));
+                        k.preis(), Math.max(1, s.getInt("stapel", 1)), k.satz()));
             } catch (IllegalArgumentException e) {
                 problems.add(id + ": " + e.getMessage());
             }

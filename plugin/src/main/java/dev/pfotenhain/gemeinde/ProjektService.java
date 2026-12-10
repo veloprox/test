@@ -248,7 +248,7 @@ public final class ProjektService implements Listener, Runnable {
             return new Versuch(null, pr, null, "Abstecken geht nur in deiner Stadt.");
         }
         Stadt s = lage.get().stadt();
-        if (!s.besitzer().equals(p.getUniqueId()) && !p.hasPermission(StadtService.ADMIN)) {
+        if (!s.besitzer().equals(p.getUniqueId()) && !staedte.baumodus(p)) {
             return new Versuch(s, pr, null, "Abstecken darf nur " + s.besitzerName() + ", die Gründer:in dieser Stadt.");
         }
         if (s.gemeinde().baustelle().isPresent()) {
@@ -447,15 +447,11 @@ public final class ProjektService implements Listener, Runnable {
         if (w == null || !w.isChunkLoaded(k[0] >> 4, k[2] >> 4)) return;
         if (!(w.getBlockAt(k[0], k[1] + 1, k[2]).getState() instanceof Sign sign)) return;
         boolean bezahlt = b.status() != Bauwerk.Status.BAUSTELLE;
-        for (Side seite : Side.values()) {
-            SignSide ss = sign.getSide(seite);
-            ss.line(0, Component.text("Spendenkasse", NamedTextColor.DARK_GRAY));
-            ss.line(1, Component.text(pr.name(), HOLZ));
-            ss.line(2, Component.text(Eicheln.format(b.gespendet()) + " / " + Eicheln.format(b.preis()), NamedTextColor.BLACK));
-            ss.line(3, Component.text(bezahlt ? "Bezahlt! Danke!" : "Klick: spenden", NamedTextColor.GRAY));
-        }
-        sign.setWaxed(true);
-        sign.update(true, false);
+        dev.pfotenhain.stadt.Schild.schreiben(sign,
+                Component.text("Spendenkasse", dev.pfotenhain.stadt.Schild.TITEL),
+                Component.text(pr.name(), dev.pfotenhain.stadt.Schild.TEXT),
+                Component.text(Eicheln.format(b.gespendet()) + " / " + Eicheln.format(b.preis()), dev.pfotenhain.stadt.Schild.TEXT),
+                Component.text(bezahlt ? "Bezahlt! Danke!" : "Klick: spenden", dev.pfotenhain.stadt.Schild.LEISE));
     }
 
     /** Lädt alle Chunks einer Fläche [x1, z1, x2, z2] (relativ) plus Rand; fertig im Hauptthread. */
@@ -775,14 +771,7 @@ public final class ProjektService implements Listener, Runnable {
             if (!(blk.getState() instanceof Sign sign)) continue;
             List<String> zeilen = z == ProjektKatalog.STIFTERTAFEL ? stifter(s, b)
                     : wegweiser(l, b.x() + c[0], b.z() + c[2], richtung(blk.getBlockData()), s);
-            for (Side seite : Side.values()) {
-                SignSide ss = sign.getSide(seite);
-                for (int i = 0; i < 4; i++) {
-                    ss.line(i, Component.text(i < zeilen.size() ? zeilen.get(i) : "", i == 0 ? NamedTextColor.DARK_GRAY : HOLZ));
-                }
-            }
-            sign.setWaxed(true);
-            sign.update(true, false);
+            dev.pfotenhain.stadt.Schild.schreiben(sign, zeilen);
         }
     }
 
@@ -999,7 +988,7 @@ public final class ProjektService implements Listener, Runnable {
 
     /** Die Seite "Bauprojekte": die offene Baustelle und alles, was man bauen kann. */
     public void katalogMenue(Player p, Stadt s) {
-        boolean gruender = s.besitzer().equals(p.getUniqueId()) || p.hasPermission(StadtService.ADMIN);
+        boolean gruender = s.besitzer().equals(p.getUniqueId()) || staedte.baumodus(p);
         Gemeinde g = s.gemeinde();
         LocalDate heute = spieltag.get();
         Charta regel = g.regel(heute);
@@ -1049,7 +1038,7 @@ public final class ProjektService implements Listener, Runnable {
 
     /** Die Seite "Bauwerke": was schon steht; die Gründer:in kann von hier abreißen lassen. */
     public void bauwerkeMenue(Player p, Stadt s) {
-        boolean gruender = s.besitzer().equals(p.getUniqueId()) || p.hasPermission(StadtService.ADMIN);
+        boolean gruender = s.besitzer().equals(p.getUniqueId()) || staedte.baumodus(p);
         List<Bauwerk> fertige = s.gemeinde().fertige();
         Menue m = new Menue(6, Component.text("Bauwerke in " + s.name()));
         int slot = 0;

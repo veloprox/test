@@ -268,7 +268,7 @@ public final class BerichtService implements Runnable, Listener {
         if (b.getY() != y && b.getY() != y + 1) return;
         e.setCancelled(true);
         Player p = e.getPlayer();
-        if (!s.darfBauen(p.getUniqueId()) && !p.hasPermission(StadtService.ADMIN)) {
+        if (!s.darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
             p.sendActionBar(Component.text("Das Treibgut sammeln " + s.besitzerName() + " und Freunde ein.", ProjektService.SANFT));
             return;
         }

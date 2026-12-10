@@ -288,7 +288,7 @@ public final class HausService implements Listener, Runnable {
         Innen in = lage.get();
         if (!in.stein().get().teil().gestaltbar()) return;
         e.setCancelled(true);
-        if (!in.stadt().darfBauen(p.getUniqueId()) && !p.hasPermission(StadtService.ADMIN)) {
+        if (!in.stadt().darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
             hinweis(p, "Hier dürfen nur " + in.stadt().besitzerName() + " und Freunde etwas verändern.");
             return;
         }
