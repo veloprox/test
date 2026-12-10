@@ -153,6 +153,7 @@ class PostTest {
         laengste.put("nacht_tag", "30. September");
         laengste.put("nacht_anzahl", "1234");
         laengste.put("nacht_gesamt", "12345");
+        laengste.put("muster_name", "Wwwwwwwwwwwwwwwwwwwwwwww"); // höchstens 24 Zeichen
         for (Map.Entry<String, List<BriefVorlagen.Vorlage>> e : v.alle().entrySet()) {
             for (BriefVorlagen.Vorlage f : e.getValue()) {
                 assertFalse(f.seiten().isEmpty(), e.getKey());

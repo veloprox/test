@@ -1,0 +1,270 @@
+/* Sashas Muster-Leinwand – warm, ruhig, gut lesbar. Keine Schriften oder Bilder von außen. */
+:root {
+  --grund: #f7eedd;
+  --papier: #fffaf0;
+  --tinte: #45372b;
+  --sanft: #7d6a58;
+  --rand: #e6d3b6;
+  --akzent: #d9733a;
+  --akzent-dunkel: #b65a26;
+  --gut: #4f7f45;
+  --gut-grund: #e7f1df;
+  --fehler: #a8402f;
+  --fehler-grund: #f9e1d9;
+  --karo-hell: #f4ead9;
+  --karo-dunkel: #e4d2b6;
+  --schatten: 0 1px 2px rgba(69, 55, 43, .08), 0 6px 18px rgba(69, 55, 43, .08);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--grund); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--tinte);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+h1 { font-size: 1.45rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+p { margin: .4rem 0; }
+code {
+  background: var(--papier);
+  border: 1px solid var(--rand);
+  border-radius: 4px;
+  padding: 0 .3em;
+}
+
+.kopf {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--papier);
+  border-bottom: 1px solid var(--rand);
+}
+.marke {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--akzent);
+  color: #fff;
+  font-size: 1.4rem;
+}
+.unterzeile { margin: 0; color: var(--sanft); font-size: .9rem; }
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.2rem clamp(.8rem, 3vw, 2rem) 2rem;
+}
+
+.karte {
+  background: var(--papier);
+  border: 1px solid var(--rand);
+  border-radius: 14px;
+  padding: 1.2rem 1.4rem;
+  box-shadow: var(--schatten);
+}
+.schmal { max-width: 34rem; margin: 2rem auto; }
+
+.klein { font-size: .88rem; color: var(--sanft); }
+
+input {
+  font: inherit;
+  color: var(--tinte);
+  background: #fff;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  padding: .5rem .7rem;
+  min-width: 0;
+}
+input:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(217, 115, 58, .45);
+  outline-offset: 1px;
+}
+
+.codezeile { display: flex; gap: .5rem; margin-top: .8rem; }
+.codezeile input {
+  flex: 1;
+  font-size: 1.25rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-family: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", monospace;
+}
+
+.knopf {
+  font: inherit;
+  font-size: .95rem;
+  color: var(--tinte);
+  background: #fff;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  padding: .45rem .8rem;
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+.knopf:hover:not(:disabled) { border-color: var(--akzent); }
+.knopf:disabled { opacity: .45; cursor: default; }
+.knopf.haupt { background: var(--akzent); border-color: var(--akzent); color: #fff; font-weight: 600; }
+.knopf.haupt:hover:not(:disabled) { background: var(--akzent-dunkel); border-color: var(--akzent-dunkel); }
+.knopf.gut { background: var(--gut); border-color: var(--gut); color: #fff; }
+.knopf.gefahr { color: var(--fehler); }
+.knopf.aktiv, .knopf[aria-pressed="true"] {
+  background: #fbe3d2;
+  border-color: var(--akzent);
+  font-weight: 600;
+}
+
+.meldung {
+  border-radius: 10px;
+  padding: .6rem .9rem;
+  background: var(--papier);
+  border: 1px solid var(--rand);
+}
+.meldung.gut { background: var(--gut-grund); border-color: #bcd6af; color: #2f5527; }
+.meldung.fehler { background: var(--fehler-grund); border-color: #ecb7a8; color: var(--fehler); }
+
+.leiste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: .8rem 1.5rem;
+  margin-bottom: .8rem;
+}
+.namezeile { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.namezeile input { width: 15rem; }
+
+.werkbank {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(260px, 1fr);
+  gap: 1.4rem;
+  align-items: start;
+}
+.rahmen {
+  background: #8b6a4b;
+  padding: 12px;
+  border-radius: 14px;
+  box-shadow: var(--schatten), inset 0 0 0 3px #a4825f;
+}
+#leinwand {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: var(--karo-hell);
+  border-radius: 4px;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.werkzeuge { display: flex; flex-direction: column; gap: .9rem; }
+.gruppe { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+.farbwahl {
+  background: var(--papier);
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  padding: .8rem;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+}
+.aktuell { display: flex; align-items: center; gap: .6rem; }
+.toene { display: flex; gap: .4rem; min-height: 2.2rem; }
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+  gap: 5px;
+}
+
+.feld {
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 22px;
+  padding: 0;
+  border: 1px solid rgba(69, 55, 43, .25);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.toene .feld { width: 2.2rem; }
+.feld.gross { width: 2.4rem; height: 2.4rem; cursor: default; flex: none; }
+.feld.durchsichtig, .vorschau {
+  background-color: var(--karo-hell);
+  background-image:
+    linear-gradient(45deg, var(--karo-dunkel) 25%, transparent 25%, transparent 75%, var(--karo-dunkel) 75%),
+    linear-gradient(45deg, var(--karo-dunkel) 25%, transparent 25%, transparent 75%, var(--karo-dunkel) 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 5px 5px;
+}
+.feld.gewaehlt { outline: 3px solid var(--tinte); outline-offset: 1px; }
+
+.entwurf {
+  background: #fff6e0;
+  border: 1px dashed var(--akzent);
+  border-radius: 10px;
+  padding: .5rem .8rem;
+}
+.hilfe { font-size: .92rem; color: var(--sanft); }
+.hilfe summary { cursor: pointer; color: var(--tinte); font-weight: 600; }
+.hilfe ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+
+.eintraege { list-style: none; padding: 0; margin: .6rem 0 1.6rem; display: grid; gap: .7rem; }
+.eintrag {
+  display: grid;
+  grid-template-columns: 128px 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--papier);
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  padding: .7rem;
+}
+.vorschau {
+  width: 128px;
+  height: 128px;
+  border-radius: 6px;
+  image-rendering: pixelated;
+  border: 1px solid var(--rand);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+.knoepfe { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+
+.fuss {
+  text-align: center;
+  font-size: .85rem;
+  color: var(--sanft);
+  padding: 1rem;
+}
+
+@media (max-width: 860px) {
+  .werkbank { grid-template-columns: 1fr; }
+  .rahmen { padding: 8px; width: min(100%, 60vh); margin: 0 auto; }
+  .namezeile input { width: auto; flex: 1; }
+  .namezeile { width: 100%; }
+  .eintrag { grid-template-columns: 96px 1fr; }
+  .vorschau { width: 96px; height: 96px; }
+  .knoepfe { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+/* Am Handy bleibt die Leinwand oben stehen, Werkzeuge und Farben scrollen darunter durch. */
+@media (max-width: 860px) and (min-height: 560px) {
+  .rahmen { position: sticky; top: .4rem; z-index: 2; }
+  .kopf { padding-block: .6rem; }
+  .marke { width: 2.1rem; height: 2.1rem; font-size: 1.1rem; }
+  h1 { font-size: 1.2rem; }
+}

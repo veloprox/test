@@ -213,12 +213,26 @@ ressourcenpaket:
   pflicht: true
   # Feste URL (z. B. CDN). Leer = eingebauter Webserver.
   url: ""
+  # Der eingebaute Webserver liefert das Paket aus und trägt Sashas Muster-Leinwand (siehe muster).
   webserver:
     host: "0.0.0.0"
     port: 8163
     # Adresse, unter der Spieler den Server erreichen, z. B. http://mein-server.de:8163
     oeffentliche-adresse: ""
   hinweis: "Pfotenhain braucht sein Ressourcenpaket für Musik, Stimmen und die Dialogbox."
+
+# Sashas Muster-Designer: Muster (32 × 32) im Browser zeichnen, als Karte drucken, im Musterbuch teilen.
+# Die Leinwand läuft auf dem eingebauten Webserver (ressourcenpaket.webserver, Adresse/Port siehe oben),
+# auch wenn das Ressourcenpaket über eine feste URL kommt. Geteilte Muster prüfen Admins: /pfote muster pruefen
+muster:
+  # false = Sasha bietet keine neuen Muster an und der Webserver öffnet dafür keinen Port.
+  aktiv: true
+  # So viele eigene Muster hat jede:r höchstens (1–28).
+  hoechstens: 12
+  # So lange gilt ein Code von Sasha, gezählt ab dem letzten Öffnen oder Speichern (Minuten).
+  code-minuten: 60
+  # So viele Eicheln kostet eine gedruckte Karte (eigenes Muster oder aus dem Musterbuch).
+  druckpreis: 100
 
 # Orte mit eigener Musik/Ambiente. Einfach mit /pfote ort setzen <id> <radius> <musik> anlegen.
 #  beispiel:

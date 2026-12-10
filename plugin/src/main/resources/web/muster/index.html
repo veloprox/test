@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sashas Muster-Leinwand · Pfotenhain</title>
+<link rel="stylesheet" href="muster.css">
+<script src="editor.js" defer></script>
+</head>
+<body>
+<header class="kopf">
+  <span class="marke" aria-hidden="true">✿</span>
+  <div>
+    <h1>Sashas Muster-Leinwand</h1>
+    <p class="unterzeile">Pfotenhain · 32 × 32 Punkte in Kartenfarben</p>
+  </div>
+</header>
+
+<main>
+  <section id="anmelden" class="karte schmal">
+    <h2>Dein Code von Sasha</h2>
+    <p>Sprich in Pfotenhain mit Sasha im Atelier in der Lindengasse: <em>Bilder und Muster</em>, dann
+      <em>Neues Muster</em>. Sasha gibt dir einen Code, den tippst du hier ein.</p>
+    <form id="codeform" class="codezeile" autocomplete="off">
+      <input id="code" name="code" autocapitalize="characters" spellcheck="false" maxlength="14"
+             placeholder="z. B. K7P2QX" aria-label="Code von Sasha" required>
+      <button type="submit" class="knopf haupt">Öffnen</button>
+    </form>
+    <p id="codefehler" class="meldung fehler" role="alert" hidden></p>
+  </section>
+
+  <section id="werkstatt" hidden>
+    <div class="leiste">
+      <div>
+        <h2 id="titel">Neues Muster</h2>
+        <p id="fuer" class="klein"></p>
+      </div>
+      <div class="namezeile">
+        <label for="name">Name</label>
+        <input id="name" maxlength="24" placeholder="z. B. Kirschblüten" spellcheck="false" autocomplete="off">
+        <button id="speichern" type="button" class="knopf haupt">Speichern</button>
+      </div>
+    </div>
+    <p id="status" class="meldung" role="status" hidden></p>
+    <div class="werkbank">
+      <div class="rahmen">
+        <canvas id="leinwand" width="512" height="512" aria-label="Leinwand mit 32 mal 32 Punkten"></canvas>
+      </div>
+      <div class="werkzeuge">
+        <div class="gruppe" role="toolbar" aria-label="Werkzeuge">
+          <button type="button" class="knopf werkzeug aktiv" data-werkzeug="stift" title="Stift (B)">Stift</button>
+          <button type="button" class="knopf werkzeug" data-werkzeug="fuellen" title="Füllen (F)">Füllen</button>
+          <button type="button" class="knopf werkzeug" data-werkzeug="radierer" title="Radierer (E)">Radierer</button>
+          <button type="button" class="knopf werkzeug" data-werkzeug="pipette" title="Pipette (I)">Pipette</button>
+        </div>
+        <div class="gruppe">
+          <button type="button" id="rueckgaengig" class="knopf" title="Rückgängig (Strg+Z)" disabled>↶ Zurück</button>
+          <button type="button" id="wiederholen" class="knopf" title="Wiederholen (Strg+Y)" disabled>↷ Vor</button>
+          <button type="button" id="spiegeln" class="knopf schalter" aria-pressed="false" title="Spiegelbildlich malen (M)">Spiegeln</button>
+          <button type="button" id="raster" class="knopf schalter" aria-pressed="true" title="Raster (G)">Raster</button>
+          <button type="button" id="leeren" class="knopf">Leeren</button>
+        </div>
+        <div class="farbwahl">
+          <div class="aktuell">
+            <span id="aktuell" class="feld gross" aria-hidden="true"></span>
+            <span id="aktuellname" class="klein">Durchsichtig</span>
+          </div>
+          <div id="toene" class="toene" aria-label="Helligkeit"></div>
+          <div id="palette" class="palette" aria-label="Farben"></div>
+        </div>
+        <div id="entwurf" class="entwurf" hidden>
+          <p class="klein">Hier liegt noch ein ungespeicherter Entwurf vom <span id="entwurfzeit"></span>.</p>
+          <button type="button" id="entwurfladen" class="knopf">Entwurf laden</button>
+        </div>
+        <details class="hilfe">
+          <summary>So geht's</summary>
+          <ul>
+            <li>Wähl eine Farbe und mal los. Jede Farbe gibt es in vier Helligkeiten.</li>
+            <li>Durchsichtige Punkte lassen später die Wand oder den Boden durchscheinen.</li>
+            <li>Speichern, so oft du willst. Das Muster liegt dann bei Sasha unter „Meine Muster“.</li>
+            <li>Gedruckt hängt es in einem Rahmen, an der Wand oder auf dem Boden.</li>
+            <li>Tasten: B Stift, F Füllen, E Radierer, I Pipette, M Spiegeln, G Raster, Strg+Z zurück, Strg+S speichern.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="fuss">Pfotenhain · Gemalt wird in Kartenfarben, so sieht das Muster auch im Rahmen aus.</footer>
+</body>
+</html>

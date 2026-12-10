@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prüfliste · Sashas Musterbuch · Pfotenhain</title>
+<link rel="stylesheet" href="muster.css">
+<script src="pruefen.js" defer></script>
+</head>
+<body>
+<header class="kopf">
+  <span class="marke" aria-hidden="true">✿</span>
+  <div>
+    <h1>Prüfliste fürs Musterbuch</h1>
+    <p class="unterzeile">Pfotenhain · nur für Admins</p>
+  </div>
+</header>
+
+<main>
+  <section id="anmelden" class="karte schmal">
+    <h2>Prüf-Code</h2>
+    <p>Den Code gibt es im Spiel mit <code>/pfote muster pruefen</code>.</p>
+    <form id="codeform" class="codezeile" autocomplete="off">
+      <input id="code" name="code" autocapitalize="characters" spellcheck="false" maxlength="14"
+             aria-label="Prüf-Code" required>
+      <button type="submit" class="knopf haupt">Öffnen</button>
+    </form>
+    <p id="codefehler" class="meldung fehler" role="alert" hidden></p>
+  </section>
+
+  <section id="liste" hidden>
+    <div class="leiste">
+      <div>
+        <h2>Wartet auf Prüfung (<span id="anzahlWartet">0</span>)</h2>
+        <p id="fuer" class="klein"></p>
+      </div>
+      <button id="neuladen" type="button" class="knopf">Neu laden</button>
+    </div>
+    <p id="status" class="meldung" role="status" hidden></p>
+    <p id="keine" class="klein" hidden>Gerade wartet nichts.</p>
+    <ul id="wartet" class="eintraege"></ul>
+    <h2>Im Musterbuch (<span id="anzahlBuch">0</span>)</h2>
+    <p class="klein">„Entfernen“ löscht das ganze Muster, auch das eigene der Person. Alle gedruckten Karten davon werden leer.</p>
+    <ul id="buch" class="eintraege"></ul>
+  </section>
+</main>
+<footer class="fuss">Pfotenhain · Freigegebene Muster kann jede:r bei Sasha nachdrucken.</footer>
+</body>
+</html>

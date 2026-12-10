@@ -1146,6 +1146,28 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:muster",
+        "bedrock_identifier": "pfotenhain:muster",
+        "display_name": "Muster",
+        "bedrock_options": {
+          "icon": "pfotenhain.muster",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:musterbuch",
+        "bedrock_identifier": "pfotenhain:musterbuch",
+        "display_name": "Musterbuch",
+        "bedrock_options": {
+          "icon": "pfotenhain.musterbuch",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:nachtpfauenauge",
         "bedrock_identifier": "pfotenhain:nachtpfauenauge",
         "display_name": "Nachtpfauenauge",

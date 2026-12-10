@@ -523,10 +523,14 @@ wilma.tschuess:
 
 # ---- Sasha ---------------------------------------------------------------------------------------
 # Ruhig, ein wenig theatralisch, sagt gern „Ganz ehrlich.“ und merkt sich Farben. Liebt Kälte und
-# Schnee. Verkauft im Atelier Accessoires für den Kopf (laden:kaufen sasha) und malt Porträts.
+# Schnee. Verkauft im Atelier Accessoires für den Kopf (laden:kaufen sasha), malt Porträts und hilft
+# beim Muster-Designer (Leinwand im Browser, Musterbuch).
 # Aktionen: atelier:portraet (öffnet nach dem Gespräch die Auswahl der besten Freunde; gibt es
 #           niemanden zu malen, geht es zu sasha.portraet.keiner)
-# Platzhalter: {portraet_preis}
+#           muster:neu (Code für die Leinwand, Link im Chat → sasha.muster.code; Leinwand aus →
+#           sasha.muster.aus; Musterheft voll → sasha.muster.voll), muster:meine (eigene Muster:
+#           drucken, bearbeiten, teilen, löschen), muster:buch (Musterbuch)
+# Platzhalter: {portraet_preis}, {muster_code}, {muster_minuten}, {muster_preis}, {muster_hoechstens}
 
 sasha.kennenlernen:
   sprecher: sasha
@@ -627,12 +631,26 @@ sasha.fragen:
       auswahl:
         - text: "Accessoires!"
           aktion: laden:kaufen sasha
-        - text: "Ein Porträt, bitte!"
-          aktion: atelier:portraet
+        - text: "Bilder und Muster!"
+          weiter: sasha.bilder
         - text: "Wie geht das?"
           weiter: sasha.erklaerung
         - text: "Nur schauen."
           weiter: sasha.tschuess
+
+sasha.bilder:
+  sprecher: sasha
+  seiten:
+    - text: "Ein Porträt von mir? Oder malst du heute selbst? Ganz ehrlich: Ein eigenes Muster an der Wand ist das Schönste, was es gibt."
+      auswahl:
+        - text: "Ein Porträt, bitte!"
+          aktion: atelier:portraet
+        - text: "Neues Muster!"
+          aktion: muster:neu
+        - text: "Meine Muster"
+          aktion: muster:meine
+        - text: "Doch nicht."
+          weiter: sasha.fragen
 
 sasha.erklaerung:
   sprecher: sasha
@@ -641,7 +659,29 @@ sasha.erklaerung:
     - "Barett und Rundbrille hab ich immer da. Der Rest wechselt jeden Tag. Inspiration lässt sich nicht planen. {stern}"
     - "Porträts male ich nur von Nachbarn, mit denen du beste Freunde bist. Ein Bild kostet {portraet_preis} {eichel}. Otto bringt es mit der Post."
     - "Häng es in einen Rahmen an die Wand, wo gutes Licht ist. Und schau es ab und zu an. Das ist wichtig. Ganz ehrlich."
+    - "Muster malst du selbst, auf meiner Leinwand im Browser. Am Handy oder am Rechner, ganz wie du magst. Ich gebe dir einen Code, damit kommst du hinein."
+    - "Gedruckt kostet ein Muster {muster_preis} {eichel}. Rahmen an die Wand, Rahmen auf den Boden, fertig. Teilst du es, kommt es nach einer kurzen Prüfung ins Musterbuch. {stern}"
   danach: sasha.fragen
+
+sasha.muster.code:
+  sprecher: sasha
+  seiten:
+    - "Hier, dein Code für meine Leinwand: {muster_code}. Den Weg dorthin hab ich dir in den Chat geschrieben. Öffne ihn im Browser, am Handy oder am Rechner."
+    - "Mal, so viel du willst, und speichere zwischendurch. Der Code hält {muster_minuten} Minuten nach dem letzten Speichern. Danach liegt das Muster in deinem Heft. {stern}"
+    - "Drucken kostet {muster_preis} {eichel}, das machst du bei mir unter „Meine Muster“. Ganz ehrlich, ich bin gespannt."
+
+sasha.muster.aus:
+  sprecher: sasha
+  seiten:
+    - "Ach. Meine Leinwand für Muster ist gerade eingepackt. Die Farben trocknen noch, sagen wir es so. Frag ein andermal."
+  danach: sasha.fragen
+
+sasha.muster.voll:
+  sprecher: sasha
+  seiten:
+    - "Dein Musterheft ist voll: {muster_hoechstens} Muster, mehr passen nicht hinein. Ganz ehrlich, das ist eine Leistung."
+    - "Lösch eins, das du nicht mehr brauchst, unter „Meine Muster“. Dann malen wir ein neues."
+  danach: sasha.bilder
 
 sasha.portraet.keiner:
   sprecher: sasha

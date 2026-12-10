@@ -87,7 +87,11 @@ public final class Platzhalter {
             Map.entry("kuerbis_erster", "Wwwwwwwwwwwwwwww"),
             Map.entry("kuerbis_bestwert", "1.234,5 kg"),
             Map.entry("nacht_tag", "30. September"),
-            Map.entry("nacht_gesamt", "12345"));
+            Map.entry("nacht_gesamt", "12345"),
+            Map.entry("muster_code", "WWWWWW"),
+            Map.entry("muster_minuten", "1440"),
+            Map.entry("muster_preis", "12.345"),
+            Map.entry("muster_hoechstens", "28"));
 
     private Platzhalter() {
     }

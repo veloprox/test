@@ -12,6 +12,7 @@ import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.klang.Klang;
 import dev.pfotenhain.moebel.Moebel;
+import dev.pfotenhain.muster.Muster;
 import dev.pfotenhain.museum.MuseumService;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.stadt.Stadt;
@@ -23,11 +24,13 @@ import dev.pfotenhain.zeit.WeatherForecast;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.time.DateTimeException;
@@ -38,6 +41,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiPredicate;
 
 /** /pfote – alles rund um Pfotenhain. */
 public final class PfoteCommand {
@@ -789,6 +793,55 @@ public final class PfoteCommand {
                     return 1;
                 })));
 
+        root.then(Commands.literal("muster")
+                .executes(ctx -> player(ctx).map(p -> {
+                    plugin.muster().meine(p);
+                    return 1;
+                }).orElse(0))
+                .then(Commands.literal("pruefen").requires(PfoteCommand::admin).executes(ctx -> {
+                    CommandSender s = ctx.getSource().getSender();
+                    s.sendMessage(plugin.muster().pruefLink(s).orElse(Component.text(
+                            "Die Muster-Leinwand läuft nicht (muster.aktiv oder der Webserver). Prüfen geht trotzdem: "
+                                    + "/pfote muster liste, ansehen, freigeben, ablehnen.", NamedTextColor.RED)));
+                    return 1;
+                }))
+                .then(Commands.literal("liste").requires(PfoteCommand::admin).executes(ctx -> {
+                    CommandSender s = ctx.getSource().getSender();
+                    List<Muster> wartend = plugin.muster().wartende();
+                    s.sendMessage(Component.text("✿ Muster: " + wartend.size() + " warten auf Prüfung, "
+                            + plugin.muster().imBuch() + " im Musterbuch.", ACCENT));
+                    for (Muster m : wartend) {
+                        String name = m.pruefung().map(Muster.Fassung::name).orElse(m.name());
+                        s.sendMessage(Component.text("  #" + m.id() + " „" + name + "“ von " + m.besitzerName() + " ", NamedTextColor.WHITE)
+                                .append(Component.text("[ansehen]", ACCENT)
+                                        .clickEvent(ClickEvent.runCommand("/pfote muster ansehen " + m.id())))
+                                .append(Component.text(" [freigeben]", NamedTextColor.GREEN)
+                                        .clickEvent(ClickEvent.suggestCommand("/pfote muster freigeben " + m.id())))
+                                .append(Component.text(" [ablehnen]", NamedTextColor.RED)
+                                        .clickEvent(ClickEvent.suggestCommand("/pfote muster ablehnen " + m.id()))));
+                    }
+                    return 1;
+                }))
+                .then(Commands.literal("ansehen").requires(PfoteCommand::admin)
+                        .then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(ctx -> player(ctx).map(p -> {
+                            int id = IntegerArgumentType.getInteger(ctx, "id");
+                            plugin.muster().vorschau(id).ifPresentOrElse(
+                                    karte -> {
+                                        p.getInventory().addItem(karte).values()
+                                                .forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
+                                        p.sendMessage(Component.text("✿ Vorschau von Muster #" + id
+                                                + " ist in deinem Inventar (in die Hand nehmen zum Ansehen).", ACCENT));
+                                    },
+                                    () -> p.sendMessage(Component.text("Muster #" + id + " gibt es nicht.", NamedTextColor.RED)));
+                            return 1;
+                        }).orElse(0))))
+                .then(musterEntscheidung("freigeben", "ist freigegeben und steht im Musterbuch.",
+                        "wartet nicht auf Prüfung (oder gibt es nicht).", (id, von) -> plugin.muster().freigeben(id, von)))
+                .then(musterEntscheidung("ablehnen", "ist abgelehnt. Sasha schreibt der Person.",
+                        "wartet nicht auf Prüfung (oder gibt es nicht).", (id, von) -> plugin.muster().ablehnen(id, von)))
+                .then(musterEntscheidung("entfernen", "ist entfernt, alle Karten davon sind jetzt leer.",
+                        "gibt es nicht.", (id, von) -> plugin.muster().entfernen(id, von))));
+
         root.then(Commands.literal("tagebuch").executes(ctx -> player(ctx).map(p -> {
             plugin.tagebuch().oeffnen(p);
             return 1;
@@ -939,6 +992,18 @@ public final class PfoteCommand {
         if (ctx.getSource().getExecutor() instanceof Player p) return java.util.Optional.of(p);
         ctx.getSource().getSender().sendMessage(Component.text("Nur für Spieler.", NamedTextColor.RED));
         return java.util.Optional.empty();
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> musterEntscheidung(String wort, String gut, String schlecht,
+                                                                                BiPredicate<Integer, String> tun) {
+        return Commands.literal(wort).requires(PfoteCommand::admin)
+                .then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(ctx -> {
+                    CommandSender s = ctx.getSource().getSender();
+                    int id = IntegerArgumentType.getInteger(ctx, "id");
+                    boolean ok = tun.test(id, s.getName());
+                    s.sendMessage(Component.text("Muster #" + id + " " + (ok ? gut : schlecht), ok ? ACCENT : NamedTextColor.RED));
+                    return ok ? 1 : 0;
+                }));
     }
 
     private static boolean admin(CommandSourceStack s) {

@@ -127,6 +127,26 @@ figuren:
         seiten:
           - "Hallo {spieler}!\n\nIch hab {nachbar} beim Malen erzählt, für wen das Bild ist. Seitdem wird auf dem Bild noch ein bisschen breiter gelächelt. Sieh selbst."
           - "Ein Bild ist eine Erinnerung, die man an die Wand hängen kann. Pass gut darauf auf. Auf die Freundschaft auch.\n\nHerzlich,\nSasha"
+    # Muster-Designer ({muster_name} = Name des Musters): freigegeben, abgelehnt, von Admins entfernt
+    muster.frei:
+      - titel: "Ins Musterbuch!"
+        seiten:
+          - "Hallo {spieler},\n\ndein Muster „{muster_name}“ steht jetzt im Musterbuch. Ich hab es mir lange angesehen. Ganz ehrlich: Es ist gut. Richtig gut."
+          - "Jetzt kann es jede:r in Pfotenhain bei mir nachdrucken. Vielleicht hängt es bald in einem Haus, das du noch nie betreten hast. Schöner Gedanke, oder?\n\nSasha"
+      - titel: "Dein Muster im Buch"
+        seiten:
+          - "Hallo {spieler}!\n\n„{muster_name}“ hat seine eigene Seite im Musterbuch bekommen. Ich hab beim Einkleben ein bisschen gesummt."
+          - "Wer es druckt, sieht deinen Namen darunter. So soll es sein. Mal weiter, ja?\n\nLiebe Grüße,\nSasha"
+    muster.abgelehnt:
+      - titel: "Über dein Muster"
+        seiten:
+          - "Hallo {spieler},\n\ndein Muster „{muster_name}“ kommt leider nicht ins Musterbuch. Das Musterbuch ist für alle in Pfotenhain, und dieses Muster passt dort nicht hinein."
+          - "Für dich selbst kannst du es weiter drucken und aufhängen, im Rahmen der Regeln hier. Und vielleicht malst du für das Buch ein neues? Ich freu mich drauf.\n\nSasha"
+    muster.entfernt:
+      - titel: "Ein Muster weniger"
+        seiten:
+          - "Hallo {spieler},\n\nich musste dein Muster „{muster_name}“ abhängen, und zwar überall. Die Karten damit sind jetzt leer. Es hat gegen die Regeln von Pfotenhain verstoßen."
+          - "Wenn du Fragen dazu hast, wende dich an die Leute, die hier aufpassen. Meine Leinwand bleibt für dich offen, für neue Muster, die allen guttun.\n\nSasha"
 
   # Elios Café: ein Becher aufs Haus, wenn sich Elio zum ersten Mal „das Übliche“ merkt
   # ({getraenk} = das Getränk, ohne Artikel; der Becher liegt bei)

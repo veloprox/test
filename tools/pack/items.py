@@ -1823,6 +1823,36 @@ def draw_gui():
     s.dots([(12, 4)], c("#ffffff"))
     out["staffelei"] = s
 
+    # Muster: ein kleines Musterbild im Holzrahmen (Karo mit Blüten)
+    s = Sprite()
+    rahmen = c("#a0703e")
+    s.rect(1, 1, 14, 14, rahmen)
+    s.rect(2, 2, 13, 13, c("#f7d9e0"))
+    rosa = c("#e88aa2")
+    for y in range(2, 14):
+        for x in range(2, 14):
+            if (x // 3 + y // 3) % 2 == 0:
+                s.set(x, y, rosa)
+    for (bx, by) in [(4, 4), (10, 4), (7, 7), (4, 10), (10, 10)]:
+        s.dots([(bx - 1, by), (bx + 1, by), (bx, by - 1), (bx, by + 1)], c("#fbf6ea"))
+        s.set(bx, by, c("#f0b84a"), keep=True)
+    s.rect(1, 1, 14, 1, light(rahmen, 0.15))
+    s.rect(1, 14, 14, 14, dark(rahmen, 0.2))
+    out["muster"] = s
+
+    # Musterbuch: ein Buch mit Musterproben auf dem Umschlag
+    s = Sprite()
+    deckel, seiten = c("#3f8f8a"), c("#f6ecd2")
+    s.rect(3, 2, 13, 13, deckel)
+    s.rect(4, 13, 13, 14, seiten)
+    s.rect(2, 2, 3, 14, dark(deckel, 0.25))
+    s.rect(5, 4, 7, 6, c("#e88aa2"))
+    s.rect(9, 4, 11, 6, c("#f0b84a"))
+    s.rect(5, 8, 7, 10, c("#8ec8e8"))
+    s.rect(9, 8, 11, 10, c("#9ccf6a"))
+    s.dots([(6, 5), (10, 9)], c("#fbf6ea"))
+    out["musterbuch"] = s
+
     # Elios Karte: eine Kreidetafel mit einer gezeichneten Tasse
     s = Sprite()
     holz_ = c("#a0703e")

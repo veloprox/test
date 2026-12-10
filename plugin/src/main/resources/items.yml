@@ -347,3 +347,7 @@ gui:
     name: Möbelkatalog
   staffelei:
     name: Porträt
+  muster:
+    name: Muster
+  musterbuch:
+    name: Musterbuch

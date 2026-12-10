@@ -52,6 +52,7 @@ import dev.pfotenhain.gasse.LindengasseService;
 import dev.pfotenhain.imkerei.ImkereiService;
 import dev.pfotenhain.insel.WolkeninselGenerator;
 import dev.pfotenhain.insel.WolkeninselService;
+import dev.pfotenhain.muster.MusterService;
 import dev.pfotenhain.pack.ResourcePackService;
 import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.post.BriefVorlagen;
@@ -62,6 +63,7 @@ import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Gemuetlich;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.tagebuch.TagebuchService;
+import dev.pfotenhain.web.Webserver;
 import dev.pfotenhain.wettbewerb.WettbewerbService;
 import dev.pfotenhain.stadt.StadtSchutz;
 import dev.pfotenhain.stadt.StadtService;
@@ -150,6 +152,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private PlayerClockService clockService;
     private PlaceRegistry places;
     private Platform platform;
+    private Webserver web;
     private ResourcePackService packs;
     private MusicDirector music;
     private AmbienceDirector ambience;
@@ -187,6 +190,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private MoebelMenue moebelMenue;
     private TagebuchService tagebuch;
     private WettbewerbService wettbewerbe;
+    private MusterService muster;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
@@ -223,7 +227,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         time = new TimeService(new GameClock(Clock.systemUTC(), config.zone()),
                 new WeatherForecast(config.weatherSeed(), config.weatherFactor()), prefs, config);
         clockService = new PlayerClockService(time, config);
-        packs = new ResourcePackService(config.pack(), getDataFolder().toPath(), platform, getLogger());
+        // Eingebauter Webserver: Ressourcenpaket und Sashas Muster-Leinwand
+        web = new Webserver(config.pack().host(), config.pack().port(), config.pack().publicAddress(), Bukkit::getIp,
+                getLogger());
+        packs = new ResourcePackService(config.pack(), getDataFolder().toPath(), platform, web, getLogger());
         packs.start();
         music = new MusicDirector(sounds, places, prefs, time, config, packs::ready);
         ambience = new AmbienceDirector(sounds, places, prefs, time, config, packs::ready);
@@ -422,6 +429,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         wettbewerbe = new WettbewerbService(this, staende, staedte, gasse, feste, time, items, dialogs, post, geldbeutel,
                 this::spieltag);
         wettbewerbe.tagebuch(tagebuch);
+        // Sashas Muster-Designer: zeichnen im Browser (Einmal-Code), drucken als Karte, Musterbuch nach Prüfung
+        muster = new MusterService(this, new MusterService.Einstellungen(getConfig().getBoolean("muster.aktiv", true),
+                getConfig().getInt("muster.hoechstens", 12), getConfig().getInt("muster.code-minuten", 60),
+                getConfig().getLong("muster.druckpreis", 100)), web, items, dialogs, geldbeutel, post, config.zone());
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
                 new StadtSchutz(staedte, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
@@ -453,10 +464,12 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, berichte, 100L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, tagebuch, 100L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, wettbewerbe, 120L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, muster, 1200L, 1200L));
         moebel.start();
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, moebel, 20L, 2L));
         schatz.start();
         atelier.start();
+        muster.start();
         cafe.start();
         if (sitzen) {
             registrieren(sitze);
@@ -500,6 +513,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (post != null) post.stop();
         if (feste != null) feste.stop();
         if (wettbewerbe != null) wettbewerbe.stop();
+        if (muster != null) muster.stop();
+        if (web != null) web.stop();
         if (staende != null) staende.saveAll();
     }
 
@@ -782,6 +797,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (cafe != null) v.putAll(cafe.platzhalter(p));
         if (insel != null) v.putAll(insel.platzhalter(p));
         if (wettbewerbe != null) v.putAll(wettbewerbe.platzhalter(p));
+        if (muster != null) v.putAll(muster.platzhalter(p));
         return v;
     }
 
@@ -986,6 +1002,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             case "cafe" -> cafe.aktion(p, arg);
             case "insel" -> insel.aktion(p, arg);
             case "wettbewerb" -> wettbewerbe.aktion(p, arg);
+            case "muster" -> muster.aktion(p, arg);
             case "bank" -> bank.aktion(p, arg);
             case "post" -> post.aktion(p, arg);
             case "moebel" -> {
@@ -1170,6 +1187,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public WettbewerbService wettbewerbe() {
         return wettbewerbe;
+    }
+
+    public MusterService muster() {
+        return muster;
     }
 
     public TagebuchService tagebuch() {
