@@ -5,14 +5,14 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
-- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, die Lindengasse und die Wolkeninsel: [docs/STADT.md](docs/STADT.md)
+- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, die Lindengasse, die Wolkeninsel, Tagebuch, Wettbewerbe, Muster und Melden: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Was schon drin ist
 
-### Version 1.0 (in Arbeit): Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch, Wettbewerbe und Muster
+### Version 1.0: Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch, Wettbewerbe, Muster und Melden
 
 ![Zwei Wolkeninseln: Strand, Palmen, Blütenbaum, türkise Lagune mit Steg und Gretas Ballon](docs/bilder/wolkeninsel.png)
 
@@ -28,6 +28,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Glühwürmchen-Nacht** | Am 24. Juni lassen alle zusammen ihre gefangenen Glühwürmchen an der alten Linde in der Lindengasse frei. Bei 5, 15, 30 und 50 Glühwürmchen leuchtet es jeweils heller: erst rings um die Linde, dann der Platz, dann die ganze Gasse wie ein Sternenhimmel. Elio lädt zwei Wochen vorher per Brief ein und bedankt sich danach mit Tee, bei einer strahlenden Nacht mit Glühwürmchenbüschen. `/pfote wettbewerb` zeigt bei beiden den Stand. |
 | **Muster-Designer** | Bei Sasha eigene Muster entwerfen: 32 × 32 Punkte in den Farben der Karten, gezeichnet im Browser, am Handy oder am Rechner. Sasha gibt einen Code und schickt den Link in den Chat; die Leinwand hat Stift, Füllen, Radierer, Pipette, Spiegeln, Raster und Zurück. Bis zu 12 Muster passen ins eigene Musterheft. Gedruckt (100 Eicheln) wird ein Muster eine Karte für einen Rahmen an der Wand oder auf dem Boden. Der Rahmen verschwindet dabei, damit das Muster wie aufgemalt aussieht; wer schleicht, behält ihn. Bearbeitet man ein Muster, ändern sich alle gedruckten Karten mit. `/pfote muster` öffnet das Musterheft von überall. |
 | **Musterbuch** | Geteilte Muster kommen nach einer kurzen Prüfung durch Admins ins Musterbuch, und alle können sie dort nachdrucken. Geprüft wird bequem im Browser oder mit Befehlen im Spiel; Sasha schreibt jedes Mal einen Brief. |
+| **Melden** | Mit `/pfote melden` sagen Spieler dem Team Bescheid, über eine Person oder ein Muster: Kopf oder Muster anklicken, Grund wählen, fertig. Admins bekommen einen Hinweis und sehen unter `/pfote meldungen` alles auf einen Blick, mit Hinreisen, Vorschau-Karte und „Muster entfernen“. Ist eine Meldung erledigt, bedankt sich Mira per Brief. |
 | **16 neue Nachbarn** | Zwei mehr für jeden der acht Charaktere, zusammen 40: vom Murmeltier Mümmel, das im Schlafanzug durch die Stadt schlurft, bis zum Chamäleon Kringel, dessen Augen in zwei Richtungen schauen. Ihre Lieblingsmöbel stammen aus den neuen Sets, etwa Samts Grammophon, Konfettis Schlagzeug oder Schnüffels Mikroskop, und auch dort darf jeder Musik machen und durchs Mikroskop schauen. Sasha malt die Neuen genauso gern. |
 
 ![Die 40 Nachbarn nach Charakter, von vorn und von hinten](docs/bilder/nachbarn.png)
@@ -294,6 +295,7 @@ eine eigene Stadt an.
 | `/pfote katalog` | alle | Dein Möbelkatalog: alles nachbestellen, was du schon kennst |
 | `/pfote tagebuch` | alle | Dein Tagebuch aufschlagen (ist es weg, gibt es ein neues) |
 | `/pfote wettbewerb` | alle | Riesenkürbis und Glühwürmchen-Nacht: Termine, dein Kürbis und wer vorn liegt |
+| `/pfote melden` · `melden <Name> [was los ist]` | alle | Dem Team Bescheid sagen, über eine Person oder ein Muster (Menü oder direkt mit eigenen Worten) |
 | `/pfote muster` | alle | Dein Musterheft: neue Muster, drucken, bearbeiten, teilen, löschen; von dort ins Musterbuch |
 | `/pfote stadt mappe` · `projekte` · `charta` · `bericht` · `bauwerke` | alle | Stadtmappe, Baukatalog, Stadt-Charta, Stadtbericht oder die fertigen Bauwerke der Stadt, in der du stehst (sonst deiner) |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
@@ -311,6 +313,7 @@ eine eigene Stadt an.
 | `/pfote stadt bauen` · `zaehlen` · `treibgut` · `tafel` · `regel <id>` | Admin | In der Stadt, in der du stehst: Baustelle sofort fertig bauen; Mira nachzählen lassen; Treibgut anspülen; Stadttafel aufstellen; eine Charta-Regel sofort gelten lassen |
 | `/pfote lindengasse liste` · `bauen [haus]` | Admin | Die Häuser der Lindengasse; ein Haus (oder alle) nach `lindengasse.yml` neu bauen |
 | `/pfote wolkeninsel` · `probeflug` | Admin | Wer gerade auf welcher Wolkeninsel ist; sofort allein hinfliegen, ohne Preis und Tagesgrenze |
+| `/pfote meldungen` · `liste` · `erledigt <Nummer>` | Admin | Offene und erledigte Meldungen (Menü, in der Konsole als Liste); eine Meldung erledigen, Mira bedankt sich per Brief |
 | `/pfote muster pruefen` · `liste` · `ansehen <id>` · `freigeben <id>` · `ablehnen <id>` · `entfernen <id>` | Admin | Geteilte Muster prüfen: Link zur Prüfliste im Browser; wartende Muster im Chat; eine Vorschau-Karte nehmen; ins Musterbuch lassen oder nicht (Sasha schreibt der Person); ein Muster ganz löschen, alle Karten davon werden leer |
 | `/pfote moebel geben <id> [Anzahl]` · `alle` · `zaehlen` · `pruefen` | Admin | Ein Möbel nehmen; von jedem eines (alle kommen in den Katalog); die Möbel der Stadt zählen, in der du stehst; Möbel, die nicht mehr stehen können, in die Lagerfässer räumen |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
@@ -377,7 +380,8 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Inseltiere, Aufgaben), die Haus-Bewertung samt Wegen durch die Zimmer, das Tagebuch (Kapitel und
   Seiten), die Wettbewerbe (Wachstum, Kürbisform, Rangliste, Termine, Lichter der Glühwürmchen-Nacht),
   der Muster-Designer (Kartenfarben, Codes, Musterbuch, Speicher, die Leinwand im Browser samt ihrer
-  Schutzregeln) und der Abgleich der Dateien bei Updates (348 Tests). Wie die 15 Bauwerke, die
+  Schutzregeln), das Melden (Gründe, Grenzen, Speicher) und der Abgleich der Dateien bei Updates
+  (355 Tests). Wie die 15 Bauwerke, die
   70 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
@@ -428,6 +432,9 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   tippt Adresse und Code im Browser ab, und ob Bedrock den Rahmen dann auch unsichtbar zeigt, ist offen.
   Muster gibt es nur für Rahmen, nicht für Kleidung oder Flaggen. Drucken, Rahmen und Prüfen sind mit
   echten Spielern noch nicht ausprobiert; die Leinwand selbst ist im Browser getestet.
+- Melden: Das Team sieht, wer was wann und wo gemeldet hat, aber keinen Chatverlauf. Einen Chat-Filter
+  und Strafen wie Stummschalten bringt Pfotenhain nicht mit. Mit echten Spielern ist das Melden noch
+  nicht ausprobiert.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

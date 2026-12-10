@@ -614,10 +614,11 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Bestellung per Post), Version 0.8 (24 Nachbarn mit acht Charakteren, Lieblingsmöbel,
 > Erinnerungen, Lieblingswörter zum Beibringen, Umzüge mit Zustimmung, Abschiedsbrief und Postkarte)
 > und Version 0.9 (die Lindengasse mit Wilmas Imkerei, Zaras Schatzkarten, Sashas Atelier und Elios
-> Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt. Jetzt entsteht Version 1.0: Die Wolkeninsel
-> mit Greta, die Möbelsets Hobbyzimmer und Flohmarkt, 16 neue Nachbarn (zusammen 40), Hausbesuche mit
-> Haus-Bewertung, das Tagebuch, die Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht) und der
-> Muster-Designer mit Musterbuch stehen schon, es folgt der Feinschliff.
+> Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt, ebenso Version 1.0: die Wolkeninsel mit
+> Greta, die Möbelsets Hobbyzimmer und Flohmarkt, 16 neue Nachbarn (zusammen 40), Hausbesuche mit
+> Haus-Bewertung, das Tagebuch, die Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht), der
+> Muster-Designer mit Musterbuch und das Melden mit Übersicht für Admins. Was noch fehlt, ist der
+> Test auf einem echten Server mit echten Spielern.
 
 ### Der Weg zu 1.0
 
@@ -742,6 +743,13 @@ So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
      Kleidung und Flaggen mit Mustern bleiben eine Idee für später.
 6. **Feinschliff:** Melden (Spieler und Muster) mit Übersicht für Admins, Leistung prüfen, Doku,
    Release 1.0.
+   - **Stand:** Umgesetzt. `/pfote melden` (Menü mit Köpfen und Mustern, Gründe zum Anklicken, auch
+     direkt mit eigenen Worten), höchstens fünf offene Meldungen pro Person, nichts doppelt.
+     Admins bekommen Hinweise und haben die Übersicht `/pfote meldungen` mit Hinreisen, Vorschau,
+     „Muster entfernen“ und „Erledigt“; danach bedankt sich Mira per Brief (siehe
+     [STADT.md](STADT.md#melden-version-10)). Die Leistung ist im Code geprüft (siehe
+     [ENTWICKLUNG.md](ENTWICKLUNG.md#leistung)), gemessen auf einem echten Server noch nicht. Ein
+     Chat-Filter bleibt eine Idee für später.
 
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.

@@ -888,6 +888,37 @@ Grenzen gelten dann für alle zusammen. Mit `muster.aktiv: false` gibt es keine 
 Leinwand, gedruckte Karten und „Meine Muster“ bleiben. Gespeichert sind die Muster in
 `plugins/Pfotenhain/muster/`, eine Datei pro Muster.
 
+## Melden (Version 1.0)
+
+Wer etwas Unschönes sieht, sagt dem Team Bescheid, über eine Person oder ein Muster. Was gemeldet wird,
+sieht nur das Team.
+
+**Melden.** `/pfote melden` öffnet ein Menü mit allen, die gerade da sind. Ein Klick auf einen Kopf, dann
+auf einen Grund: „Beleidigt oder bedrängt andere“, „Stört oder macht etwas kaputt“, „Unpassender Name
+oder Skin“ oder „Etwas anderes“. „Ein Muster“ nimmt das Muster im Rahmen, auf den man beim Befehl schaut
+(bis sechs Blöcke weit), sonst die Muster-Karte in der Hand, sonst geht es zur Auswahl im Musterbuch. Im
+Musterbuch selbst meldet ein Rechtsklick. Die Gründe für Muster: „Passt nicht nach Pfotenhain“,
+„Beleidigend oder gemein“, „Von jemand anderem abgemalt“ oder „Etwas anderes“. Mit
+`/pfote melden <Name> <was los ist>` geht es direkt und mit eigenen Worten (bis 200 Zeichen), auch über
+jemanden, der gerade nicht da ist.
+
+Jede Person hat höchstens fünf offene Meldungen. Dieselbe Person oder dasselbe Muster meldet man erst
+wieder, wenn die erste Meldung erledigt ist, und niemand meldet sich selbst oder das eigene Muster.
+Gespeichert wird auch, wo gemeldet wurde.
+
+**Für das Team.** Admins, die gerade spielen, bekommen bei jeder Meldung einen Hinweis im Chat, und beim
+Einloggen steht dort, wie viele offen sind. `/pfote meldungen` zeigt die offenen Meldungen, die neuesten
+zuerst, und auf Wunsch die erledigten. Ein Klick auf eine Meldung bietet an: dorthin reisen, wo gemeldet
+wurde; zur gemeldeten Person reisen, wenn sie online ist; bei Mustern eine Vorschau-Karte nehmen oder das
+Muster entfernen (dann sind alle Meldungen dazu erledigt). „Erledigt“ schließt die Meldung, und Mira
+bedankt sich per Brief bei der Person, die gemeldet hat. Ist die Post aus, sagt es ein Satz im Chat, falls
+die Person gerade spielt. Wer gemeldet wurde, erfährt davon nichts. Strafen wie Stummschalten oder
+Bannen bleiben Sache des Servers oder anderer Plugins.
+
+Die Meldungen liegen in `plugins/Pfotenhain/meldungen.yml`; von den erledigten bleiben die letzten 300.
+Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin das übernimmt. Die
+Übersicht für Admins bleibt.
+
 ## Für Admins
 
 ### Einrichten
@@ -958,6 +989,7 @@ Leinwand, gedruckte Karten und „Meine Muster“ bleiben. Gespeichert sind die 
 | `muster.hoechstens` | `12` | So viele eigene Muster hat jede Person höchstens (1 bis 28) |
 | `muster.code-minuten` | `60` | So lange gilt ein Code für die Leinwand nach dem letzten Öffnen oder Speichern (5 bis 1.440) |
 | `muster.druckpreis` | `100` | Eicheln für eine gedruckte Karte, ob eigenes Muster oder aus dem Musterbuch |
+| `melden.aktiv` | `true` | `/pfote melden` an oder aus; die Übersicht für Admins bleibt |
 | `ressourcenpaket.webserver.port` | `8163` | Port des eingebauten Webservers für das Ressourcenpaket und Sashas Leinwand |
 | `ressourcenpaket.webserver.oeffentliche-adresse` | leer | Wie Spieler den Webserver erreichen, z. B. `http://mein-server.de:8163`; daraus entstehen die Links |
 | `gemuetlich.kein-hunger` | `true` | Kein Hunger in den Pfotenhain-Welten |
@@ -1144,6 +1176,9 @@ ihr Chunk gerade geladen ist; sonst gilt die letzte Zählung.
 | `/pfote muster freigeben <id>` | Ein geteiltes Muster ins Musterbuch stellen; Sasha schreibt der Person |
 | `/pfote muster ablehnen <id>` | Ein geteiltes Muster nicht ins Musterbuch stellen; Sasha schreibt der Person |
 | `/pfote muster entfernen <id>` | Ein Muster ganz löschen, auch aus dem Musterbuch; alle Karten davon werden leer |
+| `/pfote meldungen` | Offene und erledigte Meldungen als Menü, in der Konsole als Liste |
+| `/pfote meldungen liste` | Die offenen Meldungen als Text im Chat |
+| `/pfote meldungen erledigt <Nummer>` | Eine Meldung erledigen; Mira bedankt sich per Brief |
 | `/pfote wettbewerb auswerten` | Probeläufe und Wettbewerbe, die schon begonnen haben, sofort auswerten (mit Briefen). Achtung: Ein echter Wettbewerb, der gerade läuft, ist damit für alle vorbei. |
 
 **Wettbewerbe ausprobieren.** `/pfote wettbewerb probe`, den Samen in der eigenen Stadt säen,

@@ -48,6 +48,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Speicher (plugins/Pfotenhain/muster/<id>.yml), die Leinwand im Browser
                         (MusterWeb: feste Seiten, kleine Formulare, Sicherheits-Header), Druck als
                         Karte, Musterbuch, Prüfung und unsichtbare Rahmen (MusterRahmen)
+    melden/             Melden: Meldungen mit Gründen und Grenzen (meldungen.yml, reine Rechnung), Menüs
+                        für Spieler und die Übersicht für Admins, Miras Dankesbrief
     wettbewerb/         Riesenkürbis (Wachstum, Form, Rangliste) und Glühwürmchen-Nacht (Stufen,
                         Lichter) als reine Rechnung; Säen, Gießen, Wiegen, Freilassen, Briefe
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
@@ -274,11 +276,28 @@ der Golden-Test fehl.
   echten Port: nur feste Pfade, die Sicherheits-Header samt Content-Security-Policy, Grenzen für
   Formulare (Typ, Größe, Felder), Bremse mit `429`, und HTML und JavaScript kommen ohne Inline-Skripte,
   fremde Adressen, `innerHTML` und `eval` aus.
+- **Melden**: vier Gründe je Art, niemand meldet sich selbst, nichts doppelt und höchstens fünf
+  offene; nach dem Erledigen geht es wieder. Eigene Worte ohne Steuerzeichen und mit Längengrenze (auch
+  bei Emojis), neueste zuerst, von den erledigten bleiben 300, Speichern und Laden (auch mit kaputten
+  Einträgen), Orte mit Leerzeichen im Weltnamen und der Zeilenumbruch in der Übersicht. Miras
+  Dankesbrief gibt es.
 - **Abgleich bei Updates**: Entscheidungstabelle, unveränderte Dateien werden ersetzt und geänderte
   behalten, frühere Fassungen werden auch ohne `inhalte-stand.txt` erkannt, `config.yml` bekommt
   fehlende Einstellungen mit Kommentaren, ohne dass ein Wert des Admins angefasst wird,
   `inhalte-fassungen.txt` ist gültig. Jede Dialogdatei im Plugin steht in der Lieferliste, und das
   Prüfsummen-Werkzeug kennt jede Inhaltsdatei.
+
+## Leistung
+
+Was jeden Tick läuft, hat eine Grenze: Dialoge nur für laufende Gespräche, die Jahreszeiten-Farben mit
+einer festen Zahl Chunks pro Tick (`jahreszeiten.chunks-pro-tick`), Nachbarn nur in Städten, in denen
+gerade jemand ist, Figuren schauen nur zu Spielern in ihrer Welt. Vorschauen von Möbeln und Bauschildern
+rechnet das Plugin nur für Spieler mit dem passenden Gegenstand in der Hand. Alles andere läuft seltener
+(Post alle 20 Sekunden, Speichern der Spielstände alle zwei Minuten, Aufräumen der Muster-Codes jede
+Minute). Muster-Karten malen ihr Bild einmal und dann erst wieder nach einer Änderung; Paper prüft sie
+trotzdem regelmäßig, wenn jemand in der Nähe ist, wie bei allen Karten mit eigenem Bild. Die meisten
+Kosten machen Möbel (ein Item-Display und eine Klickfläche pro Block), deshalb gibt es
+`moebel.hoechstens`.
 
 ## Mitgelieferte Dateien und Updates
 

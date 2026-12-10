@@ -294,7 +294,8 @@ Lieblingsgetränk, kommt der Brief `figuren.elio.stammgast`; `{getraenk}` steht 
 Ausflug zur Wolkeninsel schreibt Greta `figuren.greta.ausflug`; `{insel}` steht dort für den Namen der
 Insel („Federleicht“). Zu geteilten Mustern schreibt Sasha `figuren.sasha.muster.frei` (steht jetzt im
 Musterbuch), `.abgelehnt` (kommt nicht hinein) oder `.entfernt` (von Admins ganz entfernt, die Karten
-sind leer); `{muster_name}` steht dort für den Namen des Musters. Wie bei den Dialogen gilt:
+sind leer); `{muster_name}` steht dort für den Namen des Musters. Hat das Team eine Meldung erledigt
+(`/pfote melden`), bedankt sich Mira mit `figuren.mira.meldung.danke`. Wie bei den Dialogen gilt:
 Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Liebe Grüße“ sind gut,
 „Lieber {spieler}“ nicht.
 
