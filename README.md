@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.0 (in Arbeit): Die Wolkeninsel
+### Version 1.0 (in Arbeit): Wolkeninsel und neue Nachbarn
 
 ![Zwei Wolkeninseln: Strand, Palmen, Blütenbaum, türkise Lagune mit Steg und Gretas Ballon](docs/bilder/wolkeninsel.png)
 
@@ -22,9 +22,33 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Gemeinsame Aufgabe** | Jede Fahrt hat eine: Gretas verwehte Federn suchen, Fische fürs Logbuch angeln oder Insekten zählen. Je größer die Gruppe, desto mehr braucht es. Als Dank gibt es Eicheln und ein Stück aus dem Möbelset Wolkeninsel, das es nur so gibt: Hängematte, Bambussessel, Korallenlampe, Topfpalme, Wolkenteppich und Ballon-Mobile. |
 | **Inseltiere** | Zehn Fische und zehn Insekten leben nur auf der Wolkeninsel, dafür das ganze Jahr: vom Anemonenfisch bis zum Mantarochen, vom Morphofalter bis zum Herkuleskäfer. Sie kommen ins Sammelbuch und ins Museum. |
 | **Zwei neue Möbelsets bei Momo** | Hobbyzimmer (Staffelei, Nähmaschine, Wollkorb, Werkbank, Mikroskop, Schachtisch, Hantelständer, Pokalvitrine) und Flohmarkt (Sitzsack, Schaukelstuhl, Grammophon, Frisierkommode, Mondlampe, Aquarium, Schlagzeug, Kaugummiautomat). Das Grammophon spielt einen kleinen Walzer, das Schlagzeug einen Trommelwirbel, und unter dem Mikroskop liegt jedes Mal etwas anderes. Zusammen sind es jetzt 70 Möbel in 13 Sets. |
+| **16 neue Nachbarn** | Zwei mehr für jeden der acht Charaktere, zusammen 40: vom Murmeltier Mümmel, das im Schlafanzug durch die Stadt schlurft, bis zum Chamäleon Kringel, dessen Augen in zwei Richtungen schauen. Ihre Lieblingsmöbel stammen aus den neuen Sets, etwa Samts Grammophon, Konfettis Schlagzeug oder Schnüffels Mikroskop, und auch dort darf jeder Musik machen und durchs Mikroskop schauen. Sasha malt die Neuen genauso gern. |
 
-Der Muster-Designer, Wettbewerbe, das Tagebuch und noch mehr Nachbarn folgen mit Version 1.0 (siehe
-[docs/PLAN.md](docs/PLAN.md)).
+![Die 40 Nachbarn nach Charakter, von vorn und von hinten](docs/bilder/nachbarn.png)
+
+Die neuen Nachbarn:
+
+| | Nachbar | Charakter |
+|---|---|---|
+| ![](docs/bilder/muemmel.png) | **Mümmel**, Murmeltier | gemütlich, im Schlafanzug mit Zipfelmütze und Wollsocken |
+| ![](docs/bilder/wonne.png) | **Wonne**, Manati | gemütlich, im Bademantel mit Handtuch-Turban und Plüschpantoffeln |
+| ![](docs/bilder/spurt.png) | **Spurt**, Gepard | sportlich, mit Startnummer, Stoppuhr und Spikes |
+| ![](docs/bilder/stelze.png) | **Stelze**, Flamingo | sportlich, im Glitzertrikot mit Goldmedaille und Stulpen |
+| ![](docs/bilder/muffel.png) | **Muffel**, Uhu | grummelig, in der Hausjacke mit Samtkragen, spielt Schach |
+| ![](docs/bilder/granit.png) | **Granit**, Bison | grummelig, mit Lederschürze, Bleistift und Karohemd |
+| ![](docs/bilder/saphir.png) | **Saphir**, Pfau | schick, im smaragdgrünen Anzug mit goldener Fliege und Pfauenschleppe |
+| ![](docs/bilder/samt.png) | **Samt**, Hermelin | schick, mit Samtschleife, Perlenkette und langen Handschuhen |
+| ![](docs/bilder/konfetti.png) | **Konfetti**, Kakadu | fröhlich, im Konfettihemd mit Trommelstöcken in der Tasche |
+| ![](docs/bilder/flummi.png) | **Flummi**, Waschbär | fröhlich, mit verkehrt herum aufgesetzter Kappe und Kaugummiblase |
+| ![](docs/bilder/lavendel.png) | **Lavendel**, Elefant | fürsorglich, mit Maßband, Nadelkissen und Lavendelzweig |
+| ![](docs/bilder/malve.png) | **Malve**, Rind | fürsorglich, im Blümchenkleid mit Schal und Holzschuhen |
+| ![](docs/bilder/flaum.png) | **Flaum**, Motte | verträumt, mit Fühlern wie Federn und flauschigem Kragen |
+| ![](docs/bilder/tupfer.png) | **Tupfer**, Giraffe | verträumt, im Malerkittel voller Farbkleckse, mit Pinsel hinterm Ohr |
+| ![](docs/bilder/schnueffel.png) | **Schnüffel**, Ameisenbär | neugierig, im Laborkittel mit Kopflupe |
+| ![](docs/bilder/kringel.png) | **Kringel**, Chamäleon | neugierig, mit Kamera und Ringelschwanz |
+
+Der Muster-Designer, Wettbewerbe, das Tagebuch und Besuche der Nachbarn bei dir zu Hause folgen mit
+Version 1.0 (siehe [docs/PLAN.md](docs/PLAN.md)).
 
 ### Version 0.9: Lindengasse
 
@@ -49,8 +73,6 @@ Die neue Figur:
 | ![](docs/bilder/elio.png) | **Elio**, Faultier | Café Gemächlich: Getränke zum Mitnehmen, ganz in Ruhe, mittags ein Schläfchen |
 
 ### Version 0.8: Mehr Nachbarn
-
-![Die 24 Nachbarn nach Charakter, von vorn und von hinten](docs/bilder/nachbarn.png)
 
 | Bereich | Was es kann |
 |---|---|
@@ -337,7 +359,7 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   da ist, Honig und Wilmas Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe),
   Porträts, Elios Karte, Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn,
   Inseltiere, Aufgaben) und der Abgleich der Dateien bei Updates (298 Tests). Wie die 15 Bauwerke, die
-  70 Möbel, die 24 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
+  70 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.

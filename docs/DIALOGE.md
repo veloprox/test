@@ -213,9 +213,9 @@ zu `elio.gruss.schlaf`.
 
 ## Gespräche der Nachbarn
 
-Die 24 Nachbarn teilen sich die Gespräche nach Charakter (acht Charaktere mit je drei Nachbarn): Alle
+Die 40 Nachbarn teilen sich die Gespräche nach Charakter (acht Charaktere mit je fünf Nachbarn): Alle
 Dialoge in `dialoge/bewohner/gemuetlich.yml` heißen `bewohner.gemuetlich.<name>` und gelten für
-Brösel, Bommel und Tümpel. Sie haben **keinen** `sprecher`: Das Plugin gibt beim Start mit, wer gerade spricht, und
+Brösel, Bommel, Tümpel, Mümmel und Wonne. Sie haben **keinen** `sprecher`: Das Plugin gibt beim Start mit, wer gerade spricht, und
 `{npc}` setzt den Namen ein. Für jeden Charakter braucht es:
 
 | Dialog | Wann |
@@ -239,8 +239,9 @@ Brösel, Bommel und Tümpel. Sie haben **keinen** `sprecher`: Das Plugin gibt be
 | `umzug.bleiben`, `umzug.gehen`, `umzug.spaeter` | Was der Nachbar auf die Antwort sagt |
 | `umzug.packen` | Der Auszug steht an: Statt der Begrüßung kommt ein Abschied zwischen den Umzugskisten |
 
-Schreib die Texte so, dass sie zu allen drei Nachbarn eines Charakters passen und niemanden auf ein
-Geschlecht festlegen. Wer einen neuen Charakter anlegt, braucht alle Gespräche aus dieser Tabelle
+Schreib die Texte so, dass sie zu allen fünf Nachbarn eines Charakters passen und niemanden auf ein
+Geschlecht festlegen. Auch die Tierart bleibt offen: Unter den Schicken sind Pinguin und Pfau, unter
+den Sportlichen ein Flamingo, also lieber „Frisur“ als „Fell“. Wer einen neuen Charakter anlegt, braucht alle Gespräche aus dieser Tabelle
 (die Tests sagen, was fehlt) und in `briefe.yml` die Briefe dazu.
 
 ## Briefe

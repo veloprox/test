@@ -42,14 +42,14 @@ class BewohnerKatalogTest {
     }
 
     @Test
-    void twentyFourNeighboursThreeForEachOfEightCharacters() {
-        assertEquals(24, katalog.alle().size());
+    void fortyNeighboursFiveForEachOfEightCharacters() {
+        assertEquals(40, katalog.alle().size());
         assertEquals(Set.of("gemuetlich", "sportlich", "grummelig", "schick", "froehlich", "fuersorglich",
                 "vertraeumt", "neugierig"), katalog.charaktere().keySet());
         Map<String, Long> proCharakter = katalog.alle().stream()
                 .collect(Collectors.groupingBy(b -> b.charakter().id(), Collectors.counting()));
         assertEquals(8, proCharakter.size());
-        proCharakter.forEach((c, n) -> assertEquals(3L, n, c));
+        proCharakter.forEach((c, n) -> assertEquals(5L, n, c));
     }
 
     /** Wörter zum Beibringen: genug Auswahl, alle gültig, und die eigenen Wörter wären auch erlaubt. */

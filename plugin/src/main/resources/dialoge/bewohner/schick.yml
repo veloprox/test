@@ -1,5 +1,5 @@
-# Schicke Nachbarn (Viola, Odette, Fabrice): elegant, ein bisschen eingebildet, lieben Glanz und Stil,
-# meinen es aber gut. Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
+# Schicke Nachbarn (Viola, Odette, Fabrice, Saphir, Samt): elegant, ein bisschen eingebildet, lieben
+# Glanz und Stil, meinen es aber gut. Platzhalter und Aktionen wie in gemuetlich.yml beschrieben.
 
 bewohner.schick.kennenlernen:
   seiten:
@@ -41,7 +41,7 @@ bewohner.schick.gruss.nacht:
 
 bewohner.schick.gruss.regen:
   seiten:
-    - "Regen! Mein Fell! Meine Frisur! Hätte ich doch nur einen Schirm in Seide … {regen}"
+    - "Regen! Meine Frisur! Mein Outfit! Hätte ich doch nur einen Schirm in Seide … {regen}"
   danach: bewohner.schick.fragen
 
 bewohner.schick.gruss.schnee:

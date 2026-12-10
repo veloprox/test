@@ -615,8 +615,8 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Erinnerungen, Lieblingswörter zum Beibringen, Umzüge mit Zustimmung, Abschiedsbrief und Postkarte)
 > und Version 0.9 (die Lindengasse mit Wilmas Imkerei, Zaras Schatzkarten, Sashas Atelier und Elios
 > Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt. Jetzt entsteht Version 1.0: Die Wolkeninsel
-> mit Greta und die Möbelsets Hobbyzimmer und Flohmarkt stehen schon, es folgen ein noch größerer
-> Kreis an Nachbarn, das Tagebuch, Wettbewerbe und der Muster-Designer.
+> mit Greta, die Möbelsets Hobbyzimmer und Flohmarkt und 16 neue Nachbarn (zusammen 40) stehen schon,
+> es folgen die Haus-Bewertung, das Tagebuch, Wettbewerbe und der Muster-Designer.
 
 ### Der Weg zu 1.0
 
@@ -701,7 +701,8 @@ So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
    - **Stand:** Die Lieblingsmöbel der Neuen sind fertig: 16 Möbel in den Sets Hobbyzimmer und
      Flohmarkt bei Momo (zusammen 70 Möbel in 13 Sets). Das Grammophon spielt einen eigenen
      kleinen Walzer, das Schlagzeug einen Trommelwirbel, und unter dem Mikroskop liegt jedes Mal
-     etwas anderes.
+     etwas anderes. Die 16 Nachbarn sind eingezogen, mit eigenen Skins, Porträts bei Sasha,
+     Geburtstagen und Lieblingswörtern; die Haus-Bewertung fehlt noch.
 3. **Tagebuch.** Ein Buch, das jede Gründer:in bekommt und das sich selbst schreibt: erste Fänge,
    Rekorde, Feste, Freundschaften, Ballonfahrten. Kapitel wie „Angelglück“ oder „Gute Nachbarschaft“
    schalten sich frei, wenn man genug erlebt hat. Lesbar als echtes Buch, auch auf Bedrock.

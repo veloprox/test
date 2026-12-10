@@ -21,7 +21,9 @@ alle: Wilma bringt Bienenkästen für die eigene Stadt, Zara verkauft an zwei Ta
 Schatzkarten, Sasha hat Hüte, Brillen und Porträts, und im Café Gemächlich macht Elio Getränke, die
 eine Weile lang etwas Schönes bewirken. Mit Version 1.0 hebt Gretas Heißluftballon ab: Bis zu vier
 Spieler fliegen zusammen zur Wolkeninsel, lösen dort eine gemeinsame Aufgabe und finden zwanzig Tiere,
-die es nur über den Wolken gibt.
+die es nur über den Wolken gibt. Dazu ziehen 16 neue Nachbarn herum, fünf gibt es jetzt von jedem
+Charakter, und Momo verkauft die Möbelsets Hobbyzimmer und Flohmarkt, aus denen ihre Lieblingsmöbel
+stammen.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -95,29 +97,29 @@ Landschaft entsteht aus einem eigenen Seed.
 - **Jahreszeiten:** Die ganze Stadtwelt färbt sich mit den Jahreszeiten, vom Kirschblüten-Rosa im
   April bis zum Schnee im Winter.
 
-## Nachbarn (Version 0.3 und 0.8)
+## Nachbarn (Version 0.3, 0.8 und 1.0)
 
-![Die 24 Nachbarn von vorn und von hinten](bilder/nachbarn.png)
+![Die 40 Nachbarn von vorn und von hinten](bilder/nachbarn.png)
 
-*Alle 24 Nachbarn von vorn und von hinten, nach Charakter sortiert (Vorschau aus dem Paketbau).*
+*Alle 40 Nachbarn von vorn und von hinten, nach Charakter sortiert (Vorschau aus dem Paketbau).*
 
 In jeder Stadt gibt es fünf oder sechs eingezäunte Grundstücke mit Laternen an den Ecken. Dort ziehen
-die Nachbarn ein. 24 gibt es, je drei pro Charakter:
+die Nachbarn ein. 40 gibt es, je fünf pro Charakter:
 
 | Charakter | Nachbarn | wach | mag | Lieblingsorte |
 |---|---|---|---|---|
-| gemütlich | Brösel (Bär), Bommel (Meerschweinchen), Tümpel (Wasserschwein) | 9 bis 23 Uhr | Essen, Fisch, Pflanzen | Ufer, Wiese, zu Hause |
-| sportlich | Flitz (Hase), Kora (Känguru), Kraxl (Steinbock) | 6 bis 22 Uhr | Werkzeug, Fisch, Insekten, Essen | Strand, Wiese |
-| grummelig | Knorz (Nashorn), Hedda (Igel), Scholle (Walross) | 8 bis 2 Uhr | Fossilien, Werkzeug, Baumaterial | zu Hause, Ufer |
-| schick | Viola (Katze), Odette (Pudel), Fabrice (Pinguin) | 9 bis 24 Uhr | Schmuck, Stoff, Blumen, Musik | Dorfplatz, bei den Nachbarn |
-| fröhlich | Funkel (Eichhörnchen), Wuschel (Alpaka), Quirl (Quokka) | 7 bis 22 Uhr | Musik, Blumen, Insekten, Essen | Dorfplatz, Wiese, bei den Nachbarn |
-| fürsorglich | Mathilda (Schaf), Linus (Otter), Salbei (Koala) | 6 bis 22 Uhr | Blumen, Pflanzen, Essen, Stoff | Wiese, bei den Nachbarn, bei dir |
-| verträumt (neu) | Wolke (Okapi), Tau (Axolotl), Schnuppe (Fledermaus) | 10 bis 2 Uhr | Musik, Pflanzen, Insekten, Schmuck | Wiese, Ufer, Strand, Bahnsteig |
-| neugierig (neu) | Linse (Erdmännchen), Fibel (Schnabeltier), Knobel (Biber) | 7 bis 23 Uhr | Fossilien, Insekten, Krempel | überall ein bisschen, am liebsten Wiese und Strand |
+| gemütlich | Brösel (Bär), Bommel (Meerschweinchen), Tümpel (Wasserschwein), Mümmel (Murmeltier), Wonne (Manati) | 9 bis 23 Uhr | Essen, Fisch, Pflanzen | Ufer, Wiese, zu Hause |
+| sportlich | Flitz (Hase), Kora (Känguru), Kraxl (Steinbock), Spurt (Gepard), Stelze (Flamingo) | 6 bis 22 Uhr | Werkzeug, Fisch, Insekten, Essen | Strand, Wiese |
+| grummelig | Knorz (Nashorn), Hedda (Igel), Scholle (Walross), Muffel (Uhu), Granit (Bison) | 8 bis 2 Uhr | Fossilien, Werkzeug, Baumaterial | zu Hause, Ufer |
+| schick | Viola (Katze), Odette (Pudel), Fabrice (Pinguin), Saphir (Pfau), Samt (Hermelin) | 9 bis 24 Uhr | Schmuck, Stoff, Blumen, Musik | Dorfplatz, bei den Nachbarn |
+| fröhlich | Funkel (Eichhörnchen), Wuschel (Alpaka), Quirl (Quokka), Konfetti (Kakadu), Flummi (Waschbär) | 7 bis 22 Uhr | Musik, Blumen, Insekten, Essen | Dorfplatz, Wiese, bei den Nachbarn |
+| fürsorglich | Mathilda (Schaf), Linus (Otter), Salbei (Koala), Lavendel (Elefant), Malve (Rind) | 6 bis 22 Uhr | Blumen, Pflanzen, Essen, Stoff | Wiese, bei den Nachbarn, bei dir |
+| verträumt | Wolke (Okapi), Tau (Axolotl), Schnuppe (Fledermaus), Flaum (Motte), Tupfer (Giraffe) | 10 bis 2 Uhr | Musik, Pflanzen, Insekten, Schmuck | Wiese, Ufer, Strand, Bahnsteig |
+| neugierig | Linse (Erdmännchen), Fibel (Schnabeltier), Knobel (Biber), Schnüffel (Ameisenbär), Kringel (Chamäleon) | 7 bis 23 Uhr | Fossilien, Insekten, Krempel | überall ein bisschen, am liebsten Wiese und Strand |
 
-**Verträumte** schauen in die Wolken, fragen sich, ob Fische träumen, und bleiben bis tief in die
+**Verträumte** (seit Version 0.8) schauen in die Wolken, fragen sich, ob Fische träumen, und bleiben bis tief in die
 Nacht wach. Werkzeug und Baumaterial finden sie langweilig; über Glühbeeren, Kerzen und alles, was
-glitzert, freuen sie sich. **Neugierige** wollen wissen, wie alles funktioniert, schlagen nach,
+glitzert, freuen sie sich. **Neugierige** (auch seit 0.8) wollen wissen, wie alles funktioniert, schlagen nach,
 stellen Theorien auf und freuen sich sogar über Krempel aus dem Fluss. Nur Schmuck und Stoff lassen
 sie kalt. Wenn sie nachdenken, erscheint über dem Kopf ein kleines Zeichen: Glitzer bei Verträumten,
 Buchstaben bei Neugierigen.
@@ -159,11 +161,14 @@ Jeder Nachbar bringt ein Möbel mit, an dem das Herz hängt: Brösel einen Ohren
 Standuhr, Scholle ein Buddelschiff auf der Kirschholzkommode, Schnuppe einen Globus auf dem
 Kirschholztisch. Es steht im Häuschen am Fußende des Betts (von der Tür aus links). Kleines steht auf
 einem Tisch, einer Kommode, dem Küchenschrank oder dem Herd, manches auch einfach auf dem Boden wie
-Heddas Kaktus.
+Heddas Kaktus. Die Neuen aus Version 1.0 bringen Stücke aus den Sets Hobbyzimmer und Flohmarkt mit:
+Mümmel einen Sitzsack, Spurt einen Hantelständer, Samt ein Grammophon auf der Kirschholzkommode,
+Konfetti ein Schlagzeug und Schnüffel ein Mikroskop auf dem Kirschholztisch.
 
 - **Anschauen und abgucken:** Ein Rechtsklick auf ein Lieblingsmöbel, das du noch nicht kennst, und es
   steht in deinem Möbelkatalog. Auf Sesseln und Stühlen darfst du Platz nehmen, die Standuhr zeigt die
-  Zeit, und der Globus dreht sich wie jeder andere.
+  Zeit, und der Globus dreht sich wie jeder andere. Auch Grammophon und Schlagzeug spielen für dich,
+  und durchs Mikroskop darfst du schauen.
 - **Es bleibt, wo es ist:** Einpacken und drehen geht nicht, auch nicht für die Gründer:in. Lampen,
   Laternen und der Kaminofen sind aus, solange der Nachbar daheim schläft, sonst brennen sie.
 - **Zählt nicht mit:** Lieblingsmöbel gehören dem Nachbarn und zählen nicht zu den 400 Möbeln der
@@ -560,7 +565,7 @@ Kreuz und einem Pfeil für die eigene Position.
   Helm: Rechtsklick mit dem Accessoire in der Hand oder in den Kopf-Platz legen. Schicke und fröhliche
   Nachbarn freuen sich, wenn man ihnen eins schenkt.
 
-![Sashas Porträts von allen 24 Nachbarn](bilder/portraets.png)
+![Sashas Porträts von allen 40 Nachbarn](bilder/portraets.png)
 
 - **Porträts:** Sasha malt Nachbarn, mit denen man beste Freunde ist, auch wenn sie inzwischen
   woanders wohnen (2.500 Eicheln). Otto bringt das Bild mit der nächsten Post, zusammen mit einem

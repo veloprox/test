@@ -509,6 +509,267 @@ bewohner:
     geburtstag: "06-03"
     moebel: kirsch_tisch
 
+  muemmel:
+    name: Mümmel
+    art: Murmeltier
+    charakter: gemuetlich
+    farbe: "#a07850"
+    stimme: tief
+    tonhoehe: 0.85
+    tempo: 0.75
+    schmal: false
+    spruch: ratzepüh
+    dach: spruce
+    wand: spruce
+    teppich: brown
+    geburtstag: "02-02"
+    moebel: sitzsack
+
+  wonne:
+    name: Wonne
+    art: Manati
+    charakter: gemuetlich
+    farbe: "#8a9aa8"
+    stimme: tief
+    tonhoehe: 0.8
+    tempo: 0.7
+    schmal: true
+    spruch: gemach
+    dach: warped
+    wand: birch
+    teppich: light_blue
+    geburtstag: "12-14"
+    moebel: schaukelstuhl
+
+  spurt:
+    name: Spurt
+    art: Gepard
+    charakter: sportlich
+    farbe: "#e0a83c"
+    stimme: hell
+    tonhoehe: 1.1
+    tempo: 1.4
+    schmal: true
+    spruch: flott
+    dach: acacia
+    wand: oak
+    teppich: yellow
+    geburtstag: "07-31"
+    moebel: hantelstaender
+
+  stelze:
+    name: Stelze
+    art: Flamingo
+    charakter: sportlich
+    farbe: "#f08aa8"
+    stimme: hell
+    tonhoehe: 1.15
+    tempo: 1.1
+    schmal: true
+    spruch: wackelfrei
+    dach: cherry
+    wand: birch
+    teppich: pink
+    geburtstag: "05-25"
+    moebel: pokalvitrine
+
+  muffel:
+    name: Muffel
+    art: Uhu
+    charakter: grummelig
+    farbe: "#8a6a48"
+    stimme: rau
+    tonhoehe: 0.85
+    tempo: 0.85
+    schmal: false
+    spruch: soso
+    dach: dark_oak
+    wand: spruce
+    teppich: gray
+    geburtstag: "11-03"
+    moebel: schachtisch
+
+  granit:
+    name: Granit
+    art: Bison
+    charakter: grummelig
+    farbe: "#7a5440"
+    stimme: rau
+    tonhoehe: 0.7
+    tempo: 0.8
+    schmal: false
+    spruch: jaja
+    dach: spruce
+    wand: spruce
+    teppich: black
+    geburtstag: "03-30"
+    moebel: werkbank
+
+  saphir:
+    name: Saphir
+    art: Pfau
+    charakter: schick
+    farbe: "#3a7ccc"
+    stimme: mittel
+    tonhoehe: 1.05
+    tempo: 0.95
+    schmal: false
+    spruch: prachtvoll
+    dach: warped
+    wand: pale_oak
+    teppich: blue
+    geburtstag: "08-27"
+    moebel: frisierkommode
+
+  samt:
+    name: Samt
+    art: Hermelin
+    charakter: schick
+    farbe: "#a05a90"
+    stimme: hell
+    tonhoehe: 1.15
+    tempo: 0.95
+    schmal: true
+    spruch: exquisit
+    dach: crimson
+    wand: pale_oak
+    teppich: white
+    geburtstag: "12-28"
+    moebel: grammophon
+    sockel: kirsch_kommode
+
+  konfetti:
+    name: Konfetti
+    art: Kakadu
+    charakter: froehlich
+    farbe: "#e0b030"
+    stimme: piepsig
+    tonhoehe: 1.3
+    tempo: 1.25
+    schmal: true
+    spruch: kunterbunt
+    dach: bamboo
+    wand: birch
+    teppich: lime
+    geburtstag: "02-16"
+    moebel: schlagzeug
+
+  flummi:
+    name: Flummi
+    art: Waschbär
+    charakter: froehlich
+    farbe: "#e07a5a"
+    stimme: hell
+    tonhoehe: 1.15
+    tempo: 1.25
+    schmal: false
+    spruch: boing
+    dach: acacia
+    wand: oak
+    teppich: magenta
+    geburtstag: "04-05"
+    moebel: kaugummiautomat
+
+  lavendel:
+    name: Lavendel
+    art: Elefant
+    charakter: fuersorglich
+    farbe: "#a48fd0"
+    stimme: tief
+    tonhoehe: 0.8
+    tempo: 0.85
+    schmal: false
+    spruch: behutsam
+    dach: cherry
+    wand: birch
+    teppich: purple
+    geburtstag: "06-21"
+    moebel: naehmaschine
+    sockel: kirsch_tisch
+
+  malve:
+    name: Malve
+    art: Rind
+    charakter: fuersorglich
+    farbe: "#c07aa8"
+    stimme: mittel
+    tonhoehe: 0.95
+    tempo: 0.85
+    schmal: true
+    spruch: schön warm
+    dach: mangrove
+    wand: oak
+    teppich: pink
+    geburtstag: "08-09"
+    moebel: wollkorb
+
+  flaum:
+    name: Flaum
+    art: Motte
+    charakter: vertraeumt
+    farbe: "#c8a8d8"
+    stimme: piepsig
+    tonhoehe: 1.3
+    tempo: 0.8
+    schmal: true
+    spruch: schimmer
+    dach: crimson
+    wand: pale_oak
+    teppich: light_gray
+    geburtstag: "10-29"
+    moebel: mondlampe
+    sockel: strandtischchen
+
+  tupfer:
+    name: Tupfer
+    art: Giraffe
+    charakter: vertraeumt
+    farbe: "#d9a050"
+    stimme: hell
+    tonhoehe: 1.1
+    tempo: 0.75
+    schmal: true
+    spruch: ach ja
+    dach: bamboo
+    wand: birch
+    teppich: orange
+    geburtstag: "09-05"
+    moebel: malstaffelei
+
+  schnueffel:
+    name: Schnüffel
+    art: Ameisenbär
+    charakter: neugierig
+    farbe: "#7a6a5a"
+    stimme: mittel
+    tonhoehe: 0.95
+    tempo: 1.1
+    schmal: false
+    spruch: schnupper
+    dach: dark_oak
+    wand: oak
+    teppich: green
+    geburtstag: "10-12"
+    moebel: mikroskop
+    sockel: kirsch_tisch
+
+  kringel:
+    name: Kringel
+    art: Chamäleon
+    charakter: neugierig
+    farbe: "#5fbf6a"
+    stimme: hell
+    tonhoehe: 1.1
+    tempo: 1.0
+    schmal: true
+    spruch: sieh an
+    dach: mangrove
+    wand: birch
+    teppich: lime
+    geburtstag: "11-21"
+    moebel: aquarium
+    sockel: kirsch_kommode
+
 # ---- sprueche: Lieblingswörter zum Beibringen -------------------------------------------------------
 #
 # Ab „gute Freunde“ fragen Nachbarn ab und zu nach einem neuen Lieblingswort. Zur Wahl stehen drei aus

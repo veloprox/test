@@ -129,7 +129,7 @@ der Golden-Test fehl.
 - **Wege**: In zwölf Städten gibt es mindestens fünf ebene Grundstücke mit Abstand zu Haus, Bäumen
   und einander. Von jeder Haustür erreichen die Nachbarn Platz, Ufer, Strand, Wiese und Bahnsteig.
   Wege machen nur Schritte von höchstens einem Block, sind geglättet und gehen um Hindernisse herum.
-- **Nachbarn**: `bewohner.yml` ohne Fehler, 24 Nachbarn mit je drei für jeden der acht Charaktere,
+- **Nachbarn**: `bewohner.yml` ohne Fehler, 40 Nachbarn mit je fünf für jeden der acht Charaktere,
   keine Tierart doppelt (auch nicht mit den Dorffiguren), Skins im richtigen Format (schmal oder
   breit), Hobby-Blöcke und Dankeschöns gibt es wirklich, Wachzeiten über Mitternacht, jeder hat einen
   eigenen Geburtstag und ein eigenes Lieblingsmöbel. Die Wörter zum Beibringen sind gültig und gehören
