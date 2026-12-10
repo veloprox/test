@@ -13,6 +13,7 @@ laeden:
       - {item: netz, preis: 400}
       - {material: FISHING_ROD, preis: 400}
       - {material: STONE_SHOVEL, preis: 400}
+      - {item: einladungskarte, menge: 3, preis: 150}
     taeglich: 6
     auswahl:
       - {material: LANTERN, preis: 350}

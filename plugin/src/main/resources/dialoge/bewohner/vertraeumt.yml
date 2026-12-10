@@ -308,3 +308,34 @@ bewohner.vertraeumt.umzug.packen:
     - "Ich packe gerade … Wo hab ich nur meinen Sternenatlas hingelegt? … Ach, da. Im Teekessel. Natürlich."
     - "Morgen ziehe ich weiter. Danke für alles, {spieler}. Ich schreibe dir, ganz bestimmt, {spruch}."
   danach: bewohner.vertraeumt.fragen.noch
+
+# ---- Hausbesuch (Einladungskarte in der Hand; Platzhalter {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.vertraeumt.besuch.ja:
+  seiten:
+    - "Eine Einladung … wie ein kleiner Traum. Ich komme. Geh schon mal vor, ich folge den Wolken, {spruch} …"
+
+bewohner.vertraeumt.besuch.nein:
+  seiten:
+    - "Das ist so schön gedacht … Aber wir kennen uns noch nicht lange. Lass uns erst noch ein wenig plaudern."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.besuch.spaeter:
+  seiten:
+    - "Heute nicht mehr … die Sterne rufen schon. Frag mich morgen, {spruch} …"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.besuch.urteil.toll:
+  seiten:
+    - "Oh … dein Haus ist wie ein Traum, aus dem man nicht aufwachen möchte. {pfoten} von fünf Pfoten … {pfote}"
+    - "Verliebt habe ich mich in {haus_lob}. Und vielleicht, nur vielleicht: {haus_tipp}"
+
+bewohner.vertraeumt.besuch.urteil.gut:
+  seiten:
+    - "Hach … hier wohnen bestimmt schöne Träume, {spruch}. Ich gebe dir {pfoten} von fünf Pfoten. {pfote}"
+    - "Am meisten mochte ich {haus_lob}. Ein leiser Gedanke: {haus_tipp}"
+
+bewohner.vertraeumt.besuch.urteil.wenig:
+  seiten:
+    - "Hier ist so viel Raum für Träume … und noch für Möbel. Fürs Erste {pfoten} von fünf Pfoten. {pfote}"
+    - "Schön fand ich {haus_lob}. Und ich hab da so ein Gefühl: {haus_tipp}"

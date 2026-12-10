@@ -29,21 +29,28 @@ public final class Raumplan {
     public static final Box BEREICH = new Box(-16, -7, -16, 16, 12, 8);
 
     public enum Raum {
-        HAUPT("haupt", "großes Zimmer", "im großen Zimmer"),
-        OBEN("oben", "Dachboden", "auf dem Dachboden"),
-        HINTEN("hinten", "Hinterzimmer", "im Hinterzimmer"),
-        LINKS("links", "Westzimmer", "im Westzimmer"),
-        RECHTS("rechts", "Ostzimmer", "im Ostzimmer"),
-        KELLER("keller", "Keller", "im Keller");
+        HAUPT("haupt", "großes Zimmer", "im großen Zimmer", "das große Zimmer"),
+        OBEN("oben", "Dachboden", "auf dem Dachboden", "der Dachboden"),
+        HINTEN("hinten", "Hinterzimmer", "im Hinterzimmer", "das Hinterzimmer"),
+        LINKS("links", "Westzimmer", "im Westzimmer", "das Westzimmer"),
+        RECHTS("rechts", "Ostzimmer", "im Ostzimmer", "das Ostzimmer"),
+        KELLER("keller", "Keller", "im Keller", "der Keller");
 
         private final String id;
         private final String anzeigename;
         private final String wo;
+        private final String mitArtikel;
 
-        Raum(String id, String anzeigename, String wo) {
+        Raum(String id, String anzeigename, String wo, String mitArtikel) {
             this.id = id;
             this.anzeigename = anzeigename;
             this.wo = wo;
+            this.mitArtikel = mitArtikel;
+        }
+
+        /** "das große Zimmer", "der Keller" … (Nominativ) */
+        public String mitArtikel() {
+            return mitArtikel;
         }
 
         public String id() {

@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.0 (in Arbeit): Wolkeninsel und neue Nachbarn
+### Version 1.0 (in Arbeit): Wolkeninsel, neue Nachbarn und Hausbesuche
 
 ![Zwei Wolkeninseln: Strand, Palmen, Blütenbaum, türkise Lagune mit Steg und Gretas Ballon](docs/bilder/wolkeninsel.png)
 
@@ -22,6 +22,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Gemeinsame Aufgabe** | Jede Fahrt hat eine: Gretas verwehte Federn suchen, Fische fürs Logbuch angeln oder Insekten zählen. Je größer die Gruppe, desto mehr braucht es. Als Dank gibt es Eicheln und ein Stück aus dem Möbelset Wolkeninsel, das es nur so gibt: Hängematte, Bambussessel, Korallenlampe, Topfpalme, Wolkenteppich und Ballon-Mobile. |
 | **Inseltiere** | Zehn Fische und zehn Insekten leben nur auf der Wolkeninsel, dafür das ganze Jahr: vom Anemonenfisch bis zum Mantarochen, vom Morphofalter bis zum Herkuleskäfer. Sie kommen ins Sammelbuch und ins Museum. |
 | **Zwei neue Möbelsets bei Momo** | Hobbyzimmer (Staffelei, Nähmaschine, Wollkorb, Werkbank, Mikroskop, Schachtisch, Hantelständer, Pokalvitrine) und Flohmarkt (Sitzsack, Schaukelstuhl, Grammophon, Frisierkommode, Mondlampe, Aquarium, Schlagzeug, Kaugummiautomat). Das Grammophon spielt einen kleinen Walzer, das Schlagzeug einen Trommelwirbel, und unter dem Mikroskop liegt jedes Mal etwas anderes. Zusammen sind es jetzt 70 Möbel in 13 Sets. |
+| **Hausbesuche** | Mit einer Einladungskarte (drei Stück für 150 Eicheln bei Kiko) lädst du Nachbarn ein, mit denen du befreundet bist. Sie spazieren zu deinem Haus, klopfen an und schauen sich drinnen jedes Zimmer an, über die Leiter auch Dachboden und Keller. Dann sagen sie in ihrem eigenen Ton, was ihnen am besten gefallen hat und was noch fehlt, und geben 1 bis 5 Pfoten. Bewertet werden Menge, Vielfalt, Stil (Möbel aus einem Set, umgestaltete Wände), Licht und Pflanzen in jedem Zimmer; leere Zimmer zählen mit. Steht das Lieblingsmöbel des Gastes im Haus oder viel aus einem Lieblingsset des Gastes, gibt es eine Pfote mehr. Ein Besuch am Tag, und jeder bringt Freundschaftspunkte. |
 | **16 neue Nachbarn** | Zwei mehr für jeden der acht Charaktere, zusammen 40: vom Murmeltier Mümmel, das im Schlafanzug durch die Stadt schlurft, bis zum Chamäleon Kringel, dessen Augen in zwei Richtungen schauen. Ihre Lieblingsmöbel stammen aus den neuen Sets, etwa Samts Grammophon, Konfettis Schlagzeug oder Schnüffels Mikroskop, und auch dort darf jeder Musik machen und durchs Mikroskop schauen. Sasha malt die Neuen genauso gern. |
 
 ![Die 40 Nachbarn nach Charakter, von vorn und von hinten](docs/bilder/nachbarn.png)
@@ -47,8 +48,8 @@ Die neuen Nachbarn:
 | ![](docs/bilder/schnueffel.png) | **Schnüffel**, Ameisenbär | neugierig, im Laborkittel mit Kopflupe |
 | ![](docs/bilder/kringel.png) | **Kringel**, Chamäleon | neugierig, mit Kamera und Ringelschwanz |
 
-Der Muster-Designer, Wettbewerbe, das Tagebuch und Besuche der Nachbarn bei dir zu Hause folgen mit
-Version 1.0 (siehe [docs/PLAN.md](docs/PLAN.md)).
+Der Muster-Designer, Wettbewerbe und das Tagebuch folgen mit Version 1.0 (siehe
+[docs/PLAN.md](docs/PLAN.md)).
 
 ### Version 0.9: Lindengasse
 
@@ -358,7 +359,8 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   und Umzüge der Nachbarn, Abschiedsbriefe und Postkarten, die Baupläne der Lindengasse, wer dort wann
   da ist, Honig und Wilmas Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe),
   Porträts, Elios Karte, Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn,
-  Inseltiere, Aufgaben) und der Abgleich der Dateien bei Updates (298 Tests). Wie die 15 Bauwerke, die
+  Inseltiere, Aufgaben), die Haus-Bewertung samt Wegen durch die Zimmer und der Abgleich der Dateien
+  bei Updates (313 Tests). Wie die 15 Bauwerke, die
   70 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
@@ -390,6 +392,10 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   der Lindengasse, und wer noch auf den Abflug wartet, bekommt die Eicheln zurück. Die Wolkeninsel
   braucht die Lindengasse, denn dort steht Gretas Ballon. Fliegen, Federn und das Einfangen sind mit
   echten Spielern noch nicht ausprobiert, auf Bedrock auch nicht die Farben des Inselbioms.
+- Hausbesuche: Gäste gehen um Möbel herum, die einen Block belegen, aber über Teppiche und kleine Dinge
+  ohne Barriere hinweg. Ist ein Zimmer ganz zugestellt, lassen sie es aus; ohne Weg in ein anderes
+  Zimmer springen sie hinüber wie auf der Leiter. Ein Besuch überdauert keinen Neustart und endet,
+  wenn die Stadt einschläft (niemand mehr da); die Einladung für den Tag ist dann verbraucht.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

@@ -949,6 +949,22 @@ def draw_misc():
     s.line(6, 8, 9, 8, c("#d8c8a8"), keep=True)
     out["stiefel"] = s
 
+    # Einladungskarte: aufgeklappt, links ein Häuschen, rechts eine Zeile und ein Herz
+    s = Sprite()
+    s.rect(1, 3, 14, 12, c("#f6ecd2"))
+    s.line(8, 3, 8, 12, c("#d8c39a"), keep=True)
+    s.poly([(1.6, 7.4), (4.5, 3.6), (7.4, 7.4)], c("#d0483a"))
+    s.rect(3, 7, 6, 10, c("#c98a52"))
+    s.set(4, 9, c("#6a3e22"), keep=True)
+    s.set(4, 10, c("#6a3e22"), keep=True)
+    s.set(5, 8, c("#ffe08a"), keep=True)
+    s.line(10, 5, 13, 5, c("#a89a7e"), keep=True)
+    herz = c("#e0607a")
+    s.dots([(9, 8), (10, 8), (12, 8), (13, 8)], herz)
+    s.dots([(x, 9) for x in range(9, 14)], herz)
+    s.dots([(10, 10), (11, 10), (12, 10), (11, 11)], herz)
+    out["einladungskarte"] = s
+
     s = Sprite()
     s.rect(4, 3, 11, 13, c("#b8bec6"))
     s.rect(4, 6, 11, 10, c("#d0483a"))

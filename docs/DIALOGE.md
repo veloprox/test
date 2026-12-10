@@ -112,6 +112,8 @@ ohnehin kommt.
 | `{porto}`, `{papier_preis}` | 50, 20 (Eicheln, aus `config.yml`: `post`) |
 | `{runden}`, `{runden_sonntag}` | „um 9, um 13 und um 18 Uhr“, „um 13 Uhr“ (wann Otto die Post bringt) |
 | `{moebel_katalog}` | „12 von 39“ (so viele Möbel stehen im eigenen Möbelkatalog) |
+| `{haus_lob}` | „das gemütliche Licht im Westzimmer“ (was dem Gast am besten gefiel, im Akkusativ: nach „Ich mochte …“, „Am schönsten fand ich …“) |
+| `{haus_tipp}` | „Im Keller fehlt noch eine Lampe.“ (ein ganzer Satz, was noch fehlt) |
 | `{lieblingsgetraenk}` | „einen Kakao mit Sahne“ (Elios „Übliches“ im Akkusativ, sonst „etwas Warmes“) |
 | `{stempelkarte}` | 10 (jeder wievielte Becher bei Elio aufs Haus geht, aus `cafe.yml`) |
 | `{schatz_preis}`, `{portraet_preis}` | 1.000, 2.500 (Eicheln für eine Schatzkarte bei Zara und ein Porträt bei Sasha) |
@@ -238,6 +240,9 @@ Brösel, Bommel, Tümpel, Mümmel und Wonne. Sie haben **keinen** `sprecher`: Da
 | `umzug.frage` | Nur mit der Gründer:in: Der Nachbar möchte weiterziehen (Antworten mit `bewohner:bleiben`, `bewohner:umziehen` und `bewohner:nachdenken`) |
 | `umzug.bleiben`, `umzug.gehen`, `umzug.spaeter` | Was der Nachbar auf die Antwort sagt |
 | `umzug.packen` | Der Auszug steht an: Statt der Begrüßung kommt ein Abschied zwischen den Umzugskisten |
+| `besuch.ja` | Du hältst eine Einladungskarte in der Hand: Der Nachbar kommt zu Besuch |
+| `besuch.nein`, `besuch.spaeter` | … oder (noch) nicht: zu wenig befreundet, oder heute passt es nicht mehr |
+| `besuch.urteil.toll`, `.gut`, `.wenig` | Am Ende des Besuchs: 5, 3 bis 4 oder 1 bis 2 Pfoten (`{pfoten}`, `{haus_lob}`, `{haus_tipp}`) |
 
 Schreib die Texte so, dass sie zu allen fünf Nachbarn eines Charakters passen und niemanden auf ein
 Geschlecht festlegen. Auch die Tierart bleibt offen: Unter den Schicken sind Pinguin und Pfau, unter

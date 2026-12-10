@@ -22,6 +22,8 @@
 #   gehen       Schritt pro Tick in Blöcken, 0.05 (schlendern) bis 0.2 (flitzen). Ohne Angabe 0.1
 #   regen       drinnen = bei Regen und Schnee oft zu Hause, draussen = egal (Standard)
 #   zeichen     was über dem Kopf erscheint, wenn ein Gedanke kommt: keins, noten, glitzer, buchstaben
+#   einrichtung Lieblingssets aus moebel.yml. Stehen bei einem Hausbesuch drei Stücke aus einem davon in
+#               einem Zimmer, gibt es eine Pfote mehr (wie fürs eigene Lieblingsmöbel des Nachbarn)
 #
 # Die Gespräche stehen in dialoge/bewohner/<charakter>.yml.
 
@@ -36,6 +38,7 @@ charaktere:
     hobby: "minecraft:barrel[facing=up]"
     dankeschoen: ["CAKE", "PUMPKIN_PIE 3", "HONEY_BOTTLE 2", "COOKIE 8"]
     gedanken: ["*gähn*", "Hmm … Pfannkuchen …", "{spruch} …", "Erst mal ein Nickerchen.", "Ob es heute Kuchen gibt?"]
+    einrichtung: [landkueche, waldhuette]
     gehen: 0.075
     regen: drinnen
   sportlich:
@@ -48,6 +51,7 @@ charaktere:
     hobby: "minecraft:target"
     dankeschoen: ["GOLDEN_CARROT 4", "COOKED_SALMON 6", "TARGET", "LEATHER_BOOTS"]
     gedanken: ["Eins, zwei, eins, zwei!", "{spruch}!", "Noch eine Runde!", "Dehnen nicht vergessen!", "Puh, frische Luft!"]
+    einrichtung: [strandhaus, hobbyzimmer]
     gehen: 0.15
   grummelig:
     name: grummelig
@@ -59,6 +63,7 @@ charaktere:
     hobby: "minecraft:lectern[facing=south]"
     dankeschoen: ["LANTERN 2", "BOOKSHELF", "IRON_SHOVEL", "COMPASS"]
     gedanken: ["Hmpf.", "{spruch}.", "Diese Jugend …", "Früher war hier mehr Ruhe.", "Na gut. Ein bisschen schön ist es ja."]
+    einrichtung: [buecherstube, waldhuette]
   schick:
     name: schick
     wach: [9, 0]
@@ -69,6 +74,7 @@ charaktere:
     hobby: "minecraft:amethyst_cluster[facing=up]"
     dankeschoen: ["AMETHYST_SHARD 4", "PINK_CARPET 4", "FLOWER_POT 2", "CANDLE 4"]
     gedanken: ["Wie elegant.", "{spruch}!", "Dieser Wind ruiniert meine Frisur.", "Nur das Beste.", "Ein Hauch von Luxus …"]
+    einrichtung: [kirschgarten, flohmarkt]
     regen: drinnen
   froehlich:
     name: fröhlich
@@ -80,6 +86,7 @@ charaktere:
     hobby: "minecraft:jukebox"
     dankeschoen: ["NOTE_BLOCK", "SUNFLOWER 2", "LIME_CARPET 4", "COOKIE 6"]
     gedanken: ["La-la-laaa ♪", "{spruch}!", "Was für ein Tag!", "Ich könnte tanzen!", "Huiii!"]
+    einrichtung: [strandhaus, wolkeninsel]
     gehen: 0.12
     zeichen: noten
   fuersorglich:
@@ -92,6 +99,7 @@ charaktere:
     hobby: "minecraft:loom[facing=south]"
     dankeschoen: ["BREAD 4", "WHITE_WOOL 8", "FLOWERING_AZALEA", "SWEET_BERRIES 8"]
     gedanken: ["Hast du genug getrunken?", "{spruch}!", "Die Blumen brauchen Wasser.", "Wie es wohl allen geht?", "Ein Tee wäre jetzt schön."]
+    einrichtung: [landkueche, kirschgarten]
   vertraeumt:
     name: verträumt
     wach: [10, 2]
@@ -102,6 +110,7 @@ charaktere:
     hobby: "minecraft:candle[candles=3,lit=true]"
     dankeschoen: ["PAINTING", "FIREFLY_BUSH 2", "GLOW_BERRIES 8", "LIGHT_BLUE_CANDLE 3"]
     gedanken: ["Die Wolken sehen aus wie Schafe …", "{spruch} …", "Ein Stern, ganz am Rand …", "Ob Fische träumen?", "Hach, diese Farben …"]
+    einrichtung: [wolkeninsel, fernweh]
     gehen: 0.065
     zeichen: glitzer
   neugierig:
@@ -114,6 +123,7 @@ charaktere:
     hobby: "minecraft:cartography_table"
     dankeschoen: ["SPYGLASS", "BRUSH", "BOOK 3", "CLOCK"]
     gedanken: ["Warum eigentlich …?", "{spruch}!", "Das muss ich nachschlagen.", "Wie das wohl funktioniert?", "Spannend, spannend!"]
+    einrichtung: [fernweh, hobbyzimmer]
     gehen: 0.11
     zeichen: buchstaben
 

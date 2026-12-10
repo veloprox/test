@@ -280,6 +280,41 @@ oben (Stufe 8) die Luke in den Keller.*
   die Innenräume entstehen. Möbel und Truheninhalt aus dem alten Häuschen räumt Bruno in die
   Lagerfässer drinnen. Was dort nicht mehr hineinpasst, liegt drinnen vor der Tür.
 
+### Nachbarn zu Besuch (Version 1.0)
+
+Mit einer **Einladungskarte** in der Hand sprichst du Nachbarn an, mit denen du befreundet bist (ab
+„Freunde“, zwei Herzen). Die Karten gibt es bei Kiko, drei Stück für 150 Eicheln. Einladen kann, wer
+in der Stadt mit bauen darf, und zwar ins Haus der Stadt.
+
+- **Zusage:** Der Gast nimmt die Karte, spaziert zu deinem Haus, klopft und wartet drinnen an der
+  Tür. Bist du schon drinnen oder kommst du dazu, beginnt der Rundgang: Zimmer für Zimmer, auf Wegen um
+  die Möbel herum, über die Leiter auch auf dem Dachboden und im Keller. Was dem Gast dabei durch
+  den Kopf geht, steht unter dem Namen („Schön hell hier.“, „Mein Lieblingsstück!“).
+- **Absage:** Wer noch nicht befreundet genug ist, sagt freundlich nein. Kurz vor dem Schlafengehen,
+  wenn schon jemand zu Besuch ist oder heute schon jemand da war, heißt es „morgen wieder“. Es gibt
+  einen Besuch am Tag. Kommst du drei Minuten lang nicht ins Haus, geht der Gast wieder heim und du
+  bekommst die Karte zurück.
+- **Das Urteil:** Am Ende sagt der Gast im großen Zimmer, wie es gefallen hat, was am schönsten
+  war und was noch fehlt, und vergibt 1 bis 5 Pfoten. Dafür gibt es zwei Freundschaftspunkte, bei
+  4 oder 5 Pfoten drei.
+
+So wird gezählt, für jedes Zimmer (0 bis 5 Punkte je Kategorie):
+
+| Kategorie | Wofür |
+|---|---|
+| Menge | Möbel im Verhältnis zur Größe: ein Stück 1 Punkt, dann 0,6 / 1 / 1,5 / 2 Möbel pro zehn Felder Boden (größere Zimmer zählen wie 9 × 9) |
+| Vielfalt | verschiedene Möbel: 1 / 3 / 5 / 7 / 9 |
+| Stil | Möbel aus demselben Set: 2 / 3 / 4 / 5 Stück, das ganze Set im Zimmer 5 Punkte; umgestaltete Wände, Böden oder Decken einen Punkt dazu. Grünzeug, Teppiche sowie Wand und Decke passen zu allem und zählen hier nicht. |
+| Licht | Möbel-Lampen und leuchtende Blöcke (Laternen, angezündete Kerzen …): eins 3, zwei 4, drei 5 Punkte |
+| Pflanzen | Grünzeug, Blütenvase, Topfpalme und Pflanzen aus Minecraft (Blumentöpfe, Blumen, Setzlinge, Farne …): eins 3, zwei 4, drei 5 Punkte |
+
+Der Schnitt aller Zimmer (bis 25 Punkte) ergibt die Pfoten: ab 5, 10, 15 und 20 Punkten zwei, drei,
+vier und fünf. Leere Zimmer zählen mit, ein großes Haus will also ganz eingerichtet sein. Steht das
+Lieblingsmöbel des Gastes irgendwo im Haus oder stehen drei Stücke aus einem Lieblingsset des Gastes
+in einem Zimmer, gibt es eine Pfote dazu (höchstens fünf). Die Lieblingssets hängen am Charakter, etwa
+Landküche und Waldhütte für die Gemütlichen. Die letzte und die beste Bewertung, die Zahl der Besuche
+und den letzten Gast merkt sich der Spielstand (`notizen.hausbesuch`).
+
 ## Post und Feste (Version 0.5)
 
 ### Der Briefkasten
@@ -744,7 +779,8 @@ Mitternacht, z. B. `[8, 2]`), Gewichte für Spaziergänge (`platz`, `ufer`, `str
 `bahnsteig`, `nachbarn`, `besuch`, `zuhause`), Lieblings- und ungeliebte Geschenkarten (`fisch`,
 `insekt`, `fossil`, `blume`, `essen`, `schmuck`, `musik`, `stoff`, `pflanze`, `werkzeug`, `bau`,
 `muell`, `sonstiges`), Gewichte für Wünsche (`fisch`, `insekt`, `blume`, `essen`), der Block im
-Häuschen, die Dankeschön-Geschenke (`"MATERIAL"` oder `"MATERIAL menge"`) und kurze Gedanken.
+Häuschen, die Dankeschön-Geschenke (`"MATERIAL"` oder `"MATERIAL menge"`), kurze Gedanken und die
+Lieblingssets aus `moebel.yml` für Hausbesuche (`einrichtung`).
 
 Unter `bewohner` stehen die Nachbarn selbst: Name, Tierart, Charakter, Farbe des Namensschilds,
 Stimme (`piepsig`, `hell`, `mittel`, `tief`, `rau`), Tonhöhe und Tempo der Brabbelstimme, schmale

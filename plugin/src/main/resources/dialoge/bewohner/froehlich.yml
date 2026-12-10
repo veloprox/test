@@ -303,3 +303,34 @@ bewohner.froehlich.umzug.packen:
     - "Ich packe! Na ja, eigentlich tanze ich mit den Kisten. Aber dabei packe ich auch ein bisschen!"
     - "Morgen geht's los! Danke für alles, {spieler}! Das war die schönste Zeit überhaupt, {spruch}!"
   danach: bewohner.froehlich.fragen.noch
+
+# ---- Hausbesuch (Einladungskarte in der Hand; Platzhalter {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.froehlich.besuch.ja:
+  seiten:
+    - "Juhu, eine Einladung! Ich komme sofort! Geh schon mal vor, ich hüpfe gleich hinterher, {spruch}!"
+
+bewohner.froehlich.besuch.nein:
+  seiten:
+    - "Oh, wie toll! Aber erst sollten wir uns noch besser kennenlernen. Dann komme ich supergern!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.besuch.spaeter:
+  seiten:
+    - "Heute schaffe ich es leider nicht mehr. Aber morgen! Morgen ganz bestimmt, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.besuch.urteil.toll:
+  seiten:
+    - "Waaah! Dein Haus ist ja wunderwunderschön! Da muss ich gleich tanzen! {pfoten} von fünf Pfoten! {pfote}"
+    - "Am tollsten fand ich {haus_lob}! Und wenn ich mir was wünschen dürfte: {haus_tipp}"
+
+bewohner.froehlich.besuch.urteil.gut:
+  seiten:
+    - "Juhu, ist das schön bei dir! Dafür gibt es {pfoten} von fünf Pfoten, {spruch}! {pfote}"
+    - "Ich mochte besonders {haus_lob}! Kleine Idee: {haus_tipp}"
+
+bewohner.froehlich.besuch.urteil.wenig:
+  seiten:
+    - "Hihi, hier hallt es so schön! Fürs Erste gibt es {pfoten} von fünf Pfoten. {pfote}"
+    - "Lustig fand ich {haus_lob}! Und weißt du was? {haus_tipp} Dann wird es noch fröhlicher!"

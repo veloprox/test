@@ -2,6 +2,9 @@ package dev.pfotenhain.bewohner;
 
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gemeinde.Charta;
+import dev.pfotenhain.gemeinde.Stadtbericht;
+import dev.pfotenhain.haus.Hausbewertung;
+import dev.pfotenhain.haus.Hausrundgang;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
@@ -88,9 +91,24 @@ public final class BewohnerService implements Runnable {
     /** Wie lange ein Hindernis aus der Welt gemerkt wird (Ticks). */
     private static final long HINDERNIS_DAUER = 20L * 60 * 5;
 
-    private enum Zustand { DAHEIM, STEHT, GEHT }
+    private enum Zustand { DAHEIM, STEHT, GEHT, BESUCH }
 
-    private enum Ziel { HEIM, PAUSE, ORT }
+    private enum Ziel { HEIM, PAUSE, ORT, BESUCH }
+
+    /** Die Karte, mit der man Nachbarn zu sich nach Hause einlädt (items.yml). */
+    public static final String EINLADUNGSKARTE = "einladungskarte";
+    /** Ab dieser Freundschaftsstufe („Freunde“) kommt ein Nachbar zu Besuch. */
+    public static final int BESUCH_STUFE = 2;
+    /** Freundschaftspunkte für einen Besuch (bei 4 oder 5 Pfoten einer mehr). */
+    public static final int BESUCH_FREUNDSCHAFT = 2;
+    /** So lange wartet ein Gast drinnen auf die Gründer:in (und später aufs Urteil-Sagen). */
+    private static final long BESUCH_WARTEN = 20L * 60 * 3;
+    /** Merkzettel im Spielstand: Tag der letzten Einladung, letzte und beste Pfoten, Zahl der Besuche, letzter Gast. */
+    public static final String BESUCH_TAG = "hausbesuch.tag";
+    public static final String BESUCH_PFOTEN = "hausbesuch.pfoten";
+    public static final String BESUCH_BESTE = "hausbesuch.beste";
+    public static final String BESUCH_ANZAHL = "hausbesuch.anzahl";
+    public static final String BESUCH_GAST = "hausbesuch.gast";
 
     private final Plugin plugin;
     private final Logger log;
@@ -152,6 +170,8 @@ public final class BewohnerService implements Runnable {
     };
     /** Laternenfest: Alle tragen eine Laterne und treffen sich gern auf dem Platz. */
     private java.util.function.BooleanSupplier laternen = () -> false;
+    /** Das Haus der Stadt für Besuche (ohne: niemand kommt zu Besuch). */
+    private Gastgeber gastgeber;
     private java.util.function.Predicate<Player> plauderlaune = x -> false;
 
     /** Was nach einem Geschenk an einen Nachbarn passiert (z. B. manchmal ein Dankesbrief). */
@@ -177,6 +197,22 @@ public final class BewohnerService implements Runnable {
 
         /** Lampen an oder aus. @return false, wenn es später noch einmal versucht werden soll */
         boolean licht(Stadt s, Bewohner b, boolean an);
+    }
+
+    /** Das Haus einer Stadt, wenn ein Nachbar zu Besuch kommt (stellt das Plugin aus Haus und Möbeln bereit). */
+    public interface Gastgeber {
+        /** Ist der Spieler gerade in den Innenräumen dieser Stadt? */
+        boolean drinnen(Player p, Stadt s);
+
+        /** Wo man drinnen ankommt; leer, wenn die Stadt noch kein Haus hat. */
+        Optional<Location> eingang(Stadt s);
+
+        /** Rundgang und Urteil eines Gastes, der bei {@code start} steht. */
+        Optional<Hausrundgang.Rundgang> rundgang(Stadt s, Bewohner b, Location start);
+
+        /** Nach dem Urteil (z. B. fürs Tagebuch). */
+        default void nachBesuch(Player p, Stadt s, Bewohner b, Hausbewertung.Ergebnis urteil) {
+        }
     }
 
     public BewohnerService(Plugin plugin, StadtService staedte, DialogEngine dialogs, TimeService zeit,
@@ -227,6 +263,11 @@ public final class BewohnerService implements Runnable {
     }
 
     /** Ob gerade Laternenfest ist (dann tragen alle eine Laterne und gehen gern zum Platz). */
+    /** Ab jetzt können Nachbarn zu Besuch kommen. */
+    public void gastgeber(Gastgeber g) {
+        this.gastgeber = g;
+    }
+
     public void laternen(java.util.function.BooleanSupplier s) {
         this.laternen = s;
     }
@@ -558,6 +599,8 @@ public final class BewohnerService implements Runnable {
             Spielstand.Erinnerung erinnerung = bz.erinnerung();
             if (n != null && n.auszug() != null) {
                 id = b.dialog("umzug.packen");
+            } else if (kennt && items.is(p.getInventory().getItemInMainHand(), EINLADUNGSKARTE)) {
+                id = einladen(p, f, bz, heute);
             } else if (kennt && ersterBesuch && b.hatGeburtstag(heute) && dialogs.dialogs().containsKey(b.dialog("geburtstag"))) {
                 id = b.dialog("geburtstag");
             } else if (kennt && Freundschaft.stufe(bz.punkte()) > bz.gefeiert()) {
@@ -702,6 +745,10 @@ public final class BewohnerService implements Runnable {
             dialogs.redirect(p, b.dialog("geschenk.keins"));
             return;
         }
+        if (items.is(hand, EINLADUNGSKARTE)) {
+            dialogs.redirect(p, einladen(p, f, bz, heute));
+            return;
+        }
         if (bz.heuteBeschenkt(heute)) {
             dialogs.redirect(p, b.dialog("geschenk.schon"));
             return;
@@ -725,6 +772,36 @@ public final class BewohnerService implements Runnable {
         }
         dialogs.redirect(p, b.dialog("geschenk." + r.id()));
         nachGeschenk.nachGeschenk(p, b, r);
+    }
+
+    /**
+     * Die Gründer:in (oder wer hier mit baut) zeigt eine Einladungskarte. Gute Bekannte kommen gern, aber
+     * nur einer am Tag, nicht kurz vor dem Schlafengehen und nur, wenn es ein Haus gibt.
+     *
+     * @return der Dialog: besuch.ja, besuch.nein (noch nicht befreundet genug) oder besuch.spaeter
+     */
+    private String einladen(Player p, Figur f, Spielstand.Beziehung bz, LocalDate heute) {
+        Bewohner b = f.b;
+        Stadt s = f.leben.stadt;
+        if (Freundschaft.stufe(bz.punkte()) < BESUCH_STUFE) return b.dialog("besuch.nein");
+        Spielstand st = staende.get(p);
+        int stunde = f.leben.moment().hour();
+        boolean spaet = !b.charakter().wach((stunde + 1) % 24);
+        boolean schonJemand = f.leben.figuren.stream().anyMatch(o -> o.besuch != null);
+        if (gastgeber == null || !s.darfBauen(p.getUniqueId()) || gastgeber.eingang(s).isEmpty() || spaet
+                || schonJemand || heute.toString().equals(st.notiz(BESUCH_TAG))) {
+            return b.dialog("besuch.spaeter");
+        }
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        ItemStack karte = hand.clone();
+        karte.setAmount(1);
+        hand.setAmount(hand.getAmount() - 1);
+        p.getInventory().setItemInMainHand(hand.getAmount() <= 0 ? null : hand);
+        st.notiz(BESUCH_TAG, heute.toString());
+        f.besuch = new Besuch(p.getUniqueId(), karte);
+        f.bis = tick + 40;
+        log.info(b.name() + " kommt in " + s.name() + " zu Besuch bei " + p.getName() + ".");
+        return b.dialog("besuch.ja");
     }
 
     private void wunschFragen(Player p, Figur f, Spielstand.Beziehung bz, LocalDate heute) {
@@ -861,6 +938,32 @@ public final class BewohnerService implements Runnable {
 
     // ---- Eine Stadt, solange jemand drin ist ---------------------------------------------------------
 
+    /** Ein Nachbar auf Besuch im Haus: hingehen, drinnen warten, Rundgang, Urteil. */
+    private static final class Besuch {
+        enum Phase { HINWEG, WARTEN, RUNDGANG, URTEIL }
+
+        final UUID gastgeber;
+        /** Kommt zurück, wenn der Besuch ausfällt. */
+        final ItemStack karte;
+        Phase phase = Phase.HINWEG;
+        long seit;
+        Hausrundgang.Rundgang rundgang;
+        int halt = -1;
+        Gang gang;
+        double y;
+        long bis;
+        boolean gesagt;
+
+        Besuch(UUID gastgeber, ItemStack karte) {
+            this.gastgeber = gastgeber;
+            this.karte = karte;
+        }
+
+        Hausrundgang.Halt aktuell() {
+            return rundgang.halte().get(halt);
+        }
+    }
+
     private final class Leben {
         final Stadt stadt;
         final StadtLayout layout;
@@ -955,6 +1058,8 @@ public final class BewohnerService implements Runnable {
         int fehlversuche;
         /** Ob die Lampe im Häuschen gerade an ist (null = noch nicht abgeglichen). */
         Boolean licht;
+        /** Zu Besuch bei der Gründer:in (oder auf dem Weg dorthin), sonst null. */
+        Besuch besuch;
 
         Figur(Leben leben, Bewohner b, int grundstueck) {
             this.leben = leben;
@@ -1001,6 +1106,11 @@ public final class BewohnerService implements Runnable {
             }
             if (tick % 40 == 0 && e instanceof LivingEntity le && le.getEquipment() != null) laterne(le);
             if (tick % 40 == 20) licht();
+            if (besuch != null && besuch.phase == Besuch.Phase.HINWEG && zustand != Zustand.GEHT) {
+                // nach der Einladung: los zum Haus (klappt der Weg nicht, nach ein paar Versuchen direkt hinein)
+                if (tick >= bis || zustand == Zustand.DAHEIM) losgehen(staedte.hausTuer(leben.stadt), Ziel.BESUCH);
+                return;
+            }
             switch (zustand) {
                 case DAHEIM -> daheim(e);
                 case STEHT -> {
@@ -1009,6 +1119,7 @@ public final class BewohnerService implements Runnable {
                     if (tick % 200 == 0 && zufall.nextInt(4) == 0) gedanke(e);
                 }
                 case GEHT -> gehen(e);
+                case BESUCH -> besuchen(e);
             }
         }
 
@@ -1166,6 +1277,191 @@ public final class BewohnerService implements Runnable {
                     warten(300, 900);
                     if (zufall.nextInt(3) == 0) gedanke(entity());
                 }
+                case BESUCH -> hinein();
+            }
+        }
+
+        // ---- Zu Besuch -------------------------------------------------------------------------------
+
+        /** Vor der Haustür angekommen: anklopfen und hinein. */
+        private void hinein() {
+            Optional<Location> drin = besuch == null || gastgeber == null ? Optional.empty() : gastgeber.eingang(leben.stadt);
+            if (drin.isEmpty()) {
+                besuchAbbrechen();
+                return;
+            }
+            Location tuer = staedte.tuer(leben.stadt);
+            if (tuer.getWorld() != null) tuer.getWorld().playSound(tuer, org.bukkit.Sound.BLOCK_WOODEN_DOOR_OPEN, 0.8f, 1f);
+            Location l = drin.get();
+            x = l.getX();
+            y = l.getY();
+            z = l.getZ();
+            yaw = 180f;
+            zustand = Zustand.BESUCH;
+            besuch.phase = Besuch.Phase.WARTEN;
+            besuch.seit = tick;
+            Entity e = entity();
+            if (e != null) e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+            denken(e, "Hallo? Ich bin da!");
+        }
+
+        private void besuchen(Entity e) {
+            Player gast = Bukkit.getPlayer(besuch.gastgeber);
+            switch (besuch.phase) {
+                case WARTEN -> {
+                    if (gast != null && gastgeber.drinnen(gast, leben.stadt) && e != null) {
+                        rundgangStarten();
+                    } else if (gast == null || tick - besuch.seit > BESUCH_WARTEN) {
+                        besuchAbbrechen();
+                    } else {
+                        if (tick % 10 == 0) umschauen(e);
+                        if (tick % 400 == 200) denken(e, zufall.nextBoolean() ? "Ob noch jemand kommt?" : "Hübsch hier …");
+                    }
+                }
+                case RUNDGANG -> rundgangSchritt(e);
+                case URTEIL -> urteilen(e, gast);
+                default -> { }
+            }
+        }
+
+        private void rundgangStarten() {
+            Optional<Hausrundgang.Rundgang> r = gastgeber.rundgang(leben.stadt, b, new Location(leben.welt(), x, y, z));
+            if (r.isEmpty()) {
+                besuchAbbrechen();
+                return;
+            }
+            besuch.rundgang = r.get();
+            besuch.phase = Besuch.Phase.RUNDGANG;
+            besuch.halt = -1;
+            besuch.bis = tick + 40;
+            denken(entity(), "Dann schau ich mich mal um!");
+        }
+
+        private void rundgangSchritt(Entity e) {
+            if (besuch.gang != null) {
+                besuch.gang.schritt(tempo());
+                x = besuch.gang.x();
+                z = besuch.gang.z();
+                y = besuch.y;
+                yaw = besuch.gang.blick();
+                if (e != null) {
+                    e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+                    if (e instanceof LivingEntity le) le.setBodyYaw(yaw);
+                }
+                if (besuch.gang.fertig()) {
+                    besuch.gang = null;
+                    angekommen(e);
+                }
+                return;
+            }
+            if (tick < besuch.bis) return;
+            besuch.halt++;
+            if (besuch.halt >= besuch.rundgang.halte().size()) {
+                besuch.phase = Besuch.Phase.URTEIL;
+                besuch.seit = tick;
+                return;
+            }
+            Hausrundgang.Halt h = besuch.aktuell();
+            besuch.y = h.y();
+            if (h.weg().size() >= 2) {
+                besuch.gang = new Gang(h.weg());
+                return;
+            }
+            // über die Leiter: hinauf auf den Dachboden oder hinunter in den Keller (oder zurück)
+            x = h.stehen().x() + 0.5;
+            z = h.stehen().z() + 0.5;
+            y = h.y();
+            if (e != null) {
+                e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+                e.getWorld().playSound(e.getLocation(), org.bukkit.Sound.BLOCK_LADDER_STEP, 0.7f, 1f);
+            }
+            angekommen(e);
+        }
+
+        /** An einem Halt: hinschauen, etwas denken, kurz stehen bleiben. */
+        private void angekommen(Entity e) {
+            Hausrundgang.Halt h = besuch.aktuell();
+            if (e != null && h.schauen() != null) {
+                Vector dir = h.schauen().toVector().subtract(e.getLocation().add(0, 1.62, 0).toVector());
+                yaw = (float) Math.toDegrees(Math.atan2(-dir.getX(), dir.getZ()));
+                float pitch = (float) Math.toDegrees(-Math.atan2(dir.getY(), Math.hypot(dir.getX(), dir.getZ())));
+                e.setRotation(yaw, Math.max(-40f, Math.min(40f, pitch)));
+                if (e instanceof LivingEntity le) le.setBodyYaw(yaw);
+            }
+            denken(e, h.gedanke());
+            besuch.bis = tick + 70 + zufall.nextInt(30);
+        }
+
+        /** Am Ende: sagen, wie es gefallen hat (sobald die Gründer:in drinnen ist und gerade nicht redet). */
+        private void urteilen(Entity e, Player gast) {
+            Hausbewertung.Ergebnis urteil = besuch.rundgang.urteil();
+            if (besuch.gesagt) {
+                if (tick >= besuch.bis) besuchBeenden();
+                return;
+            }
+            if (gast == null || e == null || !gastgeber.drinnen(gast, leben.stadt) || dialogs.inDialog(gast)) {
+                if (tick - besuch.seit > BESUCH_WARTEN) {
+                    if (gast != null) {
+                        urteilMerken(gast, urteil);
+                        gast.sendMessage(Component.text(b.name() + " war bei dir zu Besuch und gibt deinem Haus "
+                                + Stadtbericht.pfotenText(urteil.pfoten()) + ".", SANFT));
+                    }
+                    besuchBeenden();
+                } else if (tick % 10 == 0) {
+                    umschauen(e);
+                }
+                return;
+            }
+            LocalDate heute = zeit.moment(gast).gameDay();
+            Spielstand.Beziehung bz = staende.get(gast).beziehung(b.id());
+            urteilMerken(gast, urteil);
+            Map<String, String> v = vars(this, bz, heute);
+            v.put("pfoten", Integer.toString(urteil.pfoten()));
+            v.put("haus_lob", urteil.lob());
+            v.put("haus_tipp", urteil.tipp());
+            besuch.gesagt = true;
+            besuch.bis = tick + 60;
+            redet = gast.getUniqueId();
+            gespraech.put(gast.getUniqueId(), this);
+            schauen(gast);
+            dialogs.start(gast, b.dialog("besuch.urteil." + urteil.stufe()), b.npc(), e, v);
+        }
+
+        private void urteilMerken(Player gast, Hausbewertung.Ergebnis urteil) {
+            Spielstand st = staende.get(gast);
+            int pfoten = urteil.pfoten();
+            st.beziehung(b.id()).plus(BESUCH_FREUNDSCHAFT + (pfoten >= 4 ? 1 : 0));
+            st.notiz(BESUCH_PFOTEN, Integer.toString(pfoten));
+            st.notiz(BESUCH_GAST, b.name());
+            st.notiz(BESUCH_ANZAHL, Integer.toString(st.notizZahl(BESUCH_ANZAHL) + 1));
+            if (pfoten > st.notizZahl(BESUCH_BESTE)) st.notiz(BESUCH_BESTE, Integer.toString(pfoten));
+            gastgeber.nachBesuch(gast, leben.stadt, b, urteil);
+        }
+
+        /** Der Besuch ist vorbei: zur Haustür hinaus und weiter wie immer. */
+        private void besuchBeenden() {
+            besuch = null;
+            Location tuer = staedte.tuer(leben.stadt);
+            if (tuer.getWorld() != null) tuer.getWorld().playSound(tuer, org.bukkit.Sound.BLOCK_WOODEN_DOOR_CLOSE, 0.8f, 1f);
+            yaw = 0f;
+            setzen(staedte.hausTuer(leben.stadt));
+            denken(entity(), "Danke für die Einladung!");
+            warten(60, 120);
+        }
+
+        /** Es wird nichts aus dem Besuch: Karte zurück, und man darf heute noch einmal einladen. */
+        private void besuchAbbrechen() {
+            Besuch bs = besuch;
+            Player gast = Bukkit.getPlayer(bs.gastgeber);
+            if (gast != null) {
+                geben.accept(gast, bs.karte);
+                staende.get(gast).notiz(BESUCH_TAG, null);
+                gast.sendActionBar(Component.text(b.name() + " ist wieder nach Hause gegangen. Die Karte bekommst du zurück.", SANFT));
+            }
+            if (zustand == Zustand.BESUCH) {
+                besuchBeenden();
+            } else {
+                besuch = null;
             }
         }
 
@@ -1238,6 +1534,12 @@ public final class BewohnerService implements Runnable {
                 text = b.charakter().gedanken().get(zufall.nextInt(b.charakter().gedanken().size()))
                         .replace("{spruch}", spruch(leben.stadt, b));
             }
+            denken(m, text);
+        }
+
+        /** Ein Gedanke erscheint unter dem Namen, mit dem Zeichen des Charakters. */
+        private void denken(Entity e, String text) {
+            if (!(e instanceof Mannequin m)) return;
             m.setDescription(Component.text(text, GEDANKE));
             gedankeBis = tick + 80;
             Location kopf = m.getLocation().add(0, 2.2, 0);

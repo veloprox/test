@@ -302,6 +302,20 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:einladungskarte",
+        "bedrock_identifier": "pfotenhain:einladungskarte",
+        "display_name": "Einladungskarte",
+        "bedrock_options": {
+          "icon": "pfotenhain.einladungskarte",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:espresso",
         "bedrock_identifier": "pfotenhain:espresso",
         "display_name": "Espresso",

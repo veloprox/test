@@ -69,7 +69,8 @@ public final class BewohnerKatalog {
                         arten(c.getStringList("mag-nicht"), "charaktere." + id + ".mag-nicht", probleme),
                         gewichte(c.getConfigurationSection("wuensche"), Charakter.WUNSCH_ARTEN, "charaktere." + id + ".wuensche", probleme),
                         c.getString("hobby", "minecraft:flower_pot"), List.copyOf(c.getStringList("dankeschoen")),
-                        List.copyOf(c.getStringList("gedanken")), gehen, regen.equals("drinnen"), zeichen));
+                        List.copyOf(c.getStringList("gedanken")), gehen, regen.equals("drinnen"), zeichen,
+                        sets(c.getStringList("einrichtung"), "charaktere." + id + ".einrichtung", probleme)));
             }
         }
         Map<String, Bewohner> bw = new LinkedHashMap<>();
@@ -130,6 +131,16 @@ public final class BewohnerKatalog {
     public static boolean gueltigerSpruch(String wort) {
         return wort != null && wort.length() >= 2 && wort.length() <= SPRUCH_MAX
                 && wort.matches("[\\p{L}]+(?:[ -][\\p{L}]+)*");
+    }
+
+    /** Lieblingssets (ob es die Sets gibt, prüft ein Test gegen moebel.yml). */
+    private static List<String> sets(List<String> werte, String pfad, List<String> probleme) {
+        List<String> out = new ArrayList<>();
+        for (String w : werte) {
+            if (w != null && w.matches("[a-z0-9_]+")) out.add(w);
+            else probleme.add(pfad + ": eine Set-ID aus moebel.yml erwartet (" + w + ")");
+        }
+        return out;
     }
 
     /** Eine Möbel-ID (ob es das Möbel gibt, prüft das Plugin beim Start gegen moebel.yml). */

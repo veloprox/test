@@ -308,3 +308,34 @@ bewohner.neugierig.umzug.packen:
     - "Ich packe gerade. Was kommt in welche Kiste? Nach Farbe? Nach Größe? Nach dem Alphabet? Das ist schwieriger als gedacht!"
     - "Morgen geht's los. Danke für alles, {spieler}. Ich schreibe dir ganz bestimmt, {spruch}."
   danach: bewohner.neugierig.fragen.noch
+
+# ---- Hausbesuch (Einladungskarte in der Hand; Platzhalter {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.neugierig.besuch.ja:
+  seiten:
+    - "Eine Einladung? Spannend! Ich wollte schon immer wissen, wie es bei dir aussieht. Geh schon vor, {spruch}!"
+
+bewohner.neugierig.besuch.nein:
+  seiten:
+    - "Oh, das würde mich brennend interessieren! Aber dafür kennen wir uns noch nicht gut genug. Bald, ja?"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.besuch.spaeter:
+  seiten:
+    - "Heute nicht mehr, ich muss noch etwas nachschlagen. Frag mich morgen wieder, {spruch}!"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.besuch.urteil.toll:
+  seiten:
+    - "Faszinierend! Ich habe alles genau untersucht: Dein Haus ist wunderbar. {pfoten} von fünf Pfoten! {pfote}"
+    - "Am spannendsten fand ich {haus_lob}. Meine einzige Notiz: {haus_tipp}"
+
+bewohner.neugierig.besuch.urteil.gut:
+  seiten:
+    - "Interessant, interessant! Ich vergebe {pfoten} von fünf Pfoten, {spruch}. {pfote}"
+    - "Genau untersucht habe ich {haus_lob}. Meine Beobachtung: {haus_tipp}"
+
+bewohner.neugierig.besuch.urteil.wenig:
+  seiten:
+    - "Hmm, meine Untersuchung ergibt: Hier fehlt noch einiges. {pfoten} von fünf Pfoten. {pfote}"
+    - "Interessant fand ich {haus_lob}. Und laut meinen Notizen: {haus_tipp}"

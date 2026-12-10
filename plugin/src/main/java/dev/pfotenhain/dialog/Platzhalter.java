@@ -49,6 +49,8 @@ public final class Platzhalter {
             Map.entry("runden_sonntag", "um 11 und um 13 Uhr"),
             Map.entry("otto_kommt", "am Donnerstag um 18 Uhr"),
             Map.entry("pfoten", "5"),
+            Map.entry("haus_lob", "die vielen verschiedenen Sachen im großen Zimmer"),
+            Map.entry("haus_tipp", "Auf dem Dachboden würden ein paar Möbel aus demselben Set schön zusammenpassen."),
             Map.entry("baeume", "12.345"),
             Map.entry("blumen", "12.345"),
             Map.entry("treibgut", "123"),

@@ -303,3 +303,34 @@ bewohner.fuersorglich.umzug.packen:
     - "Ich packe gerade. Für alle in der Stadt hab ich noch Kekse gebacken. Zum Abschied."
     - "Morgen geht es los. Danke für alles, {spieler}. Und vergiss nicht, genug zu trinken, {spruch}."
   danach: bewohner.fuersorglich.fragen.noch
+
+# ---- Hausbesuch (Einladungskarte in der Hand; Platzhalter {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.fuersorglich.besuch.ja:
+  seiten:
+    - "Wie aufmerksam von dir! Ich komme gern. Geh schon mal vor, und vergiss nicht, etwas zu trinken, {spruch}."
+
+bewohner.fuersorglich.besuch.nein:
+  seiten:
+    - "Das ist so lieb! Aber lass uns erst noch ein bisschen besser kennenlernen, ja? Dann komme ich von Herzen gern."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.besuch.spaeter:
+  seiten:
+    - "Heute ist es mir zu spät, ich muss noch meine Blumen gießen. Frag mich morgen wieder, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.besuch.urteil.toll:
+  seiten:
+    - "Ach, wie herrlich! Hier fühlt man sich sofort zu Hause. Von mir gibt es {pfoten} von fünf Pfoten! {pfote}"
+    - "Ins Herz geschlossen habe ich {haus_lob}. Und ganz vorsichtig gesagt: {haus_tipp}"
+
+bewohner.fuersorglich.besuch.urteil.gut:
+  seiten:
+    - "Du hast es hier wirklich schön, {spruch}. Ich gebe dir {pfoten} von fünf Pfoten. {pfote}"
+    - "Besonders mochte ich {haus_lob}. Ein lieb gemeinter Tipp: {haus_tipp}"
+
+bewohner.fuersorglich.besuch.urteil.wenig:
+  seiten:
+    - "Hier ist es noch ein bisschen kahl, nicht? Ich gebe dir erst mal {pfoten} von fünf Pfoten. {pfote}"
+    - "Schön fand ich {haus_lob}. Und ein Tipp von Herzen: {haus_tipp} Dann wird es ganz behaglich."

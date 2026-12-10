@@ -702,7 +702,11 @@ So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
      Flohmarkt bei Momo (zusammen 70 Möbel in 13 Sets). Das Grammophon spielt einen eigenen
      kleinen Walzer, das Schlagzeug einen Trommelwirbel, und unter dem Mikroskop liegt jedes Mal
      etwas anderes. Die 16 Nachbarn sind eingezogen, mit eigenen Skins, Porträts bei Sasha,
-     Geburtstagen und Lieblingswörtern; die Haus-Bewertung fehlt noch.
+     Geburtstagen und Lieblingswörtern. Die Haus-Bewertung ist umgesetzt: Einladungskarte bei Kiko,
+     der Gast geht zum Haus, macht einen Rundgang durch alle Zimmer (Wege um die Möbel herum,
+     Dachboden und Keller über die Leiter) und vergibt Pfoten nach Menge, Vielfalt, Stil, Licht und
+     Pflanzen je Zimmer, mit einer Pfote mehr für Lieblingsmöbel und Lieblingssets (siehe
+     [STADT.md](STADT.md#nachbarn-zu-besuch-version-10)).
 3. **Tagebuch.** Ein Buch, das jede Gründer:in bekommt und das sich selbst schreibt: erste Fänge,
    Rekorde, Feste, Freundschaften, Ballonfahrten. Kapitel wie „Angelglück“ oder „Gute Nachbarschaft“
    schalten sich frei, wenn man genug erlebt hat. Lesbar als echtes Buch, auch auf Bedrock.

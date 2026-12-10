@@ -304,3 +304,34 @@ bewohner.sportlich.umzug.packen:
     - "Kisten tragen ist super Training! Ich hab schon zwanzig geschleppt. Die meisten zweimal, weil ich sie falsch beschriftet hab."
     - "Morgen geht's los. Danke für alles, {spieler}. Das war eine Weltklasse-Zeit, {spruch}!"
   danach: bewohner.sportlich.fragen.noch
+
+# ---- Hausbesuch (Einladungskarte in der Hand; Platzhalter {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.sportlich.besuch.ja:
+  seiten:
+    - "Einladung angenommen! Ich jogge gleich rüber. Wer zuerst da ist, hat gewonnen, {spruch}!"
+
+bewohner.sportlich.besuch.nein:
+  seiten:
+    - "Cool, danke! Aber erst mal sollten wir uns besser kennenlernen. Noch ein paar Runden quatschen, dann gern!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.besuch.spaeter:
+  seiten:
+    - "Heute nicht mehr, mein Trainingsplan ist voll. Morgen bin ich wieder fit, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.besuch.urteil.toll:
+  seiten:
+    - "Wow! Dein Haus ist ein echter Volltreffer! {pfoten} von fünf Pfoten, ohne Diskussion! {pfote}"
+    - "Mein Favorit: {haus_lob}. Und für den letzten Feinschliff: {haus_tipp}"
+
+bewohner.sportlich.besuch.urteil.gut:
+  seiten:
+    - "Starke Leistung, {spruch}! Dafür gibt es {pfoten} von fünf Pfoten. {pfote}"
+    - "Richtig gut fand ich {haus_lob}. Trainingstipp: {haus_tipp}"
+
+bewohner.sportlich.besuch.urteil.wenig:
+  seiten:
+    - "Hier hat man viel Platz zum Aufwärmen! Für die Einrichtung gibt es aber erst {pfoten} von fünf Pfoten. {pfote}"
+    - "Gut fand ich {haus_lob}. Nächstes Ziel: {haus_tipp} Du schaffst das!"

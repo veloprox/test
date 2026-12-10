@@ -324,3 +324,34 @@ bewohner.gemuetlich.umzug.packen:
     - "Kisten packen ist anstrengend. Ich hab schon zwei Pausen gemacht. Und ein Picknick zwischen den Kisten."
     - "Morgen geht's los. Danke für alles, {spieler}. Hier war es wunderbar gemütlich, {spruch}."
   danach: bewohner.gemuetlich.fragen.noch
+
+# ---- Hausbesuch (Einladungskarte in der Hand; Platzhalter {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.gemuetlich.besuch.ja:
+  seiten:
+    - "Eine Einladung? Zu dir nach Hause? Oh, wie gemütlich! Geh schon mal vor, ich komme gleich nach. Ganz gemächlich, {spruch}."
+
+bewohner.gemuetlich.besuch.nein:
+  seiten:
+    - "Das ist lieb von dir! Aber dafür kennen wir uns noch nicht so gut. Lass uns erst noch ein paarmal plaudern, ja?"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.besuch.spaeter:
+  seiten:
+    - "Heute schaffe ich das nicht mehr, ich bin schon ganz schläfrig … Frag mich doch morgen noch mal, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.besuch.urteil.toll:
+  seiten:
+    - "Hach … so ein schönes Zuhause! Hier könnte ich glatt ein Nickerchen machen. Von mir gibt es {pfoten} von fünf Pfoten! {pfote}"
+    - "Am allerliebsten mochte ich {haus_lob}. Und wenn ich ganz streng wäre: {haus_tipp}"
+
+bewohner.gemuetlich.besuch.urteil.gut:
+  seiten:
+    - "Gemütlich hast du es hier, {spruch}! Ich geb dir {pfoten} von fünf Pfoten. {pfote}"
+    - "Besonders schön fand ich {haus_lob}. Ein kleiner Tipp: {haus_tipp}"
+
+bewohner.gemuetlich.besuch.urteil.wenig:
+  seiten:
+    - "Hmm … hier ist noch ganz schön viel Platz. Fürs Erste gibt es {pfoten} von fünf Pfoten. {pfote}"
+    - "Schön fand ich {haus_lob}. Und vielleicht … {haus_tipp} Dann wird es richtig kuschelig!"

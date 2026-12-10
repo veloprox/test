@@ -303,3 +303,34 @@ bewohner.schick.umzug.packen:
     - "Ich packe gerade. Was soll ich nur mitnehmen? Alles! Alles ist zu schön, um es hierzulassen."
     - "Morgen reise ich ab. Danke für alles, {spieler}. Es war … magnifique, {spruch}."
   danach: bewohner.schick.fragen.noch
+
+# ---- Hausbesuch (Einladungskarte in der Hand; Platzhalter {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.schick.besuch.ja:
+  seiten:
+    - "Eine Einladung! Wie stilvoll. Ich mache mich nur kurz frisch und komme dann. Geh ruhig vor, {spruch}."
+
+bewohner.schick.besuch.nein:
+  seiten:
+    - "Wie charmant! Aber in fremde Häuser gehe ich erst, wenn wir uns besser kennen. Das verstehst du sicher."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.besuch.spaeter:
+  seiten:
+    - "Heute nicht mehr, meine Schönheit braucht Schlaf. Frag mich morgen wieder, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.besuch.urteil.toll:
+  seiten:
+    - "Magnifique! Dieses Haus hat Stil, Eleganz und Seele. {pfoten} von fünf Pfoten, mit Vergnügen! {pfote}"
+    - "Ganz besonders bewundert habe ich {haus_lob}. Nur ein Hauch Kritik: {haus_tipp}"
+
+bewohner.schick.besuch.urteil.gut:
+  seiten:
+    - "Sehr geschmackvoll, {spruch}! Das verdient {pfoten} von fünf Pfoten. {pfote}"
+    - "Besonders elegant fand ich {haus_lob}. Ein kleiner Rat von mir: {haus_tipp}"
+
+bewohner.schick.besuch.urteil.wenig:
+  seiten:
+    - "Oh. Nun ja. Ein Anfang ist gemacht. {pfoten} von fünf Pfoten. {pfote}"
+    - "Hübsch fand ich {haus_lob}. Aber glaub mir: {haus_tipp} Stil braucht eben Zeit."

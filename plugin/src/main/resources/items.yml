@@ -82,6 +82,11 @@ kram:
     genus: m
     preis: 60
     text: "Riecht nach Meer."
+  einladungskarte:
+    name: Einladungskarte
+    genus: f
+    preis: 0
+    text: "Nimm sie in die Hand und sprich gute Bekannte aus der Nachbarschaft an. Dann gibt es Besuch bei dir zu Hause!"
 
 werkzeug:
   netz:

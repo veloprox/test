@@ -24,6 +24,8 @@ import dev.pfotenhain.gemeinde.TafelService;
 import dev.pfotenhain.gui.MenueListener;
 import dev.pfotenhain.haus.BankService;
 import dev.pfotenhain.haus.HausService;
+import dev.pfotenhain.haus.Hausbewertung;
+import dev.pfotenhain.haus.Hausrundgang;
 import dev.pfotenhain.haus.SitzService;
 import dev.pfotenhain.inhalt.Inhalte;
 import dev.pfotenhain.item.ItemCatalog;
@@ -165,6 +167,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private MuseumService museum;
     private BewohnerService bewohner;
     private HausService haus;
+    private Hausrundgang hausrundgang;
     private BankService bank;
     private SitzService sitze;
     private PostService post;
@@ -345,6 +348,24 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             @Override
             public boolean licht(Stadt s, Bewohner b, boolean an) {
                 return moebel.nachbarLicht(s, b.id(), an);
+            }
+        });
+        // Hausbesuche: Mit einer Einladungskarte kommen befreundete Nachbarn vorbei und bewerten das Haus
+        hausrundgang = new Hausrundgang(staedte, () -> moebelKatalog);
+        bewohner.gastgeber(new BewohnerService.Gastgeber() {
+            @Override
+            public boolean drinnen(Player p, Stadt s) {
+                return haus.innen(p.getLocation()).filter(i -> i.stadt().besitzer().equals(s.besitzer())).isPresent();
+            }
+
+            @Override
+            public Optional<Location> eingang(Stadt s) {
+                return s.innenStufe() == null ? Optional.empty() : Optional.of(haus.eingang(s));
+            }
+
+            @Override
+            public Optional<Hausrundgang.Rundgang> rundgang(Stadt s, Bewohner b, Location start) {
+                return hausrundgang.rundgang(s, geschmack(b), start);
             }
         });
         // Lindengasse: Wilmas Imkerei (Bienenkästen in den Städten, Wochenbestellung am Schwarzen Brett)
@@ -1178,5 +1199,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public Optional<Stadt> stadt(Player p) {
         return staedte.stadt(p.getUniqueId());
+    }
+
+    /** Was einem Nachbarn beim Hausbesuch besonders gefällt. */
+    private static Hausbewertung.Geschmack geschmack(Bewohner b) {
+        return new Hausbewertung.Geschmack(b.moebel(), b.charakter().einrichtung());
     }
 }

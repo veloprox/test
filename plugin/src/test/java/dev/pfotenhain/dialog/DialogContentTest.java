@@ -73,13 +73,15 @@ class DialogContentTest {
             "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh", "geburtstag", "gruss.geburtstag",
             "gruss.fest.laternenfest", "gruss.fest.geschenketag", "gruss.fest.neujahr", "erinnerung.geschenk",
             "erinnerung.wunsch", "spruch.frage", "spruch.neu", "spruch.behalten", "umzug.frage", "umzug.bleiben",
-            "umzug.gehen", "umzug.spaeter", "umzug.packen");
+            "umzug.gehen", "umzug.spaeter", "umzug.packen", "besuch.ja", "besuch.nein", "besuch.spaeter",
+            "besuch.urteil.toll", "besuch.urteil.gut", "besuch.urteil.wenig");
     /** Startet das Plugin direkt, ohne dass ein anderer Dialog dorthin führt. */
     private static final List<String> BEWOHNER_CODE = List.of("kennenlernen", "freunde", "schlaf", "schlaf.2",
             "schlaf.3", "wunsch", "wunsch.offen", "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig",
             "geschenk.keins", "geschenk.schon", "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh",
             "geburtstag", "erinnerung.geschenk", "erinnerung.wunsch", "spruch.frage", "spruch.neu", "umzug.frage",
-            "umzug.bleiben", "umzug.gehen", "umzug.spaeter", "umzug.packen");
+            "umzug.bleiben", "umzug.gehen", "umzug.spaeter", "umzug.packen", "besuch.ja", "besuch.nein", "besuch.spaeter",
+            "besuch.urteil.toll", "besuch.urteil.gut", "besuch.urteil.wenig");
     private static final Pattern LITERAL = Pattern.compile("\"([a-z_]+(?:\\.[a-z_0-9]+)+)\"");
 
     private static HudLayout layout;

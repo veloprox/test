@@ -304,3 +304,34 @@ bewohner.grummelig.umzug.packen:
     - "Was ist? Ich packe. Siehst du doch."
     - "… Morgen bin ich weg. Danke. Für alles. Jetzt geh, bevor ich noch sentimental werde, {spruch}."
   danach: bewohner.grummelig.fragen.noch
+
+# ---- Hausbesuch (Einladungskarte in der Hand; Platzhalter {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.grummelig.besuch.ja:
+  seiten:
+    - "Hmpf. Eine Einladung. Na schön, ich komme. Aber nur kurz. Geh schon vor, {spruch}."
+
+bewohner.grummelig.besuch.nein:
+  seiten:
+    - "Zu dir nach Hause? Wir kennen uns doch kaum. Frag mich, wenn wir mal öfter geredet haben."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.besuch.spaeter:
+  seiten:
+    - "Heute nicht mehr. Ich will meine Ruhe. Morgen vielleicht, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.besuch.urteil.toll:
+  seiten:
+    - "… Na gut. Ich geb's zu: Das ist ein richtig schönes Haus. {pfoten} von fünf Pfoten. {pfote} Erzähl's bloß nicht weiter."
+    - "Am besten fand ich {haus_lob}. Und wenn ich unbedingt meckern müsste: {haus_tipp}"
+
+bewohner.grummelig.besuch.urteil.gut:
+  seiten:
+    - "Hmpf. Gar nicht übel, {spruch}. {pfoten} von fünf Pfoten. {pfote}"
+    - "Ganz ordentlich fand ich {haus_lob}. Aber: {haus_tipp}"
+
+bewohner.grummelig.besuch.urteil.wenig:
+  seiten:
+    - "Hmpf. Da ist noch viel zu tun. {pfoten} von fünf Pfoten, mehr ist nicht drin. {pfote}"
+    - "Immerhin mochte ich {haus_lob}. Und jetzt hör gut zu: {haus_tipp}"
