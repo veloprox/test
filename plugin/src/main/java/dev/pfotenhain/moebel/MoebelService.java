@@ -131,6 +131,8 @@ public final class MoebelService implements Listener, Runnable {
     private final Map<UUID, Map<Long, Integer>> bedrockOffen = new HashMap<>();
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
     private final Set<UUID> globusDreht = new HashSet<>();
+    /** Stücke, die gerade Musik machen ("besitzer/nr"): Ein Grammophon spielt nicht zweimal gleichzeitig. */
+    private final Set<String> spielt = new HashSet<>();
     private final Vorschau vorschau;
     private Predicate<Block> baustelle = b -> false;
     /** Name eines Nachbarn zu seiner ID (für Hinweise an Lieblingsmöbeln). */
@@ -850,6 +852,9 @@ public final class MoebelService implements Listener, Runnable {
             case UHR -> uhrZeigen(p, tr);
             case GLOBUS -> globus(p, tr);
             case BUCH -> buch(p, tr);
+            case WALZER -> musik(p, tr, Moebelmusik.WALZER, "Es knistert, dann spielt ein Walzer. Eins, zwei, drei …");
+            case TROMMELN -> musik(p, tr, Moebelmusik.WIRBEL, "Bumm, bumm, ba-dumm!");
+            case MIKROSKOP -> mikroskop(p);
             case KEINE, BIENEN -> hinweis(p, tr.moebel().name() + " · " + tr.moebel().text());
         }
     }
@@ -1047,6 +1052,56 @@ public final class MoebelService implements Listener, Runnable {
         String titel = b.get(ThreadLocalRandom.current().nextInt(b.size()));
         hinweis(p, "Du blätterst in „" + titel + "“.");
         p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8f, 1f);
+    }
+
+    /** Grammophon und Schlagzeug: ein kleines Stück am Möbel, für alle in der Nähe zu hören. */
+    private void musik(Player p, Treffer tr, List<Moebelmusik.Ton> stueck, String text) {
+        String k = schluessel(tr.stadt().besitzer(), tr.stueck().nr());
+        if (stueck.isEmpty() || !spielt.add(k)) return;
+        Einrichtung.Stueck st = tr.stueck();
+        Location ort = new Location(welt, st.x() + 0.5, st.y() + 0.6, st.z() + 0.5);
+        hinweis(p, text);
+        if (stueck == Moebelmusik.WALZER) {
+            welt.playSound(ort, Sound.BLOCK_CAMPFIRE_CRACKLE, SoundCategory.RECORDS, 0.6f, 1.2f);
+        }
+        new BukkitRunnable() {
+            int tick;
+            int naechster;
+
+            @Override
+            public void run() {
+                while (naechster < stueck.size() && stueck.get(naechster).tick() <= tick) {
+                    Moebelmusik.Ton ton = stueck.get(naechster++);
+                    welt.playSound(ort, klang(ton.klang()), SoundCategory.RECORDS, ton.laut(), ton.tonhoehe());
+                }
+                tick++;
+                if (naechster < stueck.size() && stadtHatNoch(tr.stadt(), st.nr())) return;
+                spielt.remove(k);
+                cancel();
+            }
+        }.runTaskTimer(plugin, 0L, 1L);
+    }
+
+    private static Sound klang(Moebelmusik.Instrument i) {
+        return switch (i) {
+            case HARFE -> Sound.BLOCK_NOTE_BLOCK_HARP;
+            case BASS -> Sound.BLOCK_NOTE_BLOCK_BASS;
+            case GROSSE_TROMMEL -> Sound.BLOCK_NOTE_BLOCK_BASEDRUM;
+            case KLEINE_TROMMEL -> Sound.BLOCK_NOTE_BLOCK_SNARE;
+            case KLICK -> Sound.BLOCK_NOTE_BLOCK_HAT;
+            case GLOCKENSPIEL -> Sound.BLOCK_NOTE_BLOCK_CHIME;
+        };
+    }
+
+    private static boolean stadtHatNoch(Stadt s, int nr) {
+        return s.einrichtung().stueck(nr).isPresent();
+    }
+
+    private void mikroskop(Player p) {
+        List<String> funde = katalog.mikroskop();
+        if (funde.isEmpty()) return;
+        hinweis(p, "Unter dem Mikroskop: " + funde.get(ThreadLocalRandom.current().nextInt(funde.size())));
+        p.playSound(p.getLocation(), Sound.ITEM_SPYGLASS_USE, SoundCategory.BLOCKS, 0.8f, 1.2f);
     }
 
     /** Der Globus dreht sich und zeigt auf eine Stadt, die man besuchen kann. */

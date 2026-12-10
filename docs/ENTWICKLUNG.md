@@ -192,15 +192,20 @@ der Golden-Test fehl.
   Treibgut liegt nur auf trockenem Strand und direkt am Fluss, ist am selben Tag für alle gleich, hält
   Abstand und häuft sich nie über die Grenze. Wegweiser-Zeilen passen auf ein Schild, und die
   Blickrichtung beim Abstecken dreht die Vorderseite zur Gründer:in.
-- **Möbelkatalog**: 54 Möbel mit lückenlosen Nummern in elf Sets, Namen, Texte und Preise in den
-  Grenzen der Menüs, Ankauf ein Viertel, Sitze nur auf Bodenmöbeln, jede Art kommt vor. Uhren, Globus
-  und Bücher gehören zu den richtigen Möbeln, Buchtitel sind kurz und einmalig. Jede der neun Lampen
+- **Möbelkatalog**: 70 Möbel mit lückenlosen Nummern in 13 Sets, Namen, Texte und Preise in den
+  Grenzen der Menüs, Ankauf ein Viertel, Sitze nur auf Bodenmöbeln, jede Art kommt vor. Uhren, Globus,
+  Bücher, Grammophon, Schlagzeug und Mikroskop gehören zu den richtigen Möbeln, Buchtitel sind kurz
+  und einmalig, die Funde unter dem Mikroskop kurz und als Satzende geschrieben. Jede der elf Lampen
   hat ein Aus-Modell und eine Lichtzelle ohne Barriere, die beim Schalten wechselt. Jeder
   Notenblock-Träger steht genau einmal in der Geyser-Zuordnung, und dort steht nichts zu viel. Momos
   Möbelecke zeigt acht Möbel am Tag, für alle gleich. Kaputte Einträge in `moebel.yml` und
   `moebel-modelle.json` werden mit Grund gemeldet. Die Lieblingsmöbel der Nachbarn passen in die
   Ecke des Häuschens (ein Block Grundfläche, höchstens zwei hoch, Kleines auf einem Sockel mit
   Ablage), und was nicht passt, wird erkannt.
+- **Möbelmusik**: Walzer und Trommelwirbel bleiben im Tonumfang des Notenblocks (zwei Oktaven),
+  laufen Tick für Tick vorwärts und dauern höchstens acht Sekunden. Der Walzer hat auf jeder Eins
+  einen Basston. Die Stücke nutzen eigene Instrumentnamen, denn die Klänge von Minecraft gibt es in
+  den Tests ohne Server nicht; erst beim Abspielen werden daraus Notenblock-Klänge.
 - **Raster und Aufstellen**: Blickrichtung und Drehung passen zusammen, Zellen, Punkte und Umrisse
   drehen sich richtig. Bodenmöbel brauchen Boden, Kleines eine Ablage oder Boden, Teppiche liegen
   unter Möbeln, Bilder brauchen eine echte Wand (keine Standuhr), Deckenlampen eine Decke. Belegte
@@ -368,7 +373,7 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   erkannt) bekommen deshalb pro Möbelzelle per `sendMultiBlockChange` einen Notenblock-Zustand mit
   Instrument, Note und `powered`, den es in der Welt so kaum gibt. Die Geyser-Zuordnung
   `pfotenhain_moebel.json` (`only_override_states: true`) macht daraus eigene Bedrock-Blöcke mit der
-  Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 380 Zustände für 54 Möbel
+  Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 476 Zustände für 70 Möbel
   in vier Drehungen, Lampenzellen doppelt (an und aus). Platz ist für 512 (16 Instrumente, 16 Noten,
   `powered` an oder aus); neue Instrumente kommen nur hinten an die Liste in `moebel.py`, damit die
   Zustände der alten Möbel gleich bleiben. Die Blöcke werden geschickt, wenn ein Chunk beim

@@ -3094,6 +3094,816 @@
       "sitze": [],
       "ablage": [],
       "licht": 0
+    },
+    "malstaffelei": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/malstaffelei",
+      "modell_aus": "pfotenhain:moebel/malstaffelei",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            1,
+            0,
+            1,
+            14.5,
+            16,
+            13
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=bit,note=12,powered=false]",
+            "minecraft:note_block[instrument=bit,note=13,powered=false]",
+            "minecraft:note_block[instrument=bit,note=14,powered=false]",
+            "minecraft:note_block[instrument=bit,note=15,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=bit,note=12,powered=false]",
+            "minecraft:note_block[instrument=bit,note=13,powered=false]",
+            "minecraft:note_block[instrument=bit,note=14,powered=false]",
+            "minecraft:note_block[instrument=bit,note=15,powered=false]"
+          ]
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "fest": true,
+          "box": [
+            3,
+            0,
+            5.25,
+            13,
+            14.5,
+            12
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=chime,note=0,powered=true]",
+            "minecraft:note_block[instrument=chime,note=1,powered=true]",
+            "minecraft:note_block[instrument=chime,note=2,powered=true]",
+            "minecraft:note_block[instrument=chime,note=3,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=chime,note=0,powered=true]",
+            "minecraft:note_block[instrument=chime,note=1,powered=true]",
+            "minecraft:note_block[instrument=chime,note=2,powered=true]",
+            "minecraft:note_block[instrument=chime,note=3,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "naehmaschine": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/naehmaschine",
+      "modell_aus": "pfotenhain:moebel/naehmaschine",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            1.5,
+            0,
+            4,
+            14.5,
+            14,
+            12
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=chime,note=4,powered=true]",
+            "minecraft:note_block[instrument=chime,note=5,powered=true]",
+            "minecraft:note_block[instrument=chime,note=6,powered=true]",
+            "minecraft:note_block[instrument=chime,note=7,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=chime,note=4,powered=true]",
+            "minecraft:note_block[instrument=chime,note=5,powered=true]",
+            "minecraft:note_block[instrument=chime,note=6,powered=true]",
+            "minecraft:note_block[instrument=chime,note=7,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "wollkorb": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/wollkorb",
+      "modell_aus": "pfotenhain:moebel/wollkorb",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            2,
+            0,
+            1.25,
+            14.75,
+            13.25,
+            14.9955
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=chime,note=8,powered=true]",
+            "minecraft:note_block[instrument=chime,note=9,powered=true]",
+            "minecraft:note_block[instrument=chime,note=10,powered=true]",
+            "minecraft:note_block[instrument=chime,note=11,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=chime,note=8,powered=true]",
+            "minecraft:note_block[instrument=chime,note=9,powered=true]",
+            "minecraft:note_block[instrument=chime,note=10,powered=true]",
+            "minecraft:note_block[instrument=chime,note=11,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "werkbank": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/werkbank",
+      "modell_aus": "pfotenhain:moebel/werkbank",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            0.5,
+            0,
+            0.5,
+            15.5,
+            16,
+            15.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=chime,note=12,powered=true]",
+            "minecraft:note_block[instrument=chime,note=13,powered=true]",
+            "minecraft:note_block[instrument=chime,note=14,powered=true]",
+            "minecraft:note_block[instrument=chime,note=15,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=chime,note=12,powered=true]",
+            "minecraft:note_block[instrument=chime,note=13,powered=true]",
+            "minecraft:note_block[instrument=chime,note=14,powered=true]",
+            "minecraft:note_block[instrument=chime,note=15,powered=true]"
+          ]
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "fest": true,
+          "box": [
+            0.5,
+            0,
+            0.5,
+            15.5,
+            14.5,
+            15.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=chime,note=0,powered=false]",
+            "minecraft:note_block[instrument=chime,note=1,powered=false]",
+            "minecraft:note_block[instrument=chime,note=2,powered=false]",
+            "minecraft:note_block[instrument=chime,note=3,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=chime,note=0,powered=false]",
+            "minecraft:note_block[instrument=chime,note=1,powered=false]",
+            "minecraft:note_block[instrument=chime,note=2,powered=false]",
+            "minecraft:note_block[instrument=chime,note=3,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "mikroskop": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/mikroskop",
+      "modell_aus": "pfotenhain:moebel/mikroskop",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            4.5,
+            0,
+            4,
+            11.5,
+            15.5,
+            12
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=chime,note=4,powered=false]",
+            "minecraft:note_block[instrument=chime,note=5,powered=false]",
+            "minecraft:note_block[instrument=chime,note=6,powered=false]",
+            "minecraft:note_block[instrument=chime,note=7,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=chime,note=4,powered=false]",
+            "minecraft:note_block[instrument=chime,note=5,powered=false]",
+            "minecraft:note_block[instrument=chime,note=6,powered=false]",
+            "minecraft:note_block[instrument=chime,note=7,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "schachtisch": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/schachtisch",
+      "modell_aus": "pfotenhain:moebel/schachtisch",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            0,
+            0,
+            0,
+            16,
+            15.5,
+            16
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=chime,note=8,powered=false]",
+            "minecraft:note_block[instrument=chime,note=9,powered=false]",
+            "minecraft:note_block[instrument=chime,note=10,powered=false]",
+            "minecraft:note_block[instrument=chime,note=11,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=chime,note=8,powered=false]",
+            "minecraft:note_block[instrument=chime,note=9,powered=false]",
+            "minecraft:note_block[instrument=chime,note=10,powered=false]",
+            "minecraft:note_block[instrument=chime,note=11,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "hantelstaender": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/hantelstaender",
+      "modell_aus": "pfotenhain:moebel/hantelstaender",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            1,
+            0,
+            1.5,
+            15,
+            14.75,
+            14.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=chime,note=12,powered=false]",
+            "minecraft:note_block[instrument=chime,note=13,powered=false]",
+            "minecraft:note_block[instrument=chime,note=14,powered=false]",
+            "minecraft:note_block[instrument=chime,note=15,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=chime,note=12,powered=false]",
+            "minecraft:note_block[instrument=chime,note=13,powered=false]",
+            "minecraft:note_block[instrument=chime,note=14,powered=false]",
+            "minecraft:note_block[instrument=chime,note=15,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "pokalvitrine": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/pokalvitrine",
+      "modell_aus": "pfotenhain:moebel/pokalvitrine",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            1,
+            0,
+            2,
+            15,
+            16,
+            14
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=cow_bell,note=0,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=1,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=2,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=3,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=cow_bell,note=0,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=1,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=2,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=3,powered=true]"
+          ]
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "fest": true,
+          "box": [
+            1,
+            0,
+            2,
+            15,
+            16,
+            14
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=cow_bell,note=4,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=5,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=6,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=7,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=cow_bell,note=4,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=5,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=6,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=7,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "sitzsack": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/sitzsack",
+      "modell_aus": "pfotenhain:moebel/sitzsack",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            1,
+            0,
+            1.25,
+            15,
+            13.75,
+            15.75
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=cow_bell,note=8,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=9,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=10,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=11,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=cow_bell,note=8,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=9,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=10,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=11,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [
+        [
+          8,
+          7.5,
+          11
+        ]
+      ],
+      "ablage": [],
+      "licht": 0
+    },
+    "schaukelstuhl": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/schaukelstuhl",
+      "modell_aus": "pfotenhain:moebel/schaukelstuhl",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            1.75,
+            0,
+            0.5,
+            14.25,
+            16,
+            15.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=cow_bell,note=12,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=13,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=14,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=15,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=cow_bell,note=12,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=13,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=14,powered=true]",
+            "minecraft:note_block[instrument=cow_bell,note=15,powered=true]"
+          ]
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "fest": true,
+          "box": [
+            2,
+            0,
+            2.5,
+            14,
+            9.75,
+            4.75
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=cow_bell,note=0,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=1,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=2,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=3,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=cow_bell,note=0,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=1,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=2,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=3,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [
+        [
+          8,
+          9,
+          9.5
+        ]
+      ],
+      "ablage": [],
+      "licht": 0
+    },
+    "grammophon": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/grammophon",
+      "modell_aus": "pfotenhain:moebel/grammophon",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            2.5,
+            0,
+            3,
+            15.25,
+            16,
+            13.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=cow_bell,note=4,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=5,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=6,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=7,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=cow_bell,note=4,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=5,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=6,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=7,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "frisierkommode": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/frisierkommode",
+      "modell_aus": "pfotenhain:moebel/frisierkommode",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            0.5,
+            0,
+            3.5,
+            15.5,
+            16,
+            15.25
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=cow_bell,note=8,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=9,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=10,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=11,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=cow_bell,note=8,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=9,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=10,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=11,powered=false]"
+          ]
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "fest": true,
+          "box": [
+            2.5,
+            0,
+            5,
+            13.5,
+            12,
+            10.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=cow_bell,note=12,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=13,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=14,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=15,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=cow_bell,note=12,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=13,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=14,powered=false]",
+            "minecraft:note_block[instrument=cow_bell,note=15,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "mondlampe": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/mondlampe",
+      "modell_aus": "pfotenhain:moebel/mondlampe_aus",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            2.5,
+            0,
+            2.5,
+            13.5,
+            14,
+            13.5
+          ],
+          "licht": 9,
+          "traeger": [
+            "minecraft:note_block[instrument=xylophone,note=0,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=2,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=4,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=6,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=xylophone,note=1,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=3,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=5,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=7,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 9
+    },
+    "aquarium": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/aquarium",
+      "modell_aus": "pfotenhain:moebel/aquarium_aus",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            1,
+            0,
+            3.5,
+            15,
+            12.5,
+            12.5
+          ],
+          "licht": 6,
+          "traeger": [
+            "minecraft:note_block[instrument=xylophone,note=8,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=10,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=12,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=14,powered=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=xylophone,note=9,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=11,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=13,powered=true]",
+            "minecraft:note_block[instrument=xylophone,note=15,powered=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 6
+    },
+    "schlagzeug": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/schlagzeug",
+      "modell_aus": "pfotenhain:moebel/schlagzeug",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            0.5,
+            0,
+            0.25,
+            15.75,
+            15.25,
+            15.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=xylophone,note=0,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=1,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=2,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=3,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=xylophone,note=0,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=1,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=2,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=3,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "kaugummiautomat": {
+      "typ": "boden",
+      "modell": "pfotenhain:moebel/kaugummiautomat",
+      "modell_aus": "pfotenhain:moebel/kaugummiautomat",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": true,
+          "box": [
+            4,
+            0,
+            4,
+            12,
+            16,
+            12.75
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=xylophone,note=4,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=5,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=6,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=7,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=xylophone,note=4,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=5,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=6,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=7,powered=false]"
+          ]
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "fest": true,
+          "box": [
+            3,
+            0,
+            2.756,
+            13,
+            16,
+            13.244
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:note_block[instrument=xylophone,note=8,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=9,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=10,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=11,powered=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:note_block[instrument=xylophone,note=8,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=9,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=10,powered=false]",
+            "minecraft:note_block[instrument=xylophone,note=11,powered=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
     }
   }
 }

@@ -8,7 +8,9 @@
 #   text   Beschreibung im Tooltip
 #   aktion optional, was ein Rechtsklick macht: uhr (zeigt die Uhrzeit), globus (dreht sich und zeigt
 #          auf eine Stadt zum Besuchen), buch (ein Buch aus der Liste „buecher“ herausziehen),
-#          bienen (Bienenkasten: sammelt Honig aus den Blüten ringsum, siehe docs/STADT.md)
+#          bienen (Bienenkasten: sammelt Honig aus den Blüten ringsum, siehe docs/STADT.md),
+#          walzer (spielt einen kleinen Walzer), trommeln (ein Trommelwirbel), mikroskop (zeigt etwas
+#          aus der Liste „mikroskop“)
 #
 # Ein Set mit „laden: <id>“ gibt es nicht in Momos Möbelecke, sondern nur in diesem Laden aus
 # laden.yml (oder als Geschenk). Wer ein Stück einmal hatte, kann es trotzdem bei Momo nachbestellen.
@@ -55,6 +57,12 @@ sets:
     name: Wolkeninsel
     text: "Gretas Dank für die Hilfe über den Wolken: Ferien für zu Hause."
     laden: insel
+  hobbyzimmer:
+    name: Hobbyzimmer
+    text: "Ahornholz, bunte Wolle und Werkzeug für jedes Steckenpferd."
+  flohmarkt:
+    name: Flohmarkt
+    text: "Fundstücke mit Geschichte: Rosenholz, Samt und Messing."
 
 moebel:
   # ---- Kirschgarten ----------------------------------------------------------------------------
@@ -462,6 +470,123 @@ moebel:
     set: wolkeninsel
     preis: 2800
     text: "Ein kleiner Heißluftballon für die Zimmerdecke."
+  # ---- Hobbyzimmer -----------------------------------------------------------------------------
+  malstaffelei:
+    nr: 55
+    name: Staffelei
+    genus: f
+    set: hobbyzimmer
+    preis: 2200
+    text: "Ein leeres Bild wartet auf den ersten Pinselstrich."
+  naehmaschine:
+    nr: 56
+    name: Nähmaschine
+    genus: f
+    set: hobbyzimmer
+    preis: 2600
+    text: "Rattert fleißig, wenn es Flicken braucht."
+  wollkorb:
+    nr: 57
+    name: Wollkorb
+    genus: m
+    set: hobbyzimmer
+    preis: 1100
+    text: "Wollknäuel in allen Farben und zwei Stricknadeln."
+  werkbank:
+    nr: 58
+    name: Werkbank
+    genus: f
+    set: hobbyzimmer
+    preis: 3200
+    text: "Hammer, Zange, Holzleim: Hier wird alles repariert."
+  mikroskop:
+    nr: 59
+    name: Mikroskop
+    genus: n
+    set: hobbyzimmer
+    preis: 2400
+    text: "Macht aus jedem Krümel eine ganze Landschaft."
+    aktion: mikroskop
+  schachtisch:
+    nr: 60
+    name: Schachtisch
+    genus: m
+    set: hobbyzimmer
+    preis: 2800
+    text: "Die Partie läuft seit Tagen. Wer ist am Zug?"
+  hantelstaender:
+    nr: 61
+    name: Hantelständer
+    genus: m
+    set: hobbyzimmer
+    preis: 2400
+    text: "Drei Paar Hanteln, von federleicht bis ächz."
+  pokalvitrine:
+    nr: 62
+    name: Pokalvitrine
+    genus: f
+    set: hobbyzimmer
+    preis: 3600
+    text: "Glänzende Pokale für Siege, die niemand mehr nachprüft."
+  # ---- Flohmarkt -------------------------------------------------------------------------------
+  sitzsack:
+    nr: 63
+    name: Sitzsack
+    genus: m
+    set: flohmarkt
+    preis: 1600
+    text: "Wer sich hineinplumpsen lässt, steht so bald nicht auf."
+  schaukelstuhl:
+    nr: 64
+    name: Schaukelstuhl
+    genus: m
+    set: flohmarkt
+    preis: 3000
+    text: "Wippt sanft, knarzt leise, macht müde."
+  grammophon:
+    nr: 65
+    name: Grammophon
+    genus: n
+    set: flohmarkt
+    preis: 3400
+    text: "Spielt knisternde Walzer vom Flohmarkt."
+    aktion: walzer
+  frisierkommode:
+    nr: 66
+    name: Frisierkommode
+    genus: f
+    set: flohmarkt
+    preis: 3400
+    text: "Ein runder Spiegel für den perfekten Auftritt."
+  mondlampe:
+    nr: 67
+    name: Mondlampe
+    genus: f
+    set: flohmarkt
+    preis: 1800
+    text: "Ein kleiner Vollmond fürs Nachttischchen."
+  aquarium:
+    nr: 68
+    name: Aquarium
+    genus: n
+    set: flohmarkt
+    preis: 2800
+    text: "Blubbernde Pflanzen und ein sehr neugieriger Fisch."
+  schlagzeug:
+    nr: 69
+    name: Schlagzeug
+    genus: n
+    set: flohmarkt
+    preis: 3200
+    text: "Bumm, bumm, ba-dumm! Für Tage voller Schwung."
+    aktion: trommeln
+  kaugummiautomat:
+    nr: 70
+    name: Kaugummiautomat
+    genus: m
+    set: flohmarkt
+    preis: 2200
+    text: "Eine Eichel rein, eine bunte Kugel raus."
 
 # Bücher in Regal und Stapel (aktion: buch): Rechtsklick zieht eins davon heraus.
 buecher:
@@ -479,3 +604,18 @@ buecher:
   - "Das große Buch der Knoten"
   - "Wohin die Blätter im Herbst fliegen"
   - "Sternbilder für Frühaufstehende"
+
+# Funde unter dem Mikroskop (aktion: mikroskop): Rechtsklick zeigt einen davon.
+mikroskop:
+  - "ein Pollenkorn mit Stacheln wie ein Igel."
+  - "ein Salzkorn, ein winziger Glitzerwürfel."
+  - "ein Stück Blütenblatt, voller feiner Falten."
+  - "ein Tropfen Teichwasser. Da winkt doch wer?"
+  - "ein Kuchenkrümel. Sieht aus wie ein Gebirge."
+  - "eine Feder: lauter kleine Häkchen."
+  - "ein Blatt mit Hunderten winzigen Mündern."
+  - "ein Pinselhaar, ganz schön zottelig."
+  - "ein Zuckerkristall, klar wie ein Eiszapfen."
+  - "ein Moosblättchen aus lauter grünen Zellen."
+  - "ein Sandkorn mit einer winzigen Muschel."
+  - "ein Fädchen Wolle, verdreht wie ein Seil."

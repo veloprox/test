@@ -52,10 +52,10 @@ class MoebelKatalogTest {
 
     @Test
     void derKatalogIstVollstaendig() {
-        assertEquals(54, katalog.groesse());
+        assertEquals(70, katalog.groesse());
         List<Integer> nummern = katalog.alle().stream().map(Moebel::nr).toList();
         for (int i = 0; i < nummern.size(); i++) assertEquals(i + 1, nummern.get(i), "Nummern ohne Lücke, sortiert");
-        assertEquals(11, katalog.sets().size());
+        assertEquals(13, katalog.sets().size());
         for (String set : katalog.sets().keySet()) {
             assertTrue(katalog.set(set).size() >= 3, set + ": ein Set hat mindestens drei Teile");
             assertFalse(katalog.sets().get(set).text().isBlank(), set);
@@ -135,8 +135,16 @@ class MoebelKatalogTest {
         assertEquals(Set.of("globus"), nachAktion.get(Moebel.Aktion.GLOBUS));
         assertEquals(Set.of("buecherregal", "buecherstapel"), nachAktion.get(Moebel.Aktion.BUCH));
         assertEquals(Set.of("bienenkasten"), nachAktion.get(Moebel.Aktion.BIENEN));
+        assertEquals(Set.of("grammophon"), nachAktion.get(Moebel.Aktion.WALZER));
+        assertEquals(Set.of("schlagzeug"), nachAktion.get(Moebel.Aktion.TROMMELN));
+        assertEquals(Set.of("mikroskop"), nachAktion.get(Moebel.Aktion.MIKROSKOP));
         assertTrue(katalog.buecher().size() >= 10);
         for (String b : katalog.buecher()) assertTrue(b.length() <= 45, "Buchtitel zu lang: " + b);
+        // „Unter dem Mikroskop: …“: klein anfangen, mit Punkt oder Fragezeichen enden, kurz bleiben
+        assertTrue(katalog.mikroskop().size() >= 10);
+        for (String f : katalog.mikroskop()) {
+            assertTrue(f.length() <= 45 && Character.isLowerCase(f.charAt(0)) && f.matches(".*[.?!]$"), f);
+        }
         assertEquals(katalog.buecher().size(), new HashSet<>(katalog.buecher()).size(), "Buchtitel doppelt");
     }
 
@@ -162,7 +170,7 @@ class MoebelKatalogTest {
                 assertNotEquals(licht.traeger(d, true), licht.traeger(d, false), m.id() + " Drehung " + d);
             }
         }
-        assertEquals(9, lampen);
+        assertEquals(11, lampen);
     }
 
     @Test

@@ -19,8 +19,9 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | Bereich | Was es kann |
 |---|---|
 | **Gretas Ballonfahrten** | Bis zu vier Spieler fliegen mit Greta im Heißluftballon von der Lindengasse zur Wolkeninsel: eine von 32 Inseln über einem Wolkenmeer, mit Strand, Palmen, Bambus, einem Blütenbaum, einem Quellteich und einer türkisen Lagune mit Korallen und Steg. Eine Fahrt kostet 800 Eicheln, geht einmal am Tag und dauert 25 Minuten. Oben regnet es nie, und wer herunterfällt, den fängt Greta mit dem Ballonseil wieder ein. |
-| **Gemeinsame Aufgabe** | Jede Fahrt hat eine: Gretas verwehte Federn suchen, Fische fürs Logbuch angeln oder Insekten zählen. Je größer die Gruppe, desto mehr braucht es. Als Dank gibt es Eicheln und ein Stück aus dem Möbelset Wolkeninsel, das es nur so gibt: Hängematte, Bambussessel, Korallenlampe, Topfpalme, Wolkenteppich und Ballon-Mobile. Zusammen sind es jetzt 54 Möbel in elf Sets. |
+| **Gemeinsame Aufgabe** | Jede Fahrt hat eine: Gretas verwehte Federn suchen, Fische fürs Logbuch angeln oder Insekten zählen. Je größer die Gruppe, desto mehr braucht es. Als Dank gibt es Eicheln und ein Stück aus dem Möbelset Wolkeninsel, das es nur so gibt: Hängematte, Bambussessel, Korallenlampe, Topfpalme, Wolkenteppich und Ballon-Mobile. |
 | **Inseltiere** | Zehn Fische und zehn Insekten leben nur auf der Wolkeninsel, dafür das ganze Jahr: vom Anemonenfisch bis zum Mantarochen, vom Morphofalter bis zum Herkuleskäfer. Sie kommen ins Sammelbuch und ins Museum. |
+| **Zwei neue Möbelsets bei Momo** | Hobbyzimmer (Staffelei, Nähmaschine, Wollkorb, Werkbank, Mikroskop, Schachtisch, Hantelständer, Pokalvitrine) und Flohmarkt (Sitzsack, Schaukelstuhl, Grammophon, Frisierkommode, Mondlampe, Aquarium, Schlagzeug, Kaugummiautomat). Das Grammophon spielt einen kleinen Walzer, das Schlagzeug einen Trommelwirbel, und unter dem Mikroskop liegt jedes Mal etwas anderes. Zusammen sind es jetzt 70 Möbel in 13 Sets. |
 
 Der Muster-Designer, Wettbewerbe, das Tagebuch und noch mehr Nachbarn folgen mit Version 1.0 (siehe
 [docs/PLAN.md](docs/PLAN.md)).
@@ -330,13 +331,13 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Ein Test mit echtem Server und Client steht noch aus. Automatisch geprüft sind Logik, Dialoginhalte,
   Dialogbox, Stadtgenerator, Wege der Nachbarn, Freundschaft, Geschenke, Läden, Gegenstände,
   Hausstufen, Innenräume, Bank, Briefe, Briefkasten-Speicher, Festkalender, Geburtstage, Bauplätze
-  und Baupläne der Stadtprojekte, Spenden, Charta, Stadtbericht, Treibgut, Möbelkatalog, Raster und
-  Aufstellregeln der Möbel, Einrichtung, Bestellungen, Lieblingsmöbel, Erinnerungen, Lieblingswörter
+  und Baupläne der Stadtprojekte, Spenden, Charta, Stadtbericht, Treibgut, Möbelkatalog, Möbelmusik, Raster
+  und Aufstellregeln der Möbel, Einrichtung, Bestellungen, Lieblingsmöbel, Erinnerungen, Lieblingswörter
   und Umzüge der Nachbarn, Abschiedsbriefe und Postkarten, die Baupläne der Lindengasse, wer dort wann
   da ist, Honig und Wilmas Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe),
   Porträts, Elios Karte, Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn,
-  Inseltiere, Aufgaben) und der Abgleich der Dateien bei Updates (296 Tests). Wie die 15 Bauwerke, die
-  54 Möbel, die 24 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
+  Inseltiere, Aufgaben) und der Abgleich der Dateien bei Updates (298 Tests). Wie die 15 Bauwerke, die
+  70 Möbel, die 24 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.

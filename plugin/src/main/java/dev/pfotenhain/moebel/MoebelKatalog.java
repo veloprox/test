@@ -44,6 +44,7 @@ public final class MoebelKatalog {
     private final Map<String, Moebel> moebel = new LinkedHashMap<>();
     private final Map<String, Moebelset> sets = new LinkedHashMap<>();
     private final List<String> buecher = new ArrayList<>();
+    private final List<String> funde = new ArrayList<>();
 
     private MoebelKatalog() {
     }
@@ -117,6 +118,7 @@ public final class MoebelKatalog {
             else k.moebel.put(x.id(), x);
         }
         k.buecher.addAll(yml.getStringList("buecher").stream().filter(b -> !b.isBlank()).toList());
+        k.funde.addAll(yml.getStringList("mikroskop").stream().filter(b -> !b.isBlank()).toList());
         return k;
     }
 
@@ -242,6 +244,11 @@ public final class MoebelKatalog {
 
     public List<String> buecher() {
         return List.copyOf(buecher);
+    }
+
+    /** Was man unter dem Mikroskop entdeckt (aktion: mikroskop). */
+    public List<String> mikroskop() {
+        return List.copyOf(funde);
     }
 
     public int groesse() {

@@ -417,13 +417,14 @@ als acht Stück liegen nie herum (`stadtprojekte.treibgut-hoechstens`; 0 schalte
 
 ## Möbel (Version 0.7)
 
-![Die 48 Möbel in zehn Sets](bilder/moebel.png)
+![Die 70 Möbel in 13 Sets](bilder/moebel.png)
 
-*Alle 48 Möbel in ihren zehn Sets, so wie das Ressourcenpaket sie zeigt (Vorschau aus dem Paketbau).
-Die Sets Imkerei und Fernweh kamen mit Version 0.9 dazu; es gibt sie nur in der Lindengasse.*
+*Alle 70 Möbel in ihren 13 Sets, so wie das Ressourcenpaket sie zeigt (Vorschau aus dem Paketbau).
+Die Sets Imkerei und Fernweh kamen mit Version 0.9 dazu und gibt es nur in der Lindengasse, das Set
+Wolkeninsel nur bei Greta. Hobbyzimmer und Flohmarkt kamen mit Version 1.0 zu Momo.*
 
-Eingerichtet wird mit eigenen Möbeln: 39 Stücke in acht Sets, vom Kirschholzstuhl bis zur
-Hängelampe, jedes mit eigenem 3D-Modell. Sie stehen auf dem Blockraster, drinnen im Haus und draußen
+Eingerichtet wird mit eigenen Möbeln: 70 Stücke in 13 Sets, vom Kirschholzstuhl bis zum
+Kaugummiautomaten, jedes mit eigenem 3D-Modell. Sie stehen auf dem Blockraster, drinnen im Haus und draußen
 in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 
 ### Aufstellen, drehen, einpacken
@@ -433,28 +434,33 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
   mit der Vorderseite zu dir. Bilder hängen sich an die Wand, auf die du klickst.
 - **Drehen:** Schleichen und rechtsklicken dreht es um eine Vierteldrehung, wenn dafür Platz ist.
 - **Einpacken:** Ein Linksklick packt es wieder ein, samt allem, was darauf steht.
-- **Benutzen:** Ein Rechtsklick. Auf Stühlen, Sesseln, Sofa, Bett, Hocker und Liegestuhl sitzt du
-  dann (mit leerer Hand; Schleichen zum Aufstehen), Lampen, Laternen und der Kaminofen gehen an und aus, die
-  Uhren sagen die Zeit, im Bücherregal und im Bücherstapel blätterst du in einem Buch, und der Globus
-  dreht sich und zeigt auf eine Stadt, in die du gleich reisen kannst.
+- **Benutzen:** Ein Rechtsklick. Auf Stühlen, Sesseln, Sofa, Bett, Hocker, Liegestuhl, Hängematte,
+  Sitzsack und Schaukelstuhl sitzt du dann (mit leerer Hand; Schleichen zum Aufstehen). Lampen,
+  Laternen, Aquarium und Kaminofen gehen an und aus, die Uhren sagen die Zeit, im Bücherregal und im
+  Bücherstapel blätterst du in einem Buch, und der Globus dreht sich und zeigt auf eine Stadt, in die
+  du gleich reisen kannst. Das Grammophon spielt einen kleinen Walzer, das Schlagzeug einen
+  Trommelwirbel (beides hören alle in der Nähe), und unter dem Mikroskop liegt jedes Mal etwas
+  anderes.
 - **Wer darf:** Aufstellen, drehen, einpacken und das Licht schalten dürfen die Gründer:in und ihre
-  Freunde. Gäste dürfen sich setzen, auf die Uhr schauen, blättern und den Globus drehen.
+  Freunde. Gäste dürfen sich setzen, auf die Uhr schauen, blättern, den Globus drehen, Musik machen
+  und mikroskopieren.
 
 | Art | Wohin | Möbel |
 |---|---|---|
-| Bodenmöbel (19) | auf festen Boden, auch auf einen Teppich | Stühle, Sessel, Sofa, Bett, Tische, Kommode, Bücherregal, Herd, Schrank, Kaminofen, Leselampe, Standuhr, Fensterblatt |
-| Kleines (10) | auf den Boden oder auf Tische, Kommode, Bücherregal, Herd und Küchenschrank | Blütenvase, Teekanne, Brotkorb, Globus, Bücherstapel, Buddelschiff, Sturmlaterne, Muschellampe, Kaktus, Tulpentopf |
-| Teppiche (3) | flach auf den Boden; Möbel passen obendrauf | Flickenteppich und Pfotenteppich (2 × 2), Läufer (3 × 1) |
-| Wandschmuck (5) | an eine feste Wand | Landschaftsbild, Pfotenbild, Wanduhr, Rettungsring, Lichterkette |
-| Deckenlampen (2) | an die Decke | Hängelampe, Blumenampel |
+| Bodenmöbel (36) | auf festen Boden, auch auf einen Teppich | Stühle, Sessel, Sofa, Bett, Tische, Kommode, Bücherregal, Herd, Schrank, Kaminofen, Leselampe, Standuhr, Fensterblatt, Bienenkasten, Kofferstapel, Fernrohr, Seekiste, Hängematte, Bambussessel, Topfpalme, Staffelei, Werkbank, Schachtisch, Hantelständer, Pokalvitrine, Sitzsack, Schaukelstuhl, Frisierkommode, Schlagzeug, Kaugummiautomat |
+| Kleines (18) | auf den Boden oder auf Tische, Kommode, Bücherregal, Herd und Küchenschrank | Blütenvase, Teekanne, Brotkorb, Globus, Bücherstapel, Buddelschiff, Sturmlaterne, Muschellampe, Kaktus, Tulpentopf, Bienentränke, Korallenlampe, Nähmaschine, Wollkorb, Mikroskop, Grammophon, Mondlampe, Aquarium |
+| Teppiche (5) | flach auf den Boden; Möbel passen obendrauf | Flickenteppich, Pfotenteppich, Kompassteppich und Wolkenteppich (2 × 2), Läufer (3 × 1) |
+| Wandschmuck (6) | an eine feste Wand | Landschaftsbild, Pfotenbild, Wanduhr, Rettungsring, Lichterkette, Weltkarte |
+| Deckenlampen (5) | an die Decke | Hängelampe, Blumenampel, Wabenlampe, Lampion, Ballon-Mobile |
 
-- **Raster:** Jedes Möbel belegt ganze Blöcke. Sofa, Hüttentisch, Schreibtisch, Landschaftsbild und
-  Lichterkette sind zwei Blöcke breit, Bett und Liegestuhl zwei lang, Bücherregal, Kaminofen,
-  Leselampe, Standuhr und Fensterblatt zwei hoch. Bodenmöbel sind fest, durch sie läuft man nicht
-  hindurch. Kleines, Teppiche, Wandschmuck und Deckenlampen sind es nicht, ebenso der Schirm der
-  Leselampe und die Blätter des Fensterblatts.
-- **Licht:** Sechs Möbel leuchten richtig, von der Lichterkette (Stufe 9) bis zur Hängelampe (14).
-  Ausgeschaltet zeigen sie eine dunkle Fassung ihres Modells.
+- **Raster:** Jedes Möbel belegt ganze Blöcke. Sofa, Hüttentisch, Schreibtisch, Hängematte,
+  Landschaftsbild, Lichterkette und Weltkarte sind zwei Blöcke breit, Bett und Liegestuhl zwei lang,
+  Bücherregal, Kaminofen, Leselampe, Standuhr, Fensterblatt, Fernrohr, Topfpalme, Staffelei,
+  Werkbank, Pokalvitrine, Schaukelstuhl, Frisierkommode und Kaugummiautomat zwei hoch. Bodenmöbel
+  sind fest, durch sie läuft man nicht hindurch. Kleines, Teppiche, Wandschmuck und Deckenlampen sind
+  es nicht, ebenso der Schirm der Leselampe und die Blätter des Fensterblatts.
+- **Licht:** Elf Möbel leuchten richtig, vom Aquarium (Stufe 6) bis zu Leselampe und Hängelampe
+  (14). Ausgeschaltet zeigen sie eine dunkle Fassung ihres Modells.
 - **Geschützt:** Möbel lassen sich nicht abbauen, wegsprengen oder mit Kolben verschieben, und Wasser
   läuft nicht hinein. Auch der Boden darunter und die Wand dahinter bleiben, solange etwas darauf
   steht oder daran hängt. Wer die Möbel anfassen darf, packt sie mit einem Linksklick ein.
@@ -464,12 +470,13 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 
 ### Momos Möbelecke und der Möbelkatalog
 
-- **Momos Möbelecke:** Momo im Dorf hat jeden Tag acht Möbel aus acht Sets im Angebot; die Auswahl
-  wechselt um Mitternacht. Die Sets Imkerei und Fernweh gibt es nur in der Lindengasse. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein
+- **Momos Möbelecke:** Momo im Dorf hat jeden Tag acht Möbel aus zehn Sets im Angebot; die Auswahl
+  wechselt um Mitternacht. Die Sets Imkerei und Fernweh gibt es nur in der Lindengasse, das Set
+  Wolkeninsel nur bei Greta. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein
   Viertel des Preises wieder an.
 - **Der Katalog:** Jedes Möbel, das du kaufst, aufstellst oder einpackst, kommt in deinen
   Möbelkatalog. Möbel aus anderen Städten auch: Ein Rechtsklick auf ein Stück, das du noch nicht
-  kennst, und schon hast du es dir „abgeguckt“. Im Chat steht dann, wie viele der 48 du schon hast.
+  kennst, und schon hast du es dir „abgeguckt“. Im Chat steht dann, wie viele der 70 du schon hast.
 - **Nachbestellen:** `/pfote katalog` oder bei Momo „Mein Möbelkatalog“. Jedes Set hat eine Seite,
   unbekannte Möbel sind Fragezeichen. Ein Klick auf ein Möbel bestellt 1, 2 oder 4 Stück zum
   Ladenpreis, dazu kommt einmal Porto. Momo baut es nach, und Otto bringt das Paket mit der nächsten
@@ -784,14 +791,15 @@ der Grund steht beim Start im Log. Blöcke, die Minecraft nicht kennt, prüft da
 
 ### Möbel (`moebel.yml`)
 
-Unter `sets` stehen die elf Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
+Unter `sets` stehen die 13 Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
 Möbel mit `nr` (Reihenfolge im Katalog), `name` (bis 20 Zeichen), `genus` (`m`, `f`, `n`), `set`,
 `preis` in Eicheln, einem `text` (bis 60 Zeichen) und optional `aktion` (`uhr`, `globus`, `buch`,
-`bienen`). Ein Set mit `laden: <id>` gibt es nicht bei Momo, sondern nur in diesem Laden aus
+`bienen`, `walzer`, `trommeln`, `mikroskop`). Ein Set mit `laden: <id>` gibt es nicht bei Momo, sondern nur in diesem Laden aus
 `laden.yml` (`laden: schatz` heißt: nur aus Zaras Schatztruhen, `laden: insel` nur als Gretas Dank
 auf der Wolkeninsel). Was man einmal hatte, lässt sich trotzdem bei Momo nachbestellen.
-Unter `buecher` stehen die Buchtitel, in denen man im Regal blättert. Name, Preis, Text und Bücher
-lassen sich hier ändern. Neue Möbel dagegen brauchen ein Modell: Form, Sitze, Ablagen und Licht
+Unter `buecher` stehen die Buchtitel, in denen man im Regal blättert, unter `mikroskop` die Funde
+unter dem Mikroskop (bis 45 Zeichen, klein begonnen, mit Satzzeichen am Ende). Name, Preis, Text,
+Bücher und Funde lassen sich hier ändern. Neue Möbel dagegen brauchen ein Modell: Form, Sitze, Ablagen und Licht
 stehen in `tools/pack/moebel.py`, und der Paketbau schreibt daraus `moebel-modelle.json` ins Plugin
 (siehe [ENTWICKLUNG.md](ENTWICKLUNG.md)). Ein Möbel mit einem Fehler fehlt, und der Grund steht beim
 Start im Log.

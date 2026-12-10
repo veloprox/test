@@ -13374,6 +13374,3374 @@
           },
           "light_dampening": 0,
           "display_name": "Ballon-Mobile"
+        },
+        "instrument=bit,note=12,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.malstaffelei.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_malstaffelei",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Staffelei"
+        },
+        "instrument=bit,note=13,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.malstaffelei.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_malstaffelei",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Staffelei"
+        },
+        "instrument=bit,note=14,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.malstaffelei.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_malstaffelei",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Staffelei"
+        },
+        "instrument=bit,note=15,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.malstaffelei.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_malstaffelei",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Staffelei"
+        },
+        "instrument=chime,note=0,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.malstaffelei.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_malstaffelei",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Staffelei"
+        },
+        "instrument=chime,note=1,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.malstaffelei.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_malstaffelei",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Staffelei"
+        },
+        "instrument=chime,note=2,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.malstaffelei.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_malstaffelei",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Staffelei"
+        },
+        "instrument=chime,note=3,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.malstaffelei.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_malstaffelei",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Staffelei"
+        },
+        "instrument=chime,note=4,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.naehmaschine.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_naehmaschine",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Nähmaschine"
+        },
+        "instrument=chime,note=5,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.naehmaschine.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_naehmaschine",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Nähmaschine"
+        },
+        "instrument=chime,note=6,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.naehmaschine.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_naehmaschine",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Nähmaschine"
+        },
+        "instrument=chime,note=7,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.naehmaschine.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_naehmaschine",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Nähmaschine"
+        },
+        "instrument=chime,note=8,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.wollkorb.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wollkorb",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wollkorb"
+        },
+        "instrument=chime,note=9,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.wollkorb.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wollkorb",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wollkorb"
+        },
+        "instrument=chime,note=10,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.wollkorb.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wollkorb",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wollkorb"
+        },
+        "instrument=chime,note=11,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.wollkorb.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_wollkorb",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Wollkorb"
+        },
+        "instrument=chime,note=12,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.werkbank.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_werkbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Werkbank"
+        },
+        "instrument=chime,note=13,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.werkbank.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_werkbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Werkbank"
+        },
+        "instrument=chime,note=14,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.werkbank.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_werkbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Werkbank"
+        },
+        "instrument=chime,note=15,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.werkbank.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_werkbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Werkbank"
+        },
+        "instrument=chime,note=0,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.werkbank.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_werkbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Werkbank"
+        },
+        "instrument=chime,note=1,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.werkbank.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_werkbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Werkbank"
+        },
+        "instrument=chime,note=2,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.werkbank.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_werkbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Werkbank"
+        },
+        "instrument=chime,note=3,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.werkbank.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_werkbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Werkbank"
+        },
+        "instrument=chime,note=4,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.mikroskop.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mikroskop",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mikroskop"
+        },
+        "instrument=chime,note=5,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.mikroskop.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mikroskop",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mikroskop"
+        },
+        "instrument=chime,note=6,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.mikroskop.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mikroskop",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mikroskop"
+        },
+        "instrument=chime,note=7,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.mikroskop.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mikroskop",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mikroskop"
+        },
+        "instrument=chime,note=8,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schachtisch.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schachtisch",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schachtisch"
+        },
+        "instrument=chime,note=9,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schachtisch.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schachtisch",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schachtisch"
+        },
+        "instrument=chime,note=10,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schachtisch.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schachtisch",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schachtisch"
+        },
+        "instrument=chime,note=11,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schachtisch.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schachtisch",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schachtisch"
+        },
+        "instrument=chime,note=12,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.hantelstaender.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hantelstaender",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hantelständer"
+        },
+        "instrument=chime,note=13,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.hantelstaender.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hantelstaender",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hantelständer"
+        },
+        "instrument=chime,note=14,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.hantelstaender.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hantelstaender",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hantelständer"
+        },
+        "instrument=chime,note=15,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.hantelstaender.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hantelstaender",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hantelständer"
+        },
+        "instrument=cow_bell,note=0,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.pokalvitrine.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_pokalvitrine",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Pokalvitrine"
+        },
+        "instrument=cow_bell,note=1,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.pokalvitrine.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_pokalvitrine",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Pokalvitrine"
+        },
+        "instrument=cow_bell,note=2,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.pokalvitrine.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_pokalvitrine",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Pokalvitrine"
+        },
+        "instrument=cow_bell,note=3,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.pokalvitrine.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_pokalvitrine",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Pokalvitrine"
+        },
+        "instrument=cow_bell,note=4,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.pokalvitrine.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_pokalvitrine",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Pokalvitrine"
+        },
+        "instrument=cow_bell,note=5,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.pokalvitrine.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_pokalvitrine",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Pokalvitrine"
+        },
+        "instrument=cow_bell,note=6,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.pokalvitrine.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_pokalvitrine",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Pokalvitrine"
+        },
+        "instrument=cow_bell,note=7,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.pokalvitrine.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_pokalvitrine",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Pokalvitrine"
+        },
+        "instrument=cow_bell,note=8,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.sitzsack.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_sitzsack",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Sitzsack"
+        },
+        "instrument=cow_bell,note=9,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.sitzsack.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_sitzsack",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Sitzsack"
+        },
+        "instrument=cow_bell,note=10,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.sitzsack.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_sitzsack",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Sitzsack"
+        },
+        "instrument=cow_bell,note=11,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.sitzsack.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_sitzsack",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Sitzsack"
+        },
+        "instrument=cow_bell,note=12,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.schaukelstuhl.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schaukelstuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schaukelstuhl"
+        },
+        "instrument=cow_bell,note=13,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.schaukelstuhl.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schaukelstuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schaukelstuhl"
+        },
+        "instrument=cow_bell,note=14,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.schaukelstuhl.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schaukelstuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schaukelstuhl"
+        },
+        "instrument=cow_bell,note=15,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.schaukelstuhl.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schaukelstuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schaukelstuhl"
+        },
+        "instrument=cow_bell,note=0,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schaukelstuhl.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schaukelstuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schaukelstuhl"
+        },
+        "instrument=cow_bell,note=1,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schaukelstuhl.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schaukelstuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schaukelstuhl"
+        },
+        "instrument=cow_bell,note=2,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schaukelstuhl.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schaukelstuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schaukelstuhl"
+        },
+        "instrument=cow_bell,note=3,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schaukelstuhl.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schaukelstuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schaukelstuhl"
+        },
+        "instrument=cow_bell,note=4,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.grammophon.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_grammophon",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Grammophon"
+        },
+        "instrument=cow_bell,note=5,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.grammophon.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_grammophon",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Grammophon"
+        },
+        "instrument=cow_bell,note=6,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.grammophon.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_grammophon",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Grammophon"
+        },
+        "instrument=cow_bell,note=7,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.grammophon.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_grammophon",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Grammophon"
+        },
+        "instrument=cow_bell,note=8,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.frisierkommode.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_frisierkommode",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Frisierkommode"
+        },
+        "instrument=cow_bell,note=9,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.frisierkommode.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_frisierkommode",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Frisierkommode"
+        },
+        "instrument=cow_bell,note=10,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.frisierkommode.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_frisierkommode",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Frisierkommode"
+        },
+        "instrument=cow_bell,note=11,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.frisierkommode.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_frisierkommode",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Frisierkommode"
+        },
+        "instrument=cow_bell,note=12,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.frisierkommode.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_frisierkommode",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Frisierkommode"
+        },
+        "instrument=cow_bell,note=13,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.frisierkommode.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_frisierkommode",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Frisierkommode"
+        },
+        "instrument=cow_bell,note=14,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.frisierkommode.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_frisierkommode",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Frisierkommode"
+        },
+        "instrument=cow_bell,note=15,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.frisierkommode.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_frisierkommode",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Frisierkommode"
+        },
+        "instrument=xylophone,note=0,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.mondlampe.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mondlampe",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mondlampe",
+          "light_emission": 9
+        },
+        "instrument=xylophone,note=1,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.mondlampe.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mondlampe_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mondlampe"
+        },
+        "instrument=xylophone,note=2,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.mondlampe.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mondlampe",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mondlampe",
+          "light_emission": 9
+        },
+        "instrument=xylophone,note=3,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.mondlampe.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mondlampe_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mondlampe"
+        },
+        "instrument=xylophone,note=4,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.mondlampe.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mondlampe",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mondlampe",
+          "light_emission": 9
+        },
+        "instrument=xylophone,note=5,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.mondlampe.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mondlampe_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mondlampe"
+        },
+        "instrument=xylophone,note=6,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.mondlampe.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mondlampe",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mondlampe",
+          "light_emission": 9
+        },
+        "instrument=xylophone,note=7,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.mondlampe.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_mondlampe_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Mondlampe"
+        },
+        "instrument=xylophone,note=8,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.aquarium.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_aquarium",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Aquarium",
+          "light_emission": 6
+        },
+        "instrument=xylophone,note=9,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.aquarium.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_aquarium_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Aquarium"
+        },
+        "instrument=xylophone,note=10,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.aquarium.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_aquarium",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Aquarium",
+          "light_emission": 6
+        },
+        "instrument=xylophone,note=11,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.aquarium.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_aquarium_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Aquarium"
+        },
+        "instrument=xylophone,note=12,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.aquarium.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_aquarium",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Aquarium",
+          "light_emission": 6
+        },
+        "instrument=xylophone,note=13,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.aquarium.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_aquarium_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Aquarium"
+        },
+        "instrument=xylophone,note=14,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.aquarium.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_aquarium",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Aquarium",
+          "light_emission": 6
+        },
+        "instrument=xylophone,note=15,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.aquarium.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_aquarium_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Aquarium"
+        },
+        "instrument=xylophone,note=0,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schlagzeug.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schlagzeug",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schlagzeug"
+        },
+        "instrument=xylophone,note=1,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schlagzeug.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schlagzeug",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schlagzeug"
+        },
+        "instrument=xylophone,note=2,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schlagzeug.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schlagzeug",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schlagzeug"
+        },
+        "instrument=xylophone,note=3,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.schlagzeug.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_schlagzeug",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Schlagzeug"
+        },
+        "instrument=xylophone,note=4,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kaugummiautomat.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kaugummiautomat",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kaugummiautomat"
+        },
+        "instrument=xylophone,note=5,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kaugummiautomat.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kaugummiautomat",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kaugummiautomat"
+        },
+        "instrument=xylophone,note=6,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kaugummiautomat.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kaugummiautomat",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kaugummiautomat"
+        },
+        "instrument=xylophone,note=7,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kaugummiautomat.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kaugummiautomat",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kaugummiautomat"
+        },
+        "instrument=xylophone,note=8,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kaugummiautomat.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kaugummiautomat",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kaugummiautomat"
+        },
+        "instrument=xylophone,note=9,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kaugummiautomat.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kaugummiautomat",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kaugummiautomat"
+        },
+        "instrument=xylophone,note=10,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kaugummiautomat.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kaugummiautomat",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kaugummiautomat"
+        },
+        "instrument=xylophone,note=11,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.kaugummiautomat.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_kaugummiautomat",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Kaugummiautomat"
         }
       }
     }

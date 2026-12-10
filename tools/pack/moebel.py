@@ -1356,6 +1356,382 @@ def _():
     return img
 
 
+# Hobbyzimmer (Momos Möbelecke, seit 1.0)
+@stoff("ahorn")
+def _():
+    return holz("#dcb27c", "ahorn", maser=3.2)
+
+
+@stoff("ahorn_dunkel")
+def _():
+    return holz("#a4714a", "ahorn_dunkel", maser=2.6, ast=False)
+
+
+@stoff("leinwand_kante")
+def _():
+    return gewebe("#f1ebdc", "leinwand_kante", staerke=0.05)
+
+
+@stoff("leinwand")
+def _():
+    """Grundierte Leinwand mit zarter Bleistiftskizze (im Modell sichtbar: Spalten 3–13, Zeilen 1–15)."""
+    grund, faden, stift = c("#f7f2e5"), c("#efe8d8"), c("#958e82")
+    skizze = ["................",
+              "................",
+              "................",
+              "..........##....",
+              ".........#..#...",
+              ".....##..#..#...",
+              "....#..#..##....",
+              "....#..#........",
+              ".....##.........",
+              "......#.........",
+              "......#.........",
+              "....#######.....",
+              "...#.......###..",
+              "................",
+              "................",
+              "................"]
+    n = rauschen("leinwand", 16)
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        if skizze[yi][xi] == "#":
+            return stift
+        return faden if (xi + yi) % 2 == 0 and n[yi, xi] > 0.5 else grund
+    return male(16, f)
+
+
+@stoff("farbpalette")
+def _():
+    """Holz mit Farbklecksen in lockerem Raster, damit jeder Ausschnitt ein paar zeigt."""
+    holzfarbe = c("#dbb68c")
+    farben = [c("#e2453c"), c("#f4c542"), c("#3f7fd0"), c("#f7f3ea"), c("#4fae5a"), c("#ef8fb4"),
+              c("#f08a3c")]
+    kleckse = [(1.5 + sp * 2.7 + (zl % 2) * 1.35, 1.5 + zl * 2.7) for zl in range(6) for sp in range(6)
+               if (zl + sp) % 3 != 2]
+    def f(x, y):
+        for i, (kx, ky) in enumerate(kleckse):
+            if math.hypot(x - kx, y - ky) < 0.95:
+                return farben[i % len(farben)]
+        return holzfarbe if (int(x) + 2 * int(y)) % 9 else dunkel(holzfarbe, 0.1)
+    return male(16, f)
+
+
+def _wolle(basis: str) -> np.ndarray:
+    """Wollknäuel: Fäden in zwei Wickelrichtungen, je vier Pixel im Wechsel."""
+    b = c(basis)
+    stufen = [dunkel(b, 0.25), b, hell(b, 0.2), b]
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        t = (xi + yi) % 4 if (xi // 4 + yi // 4) % 2 == 0 else (xi - yi) % 4
+        return stufen[t]
+    return male(16, f)
+
+
+for _name, _farbe in (("wolle_rosa", "#e98aa6"), ("wolle_blau", "#5b8fd6"), ("wolle_gelb", "#f0c64a")):
+    stoff(_name)(lambda farbe=_farbe: _wolle(farbe))
+
+
+@stoff("strickzeug")
+def _():
+    """Angefangener Schal: Streifen in Mint und Creme, mit Maschen."""
+    mint, creme = c("#7fcfb0"), c("#f3ead6")
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        b = mint if (yi // 4) % 2 == 0 else creme
+        return dunkel(b, 0.16) if (xi % 2 == 0) == (yi % 2 == 0) else b
+    return male(16, f)
+
+
+@stoff("naehlack")
+def _():
+    return flaeche("#2a2830", "naehlack", streu=0.25)
+
+
+@stoff("naehlack_ranke")
+def _():
+    """Schwarzer Lack mit goldener Ranke um Zeile 8 (am Arm der Nähmaschine)."""
+    schwarz, gold = c("#2a2830"), c("#d8b04a")
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        welle = 8 + 1.2 * math.sin(xi * math.pi / 4)
+        if abs(yi + 0.5 - welle) < 0.5:
+            return gold
+        blatt = welle - 1.2 if (xi // 4) % 2 == 0 else welle + 1.2
+        if xi % 4 == 2 and abs(yi + 0.5 - blatt) < 0.6:
+            return gold
+        return schwarz
+    return male(16, f)
+
+
+@stoff("garn_rot")
+def _():
+    b = c("#d8463e")
+    img = leer()
+    for yy in range(16):
+        img[yy, :] = hell(b, 0.15) if yy % 2 == 0 else dunkel(b, 0.1)
+    return img
+
+
+@stoff("lochwand")
+def _():
+    b = c("#c8a173")
+    img = flaeche("#c8a173", "lochwand", streu=0.35)
+    for yy in range(1, 16, 4):
+        for xx in range(1, 16, 4):
+            img[yy, xx] = dunkel(b, 0.6)
+            img[yy + 1, xx] = dunkel(b, 0.25)
+    return img
+
+
+@stoff("lack_rot")
+def _():
+    return flaeche("#c8372f", "lack_rot", streu=0.3)
+
+
+@stoff("lack_gelb")
+def _():
+    return flaeche("#e8b93a", "lack_gelb", streu=0.3)
+
+
+@stoff("schachbrett")
+def _():
+    """Acht mal acht Felder zu je zwei Pixeln."""
+    hell_, dunkel_ = c("#ecd9b0"), c("#7a4e30")
+    n = rauschen("schachbrett", 16)
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        b = hell_ if (xi // 2 + yi // 2) % 2 == 0 else dunkel_
+        return hell(b, 0.07) if n[yi, xi] > 0.85 else b
+    return male(16, f)
+
+
+@stoff("figur_hell")
+def _():
+    return flaeche("#f2e8d2", "figur_hell", streu=0.25)
+
+
+@stoff("figur_dunkel")
+def _():
+    return flaeche("#3b2d33", "figur_dunkel", streu=0.25)
+
+
+@stoff("hantel_rosa")
+def _():
+    return flaeche("#ee8fb0", "hantel_rosa", streu=0.3)
+
+
+@stoff("hantel_tuerkis")
+def _():
+    return flaeche("#3fb6ad", "hantel_tuerkis", streu=0.3)
+
+
+@stoff("silber")
+def _():
+    return metall("#c7ccd4", "silber")
+
+
+@stoff("bronze")
+def _():
+    return metall("#c47f43", "bronze")
+
+
+@stoff("vitrinenglas")
+def _():
+    """Glas ohne Kanten, nur zwei schräge Glanzstreifen (die Kanten zeichnen die Rahmen)."""
+    img = leer()
+    for yy in range(16):
+        for xx in range(16):
+            if 2 <= yy <= 11 and xx + yy in (11, 12, 15):
+                img[yy, xx] = c("#ffffff")
+    return img
+
+
+@stoff("samt_blau")
+def _():
+    return gewebe("#2c4574", "samt_blau", staerke=0.05)
+
+
+# Flohmarkt (Momos Möbelecke, seit 1.0)
+@stoff("cord_rost")
+def _():
+    """Cord: Rippen alle vier Pixel."""
+    b = c("#b9583a")
+    n = rauschen("cord_rost", 16)
+    stufen = [dunkel(b, 0.11), b, hell(b, 0.07), b]
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        col = stufen[xi % 4]
+        return hell(col, 0.05) if n[yi, xi] > 0.92 else col
+    return male(16, f)
+
+
+@stoff("samt_petrol")
+def _():
+    return gewebe("#2d7a78", "samt_petrol", staerke=0.05)
+
+
+@stoff("rosenholz")
+def _():
+    return holz("#8c4a3a", "rosenholz", maser=3.0)
+
+
+@stoff("rosenholz_hell")
+def _():
+    return holz("#b5705a", "rosenholz_hell", ast=False)
+
+
+@stoff("haekeldecke")
+def _():
+    """Vier gehäkelte Quadrate mit cremefarbenem Rand."""
+    rand = c("#f3ead6")
+    ringe = [[c("#e2604a"), c("#f2c14e"), c("#5fae8b")], [c("#6a8fd0"), c("#ef8fae"), c("#f2c14e")],
+             [c("#5fae8b"), c("#e2604a"), c("#6a8fd0")], [c("#f2c14e"), c("#6a8fd0"), c("#ef8fae")]]
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        q = xi // 8 + 2 * (yi // 8)
+        lx, ly = xi % 8, yi % 8
+        d = min(lx, ly, 7 - lx, 7 - ly)
+        return rand if d == 0 else ringe[q][d - 1]
+    return male(16, f)
+
+
+@stoff("vinyl")
+def _():
+    return flaeche("#1f1d24", "vinyl", streu=0.2)
+
+
+@stoff("schallplatte")
+def _():
+    """Schallplatte von oben, Mitte bei (8, 8): Rillen, Glanzstreifen, rotes Etikett."""
+    schwarz, rille, glanz, etikett = c("#1d1b22"), c("#2f2c36"), c("#5a5663"), c("#d2553e")
+    def f(x, y):
+        r = math.hypot(x - 8, y - 8)
+        if r < 0.75:
+            return c("#c9c2b0")
+        if r < 2.2:
+            return etikett
+        if r > 3 and abs((x - 8) - (y - 8)) < 0.7:
+            return glanz
+        return rille if int(r * 2) % 2 == 0 else schwarz
+    return male(16, f)
+
+
+@stoff("trichter_innen")
+def _():
+    """Blick in den Trichter: Ringe von hell (Rand bei r 3,75) nach dunkel (Hals), Mitte bei (8, 8)."""
+    ringe = [c("#2c2014"), c("#5a3f1e"), c("#8a6428"), c("#b88a36"), c("#e0b54f"), c("#f3d27a")]
+    def f(x, y):
+        return ringe[min(int(math.hypot(x - 8, y - 8) / 0.7), 5)]
+    return male(16, f)
+
+
+@stoff("spiegel")
+def _():
+    blau, hell_, glanz = c("#b7d3e4"), c("#d8e9f3"), c("#ffffff")
+    def f(x, y):
+        d = int(x) + int(y)
+        if d in (9, 10, 14):
+            return glanz
+        return hell_ if int(x) - int(y) > 3 else blau
+    return male(16, f)
+
+
+@stoff("flakon_rosa")
+def _():
+    img = flaeche("#f0a2c0", "flakon_rosa", streu=0.25)
+    img[:, 4] = c("#fbd9e6")
+    return img
+
+
+def _mond(basis: str, krater: str) -> np.ndarray:
+    b, k = c(basis), c(krater)
+    n = rauschen("mond" + basis, 16)
+    def f(x, y):
+        for kx, ky, r in ((4.5, 4.5, 2.2), (11.5, 6.5, 1.6), (7.5, 11.5, 2.5), (13, 13, 1.2), (2, 10.5, 1.1)):
+            d = math.hypot(x - kx, y - ky)
+            if d < r:
+                return dunkel(k, 0.12) if d > r - 0.7 else k
+        return hell(b, 0.1) if n[int(y), int(x)] > 0.85 else b
+    return male(16, f)
+
+
+@stoff("mond_an", leuchtet=True, aus="mond_aus")
+def _():
+    return _mond("#fff2c2", "#ead79a")
+
+
+@stoff("mond_aus")
+def _():
+    return _mond("#cfc8b6", "#b3ab97")
+
+
+def _aquarium(wasser: str, tief: str, pflanze: str, kies: str, blase: str) -> np.ndarray:
+    """Wasser mit Pflanzen, Kies und Bläschen. Im Modell sichtbar: Zeilen 5–15, unten der Kies."""
+    w, t, p, ki, bl = c(wasser), c(tief), c(pflanze), c(kies), c(blase)
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        if yi >= 14:
+            return ki if (xi + yi) % 3 else dunkel(ki, 0.2)
+        for px, oben in ((2.5, 7), (6, 9), (12.5, 6), (14.5, 10)):
+            if yi >= oben and abs(x - (px + 0.8 * math.sin(y * 0.9 + px))) < 0.7:
+                return p if yi % 3 else hell(p, 0.15)
+        if (xi, yi) in ((9, 6), (10, 8), (9, 10), (10, 11), (4, 5)):
+            return bl
+        return w if yi < 10 else t
+    return male(16, f)
+
+
+@stoff("aquarium_an", leuchtet=True, aus="aquarium_aus")
+def _():
+    return _aquarium("#5cc6d6", "#3aa3c0", "#4fbf6a", "#e6d39a", "#eaffff")
+
+
+@stoff("aquarium_aus")
+def _():
+    return _aquarium("#3f7f99", "#2f6683", "#3a7d4c", "#a89a73", "#a8c8d0")
+
+
+@stoff("fisch")
+def _():
+    img = flaeche("#f28a2e", "fisch", streu=0.3)
+    img[:, 6:8] = c("#fff1de")
+    return img
+
+
+@stoff("trommel_kessel")
+def _():
+    """Roter Glitzerlack."""
+    img = flaeche("#c4313e", "trommel_kessel", streu=0.35)
+    img[rauschen("funkeln", 16) > 0.93] = c("#ff9aa0")
+    return img
+
+
+@stoff("trommelfell")
+def _():
+    return flaeche("#f2ead8", "trommelfell", streu=0.2)
+
+
+@stoff("kaugummi")
+def _():
+    """Bunte Kaugummikugeln hinter Glas: 3×3 Pixel je Kugel, mit Glanzpunkt und Schatten."""
+    farben = [c("#e84a5f"), c("#f6c445"), c("#4a90e2"), c("#5cc98a"), c("#f7f3ea"), c("#f39ac0"),
+              c("#f08a3c")]
+    spalt = c("#cfe4ec")
+    def f(x, y):
+        xi, yi = int(x), int(y)
+        lx, ly = xi % 4, yi % 4
+        if lx == 3 or ly == 3:
+            return spalt
+        col = farben[(xi // 4 * 3 + yi // 4 * 5 + (xi // 4) * (yi // 4)) % len(farben)]
+        if lx == 0 and ly == 0:
+            return hell(col, 0.45)
+        if lx == 2 and ly == 2:
+            return dunkel(col, 0.18)
+        return col
+    return male(16, f)
+
+
 SEITEN = ("north", "south", "east", "west", "up", "down")
 TYPEN = ("boden", "teppich", "wand", "klein", "decke")
 
@@ -1442,6 +1818,12 @@ def scheibe(m: Moebel, cx, cy, r, z1, z2, stoff_name, uv=(0, 0, 0), **seiten):
     """Stehende Scheibe in der xy-Ebene (Uhr, Bild): Zeilen entlang y."""
     for y1, y2, halb in zeilen(cy, r, None):
         m.q(cx - halb, y1, z1, cx + halb, y2, z2, stoff_name, uv=uv, **seiten)
+
+
+def rad(m: Moebel, cy, cz, r, x1, x2, stoff_name, uv=(0, 0, 0), **seiten):
+    """Stehende Scheibe in der yz-Ebene (Handrad, Kurbel): Zeilen entlang y."""
+    for y1, y2, halb in zeilen(cy, r, None):
+        m.q(x1, y1, cz - halb, x2, y2, cz + halb, stoff_name, uv=uv, **seiten)
 
 
 def ring(m: Moebel, cx, cy, r_aussen, r_innen, z1, z2, farbe, schritt=1.0):
@@ -2255,6 +2637,354 @@ def _(m):
         m.q(x, 3, z, x + 0.5, 5.5, z + 0.5, "seil")
     m.q(6.5, 1, 6.5, 9.5, 3, 9.5, "korb")                            # Korb
     m.q(6.25, 2.75, 6.25, 9.75, 3.25, 9.75, "korb_dunkel")           # Korbrand
+
+
+# ---- Hobbyzimmer (seit 1.0) --------------------------------------------------------------------
+A, AD = "ahorn", "ahorn_dunkel"
+
+
+@moebel("malstaffelei", "boden")
+def _(m):
+    for i in range(10):                                              # Vorderbeine, oben zusammen
+        y1, d = i * 3, i * 0.45
+        m.q(2 + d, y1, 9, 3.5 + d, y1 + 3, 10.5, A).q(12.5 - d, y1, 9, 14 - d, y1 + 3, 10.5, A)
+    for i in range(9):                                               # Hinterbein, nach hinten gestellt
+        z = 1 + i * 0.85
+        m.q(7.25, i * 3, z, 8.75, i * 3 + 3, z + 1.5, A)
+    m.q(6, 27.5, 8.25, 10, 30.5, 10.75, AD)                          # Kopfstück
+    m.q(1.5, 11, 9.25, 14.5, 12.5, 13, AD)                           # Leiste für das Bild
+    m.q(1.5, 12.5, 12.25, 14.5, 13.25, 13, AD)                       # Rand vorn
+    m.q(3, 12.5, 10.5, 13, 26.5, 11.5, "leinwand_kante", uv=(0, 12, 0), south="leinwand")
+    m.q(6.5, 26.5, 10.75, 9.5, 27.75, 12, AD)                        # Klemme oben
+    m.q(4, 12.5, 11.6, 8, 13, 12.1, AD).q(8, 12.5, 11.65, 8.75, 13, 12.05, "silber")  # Pinsel
+    m.q(8.75, 12.5, 11.6, 9.5, 13, 12.1, "lack_rot")
+    m.q(10, 12.5, 11.6, 12.5, 12.9, 12.1, "lack_gelb")              # Farbtube
+    m.q(1, 3.5, 10.5, 6.5, 8, 11, A, south="farbpalette")            # Palette am Bein
+
+
+@moebel("naehmaschine", "klein")
+def _(m):
+    N = "naehlack"
+    m.q(1.5, 0, 4, 14.5, 1.5, 12, AD)                                # Holzbrett
+    m.q(2, 1.5, 5, 14, 3, 11, N)                                     # Bett der Maschine
+    m.q(10, 3, 6, 13, 9.5, 10, N)                                    # Ständer
+    m.q(4.5, 9.5, 6.25, 13, 12, 9.75, N, uv=(0, 2.75, 0), south="naehlack_ranke",
+        north="naehlack_ranke")                                       # Arm
+    m.q(2.5, 2, 11, 13.5, 2.25, 11.15, "gold")                       # Goldkante am Bett
+    m.q(2.5, 6, 6, 5.5, 12.5, 10, N)                                 # Kopf
+    m.q(1.75, 3, 5.25, 7.5, 3.25, 11.5, "flicken")                   # Stoff unter dem Fuß
+    m.q(3, 3.25, 7, 4.75, 3.75, 9, "silber")                         # Nähfuß
+    m.q(3.6, 3.75, 7.75, 4.1, 6, 8.25, "silber")                     # Nadel
+    rad(m, 9.5, 8, 2.75, 13, 14, "silber")                           # Handrad
+    rad(m, 9.5, 8, 1, 14, 14.5, "messing")
+    m.q(7.25, 12, 7, 9.25, 12.25, 9, AD).q(7.25, 13.75, 7, 9.25, 14, 9, AD)  # Garnrolle
+    m.q(7.5, 12.25, 7.25, 9, 13.75, 8.75, "garn_rot")
+
+
+@moebel("wollkorb", "klein")
+def _(m):
+    kreis(m, 7.5, 7, 5.25, 0, 4.5, "korb", up="korb_dunkel")         # Korb
+    kreis(m, 7.5, 7, 5.75, 4.5, 5.5, "korb_dunkel")                  # Rand
+    kugel(m, 5.4, 6.75, 5.75, 2.5, "wolle_rosa", schritt=0.75)       # Knäuel
+    kugel(m, 9.5, 6.5, 8.75, 2.25, "wolle_blau", schritt=0.75)
+    kugel(m, 13.25, 1.75, 13.25, 1.75, "wolle_gelb", schritt=0.75)  # davongerollt
+    m.q(10.75, 0, 11.25, 12, 0.25, 11.75, "wolle_gelb")              # Faden dorthin
+    m.q(11.5, 0, 11.75, 12, 0.25, 12, "wolle_gelb")
+    for x, z, y2 in ((4.25, 5.25, 12.5), (5.75, 6, 11.75)):         # Stricknadeln
+        m.q(x, 7, z, x + 0.5, y2, z + 0.5, A)
+        m.q(x - 0.25, y2, z - 0.25, x + 0.75, y2 + 0.75, z + 0.75, "messing")
+    m.q(3, 5.5, 9.5, 6.5, 6, 13.25, "strickzeug")                    # Schal über dem Rand
+    m.q(3, 1, 13.25, 6.5, 6, 13.75, "strickzeug")
+
+
+@moebel("werkbank", "boden")
+def _(m):
+    beine(m, 1, 2, 15, 14.5, 12, 1.5, AD)
+    m.q(1.5, 3, 2.5, 14.5, 4, 14, A)                                 # Ablage unten
+    m.q(3, 9, 2.5, 13, 12, 14, A, south=AD)                          # Schublade
+    m.q(7, 10, 14, 9, 11, 14.75, "messing")
+    m.q(0.5, 12, 0.5, 15.5, 14, 15, "arbeitsplatte")                 # Platte
+    m.q(0.5, 14, 0.5, 2, 29, 2, AD).q(14, 14, 0.5, 15.5, 29, 2, AD)  # Pfosten
+    m.q(2, 14, 0.75, 14, 29, 1.5, "lochwand", uv=(0, 14, 0))
+    m.q(0.5, 29, 0.5, 15.5, 30.5, 2, AD)                             # Leiste oben
+    # Werkzeug an der Lochwand
+    m.q(3.375, 17, 1.5, 4.125, 23, 2.25, A).q(2.25, 23, 1.5, 5.25, 24.5, 2.5, "eisen")    # Hammer
+    m.q(6, 25, 1.5, 10.5, 27.5, 1.75, "silber").q(10.5, 24.5, 1.5, 12.5, 28, 2.25, "lack_rot")  # Säge
+    m.q(6.5, 17, 1.5, 7, 20, 2.25, "lack_rot").q(8, 17, 1.5, 8.5, 20, 2.25, "lack_rot")   # Zange
+    m.q(6.5, 20, 1.5, 8.5, 21, 2.25, "eisen").q(7, 21, 1.5, 8, 23, 2.25, "eisen")
+    m.q(11.5, 16.5, 1.5, 12.5, 19, 2.5, "lack_gelb").q(11.85, 19, 1.85, 12.15, 22.5, 2.15, "silber")  # Schraubenzieher
+    # auf der Platte
+    m.q(1, 14, 10, 5, 15, 14, "eisen")                               # Schraubstock
+    m.q(1.5, 15, 10.5, 4.5, 17.5, 11.5, "eisen_hell").q(1.5, 15, 12.5, 4.5, 17.5, 13.5, "eisen_hell")
+    m.q(2.75, 15.75, 13.5, 3.25, 16.25, 15, "silber").q(1.5, 15.75, 15, 4.5, 16.25, 15.5, "silber")
+    m.q(6, 14, 5, 10.5, 15, 12, A, uv=(0, 0, 3))                     # Brett zum Reparieren
+    m.q(11.5, 14, 9, 13.5, 17.5, 11, "weiss").q(12, 17.5, 9.5, 13, 18.5, 10.5, "lack_rot")  # Holzleim
+
+
+@moebel("mikroskop", "klein")
+def _(m):
+    W = "emaille"
+    m.q(4.5, 0, 4, 11.5, 1.5, 11, W)                                 # Fuß
+    m.q(6.5, 1.5, 4, 9.5, 11, 6.5, W)                                # Stativ
+    m.q(6.5, 9.5, 6.5, 9.5, 12, 8, W)                                # Arm nach vorn
+    m.q(4.5, 5, 6.5, 11.5, 6, 12, "eisen")                           # Objekttisch
+    m.q(5.5, 6, 8.5, 10.5, 6.25, 10.5, "glaskante")                  # Glasplättchen
+    m.q(7.5, 6.25, 9, 8.5, 6.5, 10, "blatt")                         # Probe
+    m.q(5.5, 6.25, 9, 6.5, 6.5, 10, "silber").q(9.5, 6.25, 9, 10.5, 6.5, 10, "silber")  # Klemmen
+    m.q(7, 8, 8, 9, 13.5, 10, W)                                     # Tubus
+    m.q(6.75, 12.5, 7.75, 9.25, 13, 10.25, "messing")                # Ring
+    m.q(7.25, 13.5, 8.25, 8.75, 15.5, 9.75, "eisen", up="linse")     # Okular
+    m.q(7.5, 7, 8.5, 8.5, 8, 9.5, "messing")                         # Objektiv
+    m.q(9.5, 8, 4.25, 10.5, 10, 6.25, "eisen").q(5.5, 8, 4.25, 6.5, 10, 6.25, "eisen")  # Triebknöpfe
+    m.q(7.75, 2.25, 6.5, 8.25, 2.75, 8, "eisen")                     # Spiegel unter dem Tisch
+    m.q(7, 2, 8, 9, 3, 10, "eisen", up="spiegel")
+
+
+@moebel("schachtisch", "boden")
+def _(m):
+    m.q(3, 0, 7, 13, 1.5, 9, AD).q(7, 0, 3, 9, 1.5, 7, AD).q(7, 0, 9, 9, 1.5, 13, AD)  # Kreuzfuß
+    m.q(7, 1.5, 7, 9, 8.5, 9, AD)                                    # Säule
+    m.q(5.5, 8.5, 5.5, 10.5, 9.5, 10.5, AD)                          # Kragen
+    m.q(0, 9.5, 0, 16, 11, 16, A, up="schachbrett")                  # Platte mit Brett
+    # Die Partie läuft: Weiß spielt von Süden, Schwarz von Norden. Felder sind 2 × 2 Pixel.
+    def figur(art, sp, zl, farbe):
+        x, z, y = sp * 2 + 1, zl * 2 + 1, 11
+        nach = -1 if farbe == "figur_hell" else 1                    # Blick zum Gegner
+        def q(a, y1, b, y2, dz=0.0):
+            m.q(x - a, y1, z - b + dz, x + a, y2, z + b + dz, farbe)
+        if art == "bauer":
+            q(0.6, y, 0.6, y + 1)
+            q(0.4, y + 1, 0.4, y + 1.75)
+        elif art == "turm":
+            q(0.65, y, 0.65, y + 2.25)
+            q(0.8, y + 2.25, 0.8, y + 2.75)
+        elif art == "laeufer":
+            q(0.6, y, 0.6, y + 2)
+            q(0.4, y + 2, 0.4, y + 3)
+            q(0.15, y + 3, 0.15, y + 3.4)
+        elif art == "springer":
+            q(0.65, y, 0.65, y + 1.5)
+            q(0.4, y + 1.5, 0.4, y + 3)
+            q(0.35, y + 2, 0.35, y + 2.75, dz=nach * 0.75)
+        elif art == "dame":
+            q(0.65, y, 0.65, y + 0.75)
+            q(0.45, y + 0.75, 0.45, y + 3)
+            q(0.6, y + 3, 0.6, y + 3.5)
+            q(0.2, y + 3.5, 0.2, y + 3.9)
+        elif art == "koenig":
+            q(0.7, y, 0.7, y + 0.75)
+            q(0.5, y + 0.75, 0.5, y + 3.25)
+            q(0.15, y + 3.25, 0.15, y + 4.5)
+            m.q(x - 0.5, y + 3.75, z - 0.15, x + 0.5, y + 4.1, z + 0.15, farbe)
+    for art, sp, zl in (("koenig", 6, 7), ("turm", 5, 7), ("bauer", 5, 6), ("bauer", 6, 6), ("bauer", 2, 5),
+                        ("springer", 3, 5), ("dame", 1, 6), ("bauer", 4, 4), ("laeufer", 6, 4)):
+        figur(art, sp, zl, "figur_hell")
+    for art, sp, zl in (("koenig", 4, 0), ("turm", 0, 0), ("bauer", 0, 1), ("bauer", 5, 1), ("bauer", 3, 3),
+                        ("springer", 5, 2), ("laeufer", 2, 2), ("bauer", 7, 2), ("dame", 3, 1)):
+        figur(art, sp, zl, "figur_dunkel")
+
+
+@moebel("hantelstaender", "boden")
+def _(m):
+    for x in (1, 13.5):                                              # Seitenteile als Treppe
+        m.q(x, 0, 10, x + 1.5, 3.75, 14.5, "silber")
+        m.q(x, 0, 5.75, x + 1.5, 8.25, 10, "silber")
+        m.q(x, 0, 1.5, x + 1.5, 12.25, 5.75, "silber")
+    stufen = ((3, 10, 14.5, 4, "eisen"), (7.5, 5.75, 10, 3, "hantel_tuerkis"),
+              (11.5, 1.5, 5.75, 2.5, "hantel_rosa"))
+    for y, z1, z2, s, farbe in stufen:                               # drei Stufen, vorn die schweren
+        m.q(2.5, y, z1, 13.5, y + 0.75, z2, "eisen_hell")
+        yb, zm = y + 0.75, (z1 + z2) / 2
+        for x1 in (3, 8.25):                                         # je ein Paar
+            x2 = x1 + 4.75
+            for xa in (x1, x2 - 1.25):
+                m.q(xa, yb, zm - s / 2, xa + 1.25, yb + s, zm + s / 2, farbe)
+            m.q(x1 + 1.25, yb + s / 2 - 0.375, zm - 0.375, x2 - 1.25, yb + s / 2 + 0.375, zm + 0.375, "silber")
+
+
+@moebel("pokalvitrine", "boden")
+def _(m):
+    m.q(1, 0, 2, 15, 2, 14, AD)                                      # Sockel
+    for x in (1.5, 13.5):                                            # Eckpfosten
+        for z in (2.5, 12.5):
+            m.q(x, 2, z, x + 1, 30, z + 1, A)
+    m.q(2.5, 2, 2.5, 13.5, 30, 3.25, A, south="samt_blau")           # Rückwand, innen Samt
+    m.q(1, 30, 2, 15, 31, 14, AD).q(2, 31, 3, 14, 32, 13, AD)        # Deckel
+    for y in (10.5, 18.75):
+        m.q(2.5, y, 3.25, 13.5, y + 0.75, 12.5, A)                   # Fachböden
+    m.q(2.5, 2, 12.75, 13.5, 3, 13.5, A).q(2.5, 29, 12.75, 13.5, 30, 13.5, A)  # Leisten vorn
+    G = "vitrinenglas"
+    m.q(2.5, 3, 13.25, 13.5, 29, 13.25, G, uv=(0, 3, 0))             # Glas vorn
+    m.q(2, 2, 3.5, 2, 30, 12.5, G, uv=(0, 2, 0))                     # Glas an den Seiten
+    m.q(14, 2, 3.5, 14, 30, 12.5, G, uv=(0, 2, 0))
+    m.q(11.25, 15, 13.35, 12, 17, 13.85, "messing")                  # Knauf vor dem Glas
+    # unten: der große Goldpokal
+    m.q(6, 2, 6.5, 10, 3.5, 10.5, AD)
+    m.q(7.25, 3.5, 7.75, 8.75, 5.5, 9.25, "gold")
+    kreis(m, 8, 8.5, 1.75, 5.5, 6.5, "gold")
+    kreis(m, 8, 8.5, 2.5, 6.5, 8, "gold")
+    kreis(m, 8, 8.5, 3, 8, 9.75, "gold")
+    m.q(4.25, 7, 8, 5, 9.25, 9, "gold").q(11, 7, 8, 11.75, 9.25, 9, "gold")  # Henkel
+    # Mitte: Silberpokal und Bronzestern
+    m.q(3.5, 11.25, 6.5, 6.5, 12, 9.5, AD)
+    m.q(4.6, 12, 7.6, 5.4, 13.5, 8.4, "silber")
+    kreis(m, 5, 8, 1.5, 13.5, 15.75, "silber")
+    m.q(9.5, 11.25, 6.5, 12.5, 12, 9.5, AD)
+    m.q(10.5, 12, 7.5, 11.5, 14, 8.5, "bronze")
+    m.q(10.5, 14, 7.6, 11.5, 17.5, 8.4, "bronze").q(9.25, 15.25, 7.6, 10.5, 16.25, 8.4, "bronze")
+    m.q(11.5, 15.25, 7.6, 12.75, 16.25, 8.4, "bronze")
+    # oben: drei Medaillen am Band und eine Urkunde
+    for x, glanz in ((4, "gold"), (7.25, "silber"), (10.5, "bronze")):
+        m.q(x + 0.625, 24.5, 3.25, x + 1.375, 29, 3.5, "quaste")
+        scheibe(m, x + 1, 23.5, 1.25, 3.25, 3.75, glanz)
+    m.q(5.5, 19.5, 4, 10.5, 22.75, 4.75, AD, south="papier", uv=(5.5, 19.5, 0))
+
+
+# ---- Flohmarkt (seit 1.0) ----------------------------------------------------------------------
+R, RH = "rosenholz", "rosenholz_hell"
+
+
+@moebel("sitzsack", "boden", sitze=[(8, 7.5, 11)])
+def _(m):
+    CS = "cord_rost"
+    kreis(m, 8, 8.5, 6.75, 0, 2.5, CS, rz=7)
+    kreis(m, 8, 8.5, 7.25, 2.5, 5.5, CS, rz=7.25)
+    kreis(m, 8, 8.75, 6.5, 5.5, 7.5, CS, rz=6.5)                     # Sitzmulde
+    kreis(m, 8, 4.75, 6.25, 7.5, 10, CS, rz=3.5)                     # Rücken
+    kreis(m, 8, 4.25, 5.25, 10, 12.5, CS, rz=2.75)
+    kreis(m, 8, 4, 3.75, 12.5, 13.75, CS, rz=1.75)
+    for cx in (3, 13):                                               # Wülste an den Seiten
+        kreis(m, cx, 9, 1.5, 7.5, 9, CS, rz=3.5)
+
+
+@moebel("schaukelstuhl", "boden", sitze=[(8, 9, 9.5)])
+def _(m):
+    SP = "samt_petrol"
+    for x in (2, 12.5):                                              # Kufen, leicht gebogen
+        for i in range(10):
+            z1 = 0.5 + i * 1.5
+            mitte = z1 + 0.75 - 8
+            y = round(4 * 0.04 * (mitte * mitte - 0.5625)) / 4
+            m.q(x, y, z1, x + 1.5, y + 1.25, z1 + 1.5, R)
+    for x in (2.25, 12.75):
+        m.q(x, 1, 11, x + 1, 7, 12.25, R).q(x, 1, 5, x + 1, 7, 6.25, R)  # Beine
+    m.q(2, 7, 4.5, 14, 8.25, 13, R)                                  # Sitz
+    m.q(3.25, 8.25, 5.25, 12.75, 9, 12.5, SP)                        # Kissen
+    for y1, y2, z1 in ((8.25, 12, 4.5), (12, 16, 4), (16, 20, 3.5), (20, 23, 3)):  # Lehne, nach hinten geneigt
+        for x in (2.25, 12.75):
+            m.q(x, y1, z1, x + 1.25, y2, z1 + 1.25, R)
+        for x in (5.25, 7.5, 9.75):
+            m.q(x, y1, z1 + 0.25, x + 1, y2, z1 + 1, R)
+    m.q(2, 23, 2.5, 14, 25, 4.25, R)                                 # Kopfteil
+    m.q(5, 25, 2.75, 11, 25.75, 4, RH)
+    for x in (1.75, 12.75):
+        m.q(x, 13, 5.25, x + 1.5, 14, 13, R)                         # Armlehnen
+        m.q(x + 0.25, 8.25, 11.5, x + 1.25, 13, 12.5, R)
+    m.q(4, 9, 7.5, 12, 9.5, 13, "haekeldecke", uv=(4, 0, 7.5))       # Häkeldecke über dem Sitz
+    m.q(4, 4, 13, 12, 9.5, 13.5, "haekeldecke", uv=(4, 1.5, 0))
+
+
+@moebel("grammophon", "klein")
+def _(m):
+    m.q(2.5, 0, 3, 13.5, 0.75, 13.5, RH)                             # Fußleiste
+    m.q(3, 0.75, 3.5, 13, 4.5, 13, R)                                # Kasten
+    m.q(2.75, 4.5, 3.25, 13.25, 5.25, 13.25, RH)                     # Deckelkante
+    m.q(6.5, 1.75, 13, 9.5, 3.5, 13.25, "messing")                   # Schild vorn
+    kreis(m, 8, 8.25, 4.5, 5.25, 5.75, "eisen")                      # Plattenteller
+    kreis(m, 8, 8.25, 4, 5.75, 6.25, "vinyl", up="schallplatte", uv=(0, 0, 0.25))
+    m.q(13, 2.5, 7.75, 13.75, 3.25, 8.5, "silber")                   # Kurbel
+    m.q(13.75, 1, 7.75, 14.25, 3.25, 8.5, "silber")
+    m.q(14.25, 0.75, 7.6, 15.25, 1.75, 8.65, R)
+    m.q(4.75, 6.25, 9, 6.25, 7.75, 10.5, "silber")                   # Schalldose auf der Platte
+    m.q(5, 7.75, 4, 6, 8.75, 10, "messing")                          # Tonarm nach hinten
+    m.q(3.5, 5.25, 3.5, 5, 9.5, 5, "messing")                        # hoch zum Trichter
+    m.q(5, 9, 3.75, 8, 10, 4.75, "messing")
+    for z1, z2, cy, r in ((4.75, 5.75, 10.25, 1), (5.75, 6.75, 10.75, 1.5), (6.75, 7.75, 11.25, 2),
+                          (7.75, 8.75, 11.75, 2.5), (8.75, 9.5, 12, 3)):
+        scheibe(m, 8, cy, r, z1, z2, "messing")                      # Trichter
+    scheibe(m, 8, 12.25, 3.75, 9.5, 10.25, "messing", uv=(0, 4.25, 0), south="trichter_innen")
+
+
+@moebel("frisierkommode", "boden")
+def _(m):
+    for x, z in ((1.5, 4.5), (13, 4.5), (1.5, 12.5), (13, 12.5)):   # Beinchen
+        m.q(x, 0, z, x + 1.5, 2.5, z + 1.5, R)
+    m.q(1, 2.5, 4, 15, 12, 14, R)                                    # Korpus
+    m.q(0.5, 12, 3.5, 15.5, 13, 14.5, R)                             # Platte
+    for x1, x2, y1, y2 in ((2, 7.75, 8, 11.25), (8.25, 14, 8, 11.25), (2, 14, 3.25, 7.5)):
+        m.q(x1, y1, 14, x2, y2, 14.5, RH)                            # Schubladen
+        xm, ym = (x1 + x2) / 2, (y1 + y2) / 2
+        m.q(xm - 0.5, ym - 0.5, 14.5, xm + 0.5, ym + 0.5, 15.25, "messing")
+    m.q(2.5, 13, 5, 4, 23, 6.5, R).q(12, 13, 5, 13.5, 23, 6.5, R)   # Spiegelstützen
+    ring(m, 8, 21.5, 5.5, 4.75, 5.25, 6.25, lambda x, y: R)          # Rahmen
+    scheibe(m, 8, 21.5, 4.75, 5.5, 6, "spiegel", uv=(0, 5.5, 0))     # Spiegel
+    m.q(7.5, 27, 5.5, 8.5, 28, 6, "messing")
+    m.q(11, 13, 9, 12.75, 15.5, 10.75, "flakon_rosa")                # Parfüm
+    m.q(11.5, 15.5, 9.5, 12.25, 16, 10.25, "gold").q(11.25, 16, 9.25, 12.5, 17, 10.5, "gold")
+    kreis(m, 4.5, 10.5, 1.75, 13, 14.25, "porzellan_blau")           # Puderdose
+    m.q(4, 14.25, 10, 5, 14.75, 11, "porzellan")
+    m.q(6.5, 13, 11, 10, 13.75, 12.5, RH)                            # Haarbürste
+    m.q(6.75, 13.75, 11.25, 8.5, 14.25, 12.25, "creme")
+
+
+@moebel("mondlampe", "klein", licht=((0, 0, 0), 9))
+def _(m):
+    kreis(m, 8, 8, 3.5, 0, 1.25, R)                                  # Fuß
+    m.q(7.5, 1.25, 7.5, 8.5, 3, 8.5, "messing")                      # Halter
+    kugel(m, 8, 8.5, 8, 5.5, "mond_an")                              # Vollmond
+
+
+@moebel("aquarium", "klein", licht=((0, 0, 0), 6))
+def _(m):
+    E = "eisen"
+    m.q(1, 0, 3.5, 15, 1, 12.5, R)                                   # Sockel
+    m.q(2, 1, 4.5, 14, 11.5, 11, "aquarium_an", uv=(0, 1, 0))        # Wasser
+    for x in (1.5, 14):                                              # Kanten
+        for z1, z2 in ((4, 4.5), (11, 11.75)):
+            m.q(x, 1, z1, x + 0.5, 11.5, z2, E)
+    m.q(2, 1, 11, 14, 1.75, 11.75, E)                                # Leiste unten vorn
+    m.q(1.5, 11.5, 4, 14.5, 12.5, 11.75, E)                          # Deckel
+    m.q(9, 5, 11, 11.5, 7, 11.6, "fisch")                            # neugieriger Fisch an der Scheibe
+    m.q(11.5, 5.25, 11, 12.75, 6.75, 11.4, "fisch")                  # Schwanzflosse
+    m.q(9.25, 6.1, 11.6, 9.75, 6.6, 11.7, "figur_dunkel")            # Auge
+
+
+@moebel("schlagzeug", "boden")
+def _(m):
+    K = "trommel_kessel"
+    ring(m, 8, 5.5, 5.5, 5, 2.25, 2.75, lambda x, y: "silber")       # große Trommel: Reifen hinten
+    scheibe(m, 8, 5.5, 5.25, 2.75, 3, "trommelfell")
+    scheibe(m, 8, 5.5, 5.25, 3, 8.25, K)                             # Kessel
+    scheibe(m, 8, 5.5, 5.25, 8.25, 8.5, "trommelfell", uv=(0, -2.5, 0), south="pfotenabdruck")
+    ring(m, 8, 5.5, 5.5, 5, 8.5, 9, lambda x, y: "silber")           # Reifen vorn
+    kreis(m, 3.5, 12.5, 3, 6.5, 9, K, up="trommelfell")              # kleine Trommel links
+    m.q(3.25, 0, 12.25, 3.75, 6.5, 12.75, "silber")
+    m.q(1, 0, 12.25, 6, 0.5, 12.75, "silber").q(3.25, 0, 10, 3.75, 0.5, 12.25, "silber")
+    m.q(3.25, 0, 12.75, 3.75, 0.5, 15, "silber")
+    kreis(m, 12.5, 12.75, 2.75, 3, 7.5, K, up="trommelfell")         # Standtrommel rechts
+    for x, z in ((10.25, 11.25), (14.25, 11.25), (12.25, 15)):
+        m.q(x, 0, z, x + 0.5, 3, z + 0.5, "silber")
+    m.q(14.25, 0, 2.75, 14.75, 14.5, 3.25, "silber")                 # Becken hinten rechts
+    m.q(13.25, 0, 2.75, 15.75, 0.5, 3.25, "silber")
+    kreis(m, 12.75, 3, 2.75, 14.5, 14.75, "gold")
+    kreis(m, 12.75, 3, 1, 14.75, 15.25, "gold")
+    m.q(1, 9, 11.75, 6.25, 9.4, 12.15, A).q(1.5, 9, 13.25, 6.75, 9.4, 13.65, A)  # Stöcke
+
+
+@moebel("kaugummiautomat", "boden")
+def _(m):
+    LR = "lack_rot"
+    kreis(m, 8, 8, 4, 0, 1, LR)                                      # Fuß
+    m.q(7, 1, 7, 9, 12, 9, "silber")                                 # Säule
+    m.q(4.5, 12, 4.5, 11.5, 18.5, 11.5, LR)                          # Gehäuse
+    m.q(3.75, 18.5, 3.75, 12.25, 19.5, 12.25, LR)                    # Kranz unter der Kugel
+    m.q(6.5, 12.25, 11.5, 9.5, 13.25, 12.5, "silber")                # Ausgabe
+    scheibe(m, 8, 15.5, 2, 11.5, 12, "silber")                       # Drehknopf
+    m.q(6, 15, 12, 10, 16, 12.75, "silber")
+    m.q(7.75, 16.25, 12, 8.25, 17.25, 12.15, "figur_dunkel")         # Schlitz für die Eichel
+    kugel(m, 8, 24.75, 8, 5.25, "kaugummi")                          # Glaskugel voller Kaugummis
+    kreis(m, 8, 8, 2.5, 30, 31, LR)                                  # Deckel
+    kreis(m, 8, 8, 1, 31, 32, LR)
 
 
 # ---- Zerlegen, Verdecken, Texturkoordinaten ----------------------------------------------------
