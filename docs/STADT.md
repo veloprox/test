@@ -72,7 +72,8 @@ weiße Linie ist die Stadtgrenze.*
     Becher Tee, und am Schwarzen Brett steht, was diese Woche los ist.
 
 Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote geldbeutel`, den
-Stand von Haus, Konto und Kredit mit `/pfote haus` und den Möbelkatalog mit `/pfote katalog`.
+Stand von Haus, Konto und Kredit mit `/pfote haus`, den Möbelkatalog mit `/pfote katalog` und dein
+Tagebuch, das alles Schöne von selbst mitschreibt, mit `/pfote tagebuch`.
 
 ## Die eigene Stadt
 
@@ -695,6 +696,56 @@ sie ins Sammelbuch und ins Museum, mit dem Fundort „Wolkeninsel“.
 | Bäume | Wandelndes Blatt (immer), Goliathkäfer (tagsüber), Laternenträger (abends) |
 | Boden und Wasser | Herkuleskäfer (abends und nachts), Helikopterlibelle (tagsüber am Wasser) |
 
+## Das Tagebuch (Version 1.0)
+
+Jede Gründer:in bekommt gleich bei der Gründung ein Tagebuch, wer schon eine Stadt hat, beim nächsten
+Betreten des Servers. Es schreibt sich selbst: Was man erlebt, steht als kurzer Eintrag mit Datum
+darin.
+
+| Was passiert | Eintrag |
+|---|---|
+| Ein neuer Fisch oder ein neues Insekt | „Zum ersten Mal einen Hecht gefangen (87 cm).“ |
+| Ein neuer Größenrekord | „Neuer Rekord: Hecht mit 102 cm.“ |
+| Nachbarn ziehen ein | „Neu in der Nachbarschaft: Brösel.“ |
+| Eine neue Freundschaftsstufe (beim Dankeschön) | „Brösel und ich sind jetzt befreundet.“ |
+| Ein Hausbesuch | „Brösel war zu Besuch: 4 Pfoten für mein Haus.“ |
+| Eine Ballonfahrt | „Mit Greta im Ballon zur Wolkeninsel geflogen.“ |
+| Ein Fest | „„Laternenfest“ mitgefeiert.“ |
+| Der eigene Geburtstag | „Heute hatte ich Geburtstag! Das ganze Dorf hat an mich gedacht.“ |
+| Ein Brief bei Otto | „Einen Brief an Brösel geschrieben.“ |
+
+**Kapitel.** Zwölf Kapitel schlagen sich nach und nach auf. Ein neues kommt mit Titel, Klang und
+einem Eintrag („Neues Kapitel: Angelglück“) und erzählt im Buch eine kleine Geschichte aus Sicht der
+Gründer:in.
+
+| Kapitel | Schlägt sich auf, wenn … |
+|---|---|
+| Ein neues Zuhause | die Stadt gegründet ist |
+| Angelglück | zehn verschiedene Fische gefangen sind |
+| Krabbelkunde | zehn verschiedene Insekten gefangen sind |
+| Der ganz große Fang | ein Fisch mindestens 100 cm lang war |
+| Gute Nachbarschaft | man mit drei Nachbarn mindestens „Freunde“ ist |
+| Beste Freunde | man mit jemandem „beste Freunde“ ist |
+| Fünf Pfoten | ein Gast das Haus mit fünf Pfoten bewertet hat |
+| Offene Tür | fünfmal Nachbarn zu Besuch waren |
+| Über den Wolken | man mit Greta zur Wolkeninsel geflogen ist |
+| Festtage | drei Feste mitgefeiert sind |
+| Post für alle | fünf Briefe geschrieben sind |
+| Eingerichtet | zwanzig Möbel im Möbelkatalog stehen |
+
+Was schon vor dem Tagebuch geschafft war, zählt mit: Sammlung, Rekorde, Freundschaften, Möbelkatalog
+und Ballonfahrten. Solche Kapitel stehen beim ersten Aufschlagen schon darin, ohne Fanfare.
+
+**Das Buch.** Vorn stehen Titelseite und Inhaltsverzeichnis mit Häkchen und Fortschritt
+(„○ Angelglück 7/10“), dann je eine Seite für jedes aufgeschlagene Kapitel, dann „Noch verschlossen“
+mit dem, was jeweils fehlt, und zuletzt die Einträge nach Tagen. Das Buch hat höchstens 50 Seiten;
+werden es mehr, stehen die neuesten Einträge darin. Der Spielstand merkt sich die letzten 250.
+
+**Lesen.** Auf Java schlägt ein Rechtsklick immer den neuesten Stand auf. Auf Bedrock wird das Buch
+frisch beschrieben, sobald man es in die Hand nimmt, und lässt sich dann wie jedes Buch lesen. Ist
+es verloren gegangen, gibt `/pfote tagebuch` ein neues. Wer das Tagebuch von jemand anderem in die
+Hand bekommt, liest den Stand, den es beim Weitergeben hatte.
+
 ## Für Admins
 
 ### Einrichten
@@ -970,6 +1021,9 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - **Lindengasse:** Die Gasse ist eine normale Welt mit normalen Blöcken; die Figuren erscheinen dort
   wie im Dorf mit Standard-Skin. Elios Karte, Wilmas und Sashas Laden und die Auswahl der Porträts sind
   Truhen-Menüs.
+- **Tagebuch:** Es ist ein normales signiertes Buch. Weil Bedrock Bücher selbst aufschlägt, schreibt
+  das Plugin es frisch, sobald man es in die Hand nimmt (oder nach `/pfote tagebuch`). Mit echten
+  Bedrock-Spielern ausprobiert ist das noch nicht.
 - **Wolkeninsel:** Auch die Inseln sind eine normale Welt mit normalen Blöcken. Buchen geht über das
   Gesprächsformular, Stand und Restzeit stehen in einer normalen Boss-Leiste, und Gretas Federn sind
   leuchtende, liegende Gegenstände mit eigenem Bild. Die Farben des Inselbioms (türkises Wasser, helle

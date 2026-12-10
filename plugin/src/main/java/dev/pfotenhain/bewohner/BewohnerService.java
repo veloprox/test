@@ -17,10 +17,12 @@ import dev.pfotenhain.spieler.PlayerPrefs;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Stadt;
-import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtLayout.Punkt;
+import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
 import dev.pfotenhain.stadt.Wege;
+import dev.pfotenhain.tagebuch.Erlebnis;
+import dev.pfotenhain.tagebuch.Notiz;
 import dev.pfotenhain.wirtschaft.Eicheln;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import dev.pfotenhain.zeit.GameClock;
@@ -117,6 +119,7 @@ public final class BewohnerService implements Runnable {
     private final TimeService zeit;
     private final SpielstandService staende;
     private final Geldbeutel geld;
+    private Notiz tagebuch = Notiz.KEINE;
     private final ItemFactory items;
     private final ItemCatalog catalog;
     private final PlayerPrefs prefs;
@@ -262,12 +265,17 @@ public final class BewohnerService implements Runnable {
         this.nachGeschenk = f;
     }
 
-    /** Ob gerade Laternenfest ist (dann tragen alle eine Laterne und gehen gern zum Platz). */
+    /** Was hier passiert, kommt ins Tagebuch. */
+    public void tagebuch(Notiz tagebuch) {
+        this.tagebuch = tagebuch == null ? Notiz.KEINE : tagebuch;
+    }
+
     /** Ab jetzt können Nachbarn zu Besuch kommen. */
     public void gastgeber(Gastgeber g) {
         this.gastgeber = g;
     }
 
+    /** Ob gerade Laternenfest ist (dann tragen alle eine Laterne und gehen gern zum Platz). */
     public void laternen(java.util.function.BooleanSupplier s) {
         this.laternen = s;
     }
@@ -295,8 +303,12 @@ public final class BewohnerService implements Runnable {
     /** Gleich nach der Gründung ziehen die ersten Nachbarn ein. */
     public void nachGruendung(Player p, Stadt s) {
         if (!aktiv || !staedte.aktiv()) return;
-        einziehen(s, Math.max(0, start - s.nachbarn().size()), null).forEach(b ->
-                log.info(b.name() + " zieht nach " + s.name() + "."));
+        List<Bewohner> neu = einziehen(s, Math.max(0, start - s.nachbarn().size()), null);
+        neu.forEach(b -> log.info(b.name() + " zieht nach " + s.name() + "."));
+        if (!neu.isEmpty()) {
+            tagebuch.erlebt(p, Erlebnis.EINZUG, BewohnerKatalog.aufzaehlung(neu.stream().map(Bewohner::name).toList())
+                    + (neu.size() == 1 ? " ist" : " sind") + " gleich mit eingezogen.");
+        }
     }
 
     /**
@@ -332,6 +344,8 @@ public final class BewohnerService implements Runnable {
         besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(namen
                 + (eingezogen.size() == 1 ? " wohnt" : " wohnen") + " jetzt in deiner Stadt. Sag doch mal Hallo!", SANFT)));
         sounds.find("jingle.willkommen").ifPresent(k -> besitzer.playSound(k.sound(Sound.Source.RECORD, 0.9f, 1f), Sound.Emitter.self()));
+        tagebuch.erlebt(besitzer, Erlebnis.EINZUG, "Neu in der Nachbarschaft: "
+                + BewohnerKatalog.aufzaehlung(eingezogen.stream().map(Bewohner::name).toList()) + ".");
     }
 
     /**
@@ -877,6 +891,7 @@ public final class BewohnerService implements Runnable {
         int stufe = Freundschaft.stufe(bz.punkte());
         if (stufe <= bz.gefeiert()) return;
         bz.gefeiert(stufe);
+        tagebuch.erlebt(p, Erlebnis.FREUNDSCHAFT, freundschaftsEintrag(f.b.name(), stufe));
         List<String> liste = f.b.charakter().dankeschoen();
         if (!liste.isEmpty()) {
             String eintrag = liste.get(ThreadLocalRandom.current().nextInt(liste.size()));
@@ -889,6 +904,16 @@ public final class BewohnerService implements Runnable {
         geld.geben(p, 300L * stufe);
         dialogs.setVar(p, "freundschaft", Freundschaft.name(bz.punkte()));
         dialogs.setVar(p, "herzen", Freundschaft.herzen(bz.punkte()));
+    }
+
+    /** Der Tagebuch-Eintrag zu einer neuen Freundschaftsstufe. */
+    static String freundschaftsEintrag(String name, int stufe) {
+        return switch (stufe) {
+            case 0, 1 -> name + " und ich kennen uns jetzt.";
+            case 2 -> name + " und ich sind jetzt befreundet.";
+            case 3 -> name + " und ich sind jetzt gut befreundet.";
+            default -> name + " und ich sind jetzt beste Freunde!";
+        };
     }
 
     /** Fach mit dem gewünschten Gegenstand ("pfotenhain:hecht" oder "minecraft:poppy"), sonst -1. */
@@ -1435,6 +1460,8 @@ public final class BewohnerService implements Runnable {
             st.notiz(BESUCH_GAST, b.name());
             st.notiz(BESUCH_ANZAHL, Integer.toString(st.notizZahl(BESUCH_ANZAHL) + 1));
             if (pfoten > st.notizZahl(BESUCH_BESTE)) st.notiz(BESUCH_BESTE, Integer.toString(pfoten));
+            tagebuch.erlebt(gast, Erlebnis.BESUCH, b.name() + " war zu Besuch: " + pfoten
+                    + (pfoten == 1 ? " Pfote" : " Pfoten") + " für mein Haus.");
             gastgeber.nachBesuch(gast, leben.stadt, b, urteil);
         }
 

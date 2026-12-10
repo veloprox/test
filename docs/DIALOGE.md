@@ -188,7 +188,7 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `haus:stand` | Setzt die `{haus_*}`-Platzhalter; weiter zu `bruno.haus.stand.baustelle`, `.stand.fertig` oder `.keinestadt`, sonst gilt das `weiter` der Antwort |
 | `bank:konto` | Beendet das Gespräch und öffnet Pennys Bank (Kisten-Menü) |
 | `bank:stand` | Schreibt fällige Zinsen gut, setzt `{konto}`, `{kredit}`, `{zinsen}`, `{zinssatz}`; weiter zu `penny.zinsen` (gerade Zinsen bekommen), `penny.stand.kredit` oder `penny.stand` |
-| `post:schreiben` | Buch mit Feder in der Hand: beendet das Gespräch und öffnet Ottos Empfänger-Auswahl. Sonst weiter zu `otto.schreiben.keinbuch` (kein Buch), `.zulang` (mehr als fünf Seiten) oder `.niemand` (keine Empfänger) |
+| `post:schreiben` | Buch mit Feder in der Hand: beendet das Gespräch und öffnet Ottos Empfänger-Auswahl. Sonst weiter zu `otto.schreiben.keinbuch` (kein Buch), `.tagebuch` (das Tagebuch in der Hand), `.zulang` (mehr als fünf Seiten) oder `.niemand` (keine Empfänger) |
 | `post:abholen` | Beendet das Gespräch und öffnet den eigenen Briefkasten; ist er leer, weiter zu `otto.abholen.leer` |
 | `post:papier` | Verkauft Briefpapier (ein Buch mit Feder); weiter zu `otto.papier.danke` oder `otto.papier.pleite` |
 | `moebel:katalog` | Beendet das Gespräch und öffnet den eigenen Möbelkatalog zum Nachbestellen |

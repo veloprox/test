@@ -30,6 +30,7 @@ public final class Spielstand {
      * Kleine Merkzettel der Läden in der Lindengasse, z. B. "imkerei.woche" → "2026-W49". Ein Schlüssel ist
      * nie zugleich Abschnitt eines anderen ("imkerei.woche" und "imkerei.woche.x" gehen nicht zusammen).
      */
+    private final java.util.List<String> tagebuch = new java.util.ArrayList<>();
     private final Map<String, String> notizen = new TreeMap<>();
     private boolean dirty;
 
@@ -162,6 +163,19 @@ public final class Spielstand {
     /** Alle Möbel im Katalog (einmal besessen, darf nachbestellt werden). */
     public java.util.Set<String> moebelKatalog() {
         return Collections.unmodifiableSet(moebel);
+    }
+
+    /** Das Tagebuch: Einträge als "2026-12-10|Text", die ältesten zuerst. */
+    public java.util.List<String> tagebuch() {
+        return Collections.unmodifiableList(tagebuch);
+    }
+
+    /** Schreibt einen Eintrag ins Tagebuch; mehr als {@code hoechstens} Einträge: die ältesten fallen weg. */
+    public void tagebuch(String eintrag, int hoechstens) {
+        if (eintrag == null || eintrag.isBlank()) return;
+        tagebuch.add(eintrag);
+        while (tagebuch.size() > Math.max(1, hoechstens)) tagebuch.removeFirst();
+        dirty = true;
     }
 
     /** Ein Merkzettel (null, wenn es keinen gibt). */
@@ -350,6 +364,7 @@ public final class Spielstand {
         rekord.forEach((k, v) -> y.set("rekord." + k, v));
         if (!moebel.isEmpty()) y.set("moebel", new java.util.ArrayList<>(moebel));
         notizen.forEach((k, v) -> y.set("notizen." + k, v));
+        if (!tagebuch.isEmpty()) y.set("tagebuch", new java.util.ArrayList<>(tagebuch));
         beziehungen.forEach((k, b) -> {
             String p = "beziehung." + k + ".";
             y.set(p + "punkte", b.punkte);
@@ -400,6 +415,9 @@ public final class Spielstand {
                 String v = no.getString(k);
                 if (v != null && !v.isBlank()) s.notizen.put(k, v);
             }
+        }
+        for (String t : y.getStringList("tagebuch")) {
+            if (!t.isBlank()) s.tagebuch.add(t);
         }
         ConfigurationSection bz = y.getConfigurationSection("beziehung");
         if (bz != null) {

@@ -61,6 +61,7 @@ import dev.pfotenhain.spieler.PlayerPrefs;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Gemuetlich;
 import dev.pfotenhain.stadt.Stadt;
+import dev.pfotenhain.tagebuch.TagebuchService;
 import dev.pfotenhain.stadt.StadtSchutz;
 import dev.pfotenhain.stadt.StadtService;
 import dev.pfotenhain.wirtschaft.Eicheln;
@@ -183,6 +184,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private AtelierService atelier;
     private CafeService cafe;
     private MoebelMenue moebelMenue;
+    private TagebuchService tagebuch;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
@@ -406,10 +408,19 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             }
         });
 
+        // Tagebuch: Was man erlebt, kommt als Eintrag hinein; nach und nach schlagen sich Kapitel auf
+        tagebuch = new TagebuchService(this, staende, staedte, catalog, platform, geldbeutel, this::spieltag, dialogs::inDialog);
+        fang.tagebuch(tagebuch);
+        bewohner.tagebuch(tagebuch);
+        insel.tagebuch(tagebuch);
+        feste.tagebuch(tagebuch);
+        post.tagebuch(tagebuch);
+        post.keinBrief(tagebuch::istTagebuch);
+
         registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
                 new StadtSchutz(staedte, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b)),
-                gasse, schatz, cafe, insel,
+                gasse, schatz, cafe, insel, tagebuch,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 
@@ -434,6 +445,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, feste, 100L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, projekte, 80L, 4L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, berichte, 100L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, tagebuch, 100L, 20L));
         moebel.start();
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, moebel, 20L, 2L));
         schatz.start();
@@ -801,6 +813,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private void nachGruendung(Player p, Stadt s) {
         long startgeld = umzugsgeschenk(p, s);
+        tagebuch.gruendung(p, s);
         bewohner.nachGruendung(p, s);
         post.nachGruendung(p, s);
         Bukkit.getScheduler().runTaskLater(this, () -> {
@@ -1143,6 +1156,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public MuseumService museum() {
         return museum;
+    }
+
+    public TagebuchService tagebuch() {
+        return tagebuch;
     }
 
     public BewohnerService bewohner() {

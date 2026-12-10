@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.0 (in Arbeit): Wolkeninsel, neue Nachbarn und Hausbesuche
+### Version 1.0 (in Arbeit): Wolkeninsel, neue Nachbarn, Hausbesuche und Tagebuch
 
 ![Zwei Wolkeninseln: Strand, Palmen, Blütenbaum, türkise Lagune mit Steg und Gretas Ballon](docs/bilder/wolkeninsel.png)
 
@@ -23,6 +23,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Inseltiere** | Zehn Fische und zehn Insekten leben nur auf der Wolkeninsel, dafür das ganze Jahr: vom Anemonenfisch bis zum Mantarochen, vom Morphofalter bis zum Herkuleskäfer. Sie kommen ins Sammelbuch und ins Museum. |
 | **Zwei neue Möbelsets bei Momo** | Hobbyzimmer (Staffelei, Nähmaschine, Wollkorb, Werkbank, Mikroskop, Schachtisch, Hantelständer, Pokalvitrine) und Flohmarkt (Sitzsack, Schaukelstuhl, Grammophon, Frisierkommode, Mondlampe, Aquarium, Schlagzeug, Kaugummiautomat). Das Grammophon spielt einen kleinen Walzer, das Schlagzeug einen Trommelwirbel, und unter dem Mikroskop liegt jedes Mal etwas anderes. Zusammen sind es jetzt 70 Möbel in 13 Sets. |
 | **Hausbesuche** | Mit einer Einladungskarte (drei Stück für 150 Eicheln bei Kiko) lädst du Nachbarn ein, mit denen du befreundet bist. Sie spazieren zu deinem Haus, klopfen an und schauen sich drinnen jedes Zimmer an, über die Leiter auch Dachboden und Keller. Dann sagen sie in ihrem eigenen Ton, was ihnen am besten gefallen hat und was noch fehlt, und geben 1 bis 5 Pfoten. Bewertet werden Menge, Vielfalt, Stil (Möbel aus einem Set, umgestaltete Wände), Licht und Pflanzen in jedem Zimmer; leere Zimmer zählen mit. Steht das Lieblingsmöbel des Gastes im Haus oder viel aus einem Lieblingsset des Gastes, gibt es eine Pfote mehr. Ein Besuch am Tag, und jeder bringt Freundschaftspunkte. |
+| **Tagebuch** | Jede Gründer:in bekommt ein Tagebuch, das sich selbst schreibt: neue Fische und Insekten, Rekorde, neue Nachbarn und Freundschaften, Hausbesuche, Ballonfahrten, Feste, der eigene Geburtstag und geschriebene Briefe, jeweils mit Datum. Zwölf Kapitel wie „Angelglück“, „Gute Nachbarschaft“ oder „Über den Wolken“ schlagen sich auf, wenn man genug erlebt hat, und erzählen dann eine kleine Geschichte. Das Inhaltsverzeichnis zeigt, wie weit man bei den übrigen ist. Es ist ein echtes Buch, das bei jeder Neuigkeit frisch beschrieben wird; `/pfote tagebuch` schlägt es auf. |
 | **16 neue Nachbarn** | Zwei mehr für jeden der acht Charaktere, zusammen 40: vom Murmeltier Mümmel, das im Schlafanzug durch die Stadt schlurft, bis zum Chamäleon Kringel, dessen Augen in zwei Richtungen schauen. Ihre Lieblingsmöbel stammen aus den neuen Sets, etwa Samts Grammophon, Konfettis Schlagzeug oder Schnüffels Mikroskop, und auch dort darf jeder Musik machen und durchs Mikroskop schauen. Sasha malt die Neuen genauso gern. |
 
 ![Die 40 Nachbarn nach Charakter, von vorn und von hinten](docs/bilder/nachbarn.png)
@@ -285,6 +286,7 @@ eine eigene Stadt an.
 | `/pfote fest` | alle | Die Feste im Jahr und welches gerade läuft |
 | `/pfote geburtstag TT.MM.` | alle | Deinen Geburtstag eintragen (einmal; ohne Datum: zeigt ihn) |
 | `/pfote katalog` | alle | Dein Möbelkatalog: alles nachbestellen, was du schon kennst |
+| `/pfote tagebuch` | alle | Dein Tagebuch aufschlagen (ist es weg, gibt es ein neues) |
 | `/pfote stadt mappe` · `projekte` · `charta` · `bericht` · `bauwerke` | alle | Stadtmappe, Baukatalog, Stadt-Charta, Stadtbericht oder die fertigen Bauwerke der Stadt, in der du stehst (sonst deiner) |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
@@ -359,8 +361,9 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   und Umzüge der Nachbarn, Abschiedsbriefe und Postkarten, die Baupläne der Lindengasse, wer dort wann
   da ist, Honig und Wilmas Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe),
   Porträts, Elios Karte, Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn,
-  Inseltiere, Aufgaben), die Haus-Bewertung samt Wegen durch die Zimmer und der Abgleich der Dateien
-  bei Updates (313 Tests). Wie die 15 Bauwerke, die
+  Inseltiere, Aufgaben), die Haus-Bewertung samt Wegen durch die Zimmer, das Tagebuch (Kapitel und
+  Seiten) und der Abgleich der Dateien
+  bei Updates (323 Tests). Wie die 15 Bauwerke, die
   70 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
@@ -396,6 +399,11 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   ohne Barriere hinweg. Ist ein Zimmer ganz zugestellt, lassen sie es aus; ohne Weg in ein anderes
   Zimmer springen sie hinüber wie auf der Leiter. Ein Besuch überdauert keinen Neustart und endet,
   wenn die Stadt einschläft (niemand mehr da); die Einladung für den Tag ist dann verbraucht.
+- Tagebuch: Was vor Version 1.0 passiert ist, steht nicht als Eintrag darin. Für die Kapitel zählen
+  Sammlung, Rekorde, Freundschaften, Möbelkatalog und Ballonfahrten aber rückwirkend, Feste und Briefe
+  erst ab 1.0. Ins Buch passen 50 Seiten; werden es mehr, stehen die neuesten Einträge darin (der
+  Spielstand merkt sich 250). Auf Bedrock wird das Buch frisch beschrieben, sobald man es in die Hand
+  nimmt; mit Bedrock-Spielern ist das noch nicht ausprobiert.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

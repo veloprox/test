@@ -5,6 +5,8 @@ import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
+import dev.pfotenhain.tagebuch.Erlebnis;
+import dev.pfotenhain.tagebuch.Notiz;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -18,6 +20,7 @@ public final class Fang {
     private final SpielstandService staende;
     private final DialogEngine dialogs;
     private BiConsumer<Player, Kreatur> danach = (p, k) -> { };
+    private Notiz tagebuch = Notiz.KEINE;
 
     public Fang(SpielstandService staende, DialogEngine dialogs) {
         this.staende = staende;
@@ -31,12 +34,22 @@ public final class Fang {
         boolean rekord = cm > 0 && s.rekord(k.id(), cm);
         List<Dialog.Page> seiten = new ArrayList<>(seiten(k, cm, neu, rekord));
         dialogs.startInline(p, new Dialog("fang." + k.id(), "", seiten, null, List.of()), "Gefangen!", Map.of());
+        if (neu) {
+            tagebuch.erlebt(p, Erlebnis.FANG, "Zum ersten Mal " + k.mitArtikelAkk() + " gefangen" + (cm > 0 ? " (" + cm + " cm)" : "") + ".");
+        } else if (rekord) {
+            tagebuch.erlebt(p, Erlebnis.REKORD, "Neuer Rekord: " + k.name() + " mit " + cm + " cm.");
+        }
         danach.accept(p, k);
     }
 
     /** Wird nach jedem Fisch und Insekt gerufen (z. B. für die Aufgabe auf der Wolkeninsel). */
     public void danach(BiConsumer<Player, Kreatur> danach) {
         this.danach = danach == null ? (p, k) -> { } : danach;
+    }
+
+    /** Neue Arten und Rekorde kommen ins Tagebuch. */
+    public void tagebuch(Notiz tagebuch) {
+        this.tagebuch = tagebuch == null ? Notiz.KEINE : tagebuch;
     }
 
     /** Die Seiten der Fang-Meldung (öffentlich für die Inhaltstests). */

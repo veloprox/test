@@ -12,6 +12,8 @@ import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.tagebuch.Erlebnis;
+import dev.pfotenhain.tagebuch.Notiz;
 import dev.pfotenhain.wirtschaft.Eicheln;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import net.kyori.adventure.text.Component;
@@ -110,6 +112,9 @@ public final class PostService implements Listener, Runnable {
     private final StadtService staedte;
     private final BewohnerKatalog katalog;
     private final Geldbeutel beutel;
+    private Notiz tagebuch = Notiz.KEINE;
+    /** Bücher, die Otto nicht als Brief nimmt (das Tagebuch). */
+    private java.util.function.Predicate<ItemStack> keinBrief = st -> false;
     private final DialogEngine dialogs;
     private final ItemFactory items;
     private final Supplier<ZonedDateTime> uhr;
@@ -396,6 +401,16 @@ public final class PostService implements Listener, Runnable {
         aufstellen(s);
         Player besitzer = Bukkit.getPlayer(s.besitzer());
         if (besitzer != null) kerze(s, !fach(s.besitzer()).angekommen(jetzt()).isEmpty());
+    }
+
+    /** Was hier passiert, kommt ins Tagebuch. */
+    public void tagebuch(Notiz tagebuch) {
+        this.tagebuch = tagebuch == null ? Notiz.KEINE : tagebuch;
+    }
+
+    /** Bücher, die man nicht verschicken kann (das Tagebuch bleibt bei seiner Gründer:in). */
+    public void keinBrief(java.util.function.Predicate<ItemStack> keinBrief) {
+        this.keinBrief = keinBrief == null ? st -> false : keinBrief;
     }
 
     /**
@@ -866,6 +881,10 @@ public final class PostService implements Listener, Runnable {
 
     private void schreiben(Player p) {
         PlayerInventory inv = p.getInventory();
+        if (keinBrief.test(inv.getItemInMainHand())) {
+            dialogs.redirect(p, "otto.schreiben.tagebuch");
+            return;
+        }
         Entwurf e = entwurf(inv.getItemInMainHand(), inv.getHeldItemSlot());
         if (e == null) {
             dialogs.redirect(p, "otto.schreiben.keinbuch");
@@ -1064,6 +1083,7 @@ public final class PostService implements Listener, Runnable {
         }
         p.sendMessage(Component.text("✉ ", POST).append(Component.text("Abgeschickt! ", POST))
                 .append(Component.text(nachricht, GRAU)));
+        tagebuch.erlebt(p, Erlebnis.BRIEF, "Einen Brief an " + e.an.name() + " geschrieben.");
         beutel.klang(p, "jingle.brief");
         return true;
     }

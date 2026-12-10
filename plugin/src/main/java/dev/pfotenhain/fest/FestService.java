@@ -5,6 +5,8 @@ import dev.pfotenhain.npc.NpcService;
 import dev.pfotenhain.post.PostService;
 import dev.pfotenhain.spieler.PlayerPrefs;
 import dev.pfotenhain.spieler.SpielstandService;
+import dev.pfotenhain.tagebuch.Erlebnis;
+import dev.pfotenhain.tagebuch.Notiz;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import dev.pfotenhain.zeit.Moment;
 import dev.pfotenhain.zeit.TimeService;
@@ -61,6 +63,7 @@ public final class FestService implements Runnable {
     private final PlayerPrefs prefs;
     private final NpcService npcs;
     private final Geldbeutel beutel;
+    private Notiz tagebuch = Notiz.KEINE;
     private final Predicate<World> pfotenhainWelt;
     private final Predicate<Player> drinnen;
     private final Predicate<Player> imDialog;
@@ -90,6 +93,11 @@ public final class FestService implements Runnable {
         ConfigurationSection c = plugin.getConfig().getConfigurationSection("feste");
         this.aktiv = c == null || c.getBoolean("aktiv", true);
         this.feuerwerk = c == null || c.getBoolean("feuerwerk", true);
+    }
+
+    /** Was hier passiert, kommt ins Tagebuch. */
+    public void tagebuch(Notiz tagebuch) {
+        this.tagebuch = tagebuch == null ? Notiz.KEINE : tagebuch;
     }
 
     public Festkalender kalender() {
@@ -174,6 +182,7 @@ public final class FestService implements Runnable {
         p.sendMessage(Component.text("✿ " + f.name() + (f.text().isBlank() ? "" : ": "), FEST)
                 .append(Component.text(f.text(), SANFT)));
         beutel.klang(p, "jingle.erfolg");
+        if (!test) tagebuch.erlebt(p, Erlebnis.FEST, "„" + f.name() + "“ mitgefeiert.");
     }
 
     private void geburtstag(Player p, LocalDate heute) {
@@ -187,6 +196,7 @@ public final class FestService implements Runnable {
         p.sendMessage(Component.text("✿ Alles Gute zum Geburtstag, " + p.getName() + "! ", FEST)
                 .append(Component.text("Heute wird im ganzen Dorf an dich gedacht. Schau mal in deinen Briefkasten.", SANFT)));
         beutel.klang(p, "jingle.geburtstag");
+        tagebuch.erlebt(p, Erlebnis.GEBURTSTAG, "Heute hatte ich Geburtstag! Das ganze Dorf hat an mich gedacht.");
         if (pfotenhainWelt.test(p.getWorld())) {
             p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 1.2, 0), 30, 0.8, 0.8, 0.8, 0);
         }

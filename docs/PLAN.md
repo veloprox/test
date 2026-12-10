@@ -615,8 +615,8 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Erinnerungen, Lieblingswörter zum Beibringen, Umzüge mit Zustimmung, Abschiedsbrief und Postkarte)
 > und Version 0.9 (die Lindengasse mit Wilmas Imkerei, Zaras Schatzkarten, Sashas Atelier und Elios
 > Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt. Jetzt entsteht Version 1.0: Die Wolkeninsel
-> mit Greta, die Möbelsets Hobbyzimmer und Flohmarkt und 16 neue Nachbarn (zusammen 40) stehen schon,
-> es folgen die Haus-Bewertung, das Tagebuch, Wettbewerbe und der Muster-Designer.
+> mit Greta, die Möbelsets Hobbyzimmer und Flohmarkt, 16 neue Nachbarn (zusammen 40), Hausbesuche mit
+> Haus-Bewertung und das Tagebuch stehen schon, es folgen Wettbewerbe und der Muster-Designer.
 
 ### Der Weg zu 1.0
 
@@ -710,6 +710,11 @@ So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
 3. **Tagebuch.** Ein Buch, das jede Gründer:in bekommt und das sich selbst schreibt: erste Fänge,
    Rekorde, Feste, Freundschaften, Ballonfahrten. Kapitel wie „Angelglück“ oder „Gute Nachbarschaft“
    schalten sich frei, wenn man genug erlebt hat. Lesbar als echtes Buch, auch auf Bedrock.
+   - **Stand:** Umgesetzt. Neue Arten, Rekorde, Einzüge, Freundschaften, Hausbesuche, Ballonfahrten,
+     Feste, Geburtstage und Briefe kommen als Einträge hinein; zwölf Kapitel schlagen sich auf, frühere
+     Erfolge zählen mit. Das Buch hat Titel, Inhaltsverzeichnis mit Fortschritt, eine Seite je Kapitel
+     und die Einträge nach Tagen (siehe [STADT.md](STADT.md#das-tagebuch-version-10)). Statt
+     Advancements ist es ein signiertes Buch, weil das auf beiden Plattformen gleich aussieht.
 4. **Wettbewerbe.** Im Herbst der **Riesenkürbis**: Samen bei Wilma, täglich gießen, am Wiegetag in
    der Lindengasse wiegen, Plätze mit Preisen und Briefen. Im Sommer die **Glühwürmchen-Nacht**: Alle
    lassen gefangene Glühwürmchen an der alten Linde frei, und mit jedem Zwischenziel leuchtet die Gasse

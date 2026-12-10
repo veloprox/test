@@ -202,6 +202,12 @@ otto.schreiben.keinbuch:
     - "Krr? Ich sehe gar keinen Brief! Halt ein Buch mit Feder in der Hand, in dem schon etwas steht. Briefpapier gibt's bei mir."
   danach: otto.fragen.noch
 
+otto.schreiben.tagebuch:
+  sprecher: otto
+  seiten:
+    - "Krr! Das ist doch dein Tagebuch! Das behältst du mal schön selbst. Für einen Brief nimm ein Buch mit Feder, Briefpapier gibt's bei mir."
+  danach: otto.fragen.noch
+
 otto.schreiben.zulang:
   sprecher: otto
   seiten:

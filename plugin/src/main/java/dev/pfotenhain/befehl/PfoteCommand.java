@@ -759,6 +759,11 @@ public final class PfoteCommand {
             return 1;
         }).orElse(0)));
 
+        root.then(Commands.literal("tagebuch").executes(ctx -> player(ctx).map(p -> {
+            plugin.tagebuch().oeffnen(p);
+            return 1;
+        }).orElse(0)));
+
         root.then(Commands.literal("katalog").executes(ctx -> player(ctx).map(p -> {
             plugin.moebelMenue().oeffnen(p);
             return 1;

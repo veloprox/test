@@ -12,6 +12,8 @@ import dev.pfotenhain.post.PostService;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.tagebuch.Erlebnis;
+import dev.pfotenhain.tagebuch.Notiz;
 import dev.pfotenhain.wirtschaft.Eicheln;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import net.kyori.adventure.bossbar.BossBar;
@@ -91,6 +93,7 @@ public final class WolkeninselService implements Listener, Runnable {
     private final NpcService npcs;
     private final DialogEngine dialogs;
     private final Geldbeutel beutel;
+    private Notiz tagebuch = Notiz.KEINE;
     private final SpielstandService staende;
     private final ItemFactory items;
     private final MoebelKatalog katalog;
@@ -193,6 +196,11 @@ public final class WolkeninselService implements Listener, Runnable {
     @FunctionalInterface
     public interface Sprecher {
         void sprich(Player p, String dialogId, Map<String, String> vars);
+    }
+
+    /** Was hier passiert, kommt ins Tagebuch. */
+    public void tagebuch(Notiz tagebuch) {
+        this.tagebuch = tagebuch == null ? Notiz.KEINE : tagebuch;
     }
 
     public void sprich(Sprecher sprich) {
@@ -460,6 +468,7 @@ public final class WolkeninselService implements Listener, Runnable {
             st.notiz(HEUTE, String.valueOf(heuteGeflogen(st) + 1));
             st.notiz(TAG, tag);
             st.notiz(FAHRTEN, String.valueOf(st.notizZahl(FAHRTEN) + 1));
+            tagebuch.erlebt(p, Erlebnis.BALLON, "Mit Greta im Ballon zur Wolkeninsel geflogen.");
             p.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 40, 1, false, false, false));
             p.showTitle(Title.title(Component.text("Ab in die Wolken!", AKZENT), Component.text("Greta heizt den Brenner an …", SANFT),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(1800), Duration.ofMillis(500))));
