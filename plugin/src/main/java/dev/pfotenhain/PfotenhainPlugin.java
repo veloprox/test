@@ -52,6 +52,8 @@ import dev.pfotenhain.gasse.LindengasseService;
 import dev.pfotenhain.imkerei.ImkereiService;
 import dev.pfotenhain.insel.WolkeninselGenerator;
 import dev.pfotenhain.insel.WolkeninselService;
+import dev.pfotenhain.melden.MeldeService;
+import dev.pfotenhain.melden.Meldungen;
 import dev.pfotenhain.muster.MusterRahmen;
 import dev.pfotenhain.muster.MusterService;
 import dev.pfotenhain.pack.ResourcePackService;
@@ -192,6 +194,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private TagebuchService tagebuch;
     private WettbewerbService wettbewerbe;
     private MusterService muster;
+    private MeldeService melden;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
@@ -434,11 +437,15 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         muster = new MusterService(this, new MusterService.Einstellungen(getConfig().getBoolean("muster.aktiv", true),
                 getConfig().getInt("muster.hoechstens", 12), getConfig().getInt("muster.code-minuten", 60),
                 getConfig().getLong("muster.druckpreis", 100)), web, items, dialogs, geldbeutel, post, config.zone());
+        // Melden: Spieler und Muster beim Team melden, Übersicht für Admins
+        melden = new MeldeService(this, getConfig().getBoolean("melden.aktiv", true),
+                new Meldungen(new java.io.File(getDataFolder(), "meldungen.yml"), getLogger()), items, geldbeutel, post,
+                muster, config.zone());
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
                 new StadtSchutz(staedte, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b)),
-                gasse, schatz, cafe, insel, tagebuch, wettbewerbe, new MusterRahmen(this),
+                gasse, schatz, cafe, insel, tagebuch, wettbewerbe, new MusterRahmen(this), melden,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 
@@ -471,6 +478,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         schatz.start();
         atelier.start();
         muster.start();
+        melden.start();
         cafe.start();
         if (sitzen) {
             registrieren(sitze);
@@ -514,6 +522,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (post != null) post.stop();
         if (feste != null) feste.stop();
         if (wettbewerbe != null) wettbewerbe.stop();
+        if (melden != null) melden.stop();
         if (muster != null) muster.stop();
         if (web != null) web.stop();
         if (staende != null) staende.saveAll();
@@ -1192,6 +1201,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public MusterService muster() {
         return muster;
+    }
+
+    public MeldeService melden() {
+        return melden;
     }
 
     public TagebuchService tagebuch() {

@@ -842,6 +842,43 @@ public final class PfoteCommand {
                 .then(musterEntscheidung("entfernen", "ist entfernt, alle Karten davon sind jetzt leer.",
                         "gibt es nicht.", (id, von) -> plugin.muster().entfernen(id, von))));
 
+        root.then(Commands.literal("melden")
+                .executes(ctx -> player(ctx).map(p -> {
+                    plugin.melden().menue(p, 0);
+                    return 1;
+                }).orElse(0))
+                .then(Commands.argument("spieler", StringArgumentType.word())
+                        .suggests((c, b) -> suggest(b, Bukkit.getOnlinePlayers().stream().map(Player::getName).toList()))
+                        .executes(ctx -> player(ctx).map(p -> {
+                            plugin.melden().melden(p, StringArgumentType.getString(ctx, "spieler"), "");
+                            return 1;
+                        }).orElse(0))
+                        .then(Commands.argument("was", StringArgumentType.greedyString()).executes(ctx -> player(ctx).map(p -> {
+                            plugin.melden().melden(p, StringArgumentType.getString(ctx, "spieler"),
+                                    StringArgumentType.getString(ctx, "was"));
+                            return 1;
+                        }).orElse(0)))));
+
+        root.then(Commands.literal("meldungen").requires(PfoteCommand::admin)
+                .executes(ctx -> {
+                    CommandSender s = ctx.getSource().getSender();
+                    if (s instanceof Player p) plugin.melden().uebersicht(p, false, 0);
+                    else plugin.melden().liste(s);
+                    return 1;
+                })
+                .then(Commands.literal("liste").executes(ctx -> {
+                    plugin.melden().liste(ctx.getSource().getSender());
+                    return 1;
+                }))
+                .then(Commands.literal("erledigt").then(Commands.argument("nummer", IntegerArgumentType.integer(1)).executes(ctx -> {
+                    CommandSender s = ctx.getSource().getSender();
+                    int id = IntegerArgumentType.getInteger(ctx, "nummer");
+                    boolean ok = plugin.melden().erledigen(id, s.getName());
+                    s.sendMessage(Component.text("Meldung #" + id + (ok ? " ist erledigt. Mira bedankt sich per Brief."
+                            : " gibt es nicht oder ist schon erledigt."), ok ? ACCENT : NamedTextColor.RED));
+                    return ok ? 1 : 0;
+                }))));
+
         root.then(Commands.literal("tagebuch").executes(ctx -> player(ctx).map(p -> {
             plugin.tagebuch().oeffnen(p);
             return 1;

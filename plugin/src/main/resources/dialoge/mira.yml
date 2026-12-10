@@ -113,7 +113,8 @@ mira.machen:
     - "Oh, so vieles! Bau dir ein gemütliches Zuhause, pflanz Blumen {blume} oder angle ein bisschen am Fluss {fisch}"
     - "Oder lern einfach alle kennen! Hier freut sich jeder über Besuch. Besonders, wenn man Kekse mitbringt."
     - "Bei Kiko kaufst du Werkzeug und Möbel, und er kauft dir ab, was du fängst. Juniper hat Blumen und Setzlinge. Alles für ein paar {eichel}!"
-    - "Und Dr. Tamsin sucht Ausstellungsstücke fürs Museum. Nur die Post hat noch zu. Die Pläne hab ich hier irgendwo … irgendwo …"
+    - "Und Dr. Tamsin sucht Ausstellungsstücke fürs Museum. Otto bringt die Post, und über den Fahrplan kommst du in die Lindengasse. Da gibt es noch viel mehr!"
+    - "Und falls dich mal etwas stört: Mit /pfote melden sagst du dem Team Bescheid. Das sieht nur das Team, versprochen."
   danach: mira.fragen.noch
 
 mira.wetter:

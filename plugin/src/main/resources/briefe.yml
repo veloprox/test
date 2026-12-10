@@ -91,6 +91,12 @@ figuren:
         seiten:
           - "Hallo {spieler}!\n\nHeute ist Laternenfest! Sobald es dunkel wird, ziehen alle mit Laternen zum Dorfplatz. Auch in {meine_stadt} treffen sich deine Nachbarn."
           - "Damit du nicht im Dunkeln stehst, liegt eine Laterne bei. Rowan hat mir ein Laternenlied beigebracht. Ich kann leider nur die erste Zeile.\n\nDeine Mira"
+    # Nachdem das Team eine Meldung erledigt hat (/pfote melden)
+    meldung.danke:
+      - titel: "Danke fürs Bescheidsagen"
+        seiten:
+          - "Hallo {spieler},\n\ndanke, dass du dem Team Bescheid gesagt hast. Jemand hat sich deine Meldung angesehen und sich darum gekümmert."
+          - "Pfotenhain soll für alle ein gemütlicher Ort sein. Dass du hinschaust, hilft dabei sehr.\n\nIch hab dir ein Fleißkärtchen in die Akte gelegt. Also, in Gedanken.\n\nDeine Mira"
   juniper:
     fest.kirschbluetenfest:
       - titel: "Kirschblüten"

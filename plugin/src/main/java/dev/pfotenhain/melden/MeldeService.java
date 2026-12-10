@@ -1,0 +1,489 @@
+package dev.pfotenhain.melden;
+
+import dev.pfotenhain.gui.Menue;
+import dev.pfotenhain.item.ItemFactory;
+import dev.pfotenhain.muster.Muster;
+import dev.pfotenhain.muster.MusterService;
+import dev.pfotenhain.post.PostService;
+import dev.pfotenhain.wirtschaft.Geldbeutel;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.World;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemFrame;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.plugin.Plugin;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+/**
+ * Melden: Wer etwas Unschönes sieht, sagt dem Team Bescheid, über eine Person oder ein Muster. Gewählt
+ * wird in Truhen-Menüs (das geht auch auf Bedrock); mit {@code /pfote melden <Name> <was los ist>} geht es
+ * direkt. Admins bekommen einen Hinweis und sehen alles unter {@code /pfote meldungen}. Ist eine Meldung
+ * erledigt, bedankt sich Mira per Brief.
+ */
+public final class MeldeService implements Listener {
+
+    public static final String ADMIN = "pfotenhain.admin";
+    public static final String DANKE = "meldung.danke";
+    private static final int KOEPFE_JE_SEITE = 36;
+    private static final int JE_SEITE = 45;
+    private static final int ZEILE = 34;
+    private static final TextColor AKZENT = TextColor.color(0xE0604A);
+    private static final TextColor SANFT = TextColor.color(0xC9A27E);
+    private static final TextColor GRAU = TextColor.color(0xA89A86);
+    private static final DateTimeFormatter ZEIT = DateTimeFormatter.ofPattern("d. MMMM yyyy, HH:mm", Locale.GERMAN);
+
+    /** Was gemeldet werden soll, bevor der Grund feststeht. Bei Mustern ist {@code wer} die Person, der es gehört. */
+    private record Ziel(Meldung.Art art, UUID wer, String name, int muster, String musterName, String ort) {
+        String kurz() {
+            return art == Meldung.Art.MUSTER ? "„" + musterName + "“" : name;
+        }
+    }
+
+    private final Plugin plugin;
+    private final boolean aktiv;
+    private final Meldungen meldungen;
+    private final ItemFactory items;
+    private final Geldbeutel beutel;
+    private final PostService post;
+    private final MusterService muster;
+    private final ZoneId zone;
+    private final Logger log;
+
+    public MeldeService(Plugin plugin, boolean aktiv, Meldungen meldungen, ItemFactory items, Geldbeutel beutel,
+                        PostService post, MusterService muster, ZoneId zone) {
+        this.plugin = plugin;
+        this.aktiv = aktiv;
+        this.meldungen = meldungen;
+        this.items = items;
+        this.beutel = beutel;
+        this.post = post;
+        this.muster = muster;
+        this.zone = zone;
+        this.log = plugin.getLogger();
+    }
+
+    public void start() {
+        meldungen.laden();
+        if (aktiv) muster.beimMelden((p, mu) -> gruende(p, musterZiel(mu, "")));
+    }
+
+    public void stop() {
+        muster.beimMelden(null);
+    }
+
+    public boolean aktiv() {
+        return aktiv;
+    }
+
+    // ---- Spieler ---------------------------------------------------------------------------------
+
+    /** Das Menü „Melden“: wer gerade da ist, und „Ein Muster“. */
+    public void menue(Player p, int seite) {
+        if (!aus(p)) return;
+        List<Player> andere = Bukkit.getOnlinePlayers().stream().filter(o -> !o.equals(p) && p.canSee(o))
+                .sorted(Comparator.comparing(o -> o.getName().toLowerCase(Locale.ROOT))).map(o -> (Player) o).toList();
+        int seiten = Math.max(1, (andere.size() + KOEPFE_JE_SEITE - 1) / KOEPFE_JE_SEITE);
+        int s = Math.clamp(seite, 0, seiten - 1);
+        Menue m = new Menue(6, Component.text("Melden" + (seiten > 1 ? " (" + (s + 1) + "/" + seiten + ")" : "")));
+        m.set(4, items.icon("melden", Component.text("Beim Team melden", AKZENT), List.of(
+                Component.text("Wen oder was möchtest du melden?", NamedTextColor.WHITE),
+                Component.text("Das sieht nur das Team. Danke,", GRAU),
+                Component.text("dass du auf Pfotenhain achtest!", GRAU))));
+        for (int i = 0; i < KOEPFE_JE_SEITE && s * KOEPFE_JE_SEITE + i < andere.size(); i++) {
+            Player o = andere.get(s * KOEPFE_JE_SEITE + i);
+            m.set(9 + i, kopf(o.getUniqueId(), Component.text(o.getName(), NamedTextColor.WHITE),
+                    List.of(zeile("Klick: melden", GRAU))), ev -> gruende(p, spielerZiel(o.getUniqueId(), o.getName(), p)));
+        }
+        if (andere.isEmpty()) {
+            m.set(22, items.icon("haus", Component.text("Gerade ist niemand sonst da", GRAU), List.of(
+                    Component.text("Mit /pfote melden <Name> <was los ist>", GRAU),
+                    Component.text("geht es auch, wenn jemand offline ist.", GRAU))));
+        }
+        if (s > 0) m.set(45, items.icon("pfeil_links", Component.text("Seite zurück"), List.of()), ev -> menue(p, s - 1));
+        m.set(47, items.icon("muster", Component.text("Ein Muster", Geldbeutel.FARBE), List.of(
+                Component.text("Schau auf den Rahmen oder nimm", GRAU),
+                Component.text("die Karte in die Hand. Sonst", GRAU),
+                Component.text("wählst du es im Musterbuch.", GRAU))), ev -> musterMelden(p));
+        m.set(49, items.icon("knopf_nein", Component.text("Schließen"), List.of()), ev -> p.closeInventory());
+        m.set(51, items.icon("brief", Component.text("Deine offenen Meldungen", Geldbeutel.FARBE), List.of(
+                Component.text(meldungen.offenVon(p.getUniqueId()) + " von " + Meldungen.OFFEN_HOECHSTENS, NamedTextColor.WHITE),
+                Component.text("Ist eine erledigt, schreibt dir Mira.", GRAU))));
+        if (s < seiten - 1) m.set(53, items.icon("pfeil_rechts", Component.text("Weiter"), List.of()), ev -> menue(p, s + 1));
+        beutel.klang(p, "ui.seite");
+        m.oeffnen(p);
+    }
+
+    /** {@code /pfote melden <Name> [was los ist]}: ohne Text geht es zur Auswahl der Gründe. */
+    public void melden(Player p, String name, String text) {
+        if (!aus(p)) return;
+        Player online = Bukkit.getPlayerExact(name);
+        OfflinePlayer o = online != null ? online : Bukkit.getOfflinePlayerIfCached(name);
+        if (o == null || o.getName() == null || (online == null && !o.hasPlayedBefore())) {
+            p.sendMessage(Component.text("Wer ist „" + name + "“? So jemanden kenne ich hier nicht.", NamedTextColor.RED));
+            return;
+        }
+        Ziel z = spielerZiel(o.getUniqueId(), o.getName(), p);
+        if (text == null || text.isBlank()) gruende(p, z);
+        else absenden(p, z, Meldung.Grund.ANDERES, text);
+    }
+
+    private boolean aus(Player p) {
+        if (aktiv) return true;
+        p.sendMessage(Component.text("Melden ist auf diesem Server ausgeschaltet. Sprich das Team direkt an.", NamedTextColor.RED));
+        return false;
+    }
+
+    private Ziel spielerZiel(UUID wer, String name, Player von) {
+        return new Ziel(Meldung.Art.SPIELER, wer, name, -1, "", ort(von.getLocation()));
+    }
+
+    private Ziel musterZiel(Muster mu, String ort) {
+        String name = mu.buch().map(b -> b.fassung().name()).filter(n -> mu.imBuch()).orElse(mu.name());
+        return new Ziel(Meldung.Art.MUSTER, mu.besitzer(), mu.besitzerName(), mu.id(), name, ort);
+    }
+
+    /** Das Muster im Rahmen, auf den man schaut, sonst das in der Hand, sonst die Auswahl im Musterbuch. */
+    private void musterMelden(Player p) {
+        Entity e = p.getTargetEntity(6, false);
+        if (e instanceof ItemFrame f) {
+            Optional<Muster> mu = muster.ausItem(f.getItem());
+            if (mu.isPresent()) {
+                gruende(p, musterZiel(mu.get(), ort(f.getLocation())));
+                return;
+            }
+        }
+        Optional<Muster> inHand = muster.ausItem(p.getInventory().getItemInMainHand());
+        if (inHand.isPresent()) {
+            gruende(p, musterZiel(inHand.get(), ort(p.getLocation())));
+            return;
+        }
+        musterWahl(p, 0);
+    }
+
+    private void musterWahl(Player p, int seite) {
+        List<Muster> liste = muster.buchListe().stream().filter(mu -> !mu.besitzer().equals(p.getUniqueId())).toList();
+        int seiten = Math.max(1, (liste.size() + JE_SEITE - 1) / JE_SEITE);
+        int s = Math.clamp(seite, 0, seiten - 1);
+        Menue m = new Menue(6, Component.text("Welches Muster?" + (seiten > 1 ? " (" + (s + 1) + "/" + seiten + ")" : "")));
+        for (int i = 0; i < JE_SEITE && s * JE_SEITE + i < liste.size(); i++) {
+            Muster mu = liste.get(s * JE_SEITE + i);
+            Ziel z = musterZiel(mu, "");
+            m.set(i, items.icon("muster", Component.text(z.musterName(), Geldbeutel.FARBE), List.of(
+                    Component.text("von " + mu.besitzerName(), GRAU), Component.text("Klick: melden", GRAU))), ev -> gruende(p, z));
+        }
+        if (liste.isEmpty()) {
+            m.set(22, items.icon("musterbuch", Component.text("Im Musterbuch ist nichts zum Melden", GRAU), List.of(
+                    Component.text("Ein Muster im Rahmen meldest du, indem", GRAU),
+                    Component.text("du beim Befehl auf den Rahmen schaust.", GRAU))));
+        }
+        if (s > 0) m.set(45, items.icon("pfeil_links", Component.text("Seite zurück"), List.of()), ev -> musterWahl(p, s - 1));
+        m.set(49, items.icon("pfeil_links", Component.text("Zurück"), List.of()), ev -> menue(p, 0));
+        if (s < seiten - 1) m.set(53, items.icon("pfeil_rechts", Component.text("Weiter"), List.of()), ev -> musterWahl(p, s + 1));
+        beutel.klang(p, "ui.seite");
+        m.oeffnen(p);
+    }
+
+    private void gruende(Player p, Ziel z) {
+        if (z.wer().equals(p.getUniqueId())) {
+            fehler(p, z.art() == Meldung.Art.MUSTER ? "Das ist dein eigenes Muster." : "Dich selbst kannst du nicht melden.");
+            return;
+        }
+        Menue m = new Menue(3, Component.text("Melden: " + z.kurz()));
+        List<Component> lore = new ArrayList<>();
+        if (z.art() == Meldung.Art.MUSTER) lore.add(Component.text("Muster von " + z.name(), GRAU));
+        lore.add(Component.text("Was ist los?", NamedTextColor.WHITE));
+        m.set(4, z.art() == Meldung.Art.MUSTER
+                ? items.icon("muster", Component.text(z.kurz(), Geldbeutel.FARBE), lore)
+                : kopf(z.wer(), Component.text(z.name(), NamedTextColor.WHITE), lore));
+        List<Meldung.Grund> gruende = Meldung.Grund.fuer(z.art());
+        for (int i = 0; i < gruende.size(); i++) {
+            Meldung.Grund g = gruende.get(i);
+            m.set(10 + 2 * i, items.icon("melden", Component.text(g.text(), NamedTextColor.WHITE),
+                    List.of(Component.text("Klick: abschicken", GRAU))), ev -> absenden(p, z, g, ""));
+        }
+        m.set(22, items.icon("knopf_nein", Component.text("Doch nicht"), List.of()), ev -> p.closeInventory());
+        beutel.klang(p, "ui.auswahl");
+        m.oeffnen(p);
+    }
+
+    private void absenden(Player p, Ziel z, Meldung.Grund grund, String text) {
+        p.closeInventory();
+        switch (meldungen.pruefen(p.getUniqueId(), z.art(), z.wer(), z.muster())) {
+            case SELBST -> fehler(p, z.art() == Meldung.Art.MUSTER ? "Das ist dein eigenes Muster." : "Dich selbst kannst du nicht melden.");
+            case DOPPELT -> fehler(p, "Das hast du schon gemeldet. Das Team schaut es sich an.");
+            case ZU_VIELE -> fehler(p, "Du hast schon " + Meldungen.OFFEN_HOECHSTENS
+                    + " offene Meldungen. Warte, bis das Team sie angesehen hat.");
+            case OK -> {
+                Meldung m = meldungen.melden(p.getUniqueId(), p.getName(), z.art(), z.wer(), z.name(), z.muster(),
+                        z.musterName(), grund, text, z.ort(), Instant.now());
+                meldungen.speichern();
+                beutel.klang(p, "ui.kaufen");
+                p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
+                        "Danke! Deine Meldung ist beim Team. Wenn sie erledigt ist, schreibt dir Mira.", SANFT)));
+                log.info("Meldung #" + m.id() + ": " + m.vonName() + " meldet " + m.worum() + " (" + m.grund().text()
+                        + (m.text().isEmpty() ? "" : ": " + m.text()) + ").");
+                Component hinweis = Component.text("✿ Neue Meldung #" + m.id() + ": ", AKZENT)
+                        .append(Component.text(m.vonName() + " meldet " + m.worum() + " (" + m.grund().text() + "). ", SANFT))
+                        .append(ansehen());
+                for (Player a : Bukkit.getOnlinePlayers()) {
+                    if (a.hasPermission(ADMIN)) a.sendMessage(hinweis);
+                }
+            }
+        }
+    }
+
+    private void fehler(Player p, String text) {
+        p.closeInventory();
+        beutel.klang(p, "ui.fehler");
+        beutel.toast(p, text);
+    }
+
+    // ---- Team ------------------------------------------------------------------------------------
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        if (!p.hasPermission(ADMIN)) return;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            int n = meldungen.offen().size();
+            if (n == 0 || !p.isOnline()) return;
+            p.sendMessage(Component.text("✿ " + (n == 1 ? "Eine offene Meldung. " : n + " offene Meldungen. "), AKZENT)
+                    .append(ansehen()));
+        }, 60L);
+    }
+
+    private static Component ansehen() {
+        return Component.text("[ansehen]", AKZENT, TextDecoration.UNDERLINED)
+                .clickEvent(ClickEvent.runCommand("/pfote meldungen"))
+                .hoverEvent(HoverEvent.showText(Component.text("/pfote meldungen")));
+    }
+
+    /** Die Übersicht für Admins: offene Meldungen (neueste zuerst) oder die zuletzt erledigten. */
+    public void uebersicht(Player a, boolean erledigte, int seite) {
+        List<Meldung> liste = erledigte ? meldungen.erledigte() : meldungen.offen();
+        int seiten = Math.max(1, (liste.size() + JE_SEITE - 1) / JE_SEITE);
+        int s = Math.clamp(seite, 0, seiten - 1);
+        Menue m = new Menue(6, Component.text((erledigte ? "Erledigte Meldungen" : "Offene Meldungen")
+                + (seiten > 1 ? " (" + (s + 1) + "/" + seiten + ")" : "")));
+        for (int i = 0; i < JE_SEITE && s * JE_SEITE + i < liste.size(); i++) {
+            Meldung mel = liste.get(s * JE_SEITE + i);
+            m.set(i, symbol(mel, true), ev -> optionen(a, mel));
+        }
+        if (liste.isEmpty()) {
+            m.set(22, items.icon("knopf_ok", Component.text(erledigte ? "Noch nichts erledigt" : "Alles ruhig", Geldbeutel.FARBE),
+                    List.of(Component.text(erledigte ? "Hier stehen später die erledigten." : "Keine offenen Meldungen.", GRAU))));
+        }
+        if (s > 0) m.set(45, items.icon("pfeil_links", Component.text("Seite zurück"), List.of()), ev -> uebersicht(a, erledigte, s - 1));
+        m.set(48, items.icon(erledigte ? "melden" : "knopf_ok", Component.text(erledigte ? "Offene ansehen" : "Erledigte ansehen",
+                Geldbeutel.FARBE), List.of(Component.text(erledigte ? meldungen.offen().size() + " offen"
+                : "Die letzten " + Meldungen.ERLEDIGTE_BEHALTEN + " bleiben gespeichert.", GRAU))), ev -> uebersicht(a, !erledigte, 0));
+        m.set(50, items.icon("knopf_nein", Component.text("Schließen"), List.of()), ev -> a.closeInventory());
+        if (s < seiten - 1) m.set(53, items.icon("pfeil_rechts", Component.text("Weiter"), List.of()), ev -> uebersicht(a, erledigte, s + 1));
+        beutel.klang(a, "ui.seite");
+        m.oeffnen(a);
+    }
+
+    private void optionen(Player a, Meldung mel) {
+        Menue m = new Menue(3, Component.text("Meldung #" + mel.id()));
+        m.set(4, symbol(mel, false));
+        Optional<Location> ort = ort(mel.ort());
+        if (ort.isPresent()) {
+            m.set(10, items.icon("fahrkarte", Component.text("Hinreisen", Geldbeutel.FARBE), List.of(
+                    Component.text("Dorthin, wo gemeldet wurde:", GRAU), Component.text(mel.ort(), GRAU))), ev -> {
+                a.closeInventory();
+                a.teleport(ort.get());
+            });
+        }
+        if (mel.art() == Meldung.Art.SPIELER) {
+            Player ziel = Bukkit.getPlayer(mel.ziel());
+            if (ziel != null) {
+                m.set(11, kopf(mel.ziel(), Component.text("Zu " + ziel.getName() + " reisen", Geldbeutel.FARBE),
+                        List.of(zeile("Gerade online.", GRAU))), ev -> {
+                    a.closeInventory();
+                    if (ziel.isOnline()) a.teleport(ziel);
+                });
+            }
+        } else if (muster.muster(mel.muster()).isPresent()) {
+            m.set(11, items.icon("muster", Component.text("Vorschau-Karte", Geldbeutel.FARBE), List.of(
+                    Component.text("Eine Karte ins Inventar, zum Ansehen.", GRAU))), ev -> muster.vorschau(mel.muster())
+                    .ifPresent(karte -> a.getInventory().addItem(karte).values()
+                            .forEach(rest -> a.getWorld().dropItemNaturally(a.getLocation(), rest))));
+            m.set(12, items.icon("knopf_nein", Component.text("Muster entfernen", NamedTextColor.RED), List.of(
+                    Component.text("Löscht es ganz, auch im Musterbuch.", GRAU),
+                    Component.text("Alle Karten davon werden leer.", GRAU),
+                    Component.text("Fragt noch einmal nach.", GRAU))), ev -> entfernenFragen(a, mel));
+        } else {
+            m.set(11, items.icon("unbekannt", Component.text("Das Muster gibt es nicht mehr", GRAU), List.of()));
+        }
+        if (mel.offen()) {
+            m.set(16, items.icon("knopf_ok", Component.text("Erledigt", NamedTextColor.GREEN), List.of(
+                    Component.text("Mira bedankt sich per Brief", GRAU),
+                    Component.text("bei " + mel.vonName() + ".", GRAU))), ev -> {
+                erledigen(mel, a.getName());
+                uebersicht(a, false, 0);
+            });
+        }
+        m.set(22, items.icon("pfeil_links", Component.text("Zurück"), List.of()), ev -> uebersicht(a, !mel.offen(), 0));
+        beutel.klang(a, "ui.auswahl");
+        m.oeffnen(a);
+    }
+
+    private void entfernenFragen(Player a, Meldung mel) {
+        Menue m = new Menue(3, Component.text("Muster „" + mel.musterName() + "“ entfernen?"));
+        m.set(4, symbol(mel, false));
+        m.set(11, items.icon("knopf_ok", Component.text("Ja, entfernen", NamedTextColor.RED), List.of(
+                Component.text("Sasha schreibt " + mel.zielName() + " einen Brief.", GRAU),
+                Component.text("Alle Meldungen dazu sind dann erledigt.", GRAU))), ev -> {
+            if (muster.entfernen(mel.muster(), a.getName())) {
+                for (Meldung andere : meldungen.offenZuMuster(mel.muster())) erledigen(andere, a.getName());
+                a.sendMessage(Component.text("✿ Muster #" + mel.muster() + " ist entfernt.", AKZENT));
+            }
+            uebersicht(a, false, 0);
+        });
+        m.set(15, items.icon("knopf_nein", Component.text("Lieber nicht"), List.of()), ev -> optionen(a, mel));
+        beutel.klang(a, "ui.auswahl");
+        m.oeffnen(a);
+    }
+
+    /** Für die Konsole: offene Meldungen als Text. */
+    public void liste(CommandSender s) {
+        List<Meldung> offen = meldungen.offen();
+        s.sendMessage(Component.text("✿ " + offen.size() + " offene Meldungen.", AKZENT));
+        for (Meldung m : offen) {
+            s.sendMessage(Component.text("  #" + m.id() + " " + ZEIT.format(m.zeit().atZone(zone)) + ": " + m.vonName()
+                    + " meldet " + m.worum() + " (" + m.grund().text() + (m.text().isEmpty() ? "" : ": " + m.text()) + ")"
+                    + (m.ort().isEmpty() ? "" : " bei " + m.ort()), NamedTextColor.WHITE));
+        }
+        if (!offen.isEmpty()) s.sendMessage(Component.text("  Erledigen: /pfote meldungen erledigt <Nummer>", GRAU));
+    }
+
+    /** @return false, wenn es die Meldung nicht gibt oder sie schon erledigt ist */
+    public boolean erledigen(int id, String von) {
+        Optional<Meldung> m = meldungen.meldung(id);
+        return m.isPresent() && erledigen(m.get(), von);
+    }
+
+    private boolean erledigen(Meldung mel, String von) {
+        if (!meldungen.erledigen(mel.id(), von, Instant.now())) return false;
+        meldungen.speichern();
+        log.info("Meldung #" + mel.id() + " erledigt (" + von + ").");
+        boolean brief = post.figurBrief(mel.von(), mel.vonName(), "mira", DANKE, Map.of());
+        Player p = Bukkit.getPlayer(mel.von());
+        if (!brief && p != null) {
+            p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
+                    "Danke für deine Meldung! Das Team hat sie sich angesehen.", SANFT)));
+        }
+        return true;
+    }
+
+    // ---- Bausteine -------------------------------------------------------------------------------
+
+    private ItemStack symbol(Meldung mel, boolean klick) {
+        List<Component> lore = new ArrayList<>();
+        lore.add(zeile(ZEIT.format(mel.zeit().atZone(zone)), GRAU));
+        lore.add(zeile("gemeldet von " + mel.vonName(), NamedTextColor.WHITE));
+        if (mel.art() == Meldung.Art.MUSTER) lore.add(zeile("Muster #" + mel.muster() + " von " + mel.zielName(), GRAU));
+        lore.add(zeile(mel.grund().text(), Geldbeutel.FARBE));
+        for (String z : umbrechen(mel.text().isEmpty() ? "" : "„" + mel.text() + "“", ZEILE)) lore.add(zeile(z, NamedTextColor.WHITE));
+        if (!mel.ort().isEmpty()) lore.add(zeile("Ort: " + mel.ort(), GRAU));
+        mel.erledigt().ifPresent(t -> lore.add(zeile("Erledigt von " + mel.erledigtVon() + ", "
+                + ZEIT.format(t.atZone(zone)), NamedTextColor.GREEN)));
+        if (klick) lore.add(zeile("Klick: Optionen", Geldbeutel.FARBE));
+        Component name = Component.text("#" + mel.id() + " " + (mel.art() == Meldung.Art.MUSTER ? "„" + mel.musterName() + "“"
+                : mel.zielName()), mel.offen() ? AKZENT : GRAU);
+        return mel.art() == Meldung.Art.MUSTER ? items.icon("muster", name, lore) : kopf(mel.ziel(), name, lore);
+    }
+
+    private static ItemStack kopf(UUID wer, Component name, List<Component> lore) {
+        ItemStack kopf = new ItemStack(Material.PLAYER_HEAD);
+        kopf.editMeta(SkullMeta.class, m -> {
+            m.setOwningPlayer(Bukkit.getOfflinePlayer(wer));
+            m.displayName(name.decoration(TextDecoration.ITALIC, false));
+            m.lore(lore.stream().map(c -> c.decoration(TextDecoration.ITALIC, false)).toList());
+        });
+        return kopf;
+    }
+
+    private static Component zeile(String text, TextColor farbe) {
+        return Component.text(text, farbe).decoration(TextDecoration.ITALIC, false);
+    }
+
+    /** Ein Ort als „welt x y z“ (ganze Blöcke). */
+    static String ort(Location l) {
+        return l.getWorld() == null ? "" : l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ();
+    }
+
+    /** Liest „welt x y z“ (der Weltname darf Leerzeichen haben); leer, wenn die Welt nicht geladen ist. */
+    static Optional<Location> ort(String text) {
+        Optional<String[]> teile = ortTeile(text);
+        if (teile.isEmpty()) return Optional.empty();
+        World w = Bukkit.getWorld(teile.get()[0]);
+        if (w == null) return Optional.empty();
+        return Optional.of(new Location(w, Integer.parseInt(teile.get()[1]) + 0.5, Integer.parseInt(teile.get()[2]),
+                Integer.parseInt(teile.get()[3]) + 0.5));
+    }
+
+    /** „welt x y z“ zerlegt in Welt, x, y, z; leer, wenn es so nicht aussieht. */
+    static Optional<String[]> ortTeile(String text) {
+        if (text == null) return Optional.empty();
+        String[] t = text.strip().split(" ");
+        if (t.length < 4) return Optional.empty();
+        for (int i = t.length - 3; i < t.length; i++) {
+            if (!t[i].matches("-?\\d{1,8}")) return Optional.empty();
+        }
+        String welt = String.join(" ", java.util.Arrays.copyOf(t, t.length - 3));
+        return welt.isBlank() ? Optional.empty() : Optional.of(new String[]{welt, t[t.length - 3], t[t.length - 2], t[t.length - 1]});
+    }
+
+    /** Bricht Text an Leerzeichen in Zeilen von höchstens {@code breite} Zeichen um (lange Wörter werden geteilt). */
+    static List<String> umbrechen(String text, int breite) {
+        List<String> zeilen = new ArrayList<>();
+        if (text == null || text.isBlank()) return zeilen;
+        StringBuilder z = new StringBuilder();
+        for (String wort : text.strip().split("\\s+")) {
+            while (wort.length() > breite) {
+                if (!z.isEmpty()) {
+                    zeilen.add(z.toString());
+                    z.setLength(0);
+                }
+                zeilen.add(wort.substring(0, breite));
+                wort = wort.substring(breite);
+            }
+            if (z.isEmpty()) z.append(wort);
+            else if (z.length() + 1 + wort.length() <= breite) z.append(' ').append(wort);
+            else {
+                zeilen.add(z.toString());
+                z.setLength(0);
+                z.append(wort);
+            }
+        }
+        if (!z.isEmpty()) zeilen.add(z.toString());
+        return zeilen;
+    }
+}

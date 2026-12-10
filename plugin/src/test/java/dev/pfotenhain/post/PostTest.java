@@ -183,7 +183,8 @@ class PostTest {
                 assertTrue((f.titel() + String.join(" ", f.seiten())).contains("{neue_stadt}"), c + ": Postkarte ohne {neue_stadt}");
             }
         }
-        for (String anlass : List.of("willkommen", "geburtstag", "fest.neujahr", "fest.laternenfest")) {
+        for (String anlass : List.of("willkommen", "geburtstag", "fest.neujahr", "fest.laternenfest",
+                dev.pfotenhain.melden.MeldeService.DANKE)) {
             assertTrue(v.hatFigur("mira", anlass), "mira." + anlass);
         }
         // Momos Pakete aus dem Möbelkatalog: das Möbel legt das Plugin bei, nicht die Vorlage

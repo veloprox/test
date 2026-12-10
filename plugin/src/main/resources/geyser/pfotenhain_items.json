@@ -1118,6 +1118,17 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:melden",
+        "bedrock_identifier": "pfotenhain:melden",
+        "display_name": "Melden",
+        "bedrock_options": {
+          "icon": "pfotenhain.melden",
+          "allow_offhand": true,
+          "display_handheld": false
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:meteorit",
         "bedrock_identifier": "pfotenhain:meteorit",
         "display_name": "Fast echter Meteorit",

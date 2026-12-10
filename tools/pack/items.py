@@ -1853,6 +1853,22 @@ def draw_gui():
     s.dots([(6, 5), (10, 9)], c("#fbf6ea"))
     out["musterbuch"] = s
 
+    # Melden: ein Fähnchen mit Schwalbenschwanz an einem Holzstab, darauf ein kleines Herz
+    s = Sprite()
+    stab = c("#8a5a34")
+    s.line(4, 2, 4, 15, stab)
+    s.line(3, 15, 5, 15, dark(stab, 0.2))
+    s.set(4, 1, c("#f0b84a"))
+    fahne = c("#e0604a")
+    s.rect(5, 2, 14, 9, fahne)
+    for (x, y) in [(14, 5), (14, 6), (13, 5), (13, 6), (14, 4), (14, 7)]:
+        s.set(x, y, None)
+    s.rect(5, 2, 13, 2, light(fahne, 0.2))
+    s.rect(5, 9, 12, 9, dark(fahne, 0.2))
+    herz = c("#fbf6ea")
+    s.dots([(7, 4), (9, 4), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5), (7, 6), (8, 6), (9, 6), (8, 7)], herz)
+    out["melden"] = s
+
     # Elios Karte: eine Kreidetafel mit einer gezeichneten Tasse
     s = Sprite()
     holz_ = c("#a0703e")

@@ -351,3 +351,5 @@ gui:
     name: Muster
   musterbuch:
     name: Musterbuch
+  melden:
+    name: Melden

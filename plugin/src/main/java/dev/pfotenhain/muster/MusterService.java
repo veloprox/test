@@ -48,6 +48,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -97,6 +98,7 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
     private final Map<Integer, Muster> muster;
     private final Map<Integer, Leinwand> leinwaende = new HashMap<>();
     private final Set<String> gemeldet = new HashSet<>();
+    private BiConsumer<Player, Muster> melden;
     private final NamespacedKey keyMuster;
     private final NamespacedKey keyBuch;
     private int naechste;
@@ -339,21 +341,42 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         m.oeffnen(p);
     }
 
+    /** Was ein Rechtsklick im Musterbuch tut (Melden); null = nichts. */
+    public void beimMelden(BiConsumer<Player, Muster> melden) {
+        this.melden = melden;
+    }
+
+    /** Die Muster im Musterbuch, neueste zuerst. */
+    public List<Muster> buchListe() {
+        return muster.values().stream().filter(Muster::imBuch)
+                .sorted(Comparator.comparing((Muster mu) -> mu.buch.fassung.zeit()).reversed()).toList();
+    }
+
+    /** Das Muster auf einer gedruckten Karte (eigene, aus dem Buch oder Vorschau). */
+    public Optional<Muster> ausItem(ItemStack st) {
+        if (st == null || st.getType() != Material.FILLED_MAP || !st.hasItemMeta()) return Optional.empty();
+        Integer id = st.getItemMeta().getPersistentDataContainer().get(keyMuster, PersistentDataType.INTEGER);
+        return id == null ? Optional.empty() : muster(id);
+    }
+
     /** Das Musterbuch: freigegebene Muster aller, neueste zuerst. */
     public void buch(Player p, int seite) {
-        List<Muster> liste = muster.values().stream().filter(Muster::imBuch)
-                .sorted(Comparator.comparing((Muster mu) -> mu.buch.fassung.zeit()).reversed()).toList();
+        List<Muster> liste = buchListe();
         int seiten = Math.max(1, (liste.size() + JE_SEITE - 1) / JE_SEITE);
         int s = Math.clamp(seite, 0, seiten - 1);
         Menue m = new Menue(6, Component.text("Musterbuch" + (seiten > 1 ? " (" + (s + 1) + "/" + seiten + ")" : "")));
         for (int i = 0; i < JE_SEITE && s * JE_SEITE + i < liste.size(); i++) {
             Muster mu = liste.get(s * JE_SEITE + i);
             Muster.Buch b = mu.buch;
-            m.set(i, items.icon("muster", Component.text(b.fassung.name(), Geldbeutel.FARBE), List.of(
+            List<Component> lore = new ArrayList<>(List.of(
                     Component.text("von " + mu.besitzerName(), GRAU),
                     Component.text(b.drucke + "× gedruckt", GRAU),
-                    Component.text("Klick: drucken für " + Eicheln.text(e.druckpreis()), Geldbeutel.FARBE))),
-                    ev -> drucken(p, mu, true));
+                    Component.text("Klick: drucken für " + Eicheln.text(e.druckpreis()), Geldbeutel.FARBE)));
+            if (melden != null && !mu.besitzer().equals(p.getUniqueId())) lore.add(Component.text("Rechtsklick: melden", GRAU));
+            m.set(i, items.icon("muster", Component.text(b.fassung.name(), Geldbeutel.FARBE), lore), ev -> {
+                if (ev.isRightClick() && melden != null && !mu.besitzer().equals(p.getUniqueId())) melden.accept(p, mu);
+                else drucken(p, mu, true);
+            });
         }
         if (liste.isEmpty()) {
             m.set(22, items.icon("musterbuch", Component.text("Noch leer", GRAU), List.of(

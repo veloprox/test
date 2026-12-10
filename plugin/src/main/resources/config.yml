@@ -234,6 +234,11 @@ muster:
   # So viele Eicheln kostet eine gedruckte Karte (eigenes Muster oder aus dem Musterbuch).
   druckpreis: 100
 
+# Melden: Spieler und Muster beim Team melden (/pfote melden). Admins sehen alles unter /pfote meldungen.
+melden:
+  # false = /pfote melden ist aus (etwa, wenn ein anderes Plugin das übernimmt). Alte Meldungen bleiben.
+  aktiv: true
+
 # Orte mit eigener Musik/Ambiente. Einfach mit /pfote ort setzen <id> <radius> <musik> anlegen.
 #  beispiel:
 #    welt: world
