@@ -22,6 +22,7 @@ import dev.pfotenhain.gemeinde.BerichtService;
 import dev.pfotenhain.gemeinde.Charta;
 import dev.pfotenhain.gemeinde.ProjektKatalog;
 import dev.pfotenhain.gemeinde.ProjektService;
+import dev.pfotenhain.gemeinde.RathausService;
 import dev.pfotenhain.gemeinde.Stadtbericht;
 import dev.pfotenhain.gemeinde.TafelService;
 import dev.pfotenhain.gui.MenueListener;
@@ -193,6 +194,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private FestService feste;
     private ProjektService projekte;
     private TafelService tafel;
+    private RathausService rathaus;
     private BerichtService berichte;
     private MoebelKatalog moebelKatalog = MoebelKatalog.leer();
     private MoebelService moebel;
@@ -342,12 +344,22 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         projekte.beiAenderung(tafel::beschriften);
         berichte.beiNeuemBericht(tafel::beschriften);
         berichte.beiBestnote((s, pfoten) -> post.stadtnote(s.besitzer(), s.besitzerName(), pfoten));
+        // Rathaus am Dorfplatz jeder Stadt, Mira hinter dem Tresen (Name, Tor, Freunde, Nachbarn)
+        rathaus = new RathausService(this, staedte, projekte, tafel, bewohner, npcs, dialogs, items, geldbeutel);
+        rathaus.start();
+        tafel.verwaltung(rathaus::menue);
+        berichte.beiNeuemBericht(rathaus::beschriften);
+        music.ortMusik(p -> rathaus.imRathaus(p) ? Optional.of("rathaus") : Optional.empty());
 
         staedte.nachAnkunft((p, s) -> {
             haus.nachAnkunft(p, s);
             post.nachAnkunft(p, s);
             projekte.nachAnkunft(p, s);
-            tafel.nachAnkunft(p, s);
+            // erst das Rathaus, dann die Tafel: So lässt die Tafel dem Rathaus und seinem Vorplatz Raum
+            rathaus.nachAnkunft(p, s).whenComplete((ok, fehler) -> {
+                if (fehler != null) getLogger().warning(T.t("Rathaus in {0}: {1}", s.name(), String.valueOf(fehler)));
+                tafel.nachAnkunft(p, s);
+            });
         });
         sitze = new SitzService(this, pfotenhainWelt, dialogs::inDialog);
         boolean sitzen = getConfig().getBoolean("sitzen.aktiv", true);
@@ -421,7 +433,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         angel.wolkeninsel(insel::istInsel);
         insekten.wolkeninsel(insel::istInsel);
         fang.danach(insel::gefangen);
-        dialogs.setOrtProvider(p -> insel.istInsel(p.getWorld()) ? Optional.of("insel") : Optional.empty());
+        dialogs.setOrtProvider(p -> insel.istInsel(p.getWorld()) ? Optional.of("insel")
+                : rathaus.imRathaus(p) ? Optional.of("rathaus") : Optional.empty());
         insekten.lockt(p -> wirkt(p, Wirkung.LOCKEN));
         bewohner.plauderlaune(p -> wirkt(p, Wirkung.PLAUDERN));
         fossilien.spuernase(p -> wirkt(p, Wirkung.SPUERNASE));
@@ -461,9 +474,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 new Meldungen(new java.io.File(getDataFolder(), "meldungen.yml"), getLogger()), items, geldbeutel, post,
                 muster, config.zone());
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, berichte, moebel,
+        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, rathaus, berichte, moebel,
                 new StadtSchutz(staedte, new dev.pfotenhain.stadt.Gesetzt(this), w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
-                        b -> projekte.istKasse(b) || tafel.istTafel(b)),
+                        b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b)),
                 gasse, schatz, cafe, insel, tagebuch, wettbewerbe, new MusterRahmen(this), melden,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
@@ -850,6 +863,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (insel != null) v.putAll(insel.platzhalter(p));
         if (wettbewerbe != null) v.putAll(wettbewerbe.platzhalter(p));
         if (muster != null) v.putAll(muster.platzhalter(p));
+        if (rathaus != null) v.putAll(rathaus.platzhalter(p));
         return v;
     }
 
@@ -1044,6 +1058,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 geben(p, items.create(teile[0], menge));
             }
             case "bewohner" -> bewohner.aktion(p, arg);
+            case "rathaus" -> rathaus.aktion(p, arg);
             case "haus" -> haus.aktion(p, arg);
             case "imkerei" -> imkerei.aktion(p, arg);
             case "schatz" -> schatz.aktion(p, arg);
@@ -1280,6 +1295,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public TafelService tafel() {
         return tafel;
+    }
+
+    public RathausService rathaus() {
+        return rathaus;
     }
 
     public BerichtService berichte() {

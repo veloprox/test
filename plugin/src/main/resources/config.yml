@@ -79,7 +79,7 @@ staedte:
   # (false = dort, wo man zuletzt war). Ganz neue Spieler kommen immer in der Lindengasse an.
   heim-beim-beitreten: true
   # Wer eine neue Stadt besuchen darf: offen (alle), freunde oder zu (niemand).
-  # Jeder kann das für seine Stadt mit /pfote stadt tor ändern.
+  # Jeder kann das für seine Stadt bei Mira im Rathaus ändern.
   tor: freunde
   # Draußen in der Stadt bleibt die Landschaft, wie sie ist: Abbauen kann man nur, was man selbst
   # gesetzt hat, dazu Blumen, Gras und Setzlinge. true = wie in Minecraft alles abbauen (Besitzer und

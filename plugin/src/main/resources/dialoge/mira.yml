@@ -9,6 +9,7 @@
 #
 # Platzhalter: {spieler} {stadt} {npc} {gruss} {abschied} {uhrzeit} {wochentag} {datum} {jahreszeit}
 #              {wetter} {vorhersage} {steuerung} {eicheln} (Geldbeutel) {meine_stadt} (eigene Stadt)
+#              {diese_stadt} {gruender} (die Stadt, in der man gerade ist, und wer sie gegründet hat)
 # Icons:       {eichel} {pfote} {herz} {stern} {note} {sonne} {wolke} {regen} {schnee} {blatt} {blume}
 #              {fisch} {kaefer} {muschel} {geschenk} {brief} {haus} {mond} {stempel} {uhr}
 # Aktionen:    jingle:<name>  klang:<id>  musik:<stück> (einmal)  musik:<stück> dauerhaft  musik:auto
@@ -18,6 +19,8 @@
 #              stadt:angebot (zu mira.stadt.angebot, wenn man noch keine Stadt hat)
 #              stadt:bericht (zu mira.bericht.1 bis .5, setzt {pfoten} {baeume} {blumen} {treibgut} {bauwerke})
 #              stadt:tipp (zu mira.bericht.tipp.<kategorie>)  stadt:mappe|charta|projekte (öffnet die Stadtmappe)
+#              rathaus:pruefen (zu mira.rathaus.gruender oder .gast)  rathaus:menue|nachbarn|mappe (für die Stadt,
+#              in deren Rathaus man steht; im Rathaus grüßt Mira mit mira.gruss.rathaus und .rathaus.<tageszeit>)
 #              item:<id> [anzahl]  eicheln:<anzahl>
 # weiter/danach dürfen Listen sein, dann geht es zufällig bei einem davon weiter.
 
@@ -347,8 +350,8 @@ mira.stadt.besuchen:
 mira.stadt.tipps:
   sprecher: mira
   seiten:
-    - "Deine Stadt gehört dir! Bauen dürfen dort nur du und deine Freunde. Eintragen kannst du sie mit /pfote stadt freund und ihrem Namen."
-    - "Mit /pfote stadt tor offen, freunde oder zu bestimmst du, wer dich besuchen darf. Und mit /pfote stadt name gibst du ihr einen neuen Namen."
+    - "Deine Stadt gehört dir! Bauen dürfen dort nur du und deine Freunde. Eintragen kannst du sie bei mir im Rathaus am Dorfplatz."
+    - "Dort stellst du auch das Stadttor: offen für alle, nur für Freunde oder zu. Und gefällt dir der Name nicht mehr, stempele ich dir einen neuen."
     - "Jeden Tag liegen woanders kleine Erdhügel. Grab sie mit einer Schaufel aus! Was darin steckt, verrät dir Dr. Tamsin im Museum. {stern}"
     - "Mit /pfote heim kommst du jederzeit nach Hause, mit /pfote lindengasse zurück zu uns."
   danach: mira.fragen.noch
@@ -359,13 +362,13 @@ mira.stadt.gegruendet:
   seiten:
     - text: "Pssst! Ich bin's, Mira! Ich bin heimlich mitgefahren, um dir alles zu zeigen. Willkommen in {meine_stadt}! {pfote}"
       aktion: jingle:willkommen
-    - "Den Namen hab ich mir ausgedacht. Gefällt er dir nicht, schreib einfach /pfote stadt name und dahinter einen neuen."
+    - "Den Namen hab ich mir ausgedacht. Gefällt er dir nicht, komm ins Rathaus am Dorfplatz. Dort stempele ich dir gern einen neuen!"
     - "Das hier ist dein Haus! Drinnen warten ein Bett, eine Werkbank und eine Truhe mit einem kleinen Umzugsgeschenk von uns allen. {geschenk}"
     - "Damit kannst du gleich angeln, Insekten fangen und graben. Und {startgeld} {eichel} Startgeld hab ich dir in den Geldbeutel gesteckt!"
     - "Im Norden, oben auf der Anhöhe, ist dein Bahnhof. Läute dort die Glocke, wenn du verreisen willst: zu uns in die Lindengasse oder zu Freunden."
-    - "Bauen dürfen hier nur du und deine Freunde. Eintragen kannst du sie mit /pfote stadt freund und ihrem Namen."
+    - "Bauen dürfen hier nur du und deine Freunde. Eintragen kannst du sie bei mir im Rathaus, gleich hinterm Tresen."
     - "Und halt die Augen offen: Jeden Tag liegen woanders kleine Erdhügel. Grab sie aus und bring die Funde zu Dr. Tamsin ins Museum! {stern}"
-    - text: "So, ich nehm den nächsten Zug zurück, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"
+    - text: "So, ich geh rüber ins Rathaus am Dorfplatz, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"
       aktion: stadt:nachbarn
 
 # Nur wenn beim Gründen schon Nachbarn eingezogen sind (Aktion stadt:nachbarn)
@@ -375,7 +378,85 @@ mira.stadt.nachbarn:
     - "Ach, fast hätte ich's vergessen! Auf den eingezäunten Grundstücken wird schon fleißig eingezogen: {neue_nachbarn}! {haus}"
     - "Sag ruhig mal Hallo! Mit jedem Plausch, jedem Geschenk und jeder kleinen Gefälligkeit werdet ihr bessere Freunde. {herz}"
     - "Und alle paar Tage kommt noch jemand dazu, bis alle Grundstücke belegt sind. Langweilig wird's hier bestimmt nie!"
-    - "So, jetzt aber! Ich nehm den nächsten Zug zurück, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"
+    - "So, jetzt aber! Ich geh rüber ins Rathaus am Dorfplatz, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"
+
+# ---- Im Rathaus jeder Stadt (Ort "rathaus", Aktion rathaus:pruefen) ------------------------------
+
+mira.gruss.rathaus:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! Willkommen im Rathaus von {diese_stadt}! Hier liegen alle Akten der Stadt. Na ja, fast alle. {stempel}"
+  aktion: rathaus:pruefen
+
+mira.gruss.rathaus.2:
+  sprecher: mira
+  seiten:
+    - "Oh, Besuch im Rathaus! Moment, ich räume nur schnell den Tresen frei … So! Fast. Was kann ich für dich tun, {spieler}?"
+  aktion: rathaus:pruefen
+
+mira.gruss.rathaus.morgen:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! Ich hab heute schon die Glocke im Turm geputzt. Und mich dabei im Seil verheddert. {stern}"
+  aktion: rathaus:pruefen
+
+mira.gruss.rathaus.abend:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! Ich wollte gerade die Laternen anzünden. Bleib ruhig, gleich wird es richtig gemütlich hier."
+  aktion: rathaus:pruefen
+
+mira.gruss.rathaus.nacht:
+  sprecher: mira
+  seiten:
+    - "Oh! {spieler}! So spät noch im Rathaus? Ich auch. Die Akten von {diese_stadt} sortieren sich leider nicht von selbst. {mond}"
+  aktion: rathaus:pruefen
+
+mira.rathaus.gruender:
+  sprecher: mira
+  seiten:
+    - text: "Was kann das Rathaus für dich tun?"
+      auswahl:
+        - text: "Stadt verwalten"
+          aktion: rathaus:menue
+        - text: "Wie steht die Stadt?"
+          aktion: stadt:bericht
+          weiter: mira.bericht.zaehlen
+        - text: "Was macht ein Rathaus?"
+          weiter: mira.rathaus.erklaeren
+        - text: "Nichts, danke."
+          weiter: mira.rathaus.tschuess
+
+mira.rathaus.erklaeren:
+  sprecher: mira
+  seiten:
+    - "Das Rathaus kümmert sich um alles, was die ganze Stadt angeht. Und ich kümmere mich ums Rathaus! {stempel}"
+    - "Bei mir kannst du {diese_stadt} umbenennen, das Stadttor stellen und Freunde eintragen. Die dürfen dann hier bauen und graben."
+    - "Und soll jemand aus der Nachbarschaft weiterziehen, lege ich ein paar Wohnungsanzeigen hin. Gefragt wirst du aber trotzdem!"
+    - text: "Soll ich die Akten gleich aufschlagen?"
+      auswahl:
+        - text: "Ja, gern!"
+          aktion: rathaus:menue
+        - text: "Später."
+          weiter: mira.rathaus.tschuess
+
+mira.rathaus.gast:
+  sprecher: mira
+  seiten:
+    - "Gegründet hat {diese_stadt} übrigens {gruender}. Ich passe hier auf die Akten auf. Und manchmal auch auf mich selbst."
+    - text: "Möchtest du dich ein bisschen umsehen?"
+      auswahl:
+        - text: "Wer wohnt hier?"
+          aktion: rathaus:nachbarn
+        - text: "Stadtmappe"
+          aktion: rathaus:mappe
+        - text: "Nichts, danke."
+          weiter: mira.rathaus.tschuess
+
+mira.rathaus.tschuess:
+  sprecher: mira
+  seiten:
+    - "Bis bald! Du findest mich hinterm Tresen. Oder darunter, falls ich wieder einen Stempel suche."
 
 # ---- Begrüßungen ---------------------------------------------------------------------------------
 

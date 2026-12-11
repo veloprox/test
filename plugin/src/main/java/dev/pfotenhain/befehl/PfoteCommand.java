@@ -680,7 +680,7 @@ public final class PfoteCommand {
         p.sendMessage(Component.text(T.t("  Stadtbericht: {0}", (bericht == null ? T.t("noch keiner")
                 : T.t("{0} ({1} von 5 Pfoten)", dev.pfotenhain.gemeinde.Stadtbericht.pfotenText(bericht.pfoten()), bericht.pfoten()))), SOFT));
         p.sendMessage(Component.text(T.t("  Charta: {0} · Bauwerke: {1}", (regel == null ? T.t("noch keine Regel") : regel.anzeigename()), st.gemeinde().fertige().size()), SOFT));
-        p.sendMessage(Component.text(T.t("  /pfote stadt name <Name> · freund <Spieler> · tor offen|freunde|zu"), SOFT));
+        p.sendMessage(Component.text(T.t("  Name, Tor, Freunde und Nachbarn: bei Mira im Rathaus am Dorfplatz"), SOFT));
         p.sendMessage(Component.text(T.t("  /pfote stadt mappe · projekte · charta · bericht · bauwerke"), SOFT));
         return 1;
     }

@@ -288,7 +288,10 @@ public final class Bauplan {
         java.util.LinkedHashSet<String> alle = new java.util.LinkedHashSet<>();
         List<Bauplan> plaene = new ArrayList<>(List.of(haus(), bahnhof(), bewohnerHaus()));
         plaene.addAll(dev.pfotenhain.haus.Fassade.alle());
-        for (int v = 0; v < 4; v++) plaene.add(tafel().gedreht(v));
+        for (int v = 0; v < 4; v++) {
+            plaene.add(tafel().gedreht(v));
+            plaene.add(dev.pfotenhain.gemeinde.Rathaus.plan(v));
+        }
         for (Bauplan plan : plaene) {
             for (String vorlage : plan.palette.values()) {
                 List<String> ids = List.of(vorlage);

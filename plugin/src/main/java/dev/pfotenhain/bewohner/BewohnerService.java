@@ -932,6 +932,23 @@ public final class BewohnerService implements Runnable {
 
     // ---- Abfragen für Befehle -----------------------------------------------------------------------
 
+    /** Ein Nachbar für die Liste im Rathaus: wer, wie gut befreundet und ob ein Umzug ansteht. */
+    public record Eintrag(String id, String name, String beschreibung, int punkte, boolean packt, boolean fragt) {
+    }
+
+    /** Die Nachbarn einer Stadt mit der Freundschaft zum Spieler (fürs Rathaus). */
+    public List<Eintrag> eintraege(Stadt s, Player p) {
+        Spielstand st = staende.get(p);
+        List<Eintrag> out = new ArrayList<>();
+        for (Stadt.Nachbar n : s.nachbarn()) {
+            katalog.bewohner(n.id()).ifPresent(b -> {
+                int punkte = st.beziehungen().containsKey(b.id()) ? st.beziehung(b.id()).punkte() : 0;
+                out.add(new Eintrag(b.id(), b.name(), b.art() + " · " + b.charakter().name(), punkte, n.auszug() != null, n.fragt()));
+            });
+        }
+        return out;
+    }
+
     /** Nachbarn einer Stadt mit der Freundschaft zum Spieler, für /pfote bewohner. */
     public List<String> liste(Stadt s, Player p) {
         Spielstand st = staende.get(p);

@@ -70,6 +70,8 @@ public final class TafelService implements Listener {
     private final Set<UUID> imBau = ConcurrentHashMap.newKeySet();
     /** Städte, in denen am Platz kein Raum für die Tafel war (nur einmal ins Log schreiben). */
     private final Set<UUID> keinPlatz = new HashSet<>();
+    /** Die Stadtverwaltung des Rathauses (für Städte, in denen kein Rathaus Platz fand). */
+    private java.util.function.BiConsumer<Player, Stadt> verwaltung;
 
     public TafelService(Plugin plugin, StadtService staedte, ItemFactory items, Geldbeutel beutel, ProjektService projekte,
                         Supplier<LocalDate> spieltag) {
@@ -79,6 +81,11 @@ public final class TafelService implements Listener {
         this.beutel = beutel;
         this.projekte = projekte;
         this.spieltag = spieltag;
+    }
+
+    /** Wo Name, Tor, Freunde und Nachbarn verwaltet werden, falls die Stadt kein Rathaus hat. */
+    public void verwaltung(java.util.function.BiConsumer<Player, Stadt> v) {
+        this.verwaltung = v;
     }
 
     // ---- Tafel in der Welt --------------------------------------------------------------------------
@@ -256,6 +263,12 @@ public final class TafelService implements Listener {
         m.set(16, items.icon("bauwerke", Component.text(T.t("Bauwerke"), AKZENT), List.of(
                 Component.text(g.fertige().isEmpty() ? T.t("Noch steht keins.") : T.t("Es stehen {0}.", g.fertige().size()), SANFT),
                 Component.text(T.t("Klick: aufschlagen"), GRUEN))), k -> projekte.bauwerkeMenue(p, s));
+        if (g.rathaus() == null && verwaltung != null) {
+            // ohne Rathaus (kein Platz am Dorfplatz) gibt es Name, Tor, Freunde und Nachbarn hier
+            m.set(26, items.symbol(Material.NAME_TAG, Component.text(T.t("Stadtverwaltung"), AKZENT), List.of(
+                    Component.text(T.t("Name, Tor, Freunde und Nachbarn"), SANFT),
+                    Component.text(T.t("Klick: aufschlagen"), GRUEN))), k -> verwaltung.accept(p, s));
+        }
         m.set(22, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
         m.oeffnen(p);
         beutel.klang(p, "ui.seite");

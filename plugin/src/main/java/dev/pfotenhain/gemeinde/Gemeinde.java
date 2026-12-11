@@ -10,7 +10,7 @@ import java.util.Optional;
 
 /**
  * Was eine Stadt als Gemeinde ausmacht (seit 0.6): Bauwerke und Baustelle, die Charta, Miras
- * letzter Stadtbericht, das Treibgut und wo die Stadttafel steht. Threadsicher.
+ * letzter Stadtbericht, das Treibgut und wo Stadttafel und Rathaus stehen. Threadsicher.
  */
 public final class Gemeinde {
 
@@ -29,6 +29,7 @@ public final class Gemeinde {
     private final List<Treibgut> treibgut = new ArrayList<>();
     private LocalDate treibgutTag;
     private int[] tafel;
+    private int[] rathaus;
     private LocalDate blumenTag;
     private int neuigkeit;
 
@@ -172,7 +173,7 @@ public final class Gemeinde {
         return (int) treibgut.stream().filter(t -> t.tag().isBefore(heute)).count();
     }
 
-    // ---- Tafel und Blumen ----------------------------------------------------------------------------
+    // ---- Tafel, Rathaus und Blumen ------------------------------------------------------------------
 
     /** Wo die Stadttafel steht: {x, z, drehung} (Nordwest-Ecke relativ zur Stadtmitte), sonst null. */
     public synchronized int[] tafel() {
@@ -181,6 +182,15 @@ public final class Gemeinde {
 
     public synchronized void tafel(int x, int z, int drehung) {
         tafel = new int[]{x, z, Math.floorMod(drehung, 4)};
+    }
+
+    /** Wo das Rathaus steht: {x, z, drehung} (Nordwest-Ecke relativ zur Stadtmitte), sonst null. */
+    public synchronized int[] rathaus() {
+        return rathaus == null ? null : rathaus.clone();
+    }
+
+    public synchronized void rathaus(int x, int z, int drehung) {
+        rathaus = new int[]{x, z, Math.floorMod(drehung, 4)};
     }
 
     /** Wann sich die Wildblumen zuletzt ausgesät haben. */
@@ -215,6 +225,7 @@ public final class Gemeinde {
             m.put("treibgut", t);
         }
         if (tafel != null) m.put("tafel", List.of(tafel[0], tafel[1], tafel[2]));
+        if (rathaus != null) m.put("rathaus", List.of(rathaus[0], rathaus[1], rathaus[2]));
         if (blumenTag != null) m.put("blumen", blumenTag.toString());
         if (neuigkeit > 0) m.put("neu", neuigkeit);
         return m;
@@ -256,6 +267,9 @@ public final class Gemeinde {
         }
         if (m.get("tafel") instanceof List<?> t && t.size() == 3 && t.stream().allMatch(o -> o instanceof Number)) {
             tafel = new int[]{((Number) t.get(0)).intValue(), ((Number) t.get(1)).intValue(), Math.floorMod(((Number) t.get(2)).intValue(), 4)};
+        }
+        if (m.get("rathaus") instanceof List<?> r && r.size() == 3 && r.stream().allMatch(o -> o instanceof Number)) {
+            rathaus = new int[]{((Number) r.get(0)).intValue(), ((Number) r.get(1)).intValue(), Math.floorMod(((Number) r.get(2)).intValue(), 4)};
         }
         blumenTag = datum(m.get("blumen"));
         neuigkeit = m.get("neu") instanceof Number n ? Math.max(0, n.intValue()) : 0;

@@ -9,6 +9,7 @@
 #
 # Placeholders: {spieler} {stadt} {npc} {gruss} {abschied} {uhrzeit} {wochentag} {datum} {jahreszeit}
 #               {wetter} {vorhersage} {steuerung} {eicheln} (wallet) {meine_stadt} (own town)
+#               {diese_stadt} {gruender} (the town you're in right now, and who founded it)
 # Icons:        {eichel} {pfote} {herz} {stern} {note} {sonne} {wolke} {regen} {schnee} {blatt} {blume}
 #               {fisch} {kaefer} {muschel} {geschenk} {brief} {haus} {mond} {stempel} {uhr}
 # Actions:      jingle:<name>  klang:<id>  musik:<track> (once)  musik:<track> dauerhaft  musik:auto
@@ -18,6 +19,8 @@
 #               stadt:angebot (to mira.stadt.angebot if you don't have a town yet)
 #               stadt:bericht (to mira.bericht.1 to .5, sets {pfoten} {baeume} {blumen} {treibgut} {bauwerke})
 #               stadt:tipp (to mira.bericht.tipp.<category>)  stadt:mappe|charta|projekte (opens the town folder)
+#               rathaus:pruefen (to mira.rathaus.gruender or .gast)  rathaus:menue|nachbarn|mappe (for the town whose
+#               town hall you're standing in; there Mira greets with mira.gruss.rathaus and .rathaus.<time of day>)
 #               item:<id> [amount]  eicheln:<amount>
 # weiter/danach may be lists; then the dialog continues randomly with one of them.
 
@@ -347,8 +350,8 @@ mira.stadt.besuchen:
 mira.stadt.tipps:
   sprecher: mira
   seiten:
-    - "Your town belongs to you! Only you and your friends can build there. Add them with /paw town friend and their name."
-    - "With /paw town gate open, friends or closed you decide who may visit you. And with /paw town name you give it a new name."
+    - "Your town belongs to you! Only you and your friends can build there. You can add them with me at the town hall on the square."
+    - "That's also where you set the town gate: open to everyone, friends only or closed. And if you tire of the name, I'll stamp you a new one."
     - "Every day, little dirt mounds pop up in new places. Dig them up with a shovel! Dr. Tamsin at the museum will tell you what's inside. {stern}"
     - "With /paw home you can go home anytime, and with /paw lane you come back to us."
   danach: mira.fragen.noch
@@ -359,13 +362,13 @@ mira.stadt.gegruendet:
   seiten:
     - text: "Psst! It's me, Mira! I secretly rode along to show you everything. Welcome to {meine_stadt}! {pfote}"
       aktion: jingle:willkommen
-    - "I came up with the name myself. If you don't like it, just type /paw town name followed by a new one."
+    - "I came up with the name myself. If you don't like it, come to the town hall on the square. I'll happily stamp you a new one there!"
     - "This is your house! Inside you'll find a bed, a workbench and a chest with a little housewarming gift from all of us. {geschenk}"
     - "With that you can go fishing, catch bugs and dig right away. And I put {startgeld} {eichel} of starting money in your wallet!"
     - "Up north, on top of the hill, is your station. Ring the bell there when you want to travel: to us in Linden Lane or to friends."
-    - "Only you and your friends can build here. Add them with /paw town friend and their name."
+    - "Only you and your friends can build here. You can add them with me at the town hall, right behind the counter."
     - "And keep your eyes open: every day, little dirt mounds pop up in new places. Dig them up and bring your finds to Dr. Tamsin at the museum! {stern}"
-    - text: "Well, I'll take the next train back, the files are waiting. Have fun in {meine_stadt}, {spieler}! {herz}"
+    - text: "Well, I'm off to the town hall on the square, the files are waiting. Have fun in {meine_stadt}, {spieler}! {herz}"
       aktion: stadt:nachbarn
 
 # Only if neighbors had already moved in when the town was founded (action stadt:nachbarn)
@@ -375,7 +378,85 @@ mira.stadt.nachbarn:
     - "Oh, I almost forgot! Folks are already busy moving onto the fenced plots: {neue_nachbarn}! {haus}"
     - "Go ahead and say hello! With every chat, every gift and every little favor, you'll become better friends. {herz}"
     - "And every few days someone new arrives, until every plot is taken. It'll never get boring here!"
-    - "Right, off I go! I'll take the next train back, the files are waiting. Have fun in {meine_stadt}, {spieler}! {herz}"
+    - "Right, off I go! I'm heading over to the town hall on the square, the files are waiting. Have fun in {meine_stadt}, {spieler}! {herz}"
+
+# ---- In every town's town hall (place "rathaus", action rathaus:pruefen) --------------------------
+
+mira.gruss.rathaus:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! Welcome to the town hall of {diese_stadt}! All the town's files are kept here. Well, almost all. {stempel}"
+  aktion: rathaus:pruefen
+
+mira.gruss.rathaus.2:
+  sprecher: mira
+  seiten:
+    - "Oh, visitors at the town hall! One moment, let me just clear the counter … There! Almost. What can I do for you, {spieler}?"
+  aktion: rathaus:pruefen
+
+mira.gruss.rathaus.morgen:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! I already polished the bell in the tower this morning. And got tangled up in the rope. {stern}"
+  aktion: rathaus:pruefen
+
+mira.gruss.rathaus.abend:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! I was just about to light the lanterns. Stay a while, it's about to get really cozy in here."
+  aktion: rathaus:pruefen
+
+mira.gruss.rathaus.nacht:
+  sprecher: mira
+  seiten:
+    - "Oh! {spieler}! At the town hall this late? Me too. Sadly, the files of {diese_stadt} don't sort themselves. {mond}"
+  aktion: rathaus:pruefen
+
+mira.rathaus.gruender:
+  sprecher: mira
+  seiten:
+    - text: "What can the town hall do for you?"
+      auswahl:
+        - text: "Manage the town"
+          aktion: rathaus:menue
+        - text: "How's the town doing?"
+          aktion: stadt:bericht
+          weiter: mira.bericht.zaehlen
+        - text: "What's a town hall for?"
+          weiter: mira.rathaus.erklaeren
+        - text: "Nothing, thanks."
+          weiter: mira.rathaus.tschuess
+
+mira.rathaus.erklaeren:
+  sprecher: mira
+  seiten:
+    - "The town hall takes care of everything that concerns the whole town. And I take care of the town hall! {stempel}"
+    - "With me you can rename {diese_stadt}, set the town gate and add friends. They can then build and dig here."
+    - "And if someone in the neighborhood should move on, I'll leave a few flat listings out. You'll still be asked, of course!"
+    - text: "Shall I open the files right away?"
+      auswahl:
+        - text: "Yes, please!"
+          aktion: rathaus:menue
+        - text: "Later."
+          weiter: mira.rathaus.tschuess
+
+mira.rathaus.gast:
+  sprecher: mira
+  seiten:
+    - "By the way, {diese_stadt} was founded by {gruender}. I look after the files here. And sometimes after myself."
+    - text: "Would you like to look around a bit?"
+      auswahl:
+        - text: "Who lives here?"
+          aktion: rathaus:nachbarn
+        - text: "Town folder"
+          aktion: rathaus:mappe
+        - text: "Nothing, thanks."
+          weiter: mira.rathaus.tschuess
+
+mira.rathaus.tschuess:
+  sprecher: mira
+  seiten:
+    - "See you soon! You'll find me behind the counter. Or under it, if I'm looking for a stamp again."
 
 # ---- Greetings -----------------------------------------------------------------------------------
 

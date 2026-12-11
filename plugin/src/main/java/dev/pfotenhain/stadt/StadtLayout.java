@@ -103,6 +103,14 @@ public final class StadtLayout {
     private static final String FALLEND = "minecraft:water[level=8]";
     private static final String KANTE = "minecraft:water[level=1]";
 
+    /** Ist das Stück eine der Wildblumen, die der Plan verstreut? */
+    public static boolean istBlume(String block) {
+        for (String b : BLUMEN) {
+            if (b.equals(block)) return true;
+        }
+        return false;
+    }
+
     /** Alle Blöcke, die ein Plan je enthalten kann (zum Vorbereiten der BlockData im Hauptthread). */
     public static List<String> alleBloecke() {
         List<String> alle = new ArrayList<>();

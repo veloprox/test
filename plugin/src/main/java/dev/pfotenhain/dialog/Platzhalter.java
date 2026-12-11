@@ -13,6 +13,8 @@ public final class Platzhalter {
     public static final Map<String, String> BEISPIELE = Map.ofEntries(
             Map.entry("eicheln", "1.234.567"),
             Map.entry("meine_stadt", "Wwwwwwwwwwwwwwwwhain"),
+            Map.entry("diese_stadt", "Wwwwwwwwwwwwwwwwhain"),
+            Map.entry("gruender", "Wwwwwwwwwwwwwwww"),
             Map.entry("erloes", "123.456"),
             Map.entry("startgeld", "12.345"),
             Map.entry("fossilien", T.k("einen Säbelzahnschädel, eine Urvogelfeder und noch 3 weitere")),

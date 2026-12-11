@@ -68,6 +68,8 @@ class DialogContentTest {
     private static final Set<String> INSEL = Set.of("start", "aufgabe", "heim");
     private static final Set<String> WETTBEWERB = Set.of("samen", "wiegen", "stand");
     private static final Set<String> MUSTER = Set.of("neu", "meine", "buch");
+    /** Unterbefehle von rathaus: (siehe RathausService#aktion). */
+    private static final Set<String> RATHAUS = Set.of("pruefen", "menue", "mappe", "nachbarn");
     /** Gespräche, die jeder Charakter braucht, weil das Plugin sie startet oder dorthin weiterleitet. */
     private static final List<String> BEWOHNER_PFLICHT = List.of("kennenlernen", "gruss", "fragen", "fragen.noch",
             "tschuess", "schlaf", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
@@ -422,6 +424,7 @@ class DialogContentTest {
             case "insel" -> INSEL.contains(arg);
             case "wettbewerb" -> WETTBEWERB.contains(arg);
             case "muster" -> MUSTER.contains(arg);
+            case "rathaus" -> RATHAUS.contains(arg);
             case "item" -> {
                 String[] a = arg.split("\\s+");
                 yield catalog.item(a[0]).isPresent() && (a.length == 1 || (a.length == 2 && a[1].matches("[1-9][0-9]?")));

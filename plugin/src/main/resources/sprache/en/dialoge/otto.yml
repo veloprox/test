@@ -218,7 +218,7 @@ otto.schreiben.niemand:
   sprecher: otto
   seiten:
     - "So who is the letter for? Nobody's here right now, and you don't have neighbors or friends yet."
-    - "Add friends with /paw town friend. Then I'll bring them mail, even when they're not around."
+    - "You can add friends with Mira at your town hall. Then I'll bring them mail, even when they're not around."
   danach: otto.fragen.noch
 
 otto.abholen.leer:

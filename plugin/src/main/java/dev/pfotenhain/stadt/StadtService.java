@@ -970,8 +970,8 @@ public final class StadtService implements Listener, Runnable {
         }
         if (ziele.isEmpty()) {
             m.set(31, items.icon("unbekannt", Component.text(T.t("Noch keine Reiseziele"), SANFT), List.of(
-                    Component.text(T.t("Freunde: /pfote stadt freund <Name>"), SANFT),
-                    Component.text(T.t("Tor öffnen: /pfote stadt tor offen"), SANFT))));
+                    Component.text(T.t("Freunde trägst du im Rathaus ein,"), SANFT),
+                    Component.text(T.t("dort öffnest du auch dein Stadttor."), SANFT))));
         }
         m.set(49, items.icon("knopf_nein", Component.text(T.t("Hierbleiben"), SANFT), List.of()), e -> p.closeInventory());
         m.oeffnen(p);

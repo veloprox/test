@@ -46,7 +46,10 @@ public final class NpcService implements Runnable {
     private Predicate<String> doest = id -> false;
     /** Das „z Z z“ über einer dösenden Figur. */
     private final Map<String, UUID> zzz = new HashMap<>();
-    /** Zweitbesetzungen: dieselbe Figur noch einmal an einem anderen Ort (Greta auf der Wolkeninsel). */
+    /**
+     * Zweitbesetzungen: dieselbe Figur noch einmal an einem anderen Ort (Greta auf der Wolkeninsel,
+     * Mira in jedem Rathaus). Ohne Wesen (entity null) steht die Kopie erst, wenn ihr Chunk geladen ist.
+     */
     private final Map<String, Kopie> kopien = new HashMap<>();
     private long tick;
 
@@ -85,7 +88,7 @@ public final class NpcService implements Runnable {
         }
         for (Map.Entry<String, Kopie> k : kopien.entrySet()) {
             Kopie kopie = k.getValue();
-            Entity e = Bukkit.getEntity(kopie.entity());
+            Entity e = kopie.entity() == null ? null : Bukkit.getEntity(kopie.entity());
             Optional<NpcDefinition> def = registry.get(kopie.id());
             if (def.isEmpty()) continue;
             if (e == null || !e.isValid()) {
@@ -143,12 +146,25 @@ public final class NpcService implements Runnable {
         return Optional.of(m);
     }
 
+    /**
+     * Merkt eine Kopie vor, ohne sie gleich aufzustellen: {@link #run()} stellt sie auf, sobald ihr
+     * Chunk geladen ist (z. B. Mira in den Rathäusern aller Städte). Eine vorhandene Kopie mit
+     * demselben Schlüssel wird ersetzt; steht sie schon am selben Ort, bleibt sie, wie sie ist.
+     */
+    public void vormerken(String schluessel, String id, Location ort) {
+        Kopie alt = kopien.get(schluessel);
+        if (alt != null && alt.id().equals(id) && alt.ort().equals(ort)) return;
+        zweitbesetzungWeg(schluessel);
+        if (registry.get(id).isEmpty() || ort.getWorld() == null) return;
+        kopien.put(schluessel, new Kopie(id, null, ort.clone()));
+    }
+
     /** Die Kopie der Figur in der Nähe (höchstens {@code radius} Blöcke), falls es eine gibt. */
     public Optional<Entity> kopieNahe(String id, Location ort, double radius) {
         Entity best = null;
         double d = radius * radius;
         for (Kopie k : kopien.values()) {
-            if (!k.id().equals(id)) continue;
+            if (!k.id().equals(id) || k.entity() == null) continue;
             Entity e = Bukkit.getEntity(k.entity());
             if (e == null || !e.isValid() || !e.getWorld().equals(ort.getWorld())) continue;
             double x = e.getLocation().distanceSquared(ort);
@@ -283,7 +299,7 @@ public final class NpcService implements Runnable {
     public void cleanupStale(Entity e) {
         String id = e.getPersistentDataContainer().get(tag, PersistentDataType.STRING);
         if (id != null && !e.getUniqueId().equals(entities.get(id))
-                && kopien.values().stream().noneMatch(k -> k.entity().equals(e.getUniqueId()))) {
+                && kopien.values().stream().noneMatch(k -> e.getUniqueId().equals(k.entity()))) {
             e.remove();
         }
     }

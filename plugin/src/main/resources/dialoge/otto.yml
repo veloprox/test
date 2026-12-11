@@ -218,7 +218,7 @@ otto.schreiben.niemand:
   sprecher: otto
   seiten:
     - "An wen soll der Brief denn gehen? Gerade ist niemand da, und Nachbarn oder Freunde hast du noch nicht."
-    - "Freunde trägst du mit /pfote stadt freund ein. Dann bringe ich ihnen Post, auch wenn sie gerade nicht da sind."
+    - "Freunde trägst du bei Mira im Rathaus deiner Stadt ein. Dann bringe ich ihnen Post, auch wenn sie gerade nicht da sind."
   danach: otto.fragen.noch
 
 otto.abholen.leer:

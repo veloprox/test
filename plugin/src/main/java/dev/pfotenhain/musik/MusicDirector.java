@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -43,6 +44,8 @@ public final class MusicDirector implements Runnable {
     private final TimeService time;
     private final PfotenhainConfig config;
     private final Predicate<Player> ready;
+    /** Orte, die nicht in places stehen, weil es sie in jeder Stadt gibt (z. B. das Rathaus). */
+    private Function<Player, Optional<String>> ortMusik = p -> Optional.empty();
     private final Map<UUID, State> states = new HashMap<>();
 
     public MusicDirector(SoundCatalog sounds, PlaceRegistry places, PlayerPrefs prefs, TimeService time,
@@ -115,15 +118,20 @@ public final class MusicDirector implements Runnable {
         }
     }
 
+    /** Musik für Orte, die das Plugin selbst kennt (vor den Orten aus places geprüft, also bitte schnell). */
+    public void ortMusik(Function<Player, Optional<String>> f) {
+        this.ortMusik = f == null ? p -> Optional.empty() : f;
+    }
+
     /** Welches Stück soll für diesen Spieler laufen? */
     public String desired(Player p) {
         Moment m = time.moment(p);
         Location l = p.getLocation();
-        Optional<Place> place = places.at(p.getWorld().getName(), l.getX(), l.getY(), l.getZ(), m.dayOfWeek(), m.hour());
+        String hier = ortMusik.apply(p).orElseGet(() -> places.at(p.getWorld().getName(), l.getX(), l.getY(), l.getZ(),
+                m.dayOfWeek(), m.hour()).map(Place::music).orElse(null));
         long firstVisit = prefs.firstVisit(p, System.currentTimeMillis());
         boolean newcomer = System.currentTimeMillis() - firstVisit < config.arrivalMinutes() * 60_000L;
-        return MusicSelector.select(new MusicSelector.Context(m, place.map(Place::music).orElse(null),
-                config.isIslandWorld(p.getWorld().getName()), newcomer));
+        return MusicSelector.select(new MusicSelector.Context(m, hier, config.isIslandWorld(p.getWorld().getName()), newcomer));
     }
 
     private void start(Player p, State s, String track, long now) {

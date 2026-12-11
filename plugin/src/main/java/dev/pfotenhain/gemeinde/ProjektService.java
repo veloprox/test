@@ -297,7 +297,10 @@ public final class ProjektService implements Listener, Runnable {
         return b.getBlockData() instanceof Leaves leaves && !leaves.isPersistent();
     }
 
-    /** Grundflächen aller Bauwerke, der Baustelle und der Tafel [x1, z1, x2, z2] (relativ zur Stadtmitte). */
+    /**
+     * Grundflächen aller Bauwerke, der Baustelle, der Tafel und des Rathauses mit dem Platz vor seiner
+     * Tür [x1, z1, x2, z2] (relativ zur Stadtmitte).
+     */
     public List<int[]> belegt(Stadt s) {
         List<int[]> out = new ArrayList<>();
         for (Bauwerk b : s.gemeinde().bauwerke()) {
@@ -305,6 +308,8 @@ public final class ProjektService implements Listener, Runnable {
         }
         int[] t = s.gemeinde().tafel();
         if (t != null) out.add(Tafel.flaeche(t));
+        int[] r = s.gemeinde().rathaus();
+        if (r != null) out.addAll(Rathaus.belegung(r));
         return out;
     }
 
@@ -1128,6 +1133,14 @@ public final class ProjektService implements Listener, Runnable {
                 if (tp.zeichen(c) != '.') m.put(schluessel(mx + t[0] + c[0], StadtLayout.BODEN + c[1], mz + t[1] + c[2]), T.t("Die Stadttafel"));
             }
         }
+        int[] r = g.rathaus();
+        if (r != null) {
+            Bauplan rp = Rathaus.plan(r[2]);
+            for (int[] c : rp.zellen()) {
+                char z = rp.zeichen(c);
+                if (z != '.' && z != Rathaus.FIGUR) m.put(schluessel(mx + r[0] + c[0], StadtLayout.BODEN + c[1], mz + r[1] + c[2]), T.t("Das Rathaus"));
+            }
+        }
         return m;
     }
 
@@ -1155,7 +1168,9 @@ public final class ProjektService implements Listener, Runnable {
         String was = geschuetzt(e.getBlock());
         if (was == null) return;
         e.setCancelled(true);
-        e.getPlayer().sendActionBar(Component.text(T.t("{0} bleibt stehen. Abreißen geht über die Stadttafel.", was), SANFT));
+        e.getPlayer().sendActionBar(Component.text(was.equals(T.t("Das Rathaus"))
+                ? T.t("Das Rathaus bleibt stehen. Mira arbeitet doch noch darin!")
+                : T.t("{0} bleibt stehen. Abreißen geht über die Stadttafel.", was), SANFT));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
