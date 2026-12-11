@@ -14,7 +14,7 @@
 # Aktionen:    jingle:<name>  klang:<id>  musik:<stück> (einmal)  musik:<stück> dauerhaft  musik:auto
 #              flag:<name>  flag:-<name>  nachricht:<text>  befehl:<befehl mit {spieler}>  ende
 #              laden:kaufen <laden>  laden:verkaufen  museum:spenden|bestimmen|stand|sammlung
-#              stadt:gruenden|heim|dorf|reise  stadt:pruefen (springt zu mira.stadt.keine/.da/.aus)
+#              stadt:gruenden|heim|lindengasse|reise  stadt:pruefen (springt zu mira.stadt.keine/.da/.aus)
 #              stadt:angebot (zu mira.stadt.angebot, wenn man noch keine Stadt hat)
 #              stadt:bericht (zu mira.bericht.1 bis .5, setzt {pfoten} {baeume} {blumen} {treibgut} {bauwerke})
 #              stadt:tipp (zu mira.bericht.tipp.<kategorie>)  stadt:mappe|charta|projekte (öffnet die Stadtmappe)
@@ -336,7 +336,7 @@ mira.stadt.reise:
 mira.stadt.besuchen:
   sprecher: mira
   seiten:
-    - "Am Bahnhof jeder Stadt hängt eine Glocke. Läute sie, und der Zug bringt dich, wohin du willst: nach Hause, zu uns ins Dorf oder zu Freunden."
+    - "Am Bahnhof jeder Stadt hängt eine Glocke. Läute sie, und der Zug bringt dich, wohin du willst: nach Hause, zu uns in die Lindengasse oder zu Freunden."
     - text: "Besuchen kannst du alle, die ihr Stadttor für dich geöffnet haben. Soll ich dir den Fahrplan zeigen?"
       auswahl:
         - text: "Ja, zeig her!"
@@ -350,7 +350,7 @@ mira.stadt.tipps:
     - "Deine Stadt gehört dir! Bauen dürfen dort nur du und deine Freunde. Eintragen kannst du sie mit /pfote stadt freund und ihrem Namen."
     - "Mit /pfote stadt tor offen, freunde oder zu bestimmst du, wer dich besuchen darf. Und mit /pfote stadt name gibst du ihr einen neuen Namen."
     - "Jeden Tag liegen woanders kleine Erdhügel. Grab sie mit einer Schaufel aus! Was darin steckt, verrät dir Dr. Tamsin im Museum. {stern}"
-    - "Mit /pfote heim kommst du jederzeit nach Hause, mit /pfote dorf zurück zu uns."
+    - "Mit /pfote heim kommst du jederzeit nach Hause, mit /pfote lindengasse zurück zu uns."
   danach: mira.fragen.noch
 
 # Startet nach der Gründung in der neuen Stadt ({meine_stadt}, {startgeld} aus staedte.umzugsgeschenk)
@@ -362,7 +362,7 @@ mira.stadt.gegruendet:
     - "Den Namen hab ich mir ausgedacht. Gefällt er dir nicht, schreib einfach /pfote stadt name und dahinter einen neuen."
     - "Das hier ist dein Haus! Drinnen warten ein Bett, eine Werkbank und eine Truhe mit einem kleinen Umzugsgeschenk von uns allen. {geschenk}"
     - "Damit kannst du gleich angeln, Insekten fangen und graben. Und {startgeld} {eichel} Startgeld hab ich dir in den Geldbeutel gesteckt!"
-    - "Im Norden, oben auf der Anhöhe, ist dein Bahnhof. Läute dort die Glocke, wenn du verreisen willst: zu uns ins Dorf oder zu Freunden."
+    - "Im Norden, oben auf der Anhöhe, ist dein Bahnhof. Läute dort die Glocke, wenn du verreisen willst: zu uns in die Lindengasse oder zu Freunden."
     - "Bauen dürfen hier nur du und deine Freunde. Eintragen kannst du sie mit /pfote stadt freund und ihrem Namen."
     - "Und halt die Augen offen: Jeden Tag liegen woanders kleine Erdhügel. Grab sie aus und bring die Funde zu Dr. Tamsin ins Museum! {stern}"
     - text: "So, ich nehm den nächsten Zug zurück, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"

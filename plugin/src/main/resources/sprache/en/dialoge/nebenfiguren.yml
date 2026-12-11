@@ -143,7 +143,7 @@ bruno.haus.fertig:
 bruno.haus.keinestadt:
   sprecher: bruno
   seiten:
-    - "Expand? You don't even have a house yet! Ask Mira at town hall about a town of your own. Then we'll talk. {haus}"
+    - "Expand? You don't even have a house yet! Ask Mira at the Linden Lane station about a town of your own. Then we'll talk. {haus}"
   danach: bruno.fragen.noch
 
 bruno.haus.stand:

@@ -143,7 +143,7 @@ bruno.haus.fertig:
 bruno.haus.keinestadt:
   sprecher: bruno
   seiten:
-    - "Ausbauen? Du hast ja noch gar kein Haus! Frag Mira im Rathaus nach einer eigenen Stadt. Dann reden wir weiter. {haus}"
+    - "Ausbauen? Du hast ja noch gar kein Haus! Frag Mira am Bahnhof der Lindengasse nach einer eigenen Stadt. Dann reden wir weiter. {haus}"
   danach: bruno.fragen.noch
 
 bruno.haus.stand:

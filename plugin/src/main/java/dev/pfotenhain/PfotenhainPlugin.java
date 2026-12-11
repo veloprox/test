@@ -321,7 +321,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         bank = new BankService(this, staende, geldbeutel, items, dialogs, () -> YearMonth.from(time.clock().now()));
         ambience.drinnen(haus::drinnen, p -> moebel != null && moebel.feuerNah(p, 12));
 
-        // Post: Briefkasten vor dem Haus, Otto im Dorf, Briefe von Figuren und Nachbarn
+        // Post: Briefkasten vor dem Haus, Otto in der Lindengasse, Briefe von Figuren und Nachbarn
         post = new PostService(this, staende, staedte, bewohner.katalog(), geldbeutel, dialogs, items, time.clock()::now,
                 p -> time.moment(p).gameDay(), ladeBriefe(), this::figurName, this::geschenk, this::geben, config.townName());
         bewohner.nachGeschenk(post::nachGeschenk);
@@ -994,7 +994,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                     }
                     case "gruenden" -> nachDialog(p, () -> staedte.gruenden(p));
                     case "heim" -> nachDialog(p, () -> staedte.heim(p));
-                    case "dorf" -> nachDialog(p, () -> staedte.insDorf(p));
+                    // "dorf" ist der alte Name aus 1.0 (eigene Dialoge können ihn noch haben)
+                    case "lindengasse", "dorf" -> nachDialog(p, () -> staedte.inDieGasse(p));
                     case "reise" -> nachDialog(p, () -> staedte.reiseMenue(p));
                     case "bericht" -> staedte.stadt(p.getUniqueId()).ifPresent(s -> {
                         // Mira kommentiert den letzten Stadtbericht (noch keiner: weiter wie in der Antwort)

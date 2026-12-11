@@ -50,7 +50,7 @@ class DialogContentTest {
     private static final Set<String> VOICES = Set.of("piepsig", "hell", "mittel", "tief", "rau");
     /** Unterbefehle der Dialog-Aktionen museum: und stadt: (siehe PfotenhainPlugin#extraAction). */
     private static final Set<String> MUSEUM = Set.of("spenden", "bestimmen", "stand", "sammlung");
-    private static final Set<String> STADT = Set.of("pruefen", "angebot", "gruenden", "heim", "dorf", "reise", "nachbarn",
+    private static final Set<String> STADT = Set.of("pruefen", "angebot", "gruenden", "heim", "lindengasse", "reise", "nachbarn",
             "bericht", "tipp", "mappe", "charta", "projekte");
     /** Unterbefehle der Dialog-Aktion bewohner: (siehe BewohnerService#aktion). */
     private static final Set<String> BEWOHNER = Set.of("geschenk", "wunsch", "wunsch-abgeben", "dankeschoen",

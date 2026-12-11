@@ -14,7 +14,7 @@
 # Actions:      jingle:<name>  klang:<id>  musik:<track> (once)  musik:<track> dauerhaft  musik:auto
 #               flag:<name>  flag:-<name>  nachricht:<text>  befehl:<command with {spieler}>  ende
 #               laden:kaufen <shop>  laden:verkaufen  museum:spenden|bestimmen|stand|sammlung
-#               stadt:gruenden|heim|dorf|reise  stadt:pruefen (jumps to mira.stadt.keine/.da/.aus)
+#               stadt:gruenden|heim|lindengasse|reise  stadt:pruefen (jumps to mira.stadt.keine/.da/.aus)
 #               stadt:angebot (to mira.stadt.angebot if you don't have a town yet)
 #               stadt:bericht (to mira.bericht.1 to .5, sets {pfoten} {baeume} {blumen} {treibgut} {bauwerke})
 #               stadt:tipp (to mira.bericht.tipp.<category>)  stadt:mappe|charta|projekte (opens the town folder)
@@ -336,7 +336,7 @@ mira.stadt.reise:
 mira.stadt.besuchen:
   sprecher: mira
   seiten:
-    - "Every town's station has a bell. Ring it, and the train takes you wherever you like: home, to us in the village, or to friends."
+    - "Every town's station has a bell. Ring it, and the train takes you wherever you like: home, to us in Linden Lane, or to friends."
     - text: "You can visit anyone who has opened their town gate for you. Shall I show you the timetable?"
       auswahl:
         - text: "Yes, show me!"
@@ -350,7 +350,7 @@ mira.stadt.tipps:
     - "Your town belongs to you! Only you and your friends can build there. Add them with /paw town friend and their name."
     - "With /paw town gate open, friends or closed you decide who may visit you. And with /paw town name you give it a new name."
     - "Every day, little dirt mounds pop up in new places. Dig them up with a shovel! Dr. Tamsin at the museum will tell you what's inside. {stern}"
-    - "With /paw home you can go home anytime, and with /paw village you come back to us."
+    - "With /paw home you can go home anytime, and with /paw lane you come back to us."
   danach: mira.fragen.noch
 
 # Starts after founding, in the new town ({meine_stadt}, {startgeld} from staedte.umzugsgeschenk)
@@ -362,7 +362,7 @@ mira.stadt.gegruendet:
     - "I came up with the name myself. If you don't like it, just type /paw town name followed by a new one."
     - "This is your house! Inside you'll find a bed, a workbench and a chest with a little housewarming gift from all of us. {geschenk}"
     - "With that you can go fishing, catch bugs and dig right away. And I put {startgeld} {eichel} of starting money in your wallet!"
-    - "Up north, on top of the hill, is your station. Ring the bell there when you want to travel: to us in the village or to friends."
+    - "Up north, on top of the hill, is your station. Ring the bell there when you want to travel: to us in Linden Lane or to friends."
     - "Only you and your friends can build here. Add them with /paw town friend and their name."
     - "And keep your eyes open: every day, little dirt mounds pop up in new places. Dig them up and bring your finds to Dr. Tamsin at the museum! {stern}"
     - text: "Well, I'll take the next train back, the files are waiting. Have fun in {meine_stadt}, {spieler}! {herz}"

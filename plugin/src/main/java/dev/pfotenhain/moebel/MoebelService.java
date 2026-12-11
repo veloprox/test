@@ -103,7 +103,7 @@ public final class MoebelService implements Listener, Runnable {
 
     /** So viele Möbel darf eine Stadt haben, wenn config.yml nichts anderes sagt. */
     public static final int HOECHSTENS = 400;
-    /** Momos Möbelecke im Dorf: so viele Möbel gibt es jeden Tag. */
+    /** Momos Möbelecke in der Lindengasse: so viele Möbel gibt es jeden Tag. */
     public static final int ANGEBOT_PRO_TAG = 8;
     public static final String LADEN = "moebelecke";
 
@@ -1142,7 +1142,7 @@ public final class MoebelService implements Listener, Runnable {
                 .filter(s -> s.darfBesuchen(p.getUniqueId()))
                 .toList();
         if (ziele.isEmpty()) {
-            hinweis(p, T.t("Der Globus bleibt stehen. Dein Finger zeigt … auf das Dorf! Dort warst du bestimmt schon."));
+            hinweis(p, T.t("Der Globus bleibt stehen. Dein Finger zeigt … auf die Lindengasse! Dort warst du bestimmt schon."));
             return;
         }
         Stadt ziel = ziele.get(ThreadLocalRandom.current().nextInt(ziele.size()));

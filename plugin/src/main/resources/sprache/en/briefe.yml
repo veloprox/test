@@ -19,7 +19,7 @@ figuren:
       - titel: "Welcome home!"
         seiten:
           - "Hi {spieler}!\n\nThis is your very own mailbox. Isn't it pretty? I picked it out myself. Well, Bruno built it. But I picked it out!"
-          - "Otto brings the mail {runden}, on Sundays {runden_sonntag}.\n\nLetters for friends go to Otto in the village. Write them in a book and quill."
+          - "Otto brings the mail {runden}, on Sundays {runden_sonntag}.\n\nLetters for friends go to Otto in Linden Lane. Write them in a book and quill."
           - "I'm so happy you live in {meine_stadt} now!\n\nWarm greetings from the town hall,\nMira\n\nPS: If you see a file labeled “Mira”: that one's mine."
     geburtstag:
       - titel: "Happy birthday!"

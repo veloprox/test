@@ -582,26 +582,6 @@ public final class StadtService implements Listener, Runnable {
         return new Location(welt, s.zelle().mitteX() + a.x() + 0.5, StadtLayout.OBEN + 1, s.zelle().mitteZ() + a.z() + 0.5, 0f, 0f);
     }
 
-    public Location dorf() {
-        ConfigurationSection c = plugin.getConfig().getConfigurationSection("staedte.dorf");
-        if (c != null && c.contains("welt")) {
-            World w = Bukkit.getWorld(c.getString("welt", ""));
-            if (w != null) {
-                return new Location(w, c.getDouble("x"), c.getDouble("y"), c.getDouble("z"), (float) c.getDouble("yaw"), 0f);
-            }
-        }
-        return Bukkit.getWorlds().getFirst().getSpawnLocation();
-    }
-
-    public void dorfSetzen(Location l) {
-        plugin.getConfig().set("staedte.dorf.welt", l.getWorld().getName());
-        plugin.getConfig().set("staedte.dorf.x", Math.floor(l.getX()) + 0.5);
-        plugin.getConfig().set("staedte.dorf.y", l.getY());
-        plugin.getConfig().set("staedte.dorf.z", Math.floor(l.getZ()) + 0.5);
-        plugin.getConfig().set("staedte.dorf.yaw", Math.round(l.getYaw() / 45f) * 45f);
-        plugin.saveConfig();
-    }
-
     public void nachGruendung(BiConsumer<Player, Stadt> handler) {
         this.nachGruendung = handler;
     }
@@ -907,7 +887,7 @@ public final class StadtService implements Listener, Runnable {
     public void heim(Player p) {
         Stadt s = staedte.get(p.getUniqueId());
         if (s == null) {
-            fehler(p, T.t("Du hast noch keine eigene Stadt. Mira im Rathaus hilft dir dabei!"));
+            fehler(p, T.t("Du hast noch keine eigene Stadt. Mira am Bahnhof der Lindengasse hilft dir dabei!"));
             return;
         }
         reisen(p, s, true);
@@ -925,11 +905,11 @@ public final class StadtService implements Listener, Runnable {
         reisen(p, s, false);
     }
 
-    public void insDorf(Player p) {
-        p.teleportAsync(dorf()).thenAccept(ok -> {
-            if (ok) p.showTitle(Title.title(Component.text(T.t("Das Dorf"), AKZENT), Component.text(T.t("Rathaus, Laden und Museum"), SANFT),
-                    Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
-        });
+    /** In die Lindengasse, die Mitte für alle (ist sie ausgeschaltet: zum Spawn der Hauptwelt). */
+    public void inDieGasse(Player p) {
+        java.util.function.Consumer<Player> gasse = zurGasse;
+        if (gasse != null) gasse.accept(p);
+        else p.teleportAsync(Bukkit.getWorlds().getFirst().getSpawnLocation());
     }
 
     private void ankommen(Player p, Stadt s) {
@@ -951,30 +931,27 @@ public final class StadtService implements Listener, Runnable {
     public void reiseMenue(Player p) {
         Menue m = new Menue(6, Component.text(T.t("Wohin soll die Reise gehen?")));
         boolean hatStadt = staedte.containsKey(p.getUniqueId());
-        m.set(2, items.icon("haus", Component.text(T.t("Nach Hause"), AKZENT), List.of(Component.text(
-                hatStadt ? T.t("Zurück vor die eigene Haustür") : T.t("Mira im Rathaus hilft dir, eine Stadt zu gründen"), SANFT))), e -> {
+        java.util.function.Consumer<Player> gasse = zurGasse;
+        // oben zwei Ziele: nach Hause und in die Lindengasse; darunter die Städte der anderen
+        m.set(gasse == null ? 4 : 3, items.icon("haus", Component.text(T.t("Nach Hause"), AKZENT), List.of(Component.text(
+                hatStadt ? T.t("Zurück vor die eigene Haustür") : T.t("Mira am Bahnhof der Lindengasse hilft dir, eine Stadt zu gründen"), SANFT))), e -> {
             p.closeInventory();
             if (hatStadt) heim(p);
-            else fehler(p, T.t("Du hast noch keine eigene Stadt. Mira im Rathaus hilft dir dabei!"));
+            else fehler(p, T.t("Du hast noch keine eigene Stadt. Mira am Bahnhof der Lindengasse hilft dir dabei!"));
         });
-        java.util.function.Consumer<Player> gasse = zurGasse;
-        m.set(gasse == null ? 4 : 13, items.icon("fahrkarte", Component.text(T.t("Reiseziele"), AKZENT), List.of(
-                Component.text(gasse == null ? T.t("Dein Zuhause, das Dorf und alle Städte,") : T.t("Darunter alle Städte,"), SANFT),
+        m.set(13, items.icon("fahrkarte", Component.text(T.t("Reiseziele"), AKZENT), List.of(
+                Component.text(T.t("Darunter alle Städte,"), SANFT),
                 Component.text(T.t("deren Tor für dich offen steht."), SANFT))));
         if (gasse != null) {
             boolean schonDa = p.getWorld().getName().equals(dev.pfotenhain.PfotenhainConfig.GASSE_WELT);
-            m.set(4, items.icon("lindengasse", Component.text(T.t("In die Lindengasse"), AKZENT), List.of(
-                    Component.text(T.t("Die Einkaufsstraße für alle:"), SANFT),
-                    Component.text(T.t("Atelier, Café, Imkerei und mehr"), SANFT),
+            m.set(5, items.icon("lindengasse", Component.text(T.t("In die Lindengasse"), AKZENT), List.of(
+                    Component.text(T.t("Die Mitte für alle:"), SANFT),
+                    Component.text(T.t("Laden, Museum, Post, Café und mehr"), SANFT),
                     Component.text(schonDa ? T.t("Du bist schon da.") : T.t("Abfahrt sofort"), SANFT))), e -> {
                 p.closeInventory();
                 if (!schonDa) gasse.accept(p);
             });
         }
-        m.set(6, items.icon("dorf", Component.text(T.t("Ins Dorf"), AKZENT), List.of(Component.text(T.t("Rathaus, Laden und Museum"), SANFT))), e -> {
-            p.closeInventory();
-            insDorf(p);
-        });
         List<Stadt> ziele = staedte.values().stream()
                 .filter(s -> !s.besitzer().equals(p.getUniqueId()) && s.darfBesuchen(p.getUniqueId()))
                 .sorted(Comparator.comparing((Stadt s) -> Bukkit.getPlayer(s.besitzer()) == null)
@@ -1049,7 +1026,7 @@ public final class StadtService implements Listener, Runnable {
         baumodus.remove(e.getPlayer().getUniqueId());
     }
 
-    /** Die Abfahrtsglocke am Bahnhof (und eine Glocke am Dorfpunkt) öffnet das Reisemenü. */
+    /** Die Abfahrtsglocke am Bahnhof (jeder Stadt und der Lindengasse) öffnet das Reisemenü. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onGlocke(PlayerInteractEvent e) {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND) return;
@@ -1069,8 +1046,7 @@ public final class StadtService implements Listener, Runnable {
             double dz = l.getZ() - (z.mitteZ() + StadtLayout.GLEIS + 3);
             return Math.abs(dx) <= 8 && Math.abs(dz) <= 6;
         }
-        Location d = dorf();
-        return d.getWorld().equals(l.getWorld()) && d.distanceSquared(l) <= 64;
+        return false;
     }
 
     /** Alle halbe Sekunde: Weltgrenze pro Spieler und kein Herumstreunen außerhalb der Städte. */
@@ -1101,7 +1077,7 @@ public final class StadtService implements Listener, Runnable {
     private void rauswerfen(Player p) {
         Stadt eigene = staedte.get(p.getUniqueId());
         if (eigene != null && eigene.gebaut()) reisen(p, eigene, true);
-        else insDorf(p);
+        else inDieGasse(p);
     }
 
     private void grenzeSetzen(Player p, Parzellen.Zelle z) {

@@ -53,7 +53,7 @@ figuren:
       - titel: "Willkommen zu Hause!"
         seiten:
           - "Hallo {spieler}!\n\nDas hier ist dein eigener Briefkasten. Ist er nicht hübsch? Ich hab ihn selbst ausgesucht. Also, Bruno hat ihn gebaut. Aber ausgesucht hab ich ihn!"
-          - "Otto bringt die Post {runden}, sonntags {runden_sonntag}.\n\nBriefe an Freunde gibst du bei Otto im Dorf ab. Schreib sie in ein Buch mit Feder."
+          - "Otto bringt die Post {runden}, sonntags {runden_sonntag}.\n\nBriefe an Freunde gibst du bei Otto in der Lindengasse ab. Schreib sie in ein Buch mit Feder."
           - "Ich freu mich so, dass du jetzt in {meine_stadt} wohnst!\n\nHerzliche Grüße aus dem Rathaus,\nMira\n\nPS: Falls du eine Akte siehst, auf der „Mira“ steht: Die gehört mir."
     geburtstag:
       - titel: "Alles Gute!"

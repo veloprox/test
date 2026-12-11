@@ -176,7 +176,7 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `museum:bestimmen` | Bestimmt alle unbestimmten Fossilien; weiter zu `tamsin.bestimmen.eins`, `.viele` oder `.nichts` |
 | `museum:stand` | Setzt die `{museum_*}`-Platzhalter; weiter zu `tamsin.stand`, `.leer` oder `.komplett` |
 | `museum:sammlung` | Beendet das Gespräch und öffnet das Sammelbuch |
-| `stadt:gruenden` / `stadt:heim` / `stadt:dorf` / `stadt:reise` | Nach dem Gespräch: Stadt gründen, nach Hause, ins Dorf, Fahrplan öffnen |
+| `stadt:gruenden` / `stadt:heim` / `stadt:lindengasse` / `stadt:reise` | Nach dem Gespräch: Stadt gründen, nach Hause, in die Lindengasse, Fahrplan öffnen |
 | `stadt:pruefen` | Weiter zu `mira.stadt.keine`, `mira.stadt.da` oder `mira.stadt.aus` (Städte abgeschaltet) |
 | `stadt:angebot` | Weiter zu `mira.stadt.angebot`, aber nur, wer noch keine Stadt hat |
 | `stadt:nachbarn` | Weiter zu `mira.stadt.nachbarn`, wenn in der eigenen Stadt schon Nachbarn wohnen |

@@ -195,9 +195,9 @@ public final class FestService implements Runnable {
         p.showTitle(Title.title(Component.text(T.t("Alles Gute zum Geburtstag!"), FEST), Component.text("✿ " + p.getName() + " ✿", SANFT),
                 Title.Times.times(Duration.ofMillis(600), Duration.ofSeconds(5), Duration.ofSeconds(1))));
         p.sendMessage(Component.text(T.t("✿ Alles Gute zum Geburtstag, {0}! ", p.getName()), FEST)
-                .append(Component.text(T.t("Heute wird im ganzen Dorf an dich gedacht. Schau mal in deinen Briefkasten."), SANFT)));
+                .append(Component.text(T.t("Heute denken alle an dich. Schau mal in deinen Briefkasten."), SANFT)));
         beutel.klang(p, "jingle.geburtstag");
-        tagebuch.erlebt(p, Erlebnis.GEBURTSTAG, T.t("Heute hatte ich Geburtstag! Das ganze Dorf hat an mich gedacht."));
+        tagebuch.erlebt(p, Erlebnis.GEBURTSTAG, T.t("Heute hatte ich Geburtstag! Alle haben an mich gedacht."));
         if (pfotenhainWelt.test(p.getWorld())) {
             p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 1.2, 0), 30, 0.8, 0.8, 0.8, 0);
         }
@@ -282,7 +282,7 @@ public final class FestService implements Runnable {
         });
     }
 
-    /** Am Laternenfest tragen die Figuren im Dorf eine Laterne. */
+    /** Am Laternenfest tragen die Figuren in der Lindengasse eine Laterne. */
     private void npcLaternen(boolean an) {
         for (NpcDefinition d : npcs.registry().all()) {
             Entity e = npcs.entity(d.id());

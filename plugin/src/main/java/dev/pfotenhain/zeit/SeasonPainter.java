@@ -65,7 +65,7 @@ public final class SeasonPainter implements Listener, Runnable {
 
     public void start() {
         if (!settings.active()) {
-            log.info(T.t("Jahreszeiten-Farben im Dorf: kein Bereich gesetzt (/pfote jahreszeiten bereich <radius>)."));
+            log.info(T.t("Jahreszeiten-Farben in der Hauptwelt: kein Bereich gesetzt (/pfote jahreszeiten bereich <radius>)."));
         }
         switchTo(target());
     }

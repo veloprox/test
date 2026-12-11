@@ -344,17 +344,6 @@ public final class PfoteCommand {
             return 1;
         }).orElse(0)));
 
-        root.then(w("dorf", "village")
-                .executes(ctx -> player(ctx).map(p -> {
-                    plugin.staedte().insDorf(p);
-                    return 1;
-                }).orElse(0))
-                .then(w("setzen", "set").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> {
-                    plugin.staedte().dorfSetzen(p.getLocation());
-                    p.sendMessage(Component.text(T.t("✿ Hier kommt man jetzt im Dorf an. Eine Glocke in der Nähe öffnet das Reisemenü."), ACCENT));
-                    return 1;
-                }).orElse(0))));
-
         root.then(w("lindengasse", "lane")
                 .executes(ctx -> player(ctx).map(p -> {
                     plugin.gasse().reisen(p);
@@ -475,7 +464,7 @@ public final class PfoteCommand {
                 .executes(ctx -> player(ctx).map(p -> {
                     p.sendMessage(Component.text(T.t("✉ Deine Post"), ACCENT));
                     plugin.post().stand(p).forEach(z -> p.sendMessage(Component.text("  " + z, SOFT)));
-                    p.sendMessage(Component.text(T.t("  Briefe schreibst du in ein Buch mit Feder und gibst sie bei Otto im Dorf ab."), SOFT));
+                    p.sendMessage(Component.text(T.t("  Briefe schreibst du in ein Buch mit Feder und gibst sie bei Otto in der Lindengasse ab."), SOFT));
                     return 1;
                 }).orElse(0))
                 .then(w("zustellen", "deliver").requires(PfoteCommand::admin).executes(ctx -> {
@@ -516,7 +505,7 @@ public final class PfoteCommand {
                 .executes(ctx -> player(ctx).map(p -> {
                     String g = plugin.staende().get(p).geburtstag();
                     if (g == null) {
-                        p.sendMessage(Component.text(T.t("✿ Trag deinen Geburtstag ein, dann wird an dem Tag im Dorf gefeiert: "), ACCENT)
+                        p.sendMessage(Component.text(T.t("✿ Trag deinen Geburtstag ein, dann wird an dem Tag für dich gefeiert: "), ACCENT)
                                 .append(Component.text(T.t("/pfote geburtstag TT.MM. (z. B. 24.12.)"), SOFT)));
                     } else {
                         p.sendMessage(Component.text(T.t("✿ Dein Geburtstag: {0}", Formate.tagMonat(java.time.MonthDay.parse("--" + g))), ACCENT));
@@ -578,7 +567,7 @@ public final class PfoteCommand {
         st.geburtstag(String.format("%02d-%02d", tag.getMonthValue(), tag.getDayOfMonth()));
         String datum = Formate.tagMonat(tag);
         if (wer != p) wer.sendMessage(Component.text(T.t("✿ Geburtstag von {0}: {1}", p.getName(), datum), ACCENT));
-        p.sendMessage(Component.text(T.t("✿ Gemerkt! Am {0} wird im Dorf an dich gedacht.", datum), ACCENT));
+        p.sendMessage(Component.text(T.t("✿ Gemerkt! Am {0} denken alle an dich.", datum), ACCENT));
         return 1;
     }
 
@@ -674,7 +663,7 @@ public final class PfoteCommand {
         var s = plugin.staedte().stadt(p.getUniqueId());
         if (s.isEmpty()) {
             p.sendMessage(Component.text(T.t("✿ Du hast noch keine eigene Stadt."), ACCENT));
-            p.sendMessage(Component.text(T.t("  Sprich mit Mira im Rathaus oder nutze /pfote stadt gruenden"), SOFT));
+            p.sendMessage(Component.text(T.t("  Sprich mit Mira am Bahnhof der Lindengasse oder nutze /pfote stadt gruenden"), SOFT));
             return 1;
         }
         Stadt st = s.get();
@@ -997,7 +986,7 @@ public final class PfoteCommand {
                 T.t("/pfote haus – dein Haus, dein Konto und der Kredit"),
                 T.t("/pfote post – deine Post · /pfote fest – Feste im Jahr"),
                 T.t("/pfote geburtstag TT.MM. – deinen Geburtstag eintragen"),
-                T.t("/pfote heim · /pfote dorf · /pfote besuchen <Spieler>"),
+                T.t("/pfote heim · /pfote lindengasse · /pfote besuchen <Spieler>"),
                 T.t("/pfote geldbeutel – deine Eicheln"), T.t("/pfote sammlung – dein Sammlungsbuch"),
                 T.t("/pfote katalog – dein Möbelkatalog: bei Momo nachbestellen"),
                 T.t("/pfote zeit – Uhrzeit, Jahreszeit, Wetter"),

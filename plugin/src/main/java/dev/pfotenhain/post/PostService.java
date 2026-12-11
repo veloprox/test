@@ -88,7 +88,7 @@ import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
- * Die Post: ein Briefkasten vor jedem Haus, Ottos Postamt im Dorf und Briefe von Spielern, Figuren
+ * Die Post: ein Briefkasten vor jedem Haus, Ottos Post in der Lindengasse und Briefe von Spielern, Figuren
  * und Nachbarn. Briefe liegen in {@code plugins/Pfotenhain/post/<uuid>.yml}; Otto bringt sie in
  * festen Runden (config.yml: {@code post.runden}). Spieler schreiben in ein Buch mit Feder und geben
  * es bei Otto ab.
@@ -526,8 +526,8 @@ public final class PostService implements Listener, Runnable {
             p.sendMessage(Component.text(T.t("  Otto war etwas später dran. Er musste unterwegs etwas Glänzendes ansehen."), GRAU));
         }
         p.sendMessage(Component.text("  " + (staedte.stadt(p.getUniqueId()).isPresent()
-                ? T.t("Die Post liegt in deinem Briefkasten vor dem Haus. Auch Otto im Dorf gibt sie dir.")
-                : T.t("Abholen kannst du sie bei Otto im Dorf.")), GRAU));
+                ? T.t("Die Post liegt in deinem Briefkasten vor dem Haus. Auch Otto in der Lindengasse gibt sie dir.")
+                : T.t("Abholen kannst du sie bei Otto in der Lindengasse.")), GRAU));
         beutel.klang(p, "jingle.brief");
     }
 
@@ -626,7 +626,7 @@ public final class PostService implements Listener, Runnable {
         if (s.besitzer().equals(p.getUniqueId())) {
             oeffnen(p);
         } else {
-            p.sendActionBar(Component.text(T.t("✉ Der Briefkasten von {0}. Briefe an {1} gibst du bei Otto im Dorf ab.", s.besitzerName(), s.besitzerName()), GRAU));
+            p.sendActionBar(Component.text(T.t("✉ Der Briefkasten von {0}. Briefe an {1} gibst du bei Otto in der Lindengasse ab.", s.besitzerName(), s.besitzerName()), GRAU));
         }
     }
 
