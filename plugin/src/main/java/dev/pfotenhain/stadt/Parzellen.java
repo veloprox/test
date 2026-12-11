@@ -56,6 +56,15 @@ public final class Parzellen {
         return mischen(h + 0xC2B2AE3D27D4EB4FL * z.z());
     }
 
+    /**
+     * Startwert einer Variante: Bei der Gründung blättert man durch die Gegenden einer Zelle. Variante 0
+     * ist der Startwert von {@link #seed(long, Zelle)}, so behalten Städte von vor 1.1 ihre Landschaft.
+     */
+    public static long seed(long weltSeed, Zelle z, int variante) {
+        long s = seed(weltSeed, z);
+        return variante == 0 ? s : mischen(s + 0xD6E8FEB86659FD93L * variante);
+    }
+
     /** SplitMix64-Endmischung: umkehrbar, verteilt jedes Eingabebit auf alle Ausgabebits. */
     private static long mischen(long h) {
         h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;

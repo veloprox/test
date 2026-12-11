@@ -197,6 +197,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private ProjektService projekte;
     private TafelService tafel;
     private RathausService rathaus;
+    private dev.pfotenhain.stadt.Stadtwahl stadtwahl;
     private BerichtService berichte;
     private MoebelKatalog moebelKatalog = MoebelKatalog.leer();
     private MoebelService moebel;
@@ -285,6 +286,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         staedte = new StadtService(this, items, this::heute);
         staedte.start(Season.biomeFor(heute(), sued));
         staedte.nachGruendung(this::nachGruendung);
+        // vor der Gründung: Gegend auf Miras Stadtplan aussuchen, dann den Namen
+        stadtwahl = new dev.pfotenhain.stadt.Stadtwahl(this, staedte, platform::isBedrock, geldbeutel::klang);
         // Die Lindengasse: eigene Welt mit den Häusern aus lindengasse.yml, erreichbar über jeden Fahrplan
         gasse.start(Season.biomeFor(heute(), sued));
         // ohne eigene Stadt beginnt man am Bahnhof der Lindengasse, vor Mira (oder wer sonst begrüßt)
@@ -476,7 +479,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 new Meldungen(new java.io.File(getDataFolder(), "meldungen.yml"), getLogger()), items, geldbeutel, post,
                 muster, config.zone());
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte, haus, post, projekte, tafel, rathaus, berichte, moebel,
+        registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, haus, post, projekte, tafel, rathaus, berichte, moebel,
                 new StadtSchutz(staedte, new dev.pfotenhain.stadt.Gesetzt(this), w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b)),
                 gasse, schatz, cafe, insel, tagebuch, wettbewerbe, new MusterRahmen(this), melden,
@@ -492,6 +495,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, insekten, 80L, 5L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, fossilien, 60L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, stadtwahl, 20L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, gasse, 60L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, imkerei, 80L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, schatz, 60L, 10L));
@@ -547,6 +551,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (bewohner != null) bewohner.entfernenAlle();
         if (sitze != null) sitze.alleAufstehen();
         if (moebel != null) moebel.stop();
+        if (stadtwahl != null) stadtwahl.stop();
         if (staedte != null) staedte.stop();
         if (gasse != null) gasse.stop();
         if (imkerei != null) imkerei.stop();
@@ -1008,7 +1013,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                     case "angebot" -> {
                         if (staedte.aktiv() && staedte.stadt(p.getUniqueId()).isEmpty()) dialogs.redirect(p, "mira.stadt.angebot");
                     }
-                    case "gruenden" -> nachDialog(p, () -> staedte.gruenden(p));
+                    case "gruenden" -> nachDialog(p, () -> stadtwahl.starten(p));
                     case "heim" -> nachDialog(p, () -> staedte.heim(p));
                     // "dorf" ist der alte Name aus 1.0 (eigene Dialoge können ihn noch haben)
                     case "lindengasse", "dorf" -> nachDialog(p, () -> staedte.inDieGasse(p));
@@ -1301,6 +1306,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public RathausService rathaus() {
         return rathaus;
+    }
+
+    public dev.pfotenhain.stadt.Stadtwahl stadtwahl() {
+        return stadtwahl;
     }
 
     public BerichtService berichte() {

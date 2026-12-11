@@ -184,11 +184,13 @@ mira.stadt.keine:
         - text: "Not yet."
           weiter: mira.stadt.spaeter
 
+# Afterwards the player holds Mira's town map and picks a spot (town choice), then the name
 mira.stadt.gruenden:
   sprecher: mira
   seiten:
-    - "Wonderful! I have the form right here … somewhere … Ah! Under my tail. As always. {stempel}"
-    - "Signed, stamped, registered! The train will take you there in a moment. Have a good trip, {spieler}! {stern}"
+    - "Wonderful! Then first pick a lovely spot. Here, my town map! It shows you what the place looks like. {stempel}"
+    - "{plan_steuerung} Then all that's missing is a name!"
+    - "I'll only stamp it once you've decided. Take your time, {spieler}! {stern}"
   aktion: stadt:gruenden
 
 mira.stadt.spaeter:
@@ -362,7 +364,7 @@ mira.stadt.gegruendet:
   seiten:
     - text: "Psst! It's me, Mira! I secretly rode along to show you everything. Welcome to {meine_stadt}! {pfote}"
       aktion: jingle:willkommen
-    - "I came up with the name myself. If you don't like it, come to the town hall on the square. I'll happily stamp you a new one there!"
+    - "{meine_stadt}, what a lovely name! And if you ever want to change it: at the town hall on the square, I'll happily stamp you a new one."
     - "This is your house! Inside you'll find a bed, a workbench and a chest with a little housewarming gift from all of us. {geschenk}"
     - "With that you can go fishing, catch bugs and dig right away. And I put {startgeld} {eichel} of starting money in your wallet!"
     - "Up north, on top of the hill, is your station. Ring the bell there when you want to travel: to us in Linden Lane or to friends."

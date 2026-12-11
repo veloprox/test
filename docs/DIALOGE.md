@@ -108,6 +108,7 @@ ohnehin kommt.
 | `{wetter}` | sonnig / sternenklar / regnerisch / verschneit |
 | `{vorhersage}` | Gegen 14 Uhr soll es anfangen zu schneien! |
 | `{steuerung}` | erklärt die Steuerung (auf Java und Bedrock jeweils passend) |
+| `{plan_steuerung}` | erklärt, wie man auf Miras Stadtplan blättert und eine Gegend nimmt (Java und Bedrock) |
 | `{eicheln}` | 1.234 (Stand im Geldbeutel) |
 | `{meine_stadt}` | Fuchshain (eigene Stadt, sonst „deiner Stadt“) |
 | `{diese_stadt}` | Fuchshain (die Stadt, in deren Rathaus man gerade steht, sonst die Stadt ringsum; ohne Stadt „dieser Stadt“) |

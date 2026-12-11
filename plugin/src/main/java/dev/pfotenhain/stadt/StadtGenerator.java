@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 /**
@@ -31,12 +32,14 @@ public final class StadtGenerator extends ChunkGenerator {
     private final StadtBiome biome;
     private final Logger log;
     private final Map<String, BlockData> bloecke = new HashMap<>();
-    private final Map<Long, StadtLayout> cache = new LinkedHashMap<>(64, 0.75f, true) {
+    private final Map<Schluessel, StadtLayout> cache = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<Long, StadtLayout> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<Schluessel, StadtLayout> eldest) {
             return size() > 48;
         }
     };
+    /** Gewählte Gegend und Fassung je Zelle (Schlüssel {@link Parzellen.Zelle#key()}); fehlt sie: wie vor 1.1. */
+    private final Map<Long, Plan> plaene = new ConcurrentHashMap<>();
     private final BlockData grundgestein = Material.BEDROCK.createBlockData();
     private final BlockData stein = Material.STONE.createBlockData();
     private final BlockData sand = Material.SAND.createBlockData();
@@ -60,14 +63,40 @@ public final class StadtGenerator extends ChunkGenerator {
         return biome;
     }
 
+    /** Welche Gegend einer Zelle gilt und in welcher Fassung ihr Plan entsteht. */
+    public record Plan(int variante, int fassung) {
+        /** Zellen ohne Eintrag: so, wie Städte bis Version 1.0 entstanden sind. */
+        public static final Plan ALT = new Plan(0, StadtLayout.ALTE_FASSUNG);
+    }
+
+    private record Schluessel(long weltSeed, long zelle, Plan plan) {
+    }
+
+    /**
+     * Trägt die Gegend einer Stadt ein. Muss geschehen, bevor der erste Chunk der Zelle entsteht: beim
+     * Start für alle Städte (noch vor dem Anlegen der Welt) und bei der Gründung vor dem Bauen.
+     */
+    public void eintragen(Parzellen.Zelle zelle, int variante, int fassung) {
+        plaene.put(zelle.key(), new Plan(variante, fassung));
+    }
+
+    public Plan plan(Parzellen.Zelle zelle) {
+        return plaene.getOrDefault(zelle.key(), Plan.ALT);
+    }
+
     /** Plan der Stadt in einer Zelle (zwischengespeichert, threadsicher). */
     public StadtLayout layout(long weltSeed, Parzellen.Zelle zelle) {
-        long key = zelle.key() ^ weltSeed;
+        return layout(weltSeed, zelle, plan(zelle));
+    }
+
+    /** Plan einer Gegend, auch einer, die noch niemand gewählt hat (für die Stadtwahl). */
+    public StadtLayout layout(long weltSeed, Parzellen.Zelle zelle, Plan plan) {
+        Schluessel key = new Schluessel(weltSeed, zelle.key(), plan);
         synchronized (cache) {
             StadtLayout l = cache.get(key);
             if (l != null) return l;
         }
-        StadtLayout neu = StadtLayout.erzeugen(Parzellen.seed(weltSeed, zelle));
+        StadtLayout neu = StadtLayout.erzeugen(Parzellen.seed(weltSeed, zelle, plan.variante()), plan.fassung());
         synchronized (cache) {
             cache.putIfAbsent(key, neu);
             return cache.get(key);

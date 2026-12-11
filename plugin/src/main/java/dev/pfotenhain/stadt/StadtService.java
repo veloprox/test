@@ -153,6 +153,8 @@ public final class StadtService implements Listener, Runnable {
         } else {
             biome = new StadtBiome(biom(biomHeute), alleBiome());
             generator = new StadtGenerator(biome, log);
+            // vor dem Anlegen der Welt: Schon die ersten Chunks müssen zur gewählten Gegend passen
+            for (Stadt s : staedte.values()) generator.eintragen(s.zelle(), s.variante(), s.fassung());
             if (w == null) {
                 w = new WorldCreator(WELT).environment(World.Environment.NORMAL).generator(generator).biomeProvider(biome)
                         .generateStructures(false).createWorld();
@@ -165,6 +167,7 @@ public final class StadtService implements Listener, Runnable {
             log.severe(T.t("Die Stadtwelt {0} konnte nicht angelegt werden.", WELT));
             return;
         }
+        for (Stadt s : staedte.values()) generator.eintragen(s.zelle(), s.variante(), s.fassung());
         biome.setzen(biom(biomHeute));
         regeln(w);
         List<String> kaputt = new ArrayList<>(Bauplan.vorbereiten());
@@ -247,7 +250,8 @@ public final class StadtService implements Listener, Runnable {
                 UUID id = UUID.fromString(key);
                 List<Integer> z = c.getIntegerList("zelle");
                 Stadt st = new Stadt(id, c.getString("besitzer", "?"), c.getString("name", "Pfotenhain"),
-                        new Parzellen.Zelle(z.get(0), z.get(1)), LocalDate.parse(c.getString("gegruendet", "2026-01-01")),
+                        new Parzellen.Zelle(z.get(0), z.get(1)), c.getInt("variante", 0),
+                        c.getInt("fassung", StadtLayout.ALTE_FASSUNG), LocalDate.parse(c.getString("gegruendet", "2026-01-01")),
                         Stadt.Tor.of(c.getString("tor")), c.getString("dach", "spruce"), c.getString("wand", "birch"));
                 for (String f : c.getStringList("freunde")) st.freundHinzu(UUID.fromString(f));
                 st.gebaut(c.getBoolean("gebaut"));
@@ -301,6 +305,8 @@ public final class StadtService implements Listener, Runnable {
             y.set(b + "besitzer", s.besitzerName());
             y.set(b + "name", s.name());
             y.set(b + "zelle", List.of(s.zelle().x(), s.zelle().z()));
+            y.set(b + "variante", s.variante());
+            y.set(b + "fassung", s.fassung());
             y.set(b + "gegruendet", s.gegruendet().toString());
             y.set(b + "tor", s.tor().id());
             y.set(b + "freunde", s.freunde().stream().map(UUID::toString).toList());
@@ -601,8 +607,35 @@ public final class StadtService implements Listener, Runnable {
 
     // ---- Gründen und Bauen --------------------------------------------------------------------------
 
-    /** Gründet die Stadt des Spielers (oder schickt ihn nach Hause, wenn es sie schon gibt). */
-    public void gruenden(Player p) {
+    /**
+     * Die nächste Zelle für eine neue Stadt. Übersprungen werden Zellen mit Stadt, Zellen, die gerade
+     * jemand bei der Stadtwahl anschaut ({@code vorgemerkt}), und Zellen, in denen es schon Chunks gibt
+     * (etwa von einer gelöschten Stadt): Zu denen passte eine andere Gegend nicht mehr.
+     */
+    public Parzellen.Zelle freieZelle(Set<Long> vorgemerkt) {
+        for (int i = naechste; ; i++) {
+            Parzellen.Zelle z = Parzellen.spirale(i);
+            if (nachZelle.containsKey(z.key()) || vorgemerkt.contains(z.key())) continue;
+            if (welt != null && welt.isChunkGenerated(z.mitteX() >> 4, z.mitteZ() >> 4)) continue;
+            return z;
+        }
+    }
+
+    /** Plan einer Gegend, die bei der Stadtwahl zur Auswahl steht (nur gerechnet, es entstehen keine Chunks). */
+    public StadtLayout vorschau(Parzellen.Zelle z, int variante) {
+        return generator.layout(welt.getSeed(), z, new StadtGenerator.Plan(variante, StadtLayout.FASSUNG));
+    }
+
+    /** Ist die Zelle noch frei (keine Stadt, keine Chunks)? */
+    public boolean frei(Parzellen.Zelle z) {
+        return !nachZelle.containsKey(z.key()) && (welt == null || !welt.isChunkGenerated(z.mitteX() >> 4, z.mitteZ() >> 4));
+    }
+
+    /**
+     * Gründet die Stadt des Spielers in der gewählten Gegend (oder schickt ihn nach Hause, wenn es sie
+     * schon gibt). Die Stadtwahl sucht Zelle, Gegend und Namen aus.
+     */
+    public void gruenden(Player p, Parzellen.Zelle z, int variante, String name) {
         if (!aktiv()) {
             fehler(p, T.t("Eigene Städte sind auf diesem Server ausgeschaltet."));
             return;
@@ -612,16 +645,19 @@ public final class StadtService implements Listener, Runnable {
             reisen(p, vorhanden, true);
             return;
         }
+        if (!frei(z)) {
+            fehler(p, T.t("Diese Gegend ist leider schon vergeben. Mira sucht dir eine andere."));
+            return;
+        }
         if (!imBau.add(p.getUniqueId())) return;
-        Parzellen.Zelle z;
-        do {
-            z = Parzellen.spirale(naechste++);
-        } while (nachZelle.containsKey(z.key()));
         SplittableRandom r = new SplittableRandom(p.getUniqueId().getLeastSignificantBits() ^ z.key());
-        Stadt s = new Stadt(p.getUniqueId(), p.getName(), Stadt.vorschlag(p.getName()), z, heute.get(), standardTor,
+        Stadt s = new Stadt(p.getUniqueId(), p.getName(), name, z, variante, StadtLayout.FASSUNG, heute.get(), standardTor,
                 Bauplan.DAECHER.get(r.nextInt(Bauplan.DAECHER.size())), Bauplan.WAENDE.get(r.nextInt(Bauplan.WAENDE.size())));
+        // zuerst eintragen: Ab jetzt entstehen die Chunks der Zelle nach der gewählten Gegend
+        generator.eintragen(z, variante, StadtLayout.FASSUNG);
         staedte.put(s.besitzer(), s);
         nachZelle.put(z.key(), s);
+        while (nachZelle.containsKey(Parzellen.spirale(naechste).key())) naechste++;
         speichern();
         p.sendActionBar(Component.text(T.t("Deine Stadt wird vorbereitet …"), SANFT));
         bauen(s).whenComplete((v, fehler) -> {

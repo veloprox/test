@@ -631,6 +631,9 @@ public final class DialogEngine implements Runnable {
         v.put("steuerung", bedrock
                 ? T.t("Tippe einfach auf die Knöpfe unter dem Text.")
                 : T.t("Leertaste oder Klick blättert weiter. Mit W und S oder dem Mausrad wählst du eine Antwort."));
+        v.put("plan_steuerung", bedrock
+                ? T.t("Benutz den Plan, dann zeigt er die nächste Gegend. Gefällt dir eine, schleich und benutz ihn nochmal.")
+                : T.t("Rechtsklick zeigt die nächste Gegend, Linksklick die vorige. Gefällt dir eine, schleich und klick nochmal rechts."));
         return v;
     }
 

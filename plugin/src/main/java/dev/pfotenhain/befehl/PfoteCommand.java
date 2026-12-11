@@ -241,7 +241,7 @@ public final class PfoteCommand {
         root.then(w("stadt", "town")
                 .executes(ctx -> player(ctx).map(p -> stadtInfo(plugin, p)).orElse(0))
                 .then(w("gruenden", "found").executes(ctx -> player(ctx).map(p -> {
-                    plugin.staedte().gruenden(p);
+                    plugin.stadtwahl().starten(p);
                     return 1;
                 }).orElse(0)))
                 // Stadtmappe: Bericht, Bauprojekte, Charta, Bauwerke (die Stadt, in der man steht, sonst die eigene)

@@ -64,4 +64,17 @@ class ParzellenTest {
         assertEquals(Parzellen.seed(42, c), Parzellen.seed(42, c));
         assertNotEquals(Parzellen.seed(42, c), Parzellen.seed(43, c));
     }
+
+    @Test
+    void variantZeroIsTheOldSeedAndEveryVariantDiffers() {
+        for (long welt : new long[]{0L, 2026L, -99L}) {
+            for (int n = 0; n < 40; n++) {
+                Parzellen.Zelle z = Parzellen.spirale(n);
+                assertEquals(Parzellen.seed(welt, z), Parzellen.seed(welt, z, 0), "Variante 0 = Städte von vor 1.1");
+                Set<Long> seeds = new HashSet<>();
+                for (int v = 0; v < 25; v++) seeds.add(Parzellen.seed(welt, z, v));
+                assertEquals(25, seeds.size(), "jede Variante ist eine eigene Gegend");
+            }
+        }
+    }
 }

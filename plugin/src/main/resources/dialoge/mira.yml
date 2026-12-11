@@ -184,11 +184,13 @@ mira.stadt.keine:
         - text: "Noch nicht."
           weiter: mira.stadt.spaeter
 
+# Danach hält man Miras Stadtplan in der Hand und sucht eine Gegend aus (Stadtwahl), dann den Namen
 mira.stadt.gruenden:
   sprecher: mira
   seiten:
-    - "Wunderbar! Das Formular hab ich hier … irgendwo … Ah! Unter meinem Schweif. Wie immer. {stempel}"
-    - "Unterschrieben, abgestempelt, eingetragen! Der Zug bringt dich gleich hin. Gute Reise, {spieler}! {stern}"
+    - "Wunderbar! Dann such dir zuerst eine schöne Gegend aus. Hier, mein Stadtplan! Er zeigt dir, wie es dort aussieht. {stempel}"
+    - "{plan_steuerung} Dann fehlt nur noch ein Name!"
+    - "Gestempelt wird erst, wenn du dich entschieden hast. Lass dir ruhig Zeit, {spieler}! {stern}"
   aktion: stadt:gruenden
 
 mira.stadt.spaeter:
@@ -362,7 +364,7 @@ mira.stadt.gegruendet:
   seiten:
     - text: "Pssst! Ich bin's, Mira! Ich bin heimlich mitgefahren, um dir alles zu zeigen. Willkommen in {meine_stadt}! {pfote}"
       aktion: jingle:willkommen
-    - "Den Namen hab ich mir ausgedacht. Gefällt er dir nicht, komm ins Rathaus am Dorfplatz. Dort stempele ich dir gern einen neuen!"
+    - "{meine_stadt}, was für ein schöner Name! Und falls du ihn doch einmal ändern magst: Im Rathaus am Dorfplatz stempele ich dir gern einen neuen."
     - "Das hier ist dein Haus! Drinnen warten ein Bett, eine Werkbank und eine Truhe mit einem kleinen Umzugsgeschenk von uns allen. {geschenk}"
     - "Damit kannst du gleich angeln, Insekten fangen und graben. Und {startgeld} {eichel} Startgeld hab ich dir in den Geldbeutel gesteckt!"
     - "Im Norden, oben auf der Anhöhe, ist dein Bahnhof. Läute dort die Glocke, wenn du verreisen willst: zu uns in die Lindengasse oder zu Freunden."

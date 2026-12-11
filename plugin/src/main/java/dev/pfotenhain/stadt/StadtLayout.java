@@ -40,6 +40,12 @@ public final class StadtLayout {
     public static final int GRUND_RAND = 5;
     /** So viele Grundstücke für Nachbarn bekommt eine Stadt (höchstens). */
     public static final int GRUNDSTUECKE = 6;
+    /**
+     * Fassungen des Plans. 1: bis Version 1.0 (große Eiche mitten auf dem Dorfplatz). 2: ab 1.1 (dort
+     * wächst der Gründungsbaum). Eine Stadt behält ihre Fassung, sonst passte der Plan nicht mehr zur Welt.
+     */
+    public static final int ALTE_FASSUNG = 1;
+    public static final int FASSUNG = 2;
 
     public enum Feld {
         GRAS, WALD, SAND, PLATZ, BAHNSTEIG, GLEIS, RAMPE, FLUSS, TEICH, MEER;
@@ -129,6 +135,7 @@ public final class StadtLayout {
     }
 
     private final long seed;
+    private final int fassung;
     private final byte[] feld = new byte[S * S];
     private final byte[] hoehe = new byte[S * S];
     private final byte[] wasser = new byte[S * S];
@@ -161,12 +168,19 @@ public final class StadtLayout {
     private int blumen;
     private Punkt quelle;
 
-    private StadtLayout(long seed) {
+    private StadtLayout(long seed, int fassung) {
         this.seed = seed;
+        this.fassung = fassung;
     }
 
+    /** Plan einer neuen Stadt (aktuelle {@link #FASSUNG}). */
     public static StadtLayout erzeugen(long seed) {
-        StadtLayout l = new StadtLayout(seed);
+        return erzeugen(seed, FASSUNG);
+    }
+
+    /** Plan in einer bestimmten Fassung: Städte behalten die Fassung, mit der sie gegründet wurden. */
+    public static StadtLayout erzeugen(long seed, int fassung) {
+        StadtLayout l = new StadtLayout(seed, Math.max(ALTE_FASSUNG, Math.min(FASSUNG, fassung)));
         l.bauen();
         return l;
     }
@@ -175,6 +189,18 @@ public final class StadtLayout {
 
     public long seed() {
         return seed;
+    }
+
+    public int fassung() {
+        return fassung;
+    }
+
+    /**
+     * Wo der Gründungsbaum wächst: in der Mitte des Dorfplatzes. Nur in Städten ab Fassung 2, in
+     * älteren steht dort eine große Eiche aus dem Generator (null).
+     */
+    public Punkt gruendungsbaum() {
+        return fassung >= 2 ? new Punkt(0, platzZ) : null;
     }
 
     public static boolean imBereich(int x, int z) {
@@ -617,7 +643,8 @@ public final class StadtLayout {
                         "minecraft:spruce_stairs[facing=" + (sx > 0 ? "east" : "west") + "]");
             }
         }
-        baeume.add(new Baum(0, platzZ, Baumart.GROSSE_EICHE));
+        // bis Fassung 1 eine große Eiche, danach pflanzt Mira hier den Gründungsbaum (siehe Gruendungsbaum)
+        if (fassung == ALTE_FASSUNG) baeume.add(new Baum(0, platzZ, Baumart.GROSSE_EICHE));
         baum[idx(0, platzZ)] = true;
     }
 
@@ -845,6 +872,7 @@ public final class StadtLayout {
                 }
             }
         }
+        if (fassung >= 2) rechteck(-1, platzZ - 1, 1, platzZ + 1);
         rechteck(hausX - 3, hausZ - 3, hausX + 3, hausZ + 3);
         for (Punkt g : grundstuecke) rechteck(g.x() - 2, g.z() - 2, g.x() + 2, g.z() + 2);
         rechteck(-3, GLEIS + 1, 3, GLEIS + 5);

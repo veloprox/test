@@ -13,7 +13,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -105,6 +104,10 @@ public final class Stadt {
 
     private final UUID besitzer;
     private final Parzellen.Zelle zelle;
+    /** Welche der Gegenden der Zelle bei der Gründung gewählt wurde (0 vor Version 1.1). */
+    private final int variante;
+    /** Fassung des Stadtplans, siehe {@link StadtLayout#FASSUNG}. */
+    private final int fassung;
     private final LocalDate gegruendet;
     private final Set<UUID> freunde = new LinkedHashSet<>();
     private final Set<Integer> gegraben = new HashSet<>();
@@ -132,10 +135,17 @@ public final class Stadt {
 
     public Stadt(UUID besitzer, String besitzerName, String name, Parzellen.Zelle zelle, LocalDate gegruendet,
                  Tor tor, String dach, String wand) {
+        this(besitzer, besitzerName, name, zelle, 0, StadtLayout.ALTE_FASSUNG, gegruendet, tor, dach, wand);
+    }
+
+    public Stadt(UUID besitzer, String besitzerName, String name, Parzellen.Zelle zelle, int variante, int fassung,
+                 LocalDate gegruendet, Tor tor, String dach, String wand) {
         this.besitzer = besitzer;
         this.besitzerName = besitzerName;
         this.name = name;
         this.zelle = zelle;
+        this.variante = variante;
+        this.fassung = fassung;
         this.gegruendet = gegruendet;
         this.tor = tor;
         this.dach = dach;
@@ -164,6 +174,14 @@ public final class Stadt {
 
     public Parzellen.Zelle zelle() {
         return zelle;
+    }
+
+    public int variante() {
+        return variante;
+    }
+
+    public int fassung() {
+        return fassung;
     }
 
     public LocalDate gegruendet() {
@@ -559,19 +577,6 @@ public final class Stadt {
 
     private static int zahl(Object o, int sonst) {
         return o instanceof Number n ? n.intValue() : sonst;
-    }
-
-    /** Aus dem Spielernamen wird ein Stadtname: "Fuchs_42" → "Fuchshain". */
-    public static String vorschlag(String spieler) {
-        StringBuilder b = new StringBuilder();
-        for (char c : spieler.toCharArray()) {
-            if (Character.isLetter(c)) b.append(c);
-        }
-        String kern = b.isEmpty() ? T.t("Pfoten") : b.toString();
-        if (kern.length() > 12) kern = kern.substring(0, 12);
-        kern = kern.substring(0, 1).toUpperCase(Locale.ROOT) + kern.substring(1).toLowerCase(Locale.ROOT);
-        if (kern.toLowerCase(Locale.ROOT).endsWith("hain")) return kern;
-        return kern + "hain";
     }
 
     /** Erlaubte Stadtnamen: 3 bis 20 Zeichen, Buchstaben (auch Umlaute), Leerzeichen und Bindestriche. */

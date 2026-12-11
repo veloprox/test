@@ -140,12 +140,27 @@ class StadtTest {
     }
 
     @Test
-    void namesFromPlayerNamesAreAlwaysValid() {
-        assertEquals("Fuchshain", Stadt.vorschlag("Fuchs_42"));
-        assertEquals("Waldhain", Stadt.vorschlag("WALDHAIN"));
-        assertEquals("Pfotenhain", Stadt.vorschlag("_123_"));
-        for (String spieler : new String[]{"x", "Ab", "Fuchs_42", "_123_", "SuperLangerName_99", "Bär", "ÄÖÜäöü", "a1b2c3"}) {
-            assertTrue(Stadt.gueltigerName(Stadt.vorschlag(spieler)), spieler + " → " + Stadt.vorschlag(spieler));
+    void suggestedNamesAreValidVariedAndFree() {
+        for (boolean englisch : new boolean[]{false, true}) {
+            Set<String> gesehen = new java.util.HashSet<>();
+            for (long seed = 0; seed < 300; seed++) {
+                String n = Stadtnamen.vorschlag(seed, List.of(), englisch);
+                assertTrue(Stadt.gueltigerName(n), n);
+                assertFalse(n.toLowerCase(java.util.Locale.ROOT).endsWith("hain"), n);
+                assertEquals(n, Stadtnamen.vorschlag(seed, List.of(), englisch), "dieselbe Gegend, derselbe Name");
+                gesehen.add(n);
+            }
+            assertTrue(gesehen.size() > 200, "genug Abwechslung: " + gesehen.size());
+            String erster = Stadtnamen.vorschlag(7, List.of(), englisch);
+            String anderer = Stadtnamen.vorschlag(7, List.of(erster.toUpperCase(java.util.Locale.ROOT)), englisch);
+            assertFalse(anderer.equalsIgnoreCase(erster), "schon vergebene Namen werden übersprungen");
+        }
+        // Wortteile ohne Namen von Figuren und ohne Zeichen, die die Kartenschrift nicht kennt
+        for (String[] teile : new String[][]{Stadtnamen.VORNE_DE, Stadtnamen.HINTEN_DE, Stadtnamen.VORNE_EN, Stadtnamen.HINTEN_EN}) {
+            for (String t : teile) {
+                assertFalse(t.contains("ß"), t);
+                assertFalse(List.of("Mira", "Rowan", "Juniper", "Penny", "Elio").contains(t), t);
+            }
         }
     }
 

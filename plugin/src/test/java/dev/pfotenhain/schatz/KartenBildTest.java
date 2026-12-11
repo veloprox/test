@@ -1,6 +1,8 @@
 package dev.pfotenhain.schatz;
 
+import dev.pfotenhain.stadt.Parzellen;
 import dev.pfotenhain.stadt.StadtLayout;
+import dev.pfotenhain.stadt.Stadtnamen;
 import dev.pfotenhain.stadt.StadtLayout.Punkt;
 import org.bukkit.map.MapPalette;
 import org.junit.jupiter.api.Test;
@@ -11,6 +13,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -116,5 +119,64 @@ class KartenBildTest {
         }
         ImageIO.write(alle, "png", new File(ORDNER, "karten.png"));
         assertTrue(new File(ORDNER, "karten.png").isFile());
+    }
+
+    @Test
+    void stadtplanZeigtHausGrundstueckeUndSetzling() {
+        StadtLayout l = StadtLayout.erzeugen(4711L);
+        int[] img = KartenBild.stadtplan(l, "Kleebach");
+        Punkt b = l.gruendungsbaum();
+        assertEquals(KartenBild.STAMM, img[KartenBild.mitte(b.z()) * KartenBild.N + KartenBild.mitte(b.x())], "Setzling");
+        Punkt h = l.haus();
+        boolean dach = false;
+        for (int y = KartenBild.mitte(h.z()) - 6; y <= KartenBild.mitte(h.z()); y++) {
+            if (img[y * KartenBild.N + KartenBild.mitte(h.x())] == KartenBild.DACH) dach = true;
+        }
+        assertTrue(dach, "das künftige Haus");
+        for (Punkt g : l.grundstuecke()) {
+            int x = KartenBild.mitte(g.x());
+            int y = KartenBild.mitte(g.z()) - 4;
+            if (x > 12 && y > 12 && x < KartenBild.N - 12 && y < KartenBild.N - 20) {
+                assertEquals(KartenBild.BRETT, img[y * KartenBild.N + x], "Zaun um Grundstück " + g);
+            }
+        }
+        for (int v : img) assertFalse(v == KartenBild.KREUZ || v == KartenBild.KREUZ_RAND, "kein Kreuz");
+    }
+
+    /** Vier Gegenden einer Zelle, wie man sie bei der Stadtwahl durchblättert (für die Doku). */
+    @Test
+    void stadtwahlVorschau() throws IOException {
+        File ordner = new File("build/stadt");
+        ordner.mkdirs();
+        Parzellen.Zelle z = Parzellen.spirale(3);
+        int[][] bilder = new int[4][];
+        for (int v = 0; v < 4; v++) {
+            StadtLayout l = StadtLayout.erzeugen(Parzellen.seed(2026L, z, v));
+            bilder[v] = KartenBild.stadtplan(l, Stadtnamen.vorschlag(l.seed(), List.of()));
+        }
+        File f = new File(ordner, "stadtwahl.png");
+        ImageIO.write(nebeneinander(bilder), "png", f);
+        assertTrue(f.isFile());
+    }
+
+    /** Karten in den Farben der Minecraft-Palette, dreifach vergrößert, nebeneinander. */
+    @SuppressWarnings("deprecation") // getColor: zum Nachbilden der Kartenpalette
+    private static BufferedImage nebeneinander(int[][] bilder) {
+        int feld = KartenBild.N * 3 + 8;
+        BufferedImage alle = new BufferedImage(bilder.length * feld, feld, BufferedImage.TYPE_INT_ARGB);
+        Map<Integer, Integer> palette = new HashMap<>();
+        for (int i = 0; i < bilder.length; i++) {
+            for (int y = 0; y < KartenBild.N; y++) {
+                for (int x = 0; x < KartenBild.N; x++) {
+                    int c = bilder[i][y * KartenBild.N + x];
+                    int argb = (c >>> 24) == 0 ? 0xFFD8C89A
+                            : palette.computeIfAbsent(c, v -> MapPalette.getColor(MapPalette.matchColor(new Color(v))).getRGB());
+                    for (int dy = 0; dy < 3; dy++) {
+                        for (int dx = 0; dx < 3; dx++) alle.setRGB(i * feld + 4 + x * 3 + dx, 4 + y * 3 + dy, argb);
+                    }
+                }
+            }
+        }
+        return alle;
     }
 }

@@ -72,22 +72,7 @@ public final class KartenBild {
 
     public static int[] malen(Eingabe e) {
         StadtLayout l = e.layout();
-        int[] img = new int[N * N];
-        Feld[] feld = new Feld[N * N];
-        int[] hoehe = new int[N * N];
-        for (int y = 0; y < N; y++) {
-            for (int x = 0; x < N; x++) {
-                int bx = Schatz.block(x);
-                int bz = Schatz.block(y);
-                boolean drin = StadtLayout.imBereich(bx, bz);
-                feld[y * N + x] = drin ? l.feld(bx, bz) : Feld.MEER;
-                hoehe[y * N + x] = drin ? l.hoehe(bx, bz) : StadtLayout.WASSER - 4;
-            }
-        }
-        gelaende(img, feld);
-        linien(img, feld, hoehe);
-        baeume(img, l);
-        bruecken(img, l);
+        int[] img = landschaft(l);
         for (int i : e.bewohnt()) {
             if (i >= 0 && i < l.grundstuecke().size()) {
                 Punkt g = l.grundstuecke().get(i);
@@ -107,6 +92,68 @@ public final class KartenBild {
         titel(img, e.titel());
         rand(img);
         return img;
+    }
+
+    /**
+     * Der Stadtplan bei der Stadtwahl: dieselbe Skizze ohne Kreuz und Spur, dafür mit dem künftigen
+     * Haus, den noch leeren Grundstücken der Nachbarn und dem Setzling mitten auf dem Dorfplatz.
+     *
+     * @param titel der vorgeschlagene Name (unten im Band)
+     */
+    public static int[] stadtplan(StadtLayout l, String titel) {
+        int[] img = landschaft(l);
+        for (Punkt g : l.grundstuecke()) grundstueck(img, mitte(g.x()), mitte(g.z()));
+        Punkt baum = l.gruendungsbaum();
+        if (baum != null) setzling(img, mitte(baum.x()), mitte(baum.z()));
+        Punkt h = l.haus();
+        haeuschen(img, mitte(h.x()), mitte(h.z()), true);
+        windrose(img, 112, 15);
+        titel(img, titel);
+        rand(img);
+        return img;
+    }
+
+    /** Gelände, Ufer, Bäume und Brücken: der Grund jeder Karte. */
+    private static int[] landschaft(StadtLayout l) {
+        int[] img = new int[N * N];
+        Feld[] feld = new Feld[N * N];
+        int[] hoehe = new int[N * N];
+        for (int y = 0; y < N; y++) {
+            for (int x = 0; x < N; x++) {
+                int bx = Schatz.block(x);
+                int bz = Schatz.block(y);
+                boolean drin = StadtLayout.imBereich(bx, bz);
+                feld[y * N + x] = drin ? l.feld(bx, bz) : Feld.MEER;
+                hoehe[y * N + x] = drin ? l.hoehe(bx, bz) : StadtLayout.WASSER - 4;
+            }
+        }
+        gelaende(img, feld);
+        linien(img, feld, hoehe);
+        baeume(img, l);
+        bruecken(img, l);
+        return img;
+    }
+
+    /** Ein noch leeres Grundstück: gestrichelter Zaun. */
+    static void grundstueck(int[] img, int cx, int cy) {
+        for (int d = -4; d <= 4; d++) {
+            if (Math.floorMod(d, 2) != 0) continue;
+            punkt(img, cx + d, cy - 4, BRETT);
+            punkt(img, cx + d, cy + 4, BRETT);
+            punkt(img, cx - 4, cy + d, BRETT);
+            punkt(img, cx + 4, cy + d, BRETT);
+        }
+    }
+
+    /** Ein kleiner Setzling mit zwei Blättern. */
+    static void setzling(int[] img, int cx, int cy) {
+        punkt(img, cx, cy, STAMM);
+        punkt(img, cx, cy - 1, STAMM);
+        punkt(img, cx - 1, cy - 2, BAUM_HELL);
+        punkt(img, cx + 1, cy - 2, BAUM_HELL);
+        punkt(img, cx, cy - 3, BAUM);
+        punkt(img, cx - 2, cy - 1, BAUM);
+        punkt(img, cx + 2, cy - 1, BAUM);
     }
 
     /** Mitte eines Blocks als Pixel. */

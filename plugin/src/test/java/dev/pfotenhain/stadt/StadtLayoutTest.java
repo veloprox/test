@@ -18,6 +18,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StadtLayoutTest {
@@ -309,5 +310,73 @@ class StadtLayoutTest {
 
     private static int clamp(int v) {
         return Math.max(0, Math.min(255, v));
+    }
+
+    /**
+     * Städte von vor 1.1 (Fassung 1) müssen für immer genau so entstehen wie damals, sonst passen
+     * neue Chunks nicht mehr zu den alten. Die Fingerabdrücke stammen aus dem Generator von 1.0.
+     */
+    @Test
+    void version1TownsNeverChange() {
+        long[] seeds = {1L, 42L, -7L, 20261207L};
+        long[] damals = {1827987943806776016L, -7457070004656766973L, 2700994696439901429L, 995296159340427170L};
+        long[] heute = new long[seeds.length];
+        for (int i = 0; i < seeds.length; i++) heute[i] = fingerabdruck(StadtLayout.erzeugen(seeds[i], StadtLayout.ALTE_FASSUNG));
+        assertEquals(java.util.Arrays.toString(damals), java.util.Arrays.toString(heute));
+    }
+
+    @Test
+    void newTownsLeaveThePlazaCentreForTheFoundingTree() {
+        for (long seed : SEEDS) {
+            StadtLayout alt = StadtLayout.erzeugen(seed, StadtLayout.ALTE_FASSUNG);
+            StadtLayout neu = StadtLayout.erzeugen(seed);
+            assertEquals(StadtLayout.FASSUNG, neu.fassung());
+            assertNull(alt.gruendungsbaum());
+            assertEquals(neu.platz(), neu.gruendungsbaum());
+            int pz = alt.platz().z();
+            assertTrue(alt.baeume().contains(new StadtLayout.Baum(0, pz, StadtLayout.Baumart.GROSSE_EICHE)), "alte Eiche");
+            assertFalse(neu.baeume().stream().anyMatch(b -> Math.abs(b.x()) <= 3 && Math.abs(b.z() - pz) <= 3),
+                    "kein Baum aus dem Generator, wo der Gründungsbaum wächst");
+            // Bewohner laufen um den Gründungsbaum herum wie früher um die Eiche
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int dx = -1; dx <= 1; dx++) assertFalse(neu.begehbar(dx, pz + dz), "Stamm " + dx + "," + dz);
+            }
+        }
+    }
+
+    /** Alles, was der Generator baut, als eine Zahl. */
+    static long fingerabdruck(StadtLayout l) {
+        long h = 1469598103934665603L;
+        for (int z = -StadtLayout.R; z < StadtLayout.R; z++) {
+            for (int x = -StadtLayout.R; x < StadtLayout.R; x++) {
+                h = misch(h, l.feld(x, z).ordinal());
+                h = misch(h, l.hoehe(x, z));
+                h = misch(h, l.wasser(x, z));
+                h = misch(h, l.oben(x, z).ordinal());
+                h = misch(h, l.unter(x, z).ordinal());
+                h = misch(h, l.stuecke(x, z).hashCode());
+                h = misch(h, l.begehbar(x, z) ? 1 : 0);
+            }
+        }
+        for (StadtLayout.Baum b : l.baeume()) {
+            h = misch(h, b.x());
+            h = misch(h, b.z());
+            h = misch(h, b.art().ordinal()); // nicht hashCode: der ist bei Enums in jedem Lauf anders
+        }
+        h = misch(h, l.bruecken().hashCode());
+        h = misch(h, l.rampen().hashCode());
+        h = misch(h, l.teiche().hashCode());
+        h = misch(h, l.grundstuecke().hashCode());
+        h = misch(h, l.haus().hashCode());
+        h = misch(h, l.platz().hashCode());
+        h = misch(h, l.quelle().hashCode());
+        h = misch(h, l.schatzstellen().hashCode());
+        return h;
+    }
+
+    private static long misch(long h, long v) {
+        h ^= v;
+        h *= 1099511628211L;
+        return h ^ (h >>> 29);
     }
 }
