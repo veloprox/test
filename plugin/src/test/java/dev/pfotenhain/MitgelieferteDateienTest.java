@@ -42,7 +42,8 @@ class MitgelieferteDateienTest {
         }
         assertEquals(dateien, PfotenhainPlugin.INHALTE_EN.stream().sorted().toList());
         for (String d : PfotenhainPlugin.INHALTE_EN) {
-            assertTrue(PfotenhainPlugin.INHALTE.contains(d.substring(d.lastIndexOf('/') + 1)), d + ": keine deutsche Datei dazu");
+            String deutsch = d.substring(d.lastIndexOf('/') + 1);
+            assertTrue(PfotenhainPlugin.INHALTE.contains(deutsch) || deutsch.equals("npcs.yml"), d + ": keine deutsche Datei dazu");
         }
     }
 

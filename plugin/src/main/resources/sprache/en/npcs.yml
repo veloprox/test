@@ -1,0 +1,40 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English species of the characters
+#  After changes: /paw reload
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for npcs.yml, used when config.yml says sprache: "en".
+# Only the species lives here (shown small under a character's name). Names, colors, voices, skins,
+# dialogs and positions stay in npcs.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+#   <id>.art   species
+
+mira:
+  art: Fennec fox
+kiko:
+  art: Red panda
+momo:
+  art: Red panda
+otto:
+  art: Crow
+rowan:
+  art: Deer
+juniper:
+  art: Turtle frog
+bruno:
+  art: Badger
+tamsin:
+  art: Armadillo
+sasha:
+  art: Snow leopard
+penny:
+  art: Hamster
+wilma:
+  art: Honey badger
+greta:
+  art: Goose
+zara:
+  art: Hyena
+elio:
+  art: Sloth

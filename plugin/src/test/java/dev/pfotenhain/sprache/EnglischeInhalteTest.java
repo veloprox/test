@@ -6,6 +6,7 @@ import dev.pfotenhain.gasse.Gassenplan;
 import dev.pfotenhain.gemeinde.ProjektKatalog;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.moebel.MoebelKatalog;
+import dev.pfotenhain.npc.NpcRegistry;
 import dev.pfotenhain.post.Brief;
 import dev.pfotenhain.post.BriefVorlagen;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -48,7 +49,8 @@ class EnglischeInhalteTest {
             "feste.yml", Pattern.compile("feste\\.[^.]+\\.(name|text)"),
             "projekte.yml", Pattern.compile("projekte\\.[^.]+\\.(name|text)"),
             "moebel.yml", Pattern.compile("(sets|moebel)\\.[^.]+\\.(name|text)|buecher|mikroskop"),
-            "lindengasse.yml", Pattern.compile("haeuser\\.[^.]+\\.(name|schilder\\..+)"));
+            "lindengasse.yml", Pattern.compile("haeuser\\.[^.]+\\.(name|schilder\\..+)"),
+            "npcs.yml", Pattern.compile("[^.]+\\.art"));
 
     @AfterEach
     void zurueck() {
@@ -145,6 +147,11 @@ class EnglischeInhalteTest {
             MoebelKatalog.laden(beide("moebel.yml"), r, probleme);
         }
         Gassenplan.laden(beide("lindengasse.yml"), probleme);
+        NpcRegistry figuren = new NpcRegistry(RES.resolve("npcs.yml").toFile(), y -> Uebersetzung.ueberlagern(y, englisch("npcs.yml")));
+        figuren.load();
+        assertEquals("Fennec fox", figuren.get("mira").orElseThrow().species());
+        assertEquals("Mira", figuren.get("mira").orElseThrow().name());
+        assertEquals(1.15f, figuren.get("mira").orElseThrow().pitch(), 1e-6, "Zahlen bleiben");
         assertEquals(List.of(), probleme, String.join("\n", probleme));
     }
 

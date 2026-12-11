@@ -142,10 +142,12 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     /** Englische Dialoge: gleiche IDs und gleicher Aufbau wie die deutschen. */
     static final List<String> DIALOGE_EN = DEFAULT_DIALOGS.stream().map(d -> Uebersetzung.ORDNER + d).toList();
     /**
-     * Englische Texte der Inhaltsdateien: werden über die deutschen gelegt (siehe {@link Uebersetzung}). Die
-     * Café-Karte hat keine eigenen Texte (Namen und Beschreibungen der Getränke stehen in items.yml).
+     * Englische Texte der Inhaltsdateien und die Tierarten der Figuren aus npcs.yml: werden über die
+     * deutschen gelegt (siehe {@link Uebersetzung}). Die Café-Karte hat keine eigenen Texte (Namen und
+     * Beschreibungen der Getränke stehen in items.yml).
      */
-    static final List<String> INHALTE_EN = INHALTE.stream().filter(d -> !d.equals("cafe.yml"))
+    static final List<String> INHALTE_EN = java.util.stream.Stream.concat(
+            INHALTE.stream().filter(d -> !d.equals("cafe.yml")), java.util.stream.Stream.of("npcs.yml"))
             .map(d -> Uebersetzung.ORDNER + d).toList();
     /** Geyser-Zuordnungen im Plugin (Gegenstände und Möbel-Blöcke für Bedrock). */
     private static final List<String> GEYSER = List.of("pfotenhain_items.json", "pfotenhain_moebel.json");
@@ -255,7 +257,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         packs.start();
         music = new MusicDirector(sounds, places, prefs, time, config, packs::ready);
         ambience = new AmbienceDirector(sounds, places, prefs, time, config, packs::ready);
-        NpcRegistry registry = new NpcRegistry(new File(getDataFolder(), "npcs.yml"));
+        NpcRegistry registry = new NpcRegistry(new File(getDataFolder(), "npcs.yml"), y -> Uebersetzung.anwenden(this, "npcs.yml", y));
         registry.load();
         // Die Figuren der Lindengasse stehen fest in ihren Häusern
         gasse = new LindengasseService(this);

@@ -9,22 +9,33 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
-/** Alle NPC-Definitionen aus npcs.yml (inklusive gespeicherter Positionen). */
+/**
+ * Alle NPC-Definitionen aus npcs.yml (inklusive gespeicherter Positionen). Auf Englisch liegen die
+ * Tierarten aus sprache/en/npcs.yml darüber; gespeichert wird immer nur in npcs.yml selbst.
+ */
 public final class NpcRegistry {
 
     private final File file;
+    /** Legt die Texte der eingestellten Sprache über die gelesene Datei. */
+    private final UnaryOperator<YamlConfiguration> sprache;
     private final Map<String, NpcDefinition> npcs = new LinkedHashMap<>();
     /** Feste Plätze, z. B. in den Häusern der Lindengasse: Sie gelten vor der Position aus npcs.yml. */
     private final Map<String, NpcDefinition.NpcPosition> fest = new LinkedHashMap<>();
 
     public NpcRegistry(File file) {
+        this(file, UnaryOperator.identity());
+    }
+
+    public NpcRegistry(File file, UnaryOperator<YamlConfiguration> sprache) {
         this.file = file;
+        this.sprache = sprache;
     }
 
     public void load() {
         npcs.clear();
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration y = sprache.apply(YamlConfiguration.loadConfiguration(file));
         for (String id : y.getKeys(false)) {
             ConfigurationSection s = y.getConfigurationSection(id);
             if (s == null) continue;
