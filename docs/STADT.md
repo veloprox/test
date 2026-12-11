@@ -35,13 +35,19 @@ weiße Linie ist die Stadtgrenze.*
 
 ## So spielt sich das
 
-1. **Ankommen.** Beim ersten Besuch begrüßt dich Mira am Bahnhof der Lindengasse. Am Ende fragt sie,
-   ob sie dich für eine eigene Stadt eintragen soll. Später geht das bei ihr über „Meine eigene Stadt“
-   oder mit `/pfote stadt gruenden`.
-2. **Umziehen.** Der Zug bringt dich in deine neue Stadt. Mira ist heimlich mitgefahren und zeigt dir
-   alles. In der Truhe in deinem Haus liegt ein Umzugsgeschenk: Angel, Netz, Schaufel, etwas Brot und
-   die ersten Möbel, ein Baumstammhocker und eine Sturmlaterne. Dazu kommen 1.000 Eicheln Startgeld. Beides lässt sich in der `config.yml` einstellen.
-3. **Sammeln.**
+1. **Ankommen.** Beim ersten Besuch fliegt die Kamera einmal über die Lindengasse (siehe
+   [Rundflüge](#rundflüge-und-erste-schritte-version-11)), dann begrüßt dich Mira am Bahnhof. Am Ende
+   fragt sie, ob sie dich für eine eigene Stadt eintragen soll. Später geht das bei ihr über „Meine
+   eigene Stadt“ oder mit `/pfote stadt gruenden`.
+2. **Eine Gegend aussuchen.** Mira gibt dir einen [Stadtplan](#die-stadtwahl-version-11) in die Hand.
+   Darauf blätterst du durch Gegenden, bis dir eine gefällt, und gibst deiner Stadt einen Namen.
+3. **Umziehen.** Der Zug bringt dich in deine neue Stadt, und die Kamera fliegt einmal über alles bis
+   vor deine Haustür. Mira ist heimlich mitgefahren und erzählt dir den Rest. In der Truhe in deinem
+   Haus liegt ein Umzugsgeschenk: Angel, Netz, Schaufel, etwas Brot und die ersten Möbel, ein
+   Baumstammhocker und eine Sturmlaterne. Dazu kommen 1.000 Eicheln Startgeld. Beides lässt sich in der
+   `config.yml` einstellen. Auf dem Dorfplatz hat Mira einen [Gründungsbaum](#der-gründungsbaum-version-11)
+   gepflanzt, die Gießkanne dafür hast du dabei, und im Tagebuch stehen deine ersten Schritte.
+4. **Sammeln.**
    - **Angeln** mit der Angel in Fluss, Teich oder Meer. Was anbeißt, hängt vom Gewässer, vom Monat,
      von der Uhrzeit und vom Wetter ab. Manchmal hängt auch nur ein alter Stiefel am Haken.
    - **Insekten** krabbeln und flattern in deiner Nähe herum, an Blumen, Bäumen, am Wasser und nachts
@@ -49,27 +55,27 @@ weiße Linie ist die Stadtgrenze.*
      verscheucht sie!
    - **Fossilien** liegen jeden Tag an anderen Stellen in deiner Stadt unter kleinen Erdhügeln.
      Ausgraben kannst du sie mit der Schaufel (Rechts- oder Linksklick).
-4. **Verkaufen und einkaufen.** Kiko kauft dir Fische, Insekten, Fossilien, Obst und mehr ab. Bei ihm
+5. **Verkaufen und einkaufen.** Kiko kauft dir Fische, Insekten, Fossilien, Obst und mehr ab. Bei ihm
    gibt es Werkzeug, Laternen, Baustoffe und Kleinkram, bei Momo nebenan Möbel, bei Juniper
    Setzlinge, Blumen und Samen. Netz, Angel und Schaufel sind immer im Angebot, der Rest wechselt
    jeden Tag.
-5. **Das Museum füllen.** Dr. Tamsin bestimmt deine Fossilien und nimmt Spenden an. Jede Art wird
+6. **Das Museum füllen.** Dr. Tamsin bestimmt deine Fossilien und nimmt Spenden an. Jede Art wird
    einmal ausgestellt, mit dem Namen der Person, die sie gespendet hat. Das Museum gehört allen auf
    dem Server.
-6. **Nachbarn kennenlernen.** Drei Nachbarn ziehen gleich mit dir ein, danach alle paar Tage noch
+7. **Nachbarn kennenlernen.** Drei Nachbarn ziehen gleich mit dir ein, danach alle paar Tage noch
    jemand. Sprich jeden Tag mit ihnen, mach ihnen ein Geschenk und erfülle ihre kleinen Wünsche. Gute
    Freunde fragen dich irgendwann nach einem neuen Lieblingswort.
-7. **Einrichten und ausbauen.** Durch die Haustür geht es hinein. Dort stellst du Möbel auf und
+8. **Einrichten und ausbauen.** Durch die Haustür geht es hinein. Dort stellst du Möbel auf und
    tapezierst. Was du einmal hattest, bestellst du in Momos Möbelkatalog nach. Wird es zu eng, baut
    Bruno an, und den Kredit zahlst du ganz in Ruhe bei Penny ab.
-8. **Briefe schreiben und feiern.** Brennt die Kerze auf dem Briefkasten, ist Post da. Antworten
+9. **Briefe schreiben und feiern.** Brennt die Kerze auf dem Briefkasten, ist Post da. Antworten
    schreibst du in ein Buch mit Feder und gibst sie bei Otto ab. An Festen und an deinem Geburtstag
    ist in der Lindengasse und in der Stadt etwas los.
-9. **Die Stadt gestalten.** An der Stadttafel am Dorfplatz suchst du ein Bauwerk aus und steckst die
-   Baustelle ab. Spenden können alle, auch Freunde und Gäste. Miras Stadtbericht zeigt jeden Morgen,
-   wo es noch fehlt, und mehr Pfoten bringen größere Bauprojekte. Im Rathaus am selben Platz stempelt
-   Mira dir einen neuen Stadtnamen, stellt das Stadttor und trägt deine Freunde ein.
-10. **In der Lindengasse bummeln.** Über den Fahrplan oder mit `/pfote lindengasse` geht es in die
+10. **Die Stadt gestalten.** An der Stadttafel am Dorfplatz suchst du ein Bauwerk aus und steckst die
+    Baustelle ab. Spenden können alle, auch Freunde und Gäste. Miras Stadtbericht zeigt jeden Morgen,
+    wo es noch fehlt, und mehr Pfoten bringen größere Bauprojekte. Im Rathaus am selben Platz stempelt
+    Mira dir einen neuen Stadtnamen, stellt das Stadttor und trägt deine Freunde ein.
+11. **In der Lindengasse bummeln.** Über den Fahrplan oder mit `/pfote lindengasse` geht es in die
     Einkaufsstraße. Dort holst du dir einen Bienenkasten, eine Schatzkarte, einen neuen Hut oder einen
     Becher Tee, und am Schwarzen Brett steht, was diese Woche los ist.
 
@@ -82,7 +88,8 @@ Tagebuch, das alles Schöne von selbst mitschreibt, mit `/pfote tagebuch`.
 Alle Städte liegen nebeneinander in der Welt `pfotenhain_staedte`, jede in einem eigenen Feld von
 1024 × 1024 Blöcken. Die ersten Städte liegen in der Mitte, neue kommen spiralförmig außen dazu.
 Spielbar ist der innere Bereich von 176 × 176 Blöcken. Jede Stadt sieht anders aus, denn die
-Landschaft entsteht aus einem eigenen Seed.
+Landschaft entsteht aus einem eigenen Seed, und bei der [Stadtwahl](#die-stadtwahl-version-11) sucht
+man sich unter mehreren Gegenden eine aus.
 
 - **Zu Hause aufwachen:** Wer eine Stadt hat, wacht beim Betreten des Servers vor seiner Haustür auf
   (abschaltbar mit `staedte.heim-beim-beitreten`).
@@ -96,12 +103,97 @@ Landschaft entsteht aus einem eigenen Seed.
 - **Landschaft:** Draußen bleibt die Stadt, wie sie ist. Abbauen kann man nur, was man selbst gesetzt
   hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen: true` erlaubt wieder alles). Wasser
   friert in den Pfotenhain-Welten nicht zu.
-- **Name:** Die Stadt heißt zuerst nach dir (aus „Fuchs_42“ wird „Fuchshain“). Einen neuen Namen
-  stempelt Mira im Rathaus (3 bis 20 Buchstaben, Leerzeichen und Bindestriche).
+- **Name:** Den Namen gibst du deiner Stadt bei der Gründung (vorgeschlagen ist der Name auf dem
+  Stadtplan). Einen neuen stempelt Mira im Rathaus (3 bis 20 Buchstaben, Leerzeichen und
+  Bindestriche). Städte aus der Zeit vor Version 1.1 heißen zuerst nach der Gründer:in (aus
+  „Fuchs_42“ wurde „Fuchshain“).
 - **Gemütlich:** In den Pfotenhain-Welten gibt es keinen Hunger und keinen Schaden, und in den Städten
   spawnen keine Monster. Wer zu weit hinausschwimmt oder ins Leere fällt, landet sanft am Bahnhof.
 - **Jahreszeiten:** Die ganze Stadtwelt färbt sich mit den Jahreszeiten, vom Kirschblüten-Rosa im
   April bis zum Schnee im Winter.
+
+### Die Stadtwahl (Version 1.1)
+
+![Vier Gegenden auf Miras Stadtplan, jede mit Namensvorschlag](bilder/stadtwahl.png)
+
+*Vier Gegenden aus der Vorschau der Tests, so wie sie auf Miras Stadtplan erscheinen: der Fluss mit
+seinen Brücken, Teiche, Strand und Meer im Süden, oben die Anhöhe mit dem Bahnhof, in der Mitte der
+Dorfplatz, dein Haus und die abgesteckten Grundstücke der Nachbarn.*
+
+Wer eine Stadt gründet, bekommt von Mira einen Stadtplan in die Hand (eine Karte in der
+Schnellleiste). Er zeigt eine Gegend, wie sie wirklich entstehen würde, mit einem Namensvorschlag.
+
+- **Blättern:** Rechtsklick zeigt die nächste Gegend, Linksklick die vorige. Auf Java gibt es dazu
+  Knöpfe im Chat, auf Bedrock blättert „Benutzen“ weiter.
+- **Nehmen:** Schleichen und Rechtsklick (Bedrock: Schleichen und Benutzen) nimmt die Gegend. Dann
+  fragt ein Fenster nach dem Namen, vorgeschlagen ist der vom Plan: zwei Wortteile aus der Natur wie
+  „Kleebach“ oder „Otterbucht“ (auf Englisch „Mossbrook“ oder „Pebblecove“). Die Stadt entsteht genau
+  in dieser Gegend.
+- **Abbrechen:** Den Plan wegwerfen (Q bzw. fallen lassen). Er verschwindet auch von selbst nach der
+  Gründung, beim Ausloggen, beim Weltwechsel oder nach zehn Minuten.
+- Solange man blättert, entsteht noch nichts in der Welt: Die Gegenden sind nur gerechnet, und die
+  Zelle bleibt für die Dauer der Wahl vorgemerkt.
+
+### Der Gründungsbaum (Version 1.1)
+
+![Die sechs Stufen des Gründungsbaums vom Setzling bis zur prächtigen Linde](bilder/gruendungsbaum.png)
+
+*Die sechs Stufen aus der Vorschau der Tests, von der Seite gesehen.*
+
+Mitten auf den Dorfplatz pflanzt Mira bei der Gründung einen Ableger der alten Linde aus der
+Lindengasse. Gegossen wird er mit der Gießkanne, die es dazu gibt: ein Rechtsklick auf den Baum oder
+den Boden direkt daneben, einmal am Tag. Die Gründer:in und Freunde dürfen gießen.
+
+| Stufe | ab so vielen Tagen mit Gießen |
+|---|---|
+| Setzling | gleich bei der Gründung |
+| Bäumchen | 1 |
+| junger Baum | 3 |
+| Baum | 6 |
+| großer Baum | 10 |
+| prächtige Linde | 15 |
+
+Nach dem Gießen steht über der Schnellleiste, wie viele Tage es noch bis zur nächsten Stufe sind. Jede
+Stufe ist ein fester Bauplan, je Stadt ein wenig anders, und rund um den Stamm bleibt bis zur Höhe der
+Laternen Platz. Der Baum lässt sich nicht abbauen, nicht mit Knochenmehl beschleunigen und wächst nie
+zu einer gewöhnlichen Eiche heran. Städte aus der Zeit vor Version 1.1 haben keinen Gründungsbaum,
+damit dort nichts Gebautes im Weg steht.
+
+### Rundflüge und erste Schritte (Version 1.1)
+
+![Drei Rundflüge über neue Städte von oben, darunter ihr Höhenprofil über Bäumen und Dächern](bilder/kamerafahrt-stadt.png)
+
+*Rundflüge über drei Städte aus der Vorschau der Tests. Oben die Route von der Küste über Dorfplatz
+und Bahnhof bis vor die Haustür, unten ihr Höhenprofil: Die Kamera bleibt immer ein paar Blöcke über
+Bäumen, Dächern und dem Rathaus.*
+
+- **Rundflüge:** Beim ersten Besuch der Lindengasse und gleich nach der Gründung fliegt die Kamera
+  einmal über alles. Über die Lindengasse geht es am Lindenplatz und am Museum vorbei bis zu Mira am
+  Bahnhof, über die neue Stadt vom Meer über Dorfplatz und Bahnhof bis vor die eigene Haustür.
+  Untertitel sagen, was man gerade sieht. Die Fahrt gleitet weich an und bremst sanft ab, dauert je
+  nach Weg 10 bis 32 Sekunden und endet genau dort, wo man danach steht. **Schleichen** überspringt
+  sie. Wer mitten im Flug den Server verlässt (oder wenn der Server abstürzt), steht beim nächsten
+  Betreten dort, wo der Flug geendet hätte, im gewohnten Spielmodus. Bedrock-Spieler sehen statt des
+  Flugs nur den Titel, und mit `tutorial.kamerafahrt: false` gilt das für alle.
+- **Erste Schritte:** Nach dem Rundflug und Miras Begrüßung steht eine kleine Liste im Chat und auf
+  einer eigenen Seite im Tagebuch:
+
+  1. den Gründungsbaum gießen,
+  2. jemandem aus der Nachbarschaft Hallo sagen,
+  3. einen Fisch fangen,
+  4. ein Insekt fangen,
+  5. einen Fund ausgraben und von Dr. Tamsin bestimmen lassen,
+  6. bei Mira im Rathaus vorbeischauen.
+
+  Die Reihenfolge ist egal. Jeder geschaffte Schritt wird abgehakt und bringt 100 Eicheln, alle sechs
+  zusammen noch einmal 300 obendrauf, einen Titel und einen Tagebucheintrag. Was man schon vorher
+  geschafft hat, zählt gleich mit. Die Liste gibt es nur in Städten mit Gründungsbaum, und nur einmal
+  je Spieler:in.
+
+![Der Rundflug über die Lindengasse von oben, darunter sein Höhenprofil](bilder/kamerafahrt-lindengasse.png)
+
+*Der Rundflug über die Lindengasse: vom Ostende über den Lindenplatz und das Museum bis zu Mira am
+Bahnhof im Westen.*
 
 ### Das Rathaus (Version 1.1)
 
@@ -1003,6 +1095,7 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
 | `staedte.vorlage-versatz` | `0` | Höhenversatz für ein eigenes Haus (siehe unten) |
 | `staedte.umzugsgeschenk` | Angel, Netz, Schaufel, 8 Brot, Baumstammhocker, Sturmlaterne, 1.000 Eicheln | Inhalt der Truhe im neuen Haus und Startgeld |
 | `staedte.freies-bauen` | `false` | `true`: Besitzer und Freunde bauen draußen alles ab wie in Minecraft (sonst nur Selbstgesetztes, Blumen, Gras, Setzlinge) |
+| `tutorial.kamerafahrt` | `true` | Rundflüge beim ersten Besuch der Lindengasse und nach der Gründung (`false`: nur der Titel; Bedrock sieht immer nur den Titel) |
 | `bewohner.aktiv` | `true` | Nachbarn an oder aus |
 | `bewohner.start` | `3` | So viele ziehen gleich bei der Gründung ein |
 | `bewohner.einzug-alle-tage` | `2` | Danach alle so viele Tage jemand Neues (1 = täglich, 0 = alle sofort) |

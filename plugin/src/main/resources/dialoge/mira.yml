@@ -372,6 +372,7 @@ mira.stadt.gegruendet:
     - "Im Norden, oben auf der Anhöhe, ist dein Bahnhof. Läute dort die Glocke, wenn du verreisen willst: zu uns in die Lindengasse oder zu Freunden."
     - "Bauen dürfen hier nur du und deine Freunde. Eintragen kannst du sie bei mir im Rathaus, gleich hinterm Tresen."
     - "Und halt die Augen offen: Jeden Tag liegen woanders kleine Erdhügel. Grab sie aus und bring die Funde zu Dr. Tamsin ins Museum! {stern}"
+    - "Damit du weißt, wo du anfangen kannst: Ein paar erste Schritte hab ich dir ins Tagebuch geschrieben. Jeder bringt ein paar Eicheln!"
     - text: "So, ich geh rüber ins Rathaus am Dorfplatz, die Akten warten. Viel Spaß in {meine_stadt}, {spieler}! {herz}"
       aktion: stadt:nachbarn
 

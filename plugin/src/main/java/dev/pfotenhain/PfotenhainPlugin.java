@@ -199,6 +199,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private RathausService rathaus;
     private dev.pfotenhain.stadt.Stadtwahl stadtwahl;
     private dev.pfotenhain.stadt.GruendungsbaumService gruendungsbaum;
+    private dev.pfotenhain.tutorial.Kamerafahrt kamerafahrt;
+    private dev.pfotenhain.tutorial.Rundfluege rundfluege;
+    private dev.pfotenhain.tutorial.ErsteSchritteService ersteSchritte;
     private BerichtService berichte;
     private MoebelKatalog moebelKatalog = MoebelKatalog.leer();
     private MoebelService moebel;
@@ -293,6 +296,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         gruendungsbaum = new dev.pfotenhain.stadt.GruendungsbaumService(staedte, items, this::heute, geldbeutel::klang);
         // Die Lindengasse: eigene Welt mit den Häusern aus lindengasse.yml, erreichbar über jeden Fahrplan
         gasse.start(Season.biomeFor(heute(), sued));
+        // Rundflüge des Tutorials: über die Lindengasse beim ersten Besuch, über die eigene Stadt nach der Gründung
+        kamerafahrt = new dev.pfotenhain.tutorial.Kamerafahrt(this, platform::isBedrock,
+                () -> getConfig().getBoolean("tutorial.kamerafahrt", true));
+        rundfluege = new dev.pfotenhain.tutorial.Rundfluege(this, kamerafahrt, staedte, gasse);
         // ohne eigene Stadt beginnt man am Bahnhof der Lindengasse, vor Mira (oder wer sonst begrüßt)
         staedte.lindengasse(gasse.aktiv() ? gasse::reisen : null, gasse::istGlocke,
                 () -> gasse.aktiv() ? gasse.vorFigur(config.welcomeNpc(), 2.5) : null);
@@ -470,6 +477,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         feste.tagebuch(tagebuch);
         post.tagebuch(tagebuch);
         post.keinBrief(tagebuch::istTagebuch);
+        // Erste Schritte in neuen Städten: eine kleine Liste mit Lohn, die auch im Tagebuch steht
+        ersteSchritte = new dev.pfotenhain.tutorial.ErsteSchritteService(staedte, staende, catalog, geldbeutel, tagebuch,
+                tagebuch::auffrischen, this::spieltag, p -> dialogs.inDialog(p) || kamerafahrt.faehrt(p),
+                p -> rathaus.rathausBei(p.getLocation()));
+        tagebuch.ersteSchritte(dev.pfotenhain.tutorial.ErsteSchritteService::zeilen);
         // Wettbewerbe: Riesenkürbis (Herbst, Samen bei Wilma) und Glühwürmchen-Nacht (Sommer, alte Linde)
         wettbewerbe = new WettbewerbService(this, staende, staedte, gasse, feste, time, items, dialogs, post, geldbeutel,
                 this::spieltag);
@@ -483,11 +495,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 new Meldungen(new java.io.File(getDataFolder(), "meldungen.yml"), getLogger()), items, geldbeutel, post,
                 muster, config.zone());
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, haus, post, projekte, tafel, rathaus,
+        registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, haus, post, projekte, tafel, rathaus,
                 berichte, moebel,
                 new StadtSchutz(staedte, new dev.pfotenhain.stadt.Gesetzt(this), w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b), gruendungsbaum::istBaum),
-                gasse, schatz, cafe, insel, tagebuch, wettbewerbe, new MusterRahmen(this), melden,
+                gasse, schatz, cafe, insel, tagebuch, ersteSchritte, wettbewerbe, new MusterRahmen(this), melden,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 
@@ -501,6 +513,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, fossilien, 60L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, stadtwahl, 20L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, kamerafahrt, 1L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, gasse, 60L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, imkerei, 80L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, schatz, 60L, 10L));
@@ -514,6 +527,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, projekte, 80L, 4L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, berichte, 100L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, tagebuch, 100L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, ersteSchritte, 100L, 40L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, wettbewerbe, 120L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, muster, 1200L, 1200L));
         moebel.start();
@@ -557,6 +571,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (sitze != null) sitze.alleAufstehen();
         if (moebel != null) moebel.stop();
         if (stadtwahl != null) stadtwahl.stop();
+        if (kamerafahrt != null) kamerafahrt.stop();
         if (staedte != null) staedte.stop();
         if (gasse != null) gasse.stop();
         if (imkerei != null) imkerei.stop();
@@ -916,11 +931,17 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tagebuch.gruendung(p, s);
         bewohner.nachGruendung(p, s);
         post.nachGruendung(p, s);
-        Bukkit.getScheduler().runTaskLater(this, () -> {
+        // erst ein Rundflug über die neue Stadt bis vor die Haustür, dann erzählt Mira, wie es weitergeht,
+        // und danach kommt die Liste mit den ersten Schritten
+        Runnable mira = () -> {
             if (p.isOnline()) {
                 mitFigur(p, "mira.stadt.gegruendet", "mira",
                         Map.of("meine_stadt", s.name(), "startgeld", Eicheln.format(startgeld)));
+                nachDialog(p, () -> ersteSchritte.beginnen(p));
             }
+        };
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (p.isOnline()) rundfluege.stadt(p, s, mira);
         }, 30L);
     }
 
@@ -1183,11 +1204,21 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private void scheduleWelcome(Player p) {
         if (config.welcomeDialog().isBlank() || prefs.flag(p, "willkommen")) return;
         Bukkit.getScheduler().runTaskLater(this, () -> {
-            if (!p.isOnline() || dialogs.inDialog(p) || prefs.flag(p, "willkommen")) return;
+            if (!p.isOnline() || dialogs.inDialog(p) || prefs.flag(p, "willkommen") || kamerafahrt.faehrt(p)) return;
             var npc = npcs.registry().get(config.welcomeNpc()).orElse(null);
-            Entity entity = npc == null ? null : npcs.entity(npc.id());
-            if (dialogs.start(p, config.welcomeDialog(), npc, entity)) {
-                prefs.flag(p, "willkommen", true);
+            Runnable begruessen = () -> {
+                if (!p.isOnline() || dialogs.inDialog(p) || prefs.flag(p, "willkommen")) return;
+                Entity entity = npc == null ? null : npcs.entity(npc.id());
+                if (dialogs.start(p, config.welcomeDialog(), npc, entity)) {
+                    prefs.flag(p, "willkommen", true);
+                }
+            };
+            // beim allerersten Besuch zuerst ein Rundflug über die Lindengasse, der vor der Figur am Bahnhof endet
+            if (npc != null && !prefs.flag(p, "rundflug.gasse")) {
+                prefs.flag(p, "rundflug.gasse", true);
+                rundfluege.gasse(p, npc.id(), npc.name(), begruessen);
+            } else {
+                begruessen.run();
             }
         }, 60L);
     }

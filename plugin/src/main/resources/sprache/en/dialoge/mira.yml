@@ -372,6 +372,7 @@ mira.stadt.gegruendet:
     - "Up north, on top of the hill, is your station. Ring the bell there when you want to travel: to us in Linden Lane or to friends."
     - "Only you and your friends can build here. You can add them with me at the town hall, right behind the counter."
     - "And keep your eyes open: every day, little dirt mounds pop up in new places. Dig them up and bring your finds to Dr. Tamsin at the museum! {stern}"
+    - "So you know where to start: I wrote a few first steps in your diary. Each one earns you a few acorns!"
     - text: "Well, I'm off to the town hall on the square, the files are waiting. Have fun in {meine_stadt}, {spieler}! {herz}"
       aktion: stadt:nachbarn
 

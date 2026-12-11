@@ -15,8 +15,10 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     web/                eingebauter Webserver (JDK-HttpServer), den Ressourcenpaket und Muster-Leinwand teilen
     plattform/          Bedrock-Erkennung und Formulare über Floodgate (optional)
     befehl/             /pfote
-    stadt/              eigene Städte: Parzellen, Layout-Generator, Chunk-Generator, Baupläne,
-                        Schutz, Reisen, gemütliche Regeln, Wege (A*-Wegesuche für die Nachbarn)
+    stadt/              eigene Städte: Parzellen, Layout-Generator mit Fassungen und Varianten,
+                        Chunk-Generator, Baupläne, Stadtwahl (Stadtplan, Namensvorschläge),
+                        Gründungsbaum, Schutz, Reisen, gemütliche Regeln, Wege (A*-Wegesuche für die
+                        Nachbarn)
     bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
                         Wünsche, Freundschaft, Erinnerungen, Lieblingswörter und Umzüge
                         (Nachbarschaft), Lieblingsmöbel im Häuschen
@@ -44,6 +46,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     insel/              die Wolkeninsel: Inselplan (32 Inseln, reine Rechnung), Welt-Generator mit
                         Wolkenmeer, Gretas Ausflüge (Buchen, Flug, Aufgabe, Federn, Dank, Heimflug)
     tagebuch/           das Tagebuch: Erlebnisse, Kapitel, Seitenaufbau (reine Rechnung) und das Buch
+    tutorial/           Rundflüge mit der Kamera (Wege über Dächer und Bäume und eine gleichmäßige
+                        Bahn als reine Rechnung, die Fahrt selbst) und die Liste der ersten Schritte
     muster/             Sashas Muster-Designer: Kartenfarben, Muster mit Fassungen, Codes, Bremse,
                         Speicher (plugins/Pfotenhain/muster/<id>.yml), die Leinwand im Browser
                         (MusterWeb: feste Seiten, kleine Formulare, Sicherheits-Header), Druck als
@@ -243,6 +247,26 @@ der Golden-Test fehl.
 - **Bäume fällen**: Ein ganzer Baum fällt mit Ästen (auch über Ecken verbunden) und dem Laub, das
   danach keinen Halt mehr hat. Laub, das ein Nachbarbaum noch erreicht, bleibt, ebenso gesetztes Laub
   und Holz einer anderen Sorte oder eines anderen Stamms.
+- **Stadtwahl und Fassungen**: Variante 0 ist der alte Seed einer Zelle, jede andere Variante sieht
+  anders aus. Städte der Fassung 1 bleiben Block für Block, wie sie waren: `version1TownsNeverChange`
+  vergleicht einen Fingerabdruck über alles, was der Generator baut. **Dieser Wert darf sich nie
+  ändern**, sonst passen neu erzeugte Chunks alter Städte nicht mehr zu den schon gebauten; Neues
+  kommt nur in eine neue Fassung. Neue Städte lassen die Platzmitte für den Gründungsbaum frei, der
+  Stadtplan zeigt Haus, Grundstücke und Setzling. Schreibt vier Gegenden einer Zelle nach
+  `plugin/build/stadt/stadtwahl.png`.
+- **Gründungsbaum**: Die Gießtage führen durch alle Stufen, jede Stufe wächst und lässt rund um den
+  Stamm Platz, jede Stadt bekommt ihre eigene Krone. Schreibt eine Seitenansicht nach
+  `plugin/build/stadt/gruendungsbaum.png`.
+- **Rundflüge**: Die Bahn beginnt und endet genau auf den Wegpunkten, Blickwinkel wie in Minecraft,
+  gleichmäßiges Tempo durch jeden Wegpunkt, sanftes Anfahren und Bremsen (`BahnTest`). Über 120 neuen
+  und 20 alten Städten und über der Lindengasse bleibt die Kamera mindestens vier Blöcke über Gelände,
+  Bäumen, Dächern, Rathaus und Gründungsbaum, innerhalb der Grenze und nie zu hoch; mindestens 90 %
+  der Stadtflüge landen von vorn vor der Haustür, die übrigen enden über dem Haus, und der Flug über
+  die Lindengasse landet vor Mira (`KamerawegeTest`). Schreibt Karten mit Höhenprofil nach
+  `plugin/build/tutorial/`.
+- **Erste Schritte**: Jeder Schritt hängt an genau einem Teil der Lage, nichts wird doppelt abgehakt,
+  der nächste offene Schritt stimmt, und die Liste steht gleich nach der Titelseite im Tagebuch,
+  solange sie läuft, auf Deutsch wie auf Englisch in Seiten, die ins Buch passen.
 - **Wolkeninsel**: Die Inseln liegen in einer Reihe mit Abstand, jede hat genug Land, eine Lagune, einen
   Quellteich und einen Steg übers Wasser. Die Ankunftsplätze im Korb und Gretas Platz sind frei, die
   Federn liegen auf trockenem Boden und nicht in Gebautem (eine am Ende des Stegs) und reichen für vier.
@@ -390,6 +414,16 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   Schlüssel `rathaus:<Besitzer>`); sie entsteht erst, wenn jemand in der Nähe ist. Die Eingabefelder
   sind Dialoge der Paper-API (`gui/Eingabe`) mit einem Rückruf, der einmal gilt und nach zehn Minuten
   verfällt.
+- **Rundflüge**: Der Spieler schaut im Zuschauermodus durch ein `ItemDisplay` ohne Gegenstand
+  (`setSpectatorTarget`), das jeden Tick auf die Bahn teleportiert wird; `setTeleportDuration(2)`
+  lässt den Client dazwischen weich gleiten. `Kamerawege` rechnet die Wege rein auf Stadtplan bzw.
+  Gassenplan: eine Höhenkarte aus Gelände, Bäumen (Höhe und Kronenradius je Baumart), Häusern,
+  Rathaus und Gründungsbaum, dann werden Wegpunkte so lange angehoben, bis jeder Abschnitt der
+  Catmull-Rom-Kurve vier Blöcke Luft hat. `Bahn` misst die Kurve nach Bogenlänge, damit das Tempo
+  gleich bleibt. Vor dem Start lädt `Kamerafahrt` die Chunks entlang des Wegs asynchron. Wie es
+  vorher war (Ort, Spielmodus, Fliegen), steht während der Fahrt im PDC des Spielers; so landet
+  auch nach einem Absturz niemand im Zuschauermodus. Schleichen, ein fremder Teleport oder ein
+  anderer Spielmodus beenden die Fahrt.
 - **Bäume fällen**: `Baumfaeller` arbeitet auf einer `Sicht` (Holz, Laub, gesetztes Laub, Sonstiges)
   und ist so ohne Server testbar. Holz gehört zum Baum, wenn es über die 26 Nachbarn am Fuß hängt,
   dieselbe Sorte hat und nicht näher an einem anderen Stamm aus dem Stadtplan steht. Laub fällt mit,

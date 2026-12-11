@@ -83,6 +83,16 @@ public final class Tagebuch {
      */
     public static List<String> seiten(String name, String stadt, Stand s, Map<Kapitel, LocalDate> frei,
                                       List<Eintrag> eintraege) {
+        return seiten(name, stadt, s, frei, eintraege, List.of());
+    }
+
+    /**
+     * Wie oben, nach der Titelseite aber noch die Liste „Erste Schritte“ (solange sie läuft).
+     *
+     * @param schritte Absätze der Liste ("✔ Gründungsbaum gießen", "", "Als Nächstes: …"); leer = keine Seite
+     */
+    public static List<String> seiten(String name, String stadt, Stand s, Map<Kapitel, LocalDate> frei,
+                                      List<Eintrag> eintraege, List<String> schritte) {
         Seiten vorne = new Seiten();
         List<String> titel = new ArrayList<>(List.of(T.t("Tagebuch"), ""));
         titel.addAll(umbrechen(T.t("von {0}", name)));
@@ -91,6 +101,12 @@ public final class Tagebuch {
         titel.add(T.t("{0} von {1} Kapiteln", frei.size(), Kapitel.values().length));
         titel.add(eintraege.size() + (eintraege.size() == 1 ? T.t(" Eintrag") : T.t(" Einträge")));
         vorne.block(titel, true, false);
+        // Erste Schritte
+        if (!schritte.isEmpty()) {
+            vorne.block(List.of(T.t("Erste Schritte"), ""), false, false);
+            for (String z : schritte) vorne.block(umbrechen(z), false, false);
+            vorne.neueSeite();
+        }
         // Inhalt
         vorne.neueSeite();
         vorne.block(List.of(T.t("Kapitel"), ""), false, false);

@@ -12,18 +12,23 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum
+### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl und Rundflüge
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
 | Bereich | Was es kann |
 |---|---|
 | **Englisch und Deutsch** | Englisch ist jetzt Standard, `sprache: "de"` in `config.yml` schaltet auf Deutsch. Alle Meldungen, Dialoge, Gegenstände, Nachbarn, Briefe, Feste, Möbel und die Tierarten der Figuren gibt es in beiden Sprachen, die Befehle heißen `/paw …` bzw. `/pfote …`. Eigene englische Texte kommen nach `sprache/en.yml` und `sprache/en/`. |
+| **Stadtwahl mit Stadtplan** | Vor der Gründung gibt Mira einen Stadtplan in die Hand. Darauf blättert man durch Gegenden mit Fluss, Teichen, Strand, dem eigenen Haus und den Grundstücken der Nachbarn, nimmt die schönste und gibt der Stadt einen eigenen Namen; vorgeschlagen ist einer wie „Kleebach“ oder „Otterbucht“. Gebaut wird erst die gewählte Gegend. |
+| **Gründungsbaum** | Mitten auf dem Dorfplatz pflanzt Mira einen Ableger der alten Linde. Wer ihn jeden Tag mit der Gießkanne gießt, sieht ihn in sechs Stufen zur prächtigen Linde wachsen. |
+| **Rundflüge und erste Schritte** | Beim ersten Besuch der Lindengasse und nach der Gründung fliegt die Kamera einmal über alles, weich, mit Untertiteln und immer über Dächern und Bäumen; Schleichen überspringt den Flug. Danach führt eine kleine Liste durch die ersten Schritte (Baum gießen, Nachbarn begrüßen, Fisch und Insekt fangen, einen Fund bestimmen lassen, das Rathaus besuchen), mit Eicheln für jeden Schritt und einer eigenen Seite im Tagebuch. |
 | **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
 | **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
 | **Weniger Befehle** | Name, Tor und Freunde gibt es nur noch bei Mira im Rathaus statt über `/pfote stadt name`, `freund` und `tor`. |
 | **Schutz** | Draußen in der Stadt baut man nur ab, was man selbst gesetzt hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen`). Auch Admins verändern Nachbarhäuser, Rathaus und Lindengasse nur im `/pfote baumodus`. Wasser friert nicht mehr zu, das Tagebuch lässt sich nicht fallen lassen, und Fische und Insekten stapeln sich nicht. |
 | **Kleinigkeiten** | Der Kamin knistert nur, wenn ein Kaminofen brennt, und bei Regen prasselt es leise aufs Dach. Alle Schilder des Plugins leuchten mit hellem Rand. Die Weltgrenze um die Städte ist unsichtbar. |
+
+![Vier Gegenden auf Miras Stadtplan, jede mit Namensvorschlag](docs/bilder/stadtwahl.png)
 
 ### Version 1.0: Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch, Wettbewerbe, Muster und Melden
 
@@ -400,8 +405,9 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Inseltiere, Aufgaben), die Haus-Bewertung samt Wegen durch die Zimmer, das Tagebuch (Kapitel und
   Seiten), die Wettbewerbe (Wachstum, Kürbisform, Rangliste, Termine, Lichter der Glühwürmchen-Nacht),
   der Muster-Designer (Kartenfarben, Codes, Musterbuch, Speicher, die Leinwand im Browser samt ihrer
-  Schutzregeln), das Melden (Gründe, Grenzen, Speicher) und der Abgleich der Dateien bei Updates
-  (355 Tests). Wie die 15 Bauwerke, die
+  Schutzregeln), das Melden (Gründe, Grenzen, Speicher), das Rathaus (Platz am Dorfplatz, Bäume
+  fällen), die Stadtwahl, der Gründungsbaum, die Rundflüge der Kamera (Abstand zu Dächern und Bäumen,
+  Landung vor der Tür), die ersten Schritte und der Abgleich der Dateien bei Updates (416 Tests). Wie die 15 Bauwerke, die
   70 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
@@ -455,6 +461,10 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Melden: Das Team sieht, wer was wann und wo gemeldet hat, aber keinen Chatverlauf. Einen Chat-Filter
   und Strafen wie Stummschalten bringt Pfotenhain nicht mit. Mit echten Spielern ist das Melden noch
   nicht ausprobiert.
+- Rundflüge: Die Kamera kennt nur, was der Stadtplan bzw. der Plan der Lindengasse kennt. Was dort
+  jemand hoch hinaus gebaut hat, sieht sie nicht; über einer frisch gegründeten Stadt steht aber noch
+  nichts Eigenes. Bedrock-Spieler sehen nur den Titel; ob das Mitfliegen über Geyser klappt, ist nicht
+  geprüft. Mit echten Spielern sind die Flüge und die Liste der ersten Schritte noch nicht ausprobiert.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

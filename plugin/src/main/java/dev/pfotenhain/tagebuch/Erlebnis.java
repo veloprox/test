@@ -25,7 +25,9 @@ public enum Erlebnis {
     /** bei einem Wettbewerb mitgemacht (Riesenkürbis, Glühwürmchen-Nacht) */
     WETTBEWERB,
     /** ein neues Kapitel ist aufgeschlagen */
-    KAPITEL;
+    KAPITEL,
+    /** die ersten Schritte in einer neuen Stadt geschafft */
+    SCHRITTE;
 
     /** Merkzettel im Spielstand, der mitzählt: "tagebuch.zahl.ballon". */
     public String zaehler() {

@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -75,6 +76,8 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
     private final NamespacedKey key;
     /** Neue Kapitel, die noch angekündigt werden (sobald kein Dialog mehr offen ist). */
     private final Map<UUID, List<Kapitel>> ankuendigen = new HashMap<>();
+    /** Die Liste „Erste Schritte“ fürs Buch (leer = keine Seite). */
+    private Function<Spielstand, List<String>> ersteSchritte = s -> List.of();
 
     public TagebuchService(Plugin plugin, SpielstandService staende, StadtService staedte, ItemCatalog catalog,
                            Platform platform, Geldbeutel beutel, Supplier<LocalDate> spieltag, Predicate<Player> imDialog) {
@@ -87,6 +90,11 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
         this.spieltag = spieltag;
         this.imDialog = imDialog == null ? p -> false : imDialog;
         this.key = new NamespacedKey(plugin, "tagebuch");
+    }
+
+    /** Woher die Liste „Erste Schritte“ kommt (siehe ErsteSchritteService). */
+    public void ersteSchritte(Function<Spielstand, List<String>> liste) {
+        this.ersteSchritte = liste == null ? s -> List.of() : liste;
     }
 
     // ---- Was jemand erlebt --------------------------------------------------------------------------
@@ -217,7 +225,7 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
     public List<String> seiten(Spielstand s, String name, String stadt) {
         List<Tagebuch.Eintrag> eintraege = new ArrayList<>();
         for (String z : s.tagebuch()) Tagebuch.Eintrag.von(z).ifPresent(eintraege::add);
-        return Tagebuch.seiten(name, stadt, stand(s), frei(s), eintraege);
+        return Tagebuch.seiten(name, stadt, stand(s), frei(s), eintraege, ersteSchritte.apply(s));
     }
 
     private String stadtName(Player p) {

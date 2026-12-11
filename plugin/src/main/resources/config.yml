@@ -69,6 +69,12 @@ willkommen:
   dialog: "mira.willkommen"
   npc: "mira"
 
+tutorial:
+  # Rundflüge mit der Kamera: beim allerersten Besuch über die Lindengasse (bis vor die Figur, die
+  # begrüßt) und gleich nach der Gründung über die eigene Stadt (bis vor die Haustür). Schleichen
+  # überspringt sie. Bedrock-Spieler sehen nur den Titel. false = nur der Titel für alle.
+  kamerafahrt: true
+
 staedte:
   # Jeder Spieler bekommt seine eigene Stadt mit Fluss, Wasserfällen, Strand, Haus und Bahnhof.
   # Alle Städte liegen nebeneinander in der Welt "pfotenhain_staedte", die das Plugin selbst anlegt.
