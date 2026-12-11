@@ -79,6 +79,8 @@ public final class StadtSchutz implements Listener {
     private final Predicate<org.bukkit.World> gasse;
     private final Predicate<Entity> eigeneFigur;
     private final Predicate<Block> oeffentlich;
+    /** Blöcke, die niemand abbaut (der Gründungsbaum); nur im Baumodus geht es doch. */
+    private final Predicate<Block> unantastbar;
     private final Gesetzt gesetzt;
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
 
@@ -89,14 +91,16 @@ public final class StadtSchutz implements Listener {
      * @param gasse       die gemeinsamen Welten (Lindengasse, Wolkeninsel)
      * @param eigeneFigur Figuren und Insekten des Plugins, die nicht geschützt werden müssen
      * @param oeffentlich Blöcke, die alle anklicken dürfen (Stadttafel, Spendenkasse)
+     * @param unantastbar Blöcke, die niemand abbaut (der Gründungsbaum)
      */
     public StadtSchutz(StadtService staedte, Gesetzt gesetzt, Predicate<org.bukkit.World> gasse,
-                       Predicate<Entity> eigeneFigur, Predicate<Block> oeffentlich) {
+                       Predicate<Entity> eigeneFigur, Predicate<Block> oeffentlich, Predicate<Block> unantastbar) {
         this.staedte = staedte;
         this.gesetzt = gesetzt;
         this.gasse = gasse;
         this.eigeneFigur = eigeneFigur;
         this.oeffentlich = oeffentlich;
+        this.unantastbar = unantastbar;
     }
 
     private static Set<Material> pflanzen() {
@@ -164,6 +168,11 @@ public final class StadtSchutz implements Listener {
         if (!stadtwelt(b.getLocation())) return;
         if (!erlaubt(e.getPlayer(), b.getLocation())) {
             e.setCancelled(true);
+            return;
+        }
+        if (!staedte.baumodus(e.getPlayer()) && unantastbar.test(b)) {
+            e.setCancelled(true);
+            hinweis(e.getPlayer(), T.t("Der Gründungsbaum gehört der ganzen Stadt. Er bleibt stehen."));
             return;
         }
         if (!draussenGeschuetzt(e.getPlayer(), b) || pflanze(b.getType())) return;

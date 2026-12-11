@@ -367,6 +367,8 @@ mira.stadt.gegruendet:
     - "{meine_stadt}, what a lovely name! And if you ever want to change it: at the town hall on the square, I'll happily stamp you a new one."
     - "This is your house! Inside you'll find a bed, a workbench and a chest with a little housewarming gift from all of us. {geschenk}"
     - "With that you can go fishing, catch bugs and dig right away. And I put {startgeld} {eichel} of starting money in your wallet!"
+    - "And right in the middle of the town square I planted a sapling for you: a cutting from the old linden tree in Linden Lane! {herz}"
+    - "Water it once a day with the watering can. Then it grows along with your town, until it's as magnificent as the old linden."
     - "Up north, on top of the hill, is your station. Ring the bell there when you want to travel: to us in Linden Lane or to friends."
     - "Only you and your friends can build here. You can add them with me at the town hall, right behind the counter."
     - "And keep your eyes open: every day, little dirt mounds pop up in new places. Dig them up and bring your finds to Dr. Tamsin at the museum! {stern}"

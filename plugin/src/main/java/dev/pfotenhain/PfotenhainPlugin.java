@@ -198,6 +198,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private TafelService tafel;
     private RathausService rathaus;
     private dev.pfotenhain.stadt.Stadtwahl stadtwahl;
+    private dev.pfotenhain.stadt.GruendungsbaumService gruendungsbaum;
     private BerichtService berichte;
     private MoebelKatalog moebelKatalog = MoebelKatalog.leer();
     private MoebelService moebel;
@@ -288,6 +289,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         staedte.nachGruendung(this::nachGruendung);
         // vor der Gründung: Gegend auf Miras Stadtplan aussuchen, dann den Namen
         stadtwahl = new dev.pfotenhain.stadt.Stadtwahl(this, staedte, platform::isBedrock, geldbeutel::klang);
+        // mitten auf dem Dorfplatz neuer Städte: der Gründungsbaum, gegossen mit der Gießkanne
+        gruendungsbaum = new dev.pfotenhain.stadt.GruendungsbaumService(staedte, items, this::heute, geldbeutel::klang);
         // Die Lindengasse: eigene Welt mit den Häusern aus lindengasse.yml, erreichbar über jeden Fahrplan
         gasse.start(Season.biomeFor(heute(), sued));
         // ohne eigene Stadt beginnt man am Bahnhof der Lindengasse, vor Mira (oder wer sonst begrüßt)
@@ -357,6 +360,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         music.ortMusik(p -> rathaus.imRathaus(p) ? Optional.of("rathaus") : Optional.empty());
 
         staedte.nachAnkunft((p, s) -> {
+            gruendungsbaum.nachAnkunft(p, s);
             haus.nachAnkunft(p, s);
             post.nachAnkunft(p, s);
             projekte.nachAnkunft(p, s);
@@ -479,9 +483,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 new Meldungen(new java.io.File(getDataFolder(), "meldungen.yml"), getLogger()), items, geldbeutel, post,
                 muster, config.zone());
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, haus, post, projekte, tafel, rathaus, berichte, moebel,
+        registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, haus, post, projekte, tafel, rathaus,
+                berichte, moebel,
                 new StadtSchutz(staedte, new dev.pfotenhain.stadt.Gesetzt(this), w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
-                        b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b)),
+                        b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b), gruendungsbaum::istBaum),
                 gasse, schatz, cafe, insel, tagebuch, wettbewerbe, new MusterRahmen(this), melden,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
@@ -907,6 +912,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private void nachGruendung(Player p, Stadt s) {
         long startgeld = umzugsgeschenk(p, s);
+        gruendungsbaum.nachGruendung(p, s);
         tagebuch.gruendung(p, s);
         bewohner.nachGruendung(p, s);
         post.nachGruendung(p, s);

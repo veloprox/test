@@ -1770,6 +1770,21 @@
 # ---- stadt/Bauplan.java
 "{0}: Schicht {1} hat {2} Reihen statt {3}": "{0}: layer {1} has {2} rows instead of {3}"
 "{0}: Schicht {1}, Reihe \"{2}\" ist nicht {3} breit": "{0}: layer {1}, row \"{2}\" is not {3} wide"
+# ---- stadt/Gruendungsbaum.java
+"ein Setzling": "a sapling"
+"ein Bäumchen": "a little tree"
+"ein junger Baum": "a young tree"
+"ein Baum": "a tree"
+"ein großer Baum": "a big tree"
+"eine prächtige Linde": "a magnificent linden"
+# ---- stadt/GruendungsbaumService.java
+"Gießen dürfen hier {0} und Freunde.": "Only {0} and friends may water here."
+"Heute hat der Gründungsbaum schon Wasser bekommen. Morgen wieder!": "The founding tree has already had its water today. Again tomorrow!"
+"✿ Der Gründungsbaum von {0} ist gewachsen: jetzt {1}!": "✿ The founding tree of {0} has grown: now {1}!"
+"Gegossen! Die Linde ist ausgewachsen und freut sich trotzdem über jeden Schluck.": "Watered! The linden is fully grown, but it still enjoys every sip."
+"Gegossen! Noch einen Tag gießen, dann wächst er weiter.": "Watered! One more day of watering, then it grows again."
+"Gegossen! Noch {0} Tage gießen, dann wächst er weiter.": "Watered! {0} more days of watering, then it grows again."
+"Der Gründungsbaum wächst nur mit Wasser und Geduld.": "The founding tree only grows with water and patience."
 # ---- stadt/Stadt.java
 "alle dürfen zu Besuch kommen": "everyone may come to visit"
 "nur Freunde dürfen zu Besuch kommen": "only friends may come to visit"
@@ -1785,6 +1800,7 @@
 "die Verwaltung": "the admins"
 "Hier dürfen nur {0} etwas verändern.": "Only {0} may change things here."
 "Die Landschaft bleibt, wie sie ist. Abbauen kannst du, was du selbst gesetzt hast, dazu Blumen und Gras.": "The landscape stays as it is. You can break what you placed yourself, plus flowers and grass."
+"Der Gründungsbaum gehört der ganzen Stadt. Er bleibt stehen.": "The founding tree belongs to the whole town. It stays where it is."
 # ---- stadt/StadtService.java
 "Eigene Städte sind ausgeschaltet (staedte.aktiv: false).": "Own towns are switched off (staedte.aktiv: false)."
 "Die Stadtwelt {0} konnte nicht angelegt werden.": "The town world {0} could not be created."

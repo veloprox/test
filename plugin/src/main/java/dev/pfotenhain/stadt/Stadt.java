@@ -131,6 +131,10 @@ public final class Stadt {
     private boolean hausNeuigkeit;
     private Ausstattung ausstattung = new Ausstattung();
     private final Gemeinde gemeinde = new Gemeinde();
+    /** Gründungsbaum (ab Fassung 2): Stufe (−1 = noch nicht gepflanzt), Tage mit Gießen, zuletzt gegossen. */
+    private int baumStufe = -1;
+    private int baumPflege;
+    private LocalDate baumGegossen;
     private final Einrichtung einrichtung = new Einrichtung();
 
     public Stadt(UUID besitzer, String besitzerName, String name, Parzellen.Zelle zelle, LocalDate gegruendet,
@@ -182,6 +186,42 @@ public final class Stadt {
 
     public int fassung() {
         return fassung;
+    }
+
+    /** Hat die Stadt einen Gründungsbaum? (Städte ab Fassung 2; ältere haben dort ihre große Eiche.) */
+    public boolean hatGruendungsbaum() {
+        return fassung >= 2;
+    }
+
+    public synchronized int baumStufe() {
+        return baumStufe;
+    }
+
+    public synchronized void baumStufe(int stufe) {
+        this.baumStufe = stufe;
+    }
+
+    public synchronized int baumPflege() {
+        return baumPflege;
+    }
+
+    public synchronized LocalDate baumGegossen() {
+        return baumGegossen;
+    }
+
+    /** Gießen: zählt nur einmal am Tag. true, wenn es heute das erste Mal war. */
+    public synchronized boolean baumGiessen(LocalDate heute) {
+        if (heute.equals(baumGegossen)) return false;
+        baumGegossen = heute;
+        baumPflege++;
+        return true;
+    }
+
+    /** Stand aus staedte.yml. */
+    public synchronized void baumLaden(int stufe, int pflege, LocalDate gegossen) {
+        this.baumStufe = stufe;
+        this.baumPflege = Math.max(0, pflege);
+        this.baumGegossen = gegossen;
     }
 
     public LocalDate gegruendet() {

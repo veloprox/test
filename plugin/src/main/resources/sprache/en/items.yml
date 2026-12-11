@@ -73,7 +73,7 @@ werkzeug:
     text: "From Bruno. Use it to mark out a building site in your town."
   giesskanne:
     name: "Watering can"
-    text: "From Wilma. Water the giant pumpkin once a day, ideally every day. Works on friends' pumpkins too."
+    text: "Water once a day: the founding tree on the town square and the giant pumpkin. Works at friends' places too."
 
 essen:
   wiesenhonig:

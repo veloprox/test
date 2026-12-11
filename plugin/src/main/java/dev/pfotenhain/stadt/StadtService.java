@@ -261,6 +261,9 @@ public final class StadtService implements Listener, Runnable {
                 st.nachbarnLaden(Stadt.nachbarnAusListe(c.getMapList("nachbarn"), st.gegruendet()),
                         Stadt.datum(c.getString("einzug")));
                 st.umzuegeLaden(alsMap(c.getConfigurationSection("umzuege")));
+                if (c.isConfigurationSection("baum")) {
+                    st.baumLaden(c.getInt("baum.stufe", -1), c.getInt("baum.pflege", 0), Stadt.datum(c.getString("baum.gegossen")));
+                }
                 List<String> probleme = new ArrayList<>();
                 st.gemeinde().laden(alsMap(c.getConfigurationSection("gemeinde")), probleme);
                 st.einrichtung().laden(c.getMapList("einrichtung"), probleme);
@@ -313,6 +316,11 @@ public final class StadtService implements Listener, Runnable {
             y.set(b + "dach", s.dach());
             y.set(b + "wand", s.wand());
             y.set(b + "gebaut", s.gebaut());
+            if (s.hatGruendungsbaum()) {
+                y.set(b + "baum.stufe", s.baumStufe());
+                y.set(b + "baum.pflege", s.baumPflege());
+                if (s.baumGegossen() != null) y.set(b + "baum.gegossen", s.baumGegossen().toString());
+            }
             y.set(b + "nachbarn", s.nachbarnAlsListe());
             s.hausAlsMap().forEach((k, v) -> {
                 if (v instanceof Map<?, ?> a) a.forEach((ak, av) -> y.set(b + "haus." + k + "." + ak, av));
@@ -689,6 +697,14 @@ public final class StadtService implements Listener, Runnable {
         for (int x = -5; x <= 5; x += 2) {
             for (int z = StadtLayout.GLEIS; z <= StadtLayout.GLEIS + 8; z += 2) chunks.add(chunkKey(mx + x, mz + z));
         }
+        StadtLayout.Punkt baum = l.gruendungsbaum();
+        if (baum != null) {
+            for (int x = -Gruendungsbaum.RADIUS; x <= Gruendungsbaum.RADIUS; x += 4) {
+                for (int z = -Gruendungsbaum.RADIUS; z <= Gruendungsbaum.RADIUS; z += 4) {
+                    chunks.add(chunkKey(mx + baum.x() + x, mz + baum.z() + z));
+                }
+            }
+        }
         List<CompletableFuture<Chunk>> laden = new ArrayList<>();
         for (long k : chunks) laden.add(welt.getChunkAtAsync((int) (k >> 32), (int) k, true));
         return CompletableFuture.allOf(laden.toArray(CompletableFuture[]::new)).thenRunAsync(() -> {
@@ -697,12 +713,33 @@ public final class StadtService implements Listener, Runnable {
             try {
                 hausBauen(s, l);
                 bahnhofBauen(s);
+                baumPflanzen(s);
                 s.gebaut(true);
                 speichern();
             } finally {
                 geladen.forEach(c -> c.removePluginChunkTicket(plugin));
             }
         }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
+    }
+
+    /**
+     * Wo der Gründungsbaum steht: x, y, z des untersten Stammblocks (der erste Block über dem Boden);
+     * null für Städte ohne Gründungsbaum.
+     */
+    public int[] baumFuss(Stadt s) {
+        if (!s.hatGruendungsbaum() || welt == null) return null;
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt b = l.gruendungsbaum();
+        if (b == null) return null;
+        return new int[]{s.zelle().mitteX() + b.x(), l.hoehe(b.x(), b.z()) + 1, s.zelle().mitteZ() + b.z()};
+    }
+
+    /** Mira pflanzt den Setzling (nur einmal; danach wächst er beim Gießen). Chunk muss geladen sein. */
+    public void baumPflanzen(Stadt s) {
+        int[] f = baumFuss(s);
+        if (f == null || s.baumStufe() >= 0) return;
+        Gruendungsbaum.setzen(welt, f[0], f[1], f[2], -1, 0, layout(s).seed());
+        s.baumStufe(0);
     }
 
     private static long chunkKey(int blockX, int blockZ) {
