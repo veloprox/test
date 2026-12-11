@@ -1,5 +1,7 @@
 package dev.pfotenhain.atelier;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.bewohner.Bewohner;
 import dev.pfotenhain.bewohner.BewohnerKatalog;
 import dev.pfotenhain.bewohner.Freundschaft;
@@ -72,7 +74,6 @@ public final class AtelierService {
     private static final TextColor AKZENT = TextColor.color(0xE07B39);
     private static final TextColor SANFT = TextColor.color(0xC9A27E);
     private static final TextColor GRAU = TextColor.color(0xA89A86);
-    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMAN);
 
     /** Ein gemaltes Porträt: Karte, für wen, wer darauf ist und wann es gemalt wurde. */
     record Bild(int karte, UUID spieler, String bewohner, LocalDate gemalt) {
@@ -116,7 +117,7 @@ public final class AtelierService {
         for (int id : List.copyOf(bilder.keySet())) {
             if (anbringen(id)) n++;
         }
-        if (n > 0) log.info("Atelier: " + n + " Porträts aufgehängt.");
+        if (n > 0) log.info(T.t("Atelier: {0} Porträts aufgehängt.", n));
     }
 
     public void stop() {
@@ -144,7 +145,7 @@ public final class AtelierService {
         String was = arg.isBlank() ? "" : arg.trim().split("\\s+")[0].toLowerCase(Locale.ROOT);
         platzhalter(p).forEach((k, v) -> dialogs.setVar(p, k, v));
         if (!was.equals("portraet")) {
-            log.warning("Dialog-Aktion atelier: unbekannt: " + arg);
+            log.warning(T.t("Dialog-Aktion atelier: unbekannt: {0}", arg));
             return;
         }
         if (besteFreunde(p).isEmpty()) {
@@ -173,30 +174,30 @@ public final class AtelierService {
     private void auswahl(Player p) {
         List<Bewohner> freunde = besteFreunde(p);
         int reihenFreunde = Math.max(1, Math.min(4, (freunde.size() + 6) / 7));
-        Menue m = new Menue(reihenFreunde + 2, Component.text("Sashas Atelier: Porträts"));
-        m.set(4, items.icon("staffelei", Component.text("Ein Porträt von Sasha", Geldbeutel.FARBE), List.of(
-                Component.text("Sasha malt Nachbarn, mit denen", GRAU),
-                Component.text("du beste Freunde bist.", GRAU),
-                Component.text("Preis: " + Eicheln.text(PREIS), Geldbeutel.FARBE),
-                Component.text("Otto bringt das Bild mit der Post.", GRAU))));
+        Menue m = new Menue(reihenFreunde + 2, Component.text(T.t("Sashas Atelier: Porträts")));
+        m.set(4, items.icon("staffelei", Component.text(T.t("Ein Porträt von Sasha"), Geldbeutel.FARBE), List.of(
+                Component.text(T.t("Sasha malt Nachbarn, mit denen"), GRAU),
+                Component.text(T.t("du beste Freunde bist."), GRAU),
+                Component.text(T.t("Preis: {0}", Eicheln.text(PREIS)), Geldbeutel.FARBE),
+                Component.text(T.t("Otto bringt das Bild mit der Post."), GRAU))));
         for (int i = 0; i < Math.min(freunde.size(), 7 * reihenFreunde); i++) {
             Bewohner b = freunde.get(i);
-            m.set(9 * (1 + i / 7) + 1 + i % 7, symbol(p, b, "Klick: Porträt bestellen"), e -> bestaetigen(p, b));
+            m.set(9 * (1 + i / 7) + 1 + i % 7, symbol(p, b, T.t("Klick: Porträt bestellen")), e -> bestaetigen(p, b));
         }
         int unten = (reihenFreunde + 1) * 9;
         geldbeutel(p, m, unten);
-        m.set(unten + 8, items.icon("knopf_nein", Component.text("Schließen"), List.of()), e -> p.closeInventory());
+        m.set(unten + 8, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
         beutel.klang(p, "ui.seite");
         m.oeffnen(p);
     }
 
     private void bestaetigen(Player p, Bewohner b) {
-        Menue m = new Menue(3, Component.text("Porträt von " + b.name()));
+        Menue m = new Menue(3, Component.text(T.t("Porträt von {0}", b.name())));
         m.set(13, symbol(p, b, null));
-        m.set(11, items.icon("knopf_ok", Component.text("Ja, bitte malen!", NamedTextColor.GREEN), List.of(
-                Component.text("Kostet " + Eicheln.text(PREIS) + ".", Geldbeutel.FARBE),
-                Component.text("Otto bringt das Bild mit der Post.", GRAU))), e -> bestellen(p, b));
-        m.set(15, items.icon("knopf_nein", Component.text("Lieber nicht"), List.of(Component.text("Zurück zur Auswahl", GRAU))),
+        m.set(11, items.icon("knopf_ok", Component.text(T.t("Ja, bitte malen!"), NamedTextColor.GREEN), List.of(
+                Component.text(T.t("Kostet {0}.", Eicheln.text(PREIS)), Geldbeutel.FARBE),
+                Component.text(T.t("Otto bringt das Bild mit der Post."), GRAU))), e -> bestellen(p, b));
+        m.set(15, items.icon("knopf_nein", Component.text(T.t("Lieber nicht")), List.of(Component.text(T.t("Zurück zur Auswahl"), GRAU))),
                 e -> auswahl(p));
         geldbeutel(p, m, 18);
         beutel.klang(p, "ui.auswahl");
@@ -206,12 +207,12 @@ public final class AtelierService {
     private void bestellen(Player p, Bewohner b) {
         if (beutel.stand(p) < PREIS) {
             beutel.klang(p, "ui.fehler");
-            beutel.toast(p, "Dafür reichen deine Eicheln nicht. Es fehlen " + Eicheln.text(PREIS - beutel.stand(p)) + ".");
+            beutel.toast(p, T.t("Dafür reichen deine Eicheln nicht. Es fehlen {0}.", Eicheln.text(PREIS - beutel.stand(p))));
             return;
         }
         if (post.aktiv() && !post.nimmtAn(p.getUniqueId())) {
             beutel.klang(p, "ui.fehler");
-            beutel.toast(p, "Dein Briefkasten ist voll. Hol erst deine Post ab, dann passt das Bild hinein.");
+            beutel.toast(p, T.t("Dein Briefkasten ist voll. Hol erst deine Post ab, dann passt das Bild hinein."));
             return;
         }
         if (!beutel.bezahlen(p, PREIS)) return;
@@ -226,28 +227,26 @@ public final class AtelierService {
         if (post.aktiv()) {
             Optional<ZonedDateTime> an = post.paket(p, "sasha", "portraet", Map.of("nachbar", b.name()), karte);
             if (an.isPresent()) {
-                p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text("Sasha malt " + b.name()
-                        + ". Otto bringt das Bild " + post.wann(an.get()) + ".", SANFT)));
+                p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("Sasha malt {0}. Otto bringt das Bild {1}.", b.name(), post.wann(an.get())), SANFT)));
                 return;
             }
         }
         p.getInventory().addItem(karte).values().forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
-        p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text("Sasha reicht dir das Porträt von " + b.name()
-                + ". Die Farbe ist noch ein bisschen feucht.", SANFT)));
+        p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("Sasha reicht dir das Porträt von {0}. Die Farbe ist noch ein bisschen feucht.", b.name()), SANFT)));
     }
 
     private ItemStack symbol(Player p, Bewohner b, String klick) {
         List<Component> lore = new ArrayList<>();
         lore.add(Component.text(b.art() + " · " + b.charakter().name(), GRAU));
-        lore.add(Component.text(Freundschaft.herzen(staende.get(p).beziehung(b.id()).punkte()) + " beste Freunde",
+        lore.add(Component.text(T.t("{0} beste Freunde", Freundschaft.herzen(staende.get(p).beziehung(b.id()).punkte())),
                 TextColor.color(0xE88AA2)));
-        zuletzt(p.getUniqueId(), b.id()).ifPresent(d -> lore.add(Component.text("Zuletzt gemalt am " + DATUM.format(d), GRAU)));
+        zuletzt(p.getUniqueId(), b.id()).ifPresent(d -> lore.add(Component.text(T.t("Zuletzt gemalt am {0}", Formate.datum(d)), GRAU)));
         if (klick != null) lore.add(Component.text(klick, Geldbeutel.FARBE));
         return items.icon("staffelei", Component.text(b.name(), farbe(b)), lore);
     }
 
     private void geldbeutel(Player p, Menue m, int slot) {
-        m.set(slot, items.icon("eichelbeutel", Component.text("Dein Geldbeutel", Geldbeutel.FARBE),
+        m.set(slot, items.icon("eichelbeutel", Component.text(T.t("Dein Geldbeutel"), Geldbeutel.FARBE),
                 List.of(Component.text(Eicheln.text(beutel.stand(p)), NamedTextColor.WHITE))));
     }
 
@@ -267,11 +266,11 @@ public final class AtelierService {
         ItemStack st = ItemStack.of(Material.FILLED_MAP);
         st.editMeta(MapMeta.class, meta -> {
             meta.setMapView(view);
-            meta.itemName(Component.text("Porträt von " + b.name()));
+            meta.itemName(Component.text(T.t("Porträt von {0}", b.name())));
             TextColor c = farbe(b);
             meta.setColor(org.bukkit.Color.fromRGB(c.red(), c.green(), c.blue()));
-            meta.lore(List.of(zeile("Gemalt von Sasha am " + DATUM.format(bild.gemalt()) + "."),
-                    zeile(b.art() + " · " + b.charakter().name()), zeile("Am schönsten im Rahmen an der Wand.")));
+            meta.lore(List.of(zeile(T.t("Gemalt von Sasha am {0}.", Formate.datum(bild.gemalt()))),
+                    zeile(b.art() + " · " + b.charakter().name()), zeile(T.t("Am schönsten im Rahmen an der Wand."))));
             meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, b.id());
         });
         return st;
@@ -327,7 +326,7 @@ public final class AtelierService {
             try (InputStream in = plugin.getResource("portraets/" + id + ".png")) {
                 return in == null ? Optional.empty() : lesen(in);
             } catch (IOException e) {
-                log.warning("Porträt " + id + ": " + e.getMessage());
+                log.warning(T.t("Porträt {0}: {1}", id, e.getMessage()));
                 return Optional.empty();
             }
         });
@@ -358,13 +357,13 @@ public final class AtelierService {
                 kaputt++;
             }
         }
-        if (kaputt > 0) log.warning(DATEI + ": " + kaputt + " Porträts konnten nicht gelesen werden.");
+        if (kaputt > 0) log.warning(T.t("{0}: {1} Porträts konnten nicht gelesen werden.", DATEI, kaputt));
     }
 
     private void speichern() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Sashas Porträts: welche Karte wen zeigt. Vom Plugin verwaltet.",
-                "Einen Eintrag löschen = die Karte bleibt nach dem nächsten Start leer."));
+        y.options().setHeader(List.of(T.t("Sashas Porträts: welche Karte wen zeigt. Vom Plugin verwaltet."),
+                T.t("Einen Eintrag löschen = die Karte bleibt nach dem nächsten Start leer.")));
         for (Bild b : bilder.values()) {
             String p = "bilder." + b.karte() + ".";
             y.set(p + "spieler", b.spieler().toString());
@@ -374,7 +373,7 @@ public final class AtelierService {
         try {
             y.save(datei);
         } catch (IOException e) {
-            log.warning(DATEI + " nicht gespeichert: " + e.getMessage());
+            log.warning(T.t("{0} nicht gespeichert: {1}", DATEI, e.getMessage()));
         }
     }
 }

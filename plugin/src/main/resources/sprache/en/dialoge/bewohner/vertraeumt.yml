@@ -1,0 +1,341 @@
+# Dreamy neighbors (Nimbus, Dew, Twinkle, Fluff, Dapple): quiet, marvel at clouds, stars and
+# colors and sometimes lose the thread mid-sentence. Up late, to bed late.
+# Placeholders and actions as described in gemuetlich.yml.
+
+bewohner.vertraeumt.kennenlernen:
+  seiten:
+    - "Oh … hello. Sorry, I was just watching a cloud drift by. I'm {npc}. I live here now, {spruch}."
+    - "You're {spieler}, aren't you? Your name sounds a little like a song. A soft, lovely one."
+    - "I like stars, candlelight and fireflies. And music that sounds like rain. {note}"
+    - "{meine_stadt} has such a wide sky. I think I'll dream a lot here. See you soon, {spieler} …"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss:
+  seiten:
+    - "Oh, {spieler} … I was just thinking of you. Or of clouds. Maybe both, {spruch}."
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.2:
+  seiten:
+    - "Hello … I wanted to tell you something. It was important. And lovely. … I'm sure it'll come back to me in a moment. {wolke}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.3:
+  seiten:
+    - "Do you hear that? The wind is humming very softly today. A little sad. But a little lovely too, {spruch}."
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.morgen:
+  seiten:
+    - "Is it … morning? So early? The world is still all sleepy. Me too, {spruch} … {sonne}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.abend:
+  seiten:
+    - "{gruss}, {spieler}. The first stars will be out soon. I've already given them names. One is named after you. {stern}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.nacht:
+  seiten:
+    - "Psst … Do you see the stars? If you look long enough, they start to blink. As if they were waving at us. {mond}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.regen:
+  seiten:
+    - "Rain … every drop plays a different note on the roof. I've already counted three songs today, {spruch}. {regen}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.schnee:
+  seiten:
+    - "No snowflake is like any other. I wonder if they know. If they're a little proud of it … {schnee}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.sommer:
+  seiten:
+    - "Summer evenings are the loveliest. That's when the fireflies glow, as if someone had scattered stars across the meadow. {kaefer}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.winter:
+  seiten:
+    - "In winter the air is so clear that the moon looks very close. Almost as if you could poke it, {spruch}. {mond}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.kirschbluete:
+  seiten:
+    - "The cherry blossoms fall like pink snow. I'm trying to catch one. So far I've only hit my nose, {spruch}. {blume}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.geburtstag:
+  seiten:
+    - "{spieler} … it's your birthday today, isn't it? I wished on a shooting star for you. It's sure to come yet, {spruch}. {stern}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.fest.laternenfest:
+  seiten:
+    - "Lantern Festival … the lights wander through the dark like little warm stars. So beautiful it almost hurts, {spruch}. {stern}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.fest.geschenketag:
+  seiten:
+    - "Happy Gift Day, {spieler}. I wrote you a poem. It isn't finished yet. Poems are never finished, {spruch}. {geschenk}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.gruss.fest.neujahr:
+  seiten:
+    - "A new year … like a blank sheet of paper. I wonder what will be written on it? Lots of lovely days with you, I hope, {spruch}. {stern}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.geburtstag:
+  seiten:
+    - "{spieler} … do you know what today is? My birthday. Last night I looked at the stars for extra long, {spruch}."
+    - "If you give me something today, I'll keep it especially safe. Among my most beautiful memories. {geschenk}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.fragen:
+  seiten:
+    - text: "Would you like to stay a while, {spieler}? Time passes so nicely and slowly here."
+      auswahl:
+        - text: "Let's chat."
+          weiter: [bewohner.vertraeumt.plaudern.1, bewohner.vertraeumt.plaudern.2, bewohner.vertraeumt.plaudern.3,
+                   bewohner.vertraeumt.plaudern.4, bewohner.vertraeumt.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "Bye!"
+          weiter: bewohner.vertraeumt.tschuess
+
+bewohner.vertraeumt.fragen.noch:
+  seiten:
+    - text: "Anything else? … Oh, sorry, I was lost in thought for a moment. What did you want to say?"
+      auswahl:
+        - text: "Chat a little more"
+          weiter: [bewohner.vertraeumt.plaudern.1, bewohner.vertraeumt.plaudern.2, bewohner.vertraeumt.plaudern.3,
+                   bewohner.vertraeumt.plaudern.4, bewohner.vertraeumt.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "See you soon!"
+          weiter: bewohner.vertraeumt.tschuess
+
+bewohner.vertraeumt.plaudern.1:
+  seiten:
+    - "{nachbar} asked me today why I look at the sky for so long. I said: because it's different every day."
+    - "Then we looked up together. One cloud looked like a teakettle, {spruch}. {wolke}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.2:
+  seiten:
+    - "Fireflies are my favorite bugs. They carry their own little light around with them. How lovely that must be … {kaefer}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.3:
+  seiten:
+    - "Sometimes I dream that I'm sitting on a cloud, floating over the towns. From above, {meine_stadt} looks like a picture book."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.4:
+  seiten:
+    - "I collect sounds. The lapping at the shore, the crackle of a candle, the humming of bees … Do you have a favorite sound? {note}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.5:
+  seiten:
+    - "I don't really like tools. Hammering is so loud and angular. I prefer things that glow or sound softly, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.keins:
+  seiten:
+    - "A gift? … Oh. Your paws are empty. Maybe it's an invisible one? Better hold it in your hand when you talk to me."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.schon:
+  seiten:
+    - "You already gave me something today. I'm still full of it. Save this one for another day, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.toll:
+  seiten:
+    - "Oh … that's beautiful. As if you'd looked into my dreams, {spieler}. Thank you … {herz}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.gut:
+  seiten:
+    - "How pretty. I'll put it by the window, then the moonlight will fall on it in the evening. Thank you, {spruch}. {stern}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.naja:
+  seiten:
+    - "Oh, thank you. I'm … sure I'll find a place for it. Somewhere it can dream in peace."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.geschenk.baeh:
+  seiten:
+    - "Oh … that's so … loud. And angular. I don't think it fits into my dreams. But thank you for thinking of me."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch:
+  seiten:
+    - text: "A wish? … I wish for {wunsch}. For my collection of beautiful things. You'll get {belohnung} {eichel} for it."
+      auswahl:
+        - text: "I'll do it!"
+          weiter: bewohner.vertraeumt.wunsch.ja
+        - text: "We'll see."
+          weiter: bewohner.vertraeumt.wunsch.vielleicht
+
+bewohner.vertraeumt.wunsch.ja:
+  seiten:
+    - "Really? Then I'll wait here and watch the clouds. I have time, {spruch}. {wolke}"
+  danach: bewohner.vertraeumt.tschuess
+
+bewohner.vertraeumt.wunsch.vielleicht:
+  seiten:
+    - "That's lovely. A maybe is like a seed. You never know what will grow from it, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch.offen:
+  seiten:
+    - "I'm already dreaming of {wunsch}. Have you found it? … No? Then I'll just keep dreaming a little longer."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch.keiner:
+  seiten:
+    - "Today I wish for nothing. Only that the evening will be lovely. And it surely will, {spruch}. {mond}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch.erledigt:
+  seiten:
+    - "You already granted me a wish today. More happiness wouldn't even fit into a single day, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.wunsch.fertig:
+  seiten:
+    - text: "Is that … {wunsch}? For me? You really found it …"
+      aktion: bewohner:wunsch-abgeben
+    - "Here, {belohnung} {eichel}. And a place in my diary, right at the top of the page, {spruch}. {herz}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.freunde:
+  seiten:
+    - text: "{spieler} … I told the stars yesterday: we're {freundschaft} now. They twinkled. {herzen}"
+      aktion: bewohner:dankeschoen
+    - "This is for you. So you'll think of me whenever you look up at the sky, {spruch}. {geschenk}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.tschuess:
+  seiten:
+    - "See you soon, {spieler}. Take care … and look up now and then, {spruch}."
+
+bewohner.vertraeumt.schlaf:
+  seiten:
+    - "Zzz … so many stars … one … two … lots … zzz …"
+
+bewohner.vertraeumt.schlaf.2:
+  seiten:
+    - "Mmh … I'm floating over the clouds right now … please don't wake me … zzz …"
+
+bewohner.vertraeumt.schlaf.3:
+  seiten:
+    - "Zzz … the moon waved at me … zzz … I'm waving back … zzz …"
+
+# ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
+
+bewohner.vertraeumt.erinnerung.geschenk:
+  seiten:
+    - "You know, {spieler} … I often think about {erinnerung} the other day. It was like a little dream that came true, {spruch}. {herz}"
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.erinnerung.wunsch:
+  seiten:
+    - "Last night I dreamed you brought me {erinnerung} once more. Then I woke up and was simply grateful, {spruch}."
+  danach: bewohner.vertraeumt.fragen
+
+bewohner.vertraeumt.spruch.frage:
+  seiten:
+    - "Hey, {spieler} … Sometimes I wonder if my catchphrase still suits me. Words are like clouds. They drift on."
+    - text: "Which word should I say from now on? You pick one."
+      auswahl:
+        - text: "“{vorschlag_eins}”"
+          aktion: bewohner:spruch eins
+        - text: "“{vorschlag_zwei}”"
+          aktion: bewohner:spruch zwei
+        - text: "“{vorschlag_drei}”"
+          aktion: bewohner:spruch drei
+        - text: "Keep yours!"
+          weiter: bewohner.vertraeumt.spruch.behalten
+
+bewohner.vertraeumt.spruch.neu:
+  seiten:
+    - "“{spruch}” … Just listen to how it sounds. Like a tiny bell. Thank you, {spieler}. From now on I'll say {spruch}. {note}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.spruch.behalten:
+  seiten:
+    - "You're right. “{spruch}” is my word. It has already carried me through so many dreams."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.umzug.frage:
+  seiten:
+    - "{spieler} … may I tell you something? For a few nights now I've been dreaming of a place I've never been."
+    - "Maybe it's time to move on. But I'll only go if it's all right with you. {wolke}"
+    - text: "What do you think?"
+      auswahl:
+        - text: "Please stay here!"
+          aktion: bewohner:bleiben
+        - text: "Follow your dream."
+          aktion: bewohner:umziehen
+        - text: "I need to think."
+          aktion: bewohner:nachdenken
+
+bewohner.vertraeumt.umzug.bleiben:
+  seiten:
+    - "You'd like me to stay? … Then it was probably only a dream. And it's beautiful here too, after all, {spruch}. {herz}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.umzug.gehen:
+  seiten:
+    - "Thank you, {spieler}. Tomorrow I'll pack my candles and all the lovely things. And then I'll write to tell you where the clouds carried me."
+    - "I'll never forget {meine_stadt}. Promise, {spruch}. {stern}"
+
+bewohner.vertraeumt.umzug.spaeter:
+  seiten:
+    - "Of course. Take your time. I'll just keep dreaming in the meantime, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.umzug.packen:
+  seiten:
+    - "I'm packing right now … Where did I put my star atlas? … Oh, there. In the teakettle. Of course."
+    - "Tomorrow I'll move on. Thank you for everything, {spieler}. I'll write to you, I really will, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+# ---- House visit (invitation card in hand; placeholders {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.vertraeumt.besuch.ja:
+  seiten:
+    - "An invitation … like a little dream. I'll come. You go on ahead, I'll follow the clouds, {spruch} …"
+
+bewohner.vertraeumt.besuch.nein:
+  seiten:
+    - "That's such a lovely thought … But we haven't known each other long. Let's chat a little more first."
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.besuch.spaeter:
+  seiten:
+    - "Not today … the stars are already calling. Ask me tomorrow, {spruch} …"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.besuch.urteil.toll:
+  seiten:
+    - "Oh … your house is like a dream you never want to wake up from. {pfoten} out of five paws … {pfote}"
+    - "I fell in love with {haus_lob}. And maybe, just maybe: {haus_tipp}"
+
+bewohner.vertraeumt.besuch.urteil.gut:
+  seiten:
+    - "Sigh … lovely dreams surely live here, {spruch}. I'll give you {pfoten} out of five paws. {pfote}"
+    - "What I liked most was {haus_lob}. A quiet thought: {haus_tipp}"
+
+bewohner.vertraeumt.besuch.urteil.wenig:
+  seiten:
+    - "There's so much room for dreams here … and for furniture too. For now, {pfoten} out of five paws. {pfote}"
+    - "I liked {haus_lob}. And I have a feeling: {haus_tipp}"

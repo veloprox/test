@@ -1,5 +1,6 @@
 package dev.pfotenhain.wettbewerb;
 
+import dev.pfotenhain.sprache.T;
 import java.util.SplittableRandom;
 
 /**
@@ -13,10 +14,10 @@ public final class Gluehwuermchennacht {
     public static final int[] STUFEN = {5, 15, 30, 50};
     /** Was passiert, wenn eine Stufe erreicht ist. */
     public static final String[] TEXTE = {
-            "Die alte Linde funkelt.",
-            "Der ganze Lindenplatz leuchtet.",
-            "Bis in die Gasse hinein glitzert es.",
-            "Die Lindengasse strahlt wie ein Sternenhimmel!"};
+            T.k("Die alte Linde funkelt."),
+            T.k("Der ganze Lindenplatz leuchtet."),
+            T.k("Bis in die Gasse hinein glitzert es."),
+            T.k("Die Lindengasse strahlt wie ein Sternenhimmel!")};
     /** Wie weit um die Linde man stehen darf, um Glühwürmchen freizulassen. */
     public static final double FREILASSEN_RADIUS = 10;
     /** So weit von der Mitte steht kein Licht (der Stamm ist 2 × 2 Blöcke dick). */

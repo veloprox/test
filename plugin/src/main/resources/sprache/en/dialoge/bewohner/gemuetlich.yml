@@ -1,0 +1,357 @@
+# Cozy neighbors (Crumbs, Pompom, Puddle, Nibbles, Bliss): slow, food-loving, always tired,
+# kind-hearted.
+#
+# Neighbor dialogs have no fixed speaker: whoever you clicked on speaks. Name and
+# voice come from bewohner.yml. Placeholders: {npc} (name), {spruch} (catchphrase, also one
+# you taught them), {nachbar} (another neighbor in the town), {meine_stadt}, {wunsch}, {belohnung},
+# {freundschaft}, {herzen}. Only in erinnerung.*: {erinnerung} (the gift or the wish with
+# the definite article, e.g. "the pike", "the sweet berries"; never at the start of a sentence).
+# Only in spruch.frage: {vorschlag_eins}, {vorschlag_zwei}, {vorschlag_drei} (words to choose from).
+#
+# Actions: bewohner:geschenk, bewohner:wunsch, bewohner:wunsch-abgeben, bewohner:dankeschoen,
+# bewohner:spruch eins|zwei|drei (takes the suggestion, continues with spruch.neu),
+# bewohner:bleiben, bewohner:umziehen, bewohner:nachdenken (answers to umzug.frage; continues with
+# umzug.bleiben, umzug.gehen or umzug.spaeter).
+#
+# Conversations the plugin starts itself: kennenlernen, gruss (and variants), geburtstag,
+# freunde, wunsch.fertig, schlaf (.2, .3), umzug.packen (moving out soon), umzug.frage (only the
+# founder), erinnerung.geschenk and erinnerung.wunsch (a few days after a great gift
+# or a granted wish), spruch.frage (from "good friends" on, now and then).
+
+bewohner.gemuetlich.kennenlernen:
+  seiten:
+    - "Oh … hello. You're new here, aren't you? I'm {npc}. I live in {meine_stadt} now too, {spruch}."
+    - "I like naps, picnics and naps after picnics. And cake. Especially cake."
+    - "If you ever have something tasty left over … you know where my little house is. {haus}"
+    - "Nice that we're neighbors now, {spieler}. Come and visit me anytime. I'm usually at home. Or tired."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss:
+  seiten:
+    - "Oh, {spieler}! I was just thinking about pancakes. And now about you. Both lovely, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.2:
+  seiten:
+    - "Hello … *yawn* … Sorry. I've only had three naps today. It shows, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.3:
+  seiten:
+    - "You know what the best thing about {meine_stadt} is? The grass is so soft. Perfect for lying down."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.morgen:
+  seiten:
+    - "Mmmh … Morning already? I haven't even had breakfast yet. Or second breakfast."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.abend:
+  seiten:
+    - "{gruss}, {spieler}. The evening smells like dinner. Don't you think so too, {spruch}?"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.nacht:
+  seiten:
+    - "You're still awake … Me too. I was hungry. A midnight snack is the best snack. {mond}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.regen:
+  seiten:
+    - "Rain is great. You've got an excuse to stay in bed all day, {spruch}. {regen}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.schnee:
+  seiten:
+    - "Snow! It looks like powdered sugar. I tried some. It tastes like … nothing. Pity. {schnee}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.sommer:
+  seiten:
+    - "So warm today … I'll find a shady spot under a tree in a minute. Coming along, {spruch}?"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.winter:
+  seiten:
+    - "In winter I just want to get under the blanket. With hot cocoa. And cookies. And another blanket."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.kirschbluete:
+  seiten:
+    - "The cherry blossoms are here! You know what's best to do under them? Picnic! {blume}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.geburtstag:
+  seiten:
+    - "It's your birthday today, {spieler}? Then you have to eat lots and lots of cake today. That's the law. My law, {spruch}. {geschenk}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.fest.laternenfest:
+  seiten:
+    - "Lantern Festival … My lantern is so warm. Like a little stove. I could fall asleep right next to it, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.fest.geschenketag:
+  seiten:
+    - "Happy Gift Day! I baked cookies. For everyone. Well, for almost everyone. I ate a few while tasting them, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.gruss.fest.neujahr:
+  seiten:
+    - "New Year's Eve … I've never been awake this long. I napped ahead specially. Three times, {spruch}. {mond}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.geburtstag:
+  seiten:
+    - "You know what, {spieler}? Today's my birthday. I baked myself a cake. And then another one. For later, {spruch}."
+    - "If you give me something today, I'll be twice as happy. But only if you want to. Cake would be nice too. {geschenk}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.fragen:
+  seiten:
+    - text: "What's up, {spieler}?"
+      auswahl:
+        - text: "Let's chat!"
+          weiter: [bewohner.gemuetlich.plaudern.1, bewohner.gemuetlich.plaudern.2, bewohner.gemuetlich.plaudern.3,
+                   bewohner.gemuetlich.plaudern.4, bewohner.gemuetlich.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "Bye!"
+          weiter: bewohner.gemuetlich.tschuess
+
+bewohner.gemuetlich.fragen.noch:
+  seiten:
+    - text: "Anything else? I've got time now. Actually, I always have time."
+      auswahl:
+        - text: "Chat a little more"
+          weiter: [bewohner.gemuetlich.plaudern.1, bewohner.gemuetlich.plaudern.2, bewohner.gemuetlich.plaudern.3,
+                   bewohner.gemuetlich.plaudern.4, bewohner.gemuetlich.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "See you soon!"
+          weiter: bewohner.gemuetlich.tschuess
+
+bewohner.gemuetlich.plaudern.1:
+  seiten:
+    - "I once tried to eat a whole cake in one bite. It didn't work."
+    - "But I'm still practicing, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.2:
+  seiten:
+    - "Have you visited {nachbar} yet? There were cookies there the other day. I was too tired to remember what kind."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.3:
+  seiten:
+    - "It's so nice to sit by the water. Sometimes I fish. Well, I hold the rod. Usually I fall asleep doing it. {fisch}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.4:
+  seiten:
+    - "You know what I like about you, {spieler}? You're never in a hurry with me. Not many people are like that."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.5:
+  seiten:
+    - "I often dream of a house made of gingerbread. With a pond of honey. And a bed made of pancakes, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.keins:
+  seiten:
+    - "A gift? I don't see anything … Just hold it in your hand when you talk to me, okay?"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.schon:
+  seiten:
+    - "You already gave me something today! Keep that one. Otherwise I'll feel totally spoiled, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.toll:
+  seiten:
+    - "For me?! Oh … oh! That's wonderful! I'm so happy, I could take a nap right now! {herz}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.gut:
+  seiten:
+    - "Oh, how sweet of you! It's getting a nice spot at my place. Thank you, {spieler}, {spruch}!"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.naja:
+  seiten:
+    - "Oh. Thanks … Can you eat it? No? Oh well. Still sweet of you."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.geschenk.baeh:
+  seiten:
+    - "Um … this is … well … I'll just put it at the very back of the cupboard. Way at the back."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch:
+  seiten:
+    - text: "A wish? Hmm … I'd really love {wunsch}. Will you bring it to me? You'll get {belohnung} {eichel} for it."
+      auswahl:
+        - text: "Sure, I will!"
+          weiter: bewohner.gemuetlich.wunsch.ja
+        - text: "We'll see."
+          weiter: bewohner.gemuetlich.wunsch.vielleicht
+
+bewohner.gemuetlich.wunsch.ja:
+  seiten:
+    - "Really? You're just the best, {spieler}! I'll wait here for you. Lying down, {spruch}."
+  danach: bewohner.gemuetlich.tschuess
+
+bewohner.gemuetlich.wunsch.vielleicht:
+  seiten:
+    - "No stress. Rushing isn't my style. By tonight is totally fine, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch.offen:
+  seiten:
+    - "Are you still thinking of {wunsch}? I've already cleared a spot for it. Well, I rolled over to one side."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch.keiner:
+  seiten:
+    - "A wish … Nah, today I'm perfectly happy. Full and sleepy. That's all I need."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch.erledigt:
+  seiten:
+    - "You already granted my wish today. Any more would almost be cheeky, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.wunsch.fertig:
+  seiten:
+    - text: "Wait a minute … is that {wunsch}? For me? You really remembered!"
+      aktion: bewohner:wunsch-abgeben
+    - "Here, {belohnung} {eichel} for you. And my very best thank-you, {spruch}! {herz}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.freunde:
+  seiten:
+    - text: "Hey, {spieler} … I think we're {freundschaft} now. {herzen}"
+      aktion: bewohner:dankeschoen
+    - "I've got something for you. Actually, I wanted to eat it myself. But for you I'll make an exception. {geschenk}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.tschuess:
+  seiten:
+    - "See you, {spieler}. I'm going to take a nap now. Or two, {spruch}."
+
+bewohner.gemuetlich.schlaf:
+  seiten:
+    - "Zzz … mmh … five more minutes … zzz …"
+
+bewohner.gemuetlich.schlaf.2:
+  seiten:
+    - "Zzz … a cake … as big as a house … zzz … {spruch} …"
+
+bewohner.gemuetlich.schlaf.3:
+  seiten:
+    - "Hmm? {spieler}? It's the middle of the night … Come back tomorrow … zzz …"
+
+# ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
+
+bewohner.gemuetlich.erinnerung.geschenk:
+  seiten:
+    - "Mmh, {spieler} … I still keep thinking about {erinnerung} from the other day. That was so lovely. Almost as lovely as a nap, {spruch}. {herz}"
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.erinnerung.wunsch:
+  seiten:
+    - "You know what? Ever since you brought me {erinnerung}, I sleep even better. I don't know why. But thank you, {spruch}."
+  danach: bewohner.gemuetlich.fragen
+
+bewohner.gemuetlich.spruch.frage:
+  seiten:
+    - "Hey, {spieler} … I always say the same word. That's cozy. But maybe a little boring too?"
+    - text: "Why don't you pick a new one for me? But a soft one, please."
+      auswahl:
+        - text: "“{vorschlag_eins}”"
+          aktion: bewohner:spruch eins
+        - text: "“{vorschlag_zwei}”"
+          aktion: bewohner:spruch zwei
+        - text: "“{vorschlag_drei}”"
+          aktion: bewohner:spruch drei
+        - text: "Keep yours!"
+          weiter: bewohner.gemuetlich.spruch.behalten
+
+bewohner.gemuetlich.spruch.neu:
+  seiten:
+    - "“{spruch}” … Mmh. That feels like a freshly fluffed pillow. I'll take it, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.spruch.behalten:
+  seiten:
+    - "True. “{spruch}” is like an old sweater. Soft, warm and all stretched out. Perfect."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.umzug.frage:
+  seiten:
+    - "{spieler} … I've been thinking. For a really long time. Between two naps."
+    - "I'm wondering whether to move on. Somewhere there's surely a meadow that's even softer. But only if you're okay with it."
+    - text: "What do you think?"
+      auswahl:
+        - text: "Please stay here!"
+          aktion: bewohner:bleiben
+        - text: "Go find your meadow."
+          aktion: bewohner:umziehen
+        - text: "I need to think."
+          aktion: bewohner:nachdenken
+
+bewohner.gemuetlich.umzug.bleiben:
+  seiten:
+    - "You want me to stay? … That's nice. Then I'll just stay lying right here, {spruch}. {herz}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.umzug.gehen:
+  seiten:
+    - "Thank you, {spieler}. Tomorrow I'll pack my pillows. And the snacks. That'll be a big box."
+    - "I'll miss {meine_stadt}. And you. I'll write to you, promise, {spruch}."
+
+bewohner.gemuetlich.umzug.spaeter:
+  seiten:
+    - "No stress. Sleep on it for a night. That's what I do with everything, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.umzug.packen:
+  seiten:
+    - "Packing boxes is exhausting. I've already taken two breaks. And a picnic between the boxes."
+    - "Tomorrow's the day. Thanks for everything, {spieler}. It was wonderfully cozy here, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+# ---- House visit (invitation card in hand; placeholders {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.gemuetlich.besuch.ja:
+  seiten:
+    - "An invitation? To your home? Oh, how cozy! You go ahead, I'll follow in a moment. Nice and slow, {spruch}."
+
+bewohner.gemuetlich.besuch.nein:
+  seiten:
+    - "That's sweet of you! But we don't know each other that well yet. Let's chat a few more times first, okay?"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.besuch.spaeter:
+  seiten:
+    - "I can't make it today anymore, I'm already so sleepy … Ask me again tomorrow, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.besuch.urteil.toll:
+  seiten:
+    - "Aah … what a lovely home! I could take a nap right here. From me you get {pfoten} out of five paws! {pfote}"
+    - "What I liked best of all was {haus_lob}. And if I were being really strict: {haus_tipp}"
+
+bewohner.gemuetlich.besuch.urteil.gut:
+  seiten:
+    - "It's cozy here, {spruch}! I'll give you {pfoten} out of five paws. {pfote}"
+    - "I especially liked {haus_lob}. A little tip: {haus_tipp}"
+
+bewohner.gemuetlich.besuch.urteil.wenig:
+  seiten:
+    - "Hmm … there's still plenty of space here. For now you get {pfoten} out of five paws. {pfote}"
+    - "I liked {haus_lob}. And maybe … {haus_tipp} Then it'll be really snuggly!"

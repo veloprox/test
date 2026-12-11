@@ -1,5 +1,7 @@
 package dev.pfotenhain.tagebuch;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -24,7 +26,6 @@ public final class Tagebuch {
     public static final int SEITEN_HOECHSTENS = 50;
     /** So viele Einträge merkt sich der Spielstand (ältere fallen weg). */
     public static final int EINTRAEGE_HOECHSTENS = 250;
-    static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMAN);
 
     private Tagebuch() {
     }
@@ -64,7 +65,7 @@ public final class Tagebuch {
 
     /** "10. Dezember 2026" */
     public static String datum(LocalDate tag) {
-        return DATUM.format(tag);
+        return Formate.datum(tag);
     }
 
     /** Kapitel, die jetzt dazukommen (erfüllt, aber noch nicht aufgeschlagen), in Buchreihenfolge. */
@@ -83,16 +84,16 @@ public final class Tagebuch {
     public static List<String> seiten(String name, String stadt, Stand s, Map<Kapitel, LocalDate> frei,
                                       List<Eintrag> eintraege) {
         Seiten vorne = new Seiten();
-        List<String> titel = new ArrayList<>(List.of("Tagebuch", ""));
-        titel.addAll(umbrechen("von " + name));
-        titel.addAll(umbrechen("Gründer:in von " + stadt));
+        List<String> titel = new ArrayList<>(List.of(T.t("Tagebuch"), ""));
+        titel.addAll(umbrechen(T.t("von {0}", name)));
+        titel.addAll(umbrechen(T.t("Gründer:in von {0}", stadt)));
         titel.add("");
-        titel.add(frei.size() + " von " + Kapitel.values().length + " Kapiteln");
-        titel.add(eintraege.size() + (eintraege.size() == 1 ? " Eintrag" : " Einträge"));
+        titel.add(T.t("{0} von {1} Kapiteln", frei.size(), Kapitel.values().length));
+        titel.add(eintraege.size() + (eintraege.size() == 1 ? T.t(" Eintrag") : T.t(" Einträge")));
         vorne.block(titel, true, false);
         // Inhalt
         vorne.neueSeite();
-        vorne.block(List.of("Kapitel", ""), false, false);
+        vorne.block(List.of(T.t("Kapitel"), ""), false, false);
         for (Kapitel k : Kapitel.values()) {
             String f = frei.containsKey(k) ? "" : k.fortschritt(s);
             vorne.block(umbrechen((frei.containsKey(k) ? "✔ " : "○ ") + k.titel() + (f.isEmpty() ? "" : " " + f)), false, false);
@@ -117,7 +118,7 @@ public final class Tagebuch {
         }
         if (!zu.isEmpty()) {
             vorne.neueSeite();
-            vorne.block(List.of("Noch verschlossen", ""), false, false);
+            vorne.block(List.of(T.t("Noch verschlossen"), ""), false, false);
             for (Kapitel k : zu) {
                 List<String> z = new ArrayList<>(umbrechen("○ " + k.titel()));
                 z.addAll(umbrechen(k.bedingung()));

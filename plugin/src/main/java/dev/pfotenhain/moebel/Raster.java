@@ -1,5 +1,6 @@
 package dev.pfotenhain.moebel;
 
+import dev.pfotenhain.sprache.T;
 /**
  * Das Raster der Möbel: Drehungen in Vierteln, rein rechnerisch. Drehung 0 heißt „Vorderseite nach
  * Süden“ (+z), jede weitere Stufe dreht im Uhrzeigersinn (von oben gesehen): 1 Westen, 2 Norden,
@@ -8,7 +9,7 @@ package dev.pfotenhain.moebel;
 public final class Raster {
 
     /** Himmelsrichtung der Vorderseite je Drehung. */
-    private static final String[] RICHTUNG = {"Süden", "Westen", "Norden", "Osten"};
+    private static final String[] RICHTUNG = {T.k("Süden"), T.k("Westen"), T.k("Norden"), T.k("Osten")};
 
     private Raster() {
     }
@@ -57,7 +58,7 @@ public final class Raster {
 
     /** "Süden", "Westen" … */
     public static String richtung(int drehung) {
-        return RICHTUNG[Math.floorMod(drehung, 4)];
+        return T.t(RICHTUNG[Math.floorMod(drehung, 4)]);
     }
 
     /** Drehung, deren Vorderseite in diese Richtung zeigt (für Wandbilder: weg von der Wand), sonst -1. */

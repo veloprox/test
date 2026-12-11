@@ -1,5 +1,6 @@
 package dev.pfotenhain.dialog.hud;
 
+import dev.pfotenhain.sprache.T;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -107,7 +108,7 @@ public final class HudLayout {
 
     public static HudLayout load(InputStream in) throws IOException {
         if (in == null) {
-            throw new IOException("hud-layout.json fehlt im Plugin");
+            throw new IOException(T.t("hud-layout.json fehlt im Plugin"));
         }
         try (Reader r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
             return new HudLayout(JsonParser.parseReader(r).getAsJsonObject());
@@ -172,7 +173,7 @@ public final class HudLayout {
     Glyph glyph(String key) {
         Glyph g = glyphs.get(key);
         if (g == null) {
-            throw new IllegalStateException("HUD-Glyphe fehlt: " + key);
+            throw new IllegalStateException(T.t("HUD-Glyphe fehlt: {0}", key));
         }
         return g;
     }

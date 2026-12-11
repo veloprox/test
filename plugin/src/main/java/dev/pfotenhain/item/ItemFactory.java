@@ -1,5 +1,6 @@
 package dev.pfotenhain.item;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.natur.Kreatur;
 import dev.pfotenhain.wirtschaft.Eicheln;
 import io.papermc.paper.datacomponent.DataComponentTypes;
@@ -65,7 +66,7 @@ public final class ItemFactory implements Listener {
 
     /** Ein Gegenstand zum Behalten (mit Tooltip, Preis und Markierung). */
     public ItemStack create(String id, int amount) {
-        ItemDef def = catalog.item(id).orElseThrow(() -> new IllegalArgumentException("Unbekannter Gegenstand " + id));
+        ItemDef def = catalog.item(id).orElseThrow(() -> new IllegalArgumentException(T.t("Unbekannter Gegenstand {0}", id)));
         ItemStack st = ItemStack.of(BASIS, Math.max(1, Math.min(amount, def.stapel())));
         st.editMeta(meta -> {
             meta.itemName(Component.text(def.name()));
@@ -159,25 +160,25 @@ public final class ItemFactory implements Listener {
         if (k.isPresent()) {
             out.add(plain(Component.text(def.gruppe().anzeige() + " · " + k.get().ortText(), GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.FOSSIL) {
-            out.add(plain(Component.text("Fossil · bestimmt von Dr. Tamsin", GRAU)));
+            out.add(plain(Component.text(T.t("Fossil · bestimmt von Dr. Tamsin"), GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.MOEBEL) {
             text(out, def.text());
-            out.add(plain(Component.text("Möbel · Rechtsklick stellt es auf", GRAU)));
+            out.add(plain(Component.text(T.t("Möbel · Rechtsklick stellt es auf"), GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.KURIOS) {
             text(out, def.text());
-            out.add(plain(Component.text("Fundstück aus Zaras Truhe · fast echt", GRAU)));
+            out.add(plain(Component.text(T.t("Fundstück aus Zaras Truhe · fast echt"), GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.ACCESSOIRE) {
             text(out, def.text());
-            out.add(plain(Component.text("Accessoire aus Sashas Atelier · Rechtsklick setzt es auf", GRAU)));
+            out.add(plain(Component.text(T.t("Accessoire aus Sashas Atelier · Rechtsklick setzt es auf"), GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.GETRAENK) {
             text(out, def.text());
             for (String z : zusatz.apply(def)) out.add(plain(Component.text(z, GOLD)));
-            out.add(plain(Component.text("Aus dem Café Gemächlich · Rechtsklick halten zum Trinken", GRAU)));
+            out.add(plain(Component.text(T.t("Aus dem Café Gemächlich · Rechtsklick halten zum Trinken"), GRAU)));
         } else if (!def.text().isBlank()) {
             text(out, def.text());
         }
         if (def.preis() > 0) {
-            out.add(plain(Component.text("Wert: " + Eicheln.format(def.preis()) + " Eicheln", GOLD)));
+            out.add(plain(Component.text(T.t("Wert: {0} Eicheln", Eicheln.format(def.preis())), GOLD)));
         }
         return out;
     }

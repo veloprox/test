@@ -1,0 +1,297 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English names of the furniture
+#  After changes: /paw reload
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for moebel.yml, used when config.yml says sprache: "en".
+# Only names and texts live here. Everything else (sets, prices, models, actions)
+# stays in moebel.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+#   sets.<id>.name / text     the furniture sets in Momo's catalog
+#   moebel.<id>.name / text   the furniture (capitalized; mid-sentence it is written in lowercase)
+#   buecher                   book titles you can find on bookshelves
+#   mikroskop                 what you see under the microscope (lowercase, a full sentence)
+
+sets:
+  kirschgarten:
+    name: "Cherry Garden"
+    text: "Cherry wood and pink cushions, like a spring morning."
+  waldhuette:
+    name: "Forest Cabin"
+    text: "Dark spruce, plaid fabric and a crackling stove."
+  strandhaus:
+    name: "Beach House"
+    text: "Pale birch, wicker and stripes in sea blue."
+  buecherstube:
+    name: "Reading Room"
+    text: "Oak, green leather and brass, for long evenings of reading."
+  landkueche:
+    name: "Country Kitchen"
+    text: "Mint-green paint, ceramics and fresh bread."
+  gruenzeug:
+    name: "Greenery"
+    text: "Plants for indoors. Don't forget to water them!"
+  teppiche:
+    name: "Rugs"
+    text: "Soft under your paws, and furniture fits right on top."
+  wand_decke:
+    name: "Wall and Ceiling"
+    text: "Pictures, clocks and lights for walls and ceilings."
+  imkerei:
+    name: "Apiary"
+    text: "From Wilma in Linden Lane: everything for bees and honey."
+  fernweh:
+    name: "Wanderlust"
+    text: "From Zara's treasure chests: things that smell of travel."
+  wolkeninsel:
+    name: "Cloud Island"
+    text: "Greta's thanks for the help above the clouds: a vacation at home."
+  hobbyzimmer:
+    name: "Hobby Room"
+    text: "Maple wood, colorful yarn and tools for every pastime."
+  flohmarkt:
+    name: "Flea Market"
+    text: "Finds with a story: rosewood, velvet and brass."
+
+moebel:
+  kirsch_stuhl:
+    name: "Cherry wood chair"
+    text: "With a pink seat cushion. Holds up through long tea breaks too."
+  kirsch_tisch:
+    name: "Cherry wood table"
+    text: "A small table for tea, vases and letters."
+  kirsch_sofa:
+    name: "Cherry wood sofa"
+    text: "Two seats, lots of cushions and a touch of spring."
+  kirsch_bett:
+    name: "Cherry wood bed"
+    text: "With a patchwork quilt and an extra-soft pillow."
+  kirsch_kommode:
+    name: "Cherry wood dresser"
+    text: "Three drawers for socks, treasures and secrets."
+  bluetenvase:
+    name: "Blossom vase"
+    text: "A blooming cherry branch that never wilts."
+  ohrensessel:
+    name: "Wingback chair"
+    text: "Plaid, cozy and with little wings to keep out the draft."
+  stammhocker:
+    name: "Log stool"
+    text: "A piece of tree trunk with rings to count."
+  huettentisch:
+    name: "Cabin table"
+    text: "A long spruce table. Room for everyone!"
+  buecherregal:
+    name: "Bookshelf"
+    text: "Full of books. There's still room on top for decorations."
+  kaminofen:
+    name: "Wood stove"
+    text: "Crackles cozily and warms the whole room."
+  sturmlaterne:
+    name: "Hurricane lantern"
+    text: "Warm light for a table, shelf or floor."
+  liegestuhl:
+    name: "Deck chair"
+    text: "Striped like a summer day. Put your feet up!"
+  korbsessel:
+    name: "Wicker armchair"
+    text: "Woven and airy, with a blue-and-white cushion."
+  strandtischchen:
+    name: "Little beach table"
+    text: "Round, pale and just big enough for a seashell."
+  muschellampe:
+    name: "Seashell lamp"
+    text: "Glows like a sunset by the sea."
+  rettungsring:
+    name: "Life ring"
+    text: "For the wall. We'd rather go swimming outside."
+  buddelschiff:
+    name: "Ship in a bottle"
+    text: "Nobody's telling how it got in there."
+  schreibtisch:
+    name: "Writing desk"
+    text: "With a green desk pad. Perfect for letters to neighbors."
+  leselampe:
+    name: "Reading lamp"
+    text: "A floor lamp with soft light for long chapters."
+  globus:
+    name: "Globe"
+    text: "Spin it and point to a place you'd like to travel to."
+  buecherstapel:
+    name: "Stack of books"
+    text: "Four books that all want to be read next."
+  standuhr:
+    name: "Grandfather clock"
+    text: "Ticks very quietly. Almost always right."
+  herd:
+    name: "Kitchen stove"
+    text: "With an oven and two burners. Smells like cake."
+  kuechenschrank:
+    name: "Kitchen cabinet"
+    text: "Mint green with a wooden top. Line several up for a kitchen counter."
+  teekanne:
+    name: "Teapot"
+    text: "Blue ceramic. The tea inside always stays warm."
+  brotkorb:
+    name: "Bread basket"
+    text: "Fresh bread from this morning. Look, don't nibble!"
+  fensterblatt:
+    name: "Monstera"
+    text: "A big houseplant with holes in its leaves."
+  kaktus:
+    name: "Cactus"
+    text: "Easy to care for and a little prickly. It even blooms!"
+  tulpentopf:
+    name: "Tulip pot"
+    text: "Three tulips in red, yellow and pink."
+  blumenampel:
+    name: "Hanging planter"
+    text: "Hangs from the ceiling and lets its vines trail down."
+  flickenteppich:
+    name: "Patchwork rug"
+    text: "Sewn from colorful scraps. Every patch tells a story."
+  pfotenteppich:
+    name: "Paw rug"
+    text: "A rug shaped like a paw. So fluffy!"
+  laeufer:
+    name: "Runner rug"
+    text: "Long and narrow, for hallways and paths across the room."
+  landschaftsbild:
+    name: "Landscape painting"
+    text: "Hills, sun and a single tree. Painted in town."
+  pfotenbild:
+    name: "Paw print picture"
+    text: "A real paw print in orange. Whose paw could it be?"
+  wanduhr:
+    name: "Wall clock"
+    text: "Round and made of oak. Shows Pfotenhain time."
+  lichterkette:
+    name: "String of lights"
+    text: "Colorful little bulbs for the wall. Makes every evening festive."
+  haengelampe:
+    name: "Pendant lamp"
+    text: "A green enamel lamp for the ceiling."
+  bienenkasten:
+    name: "Beehive"
+    text: "Busy bees. The more blossoms nearby, the more honey."
+  bienentraenke:
+    name: "Bee bath"
+    text: "Water with corks to land on. Bees get thirsty too."
+  wabenlampe:
+    name: "Honeycomb lamp"
+    text: "Glows warm like honey in the sun. A thank-you from Wilma."
+  kofferstapel:
+    name: "Stack of suitcases"
+    text: "Three suitcases covered in stickers. Where to next?"
+  fernrohr:
+    name: "Telescope"
+    text: "Shows clouds, birds and, far off in the distance, the sea."
+  weltkarte:
+    name: "World map"
+    text: "A world that doesn't exist. Not yet."
+  seekiste:
+    name: "Sea chest"
+    text: "Smells of salt and adventure. Inside: socks."
+  kompassteppich:
+    name: "Compass rug"
+    text: "North is wherever the red tip points."
+  lampion:
+    name: "Paper lantern"
+    text: "Paper, stars and warm light for mild evenings."
+  haengematte:
+    name: "Hammock"
+    text: "Strung between two palm posts. Swinging allowed!"
+  bambussessel:
+    name: "Bamboo chair"
+    text: "Light, airy and with lagoon-blue cushions."
+  korallenlampe:
+    name: "Coral lamp"
+    text: "Glows like a reef in the evening light."
+  topfpalme:
+    name: "Potted palm"
+    text: "A small palm. Coconuts for looking only."
+  wolkenteppich:
+    name: "Cloud rug"
+    text: "So soft, it's like walking on clouds."
+  ballonmobile:
+    name: "Balloon mobile"
+    text: "A little hot-air balloon for the ceiling."
+  malstaffelei:
+    name: "Easel"
+    text: "An empty canvas waits for the first brushstroke."
+  naehmaschine:
+    name: "Sewing machine"
+    text: "Rattles away busily whenever something needs patching."
+  wollkorb:
+    name: "Yarn basket"
+    text: "Balls of yarn in every color and two knitting needles."
+  werkbank:
+    name: "Workbench"
+    text: "Hammer, pliers, wood glue: everything gets fixed here."
+  mikroskop:
+    name: "Microscope"
+    text: "Turns every crumb into a whole landscape."
+  schachtisch:
+    name: "Chess table"
+    text: "The game has been going on for days. Whose turn is it?"
+  hantelstaender:
+    name: "Dumbbell rack"
+    text: "Three pairs of dumbbells, from featherlight to oof."
+  pokalvitrine:
+    name: "Trophy cabinet"
+    text: "Shiny trophies for victories nobody checks anymore."
+  sitzsack:
+    name: "Beanbag"
+    text: "Whoever flops into it won't be getting up anytime soon."
+  schaukelstuhl:
+    name: "Rocking chair"
+    text: "Rocks gently, creaks softly, makes you sleepy."
+  grammophon:
+    name: "Gramophone"
+    text: "Plays crackly waltzes from the flea market."
+  frisierkommode:
+    name: "Vanity table"
+    text: "A round mirror for the perfect entrance."
+  mondlampe:
+    name: "Moon lamp"
+    text: "A little full moon for the nightstand."
+  aquarium:
+    name: "Aquarium"
+    text: "Bubbling plants and a very curious fish."
+  schlagzeug:
+    name: "Drum kit"
+    text: "Boom, boom, ba-dum! For days full of swing."
+  kaugummiautomat:
+    name: "Gumball machine"
+    text: "One acorn in, one colorful ball out."
+
+buecher:
+  - "The Seagull Who Didn't Want to Fly"
+  - "A Hundred Acorn Recipes"
+  - "A Pocket Guide to Clouds"
+  - "The Secret of Pebble Bay"
+  - "Combing Hedgehogs – and Why You Shouldn't"
+  - "Songs for Long Winter Evenings"
+  - "Atlas of Paw Paths"
+  - "The Fox and the Lantern"
+  - "Moss, Fern and Lichen"
+  - "Letters to the Moon"
+  - "Tea for Three and a Guest"
+  - "The Big Book of Knots"
+  - "Where the Leaves Fly in Autumn"
+  - "Constellations for Early Risers"
+
+mikroskop:
+  - "a pollen grain with spikes like a hedgehog."
+  - "a grain of salt, a tiny glittering cube."
+  - "a piece of petal, full of fine wrinkles."
+  - "a drop of pond water. Is someone waving in there?"
+  - "a cake crumb. It looks like a mountain range."
+  - "a feather: lots and lots of tiny hooks."
+  - "a leaf with hundreds of tiny mouths."
+  - "a paintbrush hair, quite shaggy."
+  - "a sugar crystal, clear as an icicle."
+  - "a moss leaflet made of nothing but green cells."
+  - "a grain of sand with a tiny seashell."
+  - "a thread of wool, twisted like a rope."

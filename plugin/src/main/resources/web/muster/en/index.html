@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sasha's Pattern Canvas · Pfotenhain</title>
+<link rel="stylesheet" href="muster.css">
+<script src="editor.js" defer></script>
+</head>
+<body>
+<header class="kopf">
+  <span class="marke" aria-hidden="true">✿</span>
+  <div>
+    <h1>Sasha's Pattern Canvas</h1>
+    <p class="unterzeile">Pfotenhain · 32 × 32 dots in map colors</p>
+  </div>
+</header>
+
+<main>
+  <section id="anmelden" class="karte schmal">
+    <h2>Your code from Sasha</h2>
+    <p>In Pfotenhain, talk to Sasha at the studio in Linden Lane: <em>Pictures and patterns!</em>, then
+      <em>New pattern!</em>. Sasha gives you a code; type it in here.</p>
+    <form id="codeform" class="codezeile" autocomplete="off">
+      <input id="code" name="code" autocapitalize="characters" spellcheck="false" maxlength="14"
+             placeholder="e.g. K7P2QX" aria-label="Code from Sasha" required>
+      <button type="submit" class="knopf haupt">Open</button>
+    </form>
+    <p id="codefehler" class="meldung fehler" role="alert" hidden></p>
+  </section>
+
+  <section id="werkstatt" hidden>
+    <div class="leiste">
+      <div>
+        <h2 id="titel">New pattern</h2>
+        <p id="fuer" class="klein"></p>
+      </div>
+      <div class="namezeile">
+        <label for="name">Name</label>
+        <input id="name" maxlength="24" placeholder="e.g. Cherry blossoms" spellcheck="false" autocomplete="off">
+        <button id="speichern" type="button" class="knopf haupt">Save</button>
+      </div>
+    </div>
+    <p id="status" class="meldung" role="status" hidden></p>
+    <div class="werkbank">
+      <div class="rahmen">
+        <canvas id="leinwand" width="512" height="512" aria-label="Canvas with 32 by 32 dots"></canvas>
+      </div>
+      <div class="werkzeuge">
+        <div class="gruppe" role="toolbar" aria-label="Tools">
+          <button type="button" class="knopf werkzeug aktiv" data-werkzeug="stift" title="Pen (B)">Pen</button>
+          <button type="button" class="knopf werkzeug" data-werkzeug="fuellen" title="Fill (F)">Fill</button>
+          <button type="button" class="knopf werkzeug" data-werkzeug="radierer" title="Eraser (E)">Eraser</button>
+          <button type="button" class="knopf werkzeug" data-werkzeug="pipette" title="Eyedropper (I)">Eyedropper</button>
+        </div>
+        <div class="gruppe">
+          <button type="button" id="rueckgaengig" class="knopf" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+          <button type="button" id="wiederholen" class="knopf" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+          <button type="button" id="spiegeln" class="knopf schalter" aria-pressed="false" title="Paint mirrored (M)">Mirror</button>
+          <button type="button" id="raster" class="knopf schalter" aria-pressed="true" title="Grid (G)">Grid</button>
+          <button type="button" id="leeren" class="knopf">Clear</button>
+        </div>
+        <div class="farbwahl">
+          <div class="aktuell">
+            <span id="aktuell" class="feld gross" aria-hidden="true"></span>
+            <span id="aktuellname" class="klein">Transparent</span>
+          </div>
+          <div id="toene" class="toene" aria-label="Brightness"></div>
+          <div id="palette" class="palette" aria-label="Colors"></div>
+        </div>
+        <div id="entwurf" class="entwurf" hidden>
+          <p class="klein">There's still an unsaved draft from <span id="entwurfzeit"></span>.</p>
+          <button type="button" id="entwurfladen" class="knopf">Load draft</button>
+        </div>
+        <details class="hilfe">
+          <summary>How it works</summary>
+          <ul>
+            <li>Pick a color and start painting. Every color comes in four shades.</li>
+            <li>Transparent dots let the wall or floor show through later.</li>
+            <li>Save as often as you like. The pattern then waits at Sasha's under “My patterns”.</li>
+            <li>Printed, it goes into a frame, on the wall or on the floor. The frame disappears, unless you sneak.</li>
+            <li>Keys: B pen, F fill, E eraser, I eyedropper, M mirror, G grid, Ctrl+Z undo, Ctrl+S save.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="fuss">Pfotenhain · You paint in map colors, so the pattern looks the same in the frame.</footer>
+</body>
+</html>

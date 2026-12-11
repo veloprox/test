@@ -1,5 +1,6 @@
 package dev.pfotenhain.ort;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.time.DayOfWeek;
@@ -28,14 +29,14 @@ public final class PlaceRegistry {
                 List<Integer> min = s.getIntegerList("min");
                 List<Integer> max = s.getIntegerList("max");
                 if (min.size() != 3 || max.size() != 3) {
-                    log.warning("Ort '" + id + "': min/max brauchen je drei Zahlen [x, y, z]");
+                    log.warning(T.t("Ort '{0}': min/max brauchen je drei Zahlen [x, y, z]", id));
                     continue;
                 }
                 DayOfWeek day = null;
                 String dayName = s.getString("wochentag", "");
                 if (!dayName.isBlank()) {
                     day = parseDay(dayName);
-                    if (day == null) log.warning("Ort '" + id + "': unbekannter Wochentag " + dayName);
+                    if (day == null) log.warning(T.t("Ort '{0}': unbekannter Wochentag {1}", id, dayName));
                 }
                 list.add(new Place(id, s.getString("welt", "world"),
                         Math.min(min.get(0), max.get(0)), Math.min(min.get(1), max.get(1)), Math.min(min.get(2), max.get(2)),

@@ -1,0 +1,245 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English names of the neighbors
+#  After changes: /paw reload
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for bewohner.yml, used when config.yml says sprache: "en".
+# Only names and texts live here. Everything else (colors, voices, birthdays, houses, favorite furniture)
+# stays in bewohner.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+#   charaktere.<c>.name       the personality, as shown under a neighbor's name (lowercase)
+#   charaktere.<c>.gedanken   little thoughts that appear now and then ({spruch} = catchphrase)
+#   bewohner.<id>.name / art  name and species
+#   bewohner.<id>.spruch      the catchphrase (letters, spaces and hyphens, at most 12 characters)
+#   sprueche                  catchphrases you can suggest to your neighbors (same rules)
+
+charaktere:
+  gemuetlich:
+    name: "cozy"
+    gedanken: ["*yawn*", "Hmm … pancakes …", "{spruch} …", "Nap first.", "Maybe there's cake today?"]
+  sportlich:
+    name: "sporty"
+    gedanken: ["One, two, one, two!", "{spruch}!", "One more lap!", "Don't forget to stretch!", "Phew, fresh air!"]
+  grummelig:
+    name: "grumpy"
+    gedanken: ["Hmph.", "{spruch}.", "Kids these days …", "It used to be quieter around here.", "Fine. It's a little bit nice here, I suppose."]
+  schick:
+    name: "chic"
+    gedanken: ["How elegant.", "{spruch}!", "This wind is ruining my hair.", "Only the best.", "A touch of luxury …"]
+  froehlich:
+    name: "cheerful"
+    gedanken: ["La-la-laaa ♪", "{spruch}!", "What a day!", "I could dance!", "Wheee!"]
+  fuersorglich:
+    name: "caring"
+    gedanken: ["Have you had enough to drink?", "{spruch}!", "The flowers need water.", "I wonder how everyone's doing.", "A cup of tea would be nice right now."]
+  vertraeumt:
+    name: "dreamy"
+    gedanken: ["The clouds look like sheep …", "{spruch} …", "A star, right at the edge …", "Do fish dream?", "Sigh, these colors …"]
+  neugierig:
+    name: "curious"
+    gedanken: ["Why, actually …?", "{spruch}!", "I need to look that up.", "How does that work, I wonder?", "Fascinating, fascinating!"]
+
+bewohner:
+  broesel:
+    name: "Crumbs"
+    art: "Bear"
+    spruch: "munch"
+  bommel:
+    name: "Pompom"
+    art: "Guinea pig"
+    spruch: "crunch"
+  flitz:
+    name: "Zippy"
+    art: "Rabbit"
+    spruch: "chop chop"
+  kora:
+    name: "Kora"
+    art: "Kangaroo"
+    spruch: "hop"
+  knorz:
+    name: "Gnarl"
+    art: "Rhino"
+    spruch: "hmph"
+  hedda:
+    name: "Hedda"
+    art: "Hedgehog"
+    spruch: "poke"
+  viola:
+    name: "Viola"
+    art: "Cat"
+    spruch: "darling"
+  odette:
+    name: "Odette"
+    art: "Poodle"
+    spruch: "voilà"
+  funkel:
+    name: "Sparkle"
+    art: "Squirrel"
+    spruch: "yoohoo"
+  wuschel:
+    name: "Tuft"
+    art: "Alpaca"
+    spruch: "hee hee"
+  mathilda:
+    name: "Mathilda"
+    art: "Sheep"
+    spruch: "fluffy"
+  linus:
+    name: "Linus"
+    art: "Otter"
+    spruch: "splish"
+  tuempel:
+    name: "Puddle"
+    art: "Capybara"
+    spruch: "blub"
+  kraxl:
+    name: "Scramble"
+    art: "Ibex"
+    spruch: "heave-ho"
+  scholle:
+    name: "Floe"
+    art: "Walrus"
+    spruch: "welp"
+  fabrice:
+    name: "Fabrice"
+    art: "Penguin"
+    spruch: "impeccable"
+  quirl:
+    name: "Whirl"
+    art: "Quokka"
+    spruch: "yippee"
+  salbei:
+    name: "Sage"
+    art: "Koala"
+    spruch: "snuggle"
+  wolke:
+    name: "Nimbus"
+    art: "Okapi"
+    spruch: "someday"
+  tau:
+    name: "Dew"
+    art: "Axolotl"
+    spruch: "sigh"
+  schnuppe:
+    name: "Twinkle"
+    art: "Bat"
+    spruch: "little star"
+  linse:
+    name: "Lens"
+    art: "Meerkat"
+    spruch: "aha"
+  fibel:
+    name: "Quill"
+    art: "Platypus"
+    spruch: "huh"
+  knobel:
+    name: "Riddle"
+    art: "Beaver"
+    spruch: "bingo"
+  muemmel:
+    name: "Nibbles"
+    art: "Marmot"
+    spruch: "snoozy"
+  wonne:
+    name: "Bliss"
+    art: "Manatee"
+    spruch: "easy now"
+  spurt:
+    name: "Dash"
+    art: "Cheetah"
+    spruch: "zoom"
+  stelze:
+    name: "Stilts"
+    art: "Flamingo"
+    spruch: "steady"
+  muffel:
+    name: "Mumble"
+    art: "Eagle owl"
+    spruch: "well well"
+  granit:
+    name: "Granite"
+    art: "Bison"
+    spruch: "yeah yeah"
+  saphir:
+    name: "Sapphire"
+    art: "Peafowl"
+    spruch: "splendid"
+  samt:
+    name: "Velvet"
+    art: "Ermine"
+    spruch: "exquisite"
+  konfetti:
+    name: "Confetti"
+    art: "Cockatoo"
+    spruch: "rainbow"
+  flummi:
+    name: "Bounce"
+    art: "Raccoon"
+    spruch: "boing"
+  lavendel:
+    name: "Lavender"
+    art: "Elephant"
+    spruch: "gently"
+  malve:
+    name: "Mallow"
+    art: "Cattle"
+    spruch: "toasty"
+  flaum:
+    name: "Fluff"
+    art: "Moth"
+    spruch: "shimmer"
+  tupfer:
+    name: "Dapple"
+    art: "Giraffe"
+    spruch: "ah well"
+  schnueffel:
+    name: "Sniffles"
+    art: "Anteater"
+    spruch: "sniff sniff"
+  kringel:
+    name: "Squiggle"
+    art: "Chameleon"
+    spruch: "fancy that"
+
+sprueche:
+  - "whoosh"
+  - "hullo"
+  - "woohoo"
+  - "tra la la"
+  - "nifty"
+  - "groovy"
+  - "spiffy"
+  - "abracadabra"
+  - "hooray"
+  - "swoosh"
+  - "poppycock"
+  - "fiddlesticks"
+  - "toodle-oo"
+  - "swish"
+  - "fizz"
+  - "whoops"
+  - "ahoy"
+  - "olé"
+  - "bravo"
+  - "vroom"
+  - "giggle"
+  - "hurrah"
+  - "yum yum"
+  - "toot toot"
+  - "ta-da"
+  - "wee-woo"
+  - "razzmatazz"
+  - "shoobidoo"
+  - "presto"
+  - "pronto"
+  - "marvelous"
+  - "tip-top"
+  - "oh dear"
+  - "gosh"
+  - "jeepers"
+  - "golly"
+  - "peep"
+  - "cuckoo"
+  - "hey-ho"
+  - "fabulous"

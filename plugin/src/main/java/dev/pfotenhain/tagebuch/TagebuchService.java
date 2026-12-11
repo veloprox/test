@@ -1,5 +1,6 @@
 package dev.pfotenhain.tagebuch;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.bewohner.BewohnerService;
 import dev.pfotenhain.bewohner.Freundschaft;
 import dev.pfotenhain.item.ItemCatalog;
@@ -108,7 +109,7 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
     /** Gleich nach der Gründung: das erste Kapitel und das Buch. */
     public void gruendung(Player p, Stadt stadt) {
         Spielstand s = staende.get(p);
-        schreiben(s, stadt.name() + " gegründet!");
+        schreiben(s, T.t("{0} gegründet!", stadt.name()));
         ueberreichen(p, s, stadt);
     }
 
@@ -125,7 +126,7 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
         s.notiz(ERHALTEN, heute.toString());
         if (!hatBuch(p)) geben(p, buch(p, s));
         p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
-                "Ein Tagebuch für dich! Darin steht, was du in deiner Stadt erlebst. Mit /pfote tagebuch schlägst du es auf.",
+                T.t("Ein Tagebuch für dich! Darin steht, was du in deiner Stadt erlebst. Mit /pfote tagebuch schlägst du es auf."),
                 SANFT)));
     }
 
@@ -137,7 +138,7 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
         LocalDate heute = spieltag.get();
         for (Kapitel k : neu) {
             s.notiz(KAPITEL + k.id(), heute.toString());
-            if (feiern) schreiben(s, "Neues Kapitel: " + k.titel());
+            if (feiern) schreiben(s, T.t("Neues Kapitel: {0}", k.titel()));
         }
         if (feiern) ankuendigen.computeIfAbsent(p.getUniqueId(), x -> new ArrayList<>()).addAll(neu);
     }
@@ -158,10 +159,10 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
             List<Kapitel> neu = e.getValue();
             it.remove();
             Kapitel k = neu.getLast();
-            p.showTitle(Title.title(Component.text("Neues Kapitel", AKZENT), Component.text("✿ " + k.titel() + " ✿", SANFT),
+            p.showTitle(Title.title(Component.text(T.t("Neues Kapitel"), AKZENT), Component.text("✿ " + k.titel() + " ✿", SANFT),
                     Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(800))));
             for (Kapitel x : neu) {
-                p.sendMessage(Component.text("✿ Neues Kapitel im Tagebuch: ", AKZENT).append(Component.text(x.titel(), SANFT)));
+                p.sendMessage(Component.text(T.t("✿ Neues Kapitel im Tagebuch: "), AKZENT).append(Component.text(x.titel(), SANFT)));
             }
             beutel.klang(p, "jingle.erfolg");
         }
@@ -235,7 +236,7 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
     private void beschreiben(ItemStack st, Player p, Spielstand s) {
         List<String> seiten = seiten(s, p.getName(), stadtName(p));
         st.editMeta(BookMeta.class, meta -> {
-            meta.title(Component.text("Tagebuch"));
+            meta.title(Component.text(T.t("Tagebuch")));
             meta.author(Component.text(p.getName()));
             meta.setGeneration(BookMeta.Generation.ORIGINAL);
             List<Component> inhalt = new ArrayList<>();
@@ -293,7 +294,7 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
         if (s.notiz(ERHALTEN) == null) {
             if (stadt.isEmpty()) {
                 p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
-                        "Dein Tagebuch bekommst du, sobald du eine eigene Stadt gegründet hast (/pfote stadt gruenden).", SANFT)));
+                        T.t("Dein Tagebuch bekommst du, sobald du eine eigene Stadt gegründet hast (/pfote stadt gruenden)."), SANFT)));
                 return;
             }
             ueberreichen(p, s, stadt.get());
@@ -301,13 +302,13 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
         pruefen(p, s, true);
         if (!hatBuch(p)) {
             geben(p, buch(p, s));
-            p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text("Hier ist dein Tagebuch.", SANFT)));
+            p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("Hier ist dein Tagebuch."), SANFT)));
         } else {
             auffrischen(p);
         }
         if (platform.isBedrock(p)) {
             p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
-                    "Dein Tagebuch ist auf dem neuesten Stand. Nimm es in die Hand, um darin zu lesen.", SANFT)));
+                    T.t("Dein Tagebuch ist auf dem neuesten Stand. Nimm es in die Hand, um darin zu lesen."), SANFT)));
         } else {
             p.openBook(buch(p, s));
         }
@@ -369,6 +370,6 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
     public void onDrop(org.bukkit.event.player.PlayerDropItemEvent e) {
         if (!istTagebuch(e.getItemDrop().getItemStack())) return;
         e.setCancelled(true);
-        e.getPlayer().sendActionBar(Component.text("Dein Tagebuch bleibt bei dir.", SANFT));
+        e.getPlayer().sendActionBar(Component.text(T.t("Dein Tagebuch bleibt bei dir."), SANFT));
     }
 }

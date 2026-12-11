@@ -26,6 +26,33 @@ class MitgelieferteDateienTest {
         assertEquals(dateien, PfotenhainPlugin.DEFAULT_DIALOGS.stream().sorted().toList());
     }
 
+    /** Zu jeder deutschen Dialogdatei gibt es eine englische mit demselben Namen, und keine mehr. */
+    @Test
+    void everyEnglishDialogueFileIsShipped() throws Exception {
+        assertEquals(yml(RES.resolve("sprache/en/dialoge")), PfotenhainPlugin.DIALOGE_EN.stream().sorted().toList());
+    }
+
+    /** Die englischen Texte der Inhaltsdateien liegen unter sprache/en/ und sind alle in der Liste. */
+    @Test
+    void englishContentFilesAreShipped() throws Exception {
+        List<String> dateien;
+        try (Stream<Path> s = Files.list(RES.resolve("sprache/en"))) {
+            dateien = s.filter(p -> p.toString().endsWith(".yml"))
+                    .map(p -> RES.relativize(p).toString().replace('\\', '/')).sorted().toList();
+        }
+        assertEquals(dateien, PfotenhainPlugin.INHALTE_EN.stream().sorted().toList());
+        for (String d : PfotenhainPlugin.INHALTE_EN) {
+            assertTrue(PfotenhainPlugin.INHALTE.contains(d.substring(d.lastIndexOf('/') + 1)), d + ": keine deutsche Datei dazu");
+        }
+    }
+
+    private static List<String> yml(Path ordner) throws Exception {
+        try (Stream<Path> s = Files.walk(ordner)) {
+            return s.filter(p -> p.toString().endsWith(".yml"))
+                    .map(p -> RES.relativize(p).toString().replace('\\', '/')).sorted().toList();
+        }
+    }
+
     /** Die Inhaltsdateien gibt es, und das Werkzeug für die Prüfsummen kennt sie alle. */
     @Test
     void contentFilesExistAndTheChecksumToolKnowsThem() throws Exception {

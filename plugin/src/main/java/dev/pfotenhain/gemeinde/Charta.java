@@ -1,5 +1,6 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.sprache.T;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -10,11 +11,11 @@ import java.util.Optional;
  */
 public enum Charta {
 
-    FUNDGRUBE("fundgrube", "Fundgrube", "Jeden Tag zwei Erdhügel mehr zum Ausgraben.", "GOLDEN_SHOVEL"),
-    ANGLERGLUECK("anglerglueck", "Anglerglück", "Fische beißen in der Stadt schneller an.", "FISHING_ROD"),
-    NACHBARSCHAFT("nachbarschaft", "Gute Nachbarschaft", "Plaudern mit Nachbarn bringt mehr Freundschaft.", "CAKE"),
-    FLEISS("fleiss", "Fleißige Hände", "Neue Bauprojekte kosten 10 % weniger.", "SCAFFOLDING"),
-    WILDBLUMEN("wildblumen", "Wildblumen", "Blumen säen sich jede Nacht ein wenig aus.", "POPPY");
+    FUNDGRUBE("fundgrube", T.k("Fundgrube"), T.k("Jeden Tag zwei Erdhügel mehr zum Ausgraben."), "GOLDEN_SHOVEL"),
+    ANGLERGLUECK("anglerglueck", T.k("Anglerglück"), T.k("Fische beißen in der Stadt schneller an."), "FISHING_ROD"),
+    NACHBARSCHAFT("nachbarschaft", T.k("Gute Nachbarschaft"), T.k("Plaudern mit Nachbarn bringt mehr Freundschaft."), "CAKE"),
+    FLEISS("fleiss", T.k("Fleißige Hände"), T.k("Neue Bauprojekte kosten 10 % weniger."), "SCAFFOLDING"),
+    WILDBLUMEN("wildblumen", T.k("Wildblumen"), T.k("Blumen säen sich jede Nacht ein wenig aus."), "POPPY");
 
     /** So viel billiger sind Bauprojekte mit „Fleißige Hände“ (in Prozent). */
     public static final int RABATT = 10;
@@ -42,12 +43,12 @@ public enum Charta {
     }
 
     public String anzeigename() {
-        return anzeigename;
+        return T.t(anzeigename);
     }
 
     /** Ein Satz, was die Regel bewirkt. */
     public String wirkung() {
-        return wirkung;
+        return T.t(wirkung);
     }
 
     /** Minecraft-Material fürs Menü. */

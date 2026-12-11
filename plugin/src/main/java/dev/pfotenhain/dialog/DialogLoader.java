@@ -1,5 +1,6 @@
 package dev.pfotenhain.dialog;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -50,13 +51,13 @@ public final class DialogLoader {
                     try {
                         yaml = yaml(r);
                     } catch (InvalidConfigurationException e) {
-                        problems.add(f.getFileName() + ": kein gültiges YAML: " + e.getMessage());
+                        problems.add(T.t("{0}: kein gültiges YAML: {1}", f.getFileName(), e.getMessage()));
                         continue;
                     }
                     Map<String, Dialog> part = parse(yaml, problems, f.getFileName().toString());
                     for (String id : part.keySet()) {
                         if (all.containsKey(id)) {
-                            problems.add(f.getFileName() + ": Dialog " + id + " ist doppelt");
+                            problems.add(T.t("{0}: Dialog {1} ist doppelt", f.getFileName(), id));
                         }
                     }
                     all.putAll(part);
@@ -82,7 +83,7 @@ public final class DialogLoader {
         for (String id : root.getKeys(false)) {
             ConfigurationSection d = root.getConfigurationSection(id);
             if (d == null) {
-                problems.add(source + ": " + id + " ist kein Abschnitt");
+                problems.add(T.t("{0}: {1} ist kein Abschnitt", source, id));
                 continue;
             }
             List<Dialog.Page> pages = new ArrayList<>();
@@ -91,7 +92,7 @@ public final class DialogLoader {
                 if (page != null) pages.add(page);
             }
             if (pages.isEmpty()) {
-                problems.add(source + ": " + id + " hat keine Seiten");
+                problems.add(T.t("{0}: {1} hat keine Seiten", source, id));
                 continue;
             }
             out.put(id, new Dialog(id, d.getString("sprecher", ""), List.copyOf(pages), target(d.get("danach")),
@@ -107,7 +108,7 @@ public final class DialogLoader {
         if (o instanceof Map<?, ?> m) {
             Object text = m.get("text");
             if (text == null) {
-                problems.add(source + ": " + id + " – Seite ohne text");
+                problems.add(T.t("{0}: {1} – Seite ohne text", source, id));
                 return null;
             }
             List<Dialog.Choice> choices = new ArrayList<>();
@@ -122,13 +123,13 @@ public final class DialogLoader {
                     }
                 }
                 if (choices.size() > 4) {
-                    problems.add(source + ": " + id + " – höchstens 4 Antworten, Rest ignoriert");
+                    problems.add(T.t("{0}: {1} – höchstens 4 Antworten, Rest ignoriert", source, id));
                     choices = new ArrayList<>(choices.subList(0, 4));
                 }
             }
             return new Dialog.Page(String.valueOf(text), List.copyOf(choices), stringList(m.get("aktion")));
         }
-        problems.add(source + ": " + id + " – unbekanntes Seitenformat");
+        problems.add(T.t("{0}: {1} – unbekanntes Seitenformat", source, id));
         return null;
     }
 

@@ -1,5 +1,7 @@
 package dev.pfotenhain.muster;
 
+import dev.pfotenhain.sprache.Sprache;
+import dev.pfotenhain.sprache.T;
 import com.google.gson.JsonObject;
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
@@ -38,7 +40,7 @@ public final class MusterWeb implements HttpHandler {
     static final int MAX_ANFRAGEN = 240;
     static final String CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
             + "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-    static final String BESCHAEFTIGT = "Pfotenhain ist gerade beschäftigt. Versuch es gleich noch mal.";
+    static final String BESCHAEFTIGT = T.k("Pfotenhain ist gerade beschäftigt. Versuch es gleich noch mal.");
     private static final Set<String> API = Set.of("oeffnen", "speichern", "pruefliste", "entscheiden");
 
     /** Was die Leinwand vom Spiel braucht. Läuft auf dem Haupt-Thread des Servers. */
@@ -75,7 +77,7 @@ public final class MusterWeb implements HttpHandler {
         }
 
         public static Antwort codeFalsch() {
-            Antwort a = fehler(403, "Diesen Code kenne ich nicht, oder er ist abgelaufen. Sasha gibt dir einen neuen.");
+            Antwort a = fehler(403, T.t("Diesen Code kenne ich nicht, oder er ist abgelaufen. Sasha gibt dir einen neuen."));
             return new Antwort(a.status(), a.json(), true);
         }
     }
@@ -98,8 +100,10 @@ public final class MusterWeb implements HttpHandler {
         this.werkstatt = werkstatt;
         this.haupt = haupt;
         this.uhr = uhr;
-        laden("", "index.html", "text/html; charset=utf-8");
-        laden("pruefen", "pruefen.html", "text/html; charset=utf-8");
+        // Die Seiten gibt es auf Deutsch und Englisch; die Skripte lesen die Sprache aus <html lang>
+        String seiten = Sprache.englisch() ? "en/" : "";
+        laden("", seiten + "index.html", "text/html; charset=utf-8");
+        laden("pruefen", seiten + "pruefen.html", "text/html; charset=utf-8");
         laden("muster.css", "muster.css", "text/css; charset=utf-8");
         laden("editor.js", "editor.js", "text/javascript; charset=utf-8");
         laden("pruefen.js", "pruefen.js", "text/javascript; charset=utf-8");
@@ -107,7 +111,7 @@ public final class MusterWeb implements HttpHandler {
 
     private void laden(String pfad, String datei, String typ) {
         try (InputStream in = MusterWeb.class.getResourceAsStream("/web/muster/" + datei)) {
-            if (in == null) throw new IllegalStateException("Fehlt im Plugin: web/muster/" + datei);
+            if (in == null) throw new IllegalStateException(T.t("Fehlt im Plugin: web/muster/{0}", datei));
             dateien.put(pfad, new Datei(in.readAllBytes(), typ));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -121,7 +125,7 @@ public final class MusterWeb implements HttpHandler {
             try {
                 antworten(ex);
             } catch (RuntimeException e) {
-                if (ex.getResponseCode() == -1) json(ex, Antwort.fehler(500, "Da ist etwas schiefgegangen."));
+                if (ex.getResponseCode() == -1) json(ex, Antwort.fehler(500, T.t("Da ist etwas schiefgegangen.")));
             }
         }
     }
@@ -170,36 +174,36 @@ public final class MusterWeb implements HttpHandler {
     private void api(HttpExchange ex, String methode, String was) throws IOException {
         ex.getResponseHeaders().set("Cache-Control", "no-store");
         if (!API.contains(was)) {
-            json(ex, Antwort.fehler(404, "Unbekannte Anfrage."));
+            json(ex, Antwort.fehler(404, T.t("Unbekannte Anfrage.")));
             return;
         }
         if (!methode.equals("POST")) {
             ex.getResponseHeaders().set("Allow", "POST");
-            json(ex, Antwort.fehler(405, "Nur POST."));
+            json(ex, Antwort.fehler(405, T.t("Nur POST.")));
             return;
         }
         String ip = ip(ex);
         long jetzt = uhr.getAsLong();
         if (fehlversuche.voll(ip, jetzt) || anfragen.zaehlenUndVoll(ip, jetzt)) {
             ex.getResponseHeaders().set("Retry-After", "600");
-            json(ex, Antwort.fehler(429, "Zu viele Versuche. Warte ein paar Minuten und versuch es dann noch mal."));
+            json(ex, Antwort.fehler(429, T.t("Zu viele Versuche. Warte ein paar Minuten und versuch es dann noch mal.")));
             return;
         }
         String typ = ex.getRequestHeaders().getFirst("Content-Type");
         if (typ == null || !typ.toLowerCase(Locale.ROOT).startsWith("application/x-www-form-urlencoded")) {
-            json(ex, Antwort.fehler(415, "Unbekanntes Format."));
+            json(ex, Antwort.fehler(415, T.t("Unbekanntes Format.")));
             return;
         }
         byte[] roh = ex.getRequestBody().readNBytes(MAX_KOERPER + 1);
         if (roh.length > MAX_KOERPER) {
-            json(ex, Antwort.fehler(413, "Die Anfrage ist zu groß."));
+            json(ex, Antwort.fehler(413, T.t("Die Anfrage ist zu groß.")));
             return;
         }
         Map<String, String> f;
         try {
             f = formular(new String(roh, StandardCharsets.UTF_8));
         } catch (IllegalArgumentException e) {
-            json(ex, Antwort.fehler(400, "Die Anfrage ist unlesbar."));
+            json(ex, Antwort.fehler(400, T.t("Die Anfrage ist unlesbar.")));
             return;
         }
         String code = f.getOrDefault("code", "");
@@ -214,11 +218,11 @@ public final class MusterWeb implements HttpHandler {
             default -> {
                 int id = zahl(f.get("id"));
                 String entscheidung = f.getOrDefault("was", "");
-                yield id < 0 ? Antwort.fehler(400, "Welches Muster?")
+                yield id < 0 ? Antwort.fehler(400, T.t("Welches Muster?"))
                         : haupt.apply(() -> werkstatt.entscheiden(code, id, entscheidung));
             }
         };
-        if (a == null) a = Antwort.fehler(503, BESCHAEFTIGT);
+        if (a == null) a = Antwort.fehler(503, T.t(BESCHAEFTIGT));
         if (a.falscherCode()) fehlversuche.zaehlen(ip, jetzt);
         json(ex, a);
     }
@@ -230,7 +234,7 @@ public final class MusterWeb implements HttpHandler {
         Map<String, String> m = new HashMap<>();
         if (koerper.isEmpty()) return m;
         String[] teile = koerper.split("&", -1);
-        if (teile.length > 16) throw new IllegalArgumentException("zu viele Felder");
+        if (teile.length > 16) throw new IllegalArgumentException(T.t("zu viele Felder"));
         for (String t : teile) {
             if (t.isEmpty()) continue;
             int g = t.indexOf('=');

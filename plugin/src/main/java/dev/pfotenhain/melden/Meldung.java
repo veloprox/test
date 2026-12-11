@@ -1,5 +1,6 @@
 package dev.pfotenhain.melden;
 
+import dev.pfotenhain.sprache.T;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
@@ -17,13 +18,13 @@ public final class Meldung {
 
     /** Gründe zum Anklicken (Truhen-Menü, geht auch auf Bedrock); der Text steht so in der Übersicht. */
     public enum Grund {
-        BELEIDIGT(Art.SPIELER, "Beleidigt oder bedrängt andere"),
-        STOERT(Art.SPIELER, "Stört oder macht etwas kaputt"),
-        NAME(Art.SPIELER, "Unpassender Name oder Skin"),
-        UNPASSEND(Art.MUSTER, "Passt nicht nach Pfotenhain"),
-        GEMEIN(Art.MUSTER, "Beleidigend oder gemein"),
-        ABGEMALT(Art.MUSTER, "Von jemand anderem abgemalt"),
-        ANDERES(null, "Etwas anderes");
+        BELEIDIGT(Art.SPIELER, T.k("Beleidigt oder bedrängt andere")),
+        STOERT(Art.SPIELER, T.k("Stört oder macht etwas kaputt")),
+        NAME(Art.SPIELER, T.k("Unpassender Name oder Skin")),
+        UNPASSEND(Art.MUSTER, T.k("Passt nicht nach Pfotenhain")),
+        GEMEIN(Art.MUSTER, T.k("Beleidigend oder gemein")),
+        ABGEMALT(Art.MUSTER, T.k("Von jemand anderem abgemalt")),
+        ANDERES(null, T.k("Etwas anderes"));
 
         private final Art art;
         private final String text;
@@ -34,7 +35,7 @@ public final class Meldung {
         }
 
         public String text() {
-            return text;
+            return T.t(text);
         }
 
         public String id() {
@@ -153,6 +154,6 @@ public final class Meldung {
 
     /** Kurz, für Chat und Übersicht: „Max“ oder „„Sterne“ von Max“. */
     public String worum() {
-        return art == Art.MUSTER ? "„" + musterName + "“ von " + zielName : zielName;
+        return art == Art.MUSTER ? T.t("„{0}“ von {1}", musterName, zielName) : zielName;
     }
 }

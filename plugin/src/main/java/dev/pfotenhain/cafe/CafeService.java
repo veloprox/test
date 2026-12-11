@@ -1,8 +1,10 @@
 package dev.pfotenhain.cafe;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gasse.Gassenplan;
 import dev.pfotenhain.gui.Menue;
+import dev.pfotenhain.item.Genus;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.npc.NpcService;
@@ -185,7 +187,7 @@ public final class CafeService implements Runnable, Listener {
         Aktiv a = aktiv.get(p.getUniqueId());
         long jetzt = System.currentTimeMillis();
         if (a == null || jetzt >= a.bis()) return Optional.empty();
-        String name = items.catalog().item(a.getraenk().id()).map(ItemDef::name).orElse("Getränk");
+        String name = items.catalog().item(a.getraenk().id()).map(ItemDef::name).orElse(T.t("Getränk"));
         return Optional.of(name + " · " + a.wirkung().titel() + ", " + restText(a.bis() - jetzt));
     }
 
@@ -205,7 +207,7 @@ public final class CafeService implements Runnable, Listener {
     static Optional<List<String>> tafel(Karte karte, Season s, Function<String, String> name) {
         return karte.heute(s).stream().filter(g -> !g.immer()).findFirst().map(g -> {
             List<String> z = new ArrayList<>();
-            z.add("Zur Jahreszeit:");
+            z.add(T.t("Zur Jahreszeit:"));
             z.addAll(schildZeilen(name.apply(g.id())));
             z.add(Eicheln.text(g.preis()));
             while (z.size() < 4) z.add("");
@@ -233,7 +235,7 @@ public final class CafeService implements Runnable, Listener {
 
     public Map<String, String> platzhalter(Player p) {
         Map<String, String> v = new HashMap<>();
-        v.put("lieblingsgetraenk", ueblich(p).map(g -> akkusativ(g.id())).orElse("etwas Warmes"));
+        v.put("lieblingsgetraenk", ueblich(p).map(g -> akkusativ(g.id())).orElse(T.t("etwas Warmes")));
         v.put("stempelkarte", String.valueOf(Math.max(1, karte.stempelkarte())));
         return v;
     }
@@ -272,7 +274,7 @@ public final class CafeService implements Runnable, Listener {
                 });
             }
             case "empfehlung" -> dialogs.redirect(p, EMPFEHLUNGEN.get(saison(p).ordinal()));
-            default -> log.warning("Dialog-Aktion cafe: unbekannt: " + arg);
+            default -> log.warning(T.t("Dialog-Aktion cafe: unbekannt: {0}", arg));
         }
     }
 
@@ -300,12 +302,12 @@ public final class CafeService implements Runnable, Listener {
         String ueblich = ueblich(p).map(Karte.Getraenk::id).orElse(null);
         boolean frei = Karte.frei(st.notizZahl(BECHER), karte.stempelkarte());
         int reihen = Math.max(1, Math.min(4, (heute.size() + 6) / 7));
-        Menue m = new Menue(reihen + 2, Component.text("Café Gemächlich"));
-        m.set(4, items.icon("cafe_tafel", Component.text("Elios Karte · " + s.displayName(), AKZENT), List.of(
-                Component.text("Alles zum Mitnehmen, ganz in Ruhe gemacht.", GRAU),
-                Component.text("Trinken: Rechtsklick gedrückt halten.", GRAU),
-                Component.text("Es wirkt immer nur ein Getränk:", GRAU),
-                Component.text("ein neues löst das alte ab.", GRAU))));
+        Menue m = new Menue(reihen + 2, Component.text(T.t("Café Gemächlich")));
+        m.set(4, items.icon("cafe_tafel", Component.text(T.t("Elios Karte · {0}", s.displayName()), AKZENT), List.of(
+                Component.text(T.t("Alles zum Mitnehmen, ganz in Ruhe gemacht."), GRAU),
+                Component.text(T.t("Trinken: Rechtsklick gedrückt halten."), GRAU),
+                Component.text(T.t("Es wirkt immer nur ein Getränk:"), GRAU),
+                Component.text(T.t("ein neues löst das alte ab."), GRAU))));
         for (int r = 0; r < reihen; r++) {
             List<Karte.Getraenk> reihe = heute.subList(r * 7, Math.min(heute.size(), r * 7 + 7));
             int start = 9 * (r + 1) + (9 - reihe.size()) / 2;
@@ -315,10 +317,10 @@ public final class CafeService implements Runnable, Listener {
             }
         }
         int unten = (reihen + 1) * 9;
-        m.set(unten, items.icon("eichelbeutel", Component.text("Dein Geldbeutel", Geldbeutel.FARBE),
+        m.set(unten, items.icon("eichelbeutel", Component.text(T.t("Dein Geldbeutel"), Geldbeutel.FARBE),
                 List.of(Component.text(Eicheln.text(beutel.stand(p)), NamedTextColor.WHITE))));
         m.set(unten + 4, stempelkarte(st));
-        m.set(unten + 8, items.icon("knopf_nein", Component.text("Schließen"), List.of()), e -> p.closeInventory());
+        m.set(unten + 8, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
         beutel.klang(p, "ui.seite");
         m.oeffnen(p);
     }
@@ -328,11 +330,11 @@ public final class CafeService implements Runnable, Listener {
         List<Component> lore = new ArrayList<>();
         for (String z : ItemFactory.umbrechen(def.text(), 40)) lore.add(Component.text(z, GRAU));
         for (String z : tooltip(g)) lore.add(Component.text(z, Geldbeutel.FARBE));
-        if (!g.immer()) lore.add(Component.text("Nur im " + s.displayName() + ".", GRAU));
-        if (ueblich) lore.add(Component.text("★ Dein Übliches", ROSA));
-        lore.add(frei ? Component.text("Dieser Becher geht aufs Haus!", NamedTextColor.GREEN)
-                : Component.text("Preis: " + Eicheln.text(g.preis()), Geldbeutel.FARBE));
-        lore.add(Component.text("Klick: bestellen", NamedTextColor.WHITE));
+        if (!g.immer()) lore.add(Component.text(T.t("Nur im {0}.", s.displayName()), GRAU));
+        if (ueblich) lore.add(Component.text(T.t("★ Dein Übliches"), ROSA));
+        lore.add(frei ? Component.text(T.t("Dieser Becher geht aufs Haus!"), NamedTextColor.GREEN)
+                : Component.text(T.t("Preis: {0}", Eicheln.text(g.preis())), Geldbeutel.FARBE));
+        lore.add(Component.text(T.t("Klick: bestellen"), NamedTextColor.WHITE));
         return items.icon(def.modell(), Component.text(def.name(), ueblich ? ROSA : SANFT), lore);
     }
 
@@ -340,23 +342,23 @@ public final class CafeService implements Runnable, Listener {
         int jeder = karte.stempelkarte();
         List<Component> lore = new ArrayList<>();
         if (jeder <= 0) {
-            lore.add(Component.text("Heute ohne Stempel. Elio hat das Stempelkissen verlegt.", GRAU));
+            lore.add(Component.text(T.t("Heute ohne Stempel. Elio hat das Stempelkissen verlegt."), GRAU));
         } else {
             int becher = st.notizZahl(BECHER);
             int bis = Karte.bisFrei(becher, jeder);
-            lore.add(Component.text("Jeder " + jeder + ". Becher geht aufs Haus.", GRAU));
-            lore.add(Component.text("Stempel: " + "●".repeat(jeder - 1 - bis) + "○".repeat(bis), AKZENT));
-            lore.add(bis == 0 ? Component.text("Der nächste Becher ist geschenkt!", NamedTextColor.GREEN)
-                    : Component.text("Noch " + bis + " Becher bis zum Geschenk.", GRAU));
-            lore.add(Component.text("Bisher " + becher + " Becher bei Elio.", GRAU));
+            lore.add(Component.text(T.t("Jeder {0}. Becher geht aufs Haus.", jeder), GRAU));
+            lore.add(Component.text(T.t("Stempel: {0}{1}", "●".repeat(jeder - 1 - bis), "○".repeat(bis)), AKZENT));
+            lore.add(bis == 0 ? Component.text(T.t("Der nächste Becher ist geschenkt!"), NamedTextColor.GREEN)
+                    : Component.text(T.t("Noch {0} Becher bis zum Geschenk.", bis), GRAU));
+            lore.add(Component.text(T.t("Bisher {0} Becher bei Elio.", becher), GRAU));
         }
-        return items.icon("stempelkarte", Component.text("Deine Stempelkarte", AKZENT), lore);
+        return items.icon("stempelkarte", Component.text(T.t("Deine Stempelkarte"), AKZENT), lore);
     }
 
     /** Was im Tooltip eines Bechers steht: die Wirkung und wie lange sie hält. */
     static List<String> tooltip(Karte.Getraenk g) {
-        List<String> out = new ArrayList<>(ItemFactory.umbrechen("Wirkung: " + g.wirkung().text(), 40));
-        out.add("Hält " + g.minuten() + " Minuten.");
+        List<String> out = new ArrayList<>(ItemFactory.umbrechen(T.t("Wirkung: {0}", g.wirkung().text()), 40));
+        out.add(T.t("Hält {0} Minuten.", g.minuten()));
         return out;
     }
 
@@ -370,7 +372,7 @@ public final class CafeService implements Runnable, Listener {
         if (!frei) {
             if (beutel.stand(p) < g.preis()) {
                 beutel.klang(p, "ui.fehler");
-                beutel.toast(p, "Dafür reichen deine Eicheln nicht. Es fehlen " + Eicheln.text(g.preis() - beutel.stand(p)) + ".");
+                beutel.toast(p, T.t("Dafür reichen deine Eicheln nicht. Es fehlen {0}.", Eicheln.text(g.preis() - beutel.stand(p))));
                 return;
             }
             if (!beutel.bezahlen(p, g.preis())) return;
@@ -388,8 +390,8 @@ public final class CafeService implements Runnable, Listener {
     /** Elio macht das Getränk, ganz gemächlich: ein bisschen Dampf, ein Zischen, dann ist es fertig. */
     private void zubereiten(Player p, Karte.Getraenk g, boolean frei) {
         ItemDef def = items.catalog().item(g.id()).orElseThrow();
-        meldung(p, frei ? "Stempelkarte voll! Elio macht dir " + akkusativ(g.id()) + ", aufs Haus. Ganz in Ruhe …"
-                : "Elio macht dir " + akkusativ(g.id()) + ". Ganz in Ruhe …");
+        meldung(p, frei ? T.t("Stempelkarte voll! Elio macht dir {0}, aufs Haus. Ganz in Ruhe …", akkusativ(g.id()))
+                : T.t("Elio macht dir {0}. Ganz in Ruhe …", akkusativ(g.id())));
         Entity elio = npcs.entity(FIGUR);
         Location ort;
         if (elio != null && elio.getWorld().equals(p.getWorld())) {
@@ -420,7 +422,7 @@ public final class CafeService implements Runnable, Listener {
         }
         geben(p, items.create(def.id(), 1));
         p.playSound(Sound.sound(FERTIG, Sound.Source.NEUTRAL, 0.6f, 1.3f), Sound.Emitter.self());
-        meldung(p, "Bitte schön: " + def.mitArtikel() + ". Lass es dir schmecken, ganz in Ruhe.");
+        meldung(p, T.t("Bitte schön: {0}. Lass es dir schmecken, ganz in Ruhe.", def.mitArtikel()));
     }
 
     private void stammgastBrief(Player p, Karte.Getraenk g) {
@@ -428,15 +430,15 @@ public final class CafeService implements Runnable, Listener {
         st.notiz(BRIEF, g.id());
         if (!post.aktiv()) return;
         ItemDef def = items.catalog().item(g.id()).orElseThrow();
-        Optional<ZonedDateTime> an = post.paket(p, FIGUR, BRIEF_ANLASS, Map.of("getraenk", def.name()), items.create(g.id(), 1));
+        Optional<ZonedDateTime> an = post.paket(p, FIGUR, BRIEF_ANLASS, Map.of("getraenk", Genus.satz(def.name())), items.create(g.id(), 1));
         an.ifPresent(t -> Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (p.isOnline()) meldung(p, "Elio hat sich etwas gemerkt. Otto bringt dir " + post.wann(t) + " einen Brief.");
+            if (p.isOnline()) meldung(p, T.t("Elio hat sich etwas gemerkt. Otto bringt dir {0} einen Brief.", post.wann(t)));
         }, ZUBEREITUNG + 40));
     }
 
     /** "einen Lindenblütentee" */
     private String akkusativ(String getraenk) {
-        return items.catalog().item(getraenk).map(ItemDef::mitArtikelAkk).orElse("etwas Feines");
+        return items.catalog().item(getraenk).map(ItemDef::mitArtikelAkk).orElse(T.t("etwas Feines"));
     }
 
     private void geben(Player p, ItemStack st) {
@@ -467,11 +469,11 @@ public final class CafeService implements Runnable, Listener {
         staende.get(p).notiz(WIRKUNG, neu.alsNotiz());
         trankGeben(p, neu, jetzt);
         leiste(p, neu, jetzt);
-        String wirkt = g.wirkung().titel() + ": " + g.wirkung().text() + " (" + g.minuten() + " Minuten)";
+        String wirkt = T.t("{0}: {1} ({2} Minuten)", g.wirkung().titel(), g.wirkung().text(), g.minuten());
         if (abgeloest) {
             // "Der Lindenblütentee löst den Espresso ab."
             ItemDef a = items.catalog().item(alt.getraenk().id()).orElse(def);
-            meldung(p, gross(def.genus().der()) + " " + def.name() + " löst " + a.genus().den() + " " + a.name() + " ab. " + wirkt);
+            meldung(p, T.t("{0} löst {1} ab. {2}", gross(def.genus().der(def.name())), a.genus().den(a.name()), wirkt));
         } else {
             meldung(p, wirkt);
         }
@@ -503,9 +505,9 @@ public final class CafeService implements Runnable, Listener {
         BossBar b = leisten.remove(p.getUniqueId());
         if (b != null) p.hideBossBar(b);
         trankNehmen(p, a.wirkung());
-        String name = items.catalog().item(a.getraenk().id()).map(ItemDef::name).orElse("Getränk");
-        String der = items.catalog().item(a.getraenk().id()).map(d -> d.genus().der()).orElse("das");
-        meldung(p, gross(der) + " " + name + " wirkt nicht mehr. Elio hat bestimmt noch einen da.");
+        String der = items.catalog().item(a.getraenk().id()).map(d -> d.genus().der(d.name()))
+                .orElse(dev.pfotenhain.item.Genus.N.der(T.t("Getränk")));
+        meldung(p, T.t("{0} wirkt nicht mehr. Elio hat bestimmt noch einen da.", gross(der)));
         p.playSound(Sound.sound(FERTIG, Sound.Source.PLAYER, 0.35f, 0.9f), Sound.Emitter.self());
     }
 
@@ -516,7 +518,7 @@ public final class CafeService implements Runnable, Listener {
 
     private void leiste(Player p, Aktiv a, long jetzt) {
         long rest = Math.max(0, a.bis() - jetzt);
-        String name = items.catalog().item(a.getraenk().id()).map(ItemDef::name).orElse("Getränk");
+        String name = items.catalog().item(a.getraenk().id()).map(ItemDef::name).orElse(T.t("Getränk"));
         Component titel = Component.text("☕ " + name + " · " + a.wirkung().titel() + " · " + restText(rest));
         float anteil = (float) Math.max(0, Math.min(1, rest / (double) a.dauer()));
         BossBar b = leisten.get(p.getUniqueId());
@@ -534,8 +536,8 @@ public final class CafeService implements Runnable, Listener {
     /** "noch 23 Min." oder "noch 40 Sek." */
     static String restText(long millis) {
         long sek = (millis + 999) / 1000;
-        if (sek >= 60) return "noch " + ((sek + 59) / 60) + " Min.";
-        return "noch " + sek + " Sek.";
+        if (sek >= 60) return T.t("noch {0} Min.", ((sek + 59) / 60));
+        return T.t("noch {0} Sek.", sek);
     }
 
     private static PotionEffectType trank(Wirkung w) {
@@ -600,7 +602,7 @@ public final class CafeService implements Runnable, Listener {
                 if (items.catalog().item(id.trim()).isEmpty()) continue;
                 geben(p, items.create(id.trim(), 1));
             }
-            meldung(p, "Elio hat deinen Becher warm gehalten. Hier ist er.");
+            meldung(p, T.t("Elio hat deinen Becher warm gehalten. Hier ist er."));
         }
     }
 }

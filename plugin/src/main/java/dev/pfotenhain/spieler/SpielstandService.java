@@ -1,5 +1,6 @@
 package dev.pfotenhain.spieler;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -56,7 +57,7 @@ public final class SpielstandService implements Listener, Runnable {
             y.load(f.toFile());
             return Spielstand.from(id, y);
         } catch (IOException | InvalidConfigurationException e) {
-            log.severe("Spielstand " + f.getFileName() + " ist beschädigt: " + e.getMessage());
+            log.severe(T.t("Spielstand {0} ist beschädigt: {1}", f.getFileName(), e.getMessage()));
             try {
                 Files.copy(f, f.resolveSibling(f.getFileName() + ".kaputt"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException ignored) {
@@ -76,7 +77,7 @@ public final class SpielstandService implements Listener, Runnable {
                     java.nio.file.StandardCopyOption.ATOMIC_MOVE);
             s.saved();
         } catch (IOException e) {
-            log.severe("Konnte Spielstand von " + s.name() + " nicht speichern: " + e.getMessage());
+            log.severe(T.t("Konnte Spielstand von {0} nicht speichern: {1}", s.name(), e.getMessage()));
         }
     }
 

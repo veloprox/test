@@ -1,5 +1,6 @@
 package dev.pfotenhain.insel;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -36,7 +37,7 @@ public final class WolkeninselGenerator extends ChunkGenerator {
             try {
                 bloecke.put(id, Bukkit.createBlockData(id));
             } catch (IllegalArgumentException e) {
-                log.warning("Wolkeninsel: unbekannter Block " + id + " – wird als Luft gesetzt");
+                log.warning(T.t("Wolkeninsel: unbekannter Block {0} – wird als Luft gesetzt", id));
                 bloecke.put(id, luft);
             }
         }

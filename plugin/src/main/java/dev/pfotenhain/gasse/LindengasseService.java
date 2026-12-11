@@ -1,5 +1,7 @@
 package dev.pfotenhain.gasse;
 
+import dev.pfotenhain.sprache.T;
+import dev.pfotenhain.sprache.Uebersetzung;
 import dev.pfotenhain.PfotenhainConfig;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.ort.Place;
@@ -117,18 +119,18 @@ public final class LindengasseService implements Listener, Runnable {
             try (InputStream in = plugin.getResource("lindengasse.yml")) {
                 if (in != null) y = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
             } catch (IOException e) {
-                log.warning("lindengasse.yml: " + e.getMessage());
+                log.warning(T.t("lindengasse.yml: {0}", e.getMessage()));
             }
         }
         List<String> probleme = new ArrayList<>();
-        plan = Gassenplan.laden(y, probleme);
-        for (String p : probleme) log.warning("lindengasse.yml: " + p);
+        plan = Gassenplan.laden(Uebersetzung.anwenden(plugin, "lindengasse.yml", y), probleme);
+        for (String p : probleme) log.warning(T.t("lindengasse.yml: {0}", p));
         stand = YamlConfiguration.loadConfiguration(standDatei);
         wanderFigur = plan.haus(Anwesenheit.WAGEN).map(Gassenplan.Haus::figur).orElse("");
         schlafFigur = plan.haus(Anwesenheit.CAFE).map(Gassenplan.Haus::figur).orElse("");
         aushang(Anwesenheit.WAGEN, '1', () -> Anwesenheit.wagenSchild(spieltag()));
         aushang("brett", '2', () -> Anwesenheit.brettZara(spieltag()));
-        aushang(Anwesenheit.CAFE, '1', () -> schlaeft ? List.of("Pssst!", "Mittagsschlaf", "bis halb drei", "") : tageskarte.get());
+        aushang(Anwesenheit.CAFE, '1', () -> schlaeft ? List.of(T.t("Pssst!"), T.t("Mittagsschlaf"), T.t("bis halb drei"), "") : tageskarte.get());
     }
 
     /** Was auf der Tafel vor dem Café steht, solange dort niemand döst (leer: der Text aus dem Bauplan). */
@@ -206,7 +208,7 @@ public final class LindengasseService implements Listener, Runnable {
     /** Legt die Welt an oder lädt sie und baut, was sich geändert hat. */
     public void start(String biomHeute) {
         if (!aktiv) {
-            log.info("Die Lindengasse ist ausgeschaltet (lindengasse.aktiv: false).");
+            log.info(T.t("Die Lindengasse ist ausgeschaltet (lindengasse.aktiv: false)."));
             return;
         }
         World w = Bukkit.getWorld(WELT);
@@ -219,13 +221,12 @@ public final class LindengasseService implements Listener, Runnable {
                 w = new WorldCreator(WELT).environment(World.Environment.NORMAL).generator(generator).biomeProvider(biome)
                         .generateStructures(false).createWorld();
             } else {
-                log.warning("Die Welt " + WELT + " wurde ohne den Pfotenhain-Generator geladen (z. B. von Multiverse). "
-                        + "Neue Chunks entstehen dann falsch. Bitte die Welt nur vom Plugin laden lassen.");
+                log.warning(T.t("Die Welt {0} wurde ohne den Pfotenhain-Generator geladen (z. B. von Multiverse). Neue Chunks entstehen dann falsch. Bitte die Welt nur vom Plugin laden lassen.", WELT));
             }
         }
         welt = w;
         if (w == null) {
-            log.severe("Die Welt der Lindengasse (" + WELT + ") konnte nicht angelegt werden.");
+            log.severe(T.t("Die Welt der Lindengasse ({0}) konnte nicht angelegt werden.", WELT));
             return;
         }
         biome.setzen(StadtService.biom(biomHeute));
@@ -251,7 +252,7 @@ public final class LindengasseService implements Listener, Runnable {
                 daten.put(id, Material.AIR.createBlockData());
             }
         }
-        if (!kaputt.isEmpty()) log.severe("lindengasse.yml: Diese Blöcke kennt Minecraft nicht (werden Luft): " + kaputt);
+        if (!kaputt.isEmpty()) log.severe(T.t("lindengasse.yml: Diese Blöcke kennt Minecraft nicht (werden Luft): {0}", kaputt));
     }
 
     /** Neue Jahreszeit: neue Chunks entstehen gleich im richtigen Biom. */
@@ -301,12 +302,12 @@ public final class LindengasseService implements Listener, Runnable {
             if (erzwingen || !fingerabdruck(h).equals(stand.getString("haeuser." + h.id(), ""))) liste.add(h);
         }
         if (liste.isEmpty()) return CompletableFuture.completedFuture(0);
-        log.info("Lindengasse: baue " + liste.size() + (liste.size() == 1 ? " Haus" : " Häuser") + " …");
+        log.info(T.t("Lindengasse: baue {0}{1} …", liste.size(), (liste.size() == 1 ? T.t(" Haus") : T.t(" Häuser"))));
         CompletableFuture<Integer> kette = bau.handle((n, fehler) -> 0);
         for (Gassenplan.Haus h : liste) kette = kette.thenCompose(n -> hausBauen(h).thenApply(v -> n + 1));
         CompletableFuture<Integer> neu = kette.whenComplete((n, fehler) -> {
-            if (fehler != null) log.severe("Lindengasse: Bauen fehlgeschlagen: " + fehler);
-            else log.info("Lindengasse: " + n + (n == 1 ? " Haus" : " Häuser") + " gebaut.");
+            if (fehler != null) log.severe(T.t("Lindengasse: Bauen fehlgeschlagen: {0}", fehler));
+            else log.info(T.t("Lindengasse: {0}{1} gebaut.", n, (n == 1 ? T.t(" Haus") : T.t(" Häuser"))));
             speichern();
         });
         bau = neu;
@@ -411,7 +412,7 @@ public final class LindengasseService implements Listener, Runnable {
         try {
             return Optional.ofNullable(s.get());
         } catch (RuntimeException ex) {
-            log.warning("Lindengasse: Aushang " + haus + "/" + zeichen + ": " + ex);
+            log.warning(T.t("Lindengasse: Aushang {0}/{1}: {2}", haus, zeichen, ex));
             return Optional.empty();
         }
     }
@@ -469,11 +470,11 @@ public final class LindengasseService implements Listener, Runnable {
 
     private void speichern() {
         try {
-            stand.options().setHeader(List.of("Welches Haus der Lindengasse mit welchem Plan gebaut ist (vom Plugin verwaltet).",
-                    "Einen Eintrag löschen = das Haus beim nächsten Start neu bauen."));
+            stand.options().setHeader(List.of(T.t("Welches Haus der Lindengasse mit welchem Plan gebaut ist (vom Plugin verwaltet)."),
+                    T.t("Einen Eintrag löschen = das Haus beim nächsten Start neu bauen.")));
             stand.save(standDatei);
         } catch (IOException e) {
-            log.warning("Lindengasse: " + standDatei.getName() + " nicht gespeichert: " + e.getMessage());
+            log.warning(T.t("Lindengasse: {0} nicht gespeichert: {1}", standDatei.getName(), e.getMessage()));
         }
     }
 
@@ -483,7 +484,7 @@ public final class LindengasseService implements Listener, Runnable {
         for (Gassenplan.Haus h : plan.alle()) {
             boolean aktuell = fingerabdruck(h).equals(stand.getString("haeuser." + h.id(), ""));
             out.add(h.id() + " – " + h.name() + (h.figur().isEmpty() ? "" : " (" + h.figur() + ")")
-                    + (aktuell ? "" : stand.contains("haeuser." + h.id()) ? " – Plan geändert" : " – noch nicht gebaut"));
+                    + (aktuell ? "" : stand.contains("haeuser." + h.id()) ? T.t(" – Plan geändert") : T.t(" – noch nicht gebaut")));
         }
         return out;
     }
@@ -497,12 +498,12 @@ public final class LindengasseService implements Listener, Runnable {
     /** Bringt einen Spieler vor den Bahnhof (wartet, falls die Häuser gerade entstehen). */
     public void reisen(Player p) {
         if (!aktiv()) {
-            p.sendMessage(Component.text("Die Lindengasse ist auf diesem Server geschlossen.", TextColor.color(0xD0605A)));
+            p.sendMessage(Component.text(T.t("Die Lindengasse ist auf diesem Server geschlossen."), TextColor.color(0xD0605A)));
             return;
         }
-        if (!bau.isDone()) p.sendActionBar(Component.text("Die Lindengasse wird gerade aufgebaut …", SANFT));
+        if (!bau.isDone()) p.sendActionBar(Component.text(T.t("Die Lindengasse wird gerade aufgebaut …"), SANFT));
         bau.handle((n, fehler) -> null).thenCompose(v -> p.teleportAsync(ankunft())).thenAccept(ok -> {
-            if (ok) p.showTitle(Title.title(Component.text("Lindengasse", AKZENT), Component.text("Die Einkaufsstraße für alle", SANFT),
+            if (ok) p.showTitle(Title.title(Component.text(T.t("Lindengasse"), AKZENT), Component.text(T.t("Die Einkaufsstraße für alle"), SANFT),
                     Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
         });
     }

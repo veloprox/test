@@ -1,5 +1,6 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.PfotenhainConfig;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -140,14 +141,14 @@ public final class StadtSchutz implements Listener {
         if (vorher == null || jetzt - vorher > 2500) {
             letzterHinweis.put(p.getUniqueId(), jetzt);
             if (gasse.test(l.getWorld()) && PfotenhainConfig.INSEL_WELT.equals(l.getWorld().getName())) {
-                p.sendActionBar(Component.text("Die Wolkeninsel bleibt, wie sie ist. Greta passt gut auf sie auf.", HINWEIS));
+                p.sendActionBar(Component.text(T.t("Die Wolkeninsel bleibt, wie sie ist. Greta passt gut auf sie auf."), HINWEIS));
             } else if (gasse.test(l.getWorld())) {
-                p.sendActionBar(Component.text("Die Lindengasse gehört allen. Hier bleibt alles, wie es ist.", HINWEIS));
+                p.sendActionBar(Component.text(T.t("Die Lindengasse gehört allen. Hier bleibt alles, wie es ist."), HINWEIS));
             } else if (staedte.aufGrundstueck(l)) {
-                p.sendActionBar(Component.text("Das ist das Grundstück eines Nachbarn. Hier bleibt alles, wie es ist.", HINWEIS));
+                p.sendActionBar(Component.text(T.t("Das ist das Grundstück eines Nachbarn. Hier bleibt alles, wie es ist."), HINWEIS));
             } else {
-                String wer = staedte.stadtBei(l).map(s -> s.besitzerName() + " und Freunde").orElse("die Verwaltung");
-                p.sendActionBar(Component.text("Hier dürfen nur " + wer + " etwas verändern.", HINWEIS));
+                String wer = staedte.stadtBei(l).map(s -> T.t("{0} und Freunde", s.besitzerName())).orElse(T.t("die Verwaltung"));
+                p.sendActionBar(Component.text(T.t("Hier dürfen nur {0} etwas verändern.", wer), HINWEIS));
             }
         }
         return false;
@@ -168,8 +169,7 @@ public final class StadtSchutz implements Listener {
         if (!draussenGeschuetzt(e.getPlayer(), b) || pflanze(b.getType())) return;
         if (selbstGesetzt(b)) return;
         e.setCancelled(true);
-        hinweis(e.getPlayer(), "Die Landschaft bleibt, wie sie ist. Abbauen kannst du, was du selbst gesetzt hast, "
-                + "dazu Blumen und Gras.");
+        hinweis(e.getPlayer(), T.t("Die Landschaft bleibt, wie sie ist. Abbauen kannst du, was du selbst gesetzt hast, dazu Blumen und Gras."));
     }
 
     /** Hat ein Spieler den Block (oder bei Türen und hohen Blumen die andere Hälfte) selbst gesetzt? */

@@ -1,5 +1,6 @@
 package dev.pfotenhain.natur;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.Dialog;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.item.ItemDef;
@@ -33,11 +34,11 @@ public final class Fang {
         boolean neu = s.sammeln(k.id());
         boolean rekord = cm > 0 && s.rekord(k.id(), cm);
         List<Dialog.Page> seiten = new ArrayList<>(seiten(k, cm, neu, rekord));
-        dialogs.startInline(p, new Dialog("fang." + k.id(), "", seiten, null, List.of()), "Gefangen!", Map.of());
+        dialogs.startInline(p, new Dialog("fang." + k.id(), "", seiten, null, List.of()), T.t("Gefangen!"), Map.of());
         if (neu) {
-            tagebuch.erlebt(p, Erlebnis.FANG, "Zum ersten Mal " + k.mitArtikelAkk() + " gefangen" + (cm > 0 ? " (" + cm + " cm)" : "") + ".");
+            tagebuch.erlebt(p, Erlebnis.FANG, T.t("Zum ersten Mal {0} gefangen{1}.", k.mitArtikelAkk(), (cm > 0 ? T.t(" ({0} cm)", cm) : "")));
         } else if (rekord) {
-            tagebuch.erlebt(p, Erlebnis.REKORD, "Neuer Rekord: " + k.name() + " mit " + cm + " cm.");
+            tagebuch.erlebt(p, Erlebnis.REKORD, T.t("Neuer Rekord: {0} mit {1} cm.", k.name(), cm));
         }
         danach.accept(p, k);
     }
@@ -55,17 +56,17 @@ public final class Fang {
     /** Die Seiten der Fang-Meldung (öffentlich für die Inhaltstests). */
     public static List<Dialog.Page> seiten(Kreatur k, int cm, boolean neu, boolean rekord) {
         List<Dialog.Page> seiten = new ArrayList<>();
-        seiten.add(new Dialog.Page("Ich hab " + k.mitArtikelAkk() + " gefangen! " + k.satz(), List.of(),
+        seiten.add(new Dialog.Page(T.t("Ich hab {0} gefangen! {1}", k.mitArtikelAkk(), k.satz()), List.of(),
                 List.of("jingle:fang")));
-        String groesse = cm > 0 ? " (" + cm + " cm)" : "";
+        String groesse = cm > 0 ? T.t(" ({0} cm)", cm) : "";
         if (neu) {
             String museum = k.art() == Kreatur.Art.INSEKT
-                    ? "Dr. Tamsin freut sich bestimmt über eine Spende. Na ja, vielleicht."
-                    : "Dr. Tamsin freut sich bestimmt über eine Spende!";
-            seiten.add(new Dialog.Page("{stern} Neu in deiner Sammlung: " + k.name() + groesse + ". " + museum,
+                    ? T.t("Dr. Tamsin freut sich bestimmt über eine Spende. Na ja, vielleicht.")
+                    : T.t("Dr. Tamsin freut sich bestimmt über eine Spende!");
+            seiten.add(new Dialog.Page(T.t("{stern} Neu in deiner Sammlung: {0}{1}. {2}", k.name(), groesse, museum),
                     List.of(), List.of()));
         } else if (rekord) {
-            seiten.add(new Dialog.Page("{stern} Neuer Rekord: " + k.name() + groesse + "!", List.of(), List.of()));
+            seiten.add(new Dialog.Page(T.t("{stern} Neuer Rekord: {0}{1}!", k.name(), groesse), List.of(), List.of()));
         }
         return seiten;
     }
@@ -74,15 +75,15 @@ public final class Fang {
     public void kram(Player p, ItemDef def) {
         staende.get(p).sammeln(def.id());
         dialogs.startInline(p, new Dialog("fang." + def.id(), "", List.of(new Dialog.Page(
-                "Oh … " + def.mitArtikel() + ". " + def.text(), List.of(), List.of("jingle:schade"))), null, List.of()),
-                "Hm …", Map.of());
+                T.t("Oh … {0}. {1}", def.mitArtikel(), def.text()), List.of(), List.of("jingle:schade"))), null, List.of()),
+                T.t("Hm …"), Map.of());
     }
 
     /** Ein unbestimmtes Fossil aus der Erde. */
     public void fossil(Player p, ItemDef def) {
         staende.get(p).sammeln(def.id());
         dialogs.startInline(p, new Dialog("fund." + def.id(), "", List.of(new Dialog.Page(
-                "Ich hab ein Fossil ausgegraben! {stern} Mal sehen, was Dr. Tamsin im Museum dazu sagt.",
-                List.of(), List.of("jingle:gegenstand"))), null, List.of()), "Gefunden!", Map.of());
+                T.t("Ich hab ein Fossil ausgegraben! {stern} Mal sehen, was Dr. Tamsin im Museum dazu sagt."),
+                List.of(), List.of("jingle:gegenstand"))), null, List.of()), T.t("Gefunden!"), Map.of());
     }
 }

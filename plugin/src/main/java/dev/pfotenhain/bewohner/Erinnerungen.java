@@ -1,5 +1,7 @@
 package dev.pfotenhain.bewohner;
 
+import dev.pfotenhain.sprache.Sprache;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.spieler.Spielstand;
 
@@ -26,27 +28,32 @@ public final class Erinnerungen {
     private static final Map<String, String> NAMEN = new HashMap<>();
 
     static {
-        for (Wunsch w : Wunsch.ALLTAG) NAMEN.put(w.key().substring("minecraft:".length()), bestimmt(w.text()));
         String[][] liste = {
-                {"blue_orchid", "die blaue Orchidee"}, {"sunflower", "die Sonnenblume"}, {"lilac", "den Flieder"},
-                {"rose_bush", "den Rosenstrauch"}, {"peony", "die Pfingstrose"}, {"torchflower", "die Fackellilie"},
-                {"pink_petals", "die Blütenblätter"}, {"wildflowers", "die Wildblumen"}, {"cactus_flower", "die Kaktusblüte"},
-                {"cake", "den Kuchen"}, {"cookie", "die Kekse"}, {"pumpkin_pie", "den Kürbiskuchen"},
-                {"honey_bottle", "den Honig"}, {"golden_apple", "den goldenen Apfel"}, {"glow_berries", "die Leuchtbeeren"},
-                {"melon_slice", "die Melone"}, {"baked_potato", "die Ofenkartoffel"}, {"mushroom_stew", "die Pilzsuppe"},
-                {"carrot", "die Karotte"}, {"golden_carrot", "die goldene Karotte"},
-                {"diamond", "den Diamanten"}, {"emerald", "den Smaragd"}, {"amethyst_shard", "den Amethyst"},
-                {"gold_ingot", "den Goldbarren"}, {"heart_of_the_sea", "das Herz des Meeres"},
-                {"nautilus_shell", "die Nautilusschale"}, {"echo_shard", "die Echoscherbe"}, {"quartz", "den Quarz"},
-                {"note_block", "den Notenblock"}, {"jukebox", "den Plattenspieler"}, {"bell", "die Glocke"},
-                {"goat_horn", "das Ziegenhorn"}, {"fishing_rod", "die Angel"}, {"spyglass", "das Fernrohr"},
-                {"compass", "den Kompass"}, {"clock", "die Uhr"}, {"brush", "den Pinsel"}, {"shears", "die Schere"},
-                {"lantern", "die Laterne"}, {"candle", "die Kerze"}, {"bookshelf", "das Bücherregal"},
-                {"flower_pot", "den Blumentopf"}, {"painting", "das Gemälde"}, {"campfire", "das Lagerfeuer"},
-                {"fern", "den Farn"}, {"bamboo", "den Bambus"}, {"cactus", "den Kaktus"}, {"moss_block", "das Moos"},
-                {"azalea", "die Azalee"}, {"flowering_azalea", "die blühende Azalee"}, {"lily_pad", "das Seerosenblatt"},
-                {"firefly_bush", "den Glühwürmchenbusch"}, {"book", "das Buch"}, {"string", "das Garn"},
-                {"leather", "das Leder"}};
+                {"dandelion", T.k("den Löwenzahn")}, {"poppy", T.k("die Mohnblume")}, {"cornflower", T.k("die Kornblume")},
+                {"allium", T.k("den Zierlauch")}, {"azure_bluet", T.k("das Porzellansternchen")},
+                {"oxeye_daisy", T.k("die Margerite")}, {"lily_of_the_valley", T.k("das Maiglöckchen")},
+                {"red_tulip", T.k("die rote Tulpe")}, {"pink_tulip", T.k("die rosa Tulpe")}, {"white_tulip", T.k("die weiße Tulpe")},
+                {"orange_tulip", T.k("die orange Tulpe")}, {"sweet_berries", T.k("die Süßbeeren")}, {"bread", T.k("das Brot")},
+                {"apple", T.k("den Apfel")},
+                {"blue_orchid", T.k("die blaue Orchidee")}, {"sunflower", T.k("die Sonnenblume")}, {"lilac", T.k("den Flieder")},
+                {"rose_bush", T.k("den Rosenstrauch")}, {"peony", T.k("die Pfingstrose")}, {"torchflower", T.k("die Fackellilie")},
+                {"pink_petals", T.k("die Blütenblätter")}, {"wildflowers", T.k("die Wildblumen")}, {"cactus_flower", T.k("die Kaktusblüte")},
+                {"cake", T.k("den Kuchen")}, {"cookie", T.k("die Kekse")}, {"pumpkin_pie", T.k("den Kürbiskuchen")},
+                {"honey_bottle", T.k("den Honig")}, {"golden_apple", T.k("den goldenen Apfel")}, {"glow_berries", T.k("die Leuchtbeeren")},
+                {"melon_slice", T.k("die Melone")}, {"baked_potato", T.k("die Ofenkartoffel")}, {"mushroom_stew", T.k("die Pilzsuppe")},
+                {"carrot", T.k("die Karotte")}, {"golden_carrot", T.k("die goldene Karotte")},
+                {"diamond", T.k("den Diamanten")}, {"emerald", T.k("den Smaragd")}, {"amethyst_shard", T.k("den Amethyst")},
+                {"gold_ingot", T.k("den Goldbarren")}, {"heart_of_the_sea", T.k("das Herz des Meeres")},
+                {"nautilus_shell", T.k("die Nautilusschale")}, {"echo_shard", T.k("die Echoscherbe")}, {"quartz", T.k("den Quarz")},
+                {"note_block", T.k("den Notenblock")}, {"jukebox", T.k("den Plattenspieler")}, {"bell", T.k("die Glocke")},
+                {"goat_horn", T.k("das Ziegenhorn")}, {"fishing_rod", T.k("die Angel")}, {"spyglass", T.k("das Fernrohr")},
+                {"compass", T.k("den Kompass")}, {"clock", T.k("die Uhr")}, {"brush", T.k("den Pinsel")}, {"shears", T.k("die Schere")},
+                {"lantern", T.k("die Laterne")}, {"candle", T.k("die Kerze")}, {"bookshelf", T.k("das Bücherregal")},
+                {"flower_pot", T.k("den Blumentopf")}, {"painting", T.k("das Gemälde")}, {"campfire", T.k("das Lagerfeuer")},
+                {"fern", T.k("den Farn")}, {"bamboo", T.k("den Bambus")}, {"cactus", T.k("den Kaktus")}, {"moss_block", T.k("das Moos")},
+                {"azalea", T.k("die Azalee")}, {"flowering_azalea", T.k("die blühende Azalee")}, {"lily_pad", T.k("das Seerosenblatt")},
+                {"firefly_bush", T.k("den Glühwürmchenbusch")}, {"book", T.k("das Buch")}, {"string", T.k("das Garn")},
+                {"leather", T.k("das Leder")}};
         for (String[] e : liste) NAMEN.put(e[0], e[1]);
     }
 
@@ -56,6 +63,12 @@ public final class Erinnerungen {
     /** „einen Hecht“ → „den Hecht“, „eine Mohnblume“ → „die Mohnblume“, „ein paar Süßbeeren“ → „die Süßbeeren“. */
     public static String bestimmt(String unbestimmt) {
         String t = unbestimmt.strip();
+        if (Sprache.englisch()) {
+            for (String a : new String[] {"some ", "a few ", "an ", "a "}) {
+                if (t.startsWith(a)) return "the " + t.substring(a.length());
+            }
+            return t;
+        }
         if (t.startsWith("ein paar ")) return "die " + t.substring(9);
         if (t.startsWith("einen ")) return "den " + t.substring(6);
         if (t.startsWith("eine ")) return "die " + t.substring(5);
@@ -65,46 +78,46 @@ public final class Erinnerungen {
 
     /** Text für ein Geschenk: der Name aus Pfotenhain mit Artikel, sonst ein bekannter Name oder die Art. */
     public static String geschenk(Optional<ItemDef> def, String material, Geschmack.Art art) {
-        if (def.isPresent()) return def.get().genus().den() + " " + def.get().name();
+        if (def.isPresent()) return def.get().genus().den(def.get().name());
         String m = material.toLowerCase(Locale.ROOT);
         if (m.startsWith("minecraft:")) m = m.substring(10);
         String bekannt = NAMEN.get(m);
-        if (bekannt != null) return bekannt;
-        if (m.endsWith("_sapling")) return "den Setzling";
-        if (m.startsWith("music_disc_")) return "die Schallplatte";
-        if (m.endsWith("_wool")) return "die Wolle";
-        if (m.endsWith("_carpet")) return "den Teppich";
-        if (m.endsWith("_bed")) return "das Bett";
-        if (m.endsWith("_banner")) return "das Banner";
-        if (m.endsWith("_candle")) return "die Kerze";
+        if (bekannt != null) return T.t(bekannt);
+        if (m.endsWith("_sapling")) return T.t("den Setzling");
+        if (m.startsWith("music_disc_")) return T.t("die Schallplatte");
+        if (m.endsWith("_wool")) return T.t("die Wolle");
+        if (m.endsWith("_carpet")) return T.t("den Teppich");
+        if (m.endsWith("_bed")) return T.t("das Bett");
+        if (m.endsWith("_banner")) return T.t("das Banner");
+        if (m.endsWith("_candle")) return T.t("die Kerze");
         return art(art);
     }
 
     /** Was man sagt, wenn man das Geschenk nicht genauer benennen kann. */
     public static String art(Geschmack.Art art) {
         return switch (art) {
-            case FISCH -> "den Fisch";
-            case INSEKT -> "das Krabbeltier";
-            case FOSSIL -> "das Fossil";
-            case BLUME -> "die Blume";
-            case ESSEN -> "das leckere Essen";
-            case SCHMUCK -> "das Funkelding";
-            case MUSIK -> "die Musik";
-            case STOFF -> "den Stoff";
-            case PFLANZE -> "die Pflanze";
-            case WERKZEUG -> "das Werkzeug";
-            case BAU -> "das Baumaterial";
-            case MOEBEL -> "das Möbelstück";
-            case MUELL -> "den Krempel";
-            case KURIOS -> "das Fundstück";
-            case ACCESSOIRE -> "das Accessoire";
-            case SONSTIGES -> "das Geschenk";
+            case FISCH -> T.t("den Fisch");
+            case INSEKT -> T.t("das Krabbeltier");
+            case FOSSIL -> T.t("das Fossil");
+            case BLUME -> T.t("die Blume");
+            case ESSEN -> T.t("das leckere Essen");
+            case SCHMUCK -> T.t("das Funkelding");
+            case MUSIK -> T.t("die Musik");
+            case STOFF -> T.t("den Stoff");
+            case PFLANZE -> T.t("die Pflanze");
+            case WERKZEUG -> T.t("das Werkzeug");
+            case BAU -> T.t("das Baumaterial");
+            case MOEBEL -> T.t("das Möbelstück");
+            case MUELL -> T.t("den Krempel");
+            case KURIOS -> T.t("das Fundstück");
+            case ACCESSOIRE -> T.t("das Accessoire");
+            case SONSTIGES -> T.t("das Geschenk");
         };
     }
 
     /** Alle Texte, die vorkommen können, außer Namen aus Pfotenhain (für den Breitentest). */
     public static java.util.Collection<String> bekannteTexte() {
-        java.util.List<String> alle = new java.util.ArrayList<>(NAMEN.values());
+        java.util.List<String> alle = new java.util.ArrayList<>(NAMEN.values().stream().map(T::t).toList());
         for (Geschmack.Art a : Geschmack.Art.values()) alle.add(art(a));
         return alle;
     }

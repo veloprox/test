@@ -1,5 +1,7 @@
 package dev.pfotenhain.dialog;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.PfotenhainConfig;
 import dev.pfotenhain.dialog.hud.FrameComposer;
 import dev.pfotenhain.dialog.hud.HudLayout;
@@ -49,8 +51,6 @@ import java.util.logging.Logger;
  */
 public final class DialogEngine implements Runnable {
 
-    private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
-    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("d. MMMM", Locale.GERMAN);
     private static final String[] WOCHENTAGE = {"montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag",
             "sonntag"};
 
@@ -255,7 +255,7 @@ public final class DialogEngine implements Runnable {
     public boolean start(Player p, String dialogId, NpcDefinition npc, Entity npcEntity, Map<String, String> vars) {
         Dialog d = dialogs.get(dialogId);
         if (d == null) {
-            log.warning("Dialog nicht gefunden: " + dialogId);
+            log.warning(T.t("Dialog nicht gefunden: {0}", dialogId));
             return false;
         }
         return begin(p, d, npc, npcEntity, null, vars);
@@ -493,7 +493,7 @@ public final class DialogEngine implements Runnable {
         String id = options[ThreadLocalRandom.current().nextInt(options.length)];
         Dialog d = dialogs.get(id);
         if (d == null) {
-            log.warning("Dialog nicht gefunden: " + id);
+            log.warning(T.t("Dialog nicht gefunden: {0}", id));
             end(s.player, false);
             return;
         }
@@ -533,7 +533,7 @@ public final class DialogEngine implements Runnable {
             }
         } else {
             boolean last = s.pageIndex + 1 >= s.dialog.pages().size() && s.dialog.next() == null;
-            buttons.add(last ? "Tschüss!" : "Weiter ▸");
+            buttons.add(last ? T.t("Tschüss!") : T.t("Weiter ▸"));
         }
         String title = s.npc == null ? (s.title != null ? s.title : config.townName())
                 : s.npc.name() + (s.npc.species().isBlank() ? "" : " · " + s.npc.species());
@@ -622,37 +622,37 @@ public final class DialogEngine implements Runnable {
         v.put("npc", npc == null ? "" : npc.name());
         v.put("gruss", DayPhase.greetingAt(m.hour()));
         v.put("abschied", m.phase().farewell());
-        v.put("uhrzeit", m.time().format(HH_MM));
-        v.put("wochentag", m.dayOfWeek().getDisplayName(TextStyle.FULL, Locale.GERMAN));
-        v.put("datum", m.time().format(DATUM));
+        v.put("uhrzeit", Formate.uhrzeit(m.time()));
+        v.put("wochentag", Formate.wochentag(m.dayOfWeek()));
+        v.put("datum", Formate.tagMonat(m.time()));
         v.put("jahreszeit", m.season().displayName());
         v.put("wetter", weatherWord(m));
         v.put("vorhersage", forecast);
         v.put("steuerung", bedrock
-                ? "Tippe einfach auf die Knöpfe unter dem Text."
-                : "Leertaste oder Klick blättert weiter. Mit W und S oder dem Mausrad wählst du eine Antwort.");
+                ? T.t("Tippe einfach auf die Knöpfe unter dem Text.")
+                : T.t("Leertaste oder Klick blättert weiter. Mit W und S oder dem Mausrad wählst du eine Antwort."));
         return v;
     }
 
     static String weatherWord(Moment m) {
         return switch (m.weather()) {
-            case KLAR -> m.night() ? "sternenklar" : "sonnig";
-            case REGEN -> "regnerisch";
-            case SCHNEE -> "verschneit";
+            case KLAR -> m.night() ? T.t("sternenklar") : T.t("sonnig");
+            case REGEN -> T.t("regnerisch");
+            case SCHNEE -> T.t("verschneit");
         };
     }
 
     /** Ein Satz zur Wettervorhersage; {@code changeHour} aus {@link WeatherForecast#nextChange}, -1 = keine Änderung. */
     static String forecastSentence(Moment m, int changeHour) {
         if (changeHour < 0) {
-            return "Bis morgen bleibt es so, sagt mein Gefühl.";
+            return T.t("Bis morgen bleibt es so, sagt mein Gefühl.");
         }
-        String h = "Gegen " + changeHour + " Uhr";
+        String h = T.t("Gegen {0} Uhr", Formate.stunde(changeHour));
         boolean winter = m.season() == dev.pfotenhain.zeit.Season.WINTER;
         return switch (m.weather()) {
-            case KLAR -> winter ? h + " soll es anfangen zu schneien!" : h + " soll es anfangen zu regnen. Schirm nicht vergessen!";
-            case REGEN -> h + " soll der Regen aufhören.";
-            case SCHNEE -> h + " soll es aufhören zu schneien.";
+            case KLAR -> winter ? T.t("{0} soll es anfangen zu schneien!", h) : T.t("{0} soll es anfangen zu regnen. Schirm nicht vergessen!", h);
+            case REGEN -> T.t("{0} soll der Regen aufhören.", h);
+            case SCHNEE -> T.t("{0} soll es aufhören zu schneien.", h);
         };
     }
 

@@ -1,5 +1,6 @@
 package dev.pfotenhain.post;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -73,7 +74,7 @@ public final class BriefVorlagen {
             for (String id : wer.getKeys(false)) {
                 ConfigurationSection anlaesse = wer.getConfigurationSection(id);
                 if (anlaesse == null) {
-                    probleme.add(teil + "." + id + ": erwartet Anlässe mit Briefen");
+                    probleme.add(T.t("{0}.{1}: erwartet Anlässe mit Briefen", teil, id));
                     continue;
                 }
                 anlaesse(teil, id, "", anlaesse, v, probleme);
@@ -100,7 +101,7 @@ public final class BriefVorlagen {
                 Object seiten = m.get("seiten");
                 Object geschenk = m.get("geschenk");
                 if (!(seiten instanceof List<?> l) || l.isEmpty()) {
-                    probleme.add(pfad + ": Fassung ohne seiten");
+                    probleme.add(T.t("{0}: Fassung ohne seiten", pfad));
                     kaputt = true;
                     continue;
                 }
@@ -108,7 +109,7 @@ public final class BriefVorlagen {
                         geschenk == null ? "" : geschenk.toString()));
             }
             if (!liste.isEmpty()) v.put(schluessel(teil, id, anlass), List.copyOf(liste));
-            else if (!kaputt) probleme.add(pfad + ": keine Fassung");
+            else if (!kaputt) probleme.add(T.t("{0}: keine Fassung", pfad));
         }
     }
 

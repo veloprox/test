@@ -1,5 +1,6 @@
 package dev.pfotenhain.natur;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
@@ -200,7 +201,7 @@ public final class FossilService implements Runnable, Listener {
         Player p = e.getPlayer();
         Stadt stadt = treffer.stadt();
         if (!stadt.darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
-            p.sendActionBar(Component.text("Hier dürfen nur " + stadt.besitzerName() + " und Freunde graben.", HINWEIS));
+            p.sendActionBar(Component.text(T.t("Hier dürfen nur {0} und Freunde graben.", stadt.besitzerName()), HINWEIS));
             return;
         }
         ausgraben(p, treffer, tag);

@@ -1,0 +1,337 @@
+# Grumpy neighbors (Gnarl, Hedda, Floe, Mumble, Granite): gruff, curt, suspicious, at heart
+# soft as butter.
+# Placeholders and actions as described in gemuetlich.yml.
+
+bewohner.grummelig.kennenlernen:
+  seiten:
+    - "Hm? What do you want? … Oh. You live here. I'm {npc}. I just moved in. {spruch}."
+    - "I like peace and quiet. Peace and order. And quiet. Did I mention quiet?"
+    - "You can be loud somewhere else. But … if you ever dig up something interesting, go ahead and show me."
+    - "There. Enough talking. Fine. Welcome. Or whatever."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss:
+  seiten:
+    - "Oh, you again. … Nice. I mean: hmph. What is it, {spieler}?"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.2:
+  seiten:
+    - "Today is a perfectly normal day. Good. Normal is what I like best, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.3:
+  seiten:
+    - "You know, this used to be all meadow. And now? Still meadow. I like it. Don't tell anyone."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.morgen:
+  seiten:
+    - "Morning. Without my herbal tea I'm useless. With tea, by the way, I'm barely any better."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.abend:
+  seiten:
+    - "{gruss}. Evening is the best time. Everyone is tired and talks less. Except you, apparently."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.nacht:
+  seiten:
+    - "Still awake too? At night it's finally quiet. That's when I read. Or count stars. So far: lots. {stern}"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.regen:
+  seiten:
+    - "Rain. Finally everyone stays indoors. Almost everyone. You're still standing around here, {spruch}. {regen}"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.schnee:
+  seiten:
+    - "Snow. Cold, wet, slippery. … And rather pretty. But I didn't say that. {schnee}"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.sommer:
+  seiten:
+    - "This heat. And everything is buzzing. I've retreated into the shade. Don't stay too long, okay?"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.winter:
+  seiten:
+    - "Winter. The only season when everyone understands why you'd want to stay home, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.kirschbluete:
+  seiten:
+    - "Cherry blossoms. Blossoms everywhere. On my head, on the path, in my tea. … Fine. It's pretty. {blume}"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.geburtstag:
+  seiten:
+    - "Hmph. It's your birthday, I hear. … Happy birthday. There. Now I've said it. Don't spread it around, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.fest.laternenfest:
+  seiten:
+    - "Lantern Festival. Everyone walks around with lights and sings. … I have a lantern too. Only so I don't trip, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.fest.geschenketag:
+  seiten:
+    - "Gift Day. Hmph. I'm not taking part. … I just happened to wrap a few things. Happened to, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.gruss.fest.neujahr:
+  seiten:
+    - "Fireworks. Loud, bright, and tomorrow there's paper everywhere. … Fine, it's pretty. A little, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.geburtstag:
+  seiten:
+    - "Today is my birthday. And no, I don't want a song. No party. No cake. … Fine, cake would be okay, {spruch}."
+    - "If you want to give me something … Hmph. Then maybe I'll be twice as happy today. Maybe. {herz}"
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.fragen:
+  seiten:
+    - text: "Well? Make it quick."
+      auswahl:
+        - text: "Let's chat!"
+          weiter: [bewohner.grummelig.plaudern.1, bewohner.grummelig.plaudern.2, bewohner.grummelig.plaudern.3,
+                   bewohner.grummelig.plaudern.4, bewohner.grummelig.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "Bye!"
+          weiter: bewohner.grummelig.tschuess
+
+bewohner.grummelig.fragen.noch:
+  seiten:
+    - text: "Anything else? … I didn't say you had to go."
+      auswahl:
+        - text: "Chat a little more"
+          weiter: [bewohner.grummelig.plaudern.1, bewohner.grummelig.plaudern.2, bewohner.grummelig.plaudern.3,
+                   bewohner.grummelig.plaudern.4, bewohner.grummelig.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "See you soon!"
+          weiter: bewohner.grummelig.tschuess
+
+bewohner.grummelig.plaudern.1:
+  seiten:
+    - "{nachbar} said hello to me three times today. THREE TIMES. Once is plenty."
+    - "… I said hello back. All three times. One has manners, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.2:
+  seiten:
+    - "Fossils are good. They're old, quiet and never complain. Bring me one to look at sometime. {stempel}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.3:
+  seiten:
+    - "I like fishing at the pond best. It's quiet there. The fish don't talk. Neither do I. We understand each other. {fisch}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.4:
+  seiten:
+    - "You know why I grumble so much? … I don't know myself. It's a habit. Don't take it personally, {spieler}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.5:
+  seiten:
+    - "You come by often. Hmph. … That's good. I mean, not bad. I mean … keep it up, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.keins:
+  seiten:
+    - "A gift? Where? Hold it in your hand when you talk to me. Otherwise I can't see anything."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.schon:
+  seiten:
+    - "Again? One a day is enough. Otherwise I'll get used to it, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.toll:
+  seiten:
+    - "That … that's … Hmph. I've got something in my eye. Thank you, {spieler}. Really. {herz}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.gut:
+  seiten:
+    - "Hm. Not bad. Not bad at all. I'm keeping this, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.naja:
+  seiten:
+    - "Aha. A gift. I'll put it somewhere. … Thanks."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.geschenk.baeh:
+  seiten:
+    - "What am I supposed to do with this? … Oh well. It's the thought that counts. Supposedly."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch:
+  seiten:
+    - text: "A wish? Hm. Since you're asking: {wunsch}. I'll pay too. {belohnung} {eichel}."
+      auswahl:
+        - text: "Sure, I will!"
+          weiter: bewohner.grummelig.wunsch.ja
+        - text: "We'll see."
+          weiter: bewohner.grummelig.wunsch.vielleicht
+
+bewohner.grummelig.wunsch.ja:
+  seiten:
+    - "Good. But don't dawdle. … Take your time. I mean: both, {spruch}."
+  danach: bewohner.grummelig.tschuess
+
+bewohner.grummelig.wunsch.vielleicht:
+  seiten:
+    - "We'll see, we'll see. Fine. I expected nothing else."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch.offen:
+  seiten:
+    - "{wunsch}. Forgotten already? I haven't. I never forget anything, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch.keiner:
+  seiten:
+    - "I wish for peace and quiet. And you can't buy that in a shop. So: no, no wish."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch.erledigt:
+  seiten:
+    - "You've done enough for me today. I can't handle any more niceness in one day."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.wunsch.fertig:
+  seiten:
+    - text: "Wait. Is that {wunsch}? You actually got it. Hmph. Respect."
+      aktion: bewohner:wunsch-abgeben
+    - "Here, {belohnung} {eichel}. And … thanks. Don't tell anyone, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.freunde:
+  seiten:
+    - text: "Listen, {spieler}. I'm only saying this once: we're {freundschaft}. There. Now it's out. {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Here. For you. No arguments. {geschenk}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.tschuess:
+  seiten:
+    - "Yeah, yeah. See you. … Come back tomorrow, {spruch}."
+
+bewohner.grummelig.schlaf:
+  seiten:
+    - "Grrr … zzz … who's knocking in the middle of the night … zzz …"
+
+bewohner.grummelig.schlaf.2:
+  seiten:
+    - "I'm sleeping. Can't you see? Tomorrow, {spieler}. TOMORROW. Zzz …"
+
+# ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
+
+bewohner.grummelig.erinnerung.geschenk:
+  seiten:
+    - "Hm. {spieler}. I've been thinking. About {erinnerung} the other day. … It was good. Very good, even. There. That's all I'm saying, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.erinnerung.wunsch:
+  seiten:
+    - "Ever since you brought me {erinnerung}, I've hardly grumbled at all. Almost never. … Don't you dare tell anyone, {spruch}."
+  danach: bewohner.grummelig.fragen
+
+bewohner.grummelig.spruch.frage:
+  seiten:
+    - "Listen. {nachbar} says I always say the same thing. The nerve."
+    - text: "… Fine. Pick another word for me. But something sensible."
+      auswahl:
+        - text: "“{vorschlag_eins}”"
+          aktion: bewohner:spruch eins
+        - text: "“{vorschlag_zwei}”"
+          aktion: bewohner:spruch zwei
+        - text: "“{vorschlag_drei}”"
+          aktion: bewohner:spruch drei
+        - text: "Keep yours!"
+          weiter: bewohner.grummelig.spruch.behalten
+
+bewohner.grummelig.spruch.neu:
+  seiten:
+    - "“{spruch}”. Hm. Unfamiliar. … I like it. But don't tell anyone, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.spruch.behalten:
+  seiten:
+    - "Quite right. “{spruch}” never hurt anybody. It stays as it is."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.umzug.frage:
+  seiten:
+    - "{spieler}. I need to get something off my chest. Lately it's been too … too nice here. Everyone keeps saying hello."
+    - "I'm thinking of moving on. Somewhere quieter. But only if you don't mind."
+    - text: "Well?"
+      auswahl:
+        - text: "Please stay here!"
+          aktion: bewohner:bleiben
+        - text: "Go find your peace."
+          aktion: bewohner:umziehen
+        - text: "I need to think."
+          aktion: bewohner:nachdenken
+
+bewohner.grummelig.umzug.bleiben:
+  seiten:
+    - "Hmph. So you want me to stay. … Fine. If I must. … Thanks, {spruch}. {herz}"
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.umzug.gehen:
+  seiten:
+    - "Good. Tomorrow I'll pack. I don't have much anyway. A few stones. A few fossils. A few memories."
+    - "I'll write to you. Maybe. Definitely. … {meine_stadt} wasn't so bad after all, {spruch}."
+
+bewohner.grummelig.umzug.spaeter:
+  seiten:
+    - "Hm. Think about it. But not for too long. I don't like waiting, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.umzug.packen:
+  seiten:
+    - "What? I'm packing. Can't you see?"
+    - "… Tomorrow I'm gone. Thank you. For everything. Now go, before I get sentimental, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+# ---- House visit (invitation card in hand; placeholders {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.grummelig.besuch.ja:
+  seiten:
+    - "Hmph. An invitation. Fine, I'll come. But only briefly. You go ahead, {spruch}."
+
+bewohner.grummelig.besuch.nein:
+  seiten:
+    - "To your home? We barely know each other. Ask me once we've talked more often."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.besuch.spaeter:
+  seiten:
+    - "Not today. I want my peace and quiet. Tomorrow maybe, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.besuch.urteil.toll:
+  seiten:
+    - "… Fine. I admit it: that's a really nice house. {pfoten} out of five paws. {pfote} Don't you dare spread it around."
+    - "What I liked best was {haus_lob}. And if I absolutely had to complain: {haus_tipp}"
+
+bewohner.grummelig.besuch.urteil.gut:
+  seiten:
+    - "Hmph. Not bad at all, {spruch}. {pfoten} out of five paws. {pfote}"
+    - "I found {haus_lob} quite decent. But: {haus_tipp}"
+
+bewohner.grummelig.besuch.urteil.wenig:
+  seiten:
+    - "Hmph. There's still a lot to do. {pfoten} out of five paws, that's all I can give. {pfote}"
+    - "At least I liked {haus_lob}. And now listen carefully: {haus_tipp}"

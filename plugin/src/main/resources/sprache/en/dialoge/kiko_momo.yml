@@ -1,0 +1,302 @@
+# Kiko & Momo, red panda siblings. The shop grows with the town.
+# Kiko: the big one, quick, loves price tags and good deals. Sells tools, furniture and
+#       odds and ends (laden.yml) and buys everything you catch, find or harvest.
+# Momo: the little one, dreamy, sorts everything by color and likes to sleep on the cushion shelf. Makes
+#       furniture in her furniture corner (moebel.yml) and paints everything you've ever had into the catalog.
+
+# ---- Getting to know each other -------------------------------------------------------------------
+
+kiko.kennenlernen:
+  sprecher: kiko
+  seiten:
+    - "A new face! Welcome, welcome! I'm Kiko, and this is soon going to be the best shop in {stadt}!"
+    - "Okay, fine, the only shop. But the best one! Tools, lanterns, furniture: there's something different every day. And all for a few {eichel}!"
+  danach: momo.kennenlernen
+
+momo.kennenlernen:
+  sprecher: momo
+  seiten:
+    - "… Oh. Hello. I'm Momo. I sort the shelves. By color. Right now it's the blue things' turn."
+    - text: "Do you like blue?"
+      auswahl:
+        - text: "I love blue!"
+          weiter: momo.blau.ja
+        - text: "I prefer green."
+          weiter: momo.blau.gruen
+        - text: "I don't mind."
+          weiter: momo.blau.egal
+
+momo.blau.ja:
+  sprecher: momo
+  seiten:
+    - "Me too. So now we're blue friends. {herz}"
+  danach: kiko.kennenlernen.ende
+
+momo.blau.gruen:
+  sprecher: momo
+  seiten:
+    - "Green is nice too. Like leaves. I'll set up a green shelf for you. Someday. {blatt}"
+  danach: kiko.kennenlernen.ende
+
+momo.blau.egal:
+  sprecher: momo
+  seiten:
+    - "Oh. Okay. … I'll file you under blue anyway."
+  danach: kiko.kennenlernen.ende
+
+kiko.kennenlernen.ende:
+  sprecher: kiko
+  seiten:
+    - "Momo! We don't sort our customers! … So, {spieler}: if you need something, buy it from us. If you have something left over, sell it to us! Easy as that."
+  danach: kiko.fragen
+
+# ---- Kiko ----------------------------------------------------------------------------------------
+
+kiko.gruss:
+  sprecher: kiko
+  seiten:
+    - "{gruss}, {spieler}! Welcome to the shop! Today's special: good vibes. Free of charge! {stern}"
+  danach: kiko.fragen
+
+kiko.gruss.2:
+  sprecher: kiko
+  seiten:
+    - "Ah, {spieler}! I just rewrote all the price tags. Now I just have to come up with the prices."
+  danach: kiko.fragen
+
+kiko.gruss.morgen:
+  sprecher: kiko
+  seiten:
+    - "{gruss}! Freshly opened! Today's deals are already out. Momo sorted them by color. Of course."
+  danach: kiko.fragen
+
+kiko.gruss.abend:
+  sprecher: kiko
+  seiten:
+    - "{gruss}, {spieler}! We're closing soon. Momo is already asleep on the cushion shelf. Shh!"
+  danach: kiko.fragen
+
+kiko.gruss.nacht:
+  sprecher: kiko
+  seiten:
+    - "Shh! Momo's asleep! … And honestly, so am I. Come back tomorrow, okay? {mond}"
+
+kiko.gruss.regen:
+  sprecher: kiko
+  seiten:
+    - "Rain is great for business! Everyone comes in to get out of the rain. Nobody's bought anything yet, though. {regen}"
+  danach: kiko.fragen
+
+kiko.gruss.winter:
+  sprecher: kiko
+  seiten:
+    - "Our scarves are sold out! Well, Momo and I are wearing them. But they're sold out!"
+  danach: kiko.fragen
+
+kiko.gruss.samstag:
+  sprecher: kiko
+  seiten:
+    - "Saturday! Everyone comes to the shop. And in the evening everyone goes to the campfire. Me too! With marshmallows!"
+  danach: kiko.fragen
+
+kiko.gruss.geburtstag:
+  sprecher: kiko
+  seiten:
+    - "Happy birthday, {spieler}! Birthday folks get an extra smile today. Free! As always! {stern}"
+  danach: kiko.fragen
+
+kiko.gruss.fest.laternenfest:
+  sprecher: kiko
+  seiten:
+    - "Lantern Festival! My lantern shelf is completely sold out. An empty shelf has never looked so good! {stern}"
+  danach: kiko.fragen
+
+kiko.gruss.fest.geschenketag:
+  sprecher: kiko
+  seiten:
+    - "Happy Gift Day! Today I'm wrapping everything for free. Well, the wrapping is free. The gift, sadly, isn't. {geschenk}"
+  danach: kiko.fragen
+
+kiko.gruss.fest.neujahr:
+  sprecher: kiko
+  seiten:
+    - "New Year's Eve! I actually wanted to do inventory. The whole year in one list! … Nah, I'd rather watch the fireworks."
+  danach: kiko.fragen
+
+kiko.fragen:
+  sprecher: kiko
+  seiten:
+    - text: "Can I help you?"
+      auswahl:
+        - text: "What's in today?"
+          weiter: kiko.waren
+        - text: "I want to sell."
+          aktion: laden:verkaufen
+        - text: "Where's Momo?"
+          weiter: [kiko.wo_momo.1, kiko.wo_momo.2]
+        - text: "Just looking."
+          weiter: kiko.tschuess
+
+kiko.waren:
+  sprecher: kiko
+  seiten:
+    - "Nets, fishing rods and shovels are always in stock! Plus new deals every day: lanterns, building materials, odds and ends {haus} Momo makes the real furniture in her furniture corner."
+    - text: "And I'll buy your fish, bugs, fossils or fruit! Only Momo isn't for sale. So, what can I get you?"
+      auswahl:
+        - text: "Show me!"
+          aktion: laden:kaufen kiko
+        - text: "I want to sell."
+          aktion: laden:verkaufen
+        - text: "Maybe later."
+          weiter: kiko.tschuess
+
+# After selling ({erloes} = proceeds of this sale, {eicheln} = new wallet balance)
+kiko.verkauft:
+  sprecher: kiko
+  seiten:
+    - "That comes to {erloes} {eichel}! A pleasure doing business with you!"
+    - "Now you have {eicheln} {eichel} in your wallet. Don't spend it all at once! … Or do. Preferably here!"
+
+# With cinnamon scent (after a pumpkin chai from Elio's café Kiko pays a bit more, {erloes} already includes the bonus)
+kiko.verkauft.zimt:
+  sprecher: kiko
+  seiten:
+    - "*sniff* … Is that cinnamon? And pumpkin? Oh, that makes me go all soft. Fine: {erloes} {eichel}, with a cinnamon bonus!"
+    - "Now you have {eicheln} {eichel} in your wallet. Tell Elio I'd like one of those too. Just for smelling. Honestly!"
+
+kiko.wo_momo.1:
+  sprecher: kiko
+  seiten:
+    - "In the back, in the storeroom. She's sorting the cookies by color. There are only brown cookies. She's still very busy."
+  danach: kiko.tschuess
+
+kiko.wo_momo.2:
+  sprecher: kiko
+  seiten:
+    - "She just wanted to climb up to the top shelf for a second. That was an hour ago. I think she's asleep up there."
+  danach: kiko.tschuess
+
+kiko.tschuess:
+  sprecher: kiko
+  seiten:
+    - "{abschied}, {spieler}! Do come again! That's what you say in a shop. I'm still practicing."
+
+# ---- Momo ----------------------------------------------------------------------------------------
+
+momo.gruss:
+  sprecher: momo
+  seiten:
+    - "… Oh. Hello {spieler}. I just made a shelf only for things that smell like rain."
+  danach: momo.fragen
+
+momo.gruss.2:
+  sprecher: momo
+  seiten:
+    - "Do you know which color is the prettiest? … Me neither. That's why I re-sort every day."
+  danach: momo.fragen
+
+momo.gruss.3:
+  sprecher: momo
+  seiten:
+    - text: "If you were a color … which one would you be?"
+      auswahl:
+        - text: "Sunshine yellow!"
+          weiter: momo.farbe.gelb
+        - text: "Midnight blue."
+          weiter: momo.farbe.blau
+        - text: "Every color!"
+          weiter: momo.farbe.alle
+
+momo.farbe.gelb:
+  sprecher: momo
+  seiten:
+    - "Yellow like honey. Or like dandelions. That suits you. {sonne}"
+  danach: momo.fragen
+
+momo.farbe.blau:
+  sprecher: momo
+  seiten:
+    - "Midnight blue is the color of cushions when the lights are already out. Very cozy. {mond}"
+  danach: momo.fragen
+
+momo.farbe.alle:
+  sprecher: momo
+  seiten:
+    - "All of them? … Then I'll have to build a rainbow-shaped shelf. … I'll ask Kiko."
+  danach: momo.fragen
+
+momo.gruss.morgen:
+  sprecher: momo
+  seiten:
+    - "*yawn* … {gruss}. I'm awake. Almost. My tail is still asleep."
+  danach: momo.fragen
+
+momo.gruss.nacht:
+  sprecher: momo
+  seiten:
+    - "Zzz … blue … green … a little more blue … Zzz … {mond}"
+
+momo.gruss.herbst:
+  sprecher: momo
+  seiten:
+    - "The leaves outside are reddish brown. Like Kiko and me. I think autumn is our season. {blatt}"
+  danach: momo.fragen
+
+momo.gruss.schnee:
+  sprecher: momo
+  seiten:
+    - "Snow is white. White goes with everything. I put some snow on the shelf. … It's gone. {schnee}"
+  danach: momo.fragen
+
+momo.gruss.regen:
+  sprecher: momo
+  seiten:
+    - "I like the sound of rain dripping on the shop roof. Like lots and lots of tiny customers. {regen}"
+  danach: momo.fragen
+
+momo.gruss.geburtstag:
+  sprecher: momo
+  seiten:
+    - "… It's your birthday? Then today you get a color of your own. I'll call it {spieler} yellow. It's very warm."
+  danach: momo.fragen
+
+momo.gruss.fest.laternenfest:
+  sprecher: momo
+  seiten:
+    - "… The lanterns are all a slightly different orange. I sorted them. There are at least seventeen kinds of orange."
+  danach: momo.fragen
+
+momo.gruss.fest.neujahr:
+  sprecher: momo
+  seiten:
+    - "… Fireworks are every color at once. You can't sort them at all. I'm trying anyway. {stern}"
+  danach: momo.fragen
+
+# ---- Momo's furniture corner ---------------------------------------------------------------------
+
+momo.fragen:
+  sprecher: momo
+  seiten:
+    - text: "… Would you like to see furniture? I sorted it by color. And by coziness."
+      auswahl:
+        - text: "Show me the furniture!"
+          aktion: laden:kaufen moebelecke
+        - text: "My furniture catalog"
+          aktion: moebel:katalog
+        - text: "How do I place furniture?"
+          weiter: momo.moebel.hilfe
+        - text: "See you soon!"
+          weiter: momo.tschuess
+
+momo.moebel.hilfe:
+  sprecher: momo
+  seiten:
+    - "Hold the furniture in your paw and right-click the floor. Then it stands there. Click pictures and clocks onto a wall, and lamps onto the ceiling too."
+    - "Left-click packs it up again. Sneak and right-click to turn it. Small things like the teapot fit on tables, dressers and shelves."
+    - "Everything you've ever had or clicked in another town, I paint into your catalog. Right now that's {moebel_katalog}. I can make any of it again for you, and Otto delivers it."
+  danach: momo.fragen
+
+momo.tschuess:
+  sprecher: momo
+  seiten:
+    - "See you soon. I'll keep sorting in the meantime. Right now it's the green things' turn. {blatt}"

@@ -1,5 +1,6 @@
 package dev.pfotenhain.cafe;
 
+import dev.pfotenhain.sprache.T;
 import net.kyori.adventure.bossbar.BossBar;
 
 import java.util.Locale;
@@ -11,23 +12,23 @@ import java.util.Optional;
  */
 public enum Wirkung {
     /** Schneller laufen (Tempo I aus Minecraft). */
-    FLINK("flink", "Flinke Pfoten", "Du läufst schneller.", BossBar.Color.YELLOW),
+    FLINK("flink", T.k("Flinke Pfoten"), T.k("Du läufst schneller."), BossBar.Color.YELLOW),
     /** Das erste Gespräch des Tages mit einem Nachbarn bringt mehr Freundschaft. */
-    PLAUDERN("plaudern", "Plauderlaune", "Nachbarn plaudern lieber: Das erste Gespräch des Tages bringt mehr Freundschaft.",
+    PLAUDERN("plaudern", T.k("Plauderlaune"), T.k("Nachbarn plaudern lieber: Das erste Gespräch des Tages bringt mehr Freundschaft."),
             BossBar.Color.PINK),
     /** Insekten zeigen sich öfter, und es dürfen mehr in der Nähe sein. */
-    LOCKEN("locken", "Süßer Duft", "Insekten zeigen sich öfter.", BossBar.Color.YELLOW),
+    LOCKEN("locken", T.k("Süßer Duft"), T.k("Insekten zeigen sich öfter."), BossBar.Color.YELLOW),
     /** Fische beißen schneller (wie die Stadt-Charta „Anglerglück“, beides zusammen noch mehr). */
-    GEDULD("geduld", "Anglerruhe", "Fische beißen schneller.", BossBar.Color.BLUE),
+    GEDULD("geduld", T.k("Anglerruhe"), T.k("Fische beißen schneller."), BossBar.Color.BLUE),
     /** Höher hüpfen (Sprungkraft I aus Minecraft). */
-    LEICHT("leicht", "Frühlingshüpfer", "Du hüpfst höher.", BossBar.Color.PINK),
+    LEICHT("leicht", T.k("Frühlingshüpfer"), T.k("Du hüpfst höher."), BossBar.Color.PINK),
     /** Grabstellen und Treibgut funkeln, Zaras Schatzkarten zählen die Schritte. */
-    SPUERNASE("spuernase", "Spürnase", "Grabstellen und Treibgut funkeln, Schatzkarten zählen die Schritte.",
+    SPUERNASE("spuernase", T.k("Spürnase"), T.k("Grabstellen und Treibgut funkeln, Schatzkarten zählen die Schritte."),
             BossBar.Color.WHITE),
     /** Kiko zahlt beim Ankauf mehr. */
-    ZIMT("zimt", "Zimtduft", "Kiko zahlt beim Ankauf 10 % mehr.", BossBar.Color.RED),
+    ZIMT("zimt", T.k("Zimtduft"), T.k("Kiko zahlt beim Ankauf 10 % mehr."), BossBar.Color.RED),
     /** Im Dunkeln gut sehen (Nachtsicht aus Minecraft). */
-    WINTERLICHT("winterlicht", "Winterlicht", "Du siehst im Dunkeln gut.", BossBar.Color.PURPLE);
+    WINTERLICHT("winterlicht", T.k("Winterlicht"), T.k("Du siehst im Dunkeln gut."), BossBar.Color.PURPLE);
 
     /** Anglerruhe: so viel der üblichen Wartezeit auf einen Biss. */
     public static final double GEDULD_ZEIT = 0.65;
@@ -59,12 +60,12 @@ public enum Wirkung {
 
     /** "Plauderlaune" */
     public String titel() {
-        return titel;
+        return T.t(titel);
     }
 
     /** "Nachbarn plaudern lieber: …" */
     public String text() {
-        return text;
+        return T.t(text);
     }
 
     /** Farbe der Leiste oben am Bildschirm, solange die Wirkung anhält. */

@@ -1,5 +1,7 @@
 package dev.pfotenhain.bewohner;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gemeinde.Charta;
 import dev.pfotenhain.gemeinde.Stadtbericht;
@@ -252,7 +254,7 @@ public final class BewohnerService implements Runnable {
             try {
                 Bukkit.createBlockData(ch.hobby());
             } catch (IllegalArgumentException e) {
-                log.warning("bewohner.yml: charaktere." + ch.id() + ".hobby ist kein gültiger Block: " + ch.hobby());
+                log.warning(T.t("bewohner.yml: charaktere.{0}.hobby ist kein gültiger Block: {1}", ch.id(), ch.hobby()));
             }
         }
     }
@@ -304,10 +306,10 @@ public final class BewohnerService implements Runnable {
     public void nachGruendung(Player p, Stadt s) {
         if (!aktiv || !staedte.aktiv()) return;
         List<Bewohner> neu = einziehen(s, Math.max(0, start - s.nachbarn().size()), null);
-        neu.forEach(b -> log.info(b.name() + " zieht nach " + s.name() + "."));
+        neu.forEach(b -> log.info(T.t("{0} zieht nach {1}.", b.name(), s.name())));
         if (!neu.isEmpty()) {
-            tagebuch.erlebt(p, Erlebnis.EINZUG, BewohnerKatalog.aufzaehlung(neu.stream().map(Bewohner::name).toList())
-                    + (neu.size() == 1 ? " ist" : " sind") + " gleich mit eingezogen.");
+            tagebuch.erlebt(p, Erlebnis.EINZUG, T.t("{0} gleich mit eingezogen.", (BewohnerKatalog.aufzaehlung(neu.stream().map(Bewohner::name).toList())
+                    + (neu.size() == 1 ? T.t(" ist") : T.t(" sind")))));
         }
     }
 
@@ -338,14 +340,13 @@ public final class BewohnerService implements Runnable {
         List<Bewohner> eingezogen = einziehen(s, neu, null);
         if (eingezogen.isEmpty()) return;
         String namen = BewohnerKatalog.aufzaehlung(eingezogen.stream().map(b -> b.name() + " (" + b.art() + ")").toList());
-        besitzer.showTitle(Title.title(Component.text("Neu in " + s.name() + "!", AKZENT),
-                Component.text(namen + (eingezogen.size() == 1 ? " ist" : " sind") + " eingezogen.", SANFT),
+        besitzer.showTitle(Title.title(Component.text(T.t("Neu in {0}!", s.name()), AKZENT),
+                Component.text(T.t("{0} eingezogen.", (namen + (eingezogen.size() == 1 ? T.t(" ist") : T.t(" sind")))), SANFT),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(4), Duration.ofMillis(800))));
-        besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(namen
-                + (eingezogen.size() == 1 ? " wohnt" : " wohnen") + " jetzt in deiner Stadt. Sag doch mal Hallo!", SANFT)));
+        besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("{0} jetzt in deiner Stadt. Sag doch mal Hallo!", (namen
+                + (eingezogen.size() == 1 ? T.t(" wohnt") : T.t(" wohnen")))), SANFT)));
         sounds.find("jingle.willkommen").ifPresent(k -> besitzer.playSound(k.sound(Sound.Source.RECORD, 0.9f, 1f), Sound.Emitter.self()));
-        tagebuch.erlebt(besitzer, Erlebnis.EINZUG, "Neu in der Nachbarschaft: "
-                + BewohnerKatalog.aufzaehlung(eingezogen.stream().map(Bewohner::name).toList()) + ".");
+        tagebuch.erlebt(besitzer, Erlebnis.EINZUG, T.t("Neu in der Nachbarschaft: {0}.", BewohnerKatalog.aufzaehlung(eingezogen.stream().map(Bewohner::name).toList())));
     }
 
     /**
@@ -392,7 +393,7 @@ public final class BewohnerService implements Runnable {
                     "hobby", b.charakter().hobby()), b.name()).whenComplete((v, fehler) -> {
                 imUmzug.computeIfPresent(s.besitzer(), (wer, n) -> n > 1 ? n - 1 : null);
                 if (fehler != null) {
-                    log.warning("Das Häuschen von " + b.name() + " ließ sich nicht bauen: " + fehler.getMessage());
+                    log.warning(T.t("Das Häuschen von {0} ließ sich nicht bauen: {1}", b.name(), fehler.getMessage()));
                 } else if (s.nachbar(b.id()).isPresent()) {
                     Bukkit.getScheduler().runTask(plugin, () -> lieblingsmoebel.aufstellen(s, g, b));
                 }
@@ -477,9 +478,8 @@ public final class BewohnerService implements Runnable {
             s.ausgezogen(n.id(), heute, n.spruch()); // das beigebrachte Wort zieht mit um
             staedte.speichern();
             b.ifPresent(x -> {
-                log.info(x.name() + " ist aus " + s.name() + " weitergezogen.");
-                besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(x.name()
-                        + " ist heute weitergezogen. Otto bringt dir einen Abschiedsbrief.", SANFT)));
+                log.info(T.t("{0} ist aus {1} weitergezogen.", x.name(), s.name()));
+                besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("{0} ist heute weitergezogen. Otto bringt dir einen Abschiedsbrief.", x.name()), SANFT)));
             });
         }
     }
@@ -500,7 +500,7 @@ public final class BewohnerService implements Runnable {
         if (wer.isPresent()) {
             s.aendern(wer.get().id(), n -> n.fragtNachUmzug(heute));
             katalog.bewohner(wer.get().id()).ifPresent(b -> besitzer.sendMessage(Component.text("✿ ", AKZENT)
-                    .append(Component.text(b.name() + " möchte etwas mit dir besprechen.", SANFT))));
+                    .append(Component.text(T.t("{0} möchte etwas mit dir besprechen.", b.name()), SANFT))));
         }
         staedte.speichern();
     }
@@ -677,7 +677,7 @@ public final class BewohnerService implements Runnable {
         v.put("spruch", spruch(f.leben.stadt, f.b));
         v.put("freundschaft", Freundschaft.name(bz.punkte()));
         v.put("herzen", Freundschaft.herzen(bz.punkte()));
-        v.put("wunsch", bz.wunsch(heute) != null ? bz.wunschText() : "etwas Schönes");
+        v.put("wunsch", bz.wunsch(heute) != null ? bz.wunschText() : T.t("etwas Schönes"));
         v.put("belohnung", Eicheln.format(bz.wunschLohn()));
         List<String> andere = f.leben.figuren.stream().filter(o -> o != f).map(o -> o.b.name()).toList();
         v.put("nachbar", andere.isEmpty() ? "Mira" : andere.get(ThreadLocalRandom.current().nextInt(andere.size())));
@@ -689,7 +689,7 @@ public final class BewohnerService implements Runnable {
     public void aktion(Player p, String was) {
         Figur f = gespraech.get(p.getUniqueId());
         if (f == null) {
-            log.warning("Dialog-Aktion bewohner:" + was + " ohne Gespräch mit einem Nachbarn");
+            log.warning(T.t("Dialog-Aktion bewohner:{0} ohne Gespräch mit einem Nachbarn", was));
             return;
         }
         Bewohner b = f.b;
@@ -703,7 +703,7 @@ public final class BewohnerService implements Runnable {
             case "dankeschoen" -> dankeschoen(p, f, bz);
             case "spruch" -> spruchLernen(p, f, teile.length > 1 ? teile[1] : "");
             case "bleiben", "umziehen", "nachdenken" -> umzugAntwort(p, f, bz, heute, teile[0]);
-            default -> log.warning("Dialog-Aktion bewohner: unbekannt: " + was);
+            default -> log.warning(T.t("Dialog-Aktion bewohner: unbekannt: {0}", was));
         }
     }
 
@@ -741,7 +741,7 @@ public final class BewohnerService implements Runnable {
             }
             case "umziehen" -> {
                 s.aendern(f.b.id(), x -> x.ziehtAus(heute.plusDays(1)));
-                log.info(f.b.name() + " zieht morgen aus " + s.name() + " weiter.");
+                log.info(T.t("{0} zieht morgen aus {1} weiter.", f.b.name(), s.name()));
                 dialogs.redirect(p, f.b.dialog("umzug.gehen"));
             }
             default -> {
@@ -814,7 +814,7 @@ public final class BewohnerService implements Runnable {
         st.notiz(BESUCH_TAG, heute.toString());
         f.besuch = new Besuch(p.getUniqueId(), karte);
         f.bis = tick + 40;
-        log.info(b.name() + " kommt in " + s.name() + " zu Besuch bei " + p.getName() + ".");
+        log.info(T.t("{0} kommt in {1} zu Besuch bei {2}.", b.name(), s.name(), p.getName()));
         return b.dialog("besuch.ja");
     }
 
@@ -849,7 +849,7 @@ public final class BewohnerService implements Runnable {
 
     /** Fische und Insekten, die es diesen Monat gibt, dazu Blumen und Essen. */
     private List<Wunsch> kandidaten(LocalDate heute) {
-        List<Wunsch> liste = new ArrayList<>(Wunsch.ALLTAG);
+        List<Wunsch> liste = new ArrayList<>(Wunsch.alltag());
         int monat = heute.getMonthValue();
         for (Kreatur.Art art : Kreatur.Art.values()) {
             for (Kreatur k : catalog.kreaturen(art)) {
@@ -899,7 +899,7 @@ public final class BewohnerService implements Runnable {
             Material mat = Material.matchMaterial(teile[0]);
             int menge = teile.length > 1 && teile[1].matches("[0-9]{1,2}") ? Math.max(1, Math.min(64, Integer.parseInt(teile[1]))) : 1;
             if (mat != null && mat.isItem() && !mat.isAir()) geben.accept(p, new ItemStack(mat, menge));
-            else log.warning("bewohner.yml: dankeschoen \"" + eintrag + "\" ist kein Gegenstand");
+            else log.warning(T.t("bewohner.yml: dankeschoen \"{0}\" ist kein Gegenstand", eintrag));
         }
         geld.geben(p, 300L * stufe);
         dialogs.setVar(p, "freundschaft", Freundschaft.name(bz.punkte()));
@@ -909,10 +909,10 @@ public final class BewohnerService implements Runnable {
     /** Der Tagebuch-Eintrag zu einer neuen Freundschaftsstufe. */
     static String freundschaftsEintrag(String name, int stufe) {
         return switch (stufe) {
-            case 0, 1 -> name + " und ich kennen uns jetzt.";
-            case 2 -> name + " und ich sind jetzt befreundet.";
-            case 3 -> name + " und ich sind jetzt gut befreundet.";
-            default -> name + " und ich sind jetzt beste Freunde!";
+            case 0, 1 -> T.t("{0} und ich kennen uns jetzt.", name);
+            case 2 -> T.t("{0} und ich sind jetzt befreundet.", name);
+            case 3 -> T.t("{0} und ich sind jetzt gut befreundet.", name);
+            default -> T.t("{0} und ich sind jetzt beste Freunde!", name);
         };
     }
 
@@ -939,10 +939,9 @@ public final class BewohnerService implements Runnable {
         for (Stadt.Nachbar n : s.nachbarn()) {
             katalog.bewohner(n.id()).ifPresent(b -> {
                 int punkte = st.beziehungen().containsKey(b.id()) ? st.beziehung(b.id()).punkte() : 0;
-                String tag = b.geburtstag() == null ? "" : "  · Geburtstag am " + b.geburtstag().getDayOfMonth() + ". "
-                        + b.geburtstag().getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.GERMAN);
-                String wort = n.spruch() == null ? "" : "  · sagt jetzt „" + n.spruch() + "“";
-                String umzug = n.auszug() != null ? "  · packt die Kisten" : n.fragt() ? "  · möchte etwas besprechen" : "";
+                String tag = b.geburtstag() == null ? "" : T.t("  · Geburtstag am {0}", Formate.tagMonat(b.geburtstag()));
+                String wort = n.spruch() == null ? "" : T.t("  · sagt jetzt „{0}“", n.spruch());
+                String umzug = n.auszug() != null ? T.t("  · packt die Kisten") : n.fragt() ? T.t("  · möchte etwas besprechen") : "";
                 zeilen.add(BewohnerKatalog.kurz(b) + "  " + Freundschaft.herzen(punkte) + "  " + Freundschaft.name(punkte)
                         + tag + wort + umzug);
             });
@@ -1032,7 +1031,7 @@ public final class BewohnerService implements Runnable {
                 if (n.grundstueck() >= layout.grundstuecke().size()) continue;
                 if (figuren.stream().anyMatch(f -> f.b.id().equals(n.id()))) continue;
                 katalog.bewohner(n.id()).ifPresentOrElse(b -> figuren.add(new Figur(this, b, n.grundstueck())),
-                        () -> log.warning("Stadt " + stadt.name() + ": unbekannter Nachbar " + n.id() + " (fehlt in bewohner.yml)"));
+                        () -> log.warning(T.t("Stadt {0}: unbekannter Nachbar {1} (fehlt in bewohner.yml)", stadt.name(), n.id())));
             }
         }
 
@@ -1327,7 +1326,7 @@ public final class BewohnerService implements Runnable {
             besuch.seit = tick;
             Entity e = entity();
             if (e != null) e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
-            denken(e, "Hallo? Ich bin da!");
+            denken(e, T.t("Hallo? Ich bin da!"));
         }
 
         private void besuchen(Entity e) {
@@ -1340,7 +1339,7 @@ public final class BewohnerService implements Runnable {
                         besuchAbbrechen();
                     } else {
                         if (tick % 10 == 0) umschauen(e);
-                        if (tick % 400 == 200) denken(e, zufall.nextBoolean() ? "Ob noch jemand kommt?" : "Hübsch hier …");
+                        if (tick % 400 == 200) denken(e, zufall.nextBoolean() ? T.t("Ob noch jemand kommt?") : T.t("Hübsch hier …"));
                     }
                 }
                 case RUNDGANG -> rundgangSchritt(e);
@@ -1359,7 +1358,7 @@ public final class BewohnerService implements Runnable {
             besuch.phase = Besuch.Phase.RUNDGANG;
             besuch.halt = -1;
             besuch.bis = tick + 40;
-            denken(entity(), "Dann schau ich mich mal um!");
+            denken(entity(), T.t("Dann schau ich mich mal um!"));
         }
 
         private void rundgangSchritt(Entity e) {
@@ -1428,8 +1427,7 @@ public final class BewohnerService implements Runnable {
                 if (tick - besuch.seit > BESUCH_WARTEN) {
                     if (gast != null) {
                         urteilMerken(gast, urteil);
-                        gast.sendMessage(Component.text(b.name() + " war bei dir zu Besuch und gibt deinem Haus "
-                                + Stadtbericht.pfotenText(urteil.pfoten()) + ".", SANFT));
+                        gast.sendMessage(Component.text(T.t("{0} war bei dir zu Besuch und gibt deinem Haus {1}.", b.name(), Stadtbericht.pfotenText(urteil.pfoten())), SANFT));
                     }
                     besuchBeenden();
                 } else if (tick % 10 == 0) {
@@ -1460,8 +1458,7 @@ public final class BewohnerService implements Runnable {
             st.notiz(BESUCH_GAST, b.name());
             st.notiz(BESUCH_ANZAHL, Integer.toString(st.notizZahl(BESUCH_ANZAHL) + 1));
             if (pfoten > st.notizZahl(BESUCH_BESTE)) st.notiz(BESUCH_BESTE, Integer.toString(pfoten));
-            tagebuch.erlebt(gast, Erlebnis.BESUCH, b.name() + " war zu Besuch: " + pfoten
-                    + (pfoten == 1 ? " Pfote" : " Pfoten") + " für mein Haus.");
+            tagebuch.erlebt(gast, Erlebnis.BESUCH, T.t("{0} war zu Besuch: {1}{2} für mein Haus.", b.name(), pfoten, (pfoten == 1 ? T.t(" Pfote") : T.t(" Pfoten"))));
             gastgeber.nachBesuch(gast, leben.stadt, b, urteil);
         }
 
@@ -1472,7 +1469,7 @@ public final class BewohnerService implements Runnable {
             if (tuer.getWorld() != null) tuer.getWorld().playSound(tuer, org.bukkit.Sound.BLOCK_WOODEN_DOOR_CLOSE, 0.8f, 1f);
             yaw = 0f;
             setzen(staedte.hausTuer(leben.stadt));
-            denken(entity(), "Danke für die Einladung!");
+            denken(entity(), T.t("Danke für die Einladung!"));
             warten(60, 120);
         }
 
@@ -1483,7 +1480,7 @@ public final class BewohnerService implements Runnable {
             if (gast != null) {
                 geben.accept(gast, bs.karte);
                 staende.get(gast).notiz(BESUCH_TAG, null);
-                gast.sendActionBar(Component.text(b.name() + " ist wieder nach Hause gegangen. Die Karte bekommst du zurück.", SANFT));
+                gast.sendActionBar(Component.text(T.t("{0} ist wieder nach Hause gegangen. Die Karte bekommst du zurück.", b.name()), SANFT));
             }
             if (zustand == Zustand.BESUCH) {
                 besuchBeenden();
@@ -1554,9 +1551,9 @@ public final class BewohnerService implements Runnable {
             Stadt.Nachbar n = leben.stadt.nachbar(b.id()).orElse(null);
             String text;
             if (n != null && n.auszug() != null) {
-                text = zufall.nextBoolean() ? "Kisten packen …" : "Hab ich alles?";
+                text = zufall.nextBoolean() ? T.t("Kisten packen …") : T.t("Hab ich alles?");
             } else if (n != null && n.fragt() && zufall.nextBoolean()) {
-                text = "Ob ich weiterziehe …?";
+                text = T.t("Ob ich weiterziehe …?");
             } else {
                 text = b.charakter().gedanken().get(zufall.nextInt(b.charakter().gedanken().size()))
                         .replace("{spruch}", spruch(leben.stadt, b));

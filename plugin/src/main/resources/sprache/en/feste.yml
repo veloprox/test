@@ -1,0 +1,32 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English names of the festivals
+#  After changes: /paw reload
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for feste.yml, used when config.yml says sprache: "en".
+# Only names and texts live here. Everything else (dates and effects)
+# stays in feste.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+#   name   the festival's name
+#   text   what the title on screen says when it begins
+
+feste:
+  kirschbluetenfest:
+    name: "Cherry Blossom Festival"
+    text: "The cherry trees are blooming! For ten days, pink petals dance through the air."
+  gluehwuermchennacht:
+    name: "Firefly Night"
+    text: "Bring your fireflies to the old linden tree in Linden Lane and set them free!"
+  kuerbiswiegen:
+    name: "Pumpkin Weigh-In"
+    text: "Wilma is waiting with the big scale in Linden Lane. Who has the heaviest pumpkin?"
+  laternenfest:
+    name: "Lantern Festival"
+    text: "Tonight everyone carries lanterns and meets on the village square."
+  geschenketag:
+    name: "Winter Gift Day"
+    text: "Today is Gift Day! Take a look in your mailbox."
+  neujahr:
+    name: "New Year's Fireworks"
+    text: "Tonight we welcome the new year! There will be fireworks at midnight."

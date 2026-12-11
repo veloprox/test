@@ -1,5 +1,6 @@
 package dev.pfotenhain.spieler;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -353,7 +354,7 @@ public final class Spielstand {
 
     public YamlConfiguration toYaml() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(java.util.List.of("Spielstand von " + name + " (Pfotenhain)"));
+        y.options().setHeader(java.util.List.of(T.t("Spielstand von {0} (Pfotenhain)", name)));
         y.set("name", name);
         y.set("eicheln", eicheln);
         if (konto > 0) y.set("bank.konto", konto);

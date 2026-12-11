@@ -1,5 +1,6 @@
 package dev.pfotenhain.imkerei;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
@@ -198,7 +199,7 @@ public final class ImkereiService implements Runnable {
             ungespeichert = true;
             p.playSound(ort, Sound.BLOCK_BEEHIVE_SHEAR, SoundCategory.BLOCKS, 0.8f, 1.1f);
             p.playSound(ort, Sound.ITEM_BOTTLE_FILL, SoundCategory.BLOCKS, 0.6f, 0.9f);
-            beutel.toast(p, glaeser(n) + " " + sorte.anzeige() + " geerntet. Danke, ihr Bienen!");
+            beutel.toast(p, T.t("{0} {1} geerntet. Danke, ihr Bienen!", glaeser(n), sorte.anzeige()));
             return;
         }
         p.playSound(ort, Sound.BLOCK_BEEHIVE_WORK, SoundCategory.BLOCKS, 0.7f, 1f);
@@ -210,24 +211,23 @@ public final class ImkereiService implements Runnable {
         Season jetzt = jahreszeit(spieltag());
         String sorte = u.sorte().map(Honig.Sorte::anzeige).orElse(null);
         if (besitzer != null) {
-            return "Die Bienen von " + besitzer + (jetzt == Season.WINTER ? " halten Winterruhe."
-                    : sorte == null ? " suchen noch nach Blüten." : " sammeln hier " + sorte + ".");
+            return T.t("Die Bienen von {0}{1}", besitzer, (jetzt == Season.WINTER ? T.t(" halten Winterruhe.")
+                    : sorte == null ? T.t(" suchen noch nach Blüten.") : T.t(" sammeln hier {0}.", sorte)));
         }
-        if (jetzt == Season.WINTER) return "Winterruhe. Im Frühling summt es hier wieder.";
+        if (jetzt == Season.WINTER) return T.t("Winterruhe. Im Frühling summt es hier wieder.");
         if (sorte == null) {
-            return "Die Bienen finden kaum Blüten. Pflanz Blumen in die Nähe (" + Honig.REICHWEITE + " Blöcke).";
+            return T.t("Die Bienen finden kaum Blüten. Pflanz Blumen in die Nähe ({0} Blöcke).", Honig.REICHWEITE);
         }
         int blueten = u.anzahl();
-        String ringsum = u.sorte().orElseThrow() == Honig.Sorte.WALD ? "viel Laub ringsum"
-                : blueten == 1 ? "eine Blüte ringsum" : blueten + " Blüten ringsum";
+        String ringsum = u.sorte().orElseThrow() == Honig.Sorte.WALD ? T.t("viel Laub ringsum")
+                : blueten == 1 ? T.t("eine Blüte ringsum") : T.t("{0} Blüten ringsum", blueten);
         if (k.voll()) {
-            return "Der Kasten ist voll: " + glaeser(k.glaeser()) + " "
-                    + (k.sorte() != null ? k.sorte().anzeige() : sorte) + "!";
+            return T.t("Der Kasten ist voll: {0} {1}!", glaeser(k.glaeser()), (k.sorte() != null ? k.sorte().anzeige() : sorte));
         }
         if (k.sorte() == null && k.glaeser() == 0 && k.angefangen() == 0) {
-            return sorte + " · " + ringsum + " · morgen früh gibt es den ersten Honig.";
+            return T.t("{0} · {1} · morgen früh gibt es den ersten Honig.", sorte, ringsum);
         }
-        return sorte + " · " + ringsum + " · das nächste Glas ist zu " + (int) (k.angefangen() * 100) + " % voll.";
+        return T.t("{0} · {1} · das nächste Glas ist zu {2} % voll.", sorte, ringsum, (int) (k.angefangen() * 100));
     }
 
     private void einpacken(Player p, Stadt s, Einrichtung.Stueck st, Moebel m) {
@@ -236,7 +236,7 @@ public final class ImkereiService implements Runnable {
         if (k.glaeser() > 0) {
             Honig.Sorte sorte = k.sorte() != null ? k.sorte() : Honig.Sorte.WIESE;
             geben(p, items.create(sorte.id(), k.glaeser()));
-            beutel.toast(p, "Der Honig kommt mit: " + glaeser(k.glaeser()) + " " + sorte.anzeige() + ".");
+            beutel.toast(p, T.t("Der Honig kommt mit: {0} {1}.", glaeser(k.glaeser()), sorte.anzeige()));
         }
         String key = schluessel(s, st);
         kaesten.remove(key);
@@ -245,7 +245,7 @@ public final class ImkereiService implements Runnable {
     }
 
     private static String glaeser(int n) {
-        return n == 1 ? "1 Glas" : n + " Gläser";
+        return n == 1 ? T.t("1 Glas") : T.t("{0} Gläser", n);
     }
 
     private static void geben(Player p, ItemStack st) {
@@ -373,7 +373,7 @@ public final class ImkereiService implements Runnable {
                 if (b.woche().equals(s.notiz(WOCHE))) dialogs.redirect(p, "wilma.bestellung.schon");
             }
             case "liefern" -> liefern(p, b, s);
-            default -> log.warning("Dialog-Aktion imkerei: unbekannt: " + arg);
+            default -> log.warning(T.t("Dialog-Aktion imkerei: unbekannt: {0}", arg));
         }
     }
 
@@ -451,15 +451,15 @@ public final class ImkereiService implements Runnable {
                 }
             }
         }
-        if (kaputt > 0) log.warning(DATEI + ": " + kaputt + " kaputte Einträge übersprungen");
+        if (kaputt > 0) log.warning(T.t("{0}: {1} kaputte Einträge übersprungen", DATEI, kaputt));
     }
 
     public void speichern() {
         if (!ungespeichert) return;
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Bienenkästen in den Städten (Wilmas Imkerei). Wird vom Plugin geschrieben.",
-                "kaesten.<Stadt-Besitzer>.<Möbel-Nr>: Gläser, angefangenes Glas, Sorte, gesammelt bis vor Tag,",
-                "dazu die Blüten und Blätter ringsum bei der letzten Zählung."));
+        y.options().setHeader(List.of(T.t("Bienenkästen in den Städten (Wilmas Imkerei). Wird vom Plugin geschrieben."),
+                T.t("kaesten.<Stadt-Besitzer>.<Möbel-Nr>: Gläser, angefangenes Glas, Sorte, gesammelt bis vor Tag,"),
+                T.t("dazu die Blüten und Blätter ringsum bei der letzten Zählung.")));
         kaesten.forEach((k, kasten) -> {
             int t = k.indexOf('/');
             String p = "kaesten." + k.substring(0, t) + "." + k.substring(t + 1) + ".";
@@ -479,7 +479,7 @@ public final class ImkereiService implements Runnable {
             Files.move(tmp.toPath(), datei.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             ungespeichert = false;
         } catch (IOException e) {
-            log.severe("Konnte " + DATEI + " nicht speichern: " + e.getMessage());
+            log.severe(T.t("Konnte {0} nicht speichern: {1}", DATEI, e.getMessage()));
         }
     }
 

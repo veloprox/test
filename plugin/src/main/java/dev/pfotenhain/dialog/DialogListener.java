@@ -1,5 +1,6 @@
 package dev.pfotenhain.dialog;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.bewohner.BewohnerService;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.npc.NpcService;
@@ -63,7 +64,7 @@ public final class DialogListener implements Listener {
         }
         engine.greeting(p, npc.get()).ifPresentOrElse(
                 id -> engine.start(p, id, npc.get(), e.getRightClicked()),
-                () -> p.sendActionBar(net.kyori.adventure.text.Component.text(npc.get().name() + " summt fröhlich vor sich hin.")));
+                () -> p.sendActionBar(net.kyori.adventure.text.Component.text(T.t("{0} summt fröhlich vor sich hin.", npc.get().name()))));
     }
 
     @EventHandler

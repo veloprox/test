@@ -1,5 +1,6 @@
 package dev.pfotenhain.wirtschaft;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.klang.SoundCatalog;
 import dev.pfotenhain.spieler.SpielstandService;
 import net.kyori.adventure.sound.Sound;
@@ -34,7 +35,7 @@ public final class Geldbeutel {
         var s = staende.get(p);
         s.eicheln(s.eicheln() + n);
         klang(p, "ui.muenze");
-        toast(p, (n > 0 ? "+" : "−") + Eicheln.text(Math.abs(n)) + "  ·  " + Eicheln.text(s.eicheln()) + " im Beutel");
+        toast(p, T.t("{0}  ·  {1} im Beutel", ((n > 0 ? "+" : "−") + Eicheln.text(Math.abs(n))), Eicheln.text(s.eicheln())));
     }
 
     /** Zieht Eicheln ab, wenn genug da sind. */
@@ -46,7 +47,7 @@ public final class Geldbeutel {
         }
         s.eicheln(s.eicheln() - n);
         klang(p, "ui.kaufen");
-        toast(p, "−" + Eicheln.text(n) + "  ·  " + Eicheln.text(s.eicheln()) + " im Beutel");
+        toast(p, T.t("−{0}  ·  {1} im Beutel", Eicheln.text(n), Eicheln.text(s.eicheln())));
         return true;
     }
 

@@ -1,5 +1,6 @@
 package dev.pfotenhain.gasse;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.stadt.StadtBiome;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -42,7 +43,7 @@ public final class LindengasseGenerator extends ChunkGenerator {
             try {
                 bloecke.put(id, Bukkit.createBlockData(id));
             } catch (IllegalArgumentException e) {
-                log.warning("Lindengasse: unbekannter Block " + id + " – wird als Luft gesetzt");
+                log.warning(T.t("Lindengasse: unbekannter Block {0} – wird als Luft gesetzt", id));
                 bloecke.put(id, Material.AIR.createBlockData());
             }
         }
@@ -55,7 +56,7 @@ public final class LindengasseGenerator extends ChunkGenerator {
     BlockData block(String id) {
         BlockData b = bloecke.get(id);
         if (b == null) {
-            log.warning("Lindengasse: Block " + id + " fehlt in LindengasseLayout.alleBloecke()");
+            log.warning(T.t("Lindengasse: Block {0} fehlt in LindengasseLayout.alleBloecke()", id));
             return Material.AIR.createBlockData();
         }
         return b;

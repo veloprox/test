@@ -1,5 +1,6 @@
 package dev.pfotenhain.wettbewerb;
 
+import dev.pfotenhain.sprache.Formate;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -111,7 +112,7 @@ public final class Riesenkuerbis {
 
     /** "312,5 kg" */
     public static String kg(double kg) {
-        return String.format(Locale.GERMAN, "%,.1f kg", Math.floor(kg * 10) / 10);
+        return Formate.zahl(Math.floor(kg * 10) / 10, 1) + " kg";
     }
 
     /** Wie viele Kürbiskuchen Wilma nach dem Wiegen aus dem Kürbis backt (1 bis 16). */

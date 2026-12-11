@@ -1,0 +1,167 @@
+# Rowan, deer and wandering bard. Calm, poetic, collects stories and turns them into songs.
+# On Saturday nights he plays by the campfire (greetings rowan.gruss.samstag.abend and .nacht).
+# Tip: a place with "musik: lagerfeuer" and "wochentag: samstag" in config.yml makes the campfire
+# audible for everyone nearby. Rowan's songs here play once in full for the listener.
+
+rowan.kennenlernen:
+  sprecher: rowan
+  seiten:
+    - "Ah … a new face. Welcome, traveler. I'm Rowan. I collect stories and turn them into songs."
+    - "Every Saturday night I play by the campfire. Bring a blanket. And your stories. {note}"
+    - text: "Would you like to hear something now?"
+      auswahl:
+        - text: "Yes, please!"
+          weiter: rowan.lied.klein
+        - text: "See you Saturday!"
+          weiter: rowan.tschuess
+
+rowan.lied.klein:
+  sprecher: rowan
+  seiten:
+    - text: "Then listen closely. It isn't finished yet … but the most beautiful songs never are. {note}"
+      aktion: ["musik:titel"]
+    - "When it's over, the town simply keeps on playing. It's the best musician of us all."
+
+rowan.gruss:
+  sprecher: rowan
+  seiten:
+    - "{gruss}, {spieler}. I'm just tuning my lute. It sounds a little dreamy today."
+  danach: rowan.fragen
+
+rowan.gruss.2:
+  sprecher: rowan
+  seiten:
+    - "Do you hear that? The wind is humming in a minor key today. I'll turn it into a song tonight."
+  danach: rowan.fragen
+
+rowan.gruss.3:
+  sprecher: rowan
+  seiten:
+    - "Do you know why I have antlers? … To hang my hat on. But I don't even have a hat. It remains a mystery."
+  danach: rowan.fragen
+
+rowan.gruss.morgen:
+  sprecher: rowan
+  seiten:
+    - "{gruss}. I got up early to listen to the birds. They gave me two new bars of music."
+  danach: rowan.fragen
+
+rowan.gruss.abend:
+  sprecher: rowan
+  seiten:
+    - "Evening is the best time for music. Everything gets quieter. Except our hearts. {note}"
+  danach: rowan.fragen
+
+rowan.gruss.nacht:
+  sprecher: rowan
+  seiten:
+    - "The stars are so clear tonight … Every constellation is a melody. You just have to know how to read it. {stern}"
+  danach: rowan.fragen
+
+rowan.gruss.regen:
+  sprecher: rowan
+  seiten:
+    - "Rain is the oldest song in the world. Listen: drip … drip, drip … drip. What a rhythm. {regen}"
+  danach: rowan.fragen
+
+rowan.gruss.winter:
+  sprecher: rowan
+  seiten:
+    - "In winter everything sounds different. The snow swallows the notes and gives back only the loveliest. {schnee}"
+  danach: rowan.fragen
+
+rowan.fragen:
+  sprecher: rowan
+  seiten:
+    - text: "What brings you to me?"
+      auswahl:
+        - text: "Play something!"
+          weiter: rowan.konzert
+        - text: "Tell me a story."
+          weiter: [rowan.geschichte.1, rowan.geschichte.2, rowan.geschichte.3]
+        - text: "Just saying hi."
+          weiter: rowan.tschuess
+
+# ---- Saturday night at the campfire --------------------------------------------------------------
+
+rowan.gruss.samstag.abend:
+  sprecher: rowan
+  seiten:
+    - "Welcome to the campfire, {spieler}! Have a seat, the wood is warm and the night is young. {note}"
+  danach: rowan.konzert
+
+rowan.gruss.samstag.nacht:
+  sprecher: rowan
+  seiten:
+    - "Ah, a night owl! The fire is still burning. It's never too late for a song. {mond}"
+  danach: rowan.konzert
+
+rowan.gruss.geburtstag:
+  sprecher: rowan
+  seiten:
+    - "{spieler}, today is your day. I wrote you a little song. It only has four lines, but every one of them means it. {note}"
+  danach: rowan.fragen
+
+rowan.gruss.fest.laternenfest:
+  sprecher: rowan
+  seiten:
+    - "Lantern Festival. So many little lights wandering through the dusk. That will become a song, for sure. {note}"
+  danach: rowan.fragen
+
+rowan.gruss.fest.geschenketag:
+  sprecher: rowan
+  seiten:
+    - "Happy Gift Day. Today I'm giving away stories. They fit in any pocket and never break."
+  danach: rowan.fragen
+
+rowan.gruss.fest.neujahr:
+  sprecher: rowan
+  seiten:
+    - "I love the night between two years the most. The old one may leave, and the new one is still very quiet. {mond}"
+  danach: rowan.fragen
+
+rowan.konzert:
+  sprecher: rowan
+  seiten:
+    - text: "What would you like to hear?"
+      auswahl:
+        - text: "A campfire song"
+          weiter: rowan.konzert.los
+          aktion: ["musik:lagerfeuer"]
+        - text: "Something dreamy"
+          weiter: rowan.konzert.los
+          aktion: ["musik:wolkeninsel"]
+        - text: "A rain song"
+          weiter: rowan.konzert.los
+          aktion: ["musik:regen_nacht"]
+        - text: "Let's talk instead."
+          weiter: [rowan.geschichte.1, rowan.geschichte.2, rowan.geschichte.3]
+
+rowan.konzert.los:
+  sprecher: rowan
+  seiten:
+    - "Lean back, close your eyes … and listen to the fire. It always sings along. {note}"
+    - "When the song is over, the town takes over again. It knows the melody of the hour better than I do."
+
+rowan.geschichte.1:
+  sprecher: rowan
+  seiten:
+    - "Once upon a time there was a little star that was afraid of the dark. Every night it shone a little brighter."
+    - "Until it realized: it was the very light it had been looking for. … The end. I'm still working on the melody."
+
+rowan.geschichte.2:
+  sprecher: rowan
+  seiten:
+    - "Juniper once told me that every tree hums a song. Very slowly. One note per year."
+    - "I've been waiting three years now for the old oak's fourth note. I think it's going to be catchy."
+
+rowan.geschichte.3:
+  sprecher: rowan
+  seiten:
+    - "Long ago there was nothing here but a meadow and a river. Then the first paw came along and built a bench."
+    - "Just one bench, to watch the sunset. And that's how {stadt} began. With a cozy spot. {pfote}"
+
+rowan.tschuess:
+  sprecher: rowan
+  seiten:
+    - "{abschied}, {spieler}. May your path be as gentle as a song at dusk."

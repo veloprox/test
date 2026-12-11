@@ -1,0 +1,501 @@
+# Mira, fennec fox at town hall. Cheerful, overeager and always losing files.
+#
+# How a character finds their greeting (example: dialog: mira.gruss):
+#   1. very first conversation:        erstes-treffen from npcs.yml
+#   2. fixed dates (take priority):    mira.gruss.<weekday>.<time of day>, then mira.gruss.<weekday>
+#   3. otherwise random, weighted:     mira.gruss.regen/.schnee/.kirschbluete (x3), .morgen/.tag/.abend/.nacht (x2),
+#                                      .fruehling/.sommer/.herbst/.winter (x1), mira.gruss (x1)
+#      Each variant may have numbers (mira.gruss.tag.2, .3, ...). The same one never comes twice in a row.
+#
+# Placeholders: {spieler} {stadt} {npc} {gruss} {abschied} {uhrzeit} {wochentag} {datum} {jahreszeit}
+#               {wetter} {vorhersage} {steuerung} {eicheln} (wallet) {meine_stadt} (own town)
+# Icons:        {eichel} {pfote} {herz} {stern} {note} {sonne} {wolke} {regen} {schnee} {blatt} {blume}
+#               {fisch} {kaefer} {muschel} {geschenk} {brief} {haus} {mond} {stempel} {uhr}
+# Actions:      jingle:<name>  klang:<id>  musik:<track> (once)  musik:<track> dauerhaft  musik:auto
+#               flag:<name>  flag:-<name>  nachricht:<text>  befehl:<command with {spieler}>  ende
+#               laden:kaufen <shop>  laden:verkaufen  museum:spenden|bestimmen|stand|sammlung
+#               stadt:gruenden|heim|dorf|reise  stadt:pruefen (jumps to mira.stadt.keine/.da/.aus)
+#               stadt:angebot (to mira.stadt.angebot if you don't have a town yet)
+#               stadt:bericht (to mira.bericht.1 to .5, sets {pfoten} {baeume} {blumen} {treibgut} {bauwerke})
+#               stadt:tipp (to mira.bericht.tipp.<category>)  stadt:mappe|charta|projekte (opens the town folder)
+#               item:<id> [amount]  eicheln:<amount>
+# weiter/danach may be lists; then the dialog continues randomly with one of them.
+
+# ---- Welcome (starts when you first enter the town) ----------------------------------------------
+
+mira.willkommen:
+  sprecher: mira
+  seiten:
+    - text: "Oh! Oh, hello! You must be {spieler}! A very warm welcome to {stadt}! {pfote}"
+      aktion: ["flag:willkommen", "jingle:willkommen"]
+    - "I'm Mira! I take care of everything that comes up at town hall. And the files. So, so many files."
+    - "I had your registration in my paw just a second ago … Hm. Under the teacup? No … In my tail? Not there either."
+    - text: "Oh, never mind, I'll just sign you up again! So tell me, how do you like {stadt} so far?"
+      auswahl:
+        - text: "It's lovely here!"
+          weiter: mira.willkommen.schoen
+        - text: "Pretty quiet."
+          weiter: mira.willkommen.ruhig
+        - text: "Where am I?!"
+          weiter: mira.willkommen.wo
+
+mira.willkommen.schoen:
+  sprecher: mira
+  seiten:
+    - "Oh, that makes me so happy! {herz} I watered the flowers specially today. And the lanterns. By accident."
+  danach: mira.willkommen.tipps
+
+mira.willkommen.ruhig:
+  sprecher: mira
+  seiten:
+    - "Quiet? Just wait until Rowan plays by the campfire on Saturday night! Then things really get going. Well … cozily going."
+  danach: mira.willkommen.tipps
+
+mira.willkommen.wo:
+  sprecher: mira
+  seiten:
+    - "In {stadt}! The coziest place between the river and the sea! Don't worry, nobody has ever gotten lost here. Except me. Twice."
+  danach: mira.willkommen.tipps
+
+mira.willkommen.tipps:
+  sprecher: mira
+  seiten:
+    - "The clock here ticks just like the one at your home. In the morning the birds sing, and at night the crickets chirp."
+    - "Every hour on the hour, the town plays a new song {note} Listen closely, each one sounds a little different!"
+    - "Oh right, and when we talk: {steuerung}"
+    - "With /paw time you can check the time and the weather. With /paw music you can turn the music on or off."
+  aktion: stadt:angebot
+  danach: mira.fragen
+
+# ---- Town hall questions -------------------------------------------------------------------------
+
+mira.fragen:
+  sprecher: mira
+  seiten:
+    - text: "What can I do for you?"
+      auswahl:
+        - text: "Who lives here?"
+          weiter: mira.bewohner
+        - text: "What can I do?"
+          weiter: mira.machen
+        - text: "My own town"
+          aktion: stadt:pruefen
+          weiter: mira.stadt.keine
+        - text: "Nothing, bye!"
+          weiter: mira.tschuess
+
+mira.fragen.noch:
+  sprecher: mira
+  seiten:
+    - text: "Anything else I can help with?"
+      auswahl:
+        - text: "Tell me something!"
+          weiter: [mira.geplauder.1, mira.geplauder.2, mira.geplauder.3, mira.geplauder.4, mira.geplauder.5]
+        - text: "Who lives here?"
+          weiter: mira.bewohner
+        - text: "How's the weather?"
+          weiter: mira.wetter
+        - text: "No, thanks!"
+          weiter: mira.tschuess
+
+mira.bewohner:
+  sprecher: mira
+  seiten:
+    - "Kiko and Momo run the shop. Otto delivers the mail, when he hasn't just found something shiny."
+    - "Juniper looks after the garden shop. She talks very slowly, but her tomatoes are the best in the world!"
+    - "Dr. Tamsin runs the museum. She's delighted by every fish and every fossil. By beetles … well. She tries her best."
+    - "And Rowan plays by the campfire on Saturday nights. You really have to listen sometime! {note}"
+  danach: mira.fragen.noch
+
+mira.machen:
+  sprecher: mira
+  seiten:
+    - "Oh, so many things! Build yourself a cozy home, plant flowers {blume} or do a little fishing in the river {fisch}"
+    - "Or just get to know everyone! Everybody here loves visitors. Especially when they bring cookies."
+    - "Kiko sells tools and furniture, and he buys whatever you catch. Juniper has flowers and saplings. All for a few {eichel}!"
+    - "And Dr. Tamsin is looking for exhibits for the museum. Otto brings the mail, and the timetable takes you to Linden Lane. There's so much more there!"
+    - "And if anything ever bothers you: with /paw report you can let the team know. Only the team sees it, promise."
+  danach: mira.fragen.noch
+
+mira.wetter:
+  sprecher: mira
+  seiten:
+    - "It's {uhrzeit}, and outside it's {wetter}. {vorhersage}"
+  danach: mira.fragen.noch
+
+mira.geplauder.1:
+  sprecher: mira
+  seiten:
+    - "Did you know Otto knows every button in town? He counted them all. And then collected them."
+  danach: mira.fragen.noch
+
+mira.geplauder.2:
+  sprecher: mira
+  seiten:
+    - "Momo sorts the shelves in the shop by color. The tool shelf is now … very blue. Kiko has been looking for his hammer for days."
+  danach: mira.fragen.noch
+
+mira.geplauder.3:
+  sprecher: mira
+  seiten:
+    - "Juniper once explained to me how to plant roses. I don't think she's quite finished yet. That was in spring."
+  danach: mira.fragen.noch
+
+mira.geplauder.4:
+  sprecher: mira
+  seiten:
+    - "Rowan wrote a song about the moon. It's so beautiful that even the crickets went quiet for a moment. {mond}"
+  danach: mira.fragen.noch
+
+mira.geplauder.5:
+  sprecher: mira
+  seiten:
+    - "Do you know why fennec foxes have such big ears? So we can hear where the files fell! … Sadly, it never works."
+  danach: mira.fragen.noch
+
+mira.tschuess:
+  sprecher: mira
+  seiten:
+    - "{abschied}, {spieler}! And if you find a file that smells of peppermint tea: that one's mine! {herz}"
+
+# ---- Your own town -------------------------------------------------------------------------------
+
+mira.stadt.angebot:
+  sprecher: mira
+  seiten:
+    - text: "And the very best part: everyone here gets their own town! With a river, a beach and a cozy little house. Shall I sign you up?"
+      auswahl:
+        - text: "Yes, please!"
+          weiter: mira.stadt.gruenden
+        - text: "Look around first."
+          weiter: mira.stadt.spaeter
+
+mira.stadt.keine:
+  sprecher: mira
+  seiten:
+    - "A town of your own! With a river, waterfalls, a beach and a cozy little house. Everyone here gets their own little patch of land."
+    - text: "You just need to sign. Shall I sign you up?"
+      auswahl:
+        - text: "Yes, please!"
+          weiter: mira.stadt.gruenden
+        - text: "Not yet."
+          weiter: mira.stadt.spaeter
+
+mira.stadt.gruenden:
+  sprecher: mira
+  seiten:
+    - "Wonderful! I have the form right here … somewhere … Ah! Under my tail. As always. {stempel}"
+    - "Signed, stamped, registered! The train will take you there in a moment. Have a good trip, {spieler}! {stern}"
+  aktion: stadt:gruenden
+
+mira.stadt.spaeter:
+  sprecher: mira
+  seiten:
+    - "No problem! Take your time and look around first. When you're ready, just come see me. I always have the form with me. Mostly."
+  danach: mira.fragen.noch
+
+mira.stadt.aus:
+  sprecher: mira
+  seiten:
+    - "Towns of your own? Oh, I'm afraid town hall isn't handing out any land right now. But here in {stadt} there's room for everyone! {herz}"
+  danach: mira.fragen.noch
+
+mira.stadt.da:
+  sprecher: mira
+  seiten:
+    - text: "How is {meine_stadt} doing? I've heard it's beautiful there! What would you like to know?"
+      auswahl:
+        - text: "Take me home!"
+          aktion: stadt:heim
+          weiter: mira.stadt.reise
+        - text: "How's my town?"
+          aktion: stadt:bericht
+          weiter: mira.bericht.zaehlen
+        - text: "Town charter"
+          weiter: mira.charta
+        - text: "More …"
+          weiter: mira.stadt.mehr
+
+mira.stadt.mehr:
+  sprecher: mira
+  seiten:
+    - text: "Sure! What's it about?"
+      auswahl:
+        - text: "Build projects"
+          weiter: mira.stadt.projekte
+        - text: "How do I travel?"
+          weiter: mira.stadt.besuchen
+        - text: "Town tips"
+          weiter: mira.stadt.tipps
+        - text: "Nothing, thanks."
+          weiter: mira.fragen.noch
+
+mira.stadt.projekte:
+  sprecher: mira
+  seiten:
+    - "Your town board stands on the town square. It holds the town folder with everything about the town: report, charter and build projects. {stempel}"
+    - "Pick a structure there: a bench, a lantern, a fountain or even a bridge. Bruno gives you a project sign to mark out the building site."
+    - "Everyone chips in acorns at the donation box, your friends and guests too. Once it's paid for, Bruno builds overnight, and in the morning it's there! {stern}"
+    - text: "Shall I show you the build projects right away?"
+      auswahl:
+        - text: "Yes, show me!"
+          aktion: stadt:projekte
+        - text: "Later."
+          weiter: mira.fragen.noch
+
+mira.charta:
+  sprecher: mira
+  seiten:
+    - "The town charter! My favorite form. Every town has exactly one rule, and the founder picks it. That's you! {stempel}"
+    - "You can choose more dirt mounds, quicker fish, more friendship from chatting, cheaper structures, or flowers that sow themselves. {blume}"
+    - text: "I stamp the file overnight, so the new rule starts tomorrow. You can change it once a day. Want to take a look?"
+      auswahl:
+        - text: "Yes, show me!"
+          aktion: stadt:charta
+        - text: "Later."
+          weiter: mira.fragen.noch
+
+# ---- Town report (action stadt:bericht, placeholders {pfoten} {baeume} {blumen} {treibgut} {bauwerke}) --
+
+mira.bericht.zaehlen:
+  sprecher: mira
+  seiten:
+    - "The town report? Oh, I haven't been to yours to count yet! I stop by every morning when someone is in {meine_stadt}."
+    - "Then I count trees and flowers and look for flotsam and new structures. Just ask me again afterwards! {stempel}"
+  danach: mira.fragen.noch
+
+mira.bericht.1:
+  sprecher: mira
+  seiten:
+    - "My report on {meine_stadt}: one paw out of five. {pfote} Plenty of room to grow! But every town starts small."
+    - "I counted {baeume} trees, {blumen} flowers and {bauwerke} structures. Flotsam left lying around: {treibgut}."
+  aktion: stadt:tipp
+  danach: mira.fragen.noch
+
+mira.bericht.2:
+  sprecher: mira
+  seiten:
+    - "My report on {meine_stadt}: two paws out of five. {pfote} Getting there! A few flowers here, a little bench there, and everything looks quite different."
+    - "I counted {baeume} trees, {blumen} flowers and {bauwerke} structures. Flotsam left lying around: {treibgut}."
+  aktion: stadt:tipp
+  danach: mira.fragen.noch
+
+mira.bericht.3:
+  sprecher: mira
+  seiten:
+    - "My report on {meine_stadt}: three paws out of five! {pfote} A really nice town. The kind where you love to have a cup of tea."
+    - "I counted {baeume} trees, {blumen} flowers and {bauwerke} structures. Flotsam left lying around: {treibgut}."
+  aktion: stadt:tipp
+  danach: mira.fragen.noch
+
+mira.bericht.4:
+  sprecher: mira
+  seiten:
+    - "My report on {meine_stadt}: four paws out of five! {stern} I was so happy I stamped it twice. And once by accident."
+    - "I counted {baeume} trees, {blumen} flowers and {bauwerke} structures. Flotsam left lying around: {treibgut}."
+  aktion: stadt:tipp
+  danach: mira.fragen.noch
+
+mira.bericht.5:
+  sprecher: mira
+  seiten:
+    - "My report on {meine_stadt}: five paws out of five! {stern} The most beautiful town far and wide! I'll hang the report up at town hall. If I can find it again."
+    - "I counted {baeume} trees, {blumen} flowers and {bauwerke} structures. Flotsam left lying around: {treibgut}."
+    - "By the way, Bruno has a very special blueprint for you: the Paw Monument. Take a look in the town folder! {pfote}"
+  danach: mira.fragen.noch
+
+mira.bericht.tipp.baeume:
+  sprecher: mira
+  seiten:
+    - "My tip: plant a few trees! Saplings count too. A little grove behind the house, and the birds will move right in. {blatt}"
+  danach: mira.fragen.noch
+
+mira.bericht.tipp.blumen:
+  sprecher: mira
+  seiten:
+    - "My tip: more flowers! Colorful flowerbeds make every town cheerful. And with the \"Wildflowers\" charter they even sow themselves. {blume}"
+  danach: mira.fragen.noch
+
+mira.bericht.tipp.ordnung:
+  sprecher: mira
+  seiten:
+    - "My tip: collect the flotsam! The river and the sea wash something up on the beach and the banks every day. One click, and it's gone. {muschel}"
+  danach: mira.fragen.noch
+
+mira.bericht.tipp.bauwerke:
+  sprecher: mira
+  seiten:
+    - "My tip: build something nice! At the town board on the square you can mark out build projects, and everyone can donate to them. {haus}"
+  danach: mira.fragen.noch
+
+mira.stadt.reise:
+  sprecher: mira
+  seiten:
+    - "Have a good trip, {spieler}! Say hi to {meine_stadt} for me! {stern}"
+
+mira.stadt.besuchen:
+  sprecher: mira
+  seiten:
+    - "Every town's station has a bell. Ring it, and the train takes you wherever you like: home, to us in the village, or to friends."
+    - text: "You can visit anyone who has opened their town gate for you. Shall I show you the timetable?"
+      auswahl:
+        - text: "Yes, show me!"
+          aktion: stadt:reise
+        - text: "No, thanks."
+          weiter: mira.fragen.noch
+
+mira.stadt.tipps:
+  sprecher: mira
+  seiten:
+    - "Your town belongs to you! Only you and your friends can build there. Add them with /paw town friend and their name."
+    - "With /paw town gate open, friends or closed you decide who may visit you. And with /paw town name you give it a new name."
+    - "Every day, little dirt mounds pop up in new places. Dig them up with a shovel! Dr. Tamsin at the museum will tell you what's inside. {stern}"
+    - "With /paw home you can go home anytime, and with /paw village you come back to us."
+  danach: mira.fragen.noch
+
+# Starts after founding, in the new town ({meine_stadt}, {startgeld} from staedte.umzugsgeschenk)
+mira.stadt.gegruendet:
+  sprecher: mira
+  seiten:
+    - text: "Psst! It's me, Mira! I secretly rode along to show you everything. Welcome to {meine_stadt}! {pfote}"
+      aktion: jingle:willkommen
+    - "I came up with the name myself. If you don't like it, just type /paw town name followed by a new one."
+    - "This is your house! Inside you'll find a bed, a workbench and a chest with a little housewarming gift from all of us. {geschenk}"
+    - "With that you can go fishing, catch bugs and dig right away. And I put {startgeld} {eichel} of starting money in your wallet!"
+    - "Up north, on top of the hill, is your station. Ring the bell there when you want to travel: to us in the village or to friends."
+    - "Only you and your friends can build here. Add them with /paw town friend and their name."
+    - "And keep your eyes open: every day, little dirt mounds pop up in new places. Dig them up and bring your finds to Dr. Tamsin at the museum! {stern}"
+    - text: "Well, I'll take the next train back, the files are waiting. Have fun in {meine_stadt}, {spieler}! {herz}"
+      aktion: stadt:nachbarn
+
+# Only if neighbors had already moved in when the town was founded (action stadt:nachbarn)
+mira.stadt.nachbarn:
+  sprecher: mira
+  seiten:
+    - "Oh, I almost forgot! Folks are already busy moving onto the fenced plots: {neue_nachbarn}! {haus}"
+    - "Go ahead and say hello! With every chat, every gift and every little favor, you'll become better friends. {herz}"
+    - "And every few days someone new arrives, until every plot is taken. It'll never get boring here!"
+    - "Right, off I go! I'll take the next train back, the files are waiting. Have fun in {meine_stadt}, {spieler}! {herz}"
+
+# ---- Greetings -----------------------------------------------------------------------------------
+
+mira.gruss:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! Great to see you! {pfote}"
+  danach: mira.fragen
+
+mira.gruss.2:
+  sprecher: mira
+  seiten:
+    - "Oh, {spieler}! Good thing you're here! I was looking for you. I think. Or for the file with your name on it."
+  danach: mira.fragen
+
+mira.gruss.morgen:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! I've been up since five. Three cups of tea, zero files found. Great start!"
+  danach: mira.fragen
+
+mira.gruss.morgen.2:
+  sprecher: mira
+  seiten:
+    - "The early bird catches the worm, they say. Today I've mostly caught cookie crumbs. Shh, don't tell anyone!"
+  danach: mira.fragen
+
+mira.gruss.montag.morgen:
+  sprecher: mira
+  seiten:
+    - "Monday morning! The very best day to start new files. And to finally find the old ones!"
+  danach: mira.fragen
+
+mira.gruss.tag:
+  sprecher: mira
+  seiten:
+    - "Hi {spieler}! Town hall is sooo busy today. Well, not really. But it feels like it!"
+  danach: mira.fragen
+
+mira.gruss.abend:
+  sprecher: mira
+  seiten:
+    - "{gruss}, {spieler}! The lanterns are about to come on. I love this time of day, everything glows so golden."
+  danach: mira.fragen
+
+mira.gruss.nacht:
+  sprecher: mira
+  seiten:
+    - "Eek! {spieler}! You scared me! I was just looking for a file real quick. For three hours. Real quick."
+  danach: mira.fragen
+
+mira.gruss.nacht.2:
+  sprecher: mira
+  seiten:
+    - "*yawn* Oh … {gruss}, {spieler}. I'm not tired at all. I'm just closing my eyes for a second …"
+    - "… Hm? Oh, yes! I'm awake! Wide awake! {mond}"
+  danach: mira.fragen
+
+mira.gruss.regen:
+  sprecher: mira
+  seiten:
+    - "What rainy weather! {regen} Perfect for drinking tea indoors and … um … sorting files. Of course."
+  danach: mira.fragen
+
+mira.gruss.schnee:
+  sprecher: mira
+  seiten:
+    - "Snow! {schnee} Have you built a snow fox yet? Mine looks like a potato with ears."
+  danach: mira.fragen
+
+mira.gruss.fruehling:
+  sprecher: mira
+  seiten:
+    - "Spring! Everything's blooming, everything's buzzing! I've already sneezed three times today. Achoo! {blume}"
+  danach: mira.fragen
+
+mira.gruss.sommer:
+  sprecher: mira
+  seiten:
+    - "Summer at last! As a desert fox, I feel like I'm on vacation. Just with more files. {sonne}"
+  danach: mira.fragen
+
+mira.gruss.herbst:
+  sprecher: mira
+  seiten:
+    - "Have you seen the colorful leaves? {blatt} I put one in a file. Now the file is gone. And the leaf too."
+  danach: mira.fragen
+
+mira.gruss.winter:
+  sprecher: mira
+  seiten:
+    - "Brr! As a desert fox, I'm really not made for winter. My ears are two icicles! {schnee}"
+  danach: mira.fragen
+
+mira.gruss.kirschbluete:
+  sprecher: mira
+  seiten:
+    - "The cherry trees are blooming! {blume} {stadt} is only this pink for a few days a year. I took twelve photos. All blurry."
+  danach: mira.fragen
+
+mira.gruss.geburtstag:
+  sprecher: mira
+  seiten:
+    - "{spieler}! Happy birthday! I wrote it in my calendar specially. And today I even found the calendar again! {geschenk}"
+  danach: mira.fragen
+
+mira.gruss.fest.laternenfest:
+  sprecher: mira
+  seiten:
+    - "Lantern Festival! Tonight everyone meets on the square. My lantern has been lit since noon. Just to be safe! {stern}"
+  danach: mira.fragen
+
+mira.gruss.fest.geschenketag:
+  sprecher: mira
+  seiten:
+    - "Happy Gift Day, {spieler}! Have you checked your mailbox yet? I'm not telling. But it might be cookies. {geschenk}"
+  danach: mira.fragen
+
+mira.gruss.fest.neujahr:
+  sprecher: mira
+  seiten:
+    - "New Year's Eve! I set three alarm clocks so I won't miss the fireworks. I can't find two of them right now. {stern}"
+  danach: mira.fragen

@@ -1,5 +1,6 @@
 package dev.pfotenhain.haus;
 
+import dev.pfotenhain.sprache.T;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -11,14 +12,14 @@ import java.util.Set;
  */
 public enum Hausstufe {
 
-    HAEUSCHEN("Häuschen", "ein gemütliches Zimmer (7 × 7)", 0),
-    HAUS("Haus", "ein größeres Zimmer (9 × 9)", 25_000),
-    GROSSES_HAUS("Großes Haus", "ein großes Zimmer (11 × 11) und Hecken vor dem Haus", 60_000),
-    DACHBODEN("Haus mit Dachboden", "einen Dachboden über dem großen Zimmer, mit Leiter und Luke", 120_000),
-    HINTERZIMMER("Haus mit Hinterzimmer", "ein Zimmer hinter dem großen Zimmer und ein Vordach", 200_000),
-    WESTZIMMER("Haus mit Westzimmer", "ein Zimmer links vom großen Zimmer und Blumenkästen", 300_000),
-    OSTZIMMER("Haus mit Ostzimmer", "ein Zimmer rechts vom großen Zimmer und Fensterläden", 420_000),
-    KELLER("Haus mit Keller", "einen Keller unter dem großen Zimmer und einen Blitzableiter", 560_000);
+    HAEUSCHEN(T.k("Häuschen"), T.k("ein gemütliches Zimmer (7 × 7)"), 0),
+    HAUS(T.k("Haus"), T.k("ein größeres Zimmer (9 × 9)"), 25_000),
+    GROSSES_HAUS(T.k("Großes Haus"), T.k("ein großes Zimmer (11 × 11) und Hecken vor dem Haus"), 60_000),
+    DACHBODEN(T.k("Haus mit Dachboden"), T.k("einen Dachboden über dem großen Zimmer, mit Leiter und Luke"), 120_000),
+    HINTERZIMMER(T.k("Haus mit Hinterzimmer"), T.k("ein Zimmer hinter dem großen Zimmer und ein Vordach"), 200_000),
+    WESTZIMMER(T.k("Haus mit Westzimmer"), T.k("ein Zimmer links vom großen Zimmer und Blumenkästen"), 300_000),
+    OSTZIMMER(T.k("Haus mit Ostzimmer"), T.k("ein Zimmer rechts vom großen Zimmer und Fensterläden"), 420_000),
+    KELLER(T.k("Haus mit Keller"), T.k("einen Keller unter dem großen Zimmer und einen Blitzableiter"), 560_000);
 
     private final String name;
     private final String neu;
@@ -36,12 +37,12 @@ public enum Hausstufe {
 
     /** "Großes Haus" */
     public String anzeigename() {
-        return name;
+        return T.t(name);
     }
 
     /** Was mit dieser Stufe dazukommt, z. B. "einen Keller unter dem großen Zimmer". */
     public String neu() {
-        return neu;
+        return T.t(neu);
     }
 
     /** Preis laut Plan (config.yml haus.preise kann ihn ändern). */

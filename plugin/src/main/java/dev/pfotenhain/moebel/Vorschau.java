@@ -1,5 +1,6 @@
 package dev.pfotenhain.moebel;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.plattform.Platform;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -75,7 +76,7 @@ final class Vorschau {
         if (takt >= g.stillBis && (neu || takt - g.hinweis >= 40)) {
             g.hinweis = takt;
             p.sendActionBar(ok
-                    ? Component.text("✿ Rechtsklick: " + ziel.moebel().name() + " aufstellen", OK)
+                    ? Component.text(T.t("✿ Rechtsklick: {0} aufstellen", ziel.moebel().name()), OK)
                     : Component.text("✿ " + ziel.ergebnis().text(), NEIN));
         }
         g.ergebnis = ziel.ergebnis();

@@ -1,5 +1,6 @@
 package dev.pfotenhain.cafe;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.zeit.Season;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -65,29 +66,29 @@ public final class Karte {
         Map<String, Getraenk> out = new LinkedHashMap<>();
         ConfigurationSection g = y.getConfigurationSection("getraenke");
         if (g == null) {
-            probleme.add("cafe.yml: Abschnitt getraenke fehlt");
+            probleme.add(T.t("cafe.yml: Abschnitt getraenke fehlt"));
             return new Karte(out, stempel, stamm);
         }
         for (String id : g.getKeys(false)) {
             ConfigurationSection s = g.getConfigurationSection(id);
             if (s == null) continue;
             if (!istGetraenk.test(id)) {
-                probleme.add("cafe.yml: " + id + " steht nicht in items.yml unter getraenke");
+                probleme.add(T.t("cafe.yml: {0} steht nicht in items.yml unter getraenke", id));
                 continue;
             }
             Optional<Wirkung> w = Wirkung.von(s.getString("wirkung"));
             if (w.isEmpty()) {
-                probleme.add("cafe.yml: " + id + " hat keine bekannte Wirkung (" + s.getString("wirkung") + ")");
+                probleme.add(T.t("cafe.yml: {0} hat keine bekannte Wirkung ({1})", id, s.getString("wirkung")));
                 continue;
             }
             long preis = s.getLong("preis", 0);
             if (preis <= 0) {
-                probleme.add("cafe.yml: " + id + " braucht einen Preis");
+                probleme.add(T.t("cafe.yml: {0} braucht einen Preis", id));
                 continue;
             }
             int minuten = s.getInt("minuten", 0);
             if (minuten < 1 || minuten > MINUTEN_HOECHSTENS) {
-                probleme.add("cafe.yml: " + id + ": minuten muss zwischen 1 und " + MINUTEN_HOECHSTENS + " liegen");
+                probleme.add(T.t("cafe.yml: {0}: minuten muss zwischen 1 und {1} liegen", id, MINUTEN_HOECHSTENS));
                 minuten = Math.max(1, Math.min(MINUTEN_HOECHSTENS, minuten));
             }
             String zeit = s.getString("zeit", "immer").trim().toLowerCase(Locale.ROOT);
@@ -96,7 +97,7 @@ public final class Karte {
                 try {
                     saison = Season.valueOf(zeit.replace("ü", "ue").toUpperCase(Locale.ROOT));
                 } catch (IllegalArgumentException e) {
-                    probleme.add("cafe.yml: " + id + ": unbekannte Zeit " + zeit + " (immer, fruehling, sommer, herbst, winter)");
+                    probleme.add(T.t("cafe.yml: {0}: unbekannte Zeit {1} (immer, fruehling, sommer, herbst, winter)", id, zeit));
                     continue;
                 }
             }

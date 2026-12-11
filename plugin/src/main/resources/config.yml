@@ -3,6 +3,12 @@
 #  Nach Änderungen: /pfote neuladen
 # ──────────────────────────────────────────────────────────────────────────────
 
+# Sprache der Spieltexte und Befehle / Language of game texts and commands:
+#   "en" = English (/paw …), "de" = Deutsch (/pfote …)
+# Englische Texte anpassen: sprache/en.yml (Meldungen) und sprache/en/ (Dialoge, Gegenstände, Briefe …).
+# Die Befehle wechseln die Sprache erst nach einem Serverstart.
+sprache: "en"
+
 stadt:
   name: "Pfotenhain"
   # Welten, in denen Uhrzeit, Wetter, Musik und Ambiente von Pfotenhain gelten

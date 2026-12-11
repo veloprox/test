@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Review list · Sasha's Pattern Book · Pfotenhain</title>
+<link rel="stylesheet" href="muster.css">
+<script src="pruefen.js" defer></script>
+</head>
+<body>
+<header class="kopf">
+  <span class="marke" aria-hidden="true">✿</span>
+  <div>
+    <h1>Review list for the pattern book</h1>
+    <p class="unterzeile">Pfotenhain · admins only</p>
+  </div>
+</header>
+
+<main>
+  <section id="anmelden" class="karte schmal">
+    <h2>Review code</h2>
+    <p>You get the code in the game with <code>/paw patterns review</code>.</p>
+    <form id="codeform" class="codezeile" autocomplete="off">
+      <input id="code" name="code" autocapitalize="characters" spellcheck="false" maxlength="14"
+             aria-label="Review code" required>
+      <button type="submit" class="knopf haupt">Open</button>
+    </form>
+    <p id="codefehler" class="meldung fehler" role="alert" hidden></p>
+  </section>
+
+  <section id="liste" hidden>
+    <div class="leiste">
+      <div>
+        <h2>Waiting for review (<span id="anzahlWartet">0</span>)</h2>
+        <p id="fuer" class="klein"></p>
+      </div>
+      <button id="neuladen" type="button" class="knopf">Reload</button>
+    </div>
+    <p id="status" class="meldung" role="status" hidden></p>
+    <p id="keine" class="klein" hidden>Nothing is waiting right now.</p>
+    <ul id="wartet" class="eintraege"></ul>
+    <h2>In the pattern book (<span id="anzahlBuch">0</span>)</h2>
+    <p class="klein">“Remove” deletes the whole pattern, including the creator's own copy. All printed maps of it turn blank.</p>
+    <ul id="buch" class="eintraege"></ul>
+  </section>
+</main>
+<footer class="fuss">Pfotenhain · Anyone can reprint approved patterns at Sasha's.</footer>
+</body>
+</html>

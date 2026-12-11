@@ -1,0 +1,460 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English letters from characters and neighbors
+#  After changes: /paw reload
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for briefe.yml, used when config.yml says sprache: "en".
+# Only names and texts live here. Everything else (gifts)
+# stays in briefe.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+# Each occasion lists its versions in the same order and number as briefe.yml; each version
+# has a titel (at most 32 characters, if the German one has a title) and seiten (at most three
+# pages of about 200 characters). Placeholders as described in briefe.yml.
+# Letters never open with "Dear …": greet with "Hi {spieler}" or similar.
+
+figuren:
+  mira:
+    willkommen:
+      - titel: "Welcome home!"
+        seiten:
+          - "Hi {spieler}!\n\nThis is your very own mailbox. Isn't it pretty? I picked it out myself. Well, Bruno built it. But I picked it out!"
+          - "Otto brings the mail {runden}, on Sundays {runden_sonntag}.\n\nLetters for friends go to Otto in the village. Write them in a book and quill."
+          - "I'm so happy you live in {meine_stadt} now!\n\nWarm greetings from the town hall,\nMira\n\nPS: If you see a file labeled “Mira”: that one's mine."
+    geburtstag:
+      - titel: "Happy birthday!"
+        seiten:
+          - "Hi {spieler},\n\nhappy, happy birthday! There are garlands all over the town hall. I hung them up twice because I'd misplaced the first half."
+          - "Here's a cake for you. Kiko says it has extra cream. Momo says there are too many candles. I say: you can never have too many candles!\n\nYours,\nMira"
+    stadtnote.4:
+      - titel: "Four paws!"
+        seiten:
+          - "Hi {spieler}!\n\nI just filed the town report: {meine_stadt} has four out of five paws! It has never looked this lovely."
+          - "That calls for a celebration! I'm sending two little cherry trees for even more green. And Bruno already put new blueprints in the town folder.\n\nYours,\nMira"
+    stadtnote.5:
+      - titel: "Five paws!"
+        seiten:
+          - "Hi {spieler}!\n\nFive out of five paws! {meine_stadt} is the loveliest town I've ever had a file on. I stamped it three times right away."
+          - "Bruno drew a very special blueprint for it: the Paw Monument. You'll find it in the town folder.\n\nAnd the rockets are for celebrating!\n\nYours,\nMira"
+    fest.neujahr:
+      - titel: "Happy New Year!"
+        seiten:
+          - "Hi {spieler}!\n\nTonight we say goodbye to {jahr}, and everyone in {stadt} will be looking up. At midnight there will be big fireworks!"
+          - "So you can send something into the sky yourself, I've included a few rockets. Please don't light them near Otto's collection. He worries about his buttons.\n\nYours,\nMira"
+    fest.geschenketag:
+      - titel: "Happy Gift Day!"
+        seiten:
+          - "Hi {spieler}!\n\nHappy Gift Day from the town hall! The parcels are piling up at Otto's. He's been flying extra rounds since dawn."
+          - "From me, there are cookies. Homemade! Well, Kiko baked them. But I wrapped them myself. That counts too.\n\nYours,\nMira"
+    fest.laternenfest:
+      - titel: "Lantern Festival!"
+        seiten:
+          - "Hi {spieler}!\n\nToday is the Lantern Festival! As soon as it gets dark, everyone walks to the village square with lanterns. Your neighbors in {meine_stadt} gather too."
+          - "So you won't be left in the dark, I've included a lantern. Rowan taught me a lantern song. Sadly, I only know the first line.\n\nYours,\nMira"
+    meldung.danke:
+      - titel: "Thanks for letting us know"
+        seiten:
+          - "Hi {spieler},\n\nthank you for letting the team know. Someone looked at your report and took care of it."
+          - "Pfotenhain should be a cozy place for everyone. Keeping an eye out like you did helps a lot.\n\nI put a gold star in your file. Well, in my head.\n\nYours,\nMira"
+  juniper:
+    fest.kirschbluetenfest:
+      - titel: "Cherry blossoms"
+        seiten:
+          - "Hi {spieler} …\n\nthe cherry trees … are blooming again. I watched them … for a very long time. Almost a week. It was … beautiful."
+          - "Here is … a little cherry tree … for your town. Plant it … in a sunny spot. And then … be patient. Like me.\n\nJuniper"
+  momo:
+    bestellung:
+      - titel: "A parcel from Momo"
+        seiten:
+          - "Hi {spieler} …\n\nhere's your order: {moebel}. I built everything myself. Kiko picked the wrapping paper. He says it's brown. I think it's more like hazelnut."
+          - "Put it where the morning sun falls. Furniture likes that.\n\nIf it's crooked: sneak and right-click, and it turns.\n\nWarm wishes,\nMomo"
+      - titel: "From the furniture corner"
+        seiten:
+          - "Hi {spieler}.\n\nIn this parcel: {moebel}. I hummed very quietly while building it, so it would turn out cozy. Kiko says that makes no difference. I think it does."
+          - "Want to rearrange? A left-click packs it up again. I rearrange a lot too. Mostly at night, while Kiko is asleep.\n\nWarm wishes,\nMomo"
+      - titel: "Fresh from the workshop"
+        seiten:
+          - "Hi {spieler} …\n\nOtto wanted to know why the parcel smells so nice. That's fresh wood. And a little bit of cookies. Inside: {moebel}."
+          - "Before I wrapped it, I sorted it by color. There was only one color. But you never know.\n\nWarm wishes,\nMomo"
+  sasha:
+    portraet:
+      - titel: "A picture of {nachbar}"
+        seiten:
+          - "Hi {spieler},\n\nhere it is: the portrait of {nachbar}. I spent a whole day painting just the eyes. Eyes are the hardest part. And the most beautiful."
+          - "Hang it in a frame on the wall, where the light is good. A friendship like yours belongs on the wall.\n\nHonestly,\nSasha"
+      - titel: "Fresh from the studio"
+        seiten:
+          - "Hi {spieler}.\n\nThe paint is dry, the picture is done: {nachbar}, with that smile you can't really paint. I tried anyway."
+          - "It looks best in a frame. And please keep it out of direct sunlight, or the blue will fade. I love that blue.\n\nSasha"
+      - titel: "A portrait for you"
+        seiten:
+          - "Hi {spieler}!\n\nWhile painting, I told {nachbar} who the picture is for. Since then, the smile in the picture has grown a little wider. See for yourself."
+          - "A picture is a memory you can hang on the wall. Take good care of it. And of the friendship, too.\n\nWarmly,\nSasha"
+    muster.frei:
+      - titel: "Into the pattern book!"
+        seiten:
+          - "Hi {spieler},\n\nyour pattern “{muster_name}” is in the pattern book now. I looked at it for a long time. Honestly: it's good. Really good."
+          - "Now anyone in Pfotenhain can have it printed at my place. Maybe it'll soon hang in a house you've never set foot in. Lovely thought, isn't it?\n\nSasha"
+      - titel: "Your pattern in the book"
+        seiten:
+          - "Hi {spieler}!\n\n“{muster_name}” got its own page in the pattern book. I hummed a little while gluing it in."
+          - "Whoever prints it will see your name beneath it. That's how it should be. Keep painting, okay?\n\nWarm wishes,\nSasha"
+    muster.abgelehnt:
+      - titel: "About your pattern"
+        seiten:
+          - "Hi {spieler},\n\nI'm sorry, your pattern “{muster_name}” won't go into the pattern book. The book is for everyone in Pfotenhain, and this pattern doesn't fit there."
+          - "You can still print it and hang it up for yourself, within the rules here. And maybe you'll paint a new one for the book? I'd love that.\n\nSasha"
+    muster.entfernt:
+      - titel: "One pattern fewer"
+        seiten:
+          - "Hi {spieler},\n\nI had to take down your pattern “{muster_name}”, everywhere. The maps with it are blank now. It broke the rules of Pfotenhain."
+          - "If you have questions about it, please ask the people who look after this place. My canvas stays open for you, for new patterns that are good for everyone.\n\nSasha"
+  elio:
+    stammgast:
+      - titel: "The usual"
+        seiten:
+          - "Hi {spieler},\n\nI've remembered: you like {getraenk}. Now I know it by heart. That rarely happens to me. Usually I even forget what day it is."
+          - "So here's a cup on the house. Drink it slowly, and then come by again. The linden tree and I look forward to it.\n\nWarm wishes from the café,\nElio"
+      - titel: "A cup on the house"
+        seiten:
+          - "Hi {spieler}.\n\nThe café has a rule: whoever often orders the same thing is a regular. You like to order {getraenk}. So now you're one. Congratulations."
+          - "Regulars get a free cup. It's enclosed. Maybe it isn't quite warm anymore. Otto was quick, but I was slow.\n\nWarm wishes,\nElio"
+      - titel: "From the Unhurried Café"
+        seiten:
+          - "Hi {spieler} …\n\nthis morning, while making tea, I thought of you. You like {getraenk}, don't you? So I made an extra cup right away. Very calmly, of course."
+          - "When you come to the café, just say: the usual. Then I'll know. Even if I'm dozing a little.\n\nWarm wishes,\nElio"
+    wettbewerb.nacht.einladung:
+      - titel: "Firefly Night"
+        seiten:
+          - "Hi {spieler} …\n\nFirefly Night is coming soon. On {nacht_tag}, when it gets dark, at the old linden tree. I'm already looking forward to it. Very calmly, of course."
+          - "Until then, catch a few fireflies. On warm evenings they blink in the grass. Keep them safe. On the night, we'll set them free together."
+          - "The more we release, the brighter the lane will glow. I'll bring tea. And a blanket.\n\nWarm wishes from the café,\nElio"
+    wettbewerb.nacht:
+      - titel: "Thank you for your light"
+        seiten:
+          - "Hi {spieler} …\n\nwhat a night. Together we set {nacht_gesamt} fireflies free. {nacht_anzahl} of them were yours. I counted along. Slowly, but carefully."
+          - "The old linden tree glowed, and I just watched for a long, long time. Thank you for that. Two cups of linden blossom tea are enclosed.\n\nWarm wishes,\nElio"
+      - titel: "The linden tree still glows"
+        seiten:
+          - "Hi {spieler} …\n\nthis morning I looked into the old linden tree. A few fireflies are still sitting in it. They like it there. So do I."
+          - "Together there were {nacht_gesamt}, and {nacht_anzahl} were yours. Thank you for being there. The tea is made from linden blossoms. Fitting, I think.\n\nWarm wishes,\nElio"
+    wettbewerb.nacht.hell:
+      - titel: "Like a starry sky"
+        seiten:
+          - "Hi {spieler} …\n\n{nacht_gesamt} fireflies! The whole lane shone like a starry sky. {nacht_anzahl} of them were yours. I counted along. Slowly, but carefully."
+          - "Here are two firefly bushes for your town. Then there'll be a little glow at your place, too. Thank you for being there.\n\nWarm wishes,\nElio"
+  wilma:
+    wettbewerb.kuerbis.samen:
+      - titel: "Giant pumpkin seeds"
+        seiten:
+          - "Hi {spieler}.\n\nThe seeds are here. Giant pumpkins. Pick one up at my place in Linden Lane. Comes with a watering can."
+          - "Sow it, water it every day, weigh it on {wiegetag}. Whoever doesn't skip a day wins. Usually.\n\nWilma\n\nPS: The bees are curious too."
+    wettbewerb.kuerbis.1:
+      - titel: "First place!"
+        seiten:
+          - "Hi {spieler}.\n\nAll weighed. Your pumpkin: {kuerbis_gewicht}. The heaviest of all {kuerbis_teilnehmer}. First place. I weighed it three times."
+          - "That earns you a trophy cabinet. Put it where everyone can see it. Honestly earned.\n\nWilma\n\nPS: The bees cheered. Quietly."
+    wettbewerb.kuerbis.2:
+      - titel: "Second place!"
+        seiten:
+          - "Hi {spieler}.\n\nAll weighed. Your pumpkin: {kuerbis_gewicht}. Place 2 of {kuerbis_teilnehmer}. Close. Very close. I saw it."
+          - "That earns you pumpkin chai from the café. Elio made it very slowly. Drink it warm. And next year: water even more.\n\nWilma"
+    wettbewerb.kuerbis.3:
+      - titel: "Third place!"
+        seiten:
+          - "Hi {spieler}.\n\nAll weighed. Your pumpkin: {kuerbis_gewicht}. Place 3 of {kuerbis_teilnehmer}. On the podium. Well done."
+          - "That earns you pumpkin pie. Six slices. Made from pumpkins that didn't win. They taste good anyway.\n\nWilma"
+    wettbewerb.kuerbis.dabei:
+      - titel: "Thanks for taking part"
+        seiten:
+          - "Hi {spieler}.\n\nAll weighed. Your pumpkin: {kuerbis_gewicht}. Place {kuerbis_platz} of {kuerbis_teilnehmer}. You took part, and that counts."
+          - "Two slices of pumpkin pie are enclosed. Next year: water every day. Sundays too. Pumpkins don't know about weekends.\n\nWilma"
+  greta:
+    ausflug:
+      - titel: "Greetings from way up high!"
+        seiten:
+          - "Ahoy {spieler}!\n\nI'm sitting in the basket, writing with one of my own feathers. I lose them all the time, so there's always one at hand."
+          - "Thank you for your help on the island {insel}! Without you, I'd surely have gotten tangled up there. In the balloon rope. Again."
+          - "The burner is polished, the sandbags are counted. Come along again soon!\n\nAhoy and see you on the next flight,\nGreta"
+
+bewohner:
+  gemuetlich:
+    dank:
+      - seiten:
+          - "Hi {spieler},\n\nI just had to write to you. Your gift was sooo lovely! I looked at it, then took a nap, and then looked at it again."
+          - "Because you're so sweet, I'm sending you something too. Don't eat it all at once. Or do. That's what I'd do, {spruch}.\n\nWarm wishes,\n{npc}"
+      - seiten:
+          - "Hi {spieler},\n\nthank you for the gift! It's next to my favorite pillow now. That's the best spot in the whole house.\n\nSleepy greetings,\n{npc}"
+    antwort:
+      - seiten:
+          - "Hi {spieler},\n\na letter! For me! I read it three times. The third time I fell asleep, but only because I was so happy."
+          - "Come visit me sometime. I always have cookies. Usually. If I haven't eaten them already, {spruch}.\n\nWarm wishes,\n{npc}"
+      - seiten:
+          - "Hi {spieler},\n\nthank you for your letter! Everything is cozy here in {meine_stadt}. Today we had soup, yesterday too, and tomorrow probably again."
+          - "I don't write very often, because writing makes me sleepy. But for you I'm happy to make an exception.\n\nSee you soon,\n{npc}"
+    geburtstag:
+      - titel: "Happy birthday!"
+        seiten:
+          - "Hi {spieler},\n\nhappy birthday! I wanted to bake you a cake, but then I got hungry. So I baked another one. And now that one's gone too."
+          - "So I'll just wish you, with all my heart, a cozy day with lots of sleep and even more cake, {spruch}.\n\nWarm wishes,\n{npc}"
+    fest.geschenketag:
+      - titel: "A parcel for you"
+        seiten:
+          - "Hi {spieler},\n\ntoday is Gift Day! I spent the whole morning thinking about what to give you. Then I had breakfast, and it came to me."
+          - "I hope you like it. Make yourself nice and warm and snuggly today, {spruch}.\n\nWarm wishes,\n{npc}"
+    abschied:
+      - titel: "Goodbye"
+        seiten:
+          - "Hi {spieler},\n\nby the time you read this, I'll be on my way. Slowly, of course. With lots of breaks. Thank you for the lovely, cozy time in {meine_stadt}."
+          - "I'm leaving you my favorite piece. Put it in a cozy spot and think of me now and then, {spruch}."
+          - "I'll write to you as soon as I've found a new home. And a new favorite pillow.\n\nTake care,\n{npc}"
+    postkarte:
+      - titel: "Hello from {neue_stadt}"
+        seiten:
+          - "Hi {spieler},\n\nI made it! I live in {neue_stadt} now. The grass here is almost as soft as at your place. Almost."
+          - "I often think of {meine_stadt} and of you. Come visit me sometime. I'm sure to have cookies, {spruch}.\n\nCozy greetings,\n{npc}"
+  sportlich:
+    dank:
+      - seiten:
+          - "Hey {spieler}!\n\nYour gift is awesome! I did twenty jumping jacks right away out of pure joy. Then twenty more. Just to be safe."
+          - "Here, a little thank-you from me. Gives you energy for the next run! See you on the track, {spruch}!\n\n{npc}"
+      - seiten:
+          - "Hey {spieler}!\n\nThanks for the gift! I carry it with me at every workout now. Okay, maybe not while swimming.\n\nSporty greetings,\n{npc}"
+    antwort:
+      - seiten:
+          - "Hey {spieler}!\n\nCool letter! I read it while jogging. Ran into a tree twice, but it was worth it!"
+          - "Want to do a lap around {meine_stadt} together sometime? I'll even give you a ten-meter head start. Okay, five, {spruch}!\n\n{npc}"
+      - seiten:
+          - "Yo {spieler}!\n\nThanks for your letter! I'm answering super fast because I have to head right back out. Stretching, running, sprints, you know."
+          - "Keep moving and drink enough water! That's what my coach says. I'm my coach.\n\nLater,\n{npc}"
+    geburtstag:
+      - titel: "Happy Birthday!"
+        seiten:
+          - "Hey {spieler}!\n\nHappy birthday! This morning I ran a victory lap just for you. And then another one, because it felt so good."
+          - "Stay just the way you are, and let everyone celebrate you today, {spruch}!\n\nSporty greetings,\n{npc}"
+    fest.geschenketag:
+      - titel: "For you!"
+        seiten:
+          - "Hey {spieler}!\n\nHappy Gift Day! I got you something. I sprinted all the way across {meine_stadt} for it. New record, by the way!"
+          - "I hope you like it. And don't forget: we stretch on holidays too, {spruch}!\n\n{npc}"
+    abschied:
+      - titel: "Until the next run!"
+        seiten:
+          - "Hey {spieler}!\n\nBy the time you read this, I'll be on the track. Headed for a new town! Thanks for the great time in {meine_stadt}. It was pure gold!"
+          - "I'm leaving you my favorite piece. So you'll think of me while training. Okay, without training too, {spruch}!"
+          - "I'll write as soon as I've arrived. And keep moving, okay?\n\n{npc}"
+    postkarte:
+      - titel: "Hello from {neue_stadt}"
+        seiten:
+          - "Hey {spieler}!\n\nMade it! I live in {neue_stadt} now. The paths here are new, and I've already run every one of them three times."
+          - "But you know what? The lap around {meine_stadt} is still my favorite route. Run it for me sometime, {spruch}!\n\n{npc}"
+  grummelig:
+    dank:
+      - seiten:
+          - "{spieler},\n\nI'm only writing because that's what one does. Your gift was … fine. More than fine. All right: it was really lovely."
+          - "I'm enclosing something. Don't tell anyone. I have a reputation to keep, {spruch}.\n\n{npc}"
+      - seiten:
+          - "{spieler},\n\nthanks. For the gift. I gave it a place of honor on my shelf. Between two books I never lend out.\n\n{npc}"
+    antwort:
+      - seiten:
+          - "{spieler},\n\nyour letter arrived. I read it. Twice. That means nothing. I read everything twice."
+          - "If you write again: I don't mind. Just not too often. And not too rarely, {spruch}.\n\n{npc}"
+      - seiten:
+          - "{spieler},\n\nnice letter. Really. The handwriting could be better, but the content was … pleasant."
+          - "I'm sitting by the window with tea. It isn't raining. A pity, really. Rain is the only sensible thing about weather.\n\nRegards,\n{npc}"
+    geburtstag:
+      - titel: "Birthday. Oh, fine."
+        seiten:
+          - "{spieler},\n\nI'm told it's your birthday today. So: happy birthday. I mean it. Even if it doesn't sound like it."
+          - "Don't get too loud celebrating. Or do. It's your day. Just for today, {spruch}.\n\n{npc}"
+    fest.geschenketag:
+      - titel: "A gift. For you."
+        seiten:
+          - "{spieler},\n\nGift Day. I don't think much of days like this. Still, there's something here for you. By chance. Happened to have it lying around."
+          - "If you want to say thank you: better not. A nod is enough, {spruch}.\n\n{npc}"
+    abschied:
+      - titel: "Goodbye. Well, then."
+        seiten:
+          - "{spieler},\n\nI'm gone. You know that. I'm only writing because that's what one does. And because … well. The time in {meine_stadt} was good. Really good."
+          - "In the parcel is my favorite piece. Take care of it. Don't sell it. Don't give it away. Just keep it, {spruch}."
+          - "I'll be in touch once I'm somewhere quiet.\n\n{npc}"
+    postkarte:
+      - titel: "From {neue_stadt}."
+        seiten:
+          - "{spieler},\n\nI live in {neue_stadt} now. It's quiet here. Very quiet. Almost too quiet."
+          - "Say hello to {meine_stadt} for me. And to yourself. … That's it. Nothing more to say, {spruch}.\n\n{npc}"
+  schick:
+    dank:
+      - seiten:
+          - "Bonjour, {spieler},\n\nwhat exquisite taste! Your gift has made my little house at least three levels more elegant."
+          - "As a small token of my appreciation, I'm enclosing something. Wear it with style, {spruch}.\n\nFondly,\n{npc}"
+      - seiten:
+          - "Ma chère âme {spieler},\n\nmerci for the wonderful gift! I redecorated right away. Twice. Now it's perfect.\n\nBisous,\n{npc}"
+    antwort:
+      - seiten:
+          - "Bonjour, {spieler},\n\nwhat a charming letter! I read it by candlelight, with a cup of tea and my best silk scarf."
+          - "You truly have a way with words. Almost as much as I have with accessories, {spruch}.\n\nIn friendship,\n{npc}"
+      - seiten:
+          - "Ma chère âme {spieler},\n\nmerci for your lines! Here in {meine_stadt} it's simply delightful today. I chose my curtains to match the sky."
+          - "Write to me again soon. Letters are, after all, the most elegant way to converse.\n\nBisous,\n{npc}"
+    geburtstag:
+      - titel: "Bon anniversaire!"
+        seiten:
+          - "Bonjour, {spieler},\n\nall the best on your special day! A birthday is like a fine outfit: one should wear it with pride."
+          - "I wish you sparkle, happiness and a cake with at least three tiers, {spruch}.\n\nFondly,\n{npc}"
+    fest.geschenketag:
+      - titel: "Un petit cadeau"
+        seiten:
+          - "Ma chère âme {spieler},\n\nfor Gift Day I picked out something very special for you. Beautifully wrapped, of course. The bow alone took an hour."
+          - "May your day sparkle like my pearl necklace, {spruch}.\n\nBisous,\n{npc}"
+    abschied:
+      - titel: "Au revoir!"
+        seiten:
+          - "Ma chère âme {spieler},\n\nby the time you read these lines, I'll be traveling. With eleven suitcases. The time in {meine_stadt} was a feast for the senses."
+          - "I'm leaving my favorite piece to you. It has style, it has history, and with you it's in the best of paws, {spruch}."
+          - "I'll write to you as soon as I've decorated my new home. That may take a while.\n\nBisous,\n{npc}"
+    postkarte:
+      - titel: "Hello from {neue_stadt}"
+        seiten:
+          - "Ma chère âme {spieler},\n\nI live in {neue_stadt} now! The little house is delightful. After my renovation, of course."
+          - "But between us: no other town has as much charm as {meine_stadt}. I miss you, {spruch}.\n\nBisous,\n{npc}"
+  froehlich:
+    dank:
+      - seiten:
+          - "Hi {spieler}!!!\n\nTHANK YOU for the gift! I danced all over the house for joy. And then in the meadow. And then outside {nachbar}'s door!"
+          - "Here's something for you too! So you'll be just as happy as I am right now, {spruch}!\n\nHugs,\n{npc}"
+      - seiten:
+          - "Hi {spieler}!\n\nYour gift is great, great, GREAT! I showed it to everyone. Even the clouds. They liked it too!\n\nHugs,\n{npc}"
+    antwort:
+      - seiten:
+          - "Hi {spieler}!!!\n\nMAIL! For ME! I pinned the letter to my hat right away so everyone can see I got mail!"
+          - "Write to me again super soon! Or come over, and we'll make music! Or both, {spruch}!\n\nHugs,\n{npc}"
+      - seiten:
+          - "Hiya {spieler}!\n\nThanks for your letter! Today is a super day here in {meine_stadt}. Actually, every day is a super day. But today especially!"
+          - "Know what I'm doing right now? I'm painting flowers on my mailbox. Now it's the happiest mailbox in the world!\n\nHugs,\n{npc}"
+    geburtstag:
+      - titel: "HAPPY BIRTHDAY!!!"
+        seiten:
+          - "Hi {spieler}!!!\n\nHAPPY BIRTHDAY! I wrote a song for you. It goes like this: “Hooray, hooray, {spieler}'s here today!” That's the whole song."
+          - "Celebrate like crazy and eat lots and lots of cake! I'll just celebrate along from here, {spruch}!\n\nHugs,\n{npc}"
+    fest.geschenketag:
+      - titel: "Surprise!"
+        seiten:
+          - "Hi {spieler}!!!\n\nHappy Gift Day! I wrapped something up for you! Wrapping it was fun. Unwrapping it will be even more fun!"
+          - "I hope you're as happy as I was when I found it, {spruch}!\n\nHugs,\n{npc}"
+    abschied:
+      - titel: "Bye-bye, {meine_stadt}!"
+        seiten:
+          - "Hi {spieler}!!!\n\nBy the time you read this, I'll be on my way! I sang as I set off and cried a little. But mostly sang!"
+          - "My favorite piece is for you! So you'll always have a bit of cheer at home, {spruch}!"
+          - "Thank you for the SUPER time in {meine_stadt}! I'll write to you very soon!\n\nHugs,\n{npc}"
+    postkarte:
+      - titel: "Hello from {neue_stadt}!"
+        seiten:
+          - "Hi {spieler}!!!\n\nI live in {neue_stadt} now! There's a meadow here that's perfect for dancing!"
+          - "But I miss {meine_stadt} and you! Sooo much! Come visit me, and we'll dance together, {spruch}!\n\nHugs,\n{npc}"
+  fuersorglich:
+    dank:
+      - seiten:
+          - "Hi {spieler},\n\nthank you so much for your kind gift! You always think so much about others. But take good care of yourself too, okay?"
+          - "I'm enclosing a little something. So you'll always have something nice when you think of me, {spruch}.\n\nWith love,\n{npc}"
+      - seiten:
+          - "Hi {spieler},\n\nthank you for the lovely gift! I put it right by the window so the sun can see it.\n\nWith love,\n{npc}"
+    antwort:
+      - seiten:
+          - "Hi {spieler},\n\nhow nice to hear from you! Are you eating enough? Sleeping well? You can always write to me if something is weighing on you."
+          - "Today I made tea for everyone in {meine_stadt}. There's a cup waiting for you too, {spruch}.\n\nWith love,\n{npc}"
+      - seiten:
+          - "Hi {spieler},\n\nthank you for your letter! It made me so happy. Yesterday I helped {nachbar} tidy up. Today I'm knitting scarves for winter."
+          - "Would you like one too? I'll make it in your favorite color. Just tell me which one it is, {spruch}.\n\nWith love,\n{npc}"
+    geburtstag:
+      - titel: "Lots of love!"
+        seiten:
+          - "Hi {spieler},\n\nhappy birthday, with love! I wish you good health, warm socks and friends who are always there for you."
+          - "If you stop by today, there will be tea and freshly baked cookies. Always, for you, {spruch}.\n\nWith love,\n{npc}"
+    fest.geschenketag:
+      - titel: "From the heart"
+        seiten:
+          - "Hi {spieler},\n\nfor Gift Day I'm sending you a little something. I hope it keeps you warm and makes you happy."
+          - "Take good care of yourself and enjoy the holidays. I'm thinking of you, {spruch}.\n\nWith love,\n{npc}"
+    abschied:
+      - titel: "Take good care of yourself"
+        seiten:
+          - "Hi {spieler},\n\nby the time you read this letter, I'll be on my way. Thank you for the lovely time in {meine_stadt}. I felt so at home with you."
+          - "I'm enclosing my favorite piece. It should remind you of me. And to drink enough water, {spruch}."
+          - "I'll write to you as soon as I've arrived. Until then: eat properly and get enough sleep, okay?\n\nWith love,\n{npc}"
+    postkarte:
+      - titel: "Hello from {neue_stadt}"
+        seiten:
+          - "Hi {spieler},\n\nI've arrived safe and sound! I live in {neue_stadt} now. There's lots to do here, and everyone is happy about tea."
+          - "I often think of you and of {meine_stadt}. I hope you're well. Are you drinking enough, {spruch}?\n\nWith love,\n{npc}"
+  vertraeumt:
+    dank:
+      - seiten:
+          - "Hi {spieler},\n\nI'm sitting by the window, a candle is burning, and I'm looking at your gift. In candlelight it looks even lovelier than by day."
+          - "I'm enclosing something too. Just a little thing, but chosen with lots of feeling, {spruch}.\n\nStarry greetings,\n{npc}"
+      - seiten:
+          - "Hi {spieler},\n\nthank you for your gift. It found a spot on the windowsill. At night the moon shines on it. I think it's happy there.\n\n{npc}"
+    antwort:
+      - seiten:
+          - "Hi {spieler},\n\nyour letter came at just the right moment. I read it at sunset, and the letters glowed all golden."
+          - "I wanted to write you something important … I'm sure it'll come back to me. Until then: look up tonight, {spruch}.\n\n{npc}"
+      - seiten:
+          - "Hi {spieler},\n\nclouds that look like whales are drifting over {meine_stadt} right now. A whole family. I wish you could see them."
+          - "Thank you for your lines. I tucked them into my diary, with the pressed flowers, {spruch}.\n\nDreamy greetings,\n{npc}"
+    geburtstag:
+      - titel: "For you, under the stars"
+        seiten:
+          - "Hi {spieler},\n\nhappy birthday! Last night I saw a shooting star and made a wish for you. What it was, I won't say. Otherwise it won't come true."
+          - "I hope your day is as lovely as a sky full of fireflies, {spruch}.\n\nStarry greetings,\n{npc}"
+    fest.geschenketag:
+      - titel: "A little glow"
+        seiten:
+          - "Hi {spieler},\n\nfor Gift Day I'm sending you something that reminds me of you. I thought about it for a long time. Then I simply listened to my heart."
+          - "I hope it makes your evenings a little brighter, {spruch}.\n\nStarry greetings,\n{npc}"
+    abschied:
+      - titel: "Where the clouds drift"
+        seiten:
+          - "Hi {spieler},\n\nby the time you read this, I'll be following the clouds. Thank you for all the evenings in {meine_stadt}. I carry them with me like little lights."
+          - "I'm leaving you my favorite piece. Put it somewhere the moon shines in the evening, {spruch}."
+          - "I'll write to you when I've arrived. Until then, look up now and then.\n\nStarry greetings,\n{npc}"
+    postkarte:
+      - titel: "Hello from {neue_stadt}"
+        seiten:
+          - "Hi {spieler},\n\nI've arrived. I live in {neue_stadt} now. The sky is different here. Different clouds, different stars."
+          - "But when I look up in the evening, I think of {meine_stadt}. And of you, {spruch}.\n\nStarry greetings,\n{npc}"
+  neugierig:
+    dank:
+      - seiten:
+          - "Hi {spieler}!\n\nI examined your gift right away: weighed, measured, sketched. Result: wonderful! That's what it says in my notebook now, too."
+          - "As a thank-you, something is enclosed. Maybe you'll discover something new with it too, {spruch}!\n\nCurious greetings,\n{npc}"
+      - seiten:
+          - "Hi {spieler}!\n\nThanks for the gift! It's with my finds now, between the old boot and the shell stone. Place of honor!\n\n{npc}"
+    antwort:
+      - seiten:
+          - "Hi {spieler}!\n\nYour letter! I read it, and then once more with a magnifying glass. You never know what's written between the lines."
+          - "Have you ever wondered why letters are almost always rectangular? Write and tell me what you think, {spruch}!\n\nCurious greetings,\n{npc}"
+      - seiten:
+          - "Hi {spieler}!\n\nNews from {meine_stadt}: {nachbar} yawns at the same time every morning. Almost to the minute! I checked three times."
+          - "Now I'm keeping a table on it. With columns and everything. Research is wonderful, {spruch}!\n\nCurious greetings,\n{npc}"
+    geburtstag:
+      - titel: "A year full of questions!"
+        seiten:
+          - "Hi {spieler}!\n\nHappy birthday! I've been thinking: every day, somebody has a birthday. But today it's your turn, and that's what matters most."
+          - "I wish you a new year full of discoveries, answers and even better questions, {spruch}!\n\nCurious greetings,\n{npc}"
+    fest.geschenketag:
+      - titel: "A find for you"
+        seiten:
+          - "Hi {spieler}!\n\nHappy Gift Day! I picked something from my collection for you. That was hard, because I'm attached to all my finds."
+          - "But with you, it's in good paws. Go ahead and take a really close look, {spruch}!\n\nCurious greetings,\n{npc}"
+    abschied:
+      - titel: "A new chapter"
+        seiten:
+          - "Hi {spieler}!\n\nBy the time you read this, I'll be off exploring. Thanks for the exciting time in {meine_stadt}! My notebook is full of it."
+          - "You get my favorite piece. Go ahead and examine it closely. It's full of stories, {spruch}!"
+          - "I'll write to you as soon as I've arrived. And tell you what I discovered there!\n\nCurious greetings,\n{npc}"
+    postkarte:
+      - titel: "Hello from {neue_stadt}!"
+        seiten:
+          - "Hi {spieler}!\n\nI live in {neue_stadt} now! There's so much to explore here. Yesterday I found a stone that looks like a cheese."
+          - "But I read the chapter about {meine_stadt} every evening. It's my favorite chapter, {spruch}!\n\nCurious greetings,\n{npc}"

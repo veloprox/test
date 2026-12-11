@@ -1,5 +1,6 @@
 package dev.pfotenhain.imkerei;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.zeit.Season;
 
 import java.time.LocalDate;
@@ -43,12 +44,12 @@ public final class Honig {
 
     /** Die sechs Honigsorten. {@code id} ist zugleich der Gegenstand in items.yml. */
     public enum Sorte {
-        WIESE("wiesenhonig", "Wiesenhonig"),
-        LOEWENZAHN("loewenzahnhonig", "Löwenzahnhonig"),
-        KIRSCHBLUETE("kirschbluetenhonig", "Kirschblütenhonig"),
-        FLIEDER("fliederhonig", "Fliederhonig"),
-        ROSE("rosenhonig", "Rosenhonig"),
-        WALD("waldhonig", "Waldhonig");
+        WIESE("wiesenhonig", T.k("Wiesenhonig")),
+        LOEWENZAHN("loewenzahnhonig", T.k("Löwenzahnhonig")),
+        KIRSCHBLUETE("kirschbluetenhonig", T.k("Kirschblütenhonig")),
+        FLIEDER("fliederhonig", T.k("Fliederhonig")),
+        ROSE("rosenhonig", T.k("Rosenhonig")),
+        WALD("waldhonig", T.k("Waldhonig"));
 
         private final String id;
         private final String anzeige;
@@ -65,14 +66,17 @@ public final class Honig {
 
         /** "Fliederhonig" */
         public String anzeige() {
-            return anzeige;
+            return T.t(anzeige);
         }
 
         /** Für Schilder: höchstens 14 Zeichen je Zeile, lange Namen in zwei Zeilen. */
         public List<String> schild() {
-            if (anzeige.length() <= 14) return List.of(anzeige, "");
-            int t = anzeige.length() - "honig".length();
-            return List.of(anzeige.substring(0, t) + "-", "honig");
+            String a = anzeige();
+            if (a.length() <= 14) return List.of(a, "");
+            int leer = a.lastIndexOf(' ');
+            if (leer > 0) return List.of(a.substring(0, leer), a.substring(leer + 1));
+            int t = a.length() - "honig".length();
+            return List.of(a.substring(0, t) + "-", "honig");
         }
 
         public static Optional<Sorte> von(String id) {
@@ -310,14 +314,14 @@ public final class Honig {
 
         /** "3 Gläser Fliederhonig" oder "2 Gläser Honig, egal welche Sorte" */
         public String text() {
-            return menge + " Gläser " + (sorte == null ? "Honig, egal welche Sorte" : sorte.anzeige());
+            return T.t("{0} Gläser {1}", menge, (sorte == null ? T.t("Honig, egal welche Sorte") : sorte.anzeige()));
         }
 
         /** Der Aushang am Schwarzen Brett (vier Zeilen, höchstens 15 Zeichen). */
         public List<String> aushang() {
-            if (sorte == null) return List.of("Wilma sucht", menge + " Gläser Honig", "egal welche", "Sorte");
+            if (sorte == null) return List.of(T.t("Wilma sucht"), T.t("{0} Gläser Honig", menge), T.t("egal welche"), T.t("Sorte"));
             List<String> s = sorte.schild();
-            return List.of("Wilma sucht", menge + " Gläser", s.get(0), s.get(1).isEmpty() ? "bis Sonntag" : s.get(1));
+            return List.of(T.t("Wilma sucht"), T.t("{0} Gläser", menge), s.get(0), s.get(1).isEmpty() ? T.t("bis Sonntag") : s.get(1));
         }
     }
 

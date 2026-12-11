@@ -1,5 +1,7 @@
 package dev.pfotenhain.haus;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.ItemFactory;
@@ -90,23 +92,23 @@ public final class BankService {
                 else if (s.kredit() > 0) dialogs.redirect(p, "penny.stand.kredit");
                 else dialogs.redirect(p, "penny.stand");
             }
-            default -> log.warning("Dialog-Aktion bank: unbekannt: " + arg);
+            default -> log.warning(T.t("Dialog-Aktion bank: unbekannt: {0}", arg));
         }
     }
 
     /** "0,5 %" */
     public String zinssatz() {
-        return String.format(Locale.GERMANY, "%s %%", prozent == Math.floor(prozent)
-                ? String.valueOf((long) prozent) : String.format(Locale.GERMANY, "%.1f", prozent));
+        return (prozent == Math.floor(prozent) ? String.valueOf((long) prozent) : Formate.zahl(prozent, 1))
+                + (dev.pfotenhain.sprache.Sprache.englisch() ? "%" : " %");
     }
 
     public void oeffnen(Player p) {
         long z = zinsen(p);
         if (z > 0) {
             beutel.klang(p, "ui.muenze");
-            beutel.toast(p, "Penny hat dir " + Eicheln.text(z) + " Zinsen gutgeschrieben!");
+            beutel.toast(p, T.t("Penny hat dir {0} Zinsen gutgeschrieben!", Eicheln.text(z)));
         }
-        Menue m = new Menue(6, Component.text("Pennys Bank"));
+        Menue m = new Menue(6, Component.text(T.t("Pennys Bank")));
         zeichnen(p, m);
         m.oeffnen(p);
     }
@@ -114,45 +116,45 @@ public final class BankService {
     private void zeichnen(Player p, Menue m) {
         Spielstand s = staende.get(p);
         for (int i = 0; i < 54; i++) m.set(i, null);
-        m.set(4, items.icon("eichelbeutel", Component.text("Dein Konto", Geldbeutel.FARBE), List.of(
-                Component.text("Auf dem Konto: " + Eicheln.text(s.konto()), NamedTextColor.WHITE),
-                Component.text("Im Geldbeutel: " + Eicheln.text(s.eicheln()), NamedTextColor.WHITE),
-                Component.text(s.kredit() > 0 ? "Kredit offen: " + Eicheln.text(s.kredit()) : "Kein Kredit offen",
+        m.set(4, items.icon("eichelbeutel", Component.text(T.t("Dein Konto"), Geldbeutel.FARBE), List.of(
+                Component.text(T.t("Auf dem Konto: {0}", Eicheln.text(s.konto())), NamedTextColor.WHITE),
+                Component.text(T.t("Im Geldbeutel: {0}", Eicheln.text(s.eicheln())), NamedTextColor.WHITE),
+                Component.text(s.kredit() > 0 ? T.t("Kredit offen: {0}", Eicheln.text(s.kredit())) : T.t("Kein Kredit offen"),
                         s.kredit() > 0 ? Geldbeutel.FARBE : GRUEN),
-                Component.text("Zinsen: " + zinssatz() + " am Monatsanfang", GRAU))));
+                Component.text(T.t("Zinsen: {0} am Monatsanfang", zinssatz()), GRAU))));
 
-        m.set(9, items.icon("pfeil_rechts", Component.text("Einzahlen", Geldbeutel.FARBE),
-                List.of(Component.text("Aus dem Geldbeutel aufs Konto", GRAU))));
+        m.set(9, items.icon("pfeil_rechts", Component.text(T.t("Einzahlen"), Geldbeutel.FARBE),
+                List.of(Component.text(T.t("Aus dem Geldbeutel aufs Konto"), GRAU))));
         for (int i = 0; i < BETRAEGE.length; i++) {
             long n = BETRAEGE[i];
-            m.set(11 + i, knopf("pfeil_rechts", Eicheln.format(n) + " einzahlen"), e -> einzahlen(p, m, n));
+            m.set(11 + i, knopf("pfeil_rechts", T.t("{0} einzahlen", Eicheln.format(n))), e -> einzahlen(p, m, n));
         }
-        m.set(14, knopf("eichelbeutel", "Alles einzahlen"), e -> einzahlen(p, m, Long.MAX_VALUE));
+        m.set(14, knopf("eichelbeutel", T.t("Alles einzahlen")), e -> einzahlen(p, m, Long.MAX_VALUE));
 
-        m.set(18, items.icon("pfeil_links", Component.text("Abheben", Geldbeutel.FARBE),
-                List.of(Component.text("Vom Konto in den Geldbeutel", GRAU))));
+        m.set(18, items.icon("pfeil_links", Component.text(T.t("Abheben"), Geldbeutel.FARBE),
+                List.of(Component.text(T.t("Vom Konto in den Geldbeutel"), GRAU))));
         for (int i = 0; i < BETRAEGE.length; i++) {
             long n = BETRAEGE[i];
-            m.set(20 + i, knopf("pfeil_links", Eicheln.format(n) + " abheben"), e -> abheben(p, m, n));
+            m.set(20 + i, knopf("pfeil_links", T.t("{0} abheben", Eicheln.format(n))), e -> abheben(p, m, n));
         }
-        m.set(23, knopf("eichelbeutel", "Alles abheben"), e -> abheben(p, m, Long.MAX_VALUE));
+        m.set(23, knopf("eichelbeutel", T.t("Alles abheben")), e -> abheben(p, m, Long.MAX_VALUE));
 
         if (s.kredit() > 0) {
-            m.set(27, items.icon("haus", Component.text("Kredit abzahlen", Geldbeutel.FARBE), List.of(
-                    Component.text("Noch offen: " + Eicheln.text(s.kredit()), NamedTextColor.WHITE),
-                    Component.text("Ohne Zinsen und ohne Eile.", GRAU),
-                    Component.text("Erst wenn er abbezahlt ist, baut Bruno weiter.", GRAU))));
-            m.set(29, knopf("knopf_ok", "1.000 aus dem Geldbeutel"), e -> tilgen(p, m, false, 1_000));
-            m.set(30, knopf("knopf_ok", "10.000 aus dem Geldbeutel"), e -> tilgen(p, m, false, 10_000));
-            m.set(31, knopf("knopf_ok", "So viel wie geht aus dem Geldbeutel"), e -> tilgen(p, m, false, 0));
-            m.set(32, knopf("knopf_ok", "So viel wie geht vom Konto"), e -> tilgen(p, m, true, 0));
+            m.set(27, items.icon("haus", Component.text(T.t("Kredit abzahlen"), Geldbeutel.FARBE), List.of(
+                    Component.text(T.t("Noch offen: {0}", Eicheln.text(s.kredit())), NamedTextColor.WHITE),
+                    Component.text(T.t("Ohne Zinsen und ohne Eile."), GRAU),
+                    Component.text(T.t("Erst wenn er abbezahlt ist, baut Bruno weiter."), GRAU))));
+            m.set(29, knopf("knopf_ok", T.t("1.000 aus dem Geldbeutel")), e -> tilgen(p, m, false, 1_000));
+            m.set(30, knopf("knopf_ok", T.t("10.000 aus dem Geldbeutel")), e -> tilgen(p, m, false, 10_000));
+            m.set(31, knopf("knopf_ok", T.t("So viel wie geht aus dem Geldbeutel")), e -> tilgen(p, m, false, 0));
+            m.set(32, knopf("knopf_ok", T.t("So viel wie geht vom Konto")), e -> tilgen(p, m, true, 0));
         } else {
-            m.set(27, items.icon("haus", Component.text("Kein Kredit offen", GRUEN), List.of(
-                    Component.text("Bruno baut dein Haus aus, wenn du magst.", GRAU),
-                    Component.text("Den Kredit zahlst du dann hier ab.", GRAU))));
+            m.set(27, items.icon("haus", Component.text(T.t("Kein Kredit offen"), GRUEN), List.of(
+                    Component.text(T.t("Bruno baut dein Haus aus, wenn du magst."), GRAU),
+                    Component.text(T.t("Den Kredit zahlst du dann hier ab."), GRAU))));
         }
         for (int slot = 45; slot <= 52; slot++) m.set(slot, items.filler(Material.BROWN_STAINED_GLASS_PANE));
-        m.set(53, items.icon("knopf_nein", Component.text("Schließen"), List.of()), e -> p.closeInventory());
+        m.set(53, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
     }
 
     private org.bukkit.inventory.ItemStack knopf(String icon, String text) {
@@ -163,13 +165,13 @@ public final class BankService {
         Spielstand s = staende.get(p);
         long n = Math.min(wunsch, s.eicheln());
         if (n <= 0) {
-            fehler(p, "Dein Geldbeutel ist leer.");
+            fehler(p, T.t("Dein Geldbeutel ist leer."));
             return;
         }
         s.eicheln(s.eicheln() - n);
         s.konto(s.konto() + n);
         beutel.klang(p, "ui.muenze");
-        beutel.toast(p, "Eingezahlt: " + Eicheln.text(n) + "  ·  Konto: " + Eicheln.text(s.konto()));
+        beutel.toast(p, T.t("Eingezahlt: {0}  ·  Konto: {1}", Eicheln.text(n), Eicheln.text(s.konto())));
         zeichnen(p, m);
     }
 
@@ -177,13 +179,13 @@ public final class BankService {
         Spielstand s = staende.get(p);
         long n = Math.min(wunsch, s.konto());
         if (n <= 0) {
-            fehler(p, "Auf deinem Konto ist nichts.");
+            fehler(p, T.t("Auf deinem Konto ist nichts."));
             return;
         }
         s.konto(s.konto() - n);
         s.eicheln(s.eicheln() + n);
         beutel.klang(p, "ui.muenze");
-        beutel.toast(p, "Abgehoben: " + Eicheln.text(n) + "  ·  Geldbeutel: " + Eicheln.text(s.eicheln()));
+        beutel.toast(p, T.t("Abgehoben: {0}  ·  Geldbeutel: {1}", Eicheln.text(n), Eicheln.text(s.eicheln())));
         zeichnen(p, m);
     }
 
@@ -191,7 +193,7 @@ public final class BankService {
         Spielstand s = staende.get(p);
         long n = Bank.tilgung(s.kredit(), vomKonto ? s.konto() : s.eicheln(), wunsch);
         if (n <= 0) {
-            fehler(p, vomKonto ? "Auf deinem Konto ist nichts." : "Dein Geldbeutel ist leer.");
+            fehler(p, vomKonto ? T.t("Auf deinem Konto ist nichts.") : T.t("Dein Geldbeutel ist leer."));
             return;
         }
         if (vomKonto) s.konto(s.konto() - n);
@@ -199,10 +201,10 @@ public final class BankService {
         s.kredit(s.kredit() - n);
         if (s.kredit() == 0) {
             beutel.klang(p, "jingle.erfolg");
-            beutel.toast(p, "Kredit abbezahlt! Bruno kann wieder für dich bauen.");
+            beutel.toast(p, T.t("Kredit abbezahlt! Bruno kann wieder für dich bauen."));
         } else {
             beutel.klang(p, "ui.kaufen");
-            beutel.toast(p, "Abgezahlt: " + Eicheln.text(n) + "  ·  Noch offen: " + Eicheln.text(s.kredit()));
+            beutel.toast(p, T.t("Abgezahlt: {0}  ·  Noch offen: {1}", Eicheln.text(n), Eicheln.text(s.kredit())));
         }
         zeichnen(p, m);
     }
@@ -216,8 +218,8 @@ public final class BankService {
     public List<Component> stand(Player p) {
         Spielstand s = staende.get(p);
         List<Component> out = new ArrayList<>();
-        out.add(Component.text("Konto bei Penny: " + Eicheln.text(s.konto()), Geldbeutel.FARBE));
-        if (s.kredit() > 0) out.add(Component.text("Kredit für dein Haus: " + Eicheln.text(s.kredit()), GRAU));
+        out.add(Component.text(T.t("Konto bei Penny: {0}", Eicheln.text(s.konto())), Geldbeutel.FARBE));
+        if (s.kredit() > 0) out.add(Component.text(T.t("Kredit für dein Haus: {0}", Eicheln.text(s.kredit())), GRAU));
         return out;
     }
 }

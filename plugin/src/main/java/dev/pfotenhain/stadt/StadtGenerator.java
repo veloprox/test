@@ -1,5 +1,6 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -49,7 +50,7 @@ public final class StadtGenerator extends ChunkGenerator {
             try {
                 bloecke.put(id, Bukkit.createBlockData(id));
             } catch (IllegalArgumentException e) {
-                log.warning("Stadtwelt: unbekannter Block " + id + " – wird als Luft gesetzt");
+                log.warning(T.t("Stadtwelt: unbekannter Block {0} – wird als Luft gesetzt", id));
                 bloecke.put(id, Material.AIR.createBlockData());
             }
         }
@@ -76,7 +77,7 @@ public final class StadtGenerator extends ChunkGenerator {
     private BlockData block(String id) {
         BlockData b = bloecke.get(id);
         if (b == null) {
-            log.warning("Stadtwelt: Block " + id + " fehlt in StadtLayout.alleBloecke()");
+            log.warning(T.t("Stadtwelt: Block {0} fehlt in StadtLayout.alleBloecke()", id));
             return Material.AIR.createBlockData();
         }
         return b;

@@ -1,5 +1,6 @@
 package dev.pfotenhain.moebel;
 
+import dev.pfotenhain.sprache.T;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -63,11 +64,11 @@ public final class MoebelKatalog {
         try {
             daten = JsonParser.parseReader(modelle).getAsJsonObject().getAsJsonObject("moebel");
         } catch (JsonParseException | IllegalStateException | NullPointerException e) {
-            probleme.add("moebel-modelle.json ist kaputt: " + e.getMessage());
+            probleme.add(T.t("moebel-modelle.json ist kaputt: {0}", e.getMessage()));
             return k;
         }
         if (daten == null) {
-            probleme.add("moebel-modelle.json: der Abschnitt moebel fehlt");
+            probleme.add(T.t("moebel-modelle.json: der Abschnitt moebel fehlt"));
             return k;
         }
         ConfigurationSection s = yml.getConfigurationSection("sets");
@@ -86,30 +87,30 @@ public final class MoebelKatalog {
                 if (c == null) continue;
                 JsonObject modell = daten.has(id) && daten.get(id).isJsonObject() ? daten.getAsJsonObject(id) : null;
                 if (modell == null) {
-                    probleme.add(id + ": kein Modell (neue Möbel brauchen ein Modell in tools/pack/moebel.py)");
+                    probleme.add(T.t("{0}: kein Modell (neue Möbel brauchen ein Modell in tools/pack/moebel.py)", id));
                     continue;
                 }
                 int nr = c.getInt("nr", -1);
                 if (nr <= 0 || !nummern.add(nr)) {
-                    probleme.add(id + ": nr fehlt oder ist doppelt");
+                    probleme.add(T.t("{0}: nr fehlt oder ist doppelt", id));
                     continue;
                 }
                 int preis = c.getInt("preis", 0);
-                if (preis <= 0) probleme.add(id + ": preis fehlt");
+                if (preis <= 0) probleme.add(T.t("{0}: preis fehlt", id));
                 String set = c.getString("set", "");
-                if (!k.sets.containsKey(set)) probleme.add(id + ": unbekanntes Set \"" + set + "\"");
+                if (!k.sets.containsKey(set)) probleme.add(T.t("{0}: unbekanntes Set \"{1}\"", id, set));
                 Optional<Moebel.Aktion> aktion = Moebel.Aktion.von(c.getString("aktion"));
-                if (aktion.isEmpty()) probleme.add(id + ": unbekannte aktion \"" + c.getString("aktion") + "\"");
+                if (aktion.isEmpty()) probleme.add(T.t("{0}: unbekannte aktion \"{1}\"", id, c.getString("aktion")));
                 try {
                     liste.add(modell(id, nr, c.getString("name", id), Genus.of(c.getString("genus")), set,
                             Math.max(1, preis), c.getString("text", ""), aktion.orElse(Moebel.Aktion.KEINE), modell));
                 } catch (RuntimeException e) {
-                    probleme.add(id + ": Modelldaten passen nicht: " + e.getMessage());
+                    probleme.add(T.t("{0}: Modelldaten passen nicht: {1}", id, e.getMessage()));
                 }
             }
         }
         for (String id : daten.keySet()) {
-            if (m == null || !m.isConfigurationSection(id)) probleme.add(id + ": Modell ohne Eintrag in moebel.yml");
+            if (m == null || !m.isConfigurationSection(id)) probleme.add(T.t("{0}: Modell ohne Eintrag in moebel.yml", id));
         }
         liste.sort(Comparator.comparingInt(Moebel::nr));
         for (Moebel x : liste) {
@@ -125,7 +126,7 @@ public final class MoebelKatalog {
     private static Moebel modell(String id, int nr, String name, Genus genus, String set, int preis, String text,
                                  Moebel.Aktion aktion, JsonObject o) {
         Moebel.Typ typ = Moebel.Typ.von(o.get("typ").getAsString())
-                .orElseThrow(() -> new IllegalArgumentException("unbekannter typ " + o.get("typ")));
+                .orElseThrow(() -> new IllegalArgumentException(T.t("unbekannter typ {0}", o.get("typ"))));
         List<Moebel.Zelle> zellen = new ArrayList<>();
         for (JsonElement e : o.getAsJsonArray("zellen")) {
             JsonObject z = e.getAsJsonObject();
@@ -161,28 +162,28 @@ public final class MoebelKatalog {
 
     /** Die Regeln, auf die sich das Aufstellen verlässt. @return Fehlertext oder null */
     static String pruefen(Moebel m) {
-        if (m.zellen().stream().noneMatch(z -> z.pos().equals(new Raster.Pos(0, 0, 0)))) return "der Ankerblock fehlt";
-        if (m.zellen().stream().map(Moebel.Zelle::pos).distinct().count() != m.zellen().size()) return "doppelte Zellen";
+        if (m.zellen().stream().noneMatch(z -> z.pos().equals(new Raster.Pos(0, 0, 0)))) return T.t("der Ankerblock fehlt");
+        if (m.zellen().stream().map(Moebel.Zelle::pos).distinct().count() != m.zellen().size()) return T.t("doppelte Zellen");
         if ((m.typ() == Moebel.Typ.KLEIN || m.typ() == Moebel.Typ.DECKE) && m.zellen().size() != 1) {
-            return m.typ().id() + " braucht genau eine Zelle";
+            return T.t("{0} braucht genau eine Zelle", m.typ().id());
         }
         if (m.typ() == Moebel.Typ.TEPPICH && m.zellen().stream().anyMatch(z -> z.pos().y() != 0 || z.fest())) {
-            return "Teppiche liegen flach und ohne Barriere";
+            return T.t("Teppiche liegen flach und ohne Barriere");
         }
         if (m.typ() != Moebel.Typ.BODEN && m.zellen().stream().anyMatch(Moebel.Zelle::fest)) {
-            return "nur Bodenmöbel bekommen Barrieren";
+            return T.t("nur Bodenmöbel bekommen Barrieren");
         }
         if (m.zellen().stream().anyMatch(z -> Math.abs(z.pos().x()) > 1 || Math.abs(z.pos().z()) > 1
                 || z.pos().y() < 0 || z.pos().y() > 2)) {
-            return "eine Zelle liegt zu weit vom Anker";
+            return T.t("eine Zelle liegt zu weit vom Anker");
         }
         for (Raster.Pos a : m.ablage()) {
-            if (m.zellen().stream().noneMatch(z -> z.pos().equals(a))) return "Ablage " + a + " gehört nicht zum Möbel";
-            if (m.zellen().stream().anyMatch(z -> z.pos().equals(a.oben()))) return "über der Ablage " + a + " ist kein Platz";
+            if (m.zellen().stream().noneMatch(z -> z.pos().equals(a))) return T.t("Ablage {0} gehört nicht zum Möbel", a);
+            if (m.zellen().stream().anyMatch(z -> z.pos().equals(a.oben()))) return T.t("über der Ablage {0} ist kein Platz", a);
         }
-        if (m.lampe() != m.lichtZelle().isPresent()) return "Lampe ohne Lichtzelle (oder umgekehrt)";
-        if (m.licht() < 0 || m.licht() > 15) return "Lichtstärke außerhalb 0 bis 15";
-        if (m.zellen().stream().filter(z -> z.licht() > 0).count() > 1) return "mehr als eine Lichtzelle";
+        if (m.lampe() != m.lichtZelle().isPresent()) return T.t("Lampe ohne Lichtzelle (oder umgekehrt)");
+        if (m.licht() < 0 || m.licht() > 15) return T.t("Lichtstärke außerhalb 0 bis 15");
+        if (m.zellen().stream().filter(z -> z.licht() > 0).count() > 1) return T.t("mehr als eine Lichtzelle");
         return null;
     }
 
@@ -201,21 +202,21 @@ public final class MoebelKatalog {
         List<String> fehler = new ArrayList<>();
         Moebel m = moebel.get(id);
         if (m == null) {
-            fehler.add(id + " gibt es nicht in moebel.yml");
+            fehler.add(T.t("{0} gibt es nicht in moebel.yml", id));
             return fehler;
         }
-        if (m.typ() != Moebel.Typ.BODEN && m.typ() != Moebel.Typ.KLEIN) fehler.add(id + " steht nicht auf dem Boden");
+        if (m.typ() != Moebel.Typ.BODEN && m.typ() != Moebel.Typ.KLEIN) fehler.add(T.t("{0} steht nicht auf dem Boden", id));
         if (m.zellen().stream().anyMatch(z -> z.pos().x() != 0 || z.pos().z() != 0 || z.pos().y() > 1)) {
-            fehler.add(id + " ist größer als ein Block Grundfläche und zwei Blöcke Höhe");
+            fehler.add(T.t("{0} ist größer als ein Block Grundfläche und zwei Blöcke Höhe", id));
         }
         if (sockel == null) return fehler;
         Moebel so = moebel.get(sockel);
         if (so == null) {
-            fehler.add("Sockel " + sockel + " gibt es nicht in moebel.yml");
+            fehler.add(T.t("Sockel {0} gibt es nicht in moebel.yml", sockel));
         } else if (so.typ() != Moebel.Typ.BODEN || so.zellen().size() != 1 || !so.istAblage(new Raster.Pos(0, 0, 0))) {
-            fehler.add("Sockel " + sockel + " ist kein Bodenmöbel aus einem Block mit Ablage");
+            fehler.add(T.t("Sockel {0} ist kein Bodenmöbel aus einem Block mit Ablage", sockel));
         }
-        if (m.typ() != Moebel.Typ.KLEIN) fehler.add("auf einem Sockel steht nur Kleines, " + id + " ist zu groß");
+        if (m.typ() != Moebel.Typ.KLEIN) fehler.add(T.t("auf einem Sockel steht nur Kleines, {0} ist zu groß", id));
         return fehler;
     }
 

@@ -1,5 +1,6 @@
 package dev.pfotenhain.moebel;
 
+import dev.pfotenhain.sprache.T;
 import java.util.Optional;
 
 /**
@@ -19,17 +20,17 @@ public final class Platzierung {
 
     public enum Ergebnis {
         OK(""),
-        BELEGT("Da steht schon etwas."),
-        KEIN_PLATZ("Dafür ist hier nicht genug Platz."),
-        KEIN_BODEN("Das braucht festen Boden darunter."),
-        KEINE_WAND("Das gehört an eine Wand."),
-        KEINE_DECKE("Das hängt man an die Decke."),
-        KEINE_ABLAGE("Darauf kann man nichts abstellen."),
-        NICHT_HIER("Hier darfst du nichts aufstellen."),
-        GRENZE("Das ragt über die Stadtgrenze."),
-        BAUSTELLE("Hier baut Bruno bald etwas. Stell es woanders hin."),
-        JEMAND("Da steht gerade jemand im Weg."),
-        ZU_VIELE("In dieser Stadt stehen schon sehr viele Möbel. Räum erst etwas weg.");
+        BELEGT(T.k("Da steht schon etwas.")),
+        KEIN_PLATZ(T.k("Dafür ist hier nicht genug Platz.")),
+        KEIN_BODEN(T.k("Das braucht festen Boden darunter.")),
+        KEINE_WAND(T.k("Das gehört an eine Wand.")),
+        KEINE_DECKE(T.k("Das hängt man an die Decke.")),
+        KEINE_ABLAGE(T.k("Darauf kann man nichts abstellen.")),
+        NICHT_HIER(T.k("Hier darfst du nichts aufstellen.")),
+        GRENZE(T.k("Das ragt über die Stadtgrenze.")),
+        BAUSTELLE(T.k("Hier baut Bruno bald etwas. Stell es woanders hin.")),
+        JEMAND(T.k("Da steht gerade jemand im Weg.")),
+        ZU_VIELE(T.k("In dieser Stadt stehen schon sehr viele Möbel. Räum erst etwas weg."));
 
         private final String text;
 
@@ -38,7 +39,7 @@ public final class Platzierung {
         }
 
         public String text() {
-            return text;
+            return T.t(text);
         }
 
         public boolean ok() {

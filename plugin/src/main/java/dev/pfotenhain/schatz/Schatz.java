@@ -1,5 +1,6 @@
 package dev.pfotenhain.schatz;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.stadt.StadtLayout.Punkt;
 
 import java.util.ArrayList;
@@ -83,9 +84,9 @@ public final class Schatz {
 
     /** Was die Karte in der Hand verrät, je nach Abstand zum Kreuz (in Blöcken, waagerecht). */
     public enum Temperatur {
-        EISKALT("Eiskalt", 0x7FB8E8), KALT("Kalt", 0x8FC6E0), KUEHL("Kühl", 0xA8D5C8),
-        LAUWARM("Lauwarm", 0xE8D58A), WARM("Warm", 0xF0B060), HEISS("Heiß!", 0xF08A4A),
-        GANZ_HEISS("Ganz heiß!", 0xEE6A3A), GLUEHEND("Glühend heiß! Hier mit der Schaufel graben!", 0xFF5A32);
+        EISKALT(T.k("Eiskalt"), 0x7FB8E8), KALT(T.k("Kalt"), 0x8FC6E0), KUEHL(T.k("Kühl"), 0xA8D5C8),
+        LAUWARM(T.k("Lauwarm"), 0xE8D58A), WARM(T.k("Warm"), 0xF0B060), HEISS(T.k("Heiß!"), 0xF08A4A),
+        GANZ_HEISS(T.k("Ganz heiß!"), 0xEE6A3A), GLUEHEND(T.k("Glühend heiß! Hier mit der Schaufel graben!"), 0xFF5A32);
 
         private final String text;
         private final int farbe;
@@ -96,7 +97,7 @@ public final class Schatz {
         }
 
         public String text() {
-            return text;
+            return T.t(text);
         }
 
         public int farbe() {
@@ -128,7 +129,7 @@ public final class Schatz {
     public static String anzeige(Temperatur t, Tendenz d) {
         if (t == Temperatur.GLUEHEND || d == Tendenz.GLEICH) return t.text();
         String basis = t.text().endsWith("!") ? t.text().substring(0, t.text().length() - 1) : t.text();
-        return basis + (d == Tendenz.WAERMER ? " · es wird wärmer" : " · es wird kälter");
+        return basis + (d == Tendenz.WAERMER ? T.t(" · es wird wärmer") : T.t(" · es wird kälter"));
     }
 
     // ---- Stadt ↔ Kartenbild -----------------------------------------------------------------------

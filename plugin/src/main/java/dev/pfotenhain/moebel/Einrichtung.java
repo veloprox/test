@@ -1,5 +1,6 @@
 package dev.pfotenhain.moebel;
 
+import dev.pfotenhain.sprache.T;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -135,7 +136,7 @@ public final class Einrichtung {
             Object pos = m.get("pos");
             if (!(nr instanceof Number n) || n.intValue() <= 0 || id == null || id.toString().isBlank()
                     || !(pos instanceof List<?> p) || p.size() != 3 || !p.stream().allMatch(Number.class::isInstance)) {
-                probleme.add("Möbel-Eintrag kaputt: " + m);
+                probleme.add(T.t("Möbel-Eintrag kaputt: {0}", m));
                 continue;
             }
             int d = m.get("d") instanceof Number dn ? dn.intValue() : 0;
@@ -144,7 +145,7 @@ public final class Einrichtung {
                     ((Number) p.get(1)).intValue(), ((Number) p.get(2)).intValue(), d, !Boolean.FALSE.equals(m.get("an")),
                     nb == null ? null : nb.toString().trim());
             if (stuecke.putIfAbsent(s.nr(), s) != null) {
-                probleme.add("Möbel-Nummer " + s.nr() + " doppelt");
+                probleme.add(T.t("Möbel-Nummer {0} doppelt", s.nr()));
                 continue;
             }
             naechste = Math.max(naechste, s.nr() + 1);

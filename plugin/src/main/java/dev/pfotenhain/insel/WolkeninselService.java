@@ -1,5 +1,6 @@
 package dev.pfotenhain.insel;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.PfotenhainConfig;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.item.ItemFactory;
@@ -229,7 +230,7 @@ public final class WolkeninselService implements Listener, Runnable {
     /** Legt die Welt der Wolkeninseln an oder lädt sie. */
     public void start() {
         if (!aktiv) {
-            log.info("Die Wolkeninsel ist ausgeschaltet (wolkeninsel.aktiv: false).");
+            log.info(T.t("Die Wolkeninsel ist ausgeschaltet (wolkeninsel.aktiv: false)."));
             return;
         }
         World w = Bukkit.getWorld(WELT);
@@ -238,11 +239,10 @@ public final class WolkeninselService implements Listener, Runnable {
             w = new WorldCreator(WELT).environment(World.Environment.NORMAL).generator(g)
                     .biomeProvider(g.getDefaultBiomeProvider(null)).generateStructures(false).createWorld();
         } else if (!(w.getGenerator() instanceof WolkeninselGenerator)) {
-            log.warning("Die Welt " + WELT + " wurde ohne den Pfotenhain-Generator geladen (z. B. von Multiverse). "
-                    + "Neue Inseln entstehen dann falsch. Bitte die Welt nur vom Plugin laden lassen.");
+            log.warning(T.t("Die Welt {0} wurde ohne den Pfotenhain-Generator geladen (z. B. von Multiverse). Neue Inseln entstehen dann falsch. Bitte die Welt nur vom Plugin laden lassen.", WELT));
         }
         if (w == null) {
-            log.severe("Die Welt der Wolkeninsel (" + WELT + ") konnte nicht angelegt werden.");
+            log.severe(T.t("Die Welt der Wolkeninsel ({0}) konnte nicht angelegt werden.", WELT));
             return;
         }
         StadtService.regeln(w);
@@ -289,7 +289,7 @@ public final class WolkeninselService implements Listener, Runnable {
                     if (p.isOnline()) verlassen(p, true);
                 });
             }
-            default -> log.warning("Dialog-Aktion insel: unbekannt: " + arg);
+            default -> log.warning(T.t("Dialog-Aktion insel: unbekannt: {0}", arg));
         }
     }
 
@@ -308,19 +308,19 @@ public final class WolkeninselService implements Listener, Runnable {
                 if (m != null && !m.equals(p)) andere.add(m.getName());
             }
         }
-        v.put("mitflieger", andere.isEmpty() ? "den Sandsäcken" : aufzaehlung(andere));
+        v.put("mitflieger", andere.isEmpty() ? T.t("den Sandsäcken") : aufzaehlung(andere));
         v.put("insel_pro_tag", switch (proTag) {
-            case 0 -> "jeden Tag, so oft du magst";
-            case 1 -> "einmal am Tag";
-            case 2 -> "zweimal am Tag";
-            case 3 -> "dreimal am Tag";
-            default -> proTag + "-mal am Tag";
+            case 0 -> T.t("jeden Tag, so oft du magst");
+            case 1 -> T.t("einmal am Tag");
+            case 2 -> T.t("zweimal am Tag");
+            case 3 -> T.t("dreimal am Tag");
+            default -> T.t("{0}-mal am Tag", proTag);
         });
         Ausflug f = wer.get(p.getUniqueId());
         Aufgabe a2 = f == null ? new Aufgabe(Aufgabe.Art.FEDERN, Aufgabe.ziel(Aufgabe.Art.FEDERN, 1)) : f.aufgabe;
         v.put("insel_name", f == null ? Inselplan.von(0).name() : f.plan.name());
         v.put("aufgabe_menge", a2.menge());
-        v.put("aufgabe_stand", f == null ? "0 von " + a2.ziel() : Math.min(f.stand, a2.ziel()) + " von " + a2.ziel());
+        v.put("aufgabe_stand", f == null ? T.t("0 von {0}", a2.ziel()) : T.t("{0} von {1}", Math.min(f.stand, a2.ziel()), a2.ziel()));
         v.put("insel_rest", restText(f == null ? minuten * 60_000L : f.ende - System.currentTimeMillis()));
         return v;
     }
@@ -346,12 +346,12 @@ public final class WolkeninselService implements Listener, Runnable {
     /** „A, B und C“: Namen für Gretas Texte. */
     static String aufzaehlung(List<String> namen) {
         if (namen.size() == 1) return namen.getFirst();
-        return String.join(", ", namen.subList(0, namen.size() - 1)) + " und " + namen.getLast();
+        return T.t("{0} und {1}", String.join(", ", namen.subList(0, namen.size() - 1)), namen.getLast());
     }
 
     static String restText(long millis) {
         long min = Math.max(0, (millis + 59_999) / 60_000);
-        return min <= 1 ? "eine Minute" : min + " Minuten";
+        return min <= 1 ? T.t("eine Minute") : T.t("{0} Minuten", min);
     }
 
     // ---- Buchen und Abflug ------------------------------------------------------------------------
@@ -396,8 +396,7 @@ public final class WolkeninselService implements Listener, Runnable {
         for (UUID m : abflug.mitglieder) {
             Player andere = Bukkit.getPlayer(m);
             if (andere != null && !andere.equals(p)) {
-                andere.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(p.getName()
-                        + " fliegt mit zur Wolkeninsel!", SANFT)));
+                andere.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("{0} fliegt mit zur Wolkeninsel!", p.getName()), SANFT)));
             }
         }
     }
@@ -428,7 +427,7 @@ public final class WolkeninselService implements Listener, Runnable {
             if (!amBallon(p)) {
                 beutel.geben(p, a.bezahlt.getOrDefault(u, 0));
                 p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
-                        "Greta musste ohne dich losfliegen. Die Eicheln für die Fahrt bekommst du zurück.", SANFT)));
+                        T.t("Greta musste ohne dich losfliegen. Die Eicheln für die Fahrt bekommst du zurück."), SANFT)));
                 continue;
             }
             los.add(p);
@@ -439,7 +438,7 @@ public final class WolkeninselService implements Listener, Runnable {
             for (Player p : los) {
                 beutel.geben(p, a.bezahlt.getOrDefault(p.getUniqueId(), 0));
                 p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
-                        "Alle Inseln sind gerade besucht. Greta gibt dir die Eicheln zurück.", SANFT)));
+                        T.t("Alle Inseln sind gerade besucht. Greta gibt dir die Eicheln zurück."), SANFT)));
             }
             return;
         }
@@ -468,15 +467,14 @@ public final class WolkeninselService implements Listener, Runnable {
             st.notiz(HEUTE, String.valueOf(heuteGeflogen(st) + 1));
             st.notiz(TAG, tag);
             st.notiz(FAHRTEN, String.valueOf(st.notizZahl(FAHRTEN) + 1));
-            tagebuch.erlebt(p, Erlebnis.BALLON, "Mit Greta im Ballon zur Wolkeninsel geflogen.");
+            tagebuch.erlebt(p, Erlebnis.BALLON, T.t("Mit Greta im Ballon zur Wolkeninsel geflogen."));
             p.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 40, 1, false, false, false));
-            p.showTitle(Title.title(Component.text("Ab in die Wolken!", AKZENT), Component.text("Greta heizt den Brenner an …", SANFT),
+            p.showTitle(Title.title(Component.text(T.t("Ab in die Wolken!"), AKZENT), Component.text(T.t("Greta heizt den Brenner an …"), SANFT),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(1800), Duration.ofMillis(500))));
             p.playSound(Sound.sound(Key.key("minecraft:item.firecharge.use"), Sound.Source.MASTER, 0.8f, 0.8f), Sound.Emitter.self());
             p.playSound(Sound.sound(Key.key("minecraft:item.elytra.flying"), Sound.Source.MASTER, 0.35f, 1.2f), Sound.Emitter.self());
         }
-        log.info("Wolkeninsel: Ausflug " + f.nummer + " nach „" + plan.name() + "“ (Platz " + platz + ") mit "
-                + String.join(", ", f.namen.values()) + ", Aufgabe " + f.aufgabe.art().id() + " " + f.aufgabe.ziel());
+        log.info(T.t("Wolkeninsel: Ausflug {0} nach „{1}“ (Platz {2}) mit {3}, Aufgabe {4} {5}", f.nummer, plan.name(), platz, String.join(", ", f.namen.values()), f.aufgabe.art().id(), f.aufgabe.ziel()));
         Bukkit.getScheduler().runTaskLater(plugin, () -> ankommen(f), 40L);
     }
 
@@ -494,7 +492,7 @@ public final class WolkeninselService implements Listener, Runnable {
             p.teleportAsync(new Location(w, a.x(), a.y(), a.z(), a.yaw(), 0f)).thenAccept(ok -> {
                 if (!ok || !p.isOnline()) return;
                 p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 60, 0, false, false, false));
-                p.showTitle(Title.title(Component.text("Wolkeninsel", AKZENT), Component.text("Insel " + f.plan.name(), HELL),
+                p.showTitle(Title.title(Component.text(T.t("Wolkeninsel"), AKZENT), Component.text(T.t("Insel {0}", f.plan.name()), HELL),
                         Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(900))));
                 p.showBossBar(f.leiste);
                 gretaAufstellen(f);
@@ -529,7 +527,7 @@ public final class WolkeninselService implements Listener, Runnable {
             if (e != null && e.isValid()) continue;
             Inselplan.Stelle s = fe.stelle;
             if (!w.isChunkLoaded(s.x() >> 4, s.z() >> 4)) continue;
-            ItemStack bild = items.icon("gretas_feder", Component.text("Gretas Feder"), List.of());
+            ItemStack bild = items.icon("gretas_feder", Component.text(T.t("Gretas Feder")), List.of());
             // schwebt eine Handbreit über dem Boden (auch über den Planken des Stegs)
             Item item = w.dropItem(new Location(w, s.x() + 0.5, s.y() + 0.6, s.z() + 0.5), bild, it -> {
                 it.setPersistent(false);
@@ -587,7 +585,7 @@ public final class WolkeninselService implements Listener, Runnable {
             w.spawnParticle(Particle.END_ROD, l, 14, 0.25, 0.3, 0.25, 0.04);
             w.playSound(l, "minecraft:entity.chicken.egg", 0.7f, 1.6f);
         }
-        fortschritt(f, p, p.getName() + " hat eine Feder gefunden!");
+        fortschritt(f, p, T.t("{0} hat eine Feder gefunden!", p.getName()));
     }
 
     // ---- Fang für die Aufgabe -----------------------------------------------------------------------
@@ -596,7 +594,7 @@ public final class WolkeninselService implements Listener, Runnable {
     public void gefangen(Player p, Kreatur k) {
         Ausflug f = wer.get(p.getUniqueId());
         if (f == null || f.geschafft || !istInsel(p.getWorld()) || !f.aufgabe.zaehlt(k)) return;
-        fortschritt(f, p, p.getName() + (k.art() == Kreatur.Art.FISCH ? " hat einen Fisch fürs Logbuch!" : " hat ein Insekt gezählt!"));
+        fortschritt(f, p, p.getName() + (k.art() == Kreatur.Art.FISCH ? T.t(" hat einen Fisch fürs Logbuch!") : T.t(" hat ein Insekt gezählt!")));
     }
 
     private void fortschritt(Ausflug f, Player wer, String text) {
@@ -604,8 +602,7 @@ public final class WolkeninselService implements Listener, Runnable {
         for (UUID u : f.mitglieder) {
             Player p = Bukkit.getPlayer(u);
             if (p == null) continue;
-            p.sendActionBar(Component.text("✿ ", AKZENT).append(Component.text(text + "  (" + Math.min(f.stand, f.aufgabe.ziel())
-                    + " von " + f.aufgabe.ziel() + ")", SANFT)));
+            p.sendActionBar(Component.text("✿ ", AKZENT).append(Component.text(T.t("{0}  ({1} von {2})", text, Math.min(f.stand, f.aufgabe.ziel()), f.aufgabe.ziel()), SANFT)));
             if (!p.equals(wer)) beutel.klang(p, "ui.seite");
         }
         beutel.klang(wer, "jingle.gegenstand");
@@ -620,7 +617,7 @@ public final class WolkeninselService implements Listener, Runnable {
             Player p = Bukkit.getPlayer(u);
             if (p == null || !istInsel(p.getWorld())) continue;
             String geschenk = belohnen(p, f);
-            p.showTitle(Title.title(Component.text("Geschafft!", AKZENT), Component.text("Greta schnattert vor Freude", HELL),
+            p.showTitle(Title.title(Component.text(T.t("Geschafft!"), AKZENT), Component.text(T.t("Greta schnattert vor Freude"), HELL),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(700))));
             beutel.klang(p, "jingle.erfolg");
             wennFrei(p, f, () -> {
@@ -652,7 +649,7 @@ public final class WolkeninselService implements Listener, Runnable {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (p.isOnline()) moebel.entdecken(p, m);
             }, 30L);
-            geschenk = belohnung > 0 ? Eicheln.text(belohnung) + " und " + m.mitArtikelAkk() : m.mitArtikelAkk();
+            geschenk = belohnung > 0 ? T.t("{0} und {1}", Eicheln.text(belohnung), m.mitArtikelAkk()) : m.mitArtikelAkk();
         } else {
             int extra = Math.max(500, belohnung / 2);
             beutel.geben(p, extra);
@@ -674,7 +671,7 @@ public final class WolkeninselService implements Listener, Runnable {
             for (UUID u : f.mitglieder) {
                 Player andere = Bukkit.getPlayer(u);
                 if (andere != null) andere.sendMessage(Component.text("✿ ", AKZENT)
-                        .append(Component.text(p.getName() + " fliegt schon mal heim. Greta kommt gleich zurück!", SANFT)));
+                        .append(Component.text(T.t("{0} fliegt schon mal heim. Greta kommt gleich zurück!", p.getName()), SANFT)));
             }
         }
     }
@@ -694,7 +691,7 @@ public final class WolkeninselService implements Listener, Runnable {
         p.teleportAsync(l).thenAccept(ok -> {
             if (!ok || !p.isOnline()) return;
             p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 40, 0, false, false, false));
-            p.showTitle(Title.title(Component.text("Zurück in der Lindengasse", AKZENT), Component.text("Was für ein Ausflug!", SANFT),
+            p.showTitle(Title.title(Component.text(T.t("Zurück in der Lindengasse"), AKZENT), Component.text(T.t("Was für ein Ausflug!"), SANFT),
                     Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
         });
     }
@@ -715,7 +712,7 @@ public final class WolkeninselService implements Listener, Runnable {
             if (e != null) e.remove();
         }
         npcs.zweitbesetzungWeg(f.greta);
-        log.info("Wolkeninsel: Ausflug " + f.nummer + " ist zu Ende (" + (f.geschafft ? "Aufgabe geschafft" : "Aufgabe offen") + ").");
+        log.info(T.t("Wolkeninsel: Ausflug {0} ist zu Ende ({1}).", f.nummer, (f.geschafft ? T.t("Aufgabe geschafft") : T.t("Aufgabe offen"))));
     }
 
     // ---- Takt -------------------------------------------------------------------------------------
@@ -738,8 +735,7 @@ public final class WolkeninselService implements Listener, Runnable {
                 for (UUID u : a.mitglieder) {
                     Player p = Bukkit.getPlayer(u);
                     if (p != null && !dialogs.inDialog(p)) p.sendActionBar(Component.text("✿ ", AKZENT).append(Component.text(
-                            "Abflug in " + sek + " s · " + a.mitglieder.size() + " von " + Aufgabe.GRUPPE_MAX
-                                    + " im Korb · bleib bei Greta!", SANFT)));
+                            T.t("Abflug in {0} s · {1} von {2} im Korb · bleib bei Greta!", sek, a.mitglieder.size(), Aufgabe.GRUPPE_MAX), SANFT)));
                 }
             }
         }
@@ -773,21 +769,21 @@ public final class WolkeninselService implements Listener, Runnable {
                 p.teleportAsync(new Location(w, a.x(), a.y(), a.z(), a.yaw(), 0f));
                 p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 60, 0, false, false, false));
                 p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
-                        "Huch! Greta hat dich mit dem Ballonseil wieder eingefangen.", SANFT)));
+                        T.t("Huch! Greta hat dich mit dem Ballonseil wieder eingefangen."), SANFT)));
             }
             i++;
         }
         long rest = f.ende - jetzt;
         if (!f.warnung5 && rest <= 5 * 60_000L && minuten > 6) {
             f.warnung5 = true;
-            rufen(f, "Noch fünf Minuten, dann heizt Greta den Brenner für den Heimflug an.");
+            rufen(f, T.t("Noch fünf Minuten, dann heizt Greta den Brenner für den Heimflug an."));
         }
         if (!f.warnung1 && rest <= 60_000L) {
             f.warnung1 = true;
-            rufen(f, "Greta ruft: „Noch eine Minute! Gleich geht's heim!“");
+            rufen(f, T.t("Greta ruft: „Noch eine Minute! Gleich geht's heim!“"));
         }
         if (rest <= 0) {
-            rufen(f, "Alle an Bord! Der Ballon bringt euch zurück in die Lindengasse.");
+            rufen(f, T.t("Alle an Bord! Der Ballon bringt euch zurück in die Lindengasse."));
             beenden(f);
             return;
         }
@@ -802,9 +798,9 @@ public final class WolkeninselService implements Listener, Runnable {
     }
 
     private void leisteAktualisieren(Ausflug f) {
-        String zeit = " · noch " + restText(f.ende - System.currentTimeMillis());
+        String zeit = T.t(" · noch {0}", restText(f.ende - System.currentTimeMillis()));
         if (f.geschafft) {
-            f.leiste.name(Component.text("Aufgabe geschafft!" + zeit, HELL));
+            f.leiste.name(Component.text(T.t("Aufgabe geschafft!{0}", zeit), HELL));
             f.leiste.color(BossBar.Color.GREEN);
             f.leiste.progress(1f);
         } else {
@@ -836,7 +832,7 @@ public final class WolkeninselService implements Listener, Runnable {
             if (p.isOnline() && istInsel(p.getWorld()) && !wer.containsKey(p.getUniqueId())) {
                 heimfliegen(p);
                 p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
-                        "Greta hat dich sicher von der Wolkeninsel zurückgeflogen.", SANFT)));
+                        T.t("Greta hat dich sicher von der Wolkeninsel zurückgeflogen."), SANFT)));
             }
         }, 20L);
     }
@@ -869,10 +865,9 @@ public final class WolkeninselService implements Listener, Runnable {
         List<String> out = new ArrayList<>();
         long jetzt = System.currentTimeMillis();
         for (Ausflug f : ausfluege.values()) {
-            out.add("Insel " + f.plan.name() + " (Platz " + f.plan.platz() + "): " + String.join(", ", f.namen.values())
-                    + " · " + f.aufgabe.stand(f.stand) + (f.geschafft ? " ✔" : "") + " · noch " + restText(f.ende - jetzt));
+            out.add(T.t("Insel {0} (Platz {1}): {2} · {3}{4} · noch {5}", f.plan.name(), f.plan.platz(), String.join(", ", f.namen.values()), f.aufgabe.stand(f.stand), (f.geschafft ? " ✔" : ""), restText(f.ende - jetzt)));
         }
-        if (abflug != null) out.add("Am Ballon warten " + abflug.mitglieder.size() + " Spieler auf den Abflug.");
+        if (abflug != null) out.add(T.t("Am Ballon warten {0} Spieler auf den Abflug.", abflug.mitglieder.size()));
         return out;
     }
 

@@ -1,0 +1,229 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English names of fish and insects
+#  After changes: /paw reload
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for kreaturen.yml, used when config.yml says sprache: "en".
+# Only names and texts live here. Everything else (places, seasons, prices, rarity)
+# stays in kreaturen.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+#   name   what the creature is called (capitalized; mid-sentence it is written in lowercase)
+#   satz   what you say when you catch it
+
+fische:
+  bitterling:
+    name: "Bitterling"
+    satz: "Small, silvery and not bitter at all!"
+  stichling:
+    name: "Stickleback"
+    satz: "Careful, it pokes! Small, but it can stand up for itself."
+  doebel:
+    name: "Chub"
+    satz: "I bet it was just on its way to the bakery."
+  rotfeder:
+    name: "Rudd"
+    satz: "Red fins! It got all dressed up for the occasion."
+  bachforelle:
+    name: "Brown trout"
+    satz: "Dotted like a summer dress!"
+  flussbarsch:
+    name: "Perch"
+    satz: "With that back fin, it looks like a little dragon."
+  hecht:
+    name: "Pike"
+    satz: "It has more teeth than I have ideas!"
+  wels:
+    name: "Catfish"
+    satz: "With that mustache, it looks like an old professor."
+  aal:
+    name: "Eel"
+    satz: "So slippery! It almost got away like a strand of spaghetti."
+  lachs:
+    name: "Salmon"
+    satz: "I bet it jumped all the way up the river!"
+  goldfisch:
+    name: "Goldfish"
+    satz: "I bet it wished for me to catch it."
+  karpfen:
+    name: "Carp"
+    satz: "It looks like I woke it from its afternoon nap."
+  koi:
+    name: "Koi"
+    satz: "So elegant! It really belongs in a painting."
+  kaulquappe:
+    name: "Tadpole"
+    satz: "So tiny! Someday you'll be a great big frog."
+  frosch:
+    name: "Frog"
+    satz: "Ribbit! … Wait, that was me."
+  schleie:
+    name: "Tench"
+    satz: "So green and so cozy. Like a sofa with fins."
+  hering:
+    name: "Herring"
+    satz: "A herring! Or is it a red herring?"
+  makrele:
+    name: "Mackerel"
+    satz: "It shines like it was just polished!"
+  scholle:
+    name: "Plaice"
+    satz: "Flat as a pancake. And every bit as pretty!"
+  seepferdchen:
+    name: "Seahorse"
+    satz: "Giddy-up! … Hmm, it's a bit small for riding."
+  kugelfisch:
+    name: "Pufferfish"
+    satz: "Don't get it upset, or it'll puff right up!"
+  tintenfisch:
+    name: "Squid"
+    satz: "It said hello by splotching ink on my paw."
+  seebarsch:
+    name: "Sea bass"
+    satz: "It looks so grumpy, and all I said was hello."
+  thunfisch:
+    name: "Tuna"
+    satz: "A giant tuna! My paws are shaking!"
+  qualle:
+    name: "Jellyfish"
+    satz: "Wobbly! Good thing I'm only touching the rod."
+  anemonenfisch:
+    name: "Anemonefish"
+    satz: "Orange with white stripes! I bet it lives among the anemones."
+  doktorfisch:
+    name: "Surgeonfish"
+    satz: "A surgeonfish! I wonder if it makes house calls."
+  falterfisch:
+    name: "Butterflyfish"
+    satz: "A butterfly that swims? Or a fish that flutters?"
+  kofferfisch:
+    name: "Boxfish"
+    satz: "Boxy as a suitcase! Where could it be off to?"
+  papageifisch:
+    name: "Parrotfish"
+    satz: "So colorful! And it has a beak like a parrot."
+  feuerfisch:
+    name: "Lionfish"
+    satz: "Fins like feathers everywhere. Gorgeous, but please don't touch!"
+  mantarochen:
+    name: "Manta ray"
+    satz: "A manta ray! It flies underwater, and I caught it!"
+  neonsalmler:
+    name: "Neon tetra"
+    satz: "Tiny, but it glows like a little string of lights!"
+  skalar:
+    name: "Angelfish"
+    satz: "Tall as a sail and striped like a zebra."
+  arowana:
+    name: "Arowana"
+    satz: "Silver as a moonbeam! It looks like a little dragon."
+
+insekten:
+  kohlweissling:
+    name: "Cabbage white"
+    satz: "It flutters like a little letter in the wind."
+  zitronenfalter:
+    name: "Brimstone"
+    satz: "Yellow like lemon sorbet. But please don't lick it."
+  tagpfauenauge:
+    name: "Peacock butterfly"
+    satz: "The eyes on its wings are looking at me!"
+  admiral:
+    name: "Red admiral"
+    satz: "Aye aye, Admiral!"
+  schwalbenschwanz:
+    name: "Swallowtail"
+    satz: "So elegant! It wears its wings like a tailcoat."
+  nachtpfauenauge:
+    name: "Emperor moth"
+    satz: "A moth almost as big as my paw!"
+  frostspanner:
+    name: "Winter moth"
+    satz: "A moth in winter! The cold doesn't bother it one bit."
+  marienkaefer:
+    name: "Ladybug"
+    satz: "Seven spots! That's got to be lucky."
+  maikaefer:
+    name: "May bug"
+    satz: "Right on time, like a calendar!"
+  hirschkaefer:
+    name: "Stag beetle"
+    satz: "With those antlers, it could move right in with Rowan!"
+  nashornkaefer:
+    name: "Rhinoceros beetle"
+    satz: "Small, but with a built-in horn!"
+  rosenkaefer:
+    name: "Rose chafer"
+    satz: "It shimmers like a gemstone!"
+  hummel:
+    name: "Bumblebee"
+    satz: "Bzzz! What a little fluffball."
+  grashuepfer:
+    name: "Grasshopper"
+    satz: "Don't hop away! … Oh right, I've already got you."
+  grille:
+    name: "Cricket"
+    satz: "You've chirped me to sleep every single night!"
+  zikade:
+    name: "Cicada"
+    satz: "It was singing just a moment ago. Now it's suddenly very quiet."
+  gluehwuermchen:
+    name: "Firefly"
+    satz: "A little light for your pocket!"
+  libelle:
+    name: "Dragonfly"
+    satz: "It can even fly backwards. I can't even walk backwards."
+  prachtlibelle:
+    name: "Demoiselle"
+    satz: "Blue as the evening sky. Truly splendid!"
+  wasserlaeufer:
+    name: "Water strider"
+    satz: "It walks on water like it's a carpet!"
+  weinbergschnecke:
+    name: "Garden snail"
+    satz: "It always carries its house along. How handy!"
+  kreuzspinne:
+    name: "Garden spider"
+    satz: "A cross on its back. X marks the spot!"
+  ameise:
+    name: "Ant"
+    satz: "It carries five times its own weight. I don't even like carrying my backpack."
+  gottesanbeterin:
+    name: "Praying mantis"
+    satz: "It folds its little arms. I bet it's wishing for good weather."
+  schneefloh:
+    name: "Snow flea"
+    satz: "A flea that hops in the snow! Don't your feet get cold?"
+  wintermuecke:
+    name: "Winter gnat"
+    satz: "A gnat in winter? It must have misplaced its calendar."
+  morphofalter:
+    name: "Blue morpho"
+    satz: "So blue that the sky gets jealous!"
+  glasfluegelfalter:
+    name: "Glasswing butterfly"
+    satz: "I can see right through its wings!"
+  vogelfalter:
+    name: "Birdwing butterfly"
+    satz: "As big as a small bird! I guess that's where the name comes from."
+  orchideenmantis:
+    name: "Orchid mantis"
+    satz: "I thought it was a flower. Then the flower looked at me!"
+  atlasspinner:
+    name: "Atlas moth"
+    satz: "Huge! The wingtips look like little snake heads."
+  wandelndes_blatt:
+    name: "Walking leaf"
+    satz: "Wait a moment, that leaf has legs!"
+  laternentraeger:
+    name: "Lantern bug"
+    satz: "Its head looks like a peanut. It doesn't glow, though."
+  goliathkaefer:
+    name: "Goliath beetle"
+    satz: "One of the heaviest beetles in the world, and it's sitting on my paw!"
+  herkuleskaefer:
+    name: "Hercules beetle"
+    satz: "With that long horn, it looks like a little knight."
+  helikopterlibelle:
+    name: "Helicopter damselfly"
+    satz: "Its wings whir almost like a helicopter!"

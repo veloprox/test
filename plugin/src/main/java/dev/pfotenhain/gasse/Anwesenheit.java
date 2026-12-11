@@ -1,5 +1,7 @@
 package dev.pfotenhain.gasse;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -64,20 +66,20 @@ public final class Anwesenheit {
 
     /** "Dienstag" */
     public static String tagName(DayOfWeek d) {
-        return d.getDisplayName(TextStyle.FULL, Locale.GERMAN);
+        return Formate.wochentag(d);
     }
 
     /** Das Schild an Zaras Wagen. */
     public static List<String> wagenSchild(LocalDate spieltag) {
-        if (zaraDa(spieltag)) return List.of("Zaras", "Schätze", "heute da!", "");
+        if (zaraDa(spieltag)) return List.of(T.t("Zaras"), T.t("Schätze"), T.t("heute da!"), "");
         LocalDate n = zaraKommt(spieltag);
-        String wann = n.equals(spieltag.plusDays(1)) ? "morgen" : "am " + tagName(n.getDayOfWeek());
-        return List.of("Zara kommt", wann, "wieder", "");
+        String wann = n.equals(spieltag.plusDays(1)) ? T.t("morgen") : T.t("am {0}", tagName(n.getDayOfWeek()));
+        return List.of(T.t("Zara kommt"), wann, T.de("wieder", ""), "");
     }
 
     /** Der Aushang am Schwarzen Brett. */
     public static List<String> brettZara(LocalDate spieltag) {
         List<DayOfWeek> t = zarasTage(spieltag);
-        return List.of("Zara kommt", tagName(t.get(0)) + " und", tagName(t.get(1)), "");
+        return List.of(T.t("Zara kommt"), T.t("{0} und", tagName(t.get(0))), tagName(t.get(1)), "");
     }
 }

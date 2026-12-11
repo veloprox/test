@@ -1,5 +1,6 @@
 package dev.pfotenhain.klang;
 
+import dev.pfotenhain.sprache.T;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -26,7 +27,7 @@ public final class SoundCatalog {
 
     public static SoundCatalog load(InputStream in) throws IOException {
         if (in == null) {
-            throw new IOException("klang-manifest.json fehlt im Plugin");
+            throw new IOException(T.t("klang-manifest.json fehlt im Plugin"));
         }
         try (Reader r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
             JsonObject root = JsonParser.parseReader(r).getAsJsonObject();
@@ -52,7 +53,7 @@ public final class SoundCatalog {
     public Klang get(String id) {
         Klang k = sounds.get(id);
         if (k == null) {
-            throw new IllegalArgumentException("Unbekannter Klang: " + id);
+            throw new IllegalArgumentException(T.t("Unbekannter Klang: {0}", id));
         }
         return k;
     }

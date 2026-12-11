@@ -1,5 +1,6 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.sprache.T;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -230,7 +231,7 @@ public final class Gemeinde {
                 try {
                     bauwerke.add(Bauwerk.ausMap(b));
                 } catch (IllegalArgumentException e) {
-                    probleme.add("Bauwerk: " + e.getMessage());
+                    probleme.add(T.t("Bauwerk: {0}", e.getMessage()));
                 }
             }
         }

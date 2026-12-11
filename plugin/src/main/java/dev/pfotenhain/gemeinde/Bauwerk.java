@@ -1,5 +1,6 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.sprache.T;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -119,15 +120,15 @@ public record Bauwerk(int nr, String projekt, int x, int y, int z, int drehung, 
     public static Bauwerk ausMap(Map<?, ?> m) {
         if (!(m.get("nr") instanceof Number nr) || !(m.get("projekt") instanceof String projekt)
                 || !(m.get("lage") instanceof List<?> lage) || lage.size() != 3) {
-            throw new IllegalArgumentException("nr, projekt oder lage fehlt");
+            throw new IllegalArgumentException(T.t("nr, projekt oder lage fehlt"));
         }
         int[] l = new int[3];
         for (int i = 0; i < 3; i++) {
-            if (!(lage.get(i) instanceof Number n)) throw new IllegalArgumentException("lage: drei Zahlen");
+            if (!(lage.get(i) instanceof Number n)) throw new IllegalArgumentException(T.t("lage: drei Zahlen"));
             l[i] = n.intValue();
         }
         LocalDate begonnen = datum(m.get("begonnen"));
-        if (begonnen == null) throw new IllegalArgumentException("begonnen fehlt");
+        if (begonnen == null) throw new IllegalArgumentException(T.t("begonnen fehlt"));
         List<Spende> spenden = new ArrayList<>();
         if (m.get("spenden") instanceof List<?> liste) {
             for (Object o : liste) {

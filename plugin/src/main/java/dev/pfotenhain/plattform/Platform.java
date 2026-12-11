@@ -1,5 +1,6 @@
 package dev.pfotenhain.plattform;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -17,9 +18,9 @@ public final class Platform {
         if (Bukkit.getPluginManager().getPlugin("floodgate") != null) {
             try {
                 bridge = new FloodgateBridge();
-                log.info("Floodgate gefunden – Bedrock-Spieler bekommen Formular-Dialoge.");
+                log.info(T.t("Floodgate gefunden – Bedrock-Spieler bekommen Formular-Dialoge."));
             } catch (Throwable t) {
-                log.warning("Floodgate gefunden, aber die API ist nicht nutzbar: " + t);
+                log.warning(T.t("Floodgate gefunden, aber die API ist nicht nutzbar: {0}", t));
             }
         }
         this.floodgate = bridge;

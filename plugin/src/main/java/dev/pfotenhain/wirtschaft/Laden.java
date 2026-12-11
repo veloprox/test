@@ -1,5 +1,6 @@
 package dev.pfotenhain.wirtschaft;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -58,7 +59,7 @@ public record Laden(String id, String titel, List<Angebot> immer, int taeglich, 
             if (a != null) {
                 for (String k : a.getKeys(false)) {
                     Material m = Material.matchMaterial(k);
-                    if (m == null || !m.isItem()) problems.add("ankauf: unbekanntes Material " + k);
+                    if (m == null || !m.isItem()) problems.add(T.t("ankauf: unbekanntes Material {0}", k));
                     else ankauf.put(m, Math.max(0, a.getInt(k)));
                 }
             }
@@ -74,18 +75,18 @@ public record Laden(String id, String titel, List<Angebot> immer, int taeglich, 
                 int menge = m.get("menge") instanceof Number n ? n.intValue() : 1;
                 int preis = m.get("preis") instanceof Number n ? n.intValue() : -1;
                 if (preis <= 0) {
-                    problems.add(laden + ": Angebot ohne Preis " + m);
+                    problems.add(T.t("{0}: Angebot ohne Preis {1}", laden, m));
                     continue;
                 }
                 if (item != null) {
-                    if (!itemExists.test(item.toString())) problems.add(laden + ": unbekannter Gegenstand " + item);
+                    if (!itemExists.test(item.toString())) problems.add(T.t("{0}: unbekannter Gegenstand {1}", laden, item));
                     else out.add(new Angebot(item.toString(), null, Math.max(1, menge), preis));
                 } else if (mat != null) {
                     Material material = Material.matchMaterial(mat.toString());
-                    if (material == null || !material.isItem()) problems.add(laden + ": unbekanntes Material " + mat);
+                    if (material == null || !material.isItem()) problems.add(T.t("{0}: unbekanntes Material {1}", laden, mat));
                     else out.add(new Angebot(null, material, Math.max(1, Math.min(menge, material.getMaxStackSize())), preis));
                 } else {
-                    problems.add(laden + ": Angebot braucht item oder material");
+                    problems.add(T.t("{0}: Angebot braucht item oder material", laden));
                 }
             }
             return List.copyOf(out);

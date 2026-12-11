@@ -1,5 +1,7 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.stadt.Bauplan;
@@ -54,7 +56,6 @@ public final class TafelService implements Listener {
     private static final TextColor GRUEN = ProjektService.GRUEN;
     private static final TextColor FEHLER = ProjektService.FEHLER;
     private static final TextColor HOLZ = TextColor.color(0x6A3A1A);
-    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMAN);
     /** Die drei Schilder im ungedrehten Plan der Tafel: {x, Schicht, z}. */
     private static final int[][] SCHILDER = {{1, 2, 1}, {2, 2, 1}, {3, 2, 1}};
     /** Die Tafel steht in der Schicht über dem Boden bis unters Dach. */
@@ -113,8 +114,7 @@ public final class TafelService implements Listener {
                     return true;
                 }
                 if (keinPlatz.add(s.besitzer())) {
-                    plugin.getLogger().info("Stadt " + s.name() + ": Am Platz ist kein Raum für die Stadttafel. "
-                            + "Die Stadtmappe gibt es trotzdem: /pfote stadt mappe");
+                    plugin.getLogger().info(T.t("Stadt {0}: Am Platz ist kein Raum für die Stadttafel. Die Stadtmappe gibt es trotzdem: /pfote stadt mappe", s.name()));
                 }
                 return false;
             } finally {
@@ -162,15 +162,15 @@ public final class TafelService implements Listener {
         Gemeinde g = s.gemeinde();
         Stadtbericht b = g.bericht();
         Charta regel = g.regel(spieltag.get());
-        List<String> links = List.of("Stadttafel", kurz(s.name()), "von " + kurz(s.besitzerName()), "Klick: Mappe");
+        List<String> links = List.of(T.t("Stadttafel"), kurz(s.name()), T.t("von {0}", kurz(s.besitzerName())), T.t("Klick: Mappe"));
         List<String> mitte = b == null
-                ? List.of("Stadtbericht", "kommt bald", "", "Klick: Mappe")
-                : List.of("Stadtbericht", Stadtbericht.pfotenText(b.pfoten()), b.pfoten() + " von " + Stadtbericht.MAX_PFOTEN + " Pfoten",
-                "Klick: Mappe");
+                ? List.of(T.t("Stadtbericht"), T.t("kommt bald"), "", T.t("Klick: Mappe"))
+                : List.of(T.t("Stadtbericht"), Stadtbericht.pfotenText(b.pfoten()), T.t("{0} von {1} Pfoten", b.pfoten(), Stadtbericht.MAX_PFOTEN),
+                T.t("Klick: Mappe"));
         Optional<Bauwerk> offen = g.baustelle();
-        String bau = offen.map(x -> "Bau: " + kurz(projekte.katalog().projekt(x.projekt()).map(Projekt::name).orElse(x.projekt())))
-                .orElse("Bauwerke: " + g.fertige().size());
-        List<String> rechts = List.of("Charta", regel == null ? "noch frei" : kurz(regel.anzeigename()), "", bau);
+        String bau = offen.map(x -> T.t("Bau: {0}", kurz(projekte.katalog().projekt(x.projekt()).map(Projekt::name).orElse(x.projekt()))))
+                .orElse(T.t("Bauwerke: {0}", g.fertige().size()));
+        List<String> rechts = List.of(T.t("Charta"), regel == null ? T.t("noch frei") : kurz(regel.anzeigename()), "", bau);
         return List.of(links, mitte, rechts);
     }
 
@@ -229,34 +229,34 @@ public final class TafelService implements Listener {
     public void mappe(Player p, Stadt s) {
         Gemeinde g = s.gemeinde();
         LocalDate heute = spieltag.get();
-        Menue m = new Menue(3, Component.text("Stadtmappe von " + s.name()));
+        Menue m = new Menue(3, Component.text(T.t("Stadtmappe von {0}", s.name())));
         List<Component> info = new ArrayList<>();
-        info.add(Component.text("Gründer:in: " + s.besitzerName(), SANFT));
-        info.add(Component.text("Gegründet am " + DATUM.format(s.gegruendet()), SANFT));
-        info.add(Component.text("Nachbarn: " + s.nachbarn().size(), SANFT));
+        info.add(Component.text(T.t("Gründer:in: {0}", s.besitzerName()), SANFT));
+        info.add(Component.text(T.t("Gegründet am {0}", Formate.datum(s.gegruendet())), SANFT));
+        info.add(Component.text(T.t("Nachbarn: {0}", s.nachbarn().size()), SANFT));
         m.set(4, items.icon("haus", Component.text(s.name(), AKZENT), info));
 
         Stadtbericht b = g.bericht();
-        m.set(10, items.icon("stadtbericht", Component.text("Stadtbericht", AKZENT), b == null
-                ? List.of(Component.text("Mira kommt bald vorbei und zählt.", SANFT))
-                : List.of(Component.text(Stadtbericht.pfotenText(b.pfoten()) + "  " + b.pfoten() + " von 5 Pfoten", Geldbeutel.FARBE),
-                Component.text("Klick: aufschlagen", GRUEN))), k -> bericht(p, s));
+        m.set(10, items.icon("stadtbericht", Component.text(T.t("Stadtbericht"), AKZENT), b == null
+                ? List.of(Component.text(T.t("Mira kommt bald vorbei und zählt."), SANFT))
+                : List.of(Component.text(T.t("{0}  {1} von 5 Pfoten", Stadtbericht.pfotenText(b.pfoten()), b.pfoten()), Geldbeutel.FARBE),
+                Component.text(T.t("Klick: aufschlagen"), GRUEN))), k -> bericht(p, s));
 
         Optional<Bauwerk> offen = g.baustelle();
         List<Component> bau = new ArrayList<>();
-        bau.add(Component.text(offen.isPresent() ? "Gerade wird gebaut. Hilf mit!" : "Was soll Bruno als Nächstes bauen?", SANFT));
-        bau.add(Component.text("Klick: aufschlagen", GRUEN));
-        m.set(12, items.icon("bauplan", Component.text("Bauprojekte", AKZENT), bau), k -> projekte.katalogMenue(p, s));
+        bau.add(Component.text(offen.isPresent() ? T.t("Gerade wird gebaut. Hilf mit!") : T.t("Was soll Bruno als Nächstes bauen?"), SANFT));
+        bau.add(Component.text(T.t("Klick: aufschlagen"), GRUEN));
+        m.set(12, items.icon("bauplan", Component.text(T.t("Bauprojekte"), AKZENT), bau), k -> projekte.katalogMenue(p, s));
 
         Charta regel = g.regel(heute);
-        m.set(14, items.icon("charta", Component.text("Stadt-Charta", AKZENT), List.of(
-                Component.text(regel == null ? "Noch gilt keine Regel." : "Es gilt: " + regel.anzeigename(), SANFT),
-                Component.text("Klick: aufschlagen", GRUEN))), k -> charta(p, s));
+        m.set(14, items.icon("charta", Component.text(T.t("Stadt-Charta"), AKZENT), List.of(
+                Component.text(regel == null ? T.t("Noch gilt keine Regel.") : T.t("Es gilt: {0}", regel.anzeigename()), SANFT),
+                Component.text(T.t("Klick: aufschlagen"), GRUEN))), k -> charta(p, s));
 
-        m.set(16, items.icon("bauwerke", Component.text("Bauwerke", AKZENT), List.of(
-                Component.text(g.fertige().isEmpty() ? "Noch steht keins." : "Es stehen " + g.fertige().size() + ".", SANFT),
-                Component.text("Klick: aufschlagen", GRUEN))), k -> projekte.bauwerkeMenue(p, s));
-        m.set(22, items.icon("knopf_nein", Component.text("Schließen", SANFT), List.of()), k -> p.closeInventory());
+        m.set(16, items.icon("bauwerke", Component.text(T.t("Bauwerke"), AKZENT), List.of(
+                Component.text(g.fertige().isEmpty() ? T.t("Noch steht keins.") : T.t("Es stehen {0}.", g.fertige().size()), SANFT),
+                Component.text(T.t("Klick: aufschlagen"), GRUEN))), k -> projekte.bauwerkeMenue(p, s));
+        m.set(22, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
         m.oeffnen(p);
         beutel.klang(p, "ui.seite");
     }
@@ -265,33 +265,33 @@ public final class TafelService implements Listener {
     public void bericht(Player p, Stadt s) {
         Gemeinde g = s.gemeinde();
         Stadtbericht b = g.bericht();
-        Menue m = new Menue(3, Component.text("Stadtbericht von " + s.name()));
+        Menue m = new Menue(3, Component.text(T.t("Stadtbericht von {0}", s.name())));
         if (b == null) {
-            m.set(13, items.icon("stadtbericht", Component.text("Noch kein Bericht", AKZENT), List.of(
-                    Component.text("Mira schaut jeden Morgen vorbei, wenn jemand", SANFT),
-                    Component.text("in der Stadt ist, und zählt nach.", SANFT))));
+            m.set(13, items.icon("stadtbericht", Component.text(T.t("Noch kein Bericht"), AKZENT), List.of(
+                    Component.text(T.t("Mira schaut jeden Morgen vorbei, wenn jemand"), SANFT),
+                    Component.text(T.t("in der Stadt ist, und zählt nach."), SANFT))));
         } else {
             List<Component> kopf = new ArrayList<>();
-            kopf.add(Component.text(b.pfoten() + " von " + Stadtbericht.MAX_PFOTEN + " Pfoten", Geldbeutel.FARBE));
-            kopf.add(Component.text("Gezählt am " + DATUM.format(b.tag()), SANFT));
-            if (g.bestePfoten() > b.pfoten()) kopf.add(Component.text("Bisher am besten: " + g.bestePfoten() + " Pfoten", SANFT));
+            kopf.add(Component.text(T.t("{0} von {1} Pfoten", b.pfoten(), Stadtbericht.MAX_PFOTEN), Geldbeutel.FARBE));
+            kopf.add(Component.text(T.t("Gezählt am {0}", Formate.datum(b.tag())), SANFT));
+            if (g.bestePfoten() > b.pfoten()) kopf.add(Component.text(T.t("Bisher am besten: {0} Pfoten", g.bestePfoten()), SANFT));
             Stadtbericht.Kategorie k = b.schwaechste();
-            if (b.pfoten() < Stadtbericht.MAX_PFOTEN) kopf.add(Component.text("Miras Tipp: " + tipp(k), GRUEN));
-            else kopf.add(Component.text("Mira ist begeistert!", GRUEN));
-            m.set(4, items.icon("stadtbericht", Component.text("Stadtbericht " + Stadtbericht.pfotenText(b.pfoten()), AKZENT), kopf));
+            if (b.pfoten() < Stadtbericht.MAX_PFOTEN) kopf.add(Component.text(T.t("Miras Tipp: {0}", tipp(k)), GRUEN));
+            else kopf.add(Component.text(T.t("Mira ist begeistert!"), GRUEN));
+            m.set(4, items.icon("stadtbericht", Component.text(T.t("Stadtbericht {0}", Stadtbericht.pfotenText(b.pfoten())), AKZENT), kopf));
             m.set(10, items.symbol(Material.OAK_SAPLING, titel(b, Stadtbericht.Kategorie.BAEUME),
-                    zeilen(b, Stadtbericht.Kategorie.BAEUME, b.baeume() + " Bäume gezählt", "Baum", "Bäume")));
+                    zeilen(b, Stadtbericht.Kategorie.BAEUME, T.t("{0} Bäume gezählt", b.baeume()), T.t("Baum"), T.t("Bäume"))));
             m.set(12, items.symbol(Material.PINK_TULIP, titel(b, Stadtbericht.Kategorie.BLUMEN),
-                    zeilen(b, Stadtbericht.Kategorie.BLUMEN, b.blumen() + " Blumen gezählt", "Blume", "Blumen")));
+                    zeilen(b, Stadtbericht.Kategorie.BLUMEN, T.t("{0} Blumen gezählt", b.blumen()), T.t("Blume"), T.t("Blumen"))));
             m.set(14, items.icon("seetang", titel(b, Stadtbericht.Kategorie.ORDNUNG), List.of(
-                    Component.text(b.treibgut() == 0 ? "Kein Treibgut liegen geblieben" : b.treibgut() == 1
-                            ? "1 Stück Treibgut liegt seit gestern" : b.treibgut() + " Stück Treibgut liegen seit gestern", SANFT),
-                    Component.text("Strand und Ufer sauber halten!", SANFT))));
+                    Component.text(b.treibgut() == 0 ? T.t("Kein Treibgut liegen geblieben") : b.treibgut() == 1
+                            ? T.t("1 Stück Treibgut liegt seit gestern") : T.t("{0} Stück Treibgut liegen seit gestern", b.treibgut()), SANFT),
+                    Component.text(T.t("Strand und Ufer sauber halten!"), SANFT))));
             m.set(16, items.icon("bauwerke", titel(b, Stadtbericht.Kategorie.BAUWERKE),
-                    zeilen(b, Stadtbericht.Kategorie.BAUWERKE, b.bauwerke() + " Bauwerke fertig", "Bauwerk", "Bauwerke")));
+                    zeilen(b, Stadtbericht.Kategorie.BAUWERKE, T.t("{0} Bauwerke fertig", b.bauwerke()), T.t("Bauwerk"), T.t("Bauwerke"))));
         }
-        m.set(18, items.icon("pfeil_links", Component.text("Zur Stadtmappe", SANFT), List.of()), k -> mappe(p, s));
-        m.set(22, items.icon("knopf_nein", Component.text("Schließen", SANFT), List.of()), k -> p.closeInventory());
+        m.set(18, items.icon("pfeil_links", Component.text(T.t("Zur Stadtmappe"), SANFT), List.of()), k -> mappe(p, s));
+        m.set(22, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
         m.oeffnen(p);
     }
 
@@ -304,18 +304,18 @@ public final class TafelService implements Listener {
         List<Component> out = new ArrayList<>();
         out.add(Component.text(gezaehlt, SANFT));
         int fehlt = b.bisNaechsterPunkt(k);
-        if (fehlt > 0) out.add(Component.text("Bis zum nächsten Punkt: noch " + fehlt + " " + (fehlt == 1 ? eins : mehr), SANFT));
-        else out.add(Component.text("Mehr geht nicht!", GRUEN));
+        if (fehlt > 0) out.add(Component.text(T.t("Bis zum nächsten Punkt: noch {0} {1}", fehlt, (fehlt == 1 ? eins : mehr)), SANFT));
+        else out.add(Component.text(T.t("Mehr geht nicht!"), GRUEN));
         return out;
     }
 
     /** Miras kurzer Tipp für die schwächste Kategorie. */
     public static String tipp(Stadtbericht.Kategorie k) {
         return switch (k) {
-            case BAEUME -> "Setzlinge pflanzen!";
-            case BLUMEN -> "Mehr Blumen pflanzen!";
-            case ORDNUNG -> "Treibgut einsammeln!";
-            case BAUWERKE -> "Ein Bauprojekt abstecken!";
+            case BAEUME -> T.t("Setzlinge pflanzen!");
+            case BLUMEN -> T.t("Mehr Blumen pflanzen!");
+            case ORDNUNG -> T.t("Treibgut einsammeln!");
+            case BAUWERKE -> T.t("Ein Bauprojekt abstecken!");
         };
     }
 
@@ -326,28 +326,28 @@ public final class TafelService implements Listener {
         Charta jetzt = g.regel(heute);
         Charta morgen = g.beantragt(heute);
         boolean gruender = gruender(p, s);
-        Menue m = new Menue(3, Component.text("Stadt-Charta von " + s.name()));
+        Menue m = new Menue(3, Component.text(T.t("Stadt-Charta von {0}", s.name())));
         List<Component> kopf = new ArrayList<>();
-        kopf.add(Component.text("In jeder Stadt gilt genau eine Regel.", SANFT));
-        kopf.add(Component.text(jetzt == null ? "Noch gilt keine." : "Es gilt: " + jetzt.anzeigename(), SANFT));
-        if (morgen != null) kopf.add(Component.text("Ab morgen: " + morgen.anzeigename(), GRUEN));
-        kopf.add(Component.text(gruender ? "Eine neue Regel gilt ab dem nächsten Tag." : "Die Regel wählt " + s.besitzerName() + ".", SANFT));
-        m.set(4, items.icon("charta", Component.text("Stadt-Charta", AKZENT), kopf));
+        kopf.add(Component.text(T.t("In jeder Stadt gilt genau eine Regel."), SANFT));
+        kopf.add(Component.text(jetzt == null ? T.t("Noch gilt keine.") : T.t("Es gilt: {0}", jetzt.anzeigename()), SANFT));
+        if (morgen != null) kopf.add(Component.text(T.t("Ab morgen: {0}", morgen.anzeigename()), GRUEN));
+        kopf.add(Component.text(gruender ? T.t("Eine neue Regel gilt ab dem nächsten Tag.") : T.t("Die Regel wählt {0}.", s.besitzerName()), SANFT));
+        m.set(4, items.icon("charta", Component.text(T.t("Stadt-Charta"), AKZENT), kopf));
         int slot = 11;
         for (Charta c : Charta.values()) {
             List<Component> lore = new ArrayList<>();
             lore.add(Component.text(c.wirkung(), SANFT));
-            if (c == jetzt) lore.add(Component.text("Gilt gerade.", GRUEN));
-            if (c == morgen) lore.add(Component.text("Gilt ab morgen.", GRUEN));
-            if (gruender && c != jetzt && morgen == null) lore.add(Component.text("Klick: ab morgen diese Regel", GRUEN));
+            if (c == jetzt) lore.add(Component.text(T.t("Gilt gerade."), GRUEN));
+            if (c == morgen) lore.add(Component.text(T.t("Gilt ab morgen."), GRUEN));
+            if (gruender && c != jetzt && morgen == null) lore.add(Component.text(T.t("Klick: ab morgen diese Regel"), GRUEN));
             Material symbol = Material.matchMaterial(c.symbol());
             m.set(slot++, items.symbol(symbol == null ? Material.PAPER : symbol,
                     Component.text(c.anzeigename(), c == jetzt ? GRUEN : AKZENT), lore), k -> {
                 if (gruender) waehlen(p, s, c);
             });
         }
-        m.set(18, items.icon("pfeil_links", Component.text("Zur Stadtmappe", SANFT), List.of()), k -> mappe(p, s));
-        m.set(22, items.icon("knopf_nein", Component.text("Schließen", SANFT), List.of()), k -> p.closeInventory());
+        m.set(18, items.icon("pfeil_links", Component.text(T.t("Zur Stadtmappe"), SANFT), List.of()), k -> mappe(p, s));
+        m.set(22, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
         m.oeffnen(p);
     }
 
@@ -356,15 +356,15 @@ public final class TafelService implements Listener {
             case OK -> {
                 staedte.speichern();
                 beutel.klang(p, "ui.bestaetigen");
-                p.sendMessage(Component.text("✿ Mira stempelt die Akte: Ab morgen gilt in " + s.name() + " „" + c.anzeigename() + "“.", AKZENT));
+                p.sendMessage(Component.text(T.t("✿ Mira stempelt die Akte: Ab morgen gilt in {0} „{1}“.", s.name(), c.anzeigename()), AKZENT));
                 beschriften(s);
                 charta(p, s);
             }
             case SCHON_HEUTE -> {
                 beutel.klang(p, "ui.fehler");
-                p.sendActionBar(Component.text("Heute hast du schon gewählt. Morgen geht es wieder.", FEHLER));
+                p.sendActionBar(Component.text(T.t("Heute hast du schon gewählt. Morgen geht es wieder."), FEHLER));
             }
-            case GILT_SCHON -> p.sendActionBar(Component.text("„" + c.anzeigename() + "“ gilt schon.", SANFT));
+            case GILT_SCHON -> p.sendActionBar(Component.text(T.t("„{0}“ gilt schon.", c.anzeigename()), SANFT));
         }
     }
 }

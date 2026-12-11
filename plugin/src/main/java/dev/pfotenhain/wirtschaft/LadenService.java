@@ -1,5 +1,6 @@
 package dev.pfotenhain.wirtschaft;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
@@ -79,15 +80,15 @@ public final class LadenService {
     // ---- Verkaufen ----------------------------------------------------------------------------
 
     public void verkaufen(Player p) {
-        Menue m = new Menue(6, Component.text("Kiko kauft an"));
+        Menue m = new Menue(6, Component.text(T.t("Kiko kauft an")));
         m.frei(0, 44);
         long[] erloes = {0};
         boolean[] zu = {false};
         Runnable aktualisieren = () -> verkaufsLeiste(p, m);
         m.beiAenderung(aktualisieren);
-        m.set(52, items.icon("knopf_nein", Component.text("Abbrechen", ROT),
-                List.of(Component.text("Du bekommst alles zurück.", GRAU))), e -> p.closeInventory());
-        m.set(53, items.icon("knopf_ok", Component.text("Verkaufen"), List.of()), e -> {
+        m.set(52, items.icon("knopf_nein", Component.text(T.t("Abbrechen"), ROT),
+                List.of(Component.text(T.t("Du bekommst alles zurück."), GRAU))), e -> p.closeInventory());
+        m.set(53, items.icon("knopf_ok", Component.text(T.t("Verkaufen")), List.of()), e -> {
             long summe = 0;
             Inventory inv = m.getInventory();
             for (int slot : m.freieFelder()) {
@@ -100,7 +101,7 @@ public final class LadenService {
             }
             if (summe <= 0) {
                 beutel.klang(p, "ui.fehler");
-                beutel.toast(p, "Leg zuerst etwas in die Kiste, das Kiko kaufen möchte.");
+                beutel.toast(p, T.t("Leg zuerst etwas in die Kiste, das Kiko kaufen möchte."));
                 return;
             }
             summe = mitAufschlag(p, summe);
@@ -128,18 +129,18 @@ public final class LadenService {
             if (preis > 0) summe += (long) preis * st.getAmount();
             else unverkaeuflich += st.getAmount();
         }
-        m.set(45, items.icon("eichelbeutel", Component.text("Dein Geldbeutel", Geldbeutel.FARBE),
+        m.set(45, items.icon("eichelbeutel", Component.text(T.t("Dein Geldbeutel"), Geldbeutel.FARBE),
                 List.of(Component.text(Eicheln.text(beutel.stand(p)), NamedTextColor.WHITE))));
         for (int s = 46; s <= 51; s++) m.set(s, items.filler(Material.BROWN_STAINED_GLASS_PANE));
         List<Component> lore = new ArrayList<>();
         long mit = mitAufschlag(p, summe);
-        lore.add(Component.text(summe > 0 ? "Kiko zahlt dir " + Eicheln.text(mit) : "Leg oben ab, was du verkaufen möchtest.",
+        lore.add(Component.text(summe > 0 ? T.t("Kiko zahlt dir {0}", Eicheln.text(mit)) : T.t("Leg oben ab, was du verkaufen möchtest."),
                 summe > 0 ? Geldbeutel.FARBE : GRAU));
         if (summe > 0 && mit > summe) {
-            lore.add(Component.text("Zimtduft! Kiko legt " + Eicheln.text(mit - summe) + " drauf.", ZIMT));
+            lore.add(Component.text(T.t("Zimtduft! Kiko legt {0} drauf.", Eicheln.text(mit - summe)), ZIMT));
         }
         if (unverkaeuflich > 0) {
-            lore.add(Component.text(unverkaeuflich + "× kauft Kiko nicht – das bekommst du zurück.", GRAU));
+            lore.add(Component.text(T.t("{0}× kauft Kiko nicht – das bekommst du zurück.", unverkaeuflich), GRAU));
         }
         ItemStack ok = m.getInventory().getItem(53);
         if (ok != null) {
@@ -172,16 +173,16 @@ public final class LadenService {
         }
         int unten = (2 + reihenTag) * 9;
         m.set(4, items.icon("fahrkarte", Component.text(laden.titel(), Geldbeutel.FARBE),
-                List.of(Component.text("Obere Reihe: immer da", GRAU), Component.text("Darunter: heute im Angebot", GRAU),
-                        Component.text("Klick kauft eins, Shift-Klick fünf.", GRAU))));
+                List.of(Component.text(T.t("Obere Reihe: immer da"), GRAU), Component.text(T.t("Darunter: heute im Angebot"), GRAU),
+                        Component.text(T.t("Klick kauft eins, Shift-Klick fünf."), GRAU))));
         geldbeutelIcon(p, m, unten);
-        m.set(unten + 8, items.icon("knopf_nein", Component.text("Schließen"), List.of()), e -> p.closeInventory());
+        m.set(unten + 8, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
         m.oeffnen(p);
         return true;
     }
 
     private void geldbeutelIcon(Player p, Menue m, int slot) {
-        m.set(slot, items.icon("eichelbeutel", Component.text("Dein Geldbeutel", Geldbeutel.FARBE),
+        m.set(slot, items.icon("eichelbeutel", Component.text(T.t("Dein Geldbeutel"), Geldbeutel.FARBE),
                 List.of(Component.text(Eicheln.text(beutel.stand(p)), NamedTextColor.WHITE))));
     }
 
@@ -193,7 +194,7 @@ public final class LadenService {
             ItemStack anzeige = ware(a);
             anzeige.editMeta(meta -> {
                 List<Component> lore = new ArrayList<>(meta.hasLore() ? meta.lore() : List.of());
-                lore.add(Component.text("Preis: " + Eicheln.text(a.preis()), Geldbeutel.FARBE)
+                lore.add(Component.text(T.t("Preis: {0}", Eicheln.text(a.preis())), Geldbeutel.FARBE)
                         .decoration(TextDecoration.ITALIC, false));
                 meta.lore(lore);
             });
@@ -207,7 +208,7 @@ public final class LadenService {
                 }
                 if (gekauft == 0) {
                     long fehlt = a.preis() - beutel.stand(p);
-                    beutel.toast(p, "Dafür reichen deine Eicheln nicht. Es fehlen " + Eicheln.text(fehlt) + ".");
+                    beutel.toast(p, T.t("Dafür reichen deine Eicheln nicht. Es fehlen {0}.", Eicheln.text(fehlt)));
                 } else {
                     nachKauf.accept(p, a);
                 }

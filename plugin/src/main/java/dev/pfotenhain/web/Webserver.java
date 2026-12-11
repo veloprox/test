@@ -1,5 +1,6 @@
 package dev.pfotenhain.web;
 
+import dev.pfotenhain.sprache.T;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 
@@ -64,14 +65,13 @@ public final class Webserver {
             server = s;
         } catch (IOException | RuntimeException e) {
             fehlgeschlagen = true;
-            log.severe("Der eingebaute Webserver startet nicht (" + host + ":" + port + "): " + e.getMessage());
+            log.severe(T.t("Der eingebaute Webserver startet nicht ({0}:{1}): {2}", host, port, e.getMessage()));
             return false;
         }
         if (oeffentlich.isBlank()) {
-            log.warning("ressourcenpaket.webserver.oeffentliche-adresse ist leer – nutze " + adresse()
-                    + ". Für Spieler von außen bitte die echte Adresse eintragen.");
+            log.warning(T.t("ressourcenpaket.webserver.oeffentliche-adresse ist leer – nutze {0}. Für Spieler von außen bitte die echte Adresse eintragen.", adresse()));
         }
-        log.info("Eingebauter Webserver läuft auf " + host + ":" + port + ".");
+        log.info(T.t("Eingebauter Webserver läuft auf {0}:{1}.", host, port));
         return true;
     }
 

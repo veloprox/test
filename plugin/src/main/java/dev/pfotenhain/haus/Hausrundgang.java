@@ -1,5 +1,6 @@
 package dev.pfotenhain.haus;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.moebel.Einrichtung;
 import dev.pfotenhain.moebel.Moebel;
 import dev.pfotenhain.moebel.MoebelKatalog;
@@ -145,7 +146,7 @@ public final class Hausrundgang {
         if (ersterHalt != null && halte.size() > 1) {
             int ebene = plan.raeume().get(Raumplan.Raum.HAUPT).y1();
             List<Punkt> weg = ebene == ebeneDa ? Innenweg.suchen(da, ersterHalt.stehen(), frei(w, m, plan, ebene), SUCHE_HOECHSTENS) : List.of();
-            halte.add(new Halt(weg, ersterHalt.y(), ersterHalt.stehen(), ersterHalt.schauen(), "So, jetzt hab ich alles gesehen."));
+            halte.add(new Halt(weg, ersterHalt.y(), ersterHalt.stehen(), ersterHalt.schauen(), T.t("So, jetzt hab ich alles gesehen.")));
         }
         return Optional.of(new Rundgang(halte, urteil));
     }

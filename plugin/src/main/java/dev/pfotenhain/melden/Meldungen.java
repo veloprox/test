@@ -1,5 +1,6 @@
 package dev.pfotenhain.melden;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -133,13 +134,13 @@ public final class Meldungen {
             }
         }
         naechste = Math.max(Math.max(1, y.getInt("naechste", 1)), groesste + 1);
-        if (kaputt > 0) log.warning("meldungen.yml: " + kaputt + " Meldungen sind nicht lesbar.");
+        if (kaputt > 0) log.warning(T.t("meldungen.yml: {0} Meldungen sind nicht lesbar.", kaputt));
     }
 
     public void speichern() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Meldungen an das Team (/pfote melden, Übersicht: /pfote meldungen).",
-                "Vom Plugin verwaltet."));
+        y.options().setHeader(List.of(T.t("Meldungen an das Team (/pfote melden, Übersicht: /pfote meldungen)."),
+                T.t("Vom Plugin verwaltet.")));
         y.set("naechste", naechste);
         ConfigurationSection liste = y.createSection("meldungen");
         for (Meldung m : alle.values()) {
@@ -166,7 +167,7 @@ public final class Meldungen {
             Files.createDirectories(datei.toPath().toAbsolutePath().getParent());
             y.save(datei);
         } catch (IOException e) {
-            log.warning("meldungen.yml nicht gespeichert: " + e.getMessage());
+            log.warning(T.t("meldungen.yml nicht gespeichert: {0}", e.getMessage()));
         }
     }
 

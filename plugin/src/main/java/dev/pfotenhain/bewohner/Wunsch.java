@@ -1,5 +1,6 @@
 package dev.pfotenhain.bewohner;
 
+import dev.pfotenhain.sprache.T;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,20 +20,25 @@ public record Wunsch(String key, String text, String art, int belohnung) {
 
     /** Blumen und Essen, die man in jeder Stadt findet oder bei Juniper bekommt. */
     public static final List<Wunsch> ALLTAG = List.of(
-            new Wunsch("minecraft:dandelion", "einen Löwenzahn", "blume", 300),
-            new Wunsch("minecraft:poppy", "eine Mohnblume", "blume", 300),
-            new Wunsch("minecraft:cornflower", "eine Kornblume", "blume", 300),
-            new Wunsch("minecraft:allium", "einen Zierlauch", "blume", 300),
-            new Wunsch("minecraft:azure_bluet", "ein Porzellansternchen", "blume", 300),
-            new Wunsch("minecraft:oxeye_daisy", "eine Margerite", "blume", 300),
-            new Wunsch("minecraft:lily_of_the_valley", "ein Maiglöckchen", "blume", 350),
-            new Wunsch("minecraft:red_tulip", "eine rote Tulpe", "blume", 350),
-            new Wunsch("minecraft:pink_tulip", "eine rosa Tulpe", "blume", 350),
-            new Wunsch("minecraft:white_tulip", "eine weiße Tulpe", "blume", 350),
-            new Wunsch("minecraft:orange_tulip", "eine orange Tulpe", "blume", 350),
-            new Wunsch("minecraft:sweet_berries", "ein paar Süßbeeren", "essen", 400),
-            new Wunsch("minecraft:bread", "ein Brot", "essen", 400),
-            new Wunsch("minecraft:apple", "einen Apfel", "essen", 450));
+            new Wunsch("minecraft:dandelion", T.k("einen Löwenzahn"), "blume", 300),
+            new Wunsch("minecraft:poppy", T.k("eine Mohnblume"), "blume", 300),
+            new Wunsch("minecraft:cornflower", T.k("eine Kornblume"), "blume", 300),
+            new Wunsch("minecraft:allium", T.k("einen Zierlauch"), "blume", 300),
+            new Wunsch("minecraft:azure_bluet", T.k("ein Porzellansternchen"), "blume", 300),
+            new Wunsch("minecraft:oxeye_daisy", T.k("eine Margerite"), "blume", 300),
+            new Wunsch("minecraft:lily_of_the_valley", T.k("ein Maiglöckchen"), "blume", 350),
+            new Wunsch("minecraft:red_tulip", T.k("eine rote Tulpe"), "blume", 350),
+            new Wunsch("minecraft:pink_tulip", T.k("eine rosa Tulpe"), "blume", 350),
+            new Wunsch("minecraft:white_tulip", T.k("eine weiße Tulpe"), "blume", 350),
+            new Wunsch("minecraft:orange_tulip", T.k("eine orange Tulpe"), "blume", 350),
+            new Wunsch("minecraft:sweet_berries", T.k("ein paar Süßbeeren"), "essen", 400),
+            new Wunsch("minecraft:bread", T.k("ein Brot"), "essen", 400),
+            new Wunsch("minecraft:apple", T.k("einen Apfel"), "essen", 450));
+
+    /** Die Alltagswünsche mit Texten in der eingestellten Sprache. */
+    public static List<Wunsch> alltag() {
+        return ALLTAG.stream().map(w -> new Wunsch(w.key(), T.t(w.text()), w.art(), w.belohnung())).toList();
+    }
 
     /** Belohnung für einen Fisch oder ein Insekt: anderthalbmal so viel, wie Kiko zahlt. */
     public static int belohnung(int preis) {

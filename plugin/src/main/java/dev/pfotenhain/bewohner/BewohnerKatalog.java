@@ -1,5 +1,7 @@
 package dev.pfotenhain.bewohner;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.stadt.Bauplan;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -43,25 +45,24 @@ public final class BewohnerKatalog {
                 int von = wach.size() == 2 ? wach.get(0) : 7;
                 int bis = wach.size() == 2 ? wach.get(1) : 22;
                 if (wach.size() != 2 || von < 0 || von > 23 || bis < 0 || bis > 23) {
-                    probleme.add("charaktere." + id + ".wach: zwei Stunden von 0 bis 23 erwartet");
+                    probleme.add(T.t("charaktere.{0}.wach: zwei Stunden von 0 bis 23 erwartet", id));
                 }
                 for (String d : c.getStringList("dankeschoen")) {
                     if (!d.trim().matches("[A-Za-z_:]+( +[1-9][0-9]?)?")) {
-                        probleme.add("charaktere." + id + ".dankeschoen: \"" + d + "\" (MATERIAL oder MATERIAL menge)");
+                        probleme.add(T.t("charaktere.{0}.dankeschoen: \"{1}\" (MATERIAL oder MATERIAL menge)", id, d));
                     }
                 }
                 double gehen = c.getDouble("gehen", Charakter.GEHEN_STANDARD);
                 if (gehen < Charakter.GEHEN_MIN || gehen > Charakter.GEHEN_MAX) {
-                    probleme.add("charaktere." + id + ".gehen: " + gehen + " (" + Charakter.GEHEN_MIN + " bis "
-                            + Charakter.GEHEN_MAX + ")");
+                    probleme.add(T.t("charaktere.{0}.gehen: {1} ({2} bis {3})", id, gehen, Charakter.GEHEN_MIN, Charakter.GEHEN_MAX));
                 }
                 String regen = c.getString("regen", "draussen");
                 if (!regen.equals("draussen") && !regen.equals("drinnen")) {
-                    probleme.add("charaktere." + id + ".regen: " + regen + " (draussen oder drinnen)");
+                    probleme.add(T.t("charaktere.{0}.regen: {1} (draussen oder drinnen)", id, regen));
                 }
                 String zeichen = c.getString("zeichen", "keins");
                 if (!Charakter.ZEICHEN.contains(zeichen)) {
-                    probleme.add("charaktere." + id + ".zeichen: " + zeichen + " (" + String.join(", ", Charakter.ZEICHEN) + ")");
+                    probleme.add(T.t("charaktere.{0}.zeichen: {1} ({2})", id, zeichen, String.join(", ", Charakter.ZEICHEN)));
                 }
                 ch.put(id, new Charakter(id, c.getString("name", id), von, bis,
                         gewichte(c.getConfigurationSection("orte"), Charakter.ORTE, "charaktere." + id + ".orte", probleme),
@@ -80,32 +81,32 @@ public final class BewohnerKatalog {
                 ConfigurationSection b = bs.getConfigurationSection(id);
                 if (b == null) continue;
                 String pfad = "bewohner." + id;
-                if (!id.matches("[a-z0-9_]+")) probleme.add(pfad + ": IDs nur aus a–z, 0–9 und _");
+                if (!id.matches("[a-z0-9_]+")) probleme.add(T.t("{0}: IDs nur aus a–z, 0–9 und _", pfad));
                 Charakter c = ch.get(b.getString("charakter", ""));
                 if (c == null) {
-                    probleme.add(pfad + ".charakter: unbekannt (" + b.getString("charakter") + ")");
+                    probleme.add(T.t("{0}.charakter: unbekannt ({1})", pfad, b.getString("charakter")));
                     continue;
                 }
                 String stimme = b.getString("stimme", "mittel");
-                if (!STIMMEN.contains(stimme)) probleme.add(pfad + ".stimme: unbekannt (" + stimme + ")");
+                if (!STIMMEN.contains(stimme)) probleme.add(T.t("{0}.stimme: unbekannt ({1})", pfad, stimme));
                 String dach = auswahl(b.getString("dach", "spruce"), Bauplan.DAECHER, pfad + ".dach", probleme);
                 String wand = auswahl(b.getString("wand", "oak"), Bauplan.WAENDE, pfad + ".wand", probleme);
                 String teppich = auswahl(b.getString("teppich", "red"), Bauplan.FARBEN, pfad + ".teppich", probleme);
                 String farbe = b.getString("farbe", "#e07b39");
-                if (!farbe.matches("#[0-9a-fA-F]{6}")) probleme.add(pfad + ".farbe: #rrggbb erwartet");
+                if (!farbe.matches("#[0-9a-fA-F]{6}")) probleme.add(T.t("{0}.farbe: #rrggbb erwartet", pfad));
                 java.time.MonthDay geburtstag = null;
                 String g = b.getString("geburtstag");
                 if (g != null) {
                     try {
                         geburtstag = java.time.MonthDay.parse("--" + g.trim());
                     } catch (java.time.format.DateTimeParseException e) {
-                        probleme.add(pfad + ".geburtstag: \"MM-TT\" erwartet, z. B. \"04-23\" (" + g + ")");
+                        probleme.add(T.t("{0}.geburtstag: \"MM-TT\" erwartet, z. B. \"04-23\" ({1})", pfad, g));
                     }
                 }
                 String moebel = moebelId(b.getString("moebel"), pfad + ".moebel", probleme);
                 String sockel = moebelId(b.getString("sockel"), pfad + ".sockel", probleme);
                 if (sockel != null && moebel == null) {
-                    probleme.add(pfad + ".sockel: ohne Lieblingsmöbel (moebel) gibt es nichts, was darauf steht");
+                    probleme.add(T.t("{0}.sockel: ohne Lieblingsmöbel (moebel) gibt es nichts, was darauf steht", pfad));
                     sockel = null;
                 }
                 bw.put(id, new Bewohner(id, b.getString("name", id), b.getString("art", ""), c, farbe, stimme,
@@ -117,9 +118,9 @@ public final class BewohnerKatalog {
         for (String w : y.getStringList("sprueche")) {
             String wort = w.trim();
             if (!gueltigerSpruch(wort)) {
-                probleme.add("sprueche: \"" + w + "\" (Buchstaben, höchstens " + SPRUCH_MAX + " Zeichen)");
+                probleme.add(T.t("sprueche: \"{0}\" (Buchstaben, höchstens {1} Zeichen)", w, SPRUCH_MAX));
             } else if (sprueche.contains(wort)) {
-                probleme.add("sprueche: \"" + w + "\" steht doppelt da");
+                probleme.add(T.t("sprueche: \"{0}\" steht doppelt da", w));
             } else {
                 sprueche.add(wort);
             }
@@ -138,7 +139,7 @@ public final class BewohnerKatalog {
         List<String> out = new ArrayList<>();
         for (String w : werte) {
             if (w != null && w.matches("[a-z0-9_]+")) out.add(w);
-            else probleme.add(pfad + ": eine Set-ID aus moebel.yml erwartet (" + w + ")");
+            else probleme.add(T.t("{0}: eine Set-ID aus moebel.yml erwartet ({1})", pfad, w));
         }
         return out;
     }
@@ -147,13 +148,13 @@ public final class BewohnerKatalog {
     private static String moebelId(String wert, String pfad, List<String> probleme) {
         if (wert == null || wert.isBlank()) return null;
         if (wert.matches("[a-z0-9_]+")) return wert;
-        probleme.add(pfad + ": eine Möbel-ID aus moebel.yml erwartet (" + wert + ")");
+        probleme.add(T.t("{0}: eine Möbel-ID aus moebel.yml erwartet ({1})", pfad, wert));
         return null;
     }
 
     private static String auswahl(String wert, List<String> erlaubt, String pfad, List<String> probleme) {
         if (erlaubt.contains(wert)) return wert;
-        probleme.add(pfad + ": " + wert + " gibt es nicht (" + String.join(", ", erlaubt) + ")");
+        probleme.add(T.t("{0}: {1} gibt es nicht ({2})", pfad, wert, String.join(", ", erlaubt)));
         return erlaubt.getFirst();
     }
 
@@ -162,7 +163,7 @@ public final class BewohnerKatalog {
         if (s == null) return m;
         for (String k : s.getKeys(false)) {
             if (!erlaubt.contains(k)) {
-                probleme.add(pfad + "." + k + ": unbekannt (" + String.join(", ", erlaubt) + ")");
+                probleme.add(T.t("{0}.{1}: unbekannt ({2})", pfad, k, String.join(", ", erlaubt)));
                 continue;
             }
             int w = s.getInt(k);
@@ -177,7 +178,7 @@ public final class BewohnerKatalog {
             try {
                 s.add(Geschmack.Art.valueOf(n.toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException e) {
-                probleme.add(pfad + ": unbekannte Art " + n);
+                probleme.add(T.t("{0}: unbekannte Art {1}", pfad, n));
             }
         }
         return s;
@@ -194,7 +195,7 @@ public final class BewohnerKatalog {
         Map<String, Bewohner> bw = new LinkedHashMap<>();
         for (Bewohner b : bewohner.values()) {
             List<String> fehler = b.moebel() == null ? List.of() : pruefung.apply(b.moebel(), b.sockel());
-            fehler.forEach(f -> probleme.add(b.id() + ".moebel: " + f));
+            fehler.forEach(f -> probleme.add(T.t("{0}.moebel: {1}", b.id(), f)));
             bw.put(b.id(), fehler.isEmpty() ? b : b.ohneLieblingsmoebel());
         }
         return new BewohnerKatalog(charaktere, java.util.Collections.unmodifiableMap(bw), sprueche);
@@ -225,8 +226,7 @@ public final class BewohnerKatalog {
 
     /** "Brösel", "Brösel und Flitz", "Brösel, Flitz und Viola". */
     public static String aufzaehlung(List<String> namen) {
-        if (namen.size() <= 1) return String.join("", namen);
-        return String.join(", ", namen.subList(0, namen.size() - 1)) + " und " + namen.getLast();
+        return Formate.aufzaehlung(namen);
     }
 
     /** Für die Liste im Befehl: "Brösel (Bär, gemütlich)". */

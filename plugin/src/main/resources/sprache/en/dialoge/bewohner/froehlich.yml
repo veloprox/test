@@ -1,0 +1,336 @@
+# Cheerful neighbors (Sparkle, Tuft, Whirl, Confetti, Bounce): bubbly, easily excited,
+# love to sing and dance.
+# Placeholders and actions as described in gemuetlich.yml.
+
+bewohner.froehlich.kennenlernen:
+  seiten:
+    - "Hiii! You're {spieler}, right? Right?! I'm {npc}! I live here now! Isn't that GREAT, {spruch}?!"
+    - "I love music, flowers, butterflies and new friends! So, you! From now on we're friends, okay? {herz}"
+    - "{meine_stadt} is so pretty! The river sparkles, the flowers smell so good … I could dance all day!"
+    - "Come visit me, okay? I have a jukebox! We'll have a party! Woohoo! {note}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss:
+  seiten:
+    - "{spieler}! {spieler}! Hello! I saw you from far away and I was so happy, {spruch}!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.2:
+  seiten:
+    - "La-la-laaa ♪ Oh, hello! I just made up a song about {meine_stadt}! It already has three notes!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.3:
+  seiten:
+    - "You know what? Today is a very special day! Why? Because you're here, {spruch}! {stern}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.morgen:
+  seiten:
+    - "Good mooorning! The birds are singing, the sun is smiling, and I've been awake for hours! {sonne}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.abend:
+  seiten:
+    - "{gruss}! The sky is all pink! Like cotton candy! I want cotton candy, {spruch}!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.nacht:
+  seiten:
+    - "Psst! I can't sleep! The stars are too beautiful! Let's count shooting stars! {mond}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.regen:
+  seiten:
+    - "Rain! Puddles! Do you know how much fun puddle jumping is? Splash, {spruch}! {regen}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.schnee:
+  seiten:
+    - "Snow! Snow! SNOW! Let's build a snowman! Or two! Or a whole snow family! {schnee}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.sommer:
+  seiten:
+    - "Summer! Ice cream, beach, fireflies! I love summer! And winter! And all the others too, {spruch}!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.winter:
+  seiten:
+    - "Brrr, it's cold! But who cares! I'll just dance, then I'll warm up! Dance with me, {spieler}!"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.kirschbluete:
+  seiten:
+    - "The cherry trees are blooming! Everything is pink! I'm spinning in circles until I get dizzy, {spruch}! {blume}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.geburtstag:
+  seiten:
+    - "{spieler}! It's your birthday! I made up a song for you! It goes like this: woohoo, woohoo, woohooo! It doesn't have more words yet, {spruch}! {note}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.fest.laternenfest:
+  seiten:
+    - "Lantern Festival! Lantern Festival! I stuck glitter all over my lantern! Now it sparkles AND glows, {spruch}! {stern}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.fest.geschenketag:
+  seiten:
+    - "Happy Gift Day! I painted a picture for everyone in {meine_stadt}! With lots of love and even more paint, {spruch}! {geschenk}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.gruss.fest.neujahr:
+  seiten:
+    - "Fireworks! Fireworks! I love it when the whole sky turns colorful! I'm staying up all night, {spruch}! {stern}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.geburtstag:
+  seiten:
+    - "{spieler}! Guess what today is! Well? Well?! My BIRTHDAY! I've been awake since five from excitement, {spruch}!"
+    - "If you give me something today, I'll be twice as happy! No, three times! Then I'll dance all day! {geschenk}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.fragen:
+  seiten:
+    - text: "What are we doing, {spieler}? Everything is great with you!"
+      auswahl:
+        - text: "Let's chat!"
+          weiter: [bewohner.froehlich.plaudern.1, bewohner.froehlich.plaudern.2, bewohner.froehlich.plaudern.3,
+                   bewohner.froehlich.plaudern.4, bewohner.froehlich.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "Bye!"
+          weiter: bewohner.froehlich.tschuess
+
+bewohner.froehlich.fragen.noch:
+  seiten:
+    - text: "Anything else? Anything else? I have so much energy!"
+      auswahl:
+        - text: "Chat a little more"
+          weiter: [bewohner.froehlich.plaudern.1, bewohner.froehlich.plaudern.2, bewohner.froehlich.plaudern.3,
+                   bewohner.froehlich.plaudern.4, bewohner.froehlich.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "See you soon!"
+          weiter: bewohner.froehlich.tschuess
+
+bewohner.froehlich.plaudern.1:
+  seiten:
+    - "I sang a song for {nachbar} today! Really loud! Afterwards it was very quiet. I think that was enthusiasm, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.2:
+  seiten:
+    - "Butterflies are the most beautiful bugs in the world! They dance while they fly. Just like me! {kaefer}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.3:
+  seiten:
+    - "When I grow up, I'll be a star! With a stage and lights! … I'm already grown up? Then I'll become one right now! {stern}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.4:
+  seiten:
+    - "I made a flower crown today! It's a little crooked. But crooked is the new straight, {spruch}! {blume}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.5:
+  seiten:
+    - "You know what I like most about you, {spieler}? Everything! Okay, that was cheating. But it's true, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.keins:
+  seiten:
+    - "A gift?! Where, where, where? Oh … your paws are empty. Hold it in your hand when you talk to me!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.schon:
+  seiten:
+    - "Another one?! You're so sweet! But save it for tomorrow, then I'll be happy twice, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.toll:
+  seiten:
+    - "AAAH! That's the best gift in the world! In the universe! I have to dance right now, {spruch}! {herz}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.gut:
+  seiten:
+    - "Ooh, that's pretty! Thank you, thank you, thank you, {spieler}! {stern}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.naja:
+  seiten:
+    - "Oh! A … thing! Thanks! I don't know yet what I'll do with it, but it's sure to be fun!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.geschenk.baeh:
+  seiten:
+    - "Oh. Oh no. That's … not so pretty. But you meant well! That's what counts! I think …"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch:
+  seiten:
+    - text: "Oh yes! I wish for {wunsch}! Will you bring it to me? Please, please! You'll get {belohnung} {eichel}!"
+      auswahl:
+        - text: "Sure, I will!"
+          weiter: bewohner.froehlich.wunsch.ja
+        - text: "We'll see."
+          weiter: bewohner.froehlich.wunsch.vielleicht
+
+bewohner.froehlich.wunsch.ja:
+  seiten:
+    - "Woohoo! I'm so happy! I'll wait here and hop around in the meantime, {spruch}!"
+  danach: bewohner.froehlich.tschuess
+
+bewohner.froehlich.wunsch.vielleicht:
+  seiten:
+    - "Okay! Maybe is nice too! Maybe is almost yes, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch.offen:
+  seiten:
+    - "Have you found {wunsch} yet? I'm sooo excited! I can't even stand still!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch.keiner:
+  seiten:
+    - "Today I only wish for you to be in a good mood! And you are, right? RIGHT? {sonne}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch.erledigt:
+  seiten:
+    - "You already granted me a wish today! I'm still all jittery about it, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.wunsch.fertig:
+  seiten:
+    - text: "Is that … is that {wunsch}?! For ME?! You're amazing!"
+      aktion: bewohner:wunsch-abgeben
+    - "Here, {belohnung} {eichel}! And a hug! An invisible one! Can you feel it, {spruch}? {herz}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.freunde:
+  seiten:
+    - text: "{spieler}! You know what we are now? {freundschaft}! I could burst with joy! {herzen}"
+      aktion: bewohner:dankeschoen
+    - "I bought you something! Well, found it. Well, whatever! It's for you, {spruch}! {geschenk}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.tschuess:
+  seiten:
+    - "Bye-bye, {spieler}! See you soon! Or later! As long as it's soon, {spruch}!"
+
+bewohner.froehlich.schlaf:
+  seiten:
+    - "Zzz … la-la-laaa … zzz … encore … zzz …"
+
+bewohner.froehlich.schlaf.2:
+  seiten:
+    - "Hmm? Is it morning already? No? Then … zzz … good night, {spieler} … zzz …"
+
+# ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
+
+bewohner.froehlich.erinnerung.geschenk:
+  seiten:
+    - "{spieler}! You know what? Today I thought about {erinnerung} from the other day again! And then I danced! Thanks again, {spruch}! {herz}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.erinnerung.wunsch:
+  seiten:
+    - "Ever since you brought me {erinnerung}, I hum a thank-you song every morning! Shall I sing it for you? Later! {note}"
+  danach: bewohner.froehlich.fragen
+
+bewohner.froehlich.spruch.frage:
+  seiten:
+    - "{spieler}! I have a GREAT idea! I need a new catchphrase! One that sounds even happier!"
+    - text: "Which one? Which one? You get to choose!"
+      auswahl:
+        - text: "“{vorschlag_eins}”"
+          aktion: bewohner:spruch eins
+        - text: "“{vorschlag_zwei}”"
+          aktion: bewohner:spruch zwei
+        - text: "“{vorschlag_drei}”"
+          aktion: bewohner:spruch drei
+        - text: "Keep yours!"
+          weiter: bewohner.froehlich.spruch.behalten
+
+bewohner.froehlich.spruch.neu:
+  seiten:
+    - "“{spruch}”! “{spruch}”! I LOVE it! From now on I'll say it all the time, {spruch}! {note}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.spruch.behalten:
+  seiten:
+    - "Okay! My old word must be so happy it gets to stay! “{spruch}”!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.umzug.frage:
+  seiten:
+    - "{spieler}, I have to tell you something. Something big! I've danced so much here, I know every blade of grass personally!"
+    - "Maybe it's time for a new dance floor. Somewhere else! But only if you're okay with it."
+    - text: "Are you? Are you?"
+      auswahl:
+        - text: "Please stay here!"
+          aktion: bewohner:bleiben
+        - text: "Keep dancing!"
+          aktion: bewohner:umziehen
+        - text: "I need to think."
+          aktion: bewohner:nachdenken
+
+bewohner.froehlich.umzug.bleiben:
+  seiten:
+    - "You want me to stay?! WOOHOO! Then I'll just dance on the same blades of grass all over again, {spruch}! {herz}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.umzug.gehen:
+  seiten:
+    - "Thanks, {spieler}! Tomorrow I'll pack everything! My jukebox, my glitter, my other glitter!"
+    - "I'll write to you really soon! With little hearts on every page! I'll miss {meine_stadt} so much, {spruch}!"
+
+bewohner.froehlich.umzug.spaeter:
+  seiten:
+    - "Okay! Think it over nice and slow! I'll hop around a bit in the meantime, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.umzug.packen:
+  seiten:
+    - "I'm packing! Well, actually I'm dancing with the boxes. But I'm packing a little too!"
+    - "Tomorrow's the day! Thanks for everything, {spieler}! That was the best time ever, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+# ---- House visit (invitation card in hand; placeholders {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.froehlich.besuch.ja:
+  seiten:
+    - "Yay, an invitation! I'll come right away! You go ahead, I'll hop right after you, {spruch}!"
+
+bewohner.froehlich.besuch.nein:
+  seiten:
+    - "Oh, how great! But first we should get to know each other better. Then I'd love to come!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.besuch.spaeter:
+  seiten:
+    - "I can't make it today anymore, sorry. But tomorrow! Tomorrow for sure, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.besuch.urteil.toll:
+  seiten:
+    - "Waaah! Your house is so super-duper beautiful! I have to dance right now! {pfoten} out of five paws! {pfote}"
+    - "I loved {haus_lob} the most! And if I could wish for something: {haus_tipp}"
+
+bewohner.froehlich.besuch.urteil.gut:
+  seiten:
+    - "Woohoo, it's so lovely at your place! That's {pfoten} out of five paws, {spruch}! {pfote}"
+    - "I especially liked {haus_lob}! Little idea: {haus_tipp}"
+
+bewohner.froehlich.besuch.urteil.wenig:
+  seiten:
+    - "Hee hee, it echoes so nicely in here! For now you get {pfoten} out of five paws. {pfote}"
+    - "I thought {haus_lob} was fun! And you know what? {haus_tipp} Then it'll be even more cheerful!"

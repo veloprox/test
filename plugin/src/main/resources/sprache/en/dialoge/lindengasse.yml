@@ -1,0 +1,885 @@
+# Linden Lane, the shopping street for everyone (version 0.9).
+#   Elio (sloth): the Unhurried Café
+#   Sasha (snow leopard): studio with hats and portraits
+#   Wilma (honey badger): apiary
+#   Zara (hyena): treasure maps, two days a week
+#   Greta (goose): balloon on the meadow
+
+# ---- Elio ----------------------------------------------------------------------------------------
+# Calm, slow and warm-hearted, likes to say "Nice and slow." Loves the old linden tree, warm cups and long
+# naps. Takes an afternoon nap behind the counter every day from 1 until half past 2 (then
+# elio.gruss.schlaf greets you, and there's nothing on offer). Makes drinks to go that last a while
+# (cafe.yml), remembers "the usual" and keeps a stamp card.
+# Actions: cafe:fragen (on elio.fragen: if the usual is available today, it goes to elio.fragen.stammgast),
+#           cafe:karte (opens the menu after the conversation), cafe:ueblich (orders the usual),
+#           cafe:empfehlung (jumps to elio.empfehlung.<season>). If Elio has dozed off by then,
+#           karte and ueblich go to elio.gruss.schlaf.
+# Placeholders: {lieblingsgetraenk} (with article, e.g. "a linden blossom tea"), {stempelkarte}
+# Firefly Night (feste.yml, effekt: gluehwuermchen): elio.gruss.fest.gluehwuermchennacht explains
+# releasing them at the old linden tree; {nacht_gesamt} = how many are already in the crown.
+
+elio.kennenlernen:
+  sprecher: elio
+  seiten:
+    - "Oh … hello. You're new to Linden Lane, aren't you? I'm Elio. Welcome to the Unhurried Café."
+    - "Nobody has to rush here. The tea steeps all by itself. Have a seat, stay as long as you like. {blatt}"
+    - "I make drinks to go. Slowly, but with love. And each one lingers a little while. Have a look at the menu."
+  danach: elio.fragen
+
+elio.gruss:
+  sprecher: elio
+  seiten:
+    - "{gruss}, {spieler}. Nice that you're here. Nice and slow, okay?"
+  danach: elio.fragen
+
+elio.gruss.2:
+  sprecher: elio
+  seiten:
+    - "Oh, {spieler}. I was just about to wash the cups. That can wait. The cups aren't going anywhere."
+  danach: elio.fragen
+
+elio.gruss.3:
+  sprecher: elio
+  seiten:
+    - "You know what the best thing about tea is? You can't rush it. It's ready when it's ready. Like me."
+  danach: elio.fragen
+
+elio.gruss.morgen:
+  sprecher: elio
+  seiten:
+    - "{gruss} … (yawns) Sorry. Morning always comes a little too early for me. No matter when it comes. {sonne}"
+  danach: elio.fragen
+
+elio.gruss.abend:
+  sprecher: elio
+  seiten:
+    - "{gruss}. In the evening it gets very quiet here. Only the linden tree rustles. That's my favorite music. {mond}"
+  danach: elio.fragen
+
+elio.gruss.nacht:
+  sprecher: elio
+  seiten:
+    - "You're still awake? Me too. Technically I'm a night animal. But only on paper. {mond}"
+  danach: elio.fragen
+
+elio.gruss.regen:
+  sprecher: elio
+  seiten:
+    - "Rain. Can you hear it tapping on the roof? Very slowly. The rain isn't in a hurry either. {regen}"
+  danach: elio.fragen
+
+elio.gruss.schnee:
+  sprecher: elio
+  seiten:
+    - "Snow … Every flake falls nice and slow. I think the flakes and I understand each other. {schnee}"
+  danach: elio.fragen
+
+elio.gruss.fruehling:
+  sprecher: elio
+  seiten:
+    - "Spring. Everything grows so fast, I can barely keep up. The cherry blossom lemonade is back. Pink and silly. {blume}"
+  danach: elio.fragen
+
+elio.gruss.sommer:
+  sprecher: elio
+  seiten:
+    - "Phew, warm today. I like to hang out in the shade of the linden tree. For you there's iced peach tea. {sonne}"
+  danach: elio.fragen
+
+elio.gruss.herbst:
+  sprecher: elio
+  seiten:
+    - "The leaves fall so leisurely. Finally the world moves at my pace. And pumpkin chai is back. {blatt}"
+  danach: elio.fragen
+
+elio.gruss.winter:
+  sprecher: elio
+  seiten:
+    - "Winter. Cold outside, warm inside. And cocoa with whipped cream. I dream of it all year. Now it's real. {schnee}"
+  danach: elio.fragen
+
+elio.gruss.geburtstag:
+  sprecher: elio
+  seiten:
+    - "Happy birthday, {spieler}! Celebrate nice and slow, okay? A year is long. So the day can be long too. {herz}"
+  danach: elio.fragen
+
+elio.gruss.fest.kirschbluetenfest:
+  sprecher: elio
+  seiten:
+    - "Cherry Blossom Festival … The blossoms fall so slowly, you can watch every single one. I've been doing that since early this morning. {blume}"
+  danach: elio.fragen
+
+elio.gruss.fest.laternenfest:
+  sprecher: elio
+  seiten:
+    - "Lantern Festival. I put a lantern in the window. It glows very calmly. Like a cup of tea, only brighter."
+  danach: elio.fragen
+
+elio.gruss.fest.geschenketag:
+  sprecher: elio
+  seiten:
+    - "Happy Gift Day! I baked cookies for everyone. They're still in the oven. Since yesterday. They'll surely be crispy. {geschenk}"
+  danach: elio.fragen
+
+elio.gruss.fest.neujahr:
+  sprecher: elio
+  seiten:
+    - "A new year. I've resolved to make no resolutions. That works best for me every year. {stern}"
+  danach: elio.fragen
+
+elio.gruss.fest.gluehwuermchennacht:
+  sprecher: elio
+  seiten:
+    - "Firefly Night … My favorite night of the whole year. Tonight we look up. Nice and slow. {stern}"
+    - "Have you caught fireflies? Bring them to the old linden tree. Hold one in your hand, right-click, and it flies up into the crown."
+    - "If you sneak while doing it, you release them all at once. The more we release together, the brighter the lane gets."
+    - "So far I've counted: {nacht_gesamt}. Slowly, but carefully. It's getting brighter, very slowly. Like all good things."
+  danach: elio.fragen
+
+elio.gruss.fest.gluehwuermchennacht.2:
+  sprecher: elio
+  seiten:
+    - "Look up, {spieler}. Fireflies in the old linden tree so far: {nacht_gesamt}. Each one glows on its own. And together for everyone."
+    - "Do you have any left? Hold them in your hand at the linden tree, right-click. Sneak to release them all at once. Nice and slow."
+  danach: elio.fragen
+
+elio.gruss.schlaf:
+  sprecher: elio
+  seiten:
+    - "Zzz … hm? … Oh. A guest … I'm just … taking a little nap … until half past two … Zzz"
+
+elio.gruss.schlaf.2:
+  sprecher: elio
+  seiten:
+    - "Zzz … cocoa … with … whipped cream … Zzz … Oh, {spieler}. I'm just dreaming … about work. In a moment. I'll be awake in a moment … Zzz"
+
+elio.fragen:
+  sprecher: elio
+  seiten:
+    - text: "What can I get you? Nice and slow."
+      aktion: cafe:fragen
+      auswahl:
+        - text: "The menu, please."
+          aktion: cafe:karte
+        - text: "What do you recommend?"
+          aktion: cafe:empfehlung
+        - text: "How does it work?"
+          weiter: elio.erklaerung
+        - text: "Just saying hi."
+          weiter: elio.tschuess
+
+elio.fragen.stammgast:
+  sprecher: elio
+  seiten:
+    - text: "Oh, {spieler}. The usual, {lieblingsgetraenk}?"
+      auswahl:
+        - text: "Yes, the usual!"
+          aktion: cafe:ueblich
+        - text: "The menu, please."
+          aktion: cafe:karte
+        - text: "What do you recommend?"
+          aktion: cafe:empfehlung
+        - text: "Just saying hi."
+          weiter: elio.tschuess
+
+elio.erklaerung:
+  sprecher: elio
+  seiten:
+    - "Everything is to go. To drink, hold down the use key, like with a potion. And please don't gulp it down."
+    - "Every drink lingers for a while. With an espresso you walk quicker, with patience tea the fish bite faster. The details are on the menu."
+    - "Only one works at a time. If you drink a new one, it replaces the old one. At the top you can see how long it lasts. {uhr}"
+    - "I remember what you order often. And one cup in every {stempelkarte} is on the house. That's what the stamp card is for. {stempel}"
+    - "Oh, and from one until half past two I take my afternoon nap. Then we're closed. Well, closed means: I'm here, but I'm asleep."
+  danach: elio.fragen
+
+elio.empfehlung.fruehling:
+  sprecher: elio
+  seiten:
+    - "Now, in spring? The cherry blossom lemonade. Pink, fizzy and a little silly. Afterwards you'll hop like a young bunny. {blume}"
+    - "I don't drink it myself. I don't like hopping that much. But I like to watch."
+  danach: elio.fragen
+
+elio.empfehlung.sommer:
+  sprecher: elio
+  seiten:
+    - "In summer? Iced peach tea, definitely. Cold and sweet. And it opens your eyes to everything that sparkles. {sonne}"
+    - "Dig spots, flotsam on the shore, even Zara's treasures. With the iced tea, the treasure map counts the steps for you."
+  danach: elio.fragen
+
+elio.empfehlung.herbst:
+  sprecher: elio
+  seiten:
+    - "In autumn? Pumpkin chai. Pumpkin, cinnamon and a hint of clove. My favorite scent, right after linden blossoms. {blatt}"
+    - "A little secret: cinnamon scent makes Kiko go all soft, and he pays a bit more when buying. Don't tell anyone."
+  danach: elio.fragen
+
+elio.empfehlung.winter:
+  sprecher: elio
+  seiten:
+    - "In winter? Cocoa with whipped cream. I make the topping as tall as a snowman. Sometimes taller. {schnee}"
+    - "Afterwards you can see well even on long winter evenings. I drink it too. Afterwards I sleep. Very well, in fact."
+  danach: elio.fragen
+
+elio.tschuess:
+  sprecher: elio
+  seiten:
+    - "See you soon, {spieler}. And remember: whoever walks slowly sees more. {blatt}"
+
+# ---- Wilma ---------------------------------------------------------------------------------------
+# Taciturn, warm-hearted, likes order and bees. Sells beehives (laden:kaufen wilma) and looks for
+# one kind of honey every week (note on the notice board).
+# Actions: imkerei:bestellung (sets {honig_bestellung} and {honig_lohn}; jumps to
+#           wilma.bestellung.schon if there was already a delivery this week), imkerei:liefern (takes the
+#           jars and pays; jumps to wilma.bestellung.danke, on the third delivery to .dank
+#           with a honeycomb lamp, otherwise to .fehlt, .zuwenig with {honig_dabei} or .schon)
+# Giant pumpkin (feste.yml, effekt: kuerbis; seeds are available 54 days before):
+#   wettbewerb:samen  gives seed and watering can; otherwise jumps to wilma.kuerbis.spaeter (not sowing time),
+#                     .keinfest (no pumpkin weigh-in on the calendar), .keinestadt, .schon, .kanne (new
+#                     watering can) or on weigh-in day to wilma.gruss.fest.kuerbiswiegen
+#   wettbewerb:wiegen weighs and gives pie; jumps to wilma.kuerbis.gewogen (.klein under 50 kg,
+#                     .riesig from 400 kg), .gewogen.schon, .keiner, .zuspaet or .spaeter
+#   wettbewerb:stand  jumps to wilma.kuerbis.stand or .stand.leer
+# Placeholders: {wiegetag} {samen_ab} {kuerbis_gewicht} {kuerbis_platz} {kuerbis_teilnehmer}
+#              {kuerbis_erster} {kuerbis_bestwert}
+
+wilma.kennenlernen:
+  sprecher: wilma
+  seiten:
+    - "Wilma. I make honey. You're standing in my apiary. So: welcome."
+    - "I've got beehives. Put one in your town and plant flowers around it. The bees do the rest. Fresh honey every morning. {blume}"
+    - "And every week there's a note on the notice board. It says which honey I'm looking for. Bring it to me, I pay well. Questions? … Good."
+  danach: wilma.fragen
+
+wilma.gruss:
+  sprecher: wilma
+  seiten:
+    - "{gruss}. The bees are humming. So am I. On the inside."
+  danach: wilma.fragen
+
+wilma.gruss.2:
+  sprecher: wilma
+  seiten:
+    - "You again. Good. I like regulars. They don't ask weird questions."
+  danach: wilma.fragen
+
+wilma.gruss.3:
+  sprecher: wilma
+  seiten:
+    - "The bees like you. So they say. I believe them. Bees don't lie."
+  danach: wilma.fragen
+
+wilma.gruss.morgen:
+  sprecher: wilma
+  seiten:
+    - "Up early. Like my bees. They peek out of the hive at six. So do I. With coffee."
+  danach: wilma.fragen
+
+wilma.gruss.regen:
+  sprecher: wilma
+  seiten:
+    - "Rain. The bees would rather stay in the hive. Less honey today. I'll drink tea and wait."
+  danach: wilma.fragen
+
+wilma.gruss.schnee:
+  sprecher: wilma
+  seiten:
+    - "Snow. The bees huddle together in the hive and keep each other warm. Clever animals. I do the same. {herz}"
+  danach: wilma.fragen
+
+wilma.gruss.winter:
+  sprecher: wilma
+  seiten:
+    - "Winter rest. No fresh honey until spring. Anyone who still has jars planned ahead. Very good."
+  danach: wilma.fragen
+
+wilma.gruss.fruehling:
+  sprecher: wilma
+  seiten:
+    - "Spring. The bees are awake and hungry. Plant flowers. Lots. Now. {blume}"
+  danach: wilma.fragen
+
+wilma.gruss.sommer:
+  sprecher: wilma
+  seiten:
+    - "Summer. The busiest time. My bees work more than I do. And I work a lot."
+  danach: wilma.fragen
+
+wilma.gruss.kirschbluete:
+  sprecher: wilma
+  seiten:
+    - "The cherries are blooming. Anyone with a hive near cherry trees now gets cherry blossom honey. Only in spring. Hurry."
+  danach: wilma.fragen
+
+wilma.gruss.fest.geschenketag:
+  sprecher: wilma
+  seiten:
+    - "Gift Day. Honey is the best gift. Lasts forever. Sticks to everything. Like friendship."
+  danach: wilma.fragen
+
+wilma.gruss.fest.kuerbiswiegen:
+  sprecher: wilma
+  seiten:
+    - text: "Pumpkin weigh-in! My favorite day. The scale is oiled. So am I. Well: combed. Have you got a pumpkin?"
+      auswahl:
+        - text: "Weigh my pumpkin!"
+          aktion: wettbewerb:wiegen
+          weiter: wilma.tschuess
+        - text: "Who's in the lead?"
+          aktion: wettbewerb:stand
+          weiter: wilma.tschuess
+        - text: "What else is there?"
+          weiter: wilma.fragen
+        - text: "Just looking."
+          weiter: wilma.tschuess
+
+wilma.gruss.fest.kuerbiswiegen.2:
+  sprecher: wilma
+  seiten:
+    - text: "Weighing day today. Let me know, and my helpers will fetch your pumpkin. Very carefully. Mostly."
+      auswahl:
+        - text: "Weigh my pumpkin!"
+          aktion: wettbewerb:wiegen
+          weiter: wilma.tschuess
+        - text: "Who's in the lead?"
+          aktion: wettbewerb:stand
+          weiter: wilma.tschuess
+        - text: "What else is there?"
+          weiter: wilma.fragen
+        - text: "Just looking."
+          weiter: wilma.tschuess
+
+wilma.fragen:
+  sprecher: wilma
+  seiten:
+    - text: "What do you need?"
+      auswahl:
+        - text: "What are you looking for?"
+          aktion: imkerei:bestellung
+          weiter: wilma.bestellung
+        - text: "Show me the shop."
+          aktion: laden:kaufen wilma
+        - text: "I have questions."
+          weiter: wilma.erzaehlen
+        - text: "Nothing, thanks."
+          weiter: wilma.tschuess
+
+wilma.erzaehlen:
+  sprecher: wilma
+  seiten:
+    - text: "Questions. Fine. But keep it short."
+      auswahl:
+        - text: "How does beekeeping work?"
+          weiter: wilma.bienen
+        - text: "Giant pumpkins?"
+          aktion: wettbewerb:samen
+          weiter: wilma.kuerbis.samen
+        - text: "Never mind."
+          weiter: wilma.tschuess
+
+wilma.bestellung:
+  sprecher: wilma
+  seiten:
+    - text: "This week I'm looking for {honig_bestellung}. You'll get {honig_lohn} {eichel} for it. Got any with you?"
+      auswahl:
+        - text: "Here you go!"
+          aktion: imkerei:liefern
+          weiter: wilma.bestellung.danke
+        - text: "I'll bring it later."
+          weiter: wilma.tschuess
+
+wilma.bestellung.schon:
+  sprecher: wilma
+  seiten:
+    - "You've already delivered this week. From Monday there's a new note on the board. Until then: take care of your bees."
+
+wilma.bestellung.fehlt:
+  sprecher: wilma
+  seiten:
+    - "Honey? Where? I don't see any. I need {honig_bestellung}. The bees in your town will surely help you."
+
+wilma.bestellung.zuwenig:
+  sprecher: wilma
+  seiten:
+    - "I only see {honig_dabei}. I need {honig_bestellung}. All at once. I like things tidy."
+
+wilma.bestellung.danke:
+  sprecher: wilma
+  seiten:
+    - "… Smells good. Looks good. Is good. Here, {honig_lohn} {eichel}. Honestly earned. {stern}"
+
+wilma.bestellung.dank:
+  sprecher: wilma
+  seiten:
+    - "That's already your third delivery. You're serious about the bees. I like that."
+    - "Here. A honeycomb lamp. Built it myself. Glows like honey in the sun. Hang it from your ceiling. {herz}"
+    - "And of course you still get the {honig_lohn} {eichel}. Rules are rules."
+
+wilma.bienen:
+  sprecher: wilma
+  seiten:
+    - "Beekeeping. Very simple. Set up a hive, flowers around it. The bees fly six blocks. The more blossoms, the more honey."
+    - "In the morning there's fresh honey in the hive. Right-click, harvest. Three jars fit inside, then the bees take a break. So: check in regularly."
+    - "In the rain they fly less. In winter not at all, they rest then. In summer they're busiest."
+    - text: "And the kind depends on the blossoms. Want the details?"
+      auswahl:
+        - text: "Yes, tell me!"
+          weiter: wilma.sorten
+        - text: "That's enough."
+          weiter: wilma.tschuess
+
+wilma.sorten:
+  sprecher: wilma
+  seiten:
+    - "Yellow blossoms like dandelions and sunflowers: dandelion honey. Red and pink blossoms: rose honey. Purple and blue: lilac honey."
+    - "Cherry trees in spring: cherry blossom honey. A colorful mix: meadow honey. Hardly any blossoms, but lots of trees: forest honey."
+    - "One color has to clearly win out, or it'll be meadow honey. Also good. Honest honey."
+  danach: wilma.tschuess
+
+# -- Giant pumpkin --
+wilma.kuerbis.samen:
+  sprecher: wilma
+  seiten:
+    - "Giant pumpkins. Serious business. Here: a seed. And a watering can, in case you don't have one yet. {blume}"
+    - "Sowing: on open meadow in your town. Three by three blocks. Four blocks of space above. It gets big. Trust me."
+    - "Then water it. Once a day. Every day. Whoever never skips a day gets the fattest pumpkin. Friends can help water."
+    - "The weigh-in is on {wiegetag}, here with me. You let me know, and my helpers fetch the pumpkin. They're strong. And nosy."
+
+wilma.kuerbis.schon:
+  sprecher: wilma
+  seiten:
+    - "You already have one. Sow, water, every day. The weigh-in is on {wiegetag}. I'm looking forward to it. On the inside."
+
+wilma.kuerbis.kanne:
+  sprecher: wilma
+  seiten:
+    - "Lost your watering can? Here, a new one. The pumpkin is thirsty. Every day. Don't forget."
+
+wilma.kuerbis.spaeter:
+  sprecher: wilma
+  seiten:
+    - "Giant pumpkins. My favorite contest. You can get seeds from me starting {samen_ab}. The weigh-in is on {wiegetag}."
+    - "Until then: keep some space free in your town. Three by three blocks of meadow. And patience. Pumpkins like patience."
+
+wilma.kuerbis.keinfest:
+  sprecher: wilma
+  seiten:
+    - "Giant pumpkins? Not this year. No pumpkin weigh-in on the calendar. Shame. I oiled the scale specially."
+
+wilma.kuerbis.keinestadt:
+  sprecher: wilma
+  seiten:
+    - "A giant pumpkin needs room. A town of your own. You don't have one yet. Found one first, then sow. Ask Mira at town hall."
+
+wilma.kuerbis.keiner:
+  sprecher: wilma
+  seiten:
+    - "No pumpkin? No weighing. Next year. Seeds are available starting {samen_ab}. I'll put one aside for you."
+
+wilma.kuerbis.zuspaet:
+  sprecher: wilma
+  seiten:
+    - "The scale's already put away. The weigh-in is over. Next year. On time."
+
+wilma.kuerbis.gewogen:
+  sprecher: wilma
+  seiten:
+    - "Let's see … heave ho … The scale says: {kuerbis_gewicht}. Decent. Very decent. {stern}"
+    - "That puts you in place {kuerbis_platz} of {kuerbis_teilnehmer} right now. The results come after the festival. Then you'll get mail."
+    - "And the pumpkin becomes pie. Here, a few slices for you. Didn't bake them myself. But I did taste them myself."
+
+wilma.kuerbis.gewogen.klein:
+  sprecher: wilma
+  seiten:
+    - "Let's see … oh. The scale says: {kuerbis_gewicht}. Small, but with heart. Water it every day next year. Then it'll turn out."
+    - "Place {kuerbis_platz} of {kuerbis_teilnehmer}, as of now. After the festival you'll get mail. And here: pumpkin pie. Small, but tasty."
+
+wilma.kuerbis.gewogen.riesig:
+  sprecher: wilma
+  seiten:
+    - "Let's see … heave ho … HEAVE HO … {kuerbis_gewicht}! I'm speechless. Almost. That's a real beauty! {herz}"
+    - "Place {kuerbis_platz} of {kuerbis_teilnehmer}, as of now. The results come after the festival. Then you'll get mail."
+    - "We'll bake pie from the giant. Lots of pie. Here, your slices. Don't eat them all at once. … Or do. It was your pumpkin."
+
+wilma.kuerbis.gewogen.schon:
+  sprecher: wilma
+  seiten:
+    - "Yours has already been weighed: {kuerbis_gewicht}. Place {kuerbis_platz} of {kuerbis_teilnehmer}, as of now. Results come after the festival."
+
+wilma.kuerbis.stand:
+  sprecher: wilma
+  seiten:
+    - "In the lead is {kuerbis_erster} with {kuerbis_bestwert}. Weighed so far: {kuerbis_teilnehmer}. Exciting. On the inside."
+
+wilma.kuerbis.stand.leer:
+  sprecher: wilma
+  seiten:
+    - "Nobody weighed yet. The scale is waiting. So am I."
+
+wilma.tschuess:
+  sprecher: wilma
+  seiten:
+    - "Good. Say hi to the bees."
+
+# ---- Sasha ---------------------------------------------------------------------------------------
+# Calm, a little theatrical, likes to say "Honestly." and remembers colors. Loves cold and
+# snow. Sells accessories for the head in the studio (laden:kaufen sasha), paints portraits and helps
+# with the pattern designer (canvas in the browser, pattern book).
+# Actions: atelier:portraet (after the conversation opens the choice of best friends; if there's
+#           nobody to paint, it goes to sasha.portraet.keiner)
+#           muster:neu (code for the canvas, link in the chat → sasha.muster.code; canvas off →
+#           sasha.muster.aus; pattern notebook full → sasha.muster.voll), muster:meine (own patterns:
+#           print, edit, share, delete), muster:buch (pattern book)
+# Placeholders: {portraet_preis}, {muster_code}, {muster_minuten}, {muster_preis}, {muster_hoechstens}
+
+sasha.kennenlernen:
+  sprecher: sasha
+  seiten:
+    - "Ah. Hello. I'm Sasha. Welcome to my studio. Careful, the paint is still wet. Everywhere."
+    - "I make hats, glasses and headbands. Things for your head, for everyone who wants to be seen. Honestly: you want to be seen. {stern}"
+    - "And I paint portraits. Only of neighbors who are very close to you. Best friends. Then the eyes shine all by themselves."
+  danach: sasha.fragen
+
+sasha.gruss:
+  sprecher: sasha
+  seiten:
+    - "{gruss}, {spieler}. Your fur looks fantastic today. Honestly. I'm making a note of that color."
+  danach: sasha.fragen
+
+sasha.gruss.2:
+  sprecher: sasha
+  seiten:
+    - "I'm working on a new pattern: moonlight on water. It's almost finished. All that's missing is … the moonlight."
+  danach: sasha.fragen
+
+sasha.gruss.3:
+  sprecher: sasha
+  seiten:
+    - "Today I designed a hat that adjusts to the weather. It isn't finished yet. Neither is the weather."
+  danach: sasha.fragen
+
+sasha.gruss.morgen:
+  sprecher: sasha
+  seiten:
+    - "{gruss}. Morning light is honest. It shows every color as it is. I like to paint before breakfast."
+  danach: sasha.fragen
+
+sasha.gruss.abend:
+  sprecher: sasha
+  seiten:
+    - "In the evening everything turns golden. Even the brushes. I'll tidy up soon. Maybe. Probably not."
+  danach: sasha.fragen
+
+sasha.gruss.regen:
+  sprecher: sasha
+  seiten:
+    - "Rain! Wet colors glow twice as bright. And the yellow rain hat finally gets its big moment. {regen}"
+  danach: sasha.fragen
+
+sasha.gruss.schnee:
+  sprecher: sasha
+  seiten:
+    - "Snow. Every flake has its own pattern, and no two are alike. I could look outside for hours. {schnee}"
+  danach: sasha.fragen
+
+sasha.gruss.fruehling:
+  sprecher: sasha
+  seiten:
+    - "Spring. The world is trying out new colors, just like me. Flower crowns are the big thing right now. {blume}"
+  danach: sasha.fragen
+
+sasha.gruss.sommer:
+  sprecher: sasha
+  seiten:
+    - "Too warm. Far too warm. Today I'm only moving in the shade. Straw hats help. Not me, but you, surely."
+  danach: sasha.fragen
+
+sasha.gruss.winter:
+  sprecher: sasha
+  seiten:
+    - "Winter. Finally. I love the cold. Everyone else wears three scarves, and I wear a good mood. {schnee}"
+  danach: sasha.fragen
+
+sasha.gruss.herbst:
+  sprecher: sasha
+  seiten:
+    - "The colors of autumn are the most beautiful pattern book in the world. Rust, honey, cinnamon … I could look for hours. {blatt}"
+  danach: sasha.fragen
+
+sasha.gruss.geburtstag:
+  sprecher: sasha
+  seiten:
+    - "Happy birthday, {spieler}! You're positively glowing today. I'm making a note of that color: birthday glow."
+  danach: sasha.fragen
+
+sasha.gruss.fest.laternenfest:
+  sprecher: sasha
+  seiten:
+    - "Lantern light is the most flattering light there is. Everyone looks fantastic tonight. Truly everyone."
+  danach: sasha.fragen
+
+sasha.gruss.fest.geschenketag:
+  sprecher: sasha
+  seiten:
+    - "Happy Gift Day! I knitted scarves. For everyone. With stripes. Stripes are the big thing this year."
+  danach: sasha.fragen
+
+sasha.fragen:
+  sprecher: sasha
+  seiten:
+    - text: "What can I get you?"
+      auswahl:
+        - text: "Accessories!"
+          aktion: laden:kaufen sasha
+        - text: "Pictures and patterns!"
+          weiter: sasha.bilder
+        - text: "How does it work?"
+          weiter: sasha.erklaerung
+        - text: "Just looking."
+          weiter: sasha.tschuess
+
+sasha.bilder:
+  sprecher: sasha
+  seiten:
+    - text: "A portrait from me? Or are you painting yourself today? Honestly: a pattern of your own on the wall is the most beautiful thing there is."
+      auswahl:
+        - text: "A portrait, please!"
+          aktion: atelier:portraet
+        - text: "New pattern!"
+          aktion: muster:neu
+        - text: "My patterns"
+          aktion: muster:meine
+        - text: "Never mind."
+          weiter: sasha.fragen
+
+sasha.erklaerung:
+  sprecher: sasha
+  seiten:
+    - "You put accessories on like a helmet: right-click, or drop them into the head slot in your inventory. They protect you from nothing, except boredom."
+    - "I always have the beret and round glasses. The rest changes every day. Inspiration can't be planned. {stern}"
+    - "I only paint portraits of neighbors you're best friends with. A painting costs {portraet_preis} {eichel}. Otto delivers it by mail."
+    - "Hang it in a frame on the wall, where the light is good. And look at it now and then. That's important. Honestly."
+    - "You paint patterns yourself, on my canvas in the browser. On your phone or your computer, whichever you like. I'll give you a code to get in."
+    - "A printed pattern costs {muster_preis} {eichel}. Put the card in an item frame, on the wall or on the floor: the frame disappears, the pattern stays. If you sneak while doing it, you keep the frame."
+    - "If you share a pattern, it goes into the pattern book after a quick review. Everyone can reprint it there. {stern}"
+  danach: sasha.fragen
+
+sasha.muster.code:
+  sprecher: sasha
+  seiten:
+    - "Here's your code for my canvas: {muster_code}. I wrote you the way there in the chat. Open it in a browser, on your phone or your computer."
+    - "Paint as much as you like, and save in between. The code lasts {muster_minuten} minutes after you last saved. After that the pattern is in your notebook. {stern}"
+    - "Printing costs {muster_preis} {eichel}; you do that with me under \"My patterns\". Honestly, I can't wait to see it."
+
+sasha.muster.aus:
+  sprecher: sasha
+  seiten:
+    - "Ah. My canvas for patterns is packed away right now. Let's say the paint is still drying. Ask another time."
+  danach: sasha.fragen
+
+sasha.muster.voll:
+  sprecher: sasha
+  seiten:
+    - "Your pattern notebook is full: {muster_hoechstens} patterns, it can't hold any more. Honestly, that's quite an achievement."
+    - "Delete one you no longer need under \"My patterns\". Then we'll paint a new one."
+  danach: sasha.bilder
+
+sasha.portraet.keiner:
+  sprecher: sasha
+  seiten:
+    - "Hm. I only paint neighbors who are very close to you. Best friends. Otherwise the look in the painting isn't soft enough."
+    - "Chat a lot, bring little gifts, just be there. When the hearts are full, come back. The canvas will wait. {herz}"
+  danach: sasha.fragen
+
+sasha.tschuess:
+  sprecher: sasha
+  seiten:
+    - "See you soon, {spieler}. And wear it with style. Whatever it is."
+
+# ---- Zara ----------------------------------------------------------------------------------------
+# Likes to giggle ("Hee hee!"), travels a lot and sells treasure maps of your own town. She buried the
+# treasure herself, of course. Comes to Linden Lane with her wagon two days a week.
+# Actions: schatz:angebot (jumps to zara.karte.keinestadt, .schon or .voll if there's no map
+#           today), schatz:kaufen (pays and hands over the map, otherwise to zara.karte.geld or one
+#           of the reasons above), schatz:geschichte (jumps to a random zara.reise.*)
+# Placeholders: {schatz_preis} {schatz_offen} {schatz_funde}
+
+zara.kennenlernen:
+  sprecher: zara
+  seiten:
+    - "Hee hee! New customers! I'm Zara, traveling merchant of rare, precious and almost genuine treasures. Twice a week my wagon stands here on Linden Lane."
+    - "And do you know what I sell? Treasure maps! Of your own town. Somewhere out there is an X. And under the X … a chest. {stern}"
+    - "How do I know? I buried it myself. Hee hee! What's inside, I'm not telling. Just this much: some of it is genuine. Some of it almost."
+  danach: zara.fragen
+
+zara.gruss:
+  sprecher: zara
+  seiten:
+    - "Psst, {spieler}! Come closer. Even closer. I have maps. With an X on them. You know what that means! Hee hee!"
+  danach: zara.fragen
+
+zara.gruss.2:
+  sprecher: zara
+  seiten:
+    - "{gruss}, {spieler}! My wagon squeaks, my paws are tired, but my maps are freshly drawn. Hee hee!"
+  danach: zara.fragen
+
+zara.gruss.3:
+  sprecher: zara
+  seiten:
+    - "You again! Treasure hunting gets under your skin, doesn't it? For me it started with a single button in the sand. Hee hee!"
+  danach: zara.fragen
+
+zara.gruss.morgen:
+  sprecher: zara
+  seiten:
+    - "Up so early? The best treasures are found in the morning dew. So they say. I say. Hee hee! {sonne}"
+  danach: zara.fragen
+
+zara.gruss.abend:
+  sprecher: zara
+  seiten:
+    - "In the evening treasures sparkle the most. That's the light. And the gold paint. Hee hee!"
+  danach: zara.fragen
+
+zara.gruss.nacht:
+  sprecher: zara
+  seiten:
+    - "At night the stars are my customers. But they never buy anything. Hee hee! Maybe you will? {mond}"
+  danach: zara.fragen
+
+zara.gruss.regen:
+  sprecher: zara
+  seiten:
+    - "Rain is good for treasure hunting! The ground gets soft, the shovel glides. And I stay nice and dry in my wagon. Hee hee! {regen}"
+  danach: zara.fragen
+
+zara.gruss.schnee:
+  sprecher: zara
+  seiten:
+    - "Snow! You can't see an X under it. But my maps still know where it is. They're clever. Almost as clever as me. Hee hee! {schnee}"
+  danach: zara.fragen
+
+zara.gruss.fruehling:
+  sprecher: zara
+  seiten:
+    - "Spring! The roads are clear again, and my wagon wants to get going. Where to? Why, to you! {blume}"
+  danach: zara.fragen
+
+zara.gruss.sommer:
+  sprecher: zara
+  seiten:
+    - "Summer! Down south the sand is so hot right now that you walk on tiptoe. It's much cozier here. And the treasures are here too. {sonne}"
+  danach: zara.fragen
+
+zara.gruss.herbst:
+  sprecher: zara
+  seiten:
+    - "Autumn. The leaves fall and cover everything up. The best time to hide treasures. Hee hee!"
+  danach: zara.fragen
+
+zara.gruss.winter:
+  sprecher: zara
+  seiten:
+    - "Brrr! In winter I travel more slowly, the wheels freeze up. But my maps are warm. Almost hot, if you get close enough. Hee hee! {schnee}"
+  danach: zara.fragen
+
+zara.gruss.fest.geschenketag:
+  sprecher: zara
+  seiten:
+    - "Psst, {spieler}! Happy Gift Day! I'm giving you a discount! … On things I don't have right now. Hee hee!"
+  danach: zara.fragen
+
+zara.fragen:
+  sprecher: zara
+  seiten:
+    - text: "Well? What'll it be?"
+      auswahl:
+        - text: "A map, please!"
+          aktion: schatz:angebot
+          weiter: zara.karte
+        - text: "How does it work?"
+          weiter: zara.erklaerung
+        - text: "Where have you been?"
+          aktion: schatz:geschichte
+        - text: "Not today, thanks."
+          weiter: zara.tschuess
+
+zara.karte:
+  sprecher: zara
+  seiten:
+    - text: "A treasure map of your town, freshly drawn, with an X: {schatz_preis} {eichel}. Whatever lies under the X is yours. Deal?"
+      auswahl:
+        - text: "Deal!"
+          aktion: schatz:kaufen
+          weiter: zara.karte.danke
+        - text: "Better not."
+          weiter: zara.tschuess
+
+zara.karte.danke:
+  sprecher: zara
+  seiten:
+    - "Here you go! Hold the map in your paw, and an arrow shows you where you're standing. And the closer you get to the X, the warmer it gets."
+    - "At \"Burning hot\" you're standing right on it. Then: shovel out and dig! Good luck. You won't need it. Hee hee! {stern}"
+
+zara.karte.keinestadt:
+  sprecher: zara
+  seiten:
+    - "Hm. A treasure map needs a town, and yours isn't finished yet. Come back when it's ready. Then I'll draw the X in for you!"
+
+zara.karte.schon:
+  sprecher: zara
+  seiten:
+    - "One map per visit! Otherwise it gets too easy. And I have to bury the treasures first, you know. Come back next time! Hee hee!"
+
+zara.karte.voll:
+  sprecher: zara
+  seiten:
+    - "You already have {schatz_offen} maps with treasures still buried! Dig those up first, or you'll lose track. I speak from experience. Hee hee!"
+
+zara.karte.geld:
+  sprecher: zara
+  seiten:
+    - "Oh. You're a few acorns short. The map costs {schatz_preis} {eichel}. I'm generous, but not quite that generous. Hee hee!"
+
+zara.erklaerung:
+  sprecher: zara
+  seiten:
+    - "Easy! You buy a map of your town. It has a red X on it, that's where the chest is. Hold the map in your paw, and an arrow shows where you are."
+    - "On the way, the map whispers how warm it is: ice cold, cool, lukewarm, hot … At \"Burning hot\" you're standing right on it. Then dig into the grass or sand with a shovel."
+    - "There's always something nice in the chest: furniture you can only get from me, a pouch of acorns or an almost genuine find. The first chest always holds a piece of furniture. Promise!"
+    - "And if someone builds right on top of the X? Don't worry, then the treasure moves a little further along. Treasures are flexible. Hee hee!"
+  danach: zara.fragen
+
+zara.reise.berge:
+  sprecher: zara
+  seiten:
+    - "In the mountains I once met a goat that could read maps. Upside down. It still got there. Somewhere. Hee hee!"
+    - "Ever since, I draw my maps so you can read them both ways. Almost. {stern}"
+  danach: zara.fragen
+
+zara.reise.meer:
+  sprecher: zara
+  seiten:
+    - "By the sea I found a message in a bottle. It said: \"Please do not open.\" Of course I opened it."
+    - "Inside was … another message in a bottle. And inside that, another one. I still haven't managed to open the smallest one. Hee hee!"
+  danach: zara.fragen
+
+zara.reise.wueste:
+  sprecher: zara
+  seiten:
+    - "In the desert the sand is so hot that you walk on tiptoe. I sold a map to a cactus there."
+    - "Well. Sold. It didn't say anything, and I took that as a yes. Very prickly business. Hee hee!"
+  danach: zara.fragen
+
+zara.reise.wald:
+  sprecher: zara
+  seiten:
+    - "In the great forest there are trees so old they grow beards of moss. Under one of them I buried my very first treasure."
+    - "I just don't remember which one anymore. There are a lot of trees. Hee hee! If you ever go there: don't dig up everything. {blatt}"
+  danach: zara.fragen
+
+zara.tschuess:
+  sprecher: zara
+  seiten:
+    - "See you soon! And remember: X means dig. Hee hee!"

@@ -1,0 +1,83 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English names and signs of Linden Lane
+#  After changes: /paw reload
+#  Signs: /paw lane build
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for lindengasse.yml, used when config.yml says sprache: "en".
+# Only names and texts live here. Everything else (the houses themselves)
+# stays in lindengasse.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+#   haeuser.<id>.name       what the house is called
+#   haeuser.<id>.schilder   sign texts: character → up to four lines of at most 15 characters
+# Signs that already stand in the world change after /paw lane build.
+
+haeuser:
+  bahnhof:
+    name: "Linden Lane Station"
+    schilder:
+      "R": ["", "Linden Lane", "Station", ""]
+      "S": ["Timetable:", "just ring", "the bell", ""]
+      "T": ["", "Linden Lane", "", ""]
+  atelier:
+    name: "Sasha's Studio"
+    schilder:
+      "U": ["Sasha's", "Studio", "Hats, Portraits", ""]
+  cafe:
+    name: "Unhurried Café"
+    schilder:
+      "T": ["Café", "Unhurried", "no rush at all", ""]
+      "1": ["Today", "freshly", "brewed", ""]
+  imkerei:
+    name: "Wilma's Apiary"
+    schilder:
+      "M": ["Wilma's", "Apiary", "Honey & Bees", ""]
+      "x": ["Wilma's", "Honey", "", ""]
+  wagen:
+    name: "Zara's Wagon"
+    schilder:
+      "1": ["Zara's", "Treasures", "", ""]
+  ballon:
+    name: "Greta's Balloon"
+    schilder:
+      "S": ["Balloon rides", "to Cloud Island", "with Greta", ""]
+  brett:
+    name: "Notice Board"
+    schilder:
+      "C": ["Notice", "Board", "", ""]
+      "1": ["", "", "", ""]
+      "2": ["", "", "", ""]
+      "3": ["", "", "", ""]
+      "4": ["", "", "", ""]
+      "5": ["", "", "", ""]
+  brunnen:
+    name: "Linden Fountain"
+  haus_nw:
+    name: "House by the Brook"
+    schilder:
+      "P": ["", "House by", "the Brook", ""]
+  haus_n3:
+    name: "House with the Bay Window"
+    schilder:
+      "T": ["", "House with", "the Bay Window", ""]
+  haus_no:
+    name: "House by the Linden"
+    schilder:
+      "P": ["House by", "the Linden", "", ""]
+  haus_sw:
+    name: "House with the Blue Shutters"
+    schilder:
+      "P": ["House with", "the Blue", "Shutters", ""]
+  haus_s3:
+    name: "House by the Fountain"
+    schilder:
+      "P": ["House by", "the Fountain", "", ""]
+  haus_s2:
+    name: "House by the Garden"
+    schilder:
+      "T": ["", "House by", "the Garden", ""]
+  haus_s4:
+    name: "House on Meadow Path"
+    schilder:
+      "T": ["House on", "Meadow Path", "", ""]

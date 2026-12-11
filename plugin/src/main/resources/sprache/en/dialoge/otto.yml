@@ -1,0 +1,245 @@
+# Otto, crow and mail bird. Proud, a little dramatic, collects everything that sparkles.
+# Letters sometimes arrive a bit late because he had to look at something shiny on the way.
+#
+# Actions: post:schreiben (book and quill in hand → choose recipients, add a gift, postage;
+#           without a book it jumps to otto.schreiben.keinbuch, with more than 5 pages to
+#           otto.schreiben.zulang, without recipients to otto.schreiben.niemand),
+#           post:abholen (opens the mailbox; if it's empty: otto.abholen.leer with {otto_kommt}),
+#           post:papier (sells stationery: otto.papier.danke or otto.papier.pleite).
+#           If mail is switched off in config.yml, all of them jump to otto.post.aus.
+# Placeholders: {porto} {papier_preis} {runden} {runden_sonntag} (from config.yml: post)
+
+otto.kennenlernen:
+  sprecher: otto
+  seiten:
+    - "Caw! A new face in {stadt}! Allow me: Otto, mail bird. Fast, reliable and mostly on time."
+    - "If your mail is ever late: I was only taking a quick look at something shiny. It's part of the service."
+    - text: "Say … you wouldn't happen to have anything shiny on you?"
+      auswahl:
+        - text: "Sorry, no."
+          weiter: otto.glanz.nein
+        - text: "Just my eyes."
+          weiter: otto.glanz.augen
+        - text: "What do I get for it?"
+          weiter: otto.glanz.handel
+
+otto.glanz.nein:
+  sprecher: otto
+  seiten:
+    - "Pity. But I'm patient. Very patient. After all, I've been collecting buttons for nineteen years."
+  danach: otto.fragen
+
+otto.glanz.augen:
+  sprecher: otto
+  seiten:
+    - "Caw! How charming! They really do sparkle beautifully. But you'd better keep those. {stern}"
+  danach: otto.fragen
+
+otto.glanz.handel:
+  sprecher: otto
+  seiten:
+    - "My eternal gratitude! And maybe a letter that arrives on time for once. Maybe. {brief}"
+  danach: otto.fragen
+
+# ---- Greeting ---------------------------------------------------------------------------------
+
+otto.gruss:
+  sprecher: otto
+  seiten:
+    - "Caw! {gruss}, {spieler}! I found a very lovely bottle cap today. Want to see it? No? That's fine too."
+  danach: otto.fragen
+
+otto.gruss.2:
+  sprecher: otto
+  seiten:
+    - "Today I found a spoon. Silver. Gorgeous. I named it Gerhard."
+  danach: otto.fragen
+
+otto.gruss.3:
+  sprecher: otto
+  seiten:
+    - "New insight: letters arrive faster if you don't sort them on the church tower first. I'll try it next week."
+  danach: otto.fragen
+
+otto.gruss.morgen:
+  sprecher: otto
+  seiten:
+    - "{gruss}! First round already done: three letters, two marbles and a paper clip. A successful morning!"
+  danach: otto.fragen
+
+otto.gruss.abend:
+  sprecher: otto
+  seiten:
+    - "The last round is done! Now I polish my collection. Every button, one by one. That takes until midnight."
+  danach: otto.fragen
+
+otto.gruss.nacht:
+  sprecher: otto
+  seiten:
+    - "Caw … I can't sleep. The moon is so shiny tonight. I'd sooo love to collect it. {mond}"
+  danach: otto.fragen
+
+otto.gruss.regen:
+  sprecher: otto
+  seiten:
+    - "Rain is the worst thing for letters! I carry them under my wing. That's why they sometimes smell of feathers. {regen}"
+  danach: otto.fragen
+
+otto.gruss.winter:
+  sprecher: otto
+  seiten:
+    - "In winter, simply everything sparkles! Icicles, hoarfrost, snow crystals … I don't even know where to start!"
+  danach: otto.fragen
+
+otto.gruss.sonntag:
+  sprecher: otto
+  seiten:
+    - "Sunday! Today I only fly one round, {runden_sonntag}. The rest of the day I'll just happen to walk past every fountain."
+  danach: otto.fragen
+
+otto.gruss.geburtstag:
+  sprecher: otto
+  seiten:
+    - "Caw! It's your birthday today! I polished my shiniest button specially. You may look at it. Not keep it. {herz}"
+  danach: otto.fragen
+
+otto.gruss.fest.neujahr:
+  sprecher: otto
+  seiten:
+    - "Fireworks! The shiniest thing there is! Sadly, you can't collect them. I tried last year. {stern}"
+  danach: otto.fragen
+
+otto.gruss.fest.geschenketag:
+  sprecher: otto
+  seiten:
+    - "Gift Day! Peak season at the post office! Parcels, parcels, parcels. And so much shiny wrapping paper … Caw!"
+  danach: otto.fragen
+
+otto.gruss.fest.laternenfest:
+  sprecher: otto
+  seiten:
+    - "Lantern Festival! Hundreds of little lights, and they all sparkle! I'm flying extra low tonight. Just to look, promise."
+  danach: otto.fragen
+
+# ---- Post office ------------------------------------------------------------------------------
+
+otto.fragen:
+  sprecher: otto
+  seiten:
+    - text: "What can I do for you?"
+      auswahl:
+        - text: "Send a letter"
+          aktion: post:schreiben
+        - text: "Pick up mail"
+          aktion: post:abholen
+        - text: "Stationery and more"
+          weiter: otto.fragen.mehr
+        - text: "Bye, Otto!"
+          weiter: otto.tschuess
+
+otto.fragen.noch:
+  sprecher: otto
+  seiten:
+    - text: "Anything else?"
+      auswahl:
+        - text: "Send a letter"
+          aktion: post:schreiben
+        - text: "Pick up mail"
+          aktion: post:abholen
+        - text: "Stationery and more"
+          weiter: otto.fragen.mehr
+        - text: "No, thanks!"
+          weiter: otto.tschuess
+
+otto.fragen.mehr:
+  sprecher: otto
+  seiten:
+    - text: "Caw? Just ask!"
+      auswahl:
+        - text: "Buy stationery"
+          weiter: otto.papier
+        - text: "How does mail work?"
+          weiter: otto.erklaerung
+        - text: "What do you collect?"
+          weiter: otto.sammlung
+        - text: "Nothing, bye!"
+          weiter: otto.tschuess
+
+otto.erklaerung:
+  sprecher: otto
+  seiten:
+    - "Mail is easy! Write what you want to say in a book and quill. Five pages at most, or my bag gets too heavy."
+    - "Then hold the book in your hand and tell me who it's for: friends, everyone who's here right now, or your neighbors. Postage: {porto} {eichel}."
+    - "I deliver the mail {runden}, on Sundays only {runden_sonntag}. Sometimes a little later. If something shiny turns up on the way. You understand."
+    - "Your mail is in the mailbox in front of your house. If the red candle on it is lit, there's something inside! Or you can pick it up here with me. {brief}"
+  danach: otto.fragen.noch
+
+otto.papier:
+  sprecher: otto
+  seiten:
+    - text: "Stationery! A book and quill, fresh from the print shop. It costs {papier_preis} {eichel}. Would you like one?"
+      auswahl:
+        - text: "Yes, please!"
+          aktion: post:papier
+        - text: "Better not."
+          weiter: otto.fragen.noch
+
+otto.papier.danke:
+  sprecher: otto
+  seiten:
+    - "Here you go! Write whatever you like in it and bring it to me. Then I'll deliver it. Almost on time. {brief}"
+  danach: otto.fragen.noch
+
+otto.papier.pleite:
+  sprecher: otto
+  seiten:
+    - "Caw … You're a few acorns short. I'd take buttons too, you know. But Penny says that's not allowed."
+  danach: otto.fragen.noch
+
+otto.schreiben.keinbuch:
+  sprecher: otto
+  seiten:
+    - "Caw? I don't see a letter! Hold a book and quill in your hand that already has something written in it. I sell stationery."
+  danach: otto.fragen.noch
+
+otto.schreiben.tagebuch:
+  sprecher: otto
+  seiten:
+    - "Caw! That's your diary! You'd better keep that to yourself. For a letter, take a book and quill; I sell stationery."
+  danach: otto.fragen.noch
+
+otto.schreiben.zulang:
+  sprecher: otto
+  seiten:
+    - "Oof, what a thick letter! I don't carry more than five pages. My wings are built for buttons, not novels."
+  danach: otto.fragen.noch
+
+otto.schreiben.niemand:
+  sprecher: otto
+  seiten:
+    - "So who is the letter for? Nobody's here right now, and you don't have neighbors or friends yet."
+    - "Add friends with /paw town friend. Then I'll bring them mail, even when they're not around."
+  danach: otto.fragen.noch
+
+otto.abholen.leer:
+  sprecher: otto
+  seiten:
+    - "One moment, let me look … button, button, marble, key … No, there's nothing for you right now. I'll be back {otto_kommt}."
+  danach: otto.fragen.noch
+
+otto.post.aus:
+  sprecher: otto
+  seiten:
+    - "The mail is taking a break right now. So am I! Finally some time to sort my buttons. By shine, of course."
+
+otto.sammlung:
+  sprecher: otto
+  seiten:
+    - "Buttons, marbles, bottle caps, keys, a spoon named Gerhard … and a stone that's only almost shiny."
+    - "I took the stone out of pity. It tried so hard."
+  danach: otto.fragen.noch
+
+otto.tschuess:
+  sprecher: otto
+  seiten:
+    - "Caw! {abschied}, {spieler}! And keep your eyes open. For anything that sparkles!"

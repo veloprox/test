@@ -1,5 +1,6 @@
 package dev.pfotenhain.inhalt;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -146,8 +147,7 @@ public final class Inhalte {
             stand.put(pfad, jarSumme);
             out.add(new Ergebnis(pfad, a, ergaenzt));
         }
-        StringBuilder b = new StringBuilder("# Pfotenhain merkt sich hier, welche Fassung der mitgelieferten Dateien\n"
-                + "# zuletzt mitkam. So erkennt es bei Updates, ob du eine Datei geändert hast. Bitte nicht ändern.\n");
+        StringBuilder b = new StringBuilder(T.t("# Pfotenhain merkt sich hier, welche Fassung der mitgelieferten Dateien\n# zuletzt mitkam. So erkennt es bei Updates, ob du eine Datei geändert hast. Bitte nicht ändern.\n"));
         stand.forEach((pfad, s) -> b.append(s).append("  ").append(pfad).append('\n'));
         schreiben(standDatei, b.toString().getBytes(StandardCharsets.UTF_8));
         return out;

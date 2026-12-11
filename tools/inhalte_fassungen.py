@@ -3,7 +3,7 @@
 
 Die Datei listet die Prüfsummen (SHA-256) aller Fassungen der mitgelieferten Dateien, die es in der
 Git-Historie gab: config.yml, npcs.yml, die Inhalte (kreaturen.yml, items.yml, laden.yml,
-bewohner.yml, briefe.yml, feste.yml) und alle Dialoge. Das Plugin erkennt damit beim Update, ob eine
+bewohner.yml, briefe.yml, feste.yml …), alle Dialoge und die englischen Fassungen unter sprache/en/. Das Plugin erkennt damit beim Update, ob eine
 Datei im Datenordner eines Servers noch eine unveränderte alte Fassung ist (dann ersetzt es sie) oder
 ob der Admin sie geändert hat (dann bleibt sie, und die neue Fassung kommt als .neu daneben).
 
@@ -21,6 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RES = "plugin/src/main/resources/"
 ZIEL = ROOT / RES / "inhalte-fassungen.txt"
+EN = "sprache/en/"  # englische Dialoge und Texte, gleiche Namen wie die deutschen
 FESTE = ["config.yml", "npcs.yml", "kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml", "briefe.yml",
          "feste.yml", "projekte.yml", "moebel.yml", "lindengasse.yml", "cafe.yml"]
 
@@ -36,8 +37,10 @@ def dateien() -> list[str]:
         if not zeile.startswith(RES):
             continue
         rel = zeile[len(RES):]
-        if rel in FESTE or (rel.startswith("dialoge/") and rel.endswith(".yml")):
+        if rel in FESTE or (rel.startswith(("dialoge/", EN + "dialoge/")) and rel.endswith(".yml")):
             pfade.add(rel)
+        elif rel.startswith(EN) and rel[len(EN):] in FESTE:
+            pfade.add(rel)  # englische Texte der Inhaltsdateien
     return sorted(pfade)
 
 

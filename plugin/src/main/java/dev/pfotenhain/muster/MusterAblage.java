@@ -1,5 +1,6 @@
 package dev.pfotenhain.muster;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -41,7 +42,7 @@ public final class MusterAblage {
             if (m.isPresent()) alle.put(id, m.get());
             else kaputt++;
         }
-        if (kaputt > 0) log.warning("Muster: " + kaputt + " Dateien in " + ordner.getName() + "/ sind nicht lesbar.");
+        if (kaputt > 0) log.warning(T.t("Muster: {0} Dateien in {1}/ sind nicht lesbar.", kaputt, ordner.getName()));
         return alle;
     }
 
@@ -60,8 +61,8 @@ public final class MusterAblage {
 
     public void speichern(Muster m) {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Ein Muster aus Sashas Atelier. Vom Plugin verwaltet.",
-                "punkte: 32 × 32 Kartenfarben als Hex, zeilenweise (00 = durchsichtig)."));
+        y.options().setHeader(List.of(T.t("Ein Muster aus Sashas Atelier. Vom Plugin verwaltet."),
+                T.t("punkte: 32 × 32 Kartenfarben als Hex, zeilenweise (00 = durchsichtig).")));
         y.set("besitzer", m.besitzer().toString());
         y.set("besitzer-name", m.besitzerName());
         y.set("erstellt", m.erstellt().toString());
@@ -83,7 +84,7 @@ public final class MusterAblage {
         try {
             Files.deleteIfExists(datei(id).toPath());
         } catch (IOException e) {
-            log.warning("Muster " + id + " nicht gelöscht: " + e.getMessage());
+            log.warning(T.t("Muster {0} nicht gelöscht: {1}", id, e.getMessage()));
         }
     }
 
@@ -96,7 +97,7 @@ public final class MusterAblage {
             if (!ordner.isDirectory()) Files.createDirectories(ordner.toPath());
             y.save(f);
         } catch (IOException e) {
-            log.warning("Muster: " + f.getName() + " nicht gespeichert: " + e.getMessage());
+            log.warning(T.t("Muster: {0} nicht gespeichert: {1}", f.getName(), e.getMessage()));
         }
     }
 

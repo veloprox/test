@@ -1,5 +1,6 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.stadt.Bauplan;
 import dev.pfotenhain.stadt.StadtLayout;
 
@@ -16,19 +17,19 @@ public final class Bauplatz {
     /** Warum es hier nicht geht (oder OK). Der Text passt hinter „Hier geht es nicht: “. */
     public enum Grund {
         OK(""),
-        AUSSERHALB("Das liegt zu nah am Stadtrand."),
-        WASSER("Da ist Wasser im Weg."),
-        UNEBEN("Der Boden ist dort nicht eben."),
-        GRUNDSTUECK("Das ist das Grundstück eines Nachbarn."),
-        HAUS("Das ist dein Hausgrundstück."),
-        BAHNHOF("Da sind Bahnhof und Gleise."),
-        RAMPE("Da ist eine Treppe am Hang."),
-        PLATZMITTE("Die Mitte des Stadtplatzes gehört dem großen Baum."),
-        BELEGT("Da steht schon ein anderes Bauwerk oder eine Brücke."),
-        KEIN_STRAND("Das passt nur an den Strand."),
-        KEIN_FLUSS("Eine Brücke gehört über den Fluss."),
-        KEIN_UFER("Beide Enden der Brücke müssen an Land liegen."),
-        WASSERFALL("So nah am Wasserfall hält keine Brücke.");
+        AUSSERHALB(T.k("Das liegt zu nah am Stadtrand.")),
+        WASSER(T.k("Da ist Wasser im Weg.")),
+        UNEBEN(T.k("Der Boden ist dort nicht eben.")),
+        GRUNDSTUECK(T.k("Das ist das Grundstück eines Nachbarn.")),
+        HAUS(T.k("Das ist dein Hausgrundstück.")),
+        BAHNHOF(T.k("Da sind Bahnhof und Gleise.")),
+        RAMPE(T.k("Da ist eine Treppe am Hang.")),
+        PLATZMITTE(T.k("Die Mitte des Stadtplatzes gehört dem großen Baum.")),
+        BELEGT(T.k("Da steht schon ein anderes Bauwerk oder eine Brücke.")),
+        KEIN_STRAND(T.k("Das passt nur an den Strand.")),
+        KEIN_FLUSS(T.k("Eine Brücke gehört über den Fluss.")),
+        KEIN_UFER(T.k("Beide Enden der Brücke müssen an Land liegen.")),
+        WASSERFALL(T.k("So nah am Wasserfall hält keine Brücke."));
 
         private final String text;
 
@@ -37,7 +38,7 @@ public final class Bauplatz {
         }
 
         public String text() {
-            return text;
+            return T.t(text);
         }
     }
 

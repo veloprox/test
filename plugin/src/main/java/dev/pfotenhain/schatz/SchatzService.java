@@ -1,5 +1,7 @@
 package dev.pfotenhain.schatz;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
@@ -109,7 +111,6 @@ public final class SchatzService implements Listener, Runnable {
     private static final TextColor GRAU = TextColor.color(0xA89A86);
     private static final Set<Material> GRABBAR = Set.of(Material.GRASS_BLOCK, Material.DIRT, Material.COARSE_DIRT,
             Material.PODZOL, Material.ROOTED_DIRT, Material.MOSS_BLOCK, Material.SAND, Material.MYCELIUM);
-    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMAN);
 
     /** Eine verkaufte Karte: wer sie gekauft hat, welche Stadt sie zeigt, wo das Kreuz ist, was drin war. */
     record Karte(int id, UUID kaeufer, UUID stadt, int x, int z, LocalDate gekauft, LocalDate gefunden, String fund) {
@@ -176,7 +177,7 @@ public final class SchatzService implements Listener, Runnable {
         for (int id : List.copyOf(karten.keySet())) {
             if (anbringen(id)) n++;
         }
-        if (n > 0) log.info("Schatzkarten: " + n + " Karten gezeichnet.");
+        if (n > 0) log.info(T.t("Schatzkarten: {0} Karten gezeichnet.", n));
     }
 
     public void stop() {
@@ -301,7 +302,7 @@ public final class SchatzService implements Listener, Runnable {
         ItemStack st = ItemStack.of(Material.FILLED_MAP);
         st.editMeta(MapMeta.class, meta -> {
             meta.setMapView(view);
-            meta.itemName(Component.text("Schatzkarte"));
+            meta.itemName(Component.text(T.t("Schatzkarte")));
             meta.setColor(org.bukkit.Color.fromRGB(0xB0452F));
             meta.lore(lore(k));
             meta.getPersistentDataContainer().set(kartenKey, PersistentDataType.INTEGER, k.id());
@@ -310,13 +311,13 @@ public final class SchatzService implements Listener, Runnable {
     }
 
     private List<Component> lore(Karte k) {
-        String stadt = staedte.stadt(k.stadt()).map(Stadt::name).orElse("einer Stadt");
+        String stadt = staedte.stadt(k.stadt()).map(Stadt::name).orElse(T.t("einer Stadt"));
         if (k.offen()) {
-            return List.of(zeile("Von Zara. Ein Kreuz in " + stadt + ".", GRAU), zeile("In der Hand: kalt … warm … heiß.", GRAU),
-                    zeile("Gegraben wird mit der Schaufel.", GRAU));
+            return List.of(zeile(T.t("Von Zara. Ein Kreuz in {0}.", stadt), GRAU), zeile(T.t("In der Hand: kalt … warm … heiß."), GRAU),
+                    zeile(T.t("Gegraben wird mit der Schaufel."), GRAU));
         }
-        return List.of(zeile("Von Zara. Der Schatz ist gehoben.", GRAU),
-                zeile("Gefunden am " + DATUM.format(k.gefunden()) + ".", GRAU), zeile("Ein schönes Andenken.", GRAU));
+        return List.of(zeile(T.t("Von Zara. Der Schatz ist gehoben."), GRAU),
+                zeile(T.t("Gefunden am {0}.", Formate.datum(k.gefunden())), GRAU), zeile(T.t("Ein schönes Andenken."), GRAU));
     }
 
     private static Component zeile(String text, TextColor farbe) {
@@ -350,7 +351,7 @@ public final class SchatzService implements Listener, Runnable {
             case "angebot" -> hindernis(p).ifPresent(ziel -> dialogs.redirect(p, ziel));
             case "kaufen" -> kaufen(p);
             case "geschichte" -> dialogs.redirect(p, GESCHICHTEN.get(ThreadLocalRandom.current().nextInt(GESCHICHTEN.size())));
-            default -> log.warning("Dialog-Aktion schatz: unbekannt: " + arg);
+            default -> log.warning(T.t("Dialog-Aktion schatz: unbekannt: {0}", arg));
         }
     }
 
@@ -385,7 +386,7 @@ public final class SchatzService implements Listener, Runnable {
         long seed = Schatz.mischen(s.zelle().key(), heute.toEpochDay(), karten.size(), p.getUniqueId().getMostSignificantBits());
         Optional<Punkt> kreuz = Schatz.stelle(l.schatzstellen(), seed);
         if (kreuz.isEmpty()) {
-            log.warning("Schatzkarten: In " + s.name() + " gibt es keine Stelle für ein Kreuz.");
+            log.warning(T.t("Schatzkarten: In {0} gibt es keine Stelle für ein Kreuz.", s.name()));
             dialogs.redirect(p, "zara.karte.keinestadt");
             return;
         }
@@ -437,14 +438,14 @@ public final class SchatzService implements Listener, Runnable {
         Optional<Stadt> s = staedte.stadt(k.stadt());
         if (s.isEmpty()) return;
         if (!k.offen()) {
-            if (takt % 4 == 0) leiste(p, "Dieser Schatz ist schon gehoben. Ein schönes Andenken!", GRAU);
+            if (takt % 4 == 0) leiste(p, T.t("Dieser Schatz ist schon gehoben. Ein schönes Andenken!"), GRAU);
             return;
         }
         Location l = p.getLocation();
         Parzellen.Zelle z = s.get().zelle();
         if (!staedte.istStadtwelt(l.getWorld()) || !Parzellen.zelleBei(l.getBlockX(), l.getBlockZ()).equals(z)) {
             messungen.remove(p.getUniqueId());
-            if (takt % 4 == 0) leiste(p, "Die Karte zeigt " + s.get().name() + ". Dort liegt der Schatz.", SANFT);
+            if (takt % 4 == 0) leiste(p, T.t("Die Karte zeigt {0}. Dort liegt der Schatz.", s.get().name()), SANFT);
             return;
         }
         double d = Math.hypot(l.getX() - (z.mitteX() + k.x() + 0.5), l.getZ() - (z.mitteZ() + k.z() + 0.5));
@@ -458,7 +459,7 @@ public final class SchatzService implements Listener, Runnable {
         }
         String text = Schatz.anzeige(t, td);
         // Spürnase (Pfirsich-Eistee aus dem Café): die Karte zählt die Schritte mit
-        if (spuernase.test(p)) text += " · noch " + Math.max(1, Math.round(d)) + " Schritte";
+        if (spuernase.test(p)) text += T.t(" · noch {0} Schritte", Math.max(1, Math.round(d)));
         leiste(p, text, TextColor.color(t.farbe()));
         if (t.ordinal() >= Temperatur.HEISS.ordinal() && takt % 3 == 0) {
             float ton = 0.8f + 0.3f * (t.ordinal() - Temperatur.HEISS.ordinal());
@@ -534,7 +535,7 @@ public final class SchatzService implements Listener, Runnable {
         if (boden == null || Math.abs(b.getY() - boden.getY()) > 1) return;
         e.setCancelled(true);
         if (!s.darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
-            leiste(p, "Hier dürfen nur " + s.besitzerName() + " und Freunde graben.", SANFT);
+            leiste(p, T.t("Hier dürfen nur {0} und Freunde graben.", s.besitzerName()), SANFT);
             return;
         }
         heben(p, treffer, boden);
@@ -597,7 +598,7 @@ public final class SchatzService implements Listener, Runnable {
             case KURIOS -> items.catalog().item(b.id()).isPresent() ? b.id() : "eichelbeutel";
             case EICHELN -> "eichelbeutel";
         };
-        return items.icon(modell, Component.text("Schatz"), List.of());
+        return items.icon(modell, Component.text(T.t("Schatz")), List.of());
     }
 
     /** Erde fliegt, eine Truhe taucht auf, der Fund schwebt heraus, dann ist alles wieder wie vorher. */
@@ -653,17 +654,17 @@ public final class SchatzService implements Listener, Runnable {
     }
 
     private void fundZeigen(Player p, Beute b, String name) {
-        String titel = b.art() == Schatz.Art.KURIOS ? "Ein Schatz … fast!" : "Ein Schatz!";
+        String titel = b.art() == Schatz.Art.KURIOS ? T.t("Ein Schatz … fast!") : T.t("Ein Schatz!");
         String unter = switch (b.art()) {
-            case MOEBEL -> name + " · Set „Fernweh“";
+            case MOEBEL -> T.t("{0} · Set „Fernweh“", name);
             case KURIOS -> name;
-            case EICHELN -> "Ein Beutel mit " + name;
+            case EICHELN -> T.t("Ein Beutel mit {0}", name);
         };
         p.showTitle(Title.title(Component.text(titel, AKZENT), Component.text(unter, SANFT),
                 Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2200), Duration.ofMillis(700))));
         beutel.klang(p, "jingle.gegenstand");
         String text = b.art() == Schatz.Art.KURIOS ? items.catalog().item(b.id()).map(ItemDef::text).orElse("") : "";
-        p.sendMessage(Component.text("✿ In Zaras Truhe: ", AKZENT).append(Component.text(name + (text.isBlank() ? "" : " – " + text), SANFT)));
+        p.sendMessage(Component.text(T.t("✿ In Zaras Truhe: "), AKZENT).append(Component.text(name + (text.isBlank() ? "" : " – " + text), SANFT)));
     }
 
     private static BlockFace blickZu(Block b, Player p) {
@@ -703,13 +704,13 @@ public final class SchatzService implements Listener, Runnable {
                 kaputt++;
             }
         }
-        if (kaputt > 0) log.warning(DATEI + ": " + kaputt + " Karten konnten nicht gelesen werden.");
+        if (kaputt > 0) log.warning(T.t("{0}: {1} Karten konnten nicht gelesen werden.", DATEI, kaputt));
     }
 
     private void speichern() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Zaras Schatzkarten: Stadt, Kreuz (relativ zur Stadtmitte) und Fund je Karte.",
-                "Vom Plugin verwaltet. Eine Karte löschen = ihr Schatz ist weg und die Zeichnung auch."));
+        y.options().setHeader(List.of(T.t("Zaras Schatzkarten: Stadt, Kreuz (relativ zur Stadtmitte) und Fund je Karte."),
+                T.t("Vom Plugin verwaltet. Eine Karte löschen = ihr Schatz ist weg und die Zeichnung auch.")));
         for (Karte k : karten.values()) {
             String p = "karten." + k.id() + ".";
             y.set(p + "kaeufer", k.kaeufer().toString());
@@ -726,7 +727,7 @@ public final class SchatzService implements Listener, Runnable {
             y.save(datei);
             ungespeichert = false;
         } catch (IOException e) {
-            log.warning(DATEI + " nicht gespeichert: " + e.getMessage());
+            log.warning(T.t("{0} nicht gespeichert: {1}", DATEI, e.getMessage()));
         }
     }
 }

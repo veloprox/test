@@ -1,5 +1,6 @@
 package dev.pfotenhain.item;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.natur.Kreatur;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -40,23 +41,23 @@ public final class ItemCatalog {
             try {
                 Kreatur.Ort ort = Kreatur.Ort.of(s.getString("ort", art == Kreatur.Art.FISCH ? "fluss" : "luft"));
                 if (ort.art() != art) {
-                    problems.add(id + ": Ort " + ort + " passt nicht zu " + art);
+                    problems.add(T.t("{0}: Ort {1} passt nicht zu {2}", id, ort, art));
                 }
                 boolean insel = s.getBoolean("insel", false);
                 int maske = 0;
                 for (int m : s.getIntegerList("monate")) {
-                    if (m < 1 || m > 12) problems.add(id + ": ungültiger Monat " + m);
+                    if (m < 1 || m > 12) problems.add(T.t("{0}: ungültiger Monat {1}", id, m));
                     else maske |= 1 << m;
                 }
                 // Über den Wolken ist immer Sommer: Inseltiere gibt es ohne Angabe das ganze Jahr
                 if (maske == 0 && insel && !s.contains("monate")) maske = 0b1_1111_1111_1110;
-                if (maske == 0) problems.add(id + ": keine Monate");
+                if (maske == 0) problems.add(T.t("{0}: keine Monate", id));
                 List<int[]> zeiten = zeiten(s.getList("zeit"), id, problems);
                 List<Integer> g = s.getIntegerList("groesse");
                 int min = g.size() == 2 ? g.get(0) : 0;
                 int max = g.size() == 2 ? g.get(1) : 0;
                 if (art == Kreatur.Art.FISCH && (g.size() != 2 || min <= 0 || max < min)) {
-                    problems.add(id + ": groesse braucht [min, max]");
+                    problems.add(T.t("{0}: groesse braucht [min, max]", id));
                 }
                 Kreatur k = new Kreatur(id, s.getString("name", id), Genus.of(s.getString("genus")), art, ort, maske,
                         zeiten, Kreatur.Wetter.of(s.getString("wetter")), min, max, s.getInt("preis", 0),
@@ -87,12 +88,12 @@ public final class ItemCatalog {
 
     private static int[] fenster(List<?> l, String id, List<String> problems) {
         if (l.size() != 2 || !(l.get(0) instanceof Number a) || !(l.get(1) instanceof Number b)) {
-            problems.add(id + ": zeit braucht [von, bis]");
+            problems.add(T.t("{0}: zeit braucht [von, bis]", id));
             return new int[]{0, 0};
         }
         int von = a.intValue();
         int bis = b.intValue();
-        if (von < 0 || von > 24 || bis < 0 || bis > 24) problems.add(id + ": Stunde außerhalb 0..24");
+        if (von < 0 || von > 24 || bis < 0 || bis > 24) problems.add(T.t("{0}: Stunde außerhalb 0..24", id));
         return new int[]{von % 24, bis % 24};
     }
 
@@ -101,7 +102,7 @@ public final class ItemCatalog {
         for (String id : sec.getKeys(false)) {
             ConfigurationSection s = sec.getConfigurationSection(id);
             if (s == null) continue;
-            if (items.containsKey(id)) problems.add("doppelte ID " + id);
+            if (items.containsKey(id)) problems.add(T.t("doppelte ID {0}", id));
             // Was man aufsetzt, stapelt sich nicht (Bedrock kann keine stapelbaren Kleidungsstücke)
             int stapel = gruppe == ItemDef.Gruppe.ACCESSOIRE ? 1 : Math.max(1, Math.min(99, s.getInt("stapel", 16)));
             items.put(id, new ItemDef(id, s.getString("name", id), Genus.of(s.getString("genus")), gruppe,
@@ -116,7 +117,7 @@ public final class ItemCatalog {
      */
     public boolean hinzufuegen(ItemDef def, List<String> problems) {
         if (items.containsKey(def.id())) {
-            problems.add("doppelte ID " + def.id());
+            problems.add(T.t("doppelte ID {0}", def.id()));
             return false;
         }
         items.put(def.id(), def);

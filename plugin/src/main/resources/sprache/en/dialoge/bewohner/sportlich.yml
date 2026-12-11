@@ -1,0 +1,337 @@
+# Sporty neighbors (Zippy, Kora, Scramble, Dash, Stilts): always on the move, loud, ambitious, honestly
+# enthusiastic.
+# Placeholders and actions as described in gemuetlich.yml.
+
+bewohner.sportlich.kennenlernen:
+  seiten:
+    - "Hey, hey! You must be {spieler}! I'm {npc}! Just moved in and already ran two laps around the square, {spruch}!"
+    - "I train every day. Running, jumping, stretching. And then more running. {sonne}"
+    - "{meine_stadt} is perfect for it! The beach is great for sprinting and the river is great for cooling off."
+    - "If you ever want to train with me: I'm up early. Very early. See you soon, {spieler}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss:
+  seiten:
+    - "Yo, {spieler}! Warmed up yet? No? Then let's do ten jumping jacks. Go, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.2:
+  seiten:
+    - "I've already run to the station and back three times today. A record, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.3:
+  seiten:
+    - "Hey! Feel my arm! Hard as a rock. Well. Like a soft rock. I'm working on it."
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.morgen:
+  seiten:
+    - "Good morning! The early bird catches the worm, and the early {npc} runs five laps, {spruch}! {sonne}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.abend:
+  seiten:
+    - "{gruss}! Evening training is the best training. The air is cool and nobody sees when you're out of breath."
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.nacht:
+  seiten:
+    - "Psst … I'm actually supposed to be asleep. Muscles grow while you sleep. But I'm so wired! {mond}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.regen:
+  seiten:
+    - "Rain? So what! Running in the rain is twice the fun. And you get to skip the shower, {spruch}! {regen}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.schnee:
+  seiten:
+    - "Snow! Do you know how good shoveling snow is for your arms? I'm doing snow shovel training today! {schnee}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.sommer:
+  seiten:
+    - "Summer means beach training! Sand is great, you have to work twice as hard, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.winter:
+  seiten:
+    - "Brrr! In this cold you have to move. Whoever stands still freezes solid. So: hop, {spieler}! Hop!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.kirschbluete:
+  seiten:
+    - "Cherry blossom run! Once under every cherry tree. Every blossom that sticks to me is a medal! {blume}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.geburtstag:
+  seiten:
+    - "Happy birthday, {spieler}! One push-up for every year! … Okay, you don't have to. I'll do them for you, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.fest.laternenfest:
+  seiten:
+    - "Lantern Festival! I've already run the lantern lap twice. With a lantern! Without it going out! A record, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.fest.geschenketag:
+  seiten:
+    - "Happy Gift Day! I'm giving everyone a training session! Free! … Nobody wants one. I don't get it, {spruch}."
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.gruss.fest.neujahr:
+  seiten:
+    - "New year, new records! Run more, jump higher, swim faster. I've already got a list, {spruch}! {stern}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.geburtstag:
+  seiten:
+    - "{spieler}! Today's my birthday! To celebrate, I ran once around all of {meine_stadt}. Twice, {spruch}!"
+    - "And you know what? If you give me something today, I'll be twice as happy! Scientifically proven. By me! {geschenk}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.fragen:
+  seiten:
+    - text: "What's up, {spieler}? Short and sweet, I've still got training!"
+      auswahl:
+        - text: "Let's chat!"
+          weiter: [bewohner.sportlich.plaudern.1, bewohner.sportlich.plaudern.2, bewohner.sportlich.plaudern.3,
+                   bewohner.sportlich.plaudern.4, bewohner.sportlich.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "Bye!"
+          weiter: bewohner.sportlich.tschuess
+
+bewohner.sportlich.fragen.noch:
+  seiten:
+    - text: "Anything else? I can jog on the spot while we talk. See? Works great!"
+      auswahl:
+        - text: "Chat a little more"
+          weiter: [bewohner.sportlich.plaudern.1, bewohner.sportlich.plaudern.2, bewohner.sportlich.plaudern.3,
+                   bewohner.sportlich.plaudern.4, bewohner.sportlich.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "See you soon!"
+          weiter: bewohner.sportlich.tschuess
+
+bewohner.sportlich.plaudern.1:
+  seiten:
+    - "I challenged {nachbar} to a race. The answer was: no thanks. Chicken, {spruch}!"
+    - "Okay, maybe I'll ask again tomorrow. And the day after."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.2:
+  seiten:
+    - "You know what the best food after training is? Fish! Lots of protein. Do you like fishing? {fisch}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.3:
+  seiten:
+    - "My training plan: running in the morning, jumping at noon, running in the evening. At night I dream about running, {spruch}."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.4:
+  seiten:
+    - "Catching bugs is a sport too! Sneak up, wait, zap! Speed is everything. And not running. That's the hard part."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.5:
+  seiten:
+    - "You're in really good shape, {spieler}! The way you zip through town every day. I've been watching you. Respect, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.keins:
+  seiten:
+    - "A gift? I don't see anything! Just hold it in your hand when you talk to me. Zap, done!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.schon:
+  seiten:
+    - "Hey, you already gave me something today! One gift a day, like one workout a day. At least."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.toll:
+  seiten:
+    - "WHAT?! That's amazing! I'm training with this every day from now on! Thanks, {spieler}, {spruch}! {herz}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.gut:
+  seiten:
+    - "Hey, that's cool! Thank you! That's going right next to my dumbbells, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.naja:
+  seiten:
+    - "Oh. Thanks. I don't know how to train with it, but I'll think of something."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.geschenk.baeh:
+  seiten:
+    - "Uh … okay. That's … not really my thing. But thanks for thinking of me. I guess."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch:
+  seiten:
+    - text: "A wish? Sure! I could use {wunsch}. For my diet. Can you do it? There's {belohnung} {eichel} in it!"
+      auswahl:
+        - text: "Sure, I will!"
+          weiter: bewohner.sportlich.wunsch.ja
+        - text: "We'll see."
+          weiter: bewohner.sportlich.wunsch.vielleicht
+
+bewohner.sportlich.wunsch.ja:
+  seiten:
+    - "That's the right attitude! On your marks, get set, go, {spruch}!"
+  danach: bewohner.sportlich.tschuess
+
+bewohner.sportlich.wunsch.vielleicht:
+  seiten:
+    - "No problem! But remember: today is the best day to get something done!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch.offen:
+  seiten:
+    - "Well? Have you got {wunsch}? I've been waiting, and I did 50 squats in the meantime!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch.keiner:
+  seiten:
+    - "Wishes? Nope! Today I've got everything: sunshine, legs and good vibes. That's all you need, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch.erledigt:
+  seiten:
+    - "You already helped me today! Get some rest. Recovery is part of training too!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.wunsch.fertig:
+  seiten:
+    - text: "Is that {wunsch}? Amazing, you did it! New record!"
+      aktion: bewohner:wunsch-abgeben
+    - "Here, {belohnung} {eichel}! That was world-class, {spruch}! {stern}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.freunde:
+  seiten:
+    - text: "{spieler}! Guess what? We're {freundschaft} now! That's better than any medal! {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Here, this is for you! So you always stay fit, {spruch}! {geschenk}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.tschuess:
+  seiten:
+    - "See you later! I'm going for one more lap. Or five, {spruch}!"
+
+bewohner.sportlich.schlaf:
+  seiten:
+    - "Zzz … one more lap … zzz … finish line … in sight … zzz …"
+
+bewohner.sportlich.schlaf.2:
+  seiten:
+    - "Hmm … who's there? {spieler}? Psst, I'm recharging my muscles. Tomorrow morning, okay? Zzz …"
+
+# ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
+
+bewohner.sportlich.erinnerung.geschenk:
+  seiten:
+    - "Hey {spieler}! Did you know I ran three extra laps for {erinnerung} the other day? Just out of sheer joy, {spruch}! {herz}"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.erinnerung.wunsch:
+  seiten:
+    - "Ever since you brought me {erinnerung}, I run my laps even faster. You bring me luck, {spruch}!"
+  danach: bewohner.sportlich.fragen
+
+bewohner.sportlich.spruch.frage:
+  seiten:
+    - "Hey {spieler}, I need a new catchphrase! My old one is completely out of breath."
+    - text: "Which one should I take? Quick, quick!"
+      auswahl:
+        - text: "“{vorschlag_eins}”"
+          aktion: bewohner:spruch eins
+        - text: "“{vorschlag_zwei}”"
+          aktion: bewohner:spruch zwei
+        - text: "“{vorschlag_drei}”"
+          aktion: bewohner:spruch drei
+        - text: "Keep yours!"
+          weiter: bewohner.sportlich.spruch.behalten
+
+bewohner.sportlich.spruch.neu:
+  seiten:
+    - "“{spruch}”! That's got pep! I'll shout it on my next lap, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.spruch.behalten:
+  seiten:
+    - "Okay! You don't swap out a winning word. “{spruch}” stays!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.umzug.frage:
+  seiten:
+    - "{spieler}, I need to talk to you. I've run every path here a hundred times. Every single one!"
+    - "I think I need a new route. I'd like to move on. But only if you're okay with it."
+    - text: "What do you say?"
+      auswahl:
+        - text: "Please stay here!"
+          aktion: bewohner:bleiben
+        - text: "Off you go, then!"
+          aktion: bewohner:umziehen
+        - text: "I need to think."
+          aktion: bewohner:nachdenken
+
+bewohner.sportlich.umzug.bleiben:
+  seiten:
+    - "You want me to stay? Then I'll just run the paths backwards! New challenge, {spruch}! {herz}"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.umzug.gehen:
+  seiten:
+    - "Thanks, {spieler}! Tomorrow's the day. I'm only packing the essentials: running shoes, spare running shoes and spare spare running shoes."
+    - "I'll write to you from my new route. {meine_stadt} stays my home stadium, {spruch}!"
+
+bewohner.sportlich.umzug.spaeter:
+  seiten:
+    - "Sure! Take your time. I'll run a few laps in the meantime, {spruch}."
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.umzug.packen:
+  seiten:
+    - "Carrying boxes is great training! I've already hauled twenty. Most of them twice, because I labeled them wrong."
+    - "Tomorrow's the day. Thanks for everything, {spieler}. It was a world-class time, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+# ---- House visit (invitation card in hand; placeholders {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.sportlich.besuch.ja:
+  seiten:
+    - "Invitation accepted! I'll jog right over. First one there wins, {spruch}!"
+
+bewohner.sportlich.besuch.nein:
+  seiten:
+    - "Cool, thanks! But first we should get to know each other better. A few more rounds of chatting, then sure!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.besuch.spaeter:
+  seiten:
+    - "Not today, my training plan is full. I'll be fit again tomorrow, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.besuch.urteil.toll:
+  seiten:
+    - "Wow! Your house is a real knockout! {pfoten} out of five paws, no discussion! {pfote}"
+    - "My favorite: {haus_lob}. And for the finishing touch: {haus_tipp}"
+
+bewohner.sportlich.besuch.urteil.gut:
+  seiten:
+    - "Strong performance, {spruch}! That earns {pfoten} out of five paws. {pfote}"
+    - "I really liked {haus_lob}. Training tip: {haus_tipp}"
+
+bewohner.sportlich.besuch.urteil.wenig:
+  seiten:
+    - "There's lots of room to warm up here! For the furnishings, though, it's only {pfoten} out of five paws so far. {pfote}"
+    - "I liked {haus_lob}. Next goal: {haus_tipp} You can do it!"

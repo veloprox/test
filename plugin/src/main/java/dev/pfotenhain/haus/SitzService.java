@@ -1,5 +1,6 @@
 package dev.pfotenhain.haus;
 
+import dev.pfotenhain.sprache.T;
 import io.papermc.paper.entity.LookAnchor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -159,7 +160,7 @@ public final class SitzService implements Listener, Runnable {
             double rad = Math.toRadians(blick);
             p.lookAt(ort.getX() - Math.sin(rad) * 4, ort.getY() + 1.0, ort.getZ() + Math.cos(rad) * 4, LookAnchor.EYES);
         }
-        p.sendActionBar(Component.text("Aufstehen: Schleichen", HINWEIS));
+        p.sendActionBar(Component.text(T.t("Aufstehen: Schleichen"), HINWEIS));
         return true;
     }
 

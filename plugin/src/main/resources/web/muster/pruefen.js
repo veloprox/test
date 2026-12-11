@@ -4,6 +4,9 @@
 (function () {
   const N = 32;
   const $ = (id) => document.getElementById(id);
+  // Sprache der Seite (der Server liefert pruefen.html auf Deutsch oder Englisch): T('deutsch', 'english')
+  const EN = document.documentElement.lang === 'en';
+  const T = (de, en) => (EN ? en : de);
 
   let code = '';
   let farben = new Map();
@@ -30,7 +33,7 @@
         credentials: 'omit'
       });
     } catch (e) {
-      throw new Error('Pfotenhain ist gerade nicht erreichbar.');
+      throw new Error(T('Pfotenhain ist gerade nicht erreichbar.', 'Pfotenhain can\'t be reached right now.'));
     }
     let j = null;
     try {
@@ -39,7 +42,7 @@
       j = null;
     }
     if (!r.ok || !j || j.ok !== true) {
-      throw new Error(j && typeof j.fehler === 'string' ? j.fehler : 'Da ist etwas schiefgegangen (' + r.status + ').');
+      throw new Error(j && typeof j.fehler === 'string' ? j.fehler : T('Da ist etwas schiefgegangen (', 'Something went wrong (') + r.status + ').');
     }
     return j;
   }
@@ -82,20 +85,21 @@
     h.textContent = e.name;
     const p = document.createElement('p');
     p.className = 'klein';
-    const teile = ['#' + e.id, 'von ' + e.von, e.zeit];
-    if (wartet && e.imBuch) teile.push('ersetzt eine ältere Fassung im Buch');
-    if (!wartet) teile.push(e.drucke + '× gedruckt');
-    if (!wartet && e.sichtbar === false) teile.push('nicht mehr geteilt');
+    const teile = ['#' + e.id, T('von ', 'by ') + e.von, e.zeit];
+    if (wartet && e.imBuch) teile.push(T('ersetzt eine ältere Fassung im Buch', 'replaces an older version in the book'));
+    if (!wartet) teile.push(e.drucke + T('× gedruckt', '× printed'));
+    if (!wartet && e.sichtbar === false) teile.push(T('nicht mehr geteilt', 'no longer shared'));
     p.textContent = teile.join(' · ');
     text.append(h, p);
     const k = document.createElement('div');
     k.className = 'knoepfe';
     if (wartet) {
-      k.append(knopf('Freigeben', 'gut', () => entscheiden(e, 'frei')));
-      k.append(knopf('Ablehnen', '', () => entscheiden(e, 'ab')));
+      k.append(knopf(T('Freigeben', 'Approve'), 'gut', () => entscheiden(e, 'frei')));
+      k.append(knopf(T('Ablehnen', 'Reject'), '', () => entscheiden(e, 'ab')));
     }
-    k.append(knopf('Entfernen', 'gefahr', () => {
-      if (window.confirm('„' + e.name + '“ ganz entfernen? Alle gedruckten Karten davon werden leer.')) entscheiden(e, 'weg');
+    k.append(knopf(T('Entfernen', 'Remove'), 'gefahr', () => {
+      if (window.confirm(T('„' + e.name + '“ ganz entfernen? Alle gedruckten Karten davon werden leer.',
+        'Remove “' + e.name + '” completely? All printed maps of it will turn blank.'))) entscheiden(e, 'weg');
     }));
     li.append(bild(e.punkte), text, k);
     return li;
@@ -104,7 +108,7 @@
   async function laden() {
     const j = await api('pruefliste', { code: code });
     farben = new Map(j.farben.map((f) => [f[0], f[1]]));
-    $('fuer').textContent = 'Angemeldet als ' + j.admin + '.';
+    $('fuer').textContent = T('Angemeldet als ', 'Signed in as ') + j.admin + '.';
     $('anzahlWartet').textContent = String(j.wartet.length);
     $('anzahlBuch').textContent = String(j.buch.length);
     $('wartet').replaceChildren(...j.wartet.map((e) => eintrag(e, true)));
@@ -115,8 +119,8 @@
   async function entscheiden(e, was) {
     try {
       await api('entscheiden', { code: code, id: String(e.id), was: was });
-      const text = { frei: 'freigegeben', ab: 'abgelehnt', weg: 'entfernt' }[was];
-      meldung('„' + e.name + '“ ist ' + text + '. Sasha schreibt der Person.', 'gut');
+      const text = EN ? { frei: 'approved', ab: 'rejected', weg: 'removed' }[was] : { frei: 'freigegeben', ab: 'abgelehnt', weg: 'entfernt' }[was];
+      meldung(T('„' + e.name + '“ ist ' + text + '. Sasha schreibt der Person.', '“' + e.name + '” is ' + text + '. Sasha will write to the person.'), 'gut');
     } catch (x) {
       meldung(x.message, 'fehler');
     }

@@ -1,5 +1,6 @@
 package dev.pfotenhain.muster;
 
+import dev.pfotenhain.sprache.T;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.HexFormat;
@@ -160,10 +161,10 @@ public final class Muster {
 
     /** Kurz für Menüs: privat, wartet, im Musterbuch. */
     public String status() {
-        if (wartet()) return "Wartet auf Prüfung";
-        if (buchAelter()) return "Im Musterbuch (ältere Fassung)";
-        if (imBuch()) return "Im Musterbuch";
-        return "Nur für dich";
+        if (wartet()) return T.t("Wartet auf Prüfung");
+        if (buchAelter()) return T.t("Im Musterbuch (ältere Fassung)");
+        if (imBuch()) return T.t("Im Musterbuch");
+        return T.t("Nur für dich");
     }
 
     // ---- Übergänge -------------------------------------------------------------------------------

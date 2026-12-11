@@ -1,5 +1,7 @@
 package dev.pfotenhain.haus;
 
+import dev.pfotenhain.item.Genus;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
@@ -97,7 +99,7 @@ public final class HausService implements Listener, Runnable {
         try {
             nachUmbau.accept(s);
         } catch (RuntimeException ex) {
-            log.log(Level.WARNING, "Nach dem Umbau bei " + s.besitzerName() + " ging etwas schief", ex);
+            log.log(Level.WARNING, T.t("Nach dem Umbau bei {0} ging etwas schief", s.besitzerName()), ex);
         }
     }
 
@@ -190,7 +192,7 @@ public final class HausService implements Listener, Runnable {
                 p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 14, 0, false, false, false));
                 p.playSound(p.getLocation(), Sound.BLOCK_WOODEN_DOOR_CLOSE, 0.6f, 1f);
                 if (!s.besitzer().equals(p.getUniqueId())) {
-                    p.sendActionBar(Component.text("Zu Besuch bei " + s.besitzerName(), SANFT));
+                    p.sendActionBar(Component.text(T.t("Zu Besuch bei {0}", s.besitzerName()), SANFT));
                 }
             });
         });
@@ -229,12 +231,11 @@ public final class HausService implements Listener, Runnable {
                 Player besitzer = Bukkit.getPlayer(s.besitzer());
                 if (umzug && sachen && besitzer != null) {
                     Bukkit.getScheduler().runTaskLater(plugin, () -> besitzer.sendMessage(Component.text(
-                            "✿ Bruno hat beim Umzug geholfen: Deine Sachen aus dem alten Häuschen liegen jetzt in den "
-                                    + "Fässern neben der Haustür (drinnen).", AKZENT)), 40L);
+                            T.t("✿ Bruno hat beim Umzug geholfen: Deine Sachen aus dem alten Häuschen liegen jetzt in den Fässern neben der Haustür (drinnen)."), AKZENT)), 40L);
                 }
                 return true;
             } catch (RuntimeException ex) {
-                log.log(Level.SEVERE, "Innenräume von " + s.besitzerName() + " ließen sich nicht bauen", ex);
+                log.log(Level.SEVERE, T.t("Innenräume von {0} ließen sich nicht bauen", s.besitzerName()), ex);
                 return false;
             } finally {
                 imBau.remove(s.besitzer());
@@ -248,7 +249,7 @@ public final class HausService implements Listener, Runnable {
     public void onBreak(BlockBreakEvent e) {
         if (!huelle(e.getBlock())) return;
         e.setCancelled(true);
-        hinweis(e.getPlayer(), "Wände, Boden und Decke gehören zum Haus. Neu gestalten: Schleichen + Rechtsklick mit einem Block.");
+        hinweis(e.getPlayer(), T.t("Wände, Boden und Decke gehören zum Haus. Neu gestalten: Schleichen + Rechtsklick mit einem Block."));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -289,11 +290,11 @@ public final class HausService implements Listener, Runnable {
         if (!in.stein().get().teil().gestaltbar()) return;
         e.setCancelled(true);
         if (!in.stadt().darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
-            hinweis(p, "Hier dürfen nur " + in.stadt().besitzerName() + " und Freunde etwas verändern.");
+            hinweis(p, T.t("Hier dürfen nur {0} und Freunde etwas verändern.", in.stadt().besitzerName()));
             return;
         }
         if (!tapete(st.getType())) {
-            hinweis(p, "Damit geht es nicht. Nimm einen ganzen, festen Block (Holz, Stein, Wolle, Ziegel …).");
+            hinweis(p, T.t("Damit geht es nicht. Nimm einen ganzen, festen Block (Holz, Stein, Wolle, Ziegel …)."));
             return;
         }
         Location fuesse = p.getLocation();
@@ -310,7 +311,7 @@ public final class HausService implements Listener, Runnable {
         String block = st.getType().getKey().toString();
         Stadt s = in.stadt();
         if (block.equals(s.ausstattung().block(r, teil.get(), s.wand()))) {
-            hinweis(p, "Das ist schon so.");
+            hinweis(p, T.t("Das ist schon so."));
             return;
         }
         s.ausstattung().setzen(r, teil.get(), block);
@@ -319,11 +320,11 @@ public final class HausService implements Listener, Runnable {
         if (p.getGameMode() != GameMode.CREATIVE) st.subtract(1);
         p.playSound(b.getLocation(), b.getBlockData().getSoundGroup().getPlaceSound(), 1f, 0.9f);
         String was = switch (teil.get()) {
-            case WAND -> "Neue Tapete";
-            case BODEN -> "Neuer Boden";
-            default -> "Neue Decke";
+            case WAND -> T.t("Neue Tapete");
+            case BODEN -> T.t("Neuer Boden");
+            default -> T.t("Neue Decke");
         };
-        hinweis(p, was + " " + r.wo() + " (" + n + " Blöcke) ✿");
+        hinweis(p, T.t("{0} {1} ({2} Blöcke) ✿", was, r.wo(), n));
     }
 
     /**
@@ -373,17 +374,17 @@ public final class HausService implements Listener, Runnable {
                     return;
                 }
                 Stadt s = st.get();
-                dialogs.setVar(p, "haus_name", s.hausStufe().anzeigename());
+                dialogs.setVar(p, "haus_name", Genus.satz(s.hausStufe().anzeigename()));
                 dialogs.setVar(p, "haus_stufe", String.valueOf(s.hausStufe().nummer() + 1));
                 dialogs.setVar(p, "haus_stufen", String.valueOf(Hausstufe.values().length));
                 if (s.ausbau() != null) {
-                    dialogs.setVar(p, "ausbau_name", s.ausbau().anzeigename());
+                    dialogs.setVar(p, "ausbau_name", Genus.satz(s.ausbau().anzeigename()));
                     dialogs.redirect(p, "bruno.haus.stand.baustelle");
                 } else if (s.hausStufe().letzte()) {
                     dialogs.redirect(p, "bruno.haus.stand.fertig");
                 }
             }
-            default -> log.warning("Dialog-Aktion haus: unbekannt: " + arg);
+            default -> log.warning(T.t("Dialog-Aktion haus: unbekannt: {0}", arg));
         }
     }
 
@@ -394,7 +395,7 @@ public final class HausService implements Listener, Runnable {
     private String angebot(Player p, Stadt s) {
         if (s == null) return "bruno.haus.keinestadt";
         if (s.ausbau() != null) {
-            dialogs.setVar(p, "ausbau_name", s.ausbau().anzeigename());
+            dialogs.setVar(p, "ausbau_name", Genus.satz(s.ausbau().anzeigename()));
             return "bruno.haus.baustelle";
         }
         long kredit = staende.get(p).kredit();
@@ -404,7 +405,7 @@ public final class HausService implements Listener, Runnable {
         }
         if (s.hausStufe().letzte()) return "bruno.haus.fertig";
         Hausstufe neu = s.hausStufe().naechste();
-        dialogs.setVar(p, "ausbau_name", neu.anzeigename());
+        dialogs.setVar(p, "ausbau_name", Genus.satz(neu.anzeigename()));
         dialogs.setVar(p, "ausbau_neu", neu.neu());
         dialogs.setVar(p, "ausbau_preis", Eicheln.format(preis(neu)));
         return "bruno.haus.angebot";
@@ -441,10 +442,10 @@ public final class HausService implements Listener, Runnable {
                 s.hausNeuigkeit(besitzer == null || !staedte.istStadtwelt(besitzer.getWorld()));
                 staedte.speichern();
                 if (!s.hausNeuigkeit() && besitzer != null) melden(besitzer, s);
-                if (draussen > 0) log.info("Ausbau bei " + s.besitzerName() + ": " + draussen + " Stapel passten nicht ins Lager.");
+                if (draussen > 0) log.info(T.t("Ausbau bei {0}: {1} Stapel passten nicht ins Lager.", s.besitzerName(), draussen));
                 return true;
             } catch (RuntimeException ex) {
-                log.log(Level.SEVERE, "Der Ausbau des Hauses von " + s.besitzerName() + " ist fehlgeschlagen", ex);
+                log.log(Level.SEVERE, T.t("Der Ausbau des Hauses von {0} ist fehlgeschlagen", s.besitzerName()), ex);
                 return false;
             } finally {
                 chunks.forEach(c -> c.removePluginChunkTicket(plugin));
@@ -466,13 +467,13 @@ public final class HausService implements Listener, Runnable {
 
     private void melden(Player p, Stadt s) {
         beutel.klang(p, "jingle.ausbau");
-        p.showTitle(Title.title(Component.text("Bruno ist fertig!", AKZENT),
-                Component.text("Dein Haus ist jetzt: " + s.hausStufe().anzeigename(), SANFT),
+        p.showTitle(Title.title(Component.text(T.t("Bruno ist fertig!"), AKZENT),
+                Component.text(T.t("Dein Haus ist jetzt: {0}", s.hausStufe().anzeigename()), SANFT),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(3), Duration.ofMillis(800))));
-        p.sendMessage(Component.text("✿ Bruno hat dir " + s.hausStufe().neu() + " gebaut.", AKZENT));
+        p.sendMessage(Component.text(T.t("✿ Bruno hat dir {0} gebaut.", s.hausStufe().neu()), AKZENT));
         long kredit = staende.get(p).kredit();
         if (kredit > 0) {
-            p.sendMessage(Component.text("  Den Kredit (" + Eicheln.text(kredit) + ") zahlst du ganz in Ruhe bei Penny ab.", SANFT));
+            p.sendMessage(Component.text(T.t("  Den Kredit ({0}) zahlst du ganz in Ruhe bei Penny ab.", Eicheln.text(kredit)), SANFT));
         }
     }
 
@@ -480,16 +481,15 @@ public final class HausService implements Listener, Runnable {
     public List<Component> stand(Stadt s) {
         List<Component> out = new ArrayList<>();
         Hausstufe h = s.hausStufe();
-        out.add(Component.text("Haus: " + h.anzeigename() + " (Stufe " + (h.nummer() + 1) + " von " + Hausstufe.values().length + ")", AKZENT));
+        out.add(Component.text(T.t("Haus: {0} (Stufe {1} von {2})", h.anzeigename(), (h.nummer() + 1), Hausstufe.values().length), AKZENT));
         StringBuilder zimmer = new StringBuilder();
         for (Raumplan.Raum r : h.raeume()) {
             if (!zimmer.isEmpty()) zimmer.append(", ");
             zimmer.append(r.anzeigename());
         }
-        out.add(Component.text("Zimmer: " + zimmer, SANFT));
-        if (s.ausbau() != null) out.add(Component.text("Bruno baut gerade: " + s.ausbau().anzeigename() + " (morgen fertig)", SANFT));
-        else if (!h.letzte()) out.add(Component.text("Nächste Stufe bei Bruno: " + h.naechste().anzeigename()
-                + " für " + Eicheln.text(preis(h.naechste())), SANFT));
+        out.add(Component.text(T.t("Zimmer: {0}", zimmer), SANFT));
+        if (s.ausbau() != null) out.add(Component.text(T.t("Bruno baut gerade: {0} (morgen fertig)", s.ausbau().anzeigename()), SANFT));
+        else if (!h.letzte()) out.add(Component.text(T.t("Nächste Stufe bei Bruno: {0} für {1}", h.naechste().anzeigename(), Eicheln.text(preis(h.naechste()))), SANFT));
         return out;
     }
 

@@ -1,5 +1,6 @@
 package dev.pfotenhain.schatz;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtLayout.Feld;
 import dev.pfotenhain.stadt.StadtLayout.Punkt;

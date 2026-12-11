@@ -1,5 +1,6 @@
 package dev.pfotenhain.natur;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.item.Genus;
 
 import java.util.List;
@@ -30,9 +31,9 @@ public record Kreatur(String id, String name, Genus genus, Art art, Ort ort, int
     }
 
     public enum Ort {
-        FLUSS("Fluss", Art.FISCH), TEICH("Teich", Art.FISCH), MEER("Meer", Art.FISCH),
-        BLUMEN("an Blumen", Art.INSEKT), BAUM("an Bäumen", Art.INSEKT), BODEN("am Boden", Art.INSEKT),
-        WASSER("am Wasser", Art.INSEKT), LUFT("in der Luft", Art.INSEKT), LICHT("an Laternen", Art.INSEKT);
+        FLUSS(T.k("Fluss"), Art.FISCH), TEICH(T.k("Teich"), Art.FISCH), MEER(T.k("Meer"), Art.FISCH),
+        BLUMEN(T.k("an Blumen"), Art.INSEKT), BAUM(T.k("an Bäumen"), Art.INSEKT), BODEN(T.k("am Boden"), Art.INSEKT),
+        WASSER(T.k("am Wasser"), Art.INSEKT), LUFT(T.k("in der Luft"), Art.INSEKT), LICHT(T.k("an Laternen"), Art.INSEKT);
 
         private final String anzeige;
         private final Art art;
@@ -43,7 +44,7 @@ public record Kreatur(String id, String name, Genus genus, Art art, Ort ort, int
         }
 
         public String anzeige() {
-            return anzeige;
+            return T.t(anzeige);
         }
 
         public Art art() {
@@ -75,16 +76,16 @@ public record Kreatur(String id, String name, Genus genus, Art art, Ort ort, int
     /** Wo man sie findet, für Sammelbuch und Museum: "Meer" oder "Wolkeninsel, Lagune". */
     public String ortText() {
         if (!insel) return ort.anzeige();
-        return "Wolkeninsel, " + switch (ort) {
-            case MEER -> "Lagune";
-            case TEICH -> "Quellteich";
-            case FLUSS -> "Bach";
+        return T.t("Wolkeninsel, {0}", switch (ort) {
+            case MEER -> T.t("Lagune");
+            case TEICH -> T.t("Quellteich");
+            case FLUSS -> T.t("Bach");
             default -> ort.anzeige();
-        };
+        });
     }
 
     /** "einen Hecht" */
     public String mitArtikelAkk() {
-        return genus.einen() + " " + name;
+        return genus.einen(name);
     }
 }

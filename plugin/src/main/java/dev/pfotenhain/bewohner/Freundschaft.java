@@ -1,11 +1,12 @@
 package dev.pfotenhain.bewohner;
 
+import dev.pfotenhain.sprache.T;
 /** Freundschaftsstufen aus Punkten: fürs Plaudern, Geschenke und erfüllte Wünsche gibt es Punkte. */
 public final class Freundschaft {
 
     /** Ab so vielen Punkten beginnt Stufe 0 … 4. */
     public static final int[] AB = {0, 10, 30, 60, 100};
-    public static final String[] NAMEN = {"Fremde", "Bekannte", "Freunde", "gute Freunde", "beste Freunde"};
+    public static final String[] NAMEN = {T.k("Fremde"), T.k("Bekannte"), T.k("Freunde"), T.k("gute Freunde"), T.k("beste Freunde")};
     public static final int MAX = AB.length - 1;
 
     private Freundschaft() {
@@ -20,7 +21,7 @@ public final class Freundschaft {
     }
 
     public static String name(int punkte) {
-        return NAMEN[stufe(punkte)];
+        return T.t(NAMEN[stufe(punkte)]);
     }
 
     /** "♥♥♡♡" – ein Herz pro Stufe über "Fremde". */

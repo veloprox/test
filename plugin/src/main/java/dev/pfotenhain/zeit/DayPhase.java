@@ -1,11 +1,12 @@
 package dev.pfotenhain.zeit;
 
+import dev.pfotenhain.sprache.T;
 /** Grobe Tageszeit für Begrüßungen, Ambiente und Dialogvarianten. */
 public enum DayPhase {
-    MORGEN("morgen", "Guten Morgen", "Einen schönen Tag noch"),
-    TAG("tag", "Hallo", "Bis später"),
-    ABEND("abend", "Guten Abend", "Schönen Abend noch"),
-    NACHT("nacht", "Hallo", "Schlaf gut");
+    MORGEN("morgen", T.k("Guten Morgen"), T.k("Einen schönen Tag noch")),
+    TAG("tag", T.k("Hallo"), T.k("Bis später")),
+    ABEND("abend", T.k("Guten Abend"), T.k("Schönen Abend noch")),
+    NACHT("nacht", T.k("Hallo"), T.k("Schlaf gut"));
 
     private final String id;
     private final String greeting;
@@ -22,16 +23,16 @@ public enum DayPhase {
     }
 
     public String greeting() {
-        return greeting;
+        return T.t(greeting);
     }
 
     /** Begrüßung zur genauen Stunde (nach 21 Uhr noch „Guten Abend“, danach „Hallo“). */
     public static String greetingAt(int hour) {
-        return hour >= 21 ? "Guten Abend" : of(hour).greeting;
+        return hour >= 21 ? T.t("Guten Abend") : of(hour).greeting();
     }
 
     public String farewell() {
-        return farewell;
+        return T.t(farewell);
     }
 
     public static DayPhase of(int hour) {

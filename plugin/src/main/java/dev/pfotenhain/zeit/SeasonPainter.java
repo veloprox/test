@@ -1,5 +1,6 @@
 package dev.pfotenhain.zeit;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.PfotenhainConfig;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
@@ -64,7 +65,7 @@ public final class SeasonPainter implements Listener, Runnable {
 
     public void start() {
         if (!settings.active()) {
-            log.info("Jahreszeiten-Farben im Dorf: kein Bereich gesetzt (/pfote jahreszeiten bereich <radius>).");
+            log.info(T.t("Jahreszeiten-Farben im Dorf: kein Bereich gesetzt (/pfote jahreszeiten bereich <radius>)."));
         }
         switchTo(target());
     }
@@ -86,12 +87,12 @@ public final class SeasonPainter implements Listener, Runnable {
         current = id;
         biome = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(Key.key("pfotenhain", id));
         if (biome == null) {
-            log.warning("Biom pfotenhain:" + id + " fehlt. Ist das Datapack \"jahreszeiten\" aktiv? (/datapack list)");
+            log.warning(T.t("Biom pfotenhain:{0} fehlt. Ist das Datapack \"jahreszeiten\" aktiv? (/datapack list)", id));
             return;
         }
         beiWechsel.accept(id);
         if (settings.active() && Bukkit.getWorld(settings.world()) == null) {
-            log.warning("Jahreszeiten-Farben: Welt " + settings.world() + " nicht gefunden");
+            log.warning(T.t("Jahreszeiten-Farben: Welt {0} nicht gefunden", settings.world()));
         }
         for (World w : Bukkit.getWorlds()) {
             if (!ganzeWelt.test(w.getName()) && !(settings.active() && w.getName().equals(settings.world()))) continue;
@@ -125,7 +126,7 @@ public final class SeasonPainter implements Listener, Runnable {
         if (++ticks % 1200 == 0) { // jede Minute: neuer Tag, neue Jahreszeit?
             String t = target();
             if (!t.equals(current)) {
-                log.info("Neue Jahreszeit: " + t);
+                log.info(T.t("Neue Jahreszeit: {0}", t));
                 switchTo(t);
             }
         }

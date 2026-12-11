@@ -1,5 +1,6 @@
 package dev.pfotenhain.post;
 
+import dev.pfotenhain.sprache.T;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
@@ -33,7 +34,7 @@ public record Brief(String id, String von, UUID vonId, String titel, List<String
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(ankunft, "ankunft");
         von = von == null || von.isBlank() ? "?" : von;
-        titel = kuerzen(titel == null || titel.isBlank() ? "Brief von " + von : titel);
+        titel = kuerzen(titel == null || titel.isBlank() ? T.t("Brief von {0}", von) : titel);
         seiten = List.copyOf(seiten);
         anhang = anhang == null || anhang.isBlank() ? null : anhang;
         geschickt = geschickt == null ? ankunft : geschickt;
@@ -71,7 +72,7 @@ public record Brief(String id, String von, UUID vonId, String titel, List<String
     public static Brief ausMap(Map<?, ?> m) {
         Object id = m.get("id");
         Object ankunft = m.get("ankunft");
-        if (id == null || ankunft == null) throw new IllegalArgumentException("Brief ohne id oder ankunft");
+        if (id == null || ankunft == null) throw new IllegalArgumentException(T.t("Brief ohne id oder ankunft"));
         Object seiten = m.get("seiten");
         List<String> s = seiten instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of();
         Object vonId = m.get("von-id");
@@ -81,7 +82,7 @@ public record Brief(String id, String von, UUID vonId, String titel, List<String
                     m.get("geschickt") == null ? null : Instant.parse(m.get("geschickt").toString()),
                     Instant.parse(ankunft.toString()), Boolean.TRUE.equals(m.get("spaet")));
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("Brief " + id + ": " + e.getMessage(), e);
+            throw new IllegalArgumentException(T.t("Brief {0}: {1}", id, e.getMessage()), e);
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.pfotenhain.fest;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.npc.NpcService;
 import dev.pfotenhain.post.PostService;
@@ -182,7 +183,7 @@ public final class FestService implements Runnable {
         p.sendMessage(Component.text("✿ " + f.name() + (f.text().isBlank() ? "" : ": "), FEST)
                 .append(Component.text(f.text(), SANFT)));
         beutel.klang(p, "jingle.erfolg");
-        if (!test) tagebuch.erlebt(p, Erlebnis.FEST, "„" + f.name() + "“ mitgefeiert.");
+        if (!test) tagebuch.erlebt(p, Erlebnis.FEST, T.t("„{0}“ mitgefeiert.", f.name()));
     }
 
     private void geburtstag(Player p, LocalDate heute) {
@@ -191,12 +192,12 @@ public final class FestService implements Runnable {
         String key = "geburtstag.gefeiert." + heute.getYear();
         if (prefs.flag(p, key) || imDialog.test(p)) return;
         prefs.flag(p, key, true);
-        p.showTitle(Title.title(Component.text("Alles Gute zum Geburtstag!", FEST), Component.text("✿ " + p.getName() + " ✿", SANFT),
+        p.showTitle(Title.title(Component.text(T.t("Alles Gute zum Geburtstag!"), FEST), Component.text("✿ " + p.getName() + " ✿", SANFT),
                 Title.Times.times(Duration.ofMillis(600), Duration.ofSeconds(5), Duration.ofSeconds(1))));
-        p.sendMessage(Component.text("✿ Alles Gute zum Geburtstag, " + p.getName() + "! ", FEST)
-                .append(Component.text("Heute wird im ganzen Dorf an dich gedacht. Schau mal in deinen Briefkasten.", SANFT)));
+        p.sendMessage(Component.text(T.t("✿ Alles Gute zum Geburtstag, {0}! ", p.getName()), FEST)
+                .append(Component.text(T.t("Heute wird im ganzen Dorf an dich gedacht. Schau mal in deinen Briefkasten."), SANFT)));
         beutel.klang(p, "jingle.geburtstag");
-        tagebuch.erlebt(p, Erlebnis.GEBURTSTAG, "Heute hatte ich Geburtstag! Das ganze Dorf hat an mich gedacht.");
+        tagebuch.erlebt(p, Erlebnis.GEBURTSTAG, T.t("Heute hatte ich Geburtstag! Das ganze Dorf hat an mich gedacht."));
         if (pfotenhainWelt.test(p.getWorld())) {
             p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 1.2, 0), 30, 0.8, 0.8, 0.8, 0);
         }
@@ -234,7 +235,7 @@ public final class FestService implements Runnable {
             }
         } else if (uhr.isBefore(LocalTime.of(0, 1)) && !Integer.valueOf(0).equals(countdown.get(id))) {
             countdown.put(id, 0);
-            p.showTitle(Title.title(Component.text("Frohes neues Jahr!", FEST), Component.text("✿ " + t.getYear() + " ✿", SANFT),
+            p.showTitle(Title.title(Component.text(T.t("Frohes neues Jahr!"), FEST), Component.text("✿ " + t.getYear() + " ✿", SANFT),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(5), Duration.ofSeconds(1))));
             beutel.klang(p, "jingle.erfolg");
             for (int i = 0; i < 6; i++) rakete(p);

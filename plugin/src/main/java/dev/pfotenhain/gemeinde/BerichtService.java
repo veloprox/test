@@ -1,5 +1,6 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.stadt.Stadt;
@@ -269,7 +270,7 @@ public final class BerichtService implements Runnable, Listener {
         e.setCancelled(true);
         Player p = e.getPlayer();
         if (!s.darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
-            p.sendActionBar(Component.text("Das Treibgut sammeln " + s.besitzerName() + " und Freunde ein.", ProjektService.SANFT));
+            p.sendActionBar(Component.text(T.t("Das Treibgut sammeln {0} und Freunde ein.", s.besitzerName()), ProjektService.SANFT));
             return;
         }
         aufsammeln(p, s, t.get(), b.getWorld().getBlockAt(b.getX(), y, b.getZ()));
@@ -291,12 +292,12 @@ public final class BerichtService implements Runnable, Listener {
         for (Player q : mitte.getWorld().getPlayers()) {
             if (platform.isBedrock(q) && q.getLocation().distanceSquared(mitte) < 64 * 64) q.sendBlockChange(oben.getLocation(), oben.getBlockData());
         }
-        String name = items.catalog().item(t.item()).map(d -> d.name()).orElse("Treibgut");
+        String name = items.catalog().item(t.item()).map(d -> d.name()).orElse(T.t("Treibgut"));
         if (items.catalog().item(t.item()).isPresent()) {
             ItemStack st = items.create(t.item(), 1);
             p.getInventory().addItem(st).values().forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
         }
-        p.sendActionBar(Component.text("✿ Aufgesammelt: " + name + ". Danke fürs Aufräumen!", ProjektService.AKZENT));
+        p.sendActionBar(Component.text(T.t("✿ Aufgesammelt: {0}. Danke fürs Aufräumen!", name), ProjektService.AKZENT));
     }
 
     /** Beim Abschalten: alles Angezeigte entfernen. */
@@ -384,7 +385,7 @@ public final class BerichtService implements Runnable, Listener {
                 .thenApplyAsync(z -> fertig(s, heute, z[0], z[1]), haupt)
                 .whenComplete((b, ex) -> {
                     zaehlt.remove(s.besitzer());
-                    if (ex != null) plugin.getLogger().log(Level.WARNING, "Stadtbericht für " + s.name() + " ging schief", ex);
+                    if (ex != null) plugin.getLogger().log(Level.WARNING, T.t("Stadtbericht für {0} ging schief", s.name()), ex);
                 });
     }
 
@@ -498,15 +499,14 @@ public final class BerichtService implements Runnable, Listener {
         neu.accept(s);
         Player besitzer = Bukkit.getPlayer(s.besitzer());
         if (besitzer != null) {
-            besitzer.sendMessage(Component.text("✿ Mira war heute früh in " + s.name() + " und hat nachgezählt: "
-                    + Stadtbericht.pfotenText(b.pfoten()) + " (" + b.pfoten() + " von " + Stadtbericht.MAX_PFOTEN + " Pfoten).",
+            besitzer.sendMessage(Component.text(T.t("✿ Mira war heute früh in {0} und hat nachgezählt: {1} ({2} von {3} Pfoten).", s.name(), Stadtbericht.pfotenText(b.pfoten()), b.pfoten(), Stadtbericht.MAX_PFOTEN),
                     ProjektService.AKZENT));
             List<String> neueProjekte = projekte.katalog().alle().stream()
                     .filter(pr -> pr.note() > Math.max(1, vorher) && pr.note() <= b.pfoten()).map(Projekt::name).toList();
             if (!neueProjekte.isEmpty()) {
-                besitzer.sendMessage(Component.text("  Neu im Baukatalog: " + String.join(", ", neueProjekte) + "!", ProjektService.GRUEN));
+                besitzer.sendMessage(Component.text(T.t("  Neu im Baukatalog: {0}!", String.join(", ", neueProjekte)), ProjektService.GRUEN));
             }
-            besitzer.sendMessage(Component.text("  Mehr steht in der Stadtmappe an der Stadttafel.", ProjektService.SANFT));
+            besitzer.sendMessage(Component.text(T.t("  Mehr steht in der Stadtmappe an der Stadttafel."), ProjektService.SANFT));
             if (bestnoteNeu) beutel.klang(besitzer, "jingle.erfolg");
         }
         if (bestnoteNeu) bestnote.accept(s, b.pfoten());

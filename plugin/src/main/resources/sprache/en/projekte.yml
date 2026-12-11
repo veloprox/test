@@ -1,0 +1,59 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English names of the build projects
+#  After changes: /paw reload
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for projekte.yml, used when config.yml says sprache: "en".
+# Only names and texts live here. Everything else (prices, blueprints, places)
+# stays in projekte.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+#   name   what the project is called (capitalized; mid-sentence it is written in lowercase)
+#   text   the description on the town board
+
+projekte:
+  laterne:
+    name: "Lantern"
+    text: "A warm light for long evenings."
+  bank:
+    name: "Park bench"
+    text: "For resting and people-watching."
+  vogelhaus:
+    name: "Birdhouse"
+    text: "A little house on a post for feathered guests."
+  wegweiser:
+    name: "Signpost"
+    text: "Shows everyone the way to the station, the square and the beach."
+  blumenbeet:
+    name: "Flower bed"
+    text: "Tulips, cornflowers and a rose bush in the middle."
+  blumenbogen:
+    name: "Flower arch"
+    text: "A blooming archway you can stroll through."
+  picknick:
+    name: "Picnic spot"
+    text: "A table with two benches and a flower on top."
+  ziehbrunnen:
+    name: "Well"
+    text: "An old well with a roof and a lantern."
+  holzbruecke:
+    name: "Wooden bridge"
+    text: "Five blocks wide, with railings and four lanterns."
+  brunnen:
+    name: "Fountain"
+    text: "Water splashes from a column into a stone basin."
+  pavillon:
+    name: "Bandstand"
+    text: "An open pavilion with a pointed roof. A note block waits inside."
+  steinbruecke:
+    name: "Stone bridge"
+    text: "A wide stone bridge, built to last."
+  windmuehle:
+    name: "Windmill"
+    text: "A small mill with canvas sails."
+  leuchtturm:
+    name: "Lighthouse"
+    text: "Striped red and white, with a light that shines far out to sea."
+  denkmal:
+    name: "Paw monument"
+    text: "A golden paw for the prettiest town far and wide."

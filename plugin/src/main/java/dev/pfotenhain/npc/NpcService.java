@@ -1,5 +1,6 @@
 package dev.pfotenhain.npc;
 
+import dev.pfotenhain.sprache.T;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -184,7 +185,7 @@ public final class NpcService implements Runnable {
         }
         if (!e.hasFixedPose()) {
             e.setPose(Pose.SNEAKING, true);
-            if (e instanceof Mannequin mq) mq.setDescription(Component.text("döst gerade …", TextColor.color(0xC9A27E)));
+            if (e instanceof Mannequin mq) mq.setDescription(Component.text(T.t("döst gerade …"), TextColor.color(0xC9A27E)));
         }
         if (def.position() != null && tick % 20 == 0) e.setRotation(def.position().yaw(), 35f);
         UUID u = zzz.get(def.id());

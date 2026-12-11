@@ -1,5 +1,6 @@
 package dev.pfotenhain.pack;
 
+import dev.pfotenhain.sprache.T;
 import com.sun.net.httpserver.HttpExchange;
 import dev.pfotenhain.PfotenhainConfig;
 import dev.pfotenhain.plattform.Platform;
@@ -58,32 +59,31 @@ public final class ResourcePackService {
 
     public void start() {
         if (!config.enabled()) {
-            log.info("Ressourcenpaket ist in config.yml ausgeschaltet.");
+            log.info(T.t("Ressourcenpaket ist in config.yml ausgeschaltet."));
             return;
         }
         if (!Files.isRegularFile(file)) {
-            log.warning("Ressourcenpaket fehlt: " + file + " – bitte dist/Pfotenhain-Java.zip dorthin kopieren "
-                    + "(erzeugen mit: python -m tools.pack.build). Musik und Dialogbox brauchen das Paket.");
+            log.warning(T.t("Ressourcenpaket fehlt: {0} – bitte dist/Pfotenhain-Java.zip dorthin kopieren (erzeugen mit: python -m tools.pack.build). Musik und Dialogbox brauchen das Paket.", file));
             return;
         }
         try {
             sha1 = sha1(file);
         } catch (IOException e) {
-            log.severe("Ressourcenpaket nicht lesbar: " + e.getMessage());
+            log.severe(T.t("Ressourcenpaket nicht lesbar: {0}", e.getMessage()));
             return;
         }
         if (!config.url().isBlank()) {
             uri = URI.create(config.url());
-            log.info("Ressourcenpaket über feste URL: " + uri + " (sha1 " + sha1 + ")");
+            log.info(T.t("Ressourcenpaket über feste URL: {0} (sha1 {1})", uri, sha1));
             return;
         }
         web.kontext("/", this::handle);
         if (!web.starten()) {
-            log.severe("Ressourcenpaket: Der eingebaute Webserver läuft nicht, das Paket wird nicht verschickt.");
+            log.severe(T.t("Ressourcenpaket: Der eingebaute Webserver läuft nicht, das Paket wird nicht verschickt."));
             return;
         }
         uri = URI.create(web.adresse() + "/pfotenhain-" + sha1 + ".zip");
-        log.info("Ressourcenpaket wird ausgeliefert: " + uri);
+        log.info(T.t("Ressourcenpaket wird ausgeliefert: {0}", uri));
     }
 
     private void handle(HttpExchange ex) throws IOException {

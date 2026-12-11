@@ -1,5 +1,6 @@
 package dev.pfotenhain.zeit;
 
+import dev.pfotenhain.sprache.T;
 import java.time.LocalDate;
 import java.util.SplittableRandom;
 
@@ -10,7 +11,7 @@ import java.util.SplittableRandom;
 public final class WeatherForecast {
 
     public enum Weather {
-        KLAR("klar"), REGEN("Regen"), SCHNEE("Schnee");
+        KLAR(T.k("klar")), REGEN(T.k("Regen")), SCHNEE(T.k("Schnee"));
 
         private final String displayName;
 
@@ -19,7 +20,7 @@ public final class WeatherForecast {
         }
 
         public String displayName() {
-            return displayName;
+            return T.t(displayName);
         }
 
         public boolean precipitation() {

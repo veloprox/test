@@ -1,5 +1,7 @@
 package dev.pfotenhain.post;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.bewohner.Bewohner;
 import dev.pfotenhain.bewohner.BewohnerKatalog;
 import dev.pfotenhain.bewohner.Freundschaft;
@@ -99,7 +101,6 @@ public final class PostService implements Listener, Runnable {
     private static final TextColor POST = TextColor.color(0x7DA4D8);
     private static final TextColor GRAU = TextColor.color(0xA89A86);
     private static final TextColor NAME = TextColor.color(0xE8C9A0);
-    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("d. MMMM", Locale.GERMAN);
     private static final Material PFOSTEN = Material.SPRUCE_FENCE;
     private static final Material KERZE = Material.RED_CANDLE;
     private static final int RECHTS = 2;
@@ -220,15 +221,15 @@ public final class PostService implements Listener, Runnable {
             try {
                 f.gemeldet(Instant.parse(g));
             } catch (DateTimeParseException e) {
-                log.warning("post/" + id + ".yml: gemeldet ist kein Zeitpunkt: " + g);
+                log.warning(T.t("post/{0}.yml: gemeldet ist kein Zeitpunkt: {1}", id, g));
             }
         }
         y.getStringList("erledigt").forEach(f::merken);
         for (Map<?, ?> m : y.getMapList("briefe")) {
             try {
-                if (!f.einwerfen(Brief.ausMap(m))) log.warning("post/" + id + ".yml: mehr als " + Postfach.GROESSE + " Briefe");
+                if (!f.einwerfen(Brief.ausMap(m))) log.warning(T.t("post/{0}.yml: mehr als {1} Briefe", id, Postfach.GROESSE));
             } catch (IllegalArgumentException e) {
-                log.warning("post/" + id + ".yml: " + e.getMessage());
+                log.warning(T.t("post/{0}.yml: {1}", id, e.getMessage()));
             }
         }
         f.gespeichert();
@@ -243,8 +244,7 @@ public final class PostService implements Listener, Runnable {
             } else {
                 Files.createDirectories(ordner);
                 YamlConfiguration y = new YamlConfiguration();
-                y.options().setHeader(List.of("Briefe für " + Optional.ofNullable(Bukkit.getOfflinePlayer(id).getName()).orElse(id.toString())
-                        + " (Pfotenhain). Geschenke stehen als Base64 unter anhang."));
+                y.options().setHeader(List.of(T.t("Briefe für {0} (Pfotenhain). Geschenke stehen als Base64 unter anhang.", Optional.ofNullable(Bukkit.getOfflinePlayer(id).getName()).orElse(id.toString()))));
                 if (f.gemeldet() != null) y.set("gemeldet", f.gemeldet().toString());
                 y.set("erledigt", List.copyOf(f.erledigte()));
                 y.set("briefe", f.alle().stream().map(Brief::alsMap).toList());
@@ -254,7 +254,7 @@ public final class PostService implements Listener, Runnable {
             }
             f.gespeichert();
         } catch (IOException e) {
-            log.warning("Konnte die Post von " + id + " nicht speichern: " + e.getMessage());
+            log.warning(T.t("Konnte die Post von {0} nicht speichern: {1}", id, e.getMessage()));
         }
     }
 
@@ -309,7 +309,7 @@ public final class PostService implements Listener, Runnable {
         w.put("stadt", dorf);
         w.put("meine_stadt", s.map(Stadt::name).orElse(dorf));
         w.put("jahr", String.valueOf(jahr));
-        w.put("datum", uhr.get().format(DATUM));
+        w.put("datum", Formate.tagMonat(uhr.get()));
         // in der eigenen Stadt gilt das beigebrachte Lieblingswort
         w.put("spruch", b == null ? "" : s.flatMap(st -> st.nachbar(b.id())).map(Stadt.Nachbar::spruch).orElse(b.spruch()));
         List<String> andere = s.map(Stadt::nachbarn).orElse(List.of()).stream()
@@ -337,7 +337,7 @@ public final class PostService implements Listener, Runnable {
                                   Instant ankunft) {
         Optional<BriefVorlagen.Vorlage> v = vorlagen.bewohner(b.charakter().id(), anlass, ThreadLocalRandom.current());
         if (v.isEmpty()) {
-            log.warning("briefe.yml: bewohner." + b.charakter().id() + "." + anlass + " fehlt");
+            log.warning(T.t("briefe.yml: bewohner.{0}.{1} fehlt", b.charakter().id(), anlass));
             return false;
         }
         Map<String, String> w = werte(an, name, b.name(), b, jahr);
@@ -401,7 +401,7 @@ public final class PostService implements Listener, Runnable {
         if (!aktiv) return false;
         Optional<BriefVorlagen.Vorlage> v = vorlagen.figur(figur, anlass, ThreadLocalRandom.current());
         if (v.isEmpty()) {
-            if (fehlendGemeldet.add(figur + "." + anlass)) log.warning("briefe.yml: figuren." + figur + "." + anlass + " fehlt");
+            if (fehlendGemeldet.add(figur + "." + anlass)) log.warning(T.t("briefe.yml: figuren.{0}.{1} fehlt", figur, anlass));
             return false;
         }
         String von = figurName.apply(figur);
@@ -480,7 +480,7 @@ public final class PostService implements Listener, Runnable {
         if (!aktiv) return Optional.empty();
         Optional<BriefVorlagen.Vorlage> v = vorlagen.figur(figur, anlass, ThreadLocalRandom.current());
         if (v.isEmpty()) {
-            log.warning("briefe.yml: figuren." + figur + "." + anlass + " fehlt, das Paket bleibt bei der Post");
+            log.warning(T.t("briefe.yml: figuren.{0}.{1} fehlt, das Paket bleibt bei der Post", figur, anlass));
             return Optional.empty();
         }
         String name = figurName.apply(figur);
@@ -519,15 +519,15 @@ public final class PostService implements Listener, Runnable {
         staedte.stadt(p.getUniqueId()).ifPresent(s -> kerze(s, !f.angekommen(jetzt).isEmpty()));
         if (neu.isEmpty()) return;
         List<String> von = neu.stream().map(Brief::von).distinct().toList();
-        String was = neu.size() == 1 ? "einen Brief" : neu.size() + " Briefe";
-        p.sendMessage(Component.text("✉ ", POST).append(Component.text("Otto hat dir " + was + " gebracht", POST))
-                .append(Component.text(" (von " + BewohnerKatalog.aufzaehlung(von) + ")", GRAU)));
+        String was = neu.size() == 1 ? T.t("einen Brief") : T.t("{0} Briefe", neu.size());
+        p.sendMessage(Component.text("✉ ", POST).append(Component.text(T.t("Otto hat dir {0} gebracht", was), POST))
+                .append(Component.text(T.t(" (von {0})", BewohnerKatalog.aufzaehlung(von)), GRAU)));
         if (neu.stream().anyMatch(Brief::spaet)) {
-            p.sendMessage(Component.text("  Otto war etwas später dran. Er musste unterwegs etwas Glänzendes ansehen.", GRAU));
+            p.sendMessage(Component.text(T.t("  Otto war etwas später dran. Er musste unterwegs etwas Glänzendes ansehen."), GRAU));
         }
         p.sendMessage(Component.text("  " + (staedte.stadt(p.getUniqueId()).isPresent()
-                ? "Die Post liegt in deinem Briefkasten vor dem Haus. Auch Otto im Dorf gibt sie dir."
-                : "Abholen kannst du sie bei Otto im Dorf."), GRAU));
+                ? T.t("Die Post liegt in deinem Briefkasten vor dem Haus. Auch Otto im Dorf gibt sie dir.")
+                : T.t("Abholen kannst du sie bei Otto im Dorf.")), GRAU));
         beutel.klang(p, "jingle.brief");
     }
 
@@ -542,8 +542,8 @@ public final class PostService implements Listener, Runnable {
             List<Brief> neu = f.neuMelden(jetzt);
             int da = f.angekommen(jetzt).size();
             if (da == 0) return;
-            String text = da == 1 ? "In deinem Briefkasten liegt ein Brief" : "In deinem Briefkasten liegen " + da + " Briefe";
-            if (!neu.isEmpty()) text += neu.size() == da ? " (neu!)" : " (" + neu.size() + " neu)";
+            String text = da == 1 ? T.t("In deinem Briefkasten liegt ein Brief") : T.t("In deinem Briefkasten liegen {0} Briefe", da);
+            if (!neu.isEmpty()) text += neu.size() == da ? T.t(" (neu!)") : T.t(" ({0} neu)", neu.size());
             p.sendMessage(Component.text("✉ ", POST).append(Component.text(text + ".", POST)));
             if (!neu.isEmpty()) beutel.klang(p, "jingle.brief");
         }, 100L);
@@ -626,8 +626,7 @@ public final class PostService implements Listener, Runnable {
         if (s.besitzer().equals(p.getUniqueId())) {
             oeffnen(p);
         } else {
-            p.sendActionBar(Component.text("✉ Der Briefkasten von " + s.besitzerName()
-                    + ". Briefe an " + s.besitzerName() + " gibst du bei Otto im Dorf ab.", GRAU));
+            p.sendActionBar(Component.text(T.t("✉ Der Briefkasten von {0}. Briefe an {1} gibst du bei Otto im Dorf ab.", s.besitzerName(), s.besitzerName()), GRAU));
         }
     }
 
@@ -635,7 +634,7 @@ public final class PostService implements Listener, Runnable {
     public void onAbbau(BlockBreakEvent e) {
         if (briefkastenVon(e.getBlock()) == null) return;
         e.setCancelled(true);
-        e.getPlayer().sendActionBar(Component.text("✉ Der Briefkasten bleibt, wo er ist. Otto kennt den Weg.", GRAU));
+        e.getPlayer().sendActionBar(Component.text(T.t("✉ Der Briefkasten bleibt, wo er ist. Otto kennt den Weg."), GRAU));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -662,7 +661,7 @@ public final class PostService implements Listener, Runnable {
 
     /** Öffnet den eigenen Briefkasten (vor dem Haus oder bei Otto). */
     public void oeffnen(Player p) {
-        Menue m = new Menue(4, Component.text("Briefkasten"));
+        Menue m = new Menue(4, Component.text(T.t("Briefkasten")));
         zeichnen(p, m);
         m.oeffnen(p);
     }
@@ -675,32 +674,32 @@ public final class PostService implements Listener, Runnable {
         for (int i = 0; i < da.size() && i < Postfach.GROESSE; i++) {
             Brief b = da.get(i);
             List<Component> lore = new ArrayList<>();
-            lore.add(Component.text("Von " + b.von(), NamedTextColor.WHITE));
-            lore.add(Component.text("Angekommen am " + b.ankunft().atZone(uhr.get().getZone()).format(DATUM), GRAU));
-            if (b.mitGeschenk()) lore.add(Component.text("Mit Geschenk!", Geldbeutel.FARBE));
-            lore.add(Component.text("Klicken: herausnehmen", GRAU));
+            lore.add(Component.text(T.t("Von {0}", b.von()), NamedTextColor.WHITE));
+            lore.add(Component.text(T.t("Angekommen am {0}", Formate.tagMonat(b.ankunft().atZone(uhr.get().getZone()))), GRAU));
+            if (b.mitGeschenk()) lore.add(Component.text(T.t("Mit Geschenk!"), Geldbeutel.FARBE));
+            lore.add(Component.text(T.t("Klicken: herausnehmen"), GRAU));
             m.set(i, items.icon(b.mitGeschenk() ? "brief_geschenk" : "brief", Component.text(b.titel(), NAME), lore),
                     e -> nehmen(p, m, b.id()));
         }
         List<Brief> unterwegs = f.unterwegs(jetzt);
         List<Component> info = new ArrayList<>();
-        info.add(Component.text(da.isEmpty() ? "Gerade ist nichts da." : da.size() == 1 ? "Ein Brief ist da." : da.size() + " Briefe sind da.",
+        info.add(Component.text(da.isEmpty() ? T.t("Gerade ist nichts da.") : da.size() == 1 ? T.t("Ein Brief ist da.") : T.t("{0} Briefe sind da.", da.size()),
                 NamedTextColor.WHITE));
         if (!unterwegs.isEmpty()) {
-            info.add(Component.text((unterwegs.size() == 1 ? "Ein Brief ist" : unterwegs.size() + " Briefe sind") + " unterwegs.", GRAU));
+            info.add(Component.text(T.t("{0} unterwegs.", (unterwegs.size() == 1 ? T.t("Ein Brief ist") : T.t("{0} Briefe sind", unterwegs.size()))), GRAU));
         }
-        info.add(Component.text("Otto kommt " + wann(zustellung.naechste(uhr.get())) + ".", GRAU));
-        info.add(Component.text("Platz für " + Postfach.GROESSE + " Briefe.", GRAU));
-        m.set(31, items.icon("brief", Component.text("Dein Briefkasten", POST), info));
+        info.add(Component.text(T.t("Otto kommt {0}.", wann(zustellung.naechste(uhr.get()))), GRAU));
+        info.add(Component.text(T.t("Platz für {0} Briefe.", Postfach.GROESSE), GRAU));
+        m.set(31, items.icon("brief", Component.text(T.t("Dein Briefkasten"), POST), info));
         if (!da.isEmpty()) {
-            m.set(35, items.icon("knopf_ok", Component.text("Alle herausnehmen", Geldbeutel.FARBE),
-                    List.of(Component.text("So viele, wie ins Inventar passen", GRAU))), e -> alleNehmen(p, m));
+            m.set(35, items.icon("knopf_ok", Component.text(T.t("Alle herausnehmen"), Geldbeutel.FARBE),
+                    List.of(Component.text(T.t("So viele, wie ins Inventar passen"), GRAU))), e -> alleNehmen(p, m));
         }
     }
 
     private void nehmen(Player p, Menue m, String id) {
         if (!herausgeben(p, id)) {
-            p.sendActionBar(Component.text("✉ In deinem Inventar ist kein Platz mehr.", GRAU));
+            p.sendActionBar(Component.text(T.t("✉ In deinem Inventar ist kein Platz mehr."), GRAU));
             beutel.klang(p, "ui.fehler");
         } else {
             beutel.klang(p, "ui.seite");
@@ -732,7 +731,7 @@ public final class PostService implements Listener, Runnable {
         f.nehmen(id, jetzt);
         p.getInventory().addItem(buch(b));
         if (anhang != null) geben.accept(p, anhang);
-        else if (b.mitGeschenk()) p.sendMessage(Component.text("✉ Das Geschenk in diesem Brief ließ sich leider nicht mehr auspacken.", GRAU));
+        else if (b.mitGeschenk()) p.sendMessage(Component.text(T.t("✉ Das Geschenk in diesem Brief ließ sich leider nicht mehr auspacken."), GRAU));
         return true;
     }
 
@@ -768,7 +767,7 @@ public final class PostService implements Listener, Runnable {
         try {
             return ItemStack.deserializeBytes(Base64.getDecoder().decode(base64));
         } catch (RuntimeException e) {
-            log.warning("Ein Geschenk in einem Brief ließ sich nicht auspacken: " + e.getMessage());
+            log.warning(T.t("Ein Geschenk in einem Brief ließ sich nicht auspacken: {0}", e.getMessage()));
             return null;
         }
     }
@@ -795,7 +794,7 @@ public final class PostService implements Listener, Runnable {
             return feuerwerk(menge);
         }
         ItemStack st = gegenstand.apply(e);
-        if (st == null) log.warning("briefe.yml: Geschenk \"" + e + "\" ist kein Gegenstand");
+        if (st == null) log.warning(T.t("briefe.yml: Geschenk \"{0}\" ist kein Gegenstand", e));
         return st;
     }
 
@@ -865,7 +864,7 @@ public final class PostService implements Listener, Runnable {
                 geben.accept(p, briefpapier());
                 dialogs.redirect(p, "otto.papier.danke");
             }
-            default -> log.warning("Dialog-Aktion post: unbekannt: " + arg);
+            default -> log.warning(T.t("Dialog-Aktion post: unbekannt: {0}", arg));
         }
     }
 
@@ -875,30 +874,30 @@ public final class PostService implements Listener, Runnable {
         v.put("porto", Eicheln.format(porto));
         v.put("papier_preis", Eicheln.format(papierPreis));
         v.put("runden", stunden(zustellung.runden()));
-        v.put("runden_sonntag", zustellung.sonntags().isEmpty() ? "gar nicht" : stunden(zustellung.sonntags()));
+        v.put("runden_sonntag", zustellung.sonntags().isEmpty() ? T.t("gar nicht") : stunden(zustellung.sonntags()));
         return v;
     }
 
     /** [9, 13, 18] → "um 9, um 13 und um 18 Uhr" */
     static String stunden(List<Integer> s) {
-        if (s.isEmpty()) return "sofort";
-        List<String> teile = s.stream().map(h -> "um " + h).toList();
-        return BewohnerKatalog.aufzaehlung(teile) + " Uhr";
+        if (s.isEmpty()) return T.t("sofort");
+        List<String> teile = s.stream().map(h -> T.t("um {0}", Formate.stunde(h))).toList();
+        return T.t("{0} Uhr", Formate.aufzaehlung(teile));
     }
 
     /** "heute um 13 Uhr", "morgen um 9 Uhr", "am Montag um 9 Uhr" */
     public String wann(ZonedDateTime t) {
         LocalDate heute = uhr.get().toLocalDate();
-        String tag = t.toLocalDate().equals(heute) ? "heute" : t.toLocalDate().equals(heute.plusDays(1)) ? "morgen"
-                : "am " + t.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.GERMAN);
-        return tag + " um " + t.getHour() + (t.getMinute() == 0 ? "" : String.format(":%02d", t.getMinute())) + " Uhr";
+        String tag = t.toLocalDate().equals(heute) ? T.t("heute") : t.toLocalDate().equals(heute.plusDays(1)) ? T.t("morgen")
+                : T.t("am {0}", Formate.wochentag(t.getDayOfWeek()));
+        return T.t("{0} um {1} Uhr", tag, Formate.stunde(t.getHour(), t.getMinute()));
     }
 
     private ItemStack briefpapier() {
         ItemStack st = new ItemStack(Material.WRITABLE_BOOK);
         st.editMeta(m -> {
-            m.displayName(Component.text("Briefpapier", NAME).decoration(TextDecoration.ITALIC, false));
-            m.lore(List.of(Component.text("Schreib hinein und gib es bei Otto ab.", GRAU).decoration(TextDecoration.ITALIC, false)));
+            m.displayName(Component.text(T.t("Briefpapier"), NAME).decoration(TextDecoration.ITALIC, false));
+            m.lore(List.of(Component.text(T.t("Schreib hinein und gib es bei Otto ab."), GRAU).decoration(TextDecoration.ITALIC, false)));
         });
         return st;
     }
@@ -983,7 +982,7 @@ public final class PostService implements Listener, Runnable {
         int proSeite = 45;
         int seiten = Math.max(1, (alle.size() + proSeite - 1) / proSeite);
         int s = Math.max(0, Math.min(seite, seiten - 1));
-        Menue m = new Menue(6, Component.text("An wen geht der Brief?"));
+        Menue m = new Menue(6, Component.text(T.t("An wen geht der Brief?")));
         for (int i = 0; i < proSeite && s * proSeite + i < alle.size(); i++) {
             Empfaenger an = alle.get(s * proSeite + i);
             m.set(i, symbol(an), ev -> {
@@ -991,10 +990,10 @@ public final class PostService implements Listener, Runnable {
                 bestaetigen(p);
             });
         }
-        if (s > 0) m.set(45, items.icon("pfeil_links", Component.text("Zurück", NAME), List.of()), ev -> empfaengerMenue(p, s - 1));
-        if (s < seiten - 1) m.set(53, items.icon("pfeil_rechts", Component.text("Weiter", NAME), List.of()), ev -> empfaengerMenue(p, s + 1));
-        m.set(49, items.icon("knopf_nein", Component.text("Doch nicht", NAME),
-                List.of(Component.text("Der Brief bleibt bei dir.", GRAU))), ev -> {
+        if (s > 0) m.set(45, items.icon("pfeil_links", Component.text(T.t("Zurück"), NAME), List.of()), ev -> empfaengerMenue(p, s - 1));
+        if (s < seiten - 1) m.set(53, items.icon("pfeil_rechts", Component.text(T.t("Weiter"), NAME), List.of()), ev -> empfaengerMenue(p, s + 1));
+        m.set(49, items.icon("knopf_nein", Component.text(T.t("Doch nicht"), NAME),
+                List.of(Component.text(T.t("Der Brief bleibt bei dir."), GRAU))), ev -> {
             entwuerfe.remove(p.getUniqueId());
             p.closeInventory();
         });
@@ -1005,13 +1004,13 @@ public final class PostService implements Listener, Runnable {
         if (an.bewohner() != null) {
             return items.icon("haus", Component.text(an.name(), NAME), List.of(
                     Component.text(BewohnerKatalog.kurz(an.bewohner()), GRAU),
-                    Component.text("Wohnt in deiner Stadt und antwortet bestimmt.", GRAU)));
+                    Component.text(T.t("Wohnt in deiner Stadt und antwortet bestimmt."), GRAU)));
         }
         ItemStack kopf = new ItemStack(Material.PLAYER_HEAD);
         kopf.editMeta(SkullMeta.class, m -> {
             m.setOwningPlayer(Bukkit.getOfflinePlayer(an.spieler()));
             m.displayName(Component.text(an.name(), NAME).decoration(TextDecoration.ITALIC, false));
-            m.lore(List.of(Component.text(Bukkit.getPlayer(an.spieler()) != null ? "gerade da" : "gerade unterwegs", GRAU)
+            m.lore(List.of(Component.text(Bukkit.getPlayer(an.spieler()) != null ? T.t("gerade da") : T.t("gerade unterwegs"), GRAU)
                     .decoration(TextDecoration.ITALIC, false)));
         });
         return kopf;
@@ -1022,24 +1021,24 @@ public final class PostService implements Listener, Runnable {
         Entwurf e = entwuerfe.get(p.getUniqueId());
         if (e == null || e.an == null) return;
         boolean anSpieler = e.an.spieler() != null;
-        Menue m = new Menue(3, Component.text("Brief an " + e.an.name()));
-        m.set(4, items.icon("brief", Component.text(e.titel.isBlank() ? "Brief von " + p.getName() : e.titel, NAME), List.of(
-                Component.text("An " + e.an.name(), NamedTextColor.WHITE),
-                Component.text(e.seiten.size() == 1 ? "Eine Seite" : e.seiten.size() + " Seiten", GRAU))));
+        Menue m = new Menue(3, Component.text(T.t("Brief an {0}", e.an.name())));
+        m.set(4, items.icon("brief", Component.text(e.titel.isBlank() ? T.t("Brief von {0}", p.getName()) : e.titel, NAME), List.of(
+                Component.text(T.t("An {0}", e.an.name()), NamedTextColor.WHITE),
+                Component.text(e.seiten.size() == 1 ? T.t("Eine Seite") : T.t("{0} Seiten", e.seiten.size()), GRAU))));
         if (anSpieler) {
             m.frei(13, 13);
-            m.set(22, items.icon("brief_geschenk", Component.text("Geschenk beilegen?", NAME), List.of(
-                    Component.text("Leg etwas in das freie Feld darüber.", GRAU),
-                    Component.text("Ohne Geschenk geht es auch.", GRAU))));
+            m.set(22, items.icon("brief_geschenk", Component.text(T.t("Geschenk beilegen?"), NAME), List.of(
+                    Component.text(T.t("Leg etwas in das freie Feld darüber."), GRAU),
+                    Component.text(T.t("Ohne Geschenk geht es auch."), GRAU))));
         } else {
-            m.set(22, items.icon("haus", Component.text(e.an.name() + " freut sich über Post", NAME), List.of(
-                    Component.text("Geschenke gibst du Nachbarn lieber persönlich.", GRAU))));
+            m.set(22, items.icon("haus", Component.text(T.t("{0} freut sich über Post", e.an.name()), NAME), List.of(
+                    Component.text(T.t("Geschenke gibst du Nachbarn lieber persönlich."), GRAU))));
         }
-        m.set(11, items.icon("knopf_nein", Component.text("Abbrechen", NAME), List.of(
-                Component.text("Der Brief bleibt bei dir.", GRAU))), ev -> p.closeInventory());
-        m.set(15, items.icon("knopf_ok", Component.text("Abschicken", Geldbeutel.FARBE), List.of(
-                Component.text("Porto: " + Eicheln.text(porto), NamedTextColor.WHITE),
-                Component.text("Otto kommt " + wann(zustellung.naechste(uhr.get())) + ".", GRAU))), ev -> {
+        m.set(11, items.icon("knopf_nein", Component.text(T.t("Abbrechen"), NAME), List.of(
+                Component.text(T.t("Der Brief bleibt bei dir."), GRAU))), ev -> p.closeInventory());
+        m.set(15, items.icon("knopf_ok", Component.text(T.t("Abschicken"), Geldbeutel.FARBE), List.of(
+                Component.text(T.t("Porto: {0}", Eicheln.text(porto)), NamedTextColor.WHITE),
+                Component.text(T.t("Otto kommt {0}.", wann(zustellung.naechste(uhr.get()))), GRAU))), ev -> {
             ItemStack beilage = anSpieler ? m.getInventory().getItem(13) : null;
             if (abschicken(p, e, beilage)) {
                 e.fertig = true;
@@ -1065,15 +1064,15 @@ public final class PostService implements Listener, Runnable {
         boolean buchIstBeilage = beilage != null && beilage.isSimilar(e.buch);
         ZonedDateTime jetzt = uhr.get();
         if (e.an.spieler() != null && fach(e.an.spieler()).voll()) {
-            fehler(p, "Der Briefkasten von " + e.an.name() + " ist voll. Otto bekommt nichts mehr hinein.");
+            fehler(p, T.t("Der Briefkasten von {0} ist voll. Otto bekommt nichts mehr hinein.", e.an.name()));
             return false;
         }
         if (!buchIstBeilage && !buchFinden(p.getInventory(), e)) {
-            fehler(p, "Wo ist denn dein Brief hin? Halt das Buch in der Hand und frag Otto noch einmal.");
+            fehler(p, T.t("Wo ist denn dein Brief hin? Halt das Buch in der Hand und frag Otto noch einmal."));
             return false;
         }
         if (!beutel.bezahlen(p, porto)) {
-            fehler(p, "Für das Porto fehlen dir Eicheln: Es kostet " + Eicheln.text(porto) + ".");
+            fehler(p, T.t("Für das Porto fehlen dir Eicheln: Es kostet {0}.", Eicheln.text(porto)));
             return false;
         }
         if (buchIstBeilage) {
@@ -1090,7 +1089,7 @@ public final class PostService implements Listener, Runnable {
             Brief b = new Brief(neueId(), p.getName(), p.getUniqueId(), e.titel, e.seiten,
                     beilage == null ? null : verpacken(beilage), jetzt.toInstant(), ankunft.toInstant(), spaet);
             einwerfen(e.an.spieler(), b);
-            nachricht = "Otto bringt deinen Brief an " + e.an.name() + " " + wann(zustellung.naechste(jetzt)) + ".";
+            nachricht = T.t("Otto bringt deinen Brief an {0} {1}.", e.an.name(), wann(zustellung.naechste(jetzt)));
         } else {
             Bewohner nb = e.an.bewohner();
             Spielstand.Beziehung bz = staende.get(p).beziehung(nb.id());
@@ -1103,11 +1102,11 @@ public final class PostService implements Listener, Runnable {
             if (!meins.voll()) {
                 bewohnerBrief(p, nb, "antwort", jetzt.getYear(), zustellung.naechste(ankunft).toInstant());
             }
-            nachricht = "Otto bringt deinen Brief zu " + nb.name() + ". Vielleicht kommt bald eine Antwort!";
+            nachricht = T.t("Otto bringt deinen Brief zu {0}. Vielleicht kommt bald eine Antwort!", nb.name());
         }
-        p.sendMessage(Component.text("✉ ", POST).append(Component.text("Abgeschickt! ", POST))
+        p.sendMessage(Component.text("✉ ", POST).append(Component.text(T.t("Abgeschickt! "), POST))
                 .append(Component.text(nachricht, GRAU)));
-        tagebuch.erlebt(p, Erlebnis.BRIEF, "Einen Brief an " + e.an.name() + " geschrieben.");
+        tagebuch.erlebt(p, Erlebnis.BRIEF, T.t("Einen Brief an {0} geschrieben.", e.an.name()));
         beutel.klang(p, "jingle.brief");
         return true;
     }
@@ -1140,11 +1139,9 @@ public final class PostService implements Listener, Runnable {
         List<String> z = new ArrayList<>();
         int da = f.angekommen(jetzt).size();
         int unterwegs = f.unterwegs(jetzt).size();
-        z.add("Im Briefkasten: " + (da == 0 ? "nichts" : da == 1 ? "ein Brief" : da + " Briefe")
-                + (unterwegs > 0 ? ", unterwegs: " + unterwegs : "") + " (Platz für " + Postfach.GROESSE + ")");
-        z.add("Otto kommt " + wann(zustellung.naechste(uhr.get())) + ". Runden: " + stunden(zustellung.runden())
-                + ", sonntags " + (zustellung.sonntags().isEmpty() ? "keine" : stunden(zustellung.sonntags())) + ".");
-        z.add("Porto: " + Eicheln.text(porto) + ", Briefpapier bei Otto: " + Eicheln.text(papierPreis) + ".");
+        z.add(T.t("Im Briefkasten: {0}{1} (Platz für {2})", (da == 0 ? T.t("nichts") : da == 1 ? T.t("ein Brief") : T.t("{0} Briefe", da)), (unterwegs > 0 ? T.t(", unterwegs: {0}", unterwegs) : ""), Postfach.GROESSE));
+        z.add(T.t("Otto kommt {0}. Runden: {1}, sonntags {2}.", wann(zustellung.naechste(uhr.get())), stunden(zustellung.runden()), (zustellung.sonntags().isEmpty() ? T.t("keine") : stunden(zustellung.sonntags()))));
+        z.add(T.t("Porto: {0}, Briefpapier bei Otto: {1}.", Eicheln.text(porto), Eicheln.text(papierPreis)));
         return z;
     }
 

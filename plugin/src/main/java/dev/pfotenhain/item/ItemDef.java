@@ -1,5 +1,6 @@
 package dev.pfotenhain.item;
 
+import dev.pfotenhain.sprache.T;
 /**
  * Ein Gegenstand von Pfotenhain.
  *
@@ -16,8 +17,8 @@ package dev.pfotenhain.item;
 public record ItemDef(String id, String name, Genus genus, Gruppe gruppe, int preis, int stapel, String text) {
 
     public enum Gruppe {
-        FISCH("Fisch"), INSEKT("Insekt"), FOSSIL("Fossil"), KRAM("Kram"), WERKZEUG("Werkzeug"), MOEBEL("Möbel"),
-        ESSEN("Leckerei"), GETRAENK("Getränk"), KURIOS("Fundstück"), ACCESSOIRE("Accessoire"), GUI("Symbol");
+        FISCH(T.k("Fisch")), INSEKT(T.k("Insekt")), FOSSIL(T.k("Fossil")), KRAM(T.k("Kram")), WERKZEUG(T.k("Werkzeug")), MOEBEL(T.k("Möbel")),
+        ESSEN(T.k("Leckerei")), GETRAENK(T.k("Getränk")), KURIOS(T.k("Fundstück")), ACCESSOIRE(T.k("Accessoire")), GUI(T.k("Symbol"));
 
         private final String anzeige;
 
@@ -26,7 +27,7 @@ public record ItemDef(String id, String name, Genus genus, Gruppe gruppe, int pr
         }
 
         public String anzeige() {
-            return anzeige;
+            return T.t(anzeige);
         }
 
         /** Kann im Museum ausgestellt werden. */
@@ -46,11 +47,11 @@ public record ItemDef(String id, String name, Genus genus, Gruppe gruppe, int pr
 
     /** "einen Hecht" */
     public String mitArtikelAkk() {
-        return genus.einen() + " " + name;
+        return genus.einen(name);
     }
 
     /** "ein Hecht" */
     public String mitArtikel() {
-        return genus.ein() + " " + name;
+        return genus.ein(name);
     }
 }

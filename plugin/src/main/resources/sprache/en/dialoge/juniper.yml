@@ -1,0 +1,166 @@
+# Juniper, turtle frog and gardener. Speaks very slowly (tempo: 0.5 in npcs.yml),
+# thinks in seeds and seasons. Likes to dig into the cool soil in summer.
+# Sells saplings, flowers and seeds (laden.yml, shop "juniper"), different ones every day.
+
+juniper.kennenlernen:
+  sprecher: juniper
+  seiten:
+    - "Oh … hello. … I'm … Juniper."
+    - "I look after … the garden shop. … And everything … that grows. {blatt}"
+    - "Saplings … flowers … seeds. … You can get them from me. … Every day … something different blooms."
+    - "You know … words are like seeds. … You should choose them well … before you plant them."
+    - text: "Hm. … Do you have … a question?"
+      auswahl:
+        - text: "How do you garden?"
+          weiter: juniper.gaertnern
+        - text: "You talk slowly."
+          weiter: juniper.langsam
+        - text: "See you soon!"
+          weiter: juniper.tschuess
+
+juniper.gaertnern:
+  sprecher: juniper
+  seiten:
+    - "Patience. … Soil under your feet. … And not too much watering."
+    - "That's … the whole secret. … Almost. … A little singing helps too. {blume}"
+
+juniper.langsam:
+  sprecher: juniper
+  seiten:
+    - "Hm. … You think so? … I think … you talk fast."
+    - "But that's … all right. … Every flower … blooms at its own pace. {blume}"
+
+juniper.tschuess:
+  sprecher: juniper
+  seiten:
+    - "{abschied} … {spieler}. … And remember … to water."
+
+juniper.gruss:
+  sprecher: juniper
+  seiten:
+    - "{gruss} … {spieler}. … Nice … that you're here."
+  danach: juniper.fragen
+
+juniper.gruss.2:
+  sprecher: juniper
+  seiten:
+    - "Yesterday I … watched a seed sprout. … All day long. … Very exciting."
+  danach: juniper.fragen
+
+juniper.gruss.3:
+  sprecher: juniper
+  seiten:
+    - "You know … what plants like best? … Quiet. … And rain. … And … quiet."
+  danach: juniper.fragen
+
+juniper.gruss.morgen:
+  sprecher: juniper
+  seiten:
+    - "The morning dew … is breakfast … for the flowers. … And for me. {blatt}"
+  danach: juniper.fragen
+
+juniper.gruss.nacht:
+  sprecher: juniper
+  seiten:
+    - "Shh. … The plants are already asleep. … Very quietly. … Can you hear them … breathing? {mond}"
+
+juniper.gruss.regen:
+  sprecher: juniper
+  seiten:
+    - "Ah … rain. … Can you hear … the soil smiling? {regen}"
+  danach: juniper.fragen
+
+juniper.gruss.fruehling:
+  sprecher: juniper
+  seiten:
+    - "Spring. … Everything wakes up. … Even me. … A little. {blume}"
+  danach: juniper.fragen
+
+juniper.gruss.sommer:
+  sprecher: juniper
+  seiten:
+    - "In summer … I like to dig myself in. … In the soil … it's nice and cool. … Give it a try."
+  danach: juniper.fragen
+
+juniper.gruss.herbst:
+  sprecher: juniper
+  seiten:
+    - "The leaves fall … so the trees … can rest. … Clever trees. {blatt}"
+  danach: juniper.fragen
+
+juniper.gruss.winter:
+  sprecher: juniper
+  seiten:
+    - "In winter … the garden sleeps. … I keep watch for it. … With tea. {schnee}"
+  danach: juniper.fragen
+
+juniper.gruss.kirschbluete:
+  sprecher: juniper
+  seiten:
+    - "The cherry blossoms … only bloom … for a few days. … That's why … they're so beautiful. {blume}"
+  danach: juniper.fragen
+
+juniper.gruss.geburtstag:
+  sprecher: juniper
+  seiten:
+    - "{spieler} … it's your … birthday? … Then I wish you … a year … that grows … like a good seed. {blume}"
+  danach: juniper.fragen
+
+juniper.gruss.fest.laternenfest:
+  sprecher: juniper
+  seiten:
+    - "Lanterns … so many … The plants are already asleep … but I think … tonight they dream … a little brighter."
+  danach: juniper.fragen
+
+juniper.gruss.fest.geschenketag:
+  sprecher: juniper
+  seiten:
+    - "Gift Day … I'm giving away … bulbs. … Flower bulbs. … They don't look like much … but in spring … {blume}"
+  danach: juniper.fragen
+
+juniper.fragen:
+  sprecher: juniper
+  seiten:
+    - text: "Hm? …"
+      auswahl:
+        - text: "I'd like to plant!"
+          weiter: juniper.laden
+        - text: "Got a tip?"
+          weiter: [juniper.tipp.1, juniper.tipp.2, juniper.tipp.3, juniper.tipp.4]
+        - text: "What's the weather like?"
+          weiter: juniper.wetter
+        - text: "See you soon!"
+          weiter: juniper.tschuess
+
+juniper.laden:
+  sprecher: juniper
+  seiten:
+    - "Ah … you'd like … to plant something. … That makes me happy. {blume}"
+    - "Look around. … Take your time. … The plants … aren't in a hurry either."
+  aktion: laden:kaufen juniper
+
+juniper.tipp.1:
+  sprecher: juniper
+  seiten:
+    - "Flowers like … neighbors. … Never plant them … all alone. {blume}"
+
+juniper.tipp.2:
+  sprecher: juniper
+  seiten:
+    - "Bone meal … helps. … But patience … helps more. … And it's free."
+
+juniper.tipp.3:
+  sprecher: juniper
+  seiten:
+    - "Under lanterns … plants grow … at night too. … They like light … just like us."
+
+juniper.tipp.4:
+  sprecher: juniper
+  seiten:
+    - "A garden … is never finished. … That's … the best thing about it."
+
+juniper.wetter:
+  sprecher: juniper
+  seiten:
+    - "My toes tell me … it's {wetter}. … {vorhersage}"
+    - "… My toes … are rarely wrong."

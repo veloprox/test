@@ -1,0 +1,184 @@
+# Dr. Tamsin, armadillo and curator of the museum. Speaks formally, loves plaques, order and
+# very old stones. Curls up at the sight of bugs, but bravely accepts them as donations.
+#
+# The museum belongs to everyone on the server: each species is exhibited once, with the name of the person
+# who donated it. The actions museum:spenden, museum:bestimmen and museum:stand jump, depending
+# on the game state, to the matching dialogs further down (tamsin.spenden.*, tamsin.bestimmen.*,
+# tamsin.stand.*). The plugin sets their placeholders: {fossilien}, {fossil_text}, {museum_*}.
+
+# ---- Getting to know each other -------------------------------------------------------------------
+
+tamsin.kennenlernen:
+  sprecher: tamsin
+  seiten:
+    - "Oh! A visitor! Good day! Dr. Tamsin, curator of the {stadt} museum. Delighted to meet you!"
+    - "Our museum has only just opened. The halls are still empty. Very tidily empty! But with your help, we shall fill them."
+    - "Bring me fish, bugs and fossils. We exhibit each species once, with your name on the little plaque. {stern}"
+    - "Fossils slumber in the ground of your town. Look out for little dirt mounds and dig with a shovel. I shall then identify your finds for you."
+    - "I accept bugs as well, by the way. Bravely. With my eyes closed. If I curl up while doing so, that is purely scientific. {kaefer}"
+  danach: tamsin.fragen
+
+# ---- Greetings -----------------------------------------------------------------------------------
+
+tamsin.gruss:
+  sprecher: tamsin
+  seiten:
+    - "{gruss}, {spieler}! Did you know that armadillos can roll themselves into a ball? I only do it in emergencies."
+  danach: tamsin.fragen
+
+tamsin.gruss.2:
+  sprecher: tamsin
+  seiten:
+    - "I cataloged a fossil today! It was a stone. But a very old stone. That counts."
+  danach: tamsin.fragen
+
+tamsin.gruss.3:
+  sprecher: tamsin
+  seiten:
+    - "I realigned all the plaques. Now they stand exactly parallel. Nobody will notice. I will. {stempel}"
+  danach: tamsin.fragen
+
+tamsin.gruss.morgen:
+  sprecher: tamsin
+  seiten:
+    - "{gruss}, {spieler}! I'm just polishing the display cases. Every morning. One can see oneself in them so nicely. Purely for professional reasons, of course."
+  danach: tamsin.fragen
+
+tamsin.gruss.nacht:
+  sprecher: tamsin
+  seiten:
+    - "The museum is most beautiful at night. Perfectly still. Just the exhibits and me. And the clock. Tick. Tock. {uhr}"
+  danach: tamsin.fragen
+
+tamsin.gruss.regen:
+  sprecher: tamsin
+  seiten:
+    - "Rainy weather! Perfect for a museum visit. And for earthworms. We don't exhibit those, though. I asked. {regen}"
+  danach: tamsin.fragen
+
+tamsin.gruss.sommer:
+  sprecher: tamsin
+  seiten:
+    - "Summer … the season of bugs. Everything is buzzing. I'm staying inside. With the fossils. They don't buzz. {kaefer}"
+  danach: tamsin.fragen
+
+tamsin.gruss.winter:
+  sprecher: tamsin
+  seiten:
+    - "In winter many come to us to warm up. While they're here, they even look at the fossils. Sometimes. {schnee}"
+  danach: tamsin.fragen
+
+tamsin.gruss.geburtstag:
+  sprecher: tamsin
+  seiten:
+    - "Many happy returns, {spieler}! Did you know that some clams live to be over a hundred? So you still have a great deal ahead of you. {muschel}"
+  danach: tamsin.fragen
+
+tamsin.gruss.fest.laternenfest:
+  sprecher: tamsin
+  seiten:
+    - "A lovely Lantern Festival to you, {spieler}! Lanterns existed a very long time ago. I would love one for the museum. With a plaque."
+  danach: tamsin.fragen
+
+tamsin.gruss.fest.neujahr:
+  sprecher: tamsin
+  seiten:
+    - "New Year's Eve! Did you know that a year is nothing at all to a stone? I find that very reassuring. All the best, {spieler}!"
+  danach: tamsin.fragen
+
+# ---- What may I do for you? ----------------------------------------------------------------------
+
+tamsin.fragen:
+  sprecher: tamsin
+  seiten:
+    - text: "What may I do for you? A donation? A find to identify?"
+      auswahl:
+        - text: "Donate something"
+          aktion: museum:spenden
+        - text: "Identify finds"
+          aktion: museum:bestimmen
+        - text: "How far along are we?"
+          aktion: museum:stand
+        - text: "Just looking."
+          weiter: tamsin.tschuess
+
+tamsin.tschuess:
+  sprecher: tamsin
+  seiten:
+    - "{abschied}, {spieler}! And do look at the ground more often on your walks. History lies there! {stern}"
+
+# ---- Donations -----------------------------------------------------------------------------------
+
+tamsin.spenden.nichts:
+  sprecher: tamsin
+  seiten:
+    - "Hm. I see nothing the museum is still missing. Whatever we already exhibit, you'd best keep. Or sell it to Kiko!"
+    - "And unidentified fossils I must identify first. Then we'll know whether we're still missing them."
+  danach: tamsin.fragen
+
+tamsin.spenden.danke:
+  sprecher: tamsin
+  seiten:
+    - "Wonderful! Thank you so very much! I shall set up the new pieces at once. With plaques. And your name on them! {stern}"
+    - "Do take a look at the exhibition right away. Only please don't tap the display cases. I already polished them today."
+
+tamsin.spenden.danke.kaefer:
+  sprecher: tamsin
+  seiten:
+    - "Thank you very much! Truly! Even for the … bug. I placed it very calmly in its display case. {kaefer}"
+    - "And then curled up only very briefly. Very briefly! That doesn't count. Your name is on the plaque, of course. {stern}"
+
+# ---- Identifying fossils -------------------------------------------------------------------------
+
+tamsin.bestimmen.nichts:
+  sprecher: tamsin
+  seiten:
+    - "You don't have a single unidentified fossil with you. Fossils slumber in the ground of your town: look out for little dirt mounds and bring a shovel."
+    - "New ones turn up in different places every day. The earth is very generous that way. {blatt}"
+  danach: tamsin.fragen
+
+tamsin.bestimmen.eins:
+  sprecher: tamsin
+  seiten:
+    - "One moment … magnifying glass … brush … Aha! You found {fossilien}!"
+    - "{fossil_text}"
+    - "You may keep it. Or you donate it to the museum. I would be delighted! {stern}"
+  danach: tamsin.fragen
+
+tamsin.bestimmen.viele:
+  sprecher: tamsin
+  seiten:
+    - "So many finds! One moment … magnifying glass … brush … little brush … There! You found {fossilien}!"
+    - "You may keep everything. Or donate! I'd be especially delighted about the pieces we're still missing. {stern}"
+  danach: tamsin.fragen
+
+# ---- How far along is the museum? ----------------------------------------------------------------
+
+tamsin.stand.leer:
+  sprecher: tamsin
+  seiten:
+    - "Not a single piece stands in the display cases yet. Only plaques. Very nice plaques! But they'd be even nicer with exhibits."
+    - "Whenever you catch or dig up something: bring it to me! We exhibit each species once. {stern}"
+  danach: tamsin.fragen
+
+tamsin.stand:
+  sprecher: tamsin
+  seiten:
+    - "Our museum already shows {museum_gesamt} pieces! Fish: {museum_fische}. Bugs: {museum_insekten}. Fossils: {museum_fossilien}."
+    - text: "We're still missing {museum_fehlt}. I've already written a plaque for every missing piece. Just in case."
+      auswahl:
+        - text: "View the collection"
+          aktion: museum:sammlung
+        - text: "Keep it up!"
+          weiter: tamsin.tschuess
+
+tamsin.stand.komplett:
+  sprecher: tamsin
+  seiten:
+    - "All {museum_gesamt} pieces! Every fish, every bug, every fossil! Our museum is complete!"
+    - text: "I … I must curl up for a moment. Out of joy! Thank you, {spieler}. Thank you to everyone in {stadt}! {herz}"
+      auswahl:
+        - text: "View the collection"
+          aktion: museum:sammlung
+        - text: "You're welcome!"
+          weiter: tamsin.tschuess

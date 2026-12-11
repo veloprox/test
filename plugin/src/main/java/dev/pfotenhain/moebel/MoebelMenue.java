@@ -1,5 +1,6 @@
 package dev.pfotenhain.moebel;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.post.PostService;
@@ -60,7 +61,7 @@ public final class MoebelMenue {
     public void oeffnen(Player p) {
         List<String> sets = List.copyOf(katalog.sets().keySet());
         if (sets.isEmpty()) {
-            beutel.toast(p, "Momos Katalog ist noch leer.");
+            beutel.toast(p, T.t("Momos Katalog ist noch leer."));
             return;
         }
         Spielstand sp = staende.get(p);
@@ -95,7 +96,7 @@ public final class MoebelMenue {
         Spielstand sp = staende.get(p);
         List<String> sets = List.copyOf(katalog.sets().keySet());
         int index = Math.max(0, sets.indexOf(setId));
-        Menue m = new Menue(6, Component.text("Momos Möbelkatalog"));
+        Menue m = new Menue(6, Component.text(T.t("Momos Möbelkatalog")));
 
         int proSeite = sets.size() <= REITER ? REITER : REITER - 1;
         int erster = index / proSeite * proSeite;
@@ -110,7 +111,7 @@ public final class MoebelMenue {
         }
         if (sets.size() > REITER) {
             String weiter = sets.get(erster + proSeite < sets.size() ? erster + proSeite : 0);
-            m.set(REITER - 1, items.icon("pfeil_rechts", Component.text("Weitere Sets", AKZENT), List.of()), e -> {
+            m.set(REITER - 1, items.icon("pfeil_rechts", Component.text(T.t("Weitere Sets"), AKZENT), List.of()), e -> {
                 beutel.klang(p, "ui.seite");
                 seite(p, weiter);
             });
@@ -130,18 +131,18 @@ public final class MoebelMenue {
                 m.set(slot, stueck(mo, daheim.getOrDefault(mo.id(), 0L)), e -> bestellen(p, mo));
             } else {
                 m.set(slot, items.icon("unbekannt", Component.text("???", GRAU), List.of(
-                        Component.text("Noch nicht in deinem Katalog.", GRAU),
-                        Component.text("Vielleicht bald in Momos Möbelecke?", GRAU))));
+                        Component.text(T.t("Noch nicht in deinem Katalog."), GRAU),
+                        Component.text(T.t("Vielleicht bald in Momos Möbelecke?"), GRAU))));
             }
         }
 
         geldbeutel(p, m, 45);
         for (int s = 46; s <= 52; s++) m.set(s, items.filler(Material.BROWN_STAINED_GLASS_PANE));
-        m.set(49, items.icon("unbekannt", Component.text("Wie kommt mehr in den Katalog?", AKZENT), List.of(
-                Component.text("Kauf Möbel in Momos Möbelecke: Jeden Tag gibt es andere.", GRAU),
-                Component.text("Klick Möbel in anderen Städten an: Momo zeichnet sie ab.", GRAU),
-                Component.text("Alles, was du einmal aufstellst, kommt auch hinein.", GRAU))));
-        m.set(53, items.icon("knopf_nein", Component.text("Schließen"), List.of()), e -> p.closeInventory());
+        m.set(49, items.icon("unbekannt", Component.text(T.t("Wie kommt mehr in den Katalog?"), AKZENT), List.of(
+                Component.text(T.t("Kauf Möbel in Momos Möbelecke: Jeden Tag gibt es andere."), GRAU),
+                Component.text(T.t("Klick Möbel in anderen Städten an: Momo zeichnet sie ab."), GRAU),
+                Component.text(T.t("Alles, was du einmal aufstellst, kommt auch hinein."), GRAU))));
+        m.set(53, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
         m.oeffnen(p);
     }
 
@@ -163,31 +164,31 @@ public final class MoebelMenue {
         ItemStack st = items.icon(bild.map(MoebelMenue::modell).orElse("unbekannt"),
                 Component.text(s.name(), offen ? AKZENT : NamedTextColor.WHITE), List.of(
                         Component.text(s.text(), GRAU),
-                        Component.text(entdeckt(sp, set) + " von " + liste.size() + " im Katalog", SANFT)));
+                        Component.text(T.t("{0} von {1} im Katalog", entdeckt(sp, set), liste.size()), SANFT)));
         if (offen) st.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
         return st;
     }
 
     private ItemStack uebersicht(Spielstand sp) {
         long n = katalog.alle().stream().filter(m -> sp.kenntMoebel(m.id())).count();
-        return items.icon("katalog", Component.text("Dein Möbelkatalog", AKZENT), List.of(
-                Component.text(n + " von " + katalog.groesse() + " Möbeln", NamedTextColor.WHITE),
-                Component.text("Momo baut alles nach, was hier drinsteht.", GRAU),
-                Component.text(perPost() ? "Otto bringt es mit der nächsten Runde." : "Du bekommst es sofort.", GRAU)));
+        return items.icon("katalog", Component.text(T.t("Dein Möbelkatalog"), AKZENT), List.of(
+                Component.text(T.t("{0} von {1} Möbeln", n, katalog.groesse()), NamedTextColor.WHITE),
+                Component.text(T.t("Momo baut alles nach, was hier drinsteht."), GRAU),
+                Component.text(perPost() ? T.t("Otto bringt es mit der nächsten Runde.") : T.t("Du bekommst es sofort."), GRAU)));
     }
 
     private ItemStack stueck(Moebel mo, long daheim) {
         List<Component> lore = new ArrayList<>();
         lore.add(Component.text(mo.text(), GRAU));
         lore.add(Component.text(MoebelService.typHinweis(mo), GRAU));
-        if (daheim > 0) lore.add(Component.text("In deiner Stadt: " + daheim, SANFT));
-        lore.add(Component.text("Preis: " + Eicheln.text(mo.preis()) + (porto() > 0 ? " + Porto" : ""), Geldbeutel.FARBE));
-        lore.add(Component.text("Klick: bestellen", NamedTextColor.WHITE));
+        if (daheim > 0) lore.add(Component.text(T.t("In deiner Stadt: {0}", daheim), SANFT));
+        lore.add(Component.text(T.t("Preis: {0}{1}", Eicheln.text(mo.preis()), (porto() > 0 ? T.t(" + Porto") : "")), Geldbeutel.FARBE));
+        lore.add(Component.text(T.t("Klick: bestellen"), NamedTextColor.WHITE));
         return items.icon(modell(mo), Component.text(mo.name(), NamedTextColor.WHITE), lore);
     }
 
     private void geldbeutel(Player p, Menue m, int slot) {
-        m.set(slot, items.icon("eichelbeutel", Component.text("Dein Geldbeutel", Geldbeutel.FARBE),
+        m.set(slot, items.icon("eichelbeutel", Component.text(T.t("Dein Geldbeutel"), Geldbeutel.FARBE),
                 List.of(Component.text(Eicheln.text(beutel.stand(p)), NamedTextColor.WHITE))));
     }
 
@@ -195,7 +196,7 @@ public final class MoebelMenue {
 
     private void bestellen(Player p, Moebel mo) {
         beutel.klang(p, "ui.seite");
-        Menue m = new Menue(3, Component.text(mo.name() + " bestellen"));
+        Menue m = new Menue(3, Component.text(T.t("{0} bestellen", mo.name())));
         m.set(4, items.icon(modell(mo), Component.text(mo.name(), AKZENT), List.of(
                 Component.text(mo.text(), GRAU),
                 Component.text(MoebelService.typHinweis(mo), GRAU))));
@@ -204,9 +205,9 @@ public final class MoebelMenue {
         for (int i = 0; i < MENGEN.length; i++) {
             int n = MENGEN[i];
             List<Component> lore = new ArrayList<>();
-            lore.add(Component.text(n + " × " + Eicheln.text(mo.preis()) + (porto > 0 ? " + " + Eicheln.text(porto) + " Porto" : ""), GRAU));
-            lore.add(Component.text("Zusammen: " + Eicheln.text(preis(mo, n, porto)), Geldbeutel.FARBE));
-            lore.add(Component.text(perPost() ? "Otto bringt es " + post.naechsteRunde() + "." : "Du bekommst es sofort.", GRAU));
+            lore.add(Component.text(n + " × " + Eicheln.text(mo.preis()) + (porto > 0 ? T.t(" + {0} Porto", Eicheln.text(porto)) : ""), GRAU));
+            lore.add(Component.text(T.t("Zusammen: {0}", Eicheln.text(preis(mo, n, porto))), Geldbeutel.FARBE));
+            lore.add(Component.text(perPost() ? T.t("Otto bringt es {0}.", post.naechsteRunde()) : T.t("Du bekommst es sofort."), GRAU));
             ItemStack knopf = items.icon(modell(mo), Component.text(n + "× " + mo.name(), NamedTextColor.WHITE), lore);
             knopf.editMeta(meta -> meta.setMaxStackSize(Math.max(1, n)));
             knopf.setAmount(n);
@@ -214,8 +215,8 @@ public final class MoebelMenue {
         }
         geldbeutel(p, m, 18);
         for (int s : new int[]{19, 20, 21, 23, 24, 25}) m.set(s, items.filler(Material.BROWN_STAINED_GLASS_PANE));
-        m.set(22, items.icon("pfeil_links", Component.text("Zurück zum Katalog"), List.of()), e -> seite(p, mo.set()));
-        m.set(26, items.icon("knopf_nein", Component.text("Schließen"), List.of()), e -> p.closeInventory());
+        m.set(22, items.icon("pfeil_links", Component.text(T.t("Zurück zum Katalog")), List.of()), e -> seite(p, mo.set()));
+        m.set(26, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
         m.oeffnen(p);
     }
 
@@ -224,31 +225,31 @@ public final class MoebelMenue {
         long summe = preis(mo, n, porto());
         if (perPost && !post.nimmtAn(p.getUniqueId())) {
             beutel.klang(p, "ui.fehler");
-            beutel.toast(p, "Dein Briefkasten ist voll. Hol erst deine Post ab, dann passt das Paket hinein.");
+            beutel.toast(p, T.t("Dein Briefkasten ist voll. Hol erst deine Post ab, dann passt das Paket hinein."));
             return;
         }
         if (beutel.stand(p) < summe) {
             beutel.klang(p, "ui.fehler");
-            beutel.toast(p, "Dafür reichen deine Eicheln nicht. Es fehlen " + Eicheln.text(summe - beutel.stand(p)) + ".");
+            beutel.toast(p, T.t("Dafür reichen deine Eicheln nicht. Es fehlen {0}.", Eicheln.text(summe - beutel.stand(p))));
             return;
         }
         if (!beutel.bezahlen(p, summe)) return;
         ItemStack ware = items.create(mo.id(), n);
-        String was = n == 1 ? mo.name() : n + "× " + mo.name();
+        // Englisch mit Artikel: "Momo hands you the armchair.", "In this parcel: the armchair."
+        String was = n == 1 ? T.de(mo.name(), mo.mitArtikel()) : n + "× " + mo.name();
         if (!perPost) {
             p.getInventory().addItem(ware).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
-            p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text("Momo reicht dir " + was + ".", SANFT)));
+            p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("Momo reicht dir {0}.", was), SANFT)));
             seite(p, mo.set());
             return;
         }
         Optional<ZonedDateTime> an = post.paket(p, "momo", "bestellung", Map.of("moebel", was), ware);
         if (an.isEmpty()) {
             beutel.geben(p, summe);
-            beutel.toast(p, "Otto konnte das Paket nicht mitnehmen. Du bekommst deine Eicheln zurück.");
+            beutel.toast(p, T.t("Otto konnte das Paket nicht mitnehmen. Du bekommst deine Eicheln zurück."));
             return;
         }
-        p.sendMessage(Component.text("✿ Bestellt: ", AKZENT).append(Component.text(was
-                + ". Momo baut es, Otto bringt das Paket " + post.wann(an.get()) + ".", SANFT)));
+        p.sendMessage(Component.text(T.t("✿ Bestellt: "), AKZENT).append(Component.text(T.t("{0}. Momo baut es, Otto bringt das Paket {1}.", was, post.wann(an.get())), SANFT)));
         seite(p, mo.set());
     }
 }

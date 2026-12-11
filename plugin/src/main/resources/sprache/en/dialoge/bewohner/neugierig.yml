@@ -1,0 +1,341 @@
+# Curious neighbors (Lens, Quill, Riddle, Sniffles, Squiggle): want to know everything, ask a thousand
+# questions, keep a notebook and even find trash exciting. Jewelry and fabric don't interest them much.
+# Placeholders and actions as described in gemuetlich.yml.
+
+bewohner.neugierig.kennenlernen:
+  seiten:
+    - "Oh! Hello! Who are you? Where are you from? Have you lived here long? … Sorry. I'm {npc}. I like asking questions, {spruch}."
+    - "You're {spieler}? I'm writing that down. {spieler} … underlined twice. Important!"
+    - "I want to know everything about {meine_stadt}. How deep is the river? How old are the trees? Who made the stones on the bank so round?"
+    - "If you ever find something strange, show me! The stranger, the better. See you soon, {spieler}! {stempel}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss:
+  seiten:
+    - "{spieler}! Good thing you're here. I have a question. No, two. No, lots. Let's start with hello, {spruch}!"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.2:
+  seiten:
+    - "Hello! Do you know why the sky is blue? Now I do! The air scatters sunlight, and blue light the most. Neat, right?"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.3:
+  seiten:
+    - "Today I counted the steps from my little house to the square. Tomorrow I'll count backwards. Let's see if it's the same number, {spruch}!"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.morgen:
+  seiten:
+    - "Good morning! I've been awake since the first birdsong. The day is full of questions waiting to be answered! {sonne}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.abend:
+  seiten:
+    - "{gruss}, {spieler}! Why does the sky actually turn red in the evening? I have a theory. It's very long. Want to hear it? Maybe later."
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.nacht:
+  seiten:
+    - "You're still awake too? I'm counting stars. At three hundred and twelve I lost count. I'm starting over, {spruch}. {stern}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.regen:
+  seiten:
+    - "Rain! Do you know where the water was before? In the sea, in the river, maybe even in your teacup! Everything is connected, {spruch}! {regen}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.schnee:
+  seiten:
+    - "Snowflakes usually have six arms! I've already examined twenty under the magnifying glass today. Well, then they melted. {schnee}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.sommer:
+  seiten:
+    - "Summer has the most bugs! I've already filled a whole page of my notebook with beetle drawings, {spruch}! {kaefer}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.winter:
+  seiten:
+    - "Why is ice actually so slippery? I tested it. Very thoroughly. With my bottom. Result: very slippery, {spruch}. {schnee}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.kirschbluete:
+  seiten:
+    - "The cherry trees are blooming! I'm counting the blossoms on a single branch. There are … lots. I need a thicker notebook, {spruch}! {blume}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.geburtstag:
+  seiten:
+    - "Happy birthday, {spieler}! How does it feel to be a year older? Different? The same? I need to know, {spruch}! {geschenk}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.fest.laternenfest:
+  seiten:
+    - "Lantern Festival! I took a close look at how the lanterns are made. Paper, wire and lots of patience, {spruch}! {stern}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.fest.geschenketag:
+  seiten:
+    - "Happy Gift Day! I made a list of who in {meine_stadt} wishes for what. Purely scientific, of course, {spruch}! {geschenk}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.gruss.fest.neujahr:
+  seiten:
+    - "A new year! I've already written down what I want to find out this year. The list is very long, {spruch}! {stern}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.geburtstag:
+  seiten:
+    - "{spieler}! Today's my birthday! I did the math: I've already asked very, very many questions. And there are more all the time, {spruch}!"
+    - "If you give me something today, I'll examine it extra thoroughly. That's the highest praise from me! {geschenk}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.fragen:
+  seiten:
+    - text: "What's new, {spieler}? Tell me! I'm listening very closely."
+      auswahl:
+        - text: "Let's chat!"
+          weiter: [bewohner.neugierig.plaudern.1, bewohner.neugierig.plaudern.2, bewohner.neugierig.plaudern.3,
+                   bewohner.neugierig.plaudern.4, bewohner.neugierig.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "Bye!"
+          weiter: bewohner.neugierig.tschuess
+
+bewohner.neugierig.fragen.noch:
+  seiten:
+    - text: "Anything else? I still have at least eleven questions left."
+      auswahl:
+        - text: "Chat a little more"
+          weiter: [bewohner.neugierig.plaudern.1, bewohner.neugierig.plaudern.2, bewohner.neugierig.plaudern.3,
+                   bewohner.neugierig.plaudern.4, bewohner.neugierig.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "See you soon!"
+          weiter: bewohner.neugierig.tschuess
+
+bewohner.neugierig.plaudern.1:
+  seiten:
+    - "I asked {nachbar} why you close your eyes when you yawn. The answer was a yawn."
+    - "And now I have to yawn too. Yawning is contagious! I'm writing that down, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.2:
+  seiten:
+    - "Fossils are puzzles made of stone. You only find a few bones and have to imagine the rest. Like a jigsaw with missing pieces! {stempel}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.3:
+  seiten:
+    - "You know what I found on the bank? An old boot! Who does it belong to? Where's the other one? I have to investigate, {spruch}!"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.4:
+  seiten:
+    - "I'm drawing a map of {meine_stadt}. With every tree, every stone and every flowerbed. I'm at tree number seven. {blatt}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.5:
+  seiten:
+    - "I don't get jewelry. It sparkles, and then what? A telescope, on the other hand! With it you can see things that used to be much too far away!"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.keins:
+  seiten:
+    - "A gift? Where? I don't see anything. Is it invisible? Exciting! … Oh. Hold it in your hand when you talk to me."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.schon:
+  seiten:
+    - "Another one? I'm not even done examining the first one! Bring it to me tomorrow, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.toll:
+  seiten:
+    - "Amazing! I have to examine this right away. From above, from below, from the side! Thank you, {spieler}! {herz}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.gut:
+  seiten:
+    - "Oh, interesting! This gets its own page in my notebook. Thank you, {spruch}! {stempel}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.naja:
+  seiten:
+    - "Hm. Thanks. That is … a thing. I can't think of a question about it yet. But one is sure to come."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.geschenk.baeh:
+  seiten:
+    - "Oh. What do you do with it? … Nothing? It's just pretty? Hm. But thank you for thinking of me."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch:
+  seiten:
+    - text: "I wish for {wunsch}! For my research. Very important! You'll get {belohnung} {eichel} for it."
+      auswahl:
+        - text: "I'll do it!"
+          weiter: bewohner.neugierig.wunsch.ja
+        - text: "We'll see."
+          weiter: bewohner.neugierig.wunsch.vielleicht
+
+bewohner.neugierig.wunsch.ja:
+  seiten:
+    - "Great! I'll get my magnifying glass ready. And my notebook. And my pencil, {spruch}!"
+  danach: bewohner.neugierig.tschuess
+
+bewohner.neugierig.wunsch.vielleicht:
+  seiten:
+    - "We'll see? How long? An hour? A day? … Never mind, I'll wait. Patience is part of research too, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch.offen:
+  seiten:
+    - "Well? Did you find {wunsch}? Where did you look? For how long? Tell me everything!"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch.keiner:
+  seiten:
+    - "Today I don't need anything. First I have to write down everything I found out yesterday, {spruch}. {stempel}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch.erledigt:
+  seiten:
+    - "You already granted me a wish today! I'm still in the middle of examining it, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.wunsch.fertig:
+  seiten:
+    - text: "Is that {wunsch}? Really? Let me see! … Yes! Exactly how I imagined it!"
+      aktion: bewohner:wunsch-abgeben
+    - "Here, {belohnung} {eichel}! And you get an entry in my notebook. With an exclamation mark, {spruch}! {herz}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.freunde:
+  seiten:
+    - text: "{spieler}, I counted it all up: chats, gifts, adventures. Result: we're {freundschaft}! {herzen}"
+      aktion: bewohner:dankeschoen
+    - "This is for you. So you can discover something new too, {spruch}! {geschenk}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.tschuess:
+  seiten:
+    - "Bye, {spieler}! If you think of a good question on the way, bring it along, {spruch}!"
+
+bewohner.neugierig.schlaf:
+  seiten:
+    - "Zzz … why … how … what for … zzz …"
+
+bewohner.neugierig.schlaf.2:
+  seiten:
+    - "Hm? Who … what … what time is it … I'll write it down tomorrow … zzz …"
+
+bewohner.neugierig.schlaf.3:
+  seiten:
+    - "Zzz … see page fourteen … zzz … footnote three … zzz …"
+
+# ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
+
+bewohner.neugierig.erinnerung.geschenk:
+  seiten:
+    - "I examined {erinnerung} from the other day very closely. Three pages in my notebook! Thanks again, {spieler}! {stempel}"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.erinnerung.wunsch:
+  seiten:
+    - "Ever since you brought me {erinnerung}, I've come up with twelve new questions about it. Isn't that great, {spruch}?"
+  danach: bewohner.neugierig.fragen
+
+bewohner.neugierig.spruch.frage:
+  seiten:
+    - "Hey, {spieler}, I have a theory: a new catchphrase makes you want to discover new things. I want to test it!"
+    - text: "Which word should I test?"
+      auswahl:
+        - text: "“{vorschlag_eins}”"
+          aktion: bewohner:spruch eins
+        - text: "“{vorschlag_zwei}”"
+          aktion: bewohner:spruch zwei
+        - text: "“{vorschlag_drei}”"
+          aktion: bewohner:spruch drei
+        - text: "Keep yours!"
+          weiter: bewohner.neugierig.spruch.behalten
+
+bewohner.neugierig.spruch.neu:
+  seiten:
+    - "“{spruch}”! Very good. I'm testing it in every sentence from now on. Results to follow, {spruch}! {stempel}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.spruch.behalten:
+  seiten:
+    - "Okay, experiment canceled. “{spruch}” has proven itself. I'll note that down."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.umzug.frage:
+  seiten:
+    - "{spieler}, I've explored almost everything here. Every stone, every beetle, every puddle. My notebook is full."
+    - "I wonder what else there is to discover elsewhere. I'd like to move on. But only if you're okay with it."
+    - text: "What do you say?"
+      auswahl:
+        - text: "Please stay here!"
+          aktion: bewohner:bleiben
+        - text: "Go exploring!"
+          aktion: bewohner:umziehen
+        - text: "I need to think."
+          aktion: bewohner:nachdenken
+
+bewohner.neugierig.umzug.bleiben:
+  seiten:
+    - "You're right! I'm sure I've missed something. Under the third stone on the bank, for example. I'm staying, {spruch}! {herz}"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.umzug.gehen:
+  seiten:
+    - "Thanks, {spieler}! Tomorrow I'll pack my notebooks. All seventeen of them."
+    - "I'll write to tell you what I discover in my new home. And {meine_stadt} gets a whole chapter, {spruch}. {stern}"
+
+bewohner.neugierig.umzug.spaeter:
+  seiten:
+    - "Sure, think it over. Good decisions need good reasons. That's science, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.umzug.packen:
+  seiten:
+    - "I'm packing right now. What goes in which box? By color? By size? Alphabetically? This is harder than I thought!"
+    - "Tomorrow's the day. Thanks for everything, {spieler}. I'll definitely write to you, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+# ---- House visit (invitation card in hand; placeholders {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.neugierig.besuch.ja:
+  seiten:
+    - "An invitation? Exciting! I've always wanted to know what your place looks like. You go ahead, {spruch}!"
+
+bewohner.neugierig.besuch.nein:
+  seiten:
+    - "Oh, I'd be dying to see it! But we don't know each other well enough for that yet. Soon, okay?"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.besuch.spaeter:
+  seiten:
+    - "Not today, I still have to look something up. Ask me again tomorrow, {spruch}!"
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.besuch.urteil.toll:
+  seiten:
+    - "Fascinating! I examined everything closely: your house is wonderful. {pfoten} out of five paws! {pfote}"
+    - "The most exciting thing was {haus_lob}. My only note: {haus_tipp}"
+
+bewohner.neugierig.besuch.urteil.gut:
+  seiten:
+    - "Interesting, interesting! I award {pfoten} out of five paws, {spruch}. {pfote}"
+    - "I examined {haus_lob} closely. My observation: {haus_tipp}"
+
+bewohner.neugierig.besuch.urteil.wenig:
+  seiten:
+    - "Hmm, my investigation shows: quite a few things are still missing here. {pfoten} out of five paws. {pfote}"
+    - "I found {haus_lob} interesting. And according to my notes: {haus_tipp}"

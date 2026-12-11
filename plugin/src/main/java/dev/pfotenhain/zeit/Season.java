@@ -1,14 +1,15 @@
 package dev.pfotenhain.zeit;
 
+import dev.pfotenhain.sprache.T;
 import java.time.LocalDate;
 import java.time.Month;
 
 /** Jahreszeiten nach echtem Datum (meteorologisch), wahlweise für die Südhalbkugel gespiegelt. */
 public enum Season {
-    FRUEHLING("Frühling", "stadt_fruehling"),
-    SOMMER("Sommer", "stadt_sommer"),
-    HERBST("Herbst", "stadt_herbst"),
-    WINTER("Winter", "stadt_winter");
+    FRUEHLING(T.k("Frühling"), "stadt_fruehling"),
+    SOMMER(T.k("Sommer"), "stadt_sommer"),
+    HERBST(T.k("Herbst"), "stadt_herbst"),
+    WINTER(T.k("Winter"), "stadt_winter");
 
     private final String displayName;
     private final String biome;
@@ -19,7 +20,7 @@ public enum Season {
     }
 
     public String displayName() {
-        return displayName;
+        return T.t(displayName);
     }
 
     public static Season of(LocalDate date, boolean southernHemisphere) {

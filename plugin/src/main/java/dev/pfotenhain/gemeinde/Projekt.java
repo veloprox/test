@@ -1,5 +1,6 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.item.Genus;
 import dev.pfotenhain.stadt.Bauplan;
 
@@ -19,11 +20,11 @@ public record Projekt(String id, String name, Genus genus, long preis, Platz pla
     /** Wo ein Bauwerk stehen darf. */
     public enum Platz {
         /** Auf Wiese, Platz oder Strand, eben und frei. */
-        LAND("land", "auf ebenem Boden"),
+        LAND("land", T.k("auf ebenem Boden")),
         /** Nur am Strand (Sand am Meer). */
-        STRAND("strand", "am Strand"),
+        STRAND("strand", T.k("am Strand")),
         /** Über den Fluss: beide Enden an Land, dazwischen Wasser. */
-        BRUECKE("bruecke", "über dem Fluss");
+        BRUECKE("bruecke", T.k("über dem Fluss"));
 
         private final String id;
         private final String anzeige;
@@ -38,7 +39,7 @@ public record Projekt(String id, String name, Genus genus, long preis, Platz pla
         }
 
         public String anzeige() {
-            return anzeige;
+            return T.t(anzeige);
         }
 
         public static Optional<Platz> von(String s) {
@@ -53,12 +54,12 @@ public record Projekt(String id, String name, Genus genus, long preis, Platz pla
 
     /** "eine Parkbank" */
     public String mitArtikel() {
-        return genus.ein() + " " + name;
+        return genus.ein(name);
     }
 
     /** "die Parkbank" */
     public String bestimmt() {
-        return genus.der() + " " + name;
+        return genus.der(name);
     }
 
     /** Wo man klickt, als Stelle im ungedrehten Plan: Mitte oder Mitte des vorderen Endes. */

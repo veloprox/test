@@ -1,5 +1,6 @@
 package dev.pfotenhain.haus;
 
+import dev.pfotenhain.sprache.T;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -29,12 +30,12 @@ public final class Raumplan {
     public static final Box BEREICH = new Box(-16, -7, -16, 16, 12, 8);
 
     public enum Raum {
-        HAUPT("haupt", "großes Zimmer", "im großen Zimmer", "das große Zimmer"),
-        OBEN("oben", "Dachboden", "auf dem Dachboden", "der Dachboden"),
-        HINTEN("hinten", "Hinterzimmer", "im Hinterzimmer", "das Hinterzimmer"),
-        LINKS("links", "Westzimmer", "im Westzimmer", "das Westzimmer"),
-        RECHTS("rechts", "Ostzimmer", "im Ostzimmer", "das Ostzimmer"),
-        KELLER("keller", "Keller", "im Keller", "der Keller");
+        HAUPT("haupt", T.k("großes Zimmer"), T.k("im großen Zimmer"), T.k("das große Zimmer")),
+        OBEN("oben", T.k("Dachboden"), T.k("auf dem Dachboden"), T.k("der Dachboden")),
+        HINTEN("hinten", T.k("Hinterzimmer"), T.k("im Hinterzimmer"), T.k("das Hinterzimmer")),
+        LINKS("links", T.k("Westzimmer"), T.k("im Westzimmer"), T.k("das Westzimmer")),
+        RECHTS("rechts", T.k("Ostzimmer"), T.k("im Ostzimmer"), T.k("das Ostzimmer")),
+        KELLER("keller", T.k("Keller"), T.k("im Keller"), T.k("der Keller"));
 
         private final String id;
         private final String anzeigename;
@@ -50,7 +51,7 @@ public final class Raumplan {
 
         /** "das große Zimmer", "der Keller" … (Nominativ) */
         public String mitArtikel() {
-            return mitArtikel;
+            return T.t(mitArtikel);
         }
 
         public String id() {
@@ -58,12 +59,12 @@ public final class Raumplan {
         }
 
         public String anzeigename() {
-            return anzeigename;
+            return T.t(anzeigename);
         }
 
         /** "im großen Zimmer", "auf dem Dachboden" … */
         public String wo() {
-            return wo;
+            return T.t(wo);
         }
 
         public static Optional<Raum> von(String id) {

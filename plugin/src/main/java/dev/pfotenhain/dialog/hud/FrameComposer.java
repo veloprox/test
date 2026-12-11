@@ -1,5 +1,6 @@
 package dev.pfotenhain.dialog.hud;
 
+import dev.pfotenhain.sprache.T;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -116,7 +117,7 @@ public final class FrameComposer {
             }
         }
         if (rest != 0) {
-            throw new IllegalStateException("Abstand nicht darstellbar: " + d);
+            throw new IllegalStateException(T.t("Abstand nicht darstellbar: {0}", d));
         }
         emit(L.hudFont, sb.toString(), "#ffffff", d);
     }

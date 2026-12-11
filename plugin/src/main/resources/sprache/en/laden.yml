@@ -1,0 +1,21 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English shop titles
+#  After changes: /paw reload
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for laden.yml, used when config.yml says sprache: "en".
+# Only names and texts live here. Everything else (what the shops sell)
+# stays in laden.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+#   titel  the title of the shop window
+
+laeden:
+  kiko:
+    titel: "Kiko's Shop"
+  juniper:
+    titel: "Juniper's Garden Shop"
+  wilma:
+    titel: "Wilma's Apiary"
+  sasha:
+    titel: "Sasha's Studio"

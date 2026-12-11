@@ -1,0 +1,238 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Pfotenhain – English names of items
+#  After changes: /paw reload
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The English texts for items.yml, used when config.yml says sprache: "en".
+# Only names and texts live here. Everything else (groups, prices, stack sizes)
+# stays in items.yml in the main folder, and the keys here must match the keys there.
+# Anything missing here is shown in German.
+#
+#   name   the item name (capitalized; mid-sentence it is written in lowercase, so use
+#          "Pair of round glasses" rather than "Round glasses": the plugin puts "a" in front)
+#   text   the description below the name
+
+fossilien:
+  ammonit:
+    name: "Ammonite"
+    text: "An ammonite! A sea creature with a spiral shell. It swam around here long before there were any meadows."
+  trilobit:
+    name: "Trilobite"
+    text: "A trilobite! It crawled across the seafloor 500 million years ago. It had more legs than I have socks."
+  bernstein:
+    name: "Amber"
+    text: "Amber! Fossilized tree resin. And there's a tiny beetle stuck inside … I'd rather not look too closely."
+  haizahn:
+    name: "Shark tooth"
+    text: "A shark tooth! Sharks lose teeth all the time and simply grow new ones. I'd like that too."
+  saurierspur:
+    name: "Dinosaur track"
+    text: "A dinosaur track! A very, very long time ago, a dinosaur stomped along right here. Very big shoes, I'd guess."
+  farnabdruck:
+    name: "Fern imprint"
+    text: "A fern imprint! There were ferns back when dinosaurs roamed the forests. They've hardly changed since. Very steady."
+  seeigel:
+    name: "Fossil sea urchin"
+    text: "A fossil sea urchin! Some call it a thunderstone. It has nothing to do with thunder, though."
+  saebelzahn:
+    name: "Saber-tooth skull"
+    text: "A saber-tooth skull! A big cat with very long fangs. Good thing it only lives in the museum now."
+  mammutzahn:
+    name: "Mammoth tooth"
+    text: "A mammoth tooth! Mammoths were the shaggy giants of the Ice Age. This tooth must have chewed through a lot of meadows."
+  urvogelfeder:
+    name: "Archaeopteryx feather"
+    text: "An archaeopteryx feather! Half dinosaur, half bird. You can really see the adventure in it."
+
+kram:
+  fossil_unbestimmt:
+    name: "Unidentified fossil"
+    text: "What could this be? Dr. Tamsin at the museum is sure to know."
+  stiefel:
+    name: "Old boot"
+    text: "I wonder where the other one is."
+  dose:
+    name: "Empty can"
+    text: "This really belongs in the trash."
+  seetang:
+    name: "Seaweed"
+    text: "Smells like the sea."
+  einladungskarte:
+    name: "Invitation card"
+    text: "Hold it in your hand and talk to good friends from the neighborhood. Then you'll have visitors at home!"
+  riesenkuerbis_samen:
+    name: "Giant pumpkin seed"
+    text: "From Wilma. Sow it on an open patch of meadow in your town (3 × 3 blocks, with four blocks of space above)."
+
+werkzeug:
+  netz:
+    name: "Bug net"
+    text: "For catching insects: aim and click. Don't run, or they'll fly away!"
+  bauschild:
+    name: "Project sign"
+    text: "From Bruno. Use it to mark out a building site in your town."
+  giesskanne:
+    name: "Watering can"
+    text: "From Wilma. Water the giant pumpkin once a day, ideally every day. Works on friends' pumpkins too."
+
+essen:
+  wiesenhonig:
+    name: "Meadow honey"
+    text: "Golden and mild, a little bit of every flower."
+  loewenzahnhonig:
+    name: "Dandelion honey"
+    text: "Bright yellow and creamy. Tastes like sunshine."
+  kirschbluetenhonig:
+    name: "Cherry blossom honey"
+    text: "Light, delicate and a little pink. Only in spring."
+  fliederhonig:
+    name: "Lilac honey"
+    text: "From purple and blue blossoms. Smells sweetly of lilac."
+  rosenhonig:
+    name: "Rose honey"
+    text: "Shimmers reddish and is as sweet as a summer garden."
+  waldhonig:
+    name: "Forest honey"
+    text: "Dark and strong, from the shade of the trees."
+
+kurios:
+  papierkrone:
+    name: "Almost-real crown"
+    text: "Made of gold paper and lots of self-confidence. Suits everyone."
+  schokotaler:
+    name: "Almost-real gold coin"
+    text: "Chocolate inside, almost gold outside. Melts in the sun."
+  drachenei:
+    name: "Almost-real dragon egg"
+    text: "A painted pebble. Nothing has hatched so far."
+  glasperle:
+    name: "Almost-real pearl"
+    text: "A glass marble. Rolls very elegantly."
+  meteorit:
+    name: "Almost-real meteorite"
+    text: "Looks like a potato. It is one, too. A well-traveled one."
+  ungeheuerfoto:
+    name: "Almost-real monster photo"
+    text: "Blurry, but definitely a sea monster! Or a branch."
+  flaschenpost:
+    name: "Almost-real message in a bottle"
+    text: "Inside is a note: “Greetings from far away! Zara”"
+  zauberstab:
+    name: "Almost-real magic wand"
+    text: "A twig with glitter. Conjures up a smile, nothing more."
+
+getraenke:
+  espresso:
+    name: "Espresso"
+    text: "Small, strong and drunk quickly. Elio never has one: “I wouldn't want to rush.”"
+  lindenbluetentee:
+    name: "Linden blossom tea"
+    text: "Made from the blossoms of the old linden tree. Opens the heart and makes conversations long."
+  honigmilch:
+    name: "Honey milk"
+    text: "Warm milk with honey from Wilma's apiary. The sweet scent attracts insects."
+  geduldstee:
+    name: "Patience tea"
+    text: "Elio's house blend. Whoever drinks it sits more calmly by the water, and the fish can tell."
+  kirschbluetenlimo:
+    name: "Cherry blossom soda"
+    text: "Pink, fizzy and a little silly. After one glass you hop around like a young bunny."
+  pfirsicheistee:
+    name: "Peach iced tea"
+    text: "Cold and sweet, with ice cubes. Opens your eyes to everything that sparkles in the sand."
+  kuerbis_chai:
+    name: "Pumpkin chai"
+    text: "Pumpkin, cinnamon and a hint of clove. With this scent in the air, Kiko just can't be stingy."
+  kakao:
+    name: "Cocoa with cream"
+    text: "Topped with cream as tall as a snowman. Brightens the long winter evenings."
+
+accessoires:
+  strohhut:
+    name: "Straw hat"
+    text: "Wide brim, pink ribbon and a flower. Smells like a summer meadow."
+  bommelmuetze:
+    name: "Bobble hat"
+    text: "Knitted by Sasha. The bobble bounces with every step."
+  zylinder:
+    name: "Top hat"
+    text: "Tall, black and very festive. No rabbit lives inside."
+  barett:
+    name: "Beret"
+    text: "Worn at an angle, like Sasha's. Makes you creative right away, says Sasha."
+  regenhut:
+    name: "Rain hat"
+    text: "Yellow oilskin, long at the back. Let the rain come."
+  kapitaensmuetze:
+    name: "Skipper cap"
+    text: "With a golden badge. For commanding any rowboat."
+  blumenkranz:
+    name: "Flower crown"
+    text: "Colorful blossoms for your hair. They never wilt, Sasha promises."
+  rundbrille:
+    name: "Pair of round glasses"
+    text: "Round brass-rimmed lenses. You won't see any better, but you'll look smarter."
+  herzbrille:
+    name: "Pair of heart glasses"
+    text: "Pink heart-shaped lenses. Everything looks a little nicer through them."
+  katzenohren:
+    name: "Cat ear headband"
+    text: "A headband with gray pointy ears. Purring not included."
+  fuchsohren:
+    name: "Fox ear headband"
+    text: "Big fox ears with dark tips. They hear everything, almost."
+  hasenohren:
+    name: "Bunny ear headband"
+    text: "Long bunny ears. One always flops over, all on its own."
+
+gui:
+  eichelbeutel:
+    name: "Wallet"
+  gretas_feder:
+    name: "Greta's feather"
+  cafe_tafel:
+    name: "Menu"
+  stempelkarte:
+    name: "Stamp card"
+  knopf_ok:
+    name: "Confirm"
+  knopf_nein:
+    name: "Cancel"
+  unbekannt:
+    name: "Unknown"
+  pfeil_links:
+    name: "Back"
+  pfeil_rechts:
+    name: "Next"
+  haus:
+    name: "Home"
+  dorf:
+    name: "To Pfotenhain"
+  fahrkarte:
+    name: "Ticket"
+  lindengasse:
+    name: "Linden Lane"
+  grabstelle:
+    name: "Dig spot"
+  brief:
+    name: "Letter"
+  brief_geschenk:
+    name: "Letter with a gift"
+  bauplan:
+    name: "Build projects"
+  charta:
+    name: "Town charter"
+  stadtbericht:
+    name: "Town report"
+  bauwerke:
+    name: "Structures"
+  katalog:
+    name: "Furniture catalog"
+  staffelei:
+    name: "Portrait"
+  muster:
+    name: "Pattern"
+  musterbuch:
+    name: "Pattern book"
+  melden:
+    name: "Report"

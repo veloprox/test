@@ -1,5 +1,6 @@
 package dev.pfotenhain.insel;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.natur.Kreatur;
 
 import java.util.ArrayList;
@@ -47,12 +48,12 @@ public final class Inselplan {
     private static final Map<Integer, Inselplan> PLAENE = new ConcurrentHashMap<>();
 
     private static final String[] NAMEN = {
-            "Federleicht", "Sonnenkranz", "Muschelring", "Wolkenwiege", "Palmenkrone", "Brisenbucht",
-            "Himmelsnest", "Kokosklecks", "Lagunenlicht", "Möwenmulde", "Sternfruchtring", "Türkisauge",
-            "Windspiel", "Blütenboje", "Korallenkuss", "Sonnensegel", "Seidenwolke", "Mangoschimmer",
-            "Perlmuttring", "Abendbrise", "Lichtfang", "Regenbogenrand", "Schwebeglück", "Wellenwiege",
-            "Federwolke", "Zuckerwatte", "Morgenrot", "Ballonhafen", "Pustewind", "Himmelsbad",
-            "Schäfchenhain", "Gänsefeder"};
+            T.k("Federleicht"), T.k("Sonnenkranz"), T.k("Muschelring"), T.k("Wolkenwiege"), T.k("Palmenkrone"), T.k("Brisenbucht"),
+            T.k("Himmelsnest"), T.k("Kokosklecks"), T.k("Lagunenlicht"), T.k("Möwenmulde"), T.k("Sternfruchtring"), T.k("Türkisauge"),
+            T.k("Windspiel"), T.k("Blütenboje"), T.k("Korallenkuss"), T.k("Sonnensegel"), T.k("Seidenwolke"), T.k("Mangoschimmer"),
+            T.k("Perlmuttring"), T.k("Abendbrise"), T.k("Lichtfang"), T.k("Regenbogenrand"), T.k("Schwebeglück"), T.k("Wellenwiege"),
+            T.k("Federwolke"), T.k("Zuckerwatte"), T.k("Morgenrot"), T.k("Ballonhafen"), T.k("Pustewind"), T.k("Himmelsbad"),
+            T.k("Schäfchenhain"), T.k("Gänsefeder")};
 
     // ---- Blöcke ---------------------------------------------------------------------------------
     static final String GRAS = "minecraft:grass_block";
@@ -167,7 +168,7 @@ public final class Inselplan {
     }
 
     public static Inselplan von(int platz) {
-        if (platz < 0 || platz >= PLAETZE) throw new IllegalArgumentException("Platz " + platz);
+        if (platz < 0 || platz >= PLAETZE) throw new IllegalArgumentException(T.t("Platz {0}", platz));
         return PLAENE.computeIfAbsent(platz, Inselplan::new);
     }
 
@@ -281,7 +282,7 @@ public final class Inselplan {
     }
 
     public String name() {
-        return name;
+        return T.t(name);
     }
 
     public int mitteX() {

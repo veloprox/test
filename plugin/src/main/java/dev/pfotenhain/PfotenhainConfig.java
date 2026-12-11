@@ -1,5 +1,6 @@
 package dev.pfotenhain;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 
@@ -68,7 +69,7 @@ public record PfotenhainConfig(
         try {
             zone = ZoneId.of(c.getString("zeit.zeitzone", "Europe/Berlin"));
         } catch (DateTimeException e) {
-            log.warning("Unbekannte Zeitzone in config.yml, nutze Europe/Berlin: " + e.getMessage());
+            log.warning(T.t("Unbekannte Zeitzone in config.yml, nutze Europe/Berlin: {0}", e.getMessage()));
             zone = ZoneId.of("Europe/Berlin");
         }
         ConfigurationSection p = c.getConfigurationSection("ressourcenpaket");
@@ -84,7 +85,7 @@ public record PfotenhainConfig(
             box = new int[]{Math.min(area.get(0), area.get(2)), Math.min(area.get(1), area.get(3)),
                     Math.max(area.get(0), area.get(2)), Math.max(area.get(1), area.get(3))};
         } else if (!area.isEmpty()) {
-            log.warning("jahreszeiten.bereich braucht vier Zahlen [minX, minZ, maxX, maxZ]");
+            log.warning(T.t("jahreszeiten.bereich braucht vier Zahlen [minX, minZ, maxX, maxZ]"));
         }
         Seasons seasons = new Seasons(c.getString("jahreszeiten.welt", "world"), box,
                 Math.max(1, c.getInt("jahreszeiten.chunks-pro-tick", 2)));

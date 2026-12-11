@@ -1,0 +1,336 @@
+# Chic neighbors (Viola, Odette, Fabrice, Sapphire, Velvet): elegant, a little vain, love
+# sparkle and style, but mean well. Placeholders and actions as described in gemuetlich.yml.
+
+bewohner.schick.kennenlernen:
+  seiten:
+    - "Oh! You must be {spieler}. Enchanté! I'm {npc}. Yes, THE {npc}. I've just moved in, {spruch}."
+    - "My little house is still a bit plain. But don't worry: I have enough taste for two."
+    - "I love everything that sparkles. Gemstones, flowers, good music. And myself in the mirror, of course. {stern}"
+    - "You're welcome to visit me. Knock first. And wipe your paws, {spruch}."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss:
+  seiten:
+    - "Ah, {spieler}! You look … interesting today. That's a compliment, {spruch}!"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.2:
+  seiten:
+    - "My hairdo took three hours today. Can you tell? Of course you can tell."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.3:
+  seiten:
+    - "{meine_stadt} really has potential. With a few more flowers and a little more sparkle, it would be perfect, {spruch}."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.morgen:
+  seiten:
+    - "Good morning. Please don't look too closely, I'm not quite … presentable yet."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.abend:
+  seiten:
+    - "{gruss}, {spieler}. Evening is the most elegant time of day. The light flatters everyone. Especially me."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.nacht:
+  seiten:
+    - "Still out so late? Me too. One strolls more stylishly under the stars, {spruch}. {mond}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.regen:
+  seiten:
+    - "Rain! My hair! My outfit! If only I had a silk umbrella … {regen}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.schnee:
+  seiten:
+    - "Snow suits me splendidly. White is such a forgiving color, {spruch}. {schnee}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.sommer:
+  seiten:
+    - "In summer I only wear light fabrics. And big sunglasses. Style knows no heat. {sonne}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.winter:
+  seiten:
+    - "A fluffy scarf, a warm cocoa and a seat by the window. That's how you survive winter in style."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.kirschbluete:
+  seiten:
+    - "Cherry blossoms! Finally nature is as elegant as I am. Well. Almost, {spruch}. {blume}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.geburtstag:
+  seiten:
+    - "Joyeux anniversaire, {spieler}! A birthday is like a good hat: you have to wear it with poise, {spruch}. {stern}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.fest.laternenfest:
+  seiten:
+    - "My lantern matches my scarf. And the scarf matches the moon. One has standards, {spruch}. {mond}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.fest.geschenketag:
+  seiten:
+    - "Happy Gift Day, {spieler}! I only wrap gifts in gold. Silver is so … last year, {spruch}. {geschenk}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.gruss.fest.neujahr:
+  seiten:
+    - "Bonne année! Or nearly. I have three outfits today: one for before midnight, one for after and one just in case, {spruch}."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.geburtstag:
+  seiten:
+    - "Ah, {spieler}! I'm sure you already know: today is my birthday. All of {meine_stadt} is talking about it. Well, I'm talking about it, {spruch}."
+    - "A little gift today would be très charmant. I'll be twice as happy today, promise. With style, of course. {geschenk}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.fragen:
+  seiten:
+    - text: "Well, {spieler}? What can I do for you?"
+      auswahl:
+        - text: "Let's chat!"
+          weiter: [bewohner.schick.plaudern.1, bewohner.schick.plaudern.2, bewohner.schick.plaudern.3,
+                   bewohner.schick.plaudern.4, bewohner.schick.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "Bye!"
+          weiter: bewohner.schick.tschuess
+
+bewohner.schick.fragen.noch:
+  seiten:
+    - text: "Anything else? My time is precious. But for you, I'll make time."
+      auswahl:
+        - text: "Chat a little more"
+          weiter: [bewohner.schick.plaudern.1, bewohner.schick.plaudern.2, bewohner.schick.plaudern.3,
+                   bewohner.schick.plaudern.4, bewohner.schick.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "See you soon!"
+          weiter: bewohner.schick.tschuess
+
+bewohner.schick.plaudern.1:
+  seiten:
+    - "Did you see what {nachbar} is wearing today? Bold. Very bold. I would never wear that."
+    - "But {nachbar} can pull that sort of thing off. I'm happy for them, truly, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.2:
+  seiten:
+    - "I collect gemstones. Amethysts are my favorites. They sparkle such a lovely purple, like an evening sky. {stern}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.3:
+  seiten:
+    - "A square full of flowers, a little music, lanterns in the evening … That's how I picture the perfect town. {note}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.4:
+  seiten:
+    - "Bugs? Ew! Those little legs! Please never bring me one. Unless it's a very pretty butterfly."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.5:
+  seiten:
+    - "You know, {spieler}, you actually have very good taste. After all, you're friends with me, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.keins:
+  seiten:
+    - "A gift? How lovely! But where is it? Hold it in your hand when you talk to me."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.schon:
+  seiten:
+    - "Another one? You're spoiling me! But one a day is more elegant. Save it for tomorrow, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.toll:
+  seiten:
+    - "Oh là là! That's exquisite! You really have style, {spieler}! I'm quite moved, {spruch}! {herz}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.gut:
+  seiten:
+    - "How thoughtful! This gets a place of honor in my display case, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.naja:
+  seiten:
+    - "Oh. How … practical. Thank you. I'm sure I'll find a place for it. Somewhere. In the back."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.geschenk.baeh:
+  seiten:
+    - "Mon Dieu! What on earth is THAT? … I accept it. Purely out of politeness, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch:
+  seiten:
+    - text: "A wish? I wish for {wunsch}. It would make my home lovelier. You'll get {belohnung} {eichel} for it."
+      auswahl:
+        - text: "Sure, I will!"
+          weiter: bewohner.schick.wunsch.ja
+        - text: "We'll see."
+          weiter: bewohner.schick.wunsch.vielleicht
+
+bewohner.schick.wunsch.ja:
+  seiten:
+    - "Wonderful! I knew I could count on you, {spruch}."
+  danach: bewohner.schick.tschuess
+
+bewohner.schick.wunsch.vielleicht:
+  seiten:
+    - "We'll see? Very well. Good things take time. But not too much time."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch.offen:
+  seiten:
+    - "Well, {spieler}? {wunsch}? I've already picked out a pretty spot for it, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch.keiner:
+  seiten:
+    - "Today I'm perfectly content. I already have everything. Above all, style, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch.erledigt:
+  seiten:
+    - "You already granted me a wish today. I wouldn't want to seem greedy."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.wunsch.fertig:
+  seiten:
+    - text: "Is that … {wunsch}? For me? Exquisite! Simply exquisite!"
+      aktion: bewohner:wunsch-abgeben
+    - "Here, {belohnung} {eichel} for you. You've earned every single one, {spruch}. {stern}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.freunde:
+  seiten:
+    - text: "{spieler}, I must confess something: we're {freundschaft} now. I don't say that to just anyone! {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Here, a little present. Chosen with style, of course, {spruch}. {geschenk}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.tschuess:
+  seiten:
+    - "Au revoir, {spieler}! And remember: keep your poise, {spruch}!"
+
+bewohner.schick.schlaf:
+  seiten:
+    - "Zzz … beauty sleep … please do not disturb … zzz …"
+
+bewohner.schick.schlaf.2:
+  seiten:
+    - "Excuse me? At this hour? Without an appointment? Come back tomorrow, {spieler}. Zzz …"
+
+# ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
+
+bewohner.schick.erinnerung.geschenk:
+  seiten:
+    - "{spieler}, I still think about {erinnerung} from the other day. A gift with style! You rarely see that, {spruch}. {stern}"
+  danach: bewohner.schick.fragen
+
+bewohner.schick.erinnerung.wunsch:
+  seiten:
+    - "I tell everyone that you brought me {erinnerung}. You're simply reliable, {spruch}."
+  danach: bewohner.schick.fragen
+
+bewohner.schick.spruch.frage:
+  seiten:
+    - "{spieler}, I've noticed something: my catchphrase isn't quite … en vogue anymore."
+    - text: "Help me pick a new one. Something with style, please."
+      auswahl:
+        - text: "“{vorschlag_eins}”"
+          aktion: bewohner:spruch eins
+        - text: "“{vorschlag_zwei}”"
+          aktion: bewohner:spruch zwei
+        - text: "“{vorschlag_drei}”"
+          aktion: bewohner:spruch drei
+        - text: "Keep yours!"
+          weiter: bewohner.schick.spruch.behalten
+
+bewohner.schick.spruch.neu:
+  seiten:
+    - "“{spruch}” … Formidable! I'm wearing it from today on. Words are like hats, you know, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.spruch.behalten:
+  seiten:
+    - "You're right. “{spruch}” is timeless. Like a string of pearls."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.umzug.frage:
+  seiten:
+    - "{spieler}, I must discuss something with you. Privately. It's … delicate."
+    - "I'm thinking of moving on. New town, new stage, new audience. But only if you agree."
+    - text: "What do you think?"
+      auswahl:
+        - text: "Please stay here!"
+          aktion: bewohner:bleiben
+        - text: "Conquer the stage!"
+          aktion: bewohner:umziehen
+        - text: "I need to think."
+          aktion: bewohner:nachdenken
+
+bewohner.schick.umzug.bleiben:
+  seiten:
+    - "You'd like me to stay? How charming! Very well. Without me, {meine_stadt} would only be half as chic anyway, {spruch}. {herz}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.umzug.gehen:
+  seiten:
+    - "Merci, {spieler}. Tomorrow I'll pack. That will take a while: my hats alone need three boxes."
+    - "I'll write to you. On gold-edged stationery, of course. Au revoir, {meine_stadt} …"
+
+bewohner.schick.umzug.spaeter:
+  seiten:
+    - "Of course. A good decision takes time. Like a good tea, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.umzug.packen:
+  seiten:
+    - "I'm packing right now. Whatever should I take? Everything! Everything is too lovely to leave behind."
+    - "Tomorrow I depart. Thank you for everything, {spieler}. It was … magnifique, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+# ---- House visit (invitation card in hand; placeholders {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.schick.besuch.ja:
+  seiten:
+    - "An invitation! How stylish. I'll just freshen up quickly and then come. Go on ahead, {spruch}."
+
+bewohner.schick.besuch.nein:
+  seiten:
+    - "How charming! But I only enter other people's homes once we know each other better. I'm sure you understand."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.besuch.spaeter:
+  seiten:
+    - "Not today, my beauty needs its sleep. Ask me again tomorrow, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.besuch.urteil.toll:
+  seiten:
+    - "Magnifique! This house has style, elegance and soul. {pfoten} out of five paws, with pleasure! {pfote}"
+    - "I particularly admired {haus_lob}. Just a hint of criticism: {haus_tipp}"
+
+bewohner.schick.besuch.urteil.gut:
+  seiten:
+    - "Very tasteful, {spruch}! That deserves {pfoten} out of five paws. {pfote}"
+    - "I found {haus_lob} especially elegant. A little advice from me: {haus_tipp}"
+
+bewohner.schick.besuch.urteil.wenig:
+  seiten:
+    - "Oh. Well now. It's a start. {pfoten} out of five paws. {pfote}"
+    - "I thought {haus_lob} was pretty. But believe me: {haus_tipp} Style simply takes time."

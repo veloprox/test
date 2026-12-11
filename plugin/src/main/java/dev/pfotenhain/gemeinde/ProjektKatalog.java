@@ -1,5 +1,6 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.item.Genus;
 import dev.pfotenhain.stadt.Bauplan;
 import org.bukkit.configuration.ConfigurationSection;
@@ -40,7 +41,7 @@ public final class ProjektKatalog {
         Map<String, Projekt> out = new LinkedHashMap<>();
         ConfigurationSection alle = y.getConfigurationSection("projekte");
         if (alle == null) {
-            probleme.add("Abschnitt \"projekte\" fehlt");
+            probleme.add(T.t("Abschnitt \"projekte\" fehlt"));
             return new ProjektKatalog(out);
         }
         for (String id : alle.getKeys(false)) {
@@ -56,46 +57,46 @@ public final class ProjektKatalog {
     }
 
     private static Projekt lesen(String id, ConfigurationSection c) {
-        if (!id.matches("[a-z][a-z0-9_]{0,23}")) throw new IllegalArgumentException("ungültige ID (a-z, 0-9, _)");
+        if (!id.matches("[a-z][a-z0-9_]{0,23}")) throw new IllegalArgumentException(T.t("ungültige ID (a-z, 0-9, _)"));
         String name = c.getString("name", "").strip();
-        if (name.isEmpty() || name.length() > 24) throw new IllegalArgumentException("name fehlt oder ist länger als 24 Zeichen");
+        if (name.isEmpty() || name.length() > 24) throw new IllegalArgumentException(T.t("name fehlt oder ist länger als 24 Zeichen"));
         long preis = c.getLong("preis", 0);
-        if (preis <= 0) throw new IllegalArgumentException("preis fehlt");
+        if (preis <= 0) throw new IllegalArgumentException(T.t("preis fehlt"));
         Projekt.Platz platz = Projekt.Platz.von(c.getString("platz"))
-                .orElseThrow(() -> new IllegalArgumentException("platz: land, strand oder bruecke"));
+                .orElseThrow(() -> new IllegalArgumentException(T.t("platz: land, strand oder bruecke")));
         int note = c.getInt("note", 1);
-        if (note < 1 || note > Stadtbericht.MAX_PFOTEN) throw new IllegalArgumentException("note: 1 bis " + Stadtbericht.MAX_PFOTEN);
+        if (note < 1 || note > Stadtbericht.MAX_PFOTEN) throw new IllegalArgumentException(T.t("note: 1 bis {0}", Stadtbericht.MAX_PFOTEN));
         String anker = c.getString("anker", platz == Projekt.Platz.BRUECKE ? "vorne" : "mitte");
-        if (!anker.equals("vorne") && !anker.equals("mitte")) throw new IllegalArgumentException("anker: mitte oder vorne");
+        if (!anker.equals("vorne") && !anker.equals("mitte")) throw new IllegalArgumentException(T.t("anker: mitte oder vorne"));
         Map<Character, String> zeichen = new HashMap<>();
         ConfigurationSection z = c.getConfigurationSection("zeichen");
-        if (z == null) throw new IllegalArgumentException("zeichen fehlen");
+        if (z == null) throw new IllegalArgumentException(T.t("zeichen fehlen"));
         for (String k : z.getKeys(false)) {
             if (k.length() != 1 || k.equals(" ") || k.equals(".")) {
-                throw new IllegalArgumentException("Zeichen \"" + k + "\" muss genau ein Buchstabe sein (in Anführungszeichen)");
+                throw new IllegalArgumentException(T.t("Zeichen \"{0}\" muss genau ein Buchstabe sein (in Anführungszeichen)", k));
             }
             String block = z.getString(k, "").strip();
-            if (!block.startsWith("minecraft:")) throw new IllegalArgumentException("Zeichen " + k + ": Block mit minecraft: angeben");
+            if (!block.startsWith("minecraft:")) throw new IllegalArgumentException(T.t("Zeichen {0}: Block mit minecraft: angeben", k));
             zeichen.put(k.charAt(0), block);
         }
         String tafel = zeichen.get(STIFTERTAFEL);
-        if (tafel != null && !tafel.contains("_sign")) throw new IllegalArgumentException("Y ist die Stiftertafel und muss ein Schild sein");
+        if (tafel != null && !tafel.contains("_sign")) throw new IllegalArgumentException(T.t("Y ist die Stiftertafel und muss ein Schild sein"));
         List<List<String>> schichten = new ArrayList<>();
         for (Object o : c.getList("schichten", List.of())) {
-            if (!(o instanceof List<?> reihen)) throw new IllegalArgumentException("schichten: Liste von Listen erwartet");
+            if (!(o instanceof List<?> reihen)) throw new IllegalArgumentException(T.t("schichten: Liste von Listen erwartet"));
             List<String> s = new ArrayList<>();
             for (Object r : reihen) s.add(String.valueOf(r));
             schichten.add(s);
         }
         if (schichten.size() < 2 || schichten.getFirst().isEmpty()) {
-            throw new IllegalArgumentException("mindestens zwei Schichten (Boden und darüber)");
+            throw new IllegalArgumentException(T.t("mindestens zwei Schichten (Boden und darüber)"));
         }
         Bauplan plan = new Bauplan(id, zeichen, schichten);
         if (plan.breite() > MAX_FLAECHE || plan.tiefe() > MAX_FLAECHE || plan.hoehe() > MAX_HOEHE) {
-            throw new IllegalArgumentException("zu groß (höchstens " + MAX_FLAECHE + " × " + MAX_FLAECHE + " × " + MAX_HOEHE + ")");
+            throw new IllegalArgumentException(T.t("zu groß (höchstens {0} × {1} × {2})", MAX_FLAECHE, MAX_FLAECHE, MAX_HOEHE));
         }
-        if (plan.finde(STIFTERTAFEL).size() > 1) throw new IllegalArgumentException("höchstens eine Stiftertafel");
-        if (platz == Projekt.Platz.BRUECKE && plan.tiefe() < 5) throw new IllegalArgumentException("Brücken brauchen mindestens 5 Reihen");
+        if (plan.finde(STIFTERTAFEL).size() > 1) throw new IllegalArgumentException(T.t("höchstens eine Stiftertafel"));
+        if (platz == Projekt.Platz.BRUECKE && plan.tiefe() < 5) throw new IllegalArgumentException(T.t("Brücken brauchen mindestens 5 Reihen"));
         String symbol = c.getString("symbol", "BRICKS").strip().toUpperCase(java.util.Locale.ROOT);
         return new Projekt(id, name, Genus.of(c.getString("genus")), preis, platz, note, symbol,
                 c.getString("text", "").strip(), plan, anker.equals("vorne"));

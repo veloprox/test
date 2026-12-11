@@ -1,5 +1,7 @@
 package dev.pfotenhain.wettbewerb;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.fest.Fest;
 import dev.pfotenhain.fest.FestService;
@@ -108,7 +110,6 @@ public final class WettbewerbService implements Listener, Runnable {
      * das Fest nach seiner Ortszeit und soll dabei nicht zu spät kommen.
      */
     public static final Duration NACHLAUF = Duration.ofHours(12);
-    private static final DateTimeFormatter TAG_MONAT = DateTimeFormatter.ofPattern("d. MMMM", Locale.GERMAN);
 
     private static final TextColor KUERBIS_FARBE = TextColor.color(0xE8862A);
     private static final TextColor NACHT_FARBE = TextColor.color(0xF0E68C);
@@ -243,7 +244,7 @@ public final class WettbewerbService implements Listener, Runnable {
 
     /** "25. Oktober": der nächste (oder heutige) Wiegetag. */
     private String wiegetag(LocalDateTime t) {
-        return fest(KUERBIS).map(f -> TAG_MONAT.format(f.beginn(kuerbisJahr(f, t)))).orElse("Wiegetag");
+        return fest(KUERBIS).map(f -> Formate.tagMonat(f.beginn(kuerbisJahr(f, t)))).orElse(T.t("Wiegetag"));
     }
 
     /** Zu welcher Glühwürmchen-Nacht gehört dieser Zeitpunkt (die laufende oder die nächste)? */
@@ -252,12 +253,12 @@ public final class WettbewerbService implements Listener, Runnable {
     }
 
     private String nachtTag(LocalDateTime t) {
-        return fest(NACHT).map(f -> TAG_MONAT.format(f.beginn(nachtJahrBei(f, t)))).orElse("Sommer");
+        return fest(NACHT).map(f -> Formate.tagMonat(f.beginn(nachtJahrBei(f, t)))).orElse(T.t("Sommer"));
     }
 
     /** "1. September": ab dann gibt es Samen für das nächste (oder laufende) Kürbiswiegen. */
     private String samenAb(LocalDateTime t) {
-        return fest(KUERBIS).map(f -> TAG_MONAT.format(saisonStart(f, kuerbisJahr(f, t)))).orElse("Herbst");
+        return fest(KUERBIS).map(f -> Formate.tagMonat(saisonStart(f, kuerbisJahr(f, t)))).orElse(T.t("Herbst"));
     }
 
     /** Platzhalter für alle Dialoge: {wiegetag}, {samen_ab}, {nacht_tag}, {nacht_gesamt}. */
@@ -281,7 +282,7 @@ public final class WettbewerbService implements Listener, Runnable {
             case "samen" -> samen(p);
             case "wiegen" -> wiegen(p);
             case "stand" -> standDialog(p);
-            default -> log.warning("Dialog-Aktion wettbewerb: unbekannt: " + arg);
+            default -> log.warning(T.t("Dialog-Aktion wettbewerb: unbekannt: {0}", arg));
         }
     }
 
@@ -344,7 +345,7 @@ public final class WettbewerbService implements Listener, Runnable {
         dirty = true;
         geben(p, new ItemStack(Material.PUMPKIN_PIE, Riesenkuerbis.kuchen(k.kg)));
         ergebnisVars(p, k);
-        if (jahr != PROBE) tagebuch.erlebt(p, Erlebnis.WETTBEWERB, "Beim Kürbiswiegen: " + Riesenkuerbis.kg(k.kg) + "!");
+        if (jahr != PROBE) tagebuch.erlebt(p, Erlebnis.WETTBEWERB, T.t("Beim Kürbiswiegen: {0}!", Riesenkuerbis.kg(k.kg)));
         dialogs.redirect(p, k.kg < 50 ? "wilma.kuerbis.gewogen.klein"
                 : k.kg >= 400 ? "wilma.kuerbis.gewogen.riesig" : "wilma.kuerbis.gewogen");
     }
@@ -406,7 +407,7 @@ public final class WettbewerbService implements Listener, Runnable {
             if (items.is(hand, SAMEN)) {
                 e.setCancelled(true);
                 if (e.getBlockFace() == BlockFace.UP) pflanzen(p, b);
-                else leise(p, "Säen kannst du nur oben auf die Wiese.");
+                else leise(p, T.t("Säen kannst du nur oben auf die Wiese."));
                 return;
             }
         }
@@ -427,43 +428,42 @@ public final class WettbewerbService implements Listener, Runnable {
         Location l = boden.getLocation();
         Optional<Stadt> s = staedte.stadtBei(l);
         if (s.isEmpty() || !s.get().besitzer().equals(p.getUniqueId())) {
-            leise(p, "Den Riesenkürbis säst du in deiner eigenen Stadt.");
+            leise(p, T.t("Den Riesenkürbis säst du in deiner eigenen Stadt."));
             return;
         }
         if (staedte.imInnenraum(l)) {
-            leise(p, "Drinnen wächst kein Riesenkürbis. Ab nach draußen!");
+            leise(p, T.t("Drinnen wächst kein Riesenkürbis. Ab nach draußen!"));
             return;
         }
         Optional<Fest> f = fest(KUERBIS);
         if (f.isEmpty()) {
-            leise(p, "In diesem Jahr gibt es kein Kürbiswiegen.");
+            leise(p, T.t("In diesem Jahr gibt es kein Kürbiswiegen."));
             return;
         }
         LocalDateTime t = ortszeit(p);
         int jahr = kuerbisJahr(f.get(), t);
         boolean probe = probeSaat.contains(p.getUniqueId());
         if (!probe && !saison(f.get(), t)) {
-            leise(p, "Gesät wird ab dem " + TAG_MONAT.format(saisonStart(f.get(), jahr)) + ", gewogen am "
-                    + wiegetag(t) + ".");
+            leise(p, T.t("Gesät wird ab dem {0}, gewogen am {1}.", Formate.tagMonat(saisonStart(f.get(), jahr)), wiegetag(t)));
             return;
         }
         Kuerbis alt = kuerbisse.get(p.getUniqueId());
         if (alt != null && (probe ? aktiv(alt) : alt.jahr == jahr)) {
-            leise(p, probe ? "Erst muss dein Riesenkürbis gewogen werden, dann geht die Probe."
-                    : "Du hast dieses Jahr schon einen Riesenkürbis gesät.");
+            leise(p, probe ? T.t("Erst muss dein Riesenkürbis gewogen werden, dann geht die Probe.")
+                    : T.t("Du hast dieses Jahr schon einen Riesenkürbis gesät."));
             return;
         }
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 Block g = boden.getRelative(dx, 0, dz);
                 if (!erde(g) || !staedte.darfBauen(p, g.getLocation())) {
-                    leise(p, "Das Beet braucht 3 × 3 Blöcke Wiese oder Erde, eben und frei.");
+                    leise(p, T.t("Das Beet braucht 3 × 3 Blöcke Wiese oder Erde, eben und frei."));
                     return;
                 }
                 for (int dy = 1; dy <= Riesenkuerbis.HOEHE; dy++) {
                     Block o = boden.getRelative(dx, dy, dz);
                     if (!frei(o) || !staedte.darfBauen(p, o.getLocation())) {
-                        leise(p, "Über dem Beet braucht er Platz: 3 × 3 Blöcke, vier Blöcke hoch.");
+                        leise(p, T.t("Über dem Beet braucht er Platz: 3 × 3 Blöcke, vier Blöcke hoch."));
                         return;
                     }
                 }
@@ -490,10 +490,9 @@ public final class WettbewerbService implements Listener, Runnable {
         Location mitte = new Location(boden.getWorld(), k.x + 0.5, k.y + 0.2, k.z + 0.5);
         boden.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, mitte, 12, 0.8, 0.3, 0.8, 0);
         p.playSound(mitte, Sound.ITEM_CROP_PLANT, 1f, 0.9f);
-        p.sendMessage(Component.text("✿ Gesät! ", KUERBIS_FARBE).append(Component.text(
-                "Gieß deinen Riesenkürbis jeden Tag mit der Gießkanne. Am " + wiegetag(t)
-                        + " wird bei Wilma in der Lindengasse gewogen.", SANFT)));
-        if (!probe) tagebuch.erlebt(p, Erlebnis.WETTBEWERB, "Einen Riesenkürbis gesät. Jetzt heißt es: jeden Tag gießen!");
+        p.sendMessage(Component.text(T.t("✿ Gesät! "), KUERBIS_FARBE).append(Component.text(
+                T.t("Gieß deinen Riesenkürbis jeden Tag mit der Gießkanne. Am {0} wird bei Wilma in der Lindengasse gewogen.", wiegetag(t)), SANFT)));
+        if (!probe) tagebuch.erlebt(p, Erlebnis.WETTBEWERB, T.t("Einen Riesenkürbis gesät. Jetzt heißt es: jeden Tag gießen!"));
     }
 
     /** Wiese, Erde, Moos, Acker: Hier wächst ein Kürbis. */
@@ -509,7 +508,7 @@ public final class WettbewerbService implements Listener, Runnable {
     private void giessen(Player p, Kuerbis k) {
         LocalDate heute = spieltag.get();
         if (heute.equals(k.gegossen)) {
-            leise(p, "Er hat heute schon Wasser bekommen. Morgen wieder!");
+            leise(p, T.t("Er hat heute schon Wasser bekommen. Morgen wieder!"));
             return;
         }
         int stufeVorher = Riesenkuerbis.stufe(k.kg);
@@ -526,20 +525,20 @@ public final class WettbewerbService implements Listener, Runnable {
             w.spawnParticle(Particle.SPLASH, oben, 40, 1.0, 0.4, 1.0, 0.1);
             w.playSound(oben, Sound.ITEM_BUCKET_EMPTY, 0.7f, 1.3f);
         }
-        String wem = k.spieler.equals(p.getUniqueId()) ? "" : " (für " + k.name + ")";
-        String serie = k.serie >= 2 ? ", " + k.serie + " Tage am Stück" : "";
-        p.sendActionBar(Component.text("Gegossen" + wem + "! Jetzt etwa " + Riesenkuerbis.kg(k.kg) + serie + ".", KUERBIS_FARBE));
+        String wem = k.spieler.equals(p.getUniqueId()) ? "" : T.t(" (für {0})", k.name);
+        String serie = k.serie >= 2 ? T.t(", {0} Tage am Stück", k.serie) : "";
+        p.sendActionBar(Component.text(T.t("Gegossen{0}! Jetzt etwa {1}{2}.", wem, Riesenkuerbis.kg(k.kg), serie), KUERBIS_FARBE));
         if (Riesenkuerbis.stufe(k.kg) > stufeVorher && w != null) {
             w.playSound(new Location(w, k.x + 0.5, k.y + 1, k.z + 0.5), Sound.BLOCK_GRASS_PLACE, 1f, 0.6f);
             p.sendMessage(Component.text("✿ ", KUERBIS_FARBE).append(Component.text(
-                    "Der Riesenkürbis ist über Nacht ein ganzes Stück gewachsen!", SANFT)));
+                    T.t("Der Riesenkürbis ist über Nacht ein ganzes Stück gewachsen!"), SANFT)));
         }
     }
 
     private void zeigen(Player p, Kuerbis k) {
-        String wessen = k.spieler.equals(p.getUniqueId()) ? "Dein Riesenkürbis" : "Der Riesenkürbis von " + k.name;
-        String durst = spieltag.get().equals(k.gegossen) ? "Heute schon gegossen." : "Er hat Durst! (Gießkanne)";
-        p.sendActionBar(Component.text(wessen + ": etwa " + Riesenkuerbis.kg(k.kg) + ". " + durst, KUERBIS_FARBE));
+        String wessen = k.spieler.equals(p.getUniqueId()) ? T.t("Dein Riesenkürbis") : T.t("Der Riesenkürbis von {0}", k.name);
+        String durst = spieltag.get().equals(k.gegossen) ? T.t("Heute schon gegossen.") : T.t("Er hat Durst! (Gießkanne)");
+        p.sendActionBar(Component.text(T.t("{0}: etwa {1}. {2}", wessen, Riesenkuerbis.kg(k.kg), durst), KUERBIS_FARBE));
     }
 
     /** Setzt die Blöcke der aktuellen Stufe (nur, wo Platz ist) und merkt sie sich. */
@@ -611,7 +610,7 @@ public final class WettbewerbService implements Listener, Runnable {
         if (!geschuetzt(e.getBlock())) return;
         e.setCancelled(true);
         LocalDateTime t = ortszeit(e.getPlayer());
-        leise(e.getPlayer(), "Der Riesenkürbis wächst noch. Gewogen wird am " + wiegetag(t) + " bei Wilma.");
+        leise(e.getPlayer(), T.t("Der Riesenkürbis wächst noch. Gewogen wird am {0} bei Wilma.", wiegetag(t)));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -651,11 +650,11 @@ public final class WettbewerbService implements Listener, Runnable {
     private void freilassen(Player p) {
         int jahr = laeuft(p, NACHT);
         if (jahr < 0) {
-            leise(p, "Heb deine Glühwürmchen für die Glühwürmchen-Nacht am " + nachtTag(ortszeit(p)) + " auf!");
+            leise(p, T.t("Heb deine Glühwürmchen für die Glühwürmchen-Nacht am {0} auf!", nachtTag(ortszeit(p))));
             return;
         }
         if (ausgewertet.contains(NACHT + "-" + jahr)) {
-            leise(p, "Die Glühwürmchen-Nacht ist schon vorbei.");
+            leise(p, T.t("Die Glühwürmchen-Nacht ist schon vorbei."));
             return;
         }
         if (nachtJahr != jahr) {
@@ -687,22 +686,20 @@ public final class WettbewerbService implements Listener, Runnable {
                     von.getZ() + (zielZ - von.getZ()) * f, Math.min(4, n + 1), 0.25, 0.25, 0.25, 0);
         }
         w.playSound(von, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.5f);
-        p.sendActionBar(Component.text((n == 1 ? "Ein Glühwürmchen fliegt" : n + " Glühwürmchen fliegen")
-                + " in die alte Linde. Zusammen schon " + nachtGesamt + "!", NACHT_FARBE));
+        p.sendActionBar(Component.text(T.t("{0} in die alte Linde. Zusammen schon {1}!", (n == 1 ? T.t("Ein Glühwürmchen fliegt") : T.t("{0} Glühwürmchen fliegen", n)), nachtGesamt), NACHT_FARBE));
         if (erstes && jahr != PROBE) {
-            tagebuch.erlebt(p, Erlebnis.WETTBEWERB, "Bei der Glühwürmchen-Nacht Glühwürmchen an der alten Linde freigelassen.");
+            tagebuch.erlebt(p, Erlebnis.WETTBEWERB, T.t("Bei der Glühwürmchen-Nacht Glühwürmchen an der alten Linde freigelassen."));
         }
         int stufe = Gluehwuermchennacht.stufe(nachtGesamt);
         if (stufe > stufeVorher) heller(stufe);
     }
 
     private void heller(int stufe) {
-        String text = Gluehwuermchennacht.TEXTE[Math.min(stufe, Gluehwuermchennacht.TEXTE.length) - 1];
+        String text = T.t(Gluehwuermchennacht.TEXTE[Math.min(stufe, Gluehwuermchennacht.TEXTE.length) - 1]);
         for (Player q : gasse.welt().getPlayers()) {
-            q.showTitle(Title.title(Component.text("✿ Es wird heller ✿", NACHT_FARBE), Component.text(text, SANFT),
+            q.showTitle(Title.title(Component.text(T.t("✿ Es wird heller ✿"), NACHT_FARBE), Component.text(text, SANFT),
                     Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(800))));
-            q.sendMessage(Component.text("✿ Glühwürmchen-Nacht: ", NACHT_FARBE).append(Component.text(text
-                    + " (" + nachtGesamt + " Glühwürmchen)", SANFT)));
+            q.sendMessage(Component.text(T.t("✿ Glühwürmchen-Nacht: "), NACHT_FARBE).append(Component.text(T.t("{0} ({1} Glühwürmchen)", text, nachtGesamt), SANFT)));
             beutel.klang(q, "jingle.erfolg");
         }
     }
@@ -804,10 +801,10 @@ public final class WettbewerbService implements Listener, Runnable {
         if (kuerbisse.values().stream().anyMatch(k -> k.jahr == PROBE)) {
             kuerbisBriefe(PROBE);
             kuerbisse.values().removeIf(k -> k.jahr == PROBE);
-            erledigt.add("Kürbiswiegen (Probe)");
+            erledigt.add(T.t("Kürbiswiegen (Probe)"));
         }
         if (nachtJahr == PROBE) {
-            if (!nachtSpieler.isEmpty()) erledigt.add("Glühwürmchen-Nacht (Probe)");
+            if (!nachtSpieler.isEmpty()) erledigt.add(T.t("Glühwürmchen-Nacht (Probe)"));
             nachtBriefe(PROBE);
             nachtJahr = -1;
             nachtGesamt = 0;
@@ -849,8 +846,7 @@ public final class WettbewerbService implements Listener, Runnable {
                             "kuerbis_teilnehmer", String.valueOf(liste.size())));
         }
         if (!liste.isEmpty()) {
-            log.info("Kürbiswiegen " + (jahr == PROBE ? "(Probe)" : jahr) + ": " + liste.size() + " Kürbisse, vorn " + liste.getFirst().name()
-                    + " mit " + Riesenkuerbis.kg(liste.getFirst().kg()));
+            log.info(T.t("Kürbiswiegen {0}: {1} Kürbisse, vorn {2} mit {3}", (jahr == PROBE ? T.t("(Probe)") : jahr), liste.size(), liste.getFirst().name(), Riesenkuerbis.kg(liste.getFirst().kg())));
         }
         // Was nicht gewogen wurde, bleibt als Deko stehen und darf abgebaut werden
         for (Kuerbis k : kuerbisse.values()) {
@@ -864,7 +860,7 @@ public final class WettbewerbService implements Listener, Runnable {
                 ? "wettbewerb.nacht.hell" : "wettbewerb.nacht";
         nachtSpieler.forEach((id, anzahl) -> post.figurBrief(id, nachtNamen.getOrDefault(id, "du"), "elio", anlass,
                 Map.of("nacht_anzahl", String.valueOf(anzahl), "nacht_gesamt", String.valueOf(nachtGesamt))));
-        log.info("Glühwürmchen-Nacht " + (jahr == PROBE ? "(Probe)" : jahr) + ": " + nachtGesamt + " Glühwürmchen von " + nachtSpieler.size() + " Spielern");
+        log.info(T.t("Glühwürmchen-Nacht {0}: {1} Glühwürmchen von {2} Spielern", (jahr == PROBE ? T.t("(Probe)") : jahr), nachtGesamt, nachtSpieler.size()));
     }
 
     // ---- /pfote wettbewerb ----------------------------------------------------------------------------
@@ -876,15 +872,12 @@ public final class WettbewerbService implements Listener, Runnable {
         Optional<Fest> wiegen = fest(KUERBIS);
         if (wiegen.isPresent()) {
             int jahr = kuerbisJahr(wiegen.get(), t);
-            out.add(Component.text("✿ Riesenkürbis: ", KUERBIS_FARBE).append(Component.text(
-                    "gewogen wird am " + wiegetag(t) + " bei Wilma, Samen ab dem "
-                            + TAG_MONAT.format(saisonStart(wiegen.get(), jahr)) + ".", SANFT)));
+            out.add(Component.text(T.t("✿ Riesenkürbis: "), KUERBIS_FARBE).append(Component.text(
+                    T.t("gewogen wird am {0} bei Wilma, Samen ab dem {1}.", wiegetag(t), Formate.tagMonat(saisonStart(wiegen.get(), jahr))), SANFT)));
             Kuerbis k = kuerbisse.get(p.getUniqueId());
             if (k != null && (k.jahr == jahr || k.jahr == PROBE)) {
-                String zeile = (k.jahr == PROBE ? "(Probe) " : "") + (k.gewogen() ? "Gewogen: " + Riesenkuerbis.kg(k.gewogen)
-                        + ", Platz " + Riesenkuerbis.platz(rangliste(k.jahr), k.spieler) + "."
-                        : "Dein Kürbis: etwa " + Riesenkuerbis.kg(k.kg) + ", " + k.tage + (k.tage == 1 ? " Tag" : " Tage")
-                        + " gegossen" + (spieltag.get().equals(k.gegossen) ? ", heute schon." : ", heute noch nicht."));
+                String zeile = (k.jahr == PROBE ? T.t("(Probe) ") : "") + (k.gewogen() ? T.t("Gewogen: {0}, Platz {1}.", Riesenkuerbis.kg(k.gewogen), Riesenkuerbis.platz(rangliste(k.jahr), k.spieler))
+                        : T.t("Dein Kürbis: etwa {0}, {1}{2} gegossen{3}", Riesenkuerbis.kg(k.kg), k.tage, (k.tage == 1 ? T.t(" Tag") : T.t(" Tage")), (spieltag.get().equals(k.gegossen) ? T.t(", heute schon.") : T.t(", heute noch nicht."))));
                 out.add(Component.text("  " + zeile, SANFT));
             }
             List<Riesenkuerbis.Gewogen> liste = rangliste(jahr);
@@ -895,11 +888,11 @@ public final class WettbewerbService implements Listener, Runnable {
         if (fest(NACHT).isPresent()) {
             int jahr = laeuft(p, NACHT);
             String zeile = jahr >= 0
-                    ? "heute Nacht! Bisher " + (jahr == nachtJahr ? nachtGesamt : 0) + " Glühwürmchen an der alten Linde."
-                    : "am " + nachtTag(t) + " an der alten Linde in der Lindengasse.";
-            out.add(Component.text("✿ Glühwürmchen-Nacht: ", NACHT_FARBE).append(Component.text(zeile, SANFT)));
+                    ? T.t("heute Nacht! Bisher {0} Glühwürmchen an der alten Linde.", (jahr == nachtJahr ? nachtGesamt : 0))
+                    : T.t("am {0} an der alten Linde in der Lindengasse.", nachtTag(t));
+            out.add(Component.text(T.t("✿ Glühwürmchen-Nacht: "), NACHT_FARBE).append(Component.text(zeile, SANFT)));
         }
-        if (out.isEmpty()) out.add(Component.text("✿ In diesem Jahr gibt es keine Wettbewerbe.", SANFT));
+        if (out.isEmpty()) out.add(Component.text(T.t("✿ In diesem Jahr gibt es keine Wettbewerbe."), SANFT));
         return out;
     }
 
@@ -962,7 +955,7 @@ public final class WettbewerbService implements Listener, Runnable {
                     k.gewogenUm = c.getLong("gewogen-um");
                     kuerbisse.put(k.spieler, k);
                 } catch (IllegalArgumentException e) {
-                    log.warning("wettbewerbe.yml: Kürbis " + id + " übersprungen: " + e.getMessage());
+                    log.warning(T.t("wettbewerbe.yml: Kürbis {0} übersprungen: {1}", id, e.getMessage()));
                 }
             }
         }
@@ -999,8 +992,8 @@ public final class WettbewerbService implements Listener, Runnable {
 
     public void speichern() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Pfotenhain: Stand der Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht).",
-                "Wird vom Plugin geschrieben; nur bei gestopptem Server von Hand ändern."));
+        y.options().setHeader(List.of(T.t("Pfotenhain: Stand der Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht)."),
+                T.t("Wird vom Plugin geschrieben; nur bei gestopptem Server von Hand ändern.")));
         for (Kuerbis k : kuerbisse.values()) {
             String b = "kuerbis." + k.spieler + ".";
             y.set(b + "name", k.name);
@@ -1028,7 +1021,7 @@ public final class WettbewerbService implements Listener, Runnable {
             y.save(datei);
             dirty = false;
         } catch (IOException e) {
-            log.warning("wettbewerbe.yml ließ sich nicht speichern: " + e.getMessage());
+            log.warning(T.t("wettbewerbe.yml ließ sich nicht speichern: {0}", e.getMessage()));
         }
     }
 

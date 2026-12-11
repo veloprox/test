@@ -1,5 +1,6 @@
 package dev.pfotenhain.haus;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.moebel.Moebel;
 
 import java.util.ArrayList;
@@ -51,7 +52,7 @@ public final class Hausbewertung {
     /** … und was noch fehlt. */
     private static final List<Kategorie> TIPP = List.of(Kategorie.LICHT, Kategorie.PFLANZEN, Kategorie.MENGE,
             Kategorie.VIELFALT, Kategorie.STIL);
-    public static final String ALLES_DA = "Ich wüsste nicht, was da noch fehlen sollte.";
+    public static final String ALLES_DA = T.k("Ich wüsste nicht, was da noch fehlen sollte.");
 
     private Hausbewertung() {
     }
@@ -169,7 +170,7 @@ public final class Hausbewertung {
         boolean geschmack = liebling != null || zimmer.stream().anyMatch(z -> g.lieblingssets().stream()
                 .anyMatch(set -> z.moebel().stream().filter(m -> set.equals(m.set())).count() >= LIEBLINGSSET_AB));
         if (geschmack) pfoten = Math.min(MAX_PFOTEN, pfoten + 1);
-        String lob = liebling != null ? liebling.genus().den() + " " + liebling.name() + " " + lieblingsRaum.wo()
+        String lob = liebling != null ? T.t("{0} {1}", liebling.genus().den(liebling.name()), lieblingsRaum.wo())
                 : lob(noten, sets);
         return new Ergebnis(noten, pfoten, geschmack, liebling, lob, tipp(noten));
     }
@@ -248,26 +249,26 @@ public final class Hausbewertung {
         for (Note n : noten) {
             if (beste == null || n.summe() > beste.summe()) beste = n;
         }
-        if (beste == null || beste.summe() == 0) return "den vielen Platz";
+        if (beste == null || beste.summe() == 0) return T.t("den vielen Platz");
         Kategorie k = LOB.getFirst();
         for (Kategorie c : LOB) {
             if (beste.punkte(c) > beste.punkte(k)) k = c;
         }
         String wo = beste.raum().wo();
         return switch (k) {
-            case STIL -> beste.ganzesSet() ? "das ganze Set „" + sets.get(beste.set()).name() + "“ " + wo
-                    : beste.imSet() >= STIL_AB[1] ? "die passenden Möbel " + wo : "die hübsche Einrichtung " + wo;
-            case LICHT -> "das gemütliche Licht " + wo;
-            case PFLANZEN -> (beste.pflanzen() >= 2 ? "die vielen Pflanzen " : "die Pflanze ") + wo;
-            case VIELFALT -> "die vielen verschiedenen Sachen " + wo;
-            case MENGE -> (beste.zimmer().moebel().size() >= 3 ? "die vielen Möbel " : "die hübsche Einrichtung ") + wo;
+            case STIL -> beste.ganzesSet() ? T.t("das ganze Set „{0}“ {1}", sets.get(beste.set()).name(), wo)
+                    : beste.imSet() >= STIL_AB[1] ? T.t("die passenden Möbel {0}", wo) : T.t("die hübsche Einrichtung {0}", wo);
+            case LICHT -> T.t("das gemütliche Licht {0}", wo);
+            case PFLANZEN -> (beste.pflanzen() >= 2 ? T.t("die vielen Pflanzen ") : T.t("die Pflanze ")) + wo;
+            case VIELFALT -> T.t("die vielen verschiedenen Sachen {0}", wo);
+            case MENGE -> (beste.zimmer().moebel().size() >= 3 ? T.t("die vielen Möbel ") : T.t("die hübsche Einrichtung ")) + wo;
         };
     }
 
     /** Was noch fehlt, als ganzer Satz: zuerst ein leeres Zimmer, sonst das Schwächste im schwächsten Zimmer. */
     static String tipp(List<Note> noten) {
         for (Note n : noten) {
-            if (n.leer()) return gross(n.raum().mitArtikel()) + " ist noch ganz leer.";
+            if (n.leer()) return T.t("{0} ist noch ganz leer.", gross(n.raum().mitArtikel()));
         }
         Note schwach = null;
         for (Note n : noten) {
@@ -278,26 +279,30 @@ public final class Hausbewertung {
         for (Kategorie c : TIPP) {
             if (schwach.punkte(c) < schwach.punkte(k)) k = c;
         }
+        // {0} = "Im Keller", {1} = "Der Keller": Jede Sprache nimmt, was in ihren Satz passt.
         String wo = gross(schwach.raum().wo());
+        String der = gross(schwach.raum().mitArtikel());
         return switch (k) {
-            case LICHT -> wo + (schwach.lampen() == 0 ? " fehlt noch eine Lampe." : " dürfte es noch etwas heller sein.");
-            case PFLANZEN -> wo + (schwach.pflanzen() == 0 ? " fehlt noch etwas Grünes." : " hätten noch ein paar Pflanzen Platz.");
-            case MENGE -> gross(schwach.raum().mitArtikel()) + " könnte noch ein paar Möbel vertragen.";
-            case VIELFALT -> wo + " steht noch viel Gleiches. Etwas Abwechslung täte gut.";
-            case STIL -> wo + " würden ein paar Möbel aus demselben Set schön zusammenpassen.";
+            case LICHT -> schwach.lampen() == 0 ? T.t("{0} fehlt noch eine Lampe.", wo, der)
+                    : T.t("{0} dürfte es noch etwas heller sein.", wo, der);
+            case PFLANZEN -> schwach.pflanzen() == 0 ? T.t("{0} fehlt noch etwas Grünes.", wo, der)
+                    : T.t("{0} hätten noch ein paar Pflanzen Platz.", wo, der);
+            case MENGE -> T.t("{0} könnte noch ein paar Möbel vertragen.", der);
+            case VIELFALT -> T.t("{0} steht noch viel Gleiches. Etwas Abwechslung täte gut.", wo, der);
+            case STIL -> T.t("{0} würden ein paar Möbel aus demselben Set schön zusammenpassen.", wo, der);
         };
     }
 
     /** Ein kurzer Gedanke beim Rundgang durch ein Zimmer. */
     public static String gedanke(Note n, Moebel liebling) {
-        if (liebling != null && n.zimmer().moebel().contains(liebling)) return "Mein Lieblingsstück!";
-        if (n.leer()) return "Hier ist ja noch nichts …";
-        if (n.ganzesSet()) return "Alles aus einem Guss!";
-        if (n.summe() >= 20) return "Wunderschön!";
-        if (n.punkte(Kategorie.PFLANZEN) >= 4) return "Oh, so viele Pflanzen!";
-        if (n.punkte(Kategorie.LICHT) >= 4) return "Schön hell hier.";
-        if (n.summe() >= 10) return "Gemütlich!";
-        return "Hmm …";
+        if (liebling != null && n.zimmer().moebel().contains(liebling)) return T.t("Mein Lieblingsstück!");
+        if (n.leer()) return T.t("Hier ist ja noch nichts …");
+        if (n.ganzesSet()) return T.t("Alles aus einem Guss!");
+        if (n.summe() >= 20) return T.t("Wunderschön!");
+        if (n.punkte(Kategorie.PFLANZEN) >= 4) return T.t("Oh, so viele Pflanzen!");
+        if (n.punkte(Kategorie.LICHT) >= 4) return T.t("Schön hell hier.");
+        if (n.summe() >= 10) return T.t("Gemütlich!");
+        return T.t("Hmm …");
     }
 
     private static String gross(String s) {

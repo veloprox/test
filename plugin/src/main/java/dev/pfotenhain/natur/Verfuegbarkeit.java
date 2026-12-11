@@ -1,5 +1,7 @@
 package dev.pfotenhain.natur;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.zeit.Moment;
 import dev.pfotenhain.zeit.WeatherForecast;
 
@@ -12,8 +14,8 @@ import java.util.random.RandomGenerator;
 /** Wann und wo ist eine Kreatur unterwegs? Reine Rechnungen, ohne Server. */
 public final class Verfuegbarkeit {
 
-    private static final String[] MONATE = {"", "Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt",
-            "Nov", "Dez"};
+    private static final String[] MONATE = {"", T.k("Jan"), T.k("Feb"), T.k("Mär"), T.k("Apr"), T.k("Mai"), T.k("Jun"), T.k("Jul"), T.k("Aug"), T.k("Sep"), T.k("Okt"),
+            T.k("Nov"), T.k("Dez")};
 
     private Verfuegbarkeit() {
     }
@@ -96,7 +98,7 @@ public final class Verfuegbarkeit {
             an[m] = imMonat(k, m, sued);
             if (an[m]) anzahl++;
         }
-        if (anzahl == 12) return "ganzjährig";
+        if (anzahl == 12) return T.t("ganzjährig");
         if (anzahl == 0) return "nie";
         // Start: ein Monat, der an ist und dessen Vormonat aus ist
         List<String> teile = new ArrayList<>();
@@ -105,7 +107,7 @@ public final class Verfuegbarkeit {
             if (an[m] && !an[vor]) {
                 int ende = m;
                 while (an[ende % 12 + 1] && ende % 12 + 1 != m) ende = ende % 12 + 1;
-                teile.add(ende == m ? MONATE[m] : MONATE[m] + "–" + MONATE[ende]);
+                teile.add(ende == m ? T.t(MONATE[m]) : T.t(MONATE[m]) + "–" + T.t(MONATE[ende]));
             }
         }
         return String.join(", ", teile);
@@ -115,7 +117,7 @@ public final class Verfuegbarkeit {
     public static String zeiten(Kreatur k) {
         if (k.ganztags()) return "ganztags";
         List<String> teile = new ArrayList<>();
-        for (int[] f : k.zeiten()) teile.add(f[0] + "–" + f[1] + " Uhr");
+        for (int[] f : k.zeiten()) teile.add(T.t("{0}–{1} Uhr", Formate.stunde(f[0]), Formate.stunde(f[1])));
         return String.join(", ", teile);
     }
 }

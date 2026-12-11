@@ -1,5 +1,7 @@
 package dev.pfotenhain.muster;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.pfotenhain.dialog.DialogEngine;
@@ -81,7 +83,6 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
     private static final TextColor SANFT = TextColor.color(0xC9A27E);
     private static final TextColor GRAU = TextColor.color(0xA89A86);
     private static final TextColor ROSA = TextColor.color(0xE88AA2);
-    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMAN);
     private static final JsonArray FARBEN = farben();
 
     private final Plugin plugin;
@@ -131,14 +132,14 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
             if (m.karte >= 0 && anbringen(m.karte, () -> eigenePunkte(id))) n++;
             if (m.buch != null && m.buch.karte >= 0 && anbringen(m.buch.karte, () -> buchPunkte(id))) n++;
         }
-        if (n > 0) log.info("Muster: " + n + " Karten bemalt.");
+        if (n > 0) log.info(T.t("Muster: {0} Karten bemalt.", n));
         if (!e.aktiv()) {
-            log.info("Muster-Designer ist in config.yml ausgeschaltet (muster.aktiv).");
+            log.info(T.t("Muster-Designer ist in config.yml ausgeschaltet (muster.aktiv)."));
             return;
         }
         web.kontext(MusterWeb.PFAD, new MusterWeb(this, this::aufHauptThread, System::currentTimeMillis));
         bereit = web.starten();
-        if (bereit) log.info("Sashas Muster-Leinwand: " + adresse());
+        if (bereit) log.info(T.t("Sashas Muster-Leinwand: {0}", adresse()));
     }
 
     public void stop() {
@@ -198,7 +199,7 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
                     else buch(p, 0);
                 });
             }
-            default -> log.warning("Dialog-Aktion muster: unbekannt: " + arg);
+            default -> log.warning(T.t("Dialog-Aktion muster: unbekannt: {0}", arg));
         }
     }
 
@@ -206,13 +207,13 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         String adresse = adresse();
         Component link = Component.text(adresse, AKZENT, TextDecoration.UNDERLINED)
                 .clickEvent(ClickEvent.openUrl(adresse + "#" + c.wert()))
-                .hoverEvent(HoverEvent.showText(Component.text("Im Browser öffnen")));
+                .hoverEvent(HoverEvent.showText(Component.text(T.t("Im Browser öffnen"))));
         p.sendMessage(Component.text("✿ ", AKZENT)
-                .append(Component.text(m == null ? "Sashas Leinwand: " : "„" + m.name() + "“ bearbeiten: ", SANFT))
+                .append(Component.text(m == null ? T.t("Sashas Leinwand: ") : T.t("„{0}“ bearbeiten: ", m.name()), SANFT))
                 .append(link));
-        p.sendMessage(Component.text("   Code: ", SANFT)
+        p.sendMessage(Component.text(T.t("   Code: "), SANFT)
                 .append(Component.text(c.wert(), NamedTextColor.WHITE, TextDecoration.BOLD))
-                .append(Component.text(" · gilt " + e.minuten() + " Minuten nach dem letzten Speichern", GRAU)));
+                .append(Component.text(T.t(" · gilt {0} Minuten nach dem letzten Speichern", e.minuten()), GRAU)));
     }
 
     // ---- Menüs -----------------------------------------------------------------------------------
@@ -221,27 +222,27 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
     public void meine(Player p) {
         List<Muster> eigene = eigene(p.getUniqueId());
         int reihen = (e.hoechstens() + 6) / 7;
-        Menue m = new Menue(reihen + 2, Component.text("Meine Muster"));
-        m.set(4, items.icon("muster", Component.text("Dein Musterheft", Geldbeutel.FARBE), List.of(
-                Component.text(eigene.size() + " von " + e.hoechstens() + " Mustern", NamedTextColor.WHITE),
-                Component.text("Klick auf ein Muster: drucken,", GRAU),
-                Component.text("bearbeiten, teilen oder löschen.", GRAU))));
+        Menue m = new Menue(reihen + 2, Component.text(T.t("Meine Muster")));
+        m.set(4, items.icon("muster", Component.text(T.t("Dein Musterheft"), Geldbeutel.FARBE), List.of(
+                Component.text(T.t("{0} von {1} Mustern", eigene.size(), e.hoechstens()), NamedTextColor.WHITE),
+                Component.text(T.t("Klick auf ein Muster: drucken,"), GRAU),
+                Component.text(T.t("bearbeiten, teilen oder löschen."), GRAU))));
         for (int i = 0; i < Math.min(eigene.size(), 7 * reihen); i++) {
             Muster mu = eigene.get(i);
-            m.set(9 * (1 + i / 7) + 1 + i % 7, symbol(mu, List.of(Component.text("Klick: Optionen", Geldbeutel.FARBE))),
+            m.set(9 * (1 + i / 7) + 1 + i % 7, symbol(mu, List.of(Component.text(T.t("Klick: Optionen"), Geldbeutel.FARBE))),
                     ev -> optionen(p, mu));
         }
         int unten = (reihen + 1) * 9;
         geldbeutel(p, m, unten);
         if (bereit) {
-            m.set(unten + 3, items.icon("staffelei", Component.text("Neues Muster", NamedTextColor.GREEN), List.of(
-                    Component.text("Sasha gibt dir einen Code", GRAU),
-                    Component.text("für die Leinwand im Browser.", GRAU))), ev -> neu(p));
+            m.set(unten + 3, items.icon("staffelei", Component.text(T.t("Neues Muster"), NamedTextColor.GREEN), List.of(
+                    Component.text(T.t("Sasha gibt dir einen Code"), GRAU),
+                    Component.text(T.t("für die Leinwand im Browser."), GRAU))), ev -> neu(p));
         }
-        m.set(unten + 5, items.icon("musterbuch", Component.text("Musterbuch", Geldbeutel.FARBE), List.of(
-                Component.text("Geteilte Muster aus Pfotenhain", GRAU),
-                Component.text("zum Nachdrucken.", GRAU))), ev -> buch(p, 0));
-        m.set(unten + 8, items.icon("knopf_nein", Component.text("Schließen"), List.of()), ev -> p.closeInventory());
+        m.set(unten + 5, items.icon("musterbuch", Component.text(T.t("Musterbuch"), Geldbeutel.FARBE), List.of(
+                Component.text(T.t("Geteilte Muster aus Pfotenhain"), GRAU),
+                Component.text(T.t("zum Nachdrucken."), GRAU))), ev -> buch(p, 0));
+        m.set(unten + 8, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), ev -> p.closeInventory());
         beutel.klang(p, "ui.seite");
         m.oeffnen(p);
     }
@@ -249,12 +250,12 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
     private void neu(Player p) {
         p.closeInventory();
         if (!bereit) {
-            beutel.toast(p, "Sashas Leinwand ist gerade eingepackt.");
+            beutel.toast(p, T.t("Sashas Leinwand ist gerade eingepackt."));
             return;
         }
         if (eigene(p.getUniqueId()).size() >= e.hoechstens()) {
             beutel.klang(p, "ui.fehler");
-            beutel.toast(p, "Dein Musterheft ist voll. Lösch erst ein Muster.");
+            beutel.toast(p, T.t("Dein Musterheft ist voll. Lösch erst ein Muster."));
             return;
         }
         link(p, codes.neu(p.getUniqueId(), p.getName(), Codes.NEU, Instant.now()), null);
@@ -265,47 +266,47 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
             meine(p);
             return;
         }
-        Menue m = new Menue(3, Component.text("Muster: " + mu.name()));
+        Menue m = new Menue(3, Component.text(T.t("Muster: {0}", mu.name())));
         m.set(4, symbol(mu, List.of()));
-        m.set(10, items.icon("muster", Component.text("Drucken", NamedTextColor.GREEN), List.of(
-                Component.text("Eine Karte für einen Rahmen,", GRAU),
-                Component.text("an der Wand oder auf dem Boden.", GRAU),
-                Component.text("Kostet " + Eicheln.text(e.druckpreis()) + ".", Geldbeutel.FARBE))), ev -> drucken(p, mu, false));
+        m.set(10, items.icon("muster", Component.text(T.t("Drucken"), NamedTextColor.GREEN), List.of(
+                Component.text(T.t("Eine Karte für einen Rahmen,"), GRAU),
+                Component.text(T.t("an der Wand oder auf dem Boden."), GRAU),
+                Component.text(T.t("Kostet {0}.", Eicheln.text(e.druckpreis())), Geldbeutel.FARBE))), ev -> drucken(p, mu, false));
         if (bereit) {
-            m.set(11, items.icon("staffelei", Component.text("Bearbeiten"), List.of(
-                    Component.text("Sasha gibt dir einen Code", GRAU),
-                    Component.text("für die Leinwand im Browser.", GRAU),
-                    Component.text("Gedruckte Karten ändern sich mit.", GRAU))), ev -> {
+            m.set(11, items.icon("staffelei", Component.text(T.t("Bearbeiten")), List.of(
+                    Component.text(T.t("Sasha gibt dir einen Code"), GRAU),
+                    Component.text(T.t("für die Leinwand im Browser."), GRAU),
+                    Component.text(T.t("Gedruckte Karten ändern sich mit."), GRAU))), ev -> {
                 p.closeInventory();
                 link(p, codes.neu(p.getUniqueId(), p.getName(), mu.id(), Instant.now()), mu);
             });
         }
         if (mu.wartet()) {
-            m.set(13, items.icon("musterbuch", Component.text("Wartet auf Prüfung", GRAU), List.of(
-                    Component.text("Ist es freigegeben, steht es", GRAU),
-                    Component.text("im Musterbuch. Sasha schreibt dir.", GRAU))));
+            m.set(13, items.icon("musterbuch", Component.text(T.t("Wartet auf Prüfung"), GRAU), List.of(
+                    Component.text(T.t("Ist es freigegeben, steht es"), GRAU),
+                    Component.text(T.t("im Musterbuch. Sasha schreibt dir."), GRAU))));
         } else if (mu.kannTeilen()) {
-            m.set(13, items.icon("musterbuch", Component.text(mu.buchAelter() ? "Neue Fassung teilen" : "Teilen",
+            m.set(13, items.icon("musterbuch", Component.text(mu.buchAelter() ? T.t("Neue Fassung teilen") : T.t("Teilen"),
                     Geldbeutel.FARBE), List.of(
-                    Component.text("Nach einer kurzen Prüfung steht es", GRAU),
-                    Component.text("im Musterbuch, für alle zum Drucken.", GRAU))), ev -> teilen(p, mu));
+                    Component.text(T.t("Nach einer kurzen Prüfung steht es"), GRAU),
+                    Component.text(T.t("im Musterbuch, für alle zum Drucken."), GRAU))), ev -> teilen(p, mu));
         } else {
-            m.set(13, items.icon("musterbuch", Component.text("Im Musterbuch", Geldbeutel.FARBE), List.of(
-                    Component.text(mu.buch().map(b -> b.drucke() + "× gedruckt").orElse(""), GRAU))));
+            m.set(13, items.icon("musterbuch", Component.text(T.t("Im Musterbuch"), Geldbeutel.FARBE), List.of(
+                    Component.text(mu.buch().map(b -> T.t("{0}× gedruckt", b.drucke())).orElse(""), GRAU))));
         }
         if (mu.geteilt()) {
-            m.set(14, items.icon("knopf_nein", Component.text("Nicht mehr teilen"), List.of(
-                    Component.text("Es verschwindet aus dem Musterbuch.", GRAU),
-                    Component.text("Schon Gedrucktes bleibt, wie es ist.", GRAU))), ev -> {
+            m.set(14, items.icon("knopf_nein", Component.text(T.t("Nicht mehr teilen")), List.of(
+                    Component.text(T.t("Es verschwindet aus dem Musterbuch."), GRAU),
+                    Component.text(T.t("Schon Gedrucktes bleibt, wie es ist."), GRAU))), ev -> {
                 if (mu.nichtMehrTeilen()) ablage.speichern(mu);
                 beutel.klang(p, "ui.seite");
                 optionen(p, mu);
             });
         }
-        m.set(16, items.icon("knopf_nein", Component.text("Löschen", NamedTextColor.RED), List.of(
-                Component.text("Fragt noch einmal nach.", GRAU))), ev -> loeschenFragen(p, mu));
+        m.set(16, items.icon("knopf_nein", Component.text(T.t("Löschen"), NamedTextColor.RED), List.of(
+                Component.text(T.t("Fragt noch einmal nach."), GRAU))), ev -> loeschenFragen(p, mu));
         geldbeutel(p, m, 18);
-        m.set(26, items.icon("pfeil_links", Component.text("Zurück"), List.of()), ev -> meine(p));
+        m.set(26, items.icon("pfeil_links", Component.text(T.t("Zurück")), List.of()), ev -> meine(p));
         beutel.klang(p, "ui.auswahl");
         m.oeffnen(p);
     }
@@ -314,11 +315,10 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         if (!mu.teilen(Instant.now())) return;
         ablage.speichern(mu);
         beutel.klang(p, "ui.kaufen");
-        beutel.toast(p, "„" + mu.name() + "“ wartet jetzt auf die Prüfung. Danach steht es im Musterbuch.");
-        Component hinweis = Component.text("✿ Neues Muster zur Prüfung: „" + mu.name() + "“ von " + mu.besitzerName()
-                        + ". ", AKZENT)
-                .append(Component.text("/pfote muster pruefen", SANFT, TextDecoration.UNDERLINED)
-                        .clickEvent(ClickEvent.runCommand("/pfote muster pruefen")));
+        beutel.toast(p, T.t("„{0}“ wartet jetzt auf die Prüfung. Danach steht es im Musterbuch.", mu.name()));
+        Component hinweis = Component.text(T.t("✿ Neues Muster zur Prüfung: „{0}“ von {1}. ", mu.name(), mu.besitzerName()), AKZENT)
+                .append(Component.text(T.t("/pfote muster pruefen"), SANFT, TextDecoration.UNDERLINED)
+                        .clickEvent(ClickEvent.runCommand(T.t("/pfote muster pruefen"))));
         for (Player a : Bukkit.getOnlinePlayers()) {
             if (a.hasPermission("pfotenhain.admin")) a.sendMessage(hinweis);
         }
@@ -326,17 +326,17 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
     }
 
     private void loeschenFragen(Player p, Muster mu) {
-        Menue m = new Menue(3, Component.text("Löschen: " + mu.name()));
+        Menue m = new Menue(3, Component.text(T.t("Löschen: {0}", mu.name())));
         m.set(13, symbol(mu, List.of()));
-        List<Component> warnung = new ArrayList<>(List.of(Component.text("Gedruckte Karten davon werden leer.", GRAU)));
-        if (mu.buch().isPresent()) warnung.add(Component.text("Auch die aus dem Musterbuch.", GRAU));
-        m.set(11, items.icon("knopf_ok", Component.text("Ja, löschen", NamedTextColor.RED), warnung), ev -> {
+        List<Component> warnung = new ArrayList<>(List.of(Component.text(T.t("Gedruckte Karten davon werden leer."), GRAU)));
+        if (mu.buch().isPresent()) warnung.add(Component.text(T.t("Auch die aus dem Musterbuch."), GRAU));
+        m.set(11, items.icon("knopf_ok", Component.text(T.t("Ja, löschen"), NamedTextColor.RED), warnung), ev -> {
             loeschen(mu);
             beutel.klang(p, "ui.seite");
-            beutel.toast(p, "„" + mu.name() + "“ ist gelöscht.");
+            beutel.toast(p, T.t("„{0}“ ist gelöscht.", mu.name()));
             meine(p);
         });
-        m.set(15, items.icon("knopf_nein", Component.text("Lieber nicht"), List.of()), ev -> optionen(p, mu));
+        m.set(15, items.icon("knopf_nein", Component.text(T.t("Lieber nicht")), List.of()), ev -> optionen(p, mu));
         beutel.klang(p, "ui.auswahl");
         m.oeffnen(p);
     }
@@ -364,30 +364,30 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         List<Muster> liste = buchListe();
         int seiten = Math.max(1, (liste.size() + JE_SEITE - 1) / JE_SEITE);
         int s = Math.clamp(seite, 0, seiten - 1);
-        Menue m = new Menue(6, Component.text("Musterbuch" + (seiten > 1 ? " (" + (s + 1) + "/" + seiten + ")" : "")));
+        Menue m = new Menue(6, Component.text(T.t("Musterbuch{0}", (seiten > 1 ? " (" + (s + 1) + "/" + seiten + ")" : ""))));
         for (int i = 0; i < JE_SEITE && s * JE_SEITE + i < liste.size(); i++) {
             Muster mu = liste.get(s * JE_SEITE + i);
             Muster.Buch b = mu.buch;
             List<Component> lore = new ArrayList<>(List.of(
-                    Component.text("von " + mu.besitzerName(), GRAU),
-                    Component.text(b.drucke + "× gedruckt", GRAU),
-                    Component.text("Klick: drucken für " + Eicheln.text(e.druckpreis()), Geldbeutel.FARBE)));
-            if (melden != null && !mu.besitzer().equals(p.getUniqueId())) lore.add(Component.text("Rechtsklick: melden", GRAU));
+                    Component.text(T.t("von {0}", mu.besitzerName()), GRAU),
+                    Component.text(T.t("{0}× gedruckt", b.drucke), GRAU),
+                    Component.text(T.t("Klick: drucken für {0}", Eicheln.text(e.druckpreis())), Geldbeutel.FARBE)));
+            if (melden != null && !mu.besitzer().equals(p.getUniqueId())) lore.add(Component.text(T.t("Rechtsklick: melden"), GRAU));
             m.set(i, items.icon("muster", Component.text(b.fassung.name(), Geldbeutel.FARBE), lore), ev -> {
                 if (ev.isRightClick() && melden != null && !mu.besitzer().equals(p.getUniqueId())) melden.accept(p, mu);
                 else drucken(p, mu, true);
             });
         }
         if (liste.isEmpty()) {
-            m.set(22, items.icon("musterbuch", Component.text("Noch leer", GRAU), List.of(
-                    Component.text("Teile ein Muster bei Sasha,", GRAU),
-                    Component.text("dann steht es bald hier.", GRAU))));
+            m.set(22, items.icon("musterbuch", Component.text(T.t("Noch leer"), GRAU), List.of(
+                    Component.text(T.t("Teile ein Muster bei Sasha,"), GRAU),
+                    Component.text(T.t("dann steht es bald hier."), GRAU))));
         }
-        if (s > 0) m.set(45, items.icon("pfeil_links", Component.text("Seite zurück"), List.of()), ev -> buch(p, s - 1));
+        if (s > 0) m.set(45, items.icon("pfeil_links", Component.text(T.t("Seite zurück")), List.of()), ev -> buch(p, s - 1));
         geldbeutel(p, m, 47);
-        m.set(49, items.icon("muster", Component.text("Meine Muster"), List.of()), ev -> meine(p));
-        m.set(51, items.icon("knopf_nein", Component.text("Schließen"), List.of()), ev -> p.closeInventory());
-        if (s < seiten - 1) m.set(53, items.icon("pfeil_rechts", Component.text("Weiter"), List.of()), ev -> buch(p, s + 1));
+        m.set(49, items.icon("muster", Component.text(T.t("Meine Muster")), List.of()), ev -> meine(p));
+        m.set(51, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), ev -> p.closeInventory());
+        if (s < seiten - 1) m.set(53, items.icon("pfeil_rechts", Component.text(T.t("Weiter")), List.of()), ev -> buch(p, s + 1));
         beutel.klang(p, "ui.seite");
         m.oeffnen(p);
     }
@@ -395,13 +395,13 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
     private ItemStack symbol(Muster mu, List<Component> extra) {
         List<Component> lore = new ArrayList<>();
         lore.add(Component.text(mu.status(), mu.geteilt() ? ROSA : GRAU));
-        lore.add(Component.text("Seit " + DATUM.format(mu.erstellt().atZone(zone)), GRAU));
+        lore.add(Component.text(T.t("Seit {0}", Formate.datum(mu.erstellt().atZone(zone))), GRAU));
         lore.addAll(extra);
         return items.icon("muster", Component.text(mu.name(), Geldbeutel.FARBE), lore);
     }
 
     private void geldbeutel(Player p, Menue m, int slot) {
-        m.set(slot, items.icon("eichelbeutel", Component.text("Dein Geldbeutel", Geldbeutel.FARBE),
+        m.set(slot, items.icon("eichelbeutel", Component.text(T.t("Dein Geldbeutel"), Geldbeutel.FARBE),
                 List.of(Component.text(Eicheln.text(beutel.stand(p)), NamedTextColor.WHITE))));
     }
 
@@ -410,26 +410,26 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
     private void drucken(Player p, Muster mu, boolean ausBuch) {
         if (!muster.containsKey(mu.id()) || (ausBuch && !mu.imBuch())) {
             beutel.klang(p, "ui.fehler");
-            beutel.toast(p, "Dieses Muster gibt es so nicht mehr.");
+            beutel.toast(p, T.t("Dieses Muster gibt es so nicht mehr."));
             return;
         }
         long preis = e.druckpreis();
         if (beutel.stand(p) < preis) {
             beutel.klang(p, "ui.fehler");
-            beutel.toast(p, "Dafür reichen deine Eicheln nicht. Es fehlen " + Eicheln.text(preis - beutel.stand(p)) + ".");
+            beutel.toast(p, T.t("Dafür reichen deine Eicheln nicht. Es fehlen {0}.", Eicheln.text(preis - beutel.stand(p))));
             return;
         }
         if (preis > 0 && !beutel.bezahlen(p, preis)) return;
         MapView v = ausBuch ? buchKarte(mu) : eigeneKarte(mu);
         Muster.Fassung f = ausBuch ? mu.buch.fassung : mu.aktuell;
-        ItemStack karte = kartenItem(v, mu, f.name(), ausBuch ? "aus dem Musterbuch" : null);
+        ItemStack karte = kartenItem(v, mu, f.name(), ausBuch ? T.t("aus dem Musterbuch") : null);
         p.getInventory().addItem(karte).values().forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
         if (ausBuch) {
             mu.buch.drucke++;
             ablage.speichern(mu);
         }
         beutel.klang(p, "ui.kaufen");
-        beutel.toast(p, "Gedruckt: „" + f.name() + "“. Ab in einen Rahmen damit!");
+        beutel.toast(p, T.t("Gedruckt: „{0}“. Ab in einen Rahmen damit!", f.name()));
     }
 
     private MapView eigeneKarte(Muster mu) {
@@ -471,9 +471,9 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         st.editMeta(MapMeta.class, meta -> {
             meta.setMapView(v);
             meta.itemName(Component.text(name));
-            meta.lore(List.of(zeile("Muster von " + mu.besitzerName() + (zusatz == null ? "" : ", " + zusatz) + "."),
-                    zeile("Für einen Rahmen an der Wand oder auf dem Boden."),
-                    zeile("Der Rahmen verschwindet, außer beim Schleichen.")));
+            meta.lore(List.of(zeile(T.t("Muster von {0}{1}.", mu.besitzerName(), (zusatz == null ? "" : ", " + zusatz))),
+                    zeile(T.t("Für einen Rahmen an der Wand oder auf dem Boden.")),
+                    zeile(T.t("Der Rahmen verschwindet, außer beim Schleichen."))));
             meta.getPersistentDataContainer().set(keyMuster, PersistentDataType.INTEGER, mu.id());
             if (zusatz != null) meta.getPersistentDataContainer().set(keyBuch, PersistentDataType.BYTE, (byte) 1);
         });
@@ -575,9 +575,8 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         if (mu == null || !mu.freigeben(von, Instant.now())) return false;
         ablage.speichern(mu);
         neuMalen(mu);
-        log.info("Muster #" + id + " „" + mu.buch.fassung.name() + "“ von " + mu.besitzerName() + " freigegeben (" + von + ").");
-        brief(mu, "muster.frei", mu.buch.fassung.name(), "Dein Muster „" + mu.buch.fassung.name()
-                + "“ steht jetzt im Musterbuch!");
+        log.info(T.t("Muster #{0} „{1}“ von {2} freigegeben ({3}).", id, mu.buch.fassung.name(), mu.besitzerName(), von));
+        brief(mu, "muster.frei", mu.buch.fassung.name(), T.t("Dein Muster „{0}“ steht jetzt im Musterbuch!", mu.buch.fassung.name()));
         return true;
     }
 
@@ -587,8 +586,8 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         String name = mu.pruefung.name();
         mu.ablehnen();
         ablage.speichern(mu);
-        log.info("Muster #" + id + " „" + name + "“ von " + mu.besitzerName() + " abgelehnt (" + von + ").");
-        brief(mu, "muster.abgelehnt", name, "Dein Muster „" + name + "“ kommt leider nicht ins Musterbuch.");
+        log.info(T.t("Muster #{0} „{1}“ von {2} abgelehnt ({3}).", id, name, mu.besitzerName(), von));
+        brief(mu, "muster.abgelehnt", name, T.t("Dein Muster „{0}“ kommt leider nicht ins Musterbuch.", name));
         return true;
     }
 
@@ -597,8 +596,8 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         Muster mu = muster.get(id);
         if (mu == null) return false;
         loeschen(mu);
-        log.info("Muster #" + id + " „" + mu.name() + "“ von " + mu.besitzerName() + " entfernt (" + von + ").");
-        brief(mu, "muster.entfernt", mu.name(), "Sasha musste dein Muster „" + mu.name() + "“ abhängen.");
+        log.info(T.t("Muster #{0} „{1}“ von {2} entfernt ({3}).", id, mu.name(), mu.besitzerName(), von));
+        brief(mu, "muster.entfernt", mu.name(), T.t("Sasha musste dein Muster „{0}“ abhängen.", mu.name()));
         return true;
     }
 
@@ -616,7 +615,7 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         MapView v = Bukkit.createMap(Bukkit.getWorlds().getFirst());
         byte[] punkte = f.punkte();
         anbringen(v.getId(), () -> punkte);
-        return Optional.of(kartenItem(v, mu, "Vorschau: " + f.name(), "#" + id + ", " + mu.status()));
+        return Optional.of(kartenItem(v, mu, T.t("Vorschau: {0}", f.name()), "#" + id + ", " + mu.status()));
     }
 
     /** Ein Prüf-Code samt Link für die Prüfliste im Browser; leer, wenn die Leinwand nicht läuft. */
@@ -625,10 +624,10 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         UUID wer = s instanceof Player p ? p.getUniqueId() : KONSOLE;
         Codes.Code c = codes.admin(wer, s.getName(), Instant.now());
         String url = web.adresse() + MusterWeb.PFAD + "/pruefen#" + c.wert();
-        return Optional.of(Component.text("✿ Prüfliste: ", AKZENT)
+        return Optional.of(Component.text(T.t("✿ Prüfliste: "), AKZENT)
                 .append(Component.text(url, SANFT, TextDecoration.UNDERLINED).clickEvent(ClickEvent.openUrl(url))
-                        .hoverEvent(HoverEvent.showText(Component.text("Im Browser öffnen"))))
-                .append(Component.text(" (" + wartende().size() + " warten, Code gilt " + e.minuten() + " Minuten)", GRAU)));
+                        .hoverEvent(HoverEvent.showText(Component.text(T.t("Im Browser öffnen")))))
+                .append(Component.text(T.t(" ({0} warten, Code gilt {1} Minuten)", wartende().size(), e.minuten()), GRAU)));
     }
 
     // ---- Werkstatt (Browser, Haupt-Thread) -------------------------------------------------------
@@ -638,12 +637,12 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
             return Bukkit.getScheduler().callSyncMethod(plugin, aufgabe).get(5, TimeUnit.SECONDS);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            return MusterWeb.Antwort.fehler(503, MusterWeb.BESCHAEFTIGT);
+            return MusterWeb.Antwort.fehler(503, T.t(MusterWeb.BESCHAEFTIGT));
         } catch (ExecutionException ex) {
-            log.log(Level.WARNING, "Muster-Leinwand: " + ex.getCause(), ex.getCause());
-            return MusterWeb.Antwort.fehler(500, "Da ist etwas schiefgegangen.");
+            log.log(Level.WARNING, T.t("Muster-Leinwand: {0}", ex.getCause()), ex.getCause());
+            return MusterWeb.Antwort.fehler(500, T.t("Da ist etwas schiefgegangen."));
         } catch (TimeoutException | RuntimeException ex) {
-            return MusterWeb.Antwort.fehler(503, MusterWeb.BESCHAEFTIGT);
+            return MusterWeb.Antwort.fehler(503, T.t(MusterWeb.BESCHAEFTIGT));
         }
     }
 
@@ -656,9 +655,9 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         Optional<Codes.Code> c = zeichenCode(code);
         if (c.isEmpty()) return MusterWeb.Antwort.codeFalsch();
         Muster mu = c.get().muster() == Codes.NEU ? null : muster.get(c.get().muster());
-        if (c.get().muster() != Codes.NEU && mu == null) return MusterWeb.Antwort.fehler(410, "Dieses Muster gibt es nicht mehr.");
+        if (c.get().muster() != Codes.NEU && mu == null) return MusterWeb.Antwort.fehler(410, T.t("Dieses Muster gibt es nicht mehr."));
         if (mu == null && eigene(c.get().spieler()).size() >= e.hoechstens()) {
-            return MusterWeb.Antwort.fehler(409, "Dein Musterheft ist voll (" + e.hoechstens() + " Muster). Lösch erst eins bei Sasha.");
+            return MusterWeb.Antwort.fehler(409, T.t("Dein Musterheft ist voll ({0} Muster). Lösch erst eins bei Sasha.", e.hoechstens()));
         }
         codes.verlaengern(c.get(), Instant.now());
         JsonObject j = new JsonObject();
@@ -679,18 +678,17 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         Codes.Code c = gefunden.get();
         Optional<String> n = Muster.name(name);
         if (n.isEmpty()) {
-            return MusterWeb.Antwort.fehler(400, "Der Name braucht 1 bis " + Muster.NAME_MAX
-                    + " Zeichen: Buchstaben, Ziffern, Leerzeichen und . , ! ? ' & ( ) + : -");
+            return MusterWeb.Antwort.fehler(400, T.t("Der Name braucht 1 bis {0} Zeichen: Buchstaben, Ziffern, Leerzeichen und . , ! ? ' & ( ) + : -", Muster.NAME_MAX));
         }
         Optional<byte[]> p = Muster.punkte(punkte, Kartenfarben::erlaubt);
-        if (p.isEmpty()) return MusterWeb.Antwort.fehler(400, "Das Muster ist unterwegs kaputtgegangen. Versuch es noch mal.");
-        if (Muster.leer(p.get())) return MusterWeb.Antwort.fehler(400, "Die Leinwand ist noch leer.");
+        if (p.isEmpty()) return MusterWeb.Antwort.fehler(400, T.t("Das Muster ist unterwegs kaputtgegangen. Versuch es noch mal."));
+        if (Muster.leer(p.get())) return MusterWeb.Antwort.fehler(400, T.t("Die Leinwand ist noch leer."));
         Instant jetzt = Instant.now();
         Muster mu;
         boolean neu = c.muster() == Codes.NEU;
         if (neu) {
             if (eigene(c.spieler()).size() >= e.hoechstens()) {
-                return MusterWeb.Antwort.fehler(409, "Dein Musterheft ist voll (" + e.hoechstens() + " Muster). Lösch erst eins bei Sasha.");
+                return MusterWeb.Antwort.fehler(409, T.t("Dein Musterheft ist voll ({0} Muster). Lösch erst eins bei Sasha.", e.hoechstens()));
             }
             mu = new Muster(naechste++, c.spieler(), c.name(), new Muster.Fassung(n.get(), p.get(), jetzt), jetzt);
             muster.put(mu.id(), mu);
@@ -698,7 +696,7 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
             c = codes.binden(c, mu.id(), jetzt);
         } else {
             mu = muster.get(c.muster());
-            if (mu == null || !mu.besitzer().equals(c.spieler())) return MusterWeb.Antwort.fehler(410, "Dieses Muster gibt es nicht mehr.");
+            if (mu == null || !mu.besitzer().equals(c.spieler())) return MusterWeb.Antwort.fehler(410, T.t("Dieses Muster gibt es nicht mehr."));
             mu.bearbeiten(n.get(), p.get(), jetzt);
             mu.besitzerName = c.name();
             neuMalen(mu);
@@ -708,8 +706,7 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         Player sp = Bukkit.getPlayer(c.spieler());
         if (sp != null && gemeldet.add(c.wert())) {
             beutel.klang(sp, "ui.kaufen");
-            sp.sendMessage(Component.text("✿ ", AKZENT).append(Component.text("„" + mu.name() + "“ ist gespeichert. "
-                    + (neu ? "Drucken kannst du es bei Sasha unter „Meine Muster“." : "Gedruckte Karten zeigen jetzt die neue Fassung."), SANFT)));
+            sp.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("„{0}“ ist gespeichert. {1}", mu.name(), (neu ? T.t("Drucken kannst du es bei Sasha unter „Meine Muster“.") : T.t("Gedruckte Karten zeigen jetzt die neue Fassung."))), SANFT)));
         }
         JsonObject j = new JsonObject();
         j.addProperty("id", mu.id());
@@ -752,7 +749,7 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         o.addProperty("id", mu.id());
         o.addProperty("name", f.name());
         o.addProperty("von", mu.besitzerName());
-        o.addProperty("zeit", DATUM.format(f.zeit().atZone(zone)));
+        o.addProperty("zeit", Formate.datum(f.zeit().atZone(zone)));
         o.addProperty("punkte", Muster.hex(f.punkte()));
         o.addProperty("imBuch", imBuch);
         return o;
@@ -770,7 +767,7 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
             case "weg" -> entfernen(id, von);
             default -> false;
         };
-        return ok ? MusterWeb.Antwort.ok() : MusterWeb.Antwort.fehler(409, "Das geht nicht (mehr). Die Liste ist neu geladen.");
+        return ok ? MusterWeb.Antwort.ok() : MusterWeb.Antwort.fehler(409, T.t("Das geht nicht (mehr). Die Liste ist neu geladen."));
     }
 
     private static JsonArray farben() {

@@ -1,5 +1,6 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
@@ -63,9 +64,9 @@ public final class Bauplan {
         int t = tiefe();
         for (int y = 0; y < schichten.size(); y++) {
             List<String> schicht = schichten.get(y);
-            if (schicht.size() != t) throw new IllegalArgumentException(name + ": Schicht " + y + " hat " + schicht.size() + " Reihen statt " + t);
+            if (schicht.size() != t) throw new IllegalArgumentException(T.t("{0}: Schicht {1} hat {2} Reihen statt {3}", name, y, schicht.size(), t));
             for (String reihe : schicht) {
-                if (reihe.length() != b) throw new IllegalArgumentException(name + ": Schicht " + y + ", Reihe \"" + reihe + "\" ist nicht " + b + " breit");
+                if (reihe.length() != b) throw new IllegalArgumentException(T.t("{0}: Schicht {1}, Reihe \"{2}\" ist nicht {3} breit", name, y, reihe, b));
                 for (char c : reihe.toCharArray()) {
                     if (c != ' ' && c != '.' && !palette.containsKey(c)) {
                         throw new IllegalArgumentException(name + ": unbekanntes Zeichen '" + c + "'");

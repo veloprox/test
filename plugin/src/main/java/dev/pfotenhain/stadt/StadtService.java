@@ -1,5 +1,6 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.haus.Fassade;
 import dev.pfotenhain.haus.Hausstufe;
@@ -140,7 +141,7 @@ public final class StadtService implements Listener, Runnable {
     /** Legt die Stadtwelt an oder lädt sie. Generator und Biome überstehen /pfote neuladen. */
     public void start(String biomHeute) {
         if (!aktiv) {
-            log.info("Eigene Städte sind ausgeschaltet (staedte.aktiv: false).");
+            log.info(T.t("Eigene Städte sind ausgeschaltet (staedte.aktiv: false)."));
             return;
         }
         World w = Bukkit.getWorld(WELT);
@@ -154,21 +155,20 @@ public final class StadtService implements Listener, Runnable {
                 w = new WorldCreator(WELT).environment(World.Environment.NORMAL).generator(generator).biomeProvider(biome)
                         .generateStructures(false).createWorld();
             } else {
-                log.warning("Die Welt " + WELT + " wurde ohne den Pfotenhain-Generator geladen (z. B. von Multiverse). "
-                        + "Neue Chunks entstehen dann falsch. Bitte die Welt nur vom Plugin laden lassen.");
+                log.warning(T.t("Die Welt {0} wurde ohne den Pfotenhain-Generator geladen (z. B. von Multiverse). Neue Chunks entstehen dann falsch. Bitte die Welt nur vom Plugin laden lassen.", WELT));
             }
         }
         welt = w;
         if (w == null) {
-            log.severe("Die Stadtwelt " + WELT + " konnte nicht angelegt werden.");
+            log.severe(T.t("Die Stadtwelt {0} konnte nicht angelegt werden.", WELT));
             return;
         }
         biome.setzen(biom(biomHeute));
         regeln(w);
         List<String> kaputt = new ArrayList<>(Bauplan.vorbereiten());
         kaputt.addAll(Innenausbau.vorbereiten(Bauplan.WAENDE));
-        if (!kaputt.isEmpty()) log.severe("Diese Blöcke in den Bauplänen kennt Minecraft nicht: " + kaputt);
-        log.info("Stadtwelt bereit: " + staedte.size() + " Städte.");
+        if (!kaputt.isEmpty()) log.severe(T.t("Diese Blöcke in den Bauplänen kennt Minecraft nicht: {0}", kaputt));
+        log.info(T.t("Stadtwelt bereit: {0} Städte.", staedte.size()));
     }
 
     /** Neue Jahreszeit: neue Chunks entstehen gleich im richtigen Biom. */
@@ -258,11 +258,11 @@ public final class StadtService implements Listener, Runnable {
                 List<String> probleme = new ArrayList<>();
                 st.gemeinde().laden(alsMap(c.getConfigurationSection("gemeinde")), probleme);
                 st.einrichtung().laden(c.getMapList("einrichtung"), probleme);
-                for (String pr : probleme) log.warning("staedte.yml: " + key + ": " + pr);
+                for (String pr : probleme) log.warning(T.t("staedte.yml: {0}: {1}", key, pr));
                 staedte.put(id, st);
                 nachZelle.put(st.zelle().key(), st);
             } catch (RuntimeException e) {
-                log.warning("staedte.yml: Eintrag " + key + " ist kaputt: " + e.getMessage());
+                log.warning(T.t("staedte.yml: Eintrag {0} ist kaputt: {1}", key, e.getMessage()));
             }
         }
     }
@@ -292,7 +292,7 @@ public final class StadtService implements Listener, Runnable {
 
     public synchronized void speichern() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Pfotenhain – die Städte der Spieler.", "Nur bei gestopptem Server von Hand bearbeiten."));
+        y.options().setHeader(List.of(T.t("Pfotenhain – die Städte der Spieler."), T.t("Nur bei gestopptem Server von Hand bearbeiten.")));
         y.set("naechste", naechste);
         for (Stadt s : staedte.values()) {
             String b = "staedte." + s.besitzer() + ".";
@@ -328,7 +328,7 @@ public final class StadtService implements Listener, Runnable {
             y.save(tmp);
             Files.move(tmp.toPath(), datei.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
-            log.severe("Konnte staedte.yml nicht speichern: " + e.getMessage());
+            log.severe(T.t("Konnte staedte.yml nicht speichern: {0}", e.getMessage()));
         }
     }
 
@@ -496,7 +496,7 @@ public final class StadtService implements Listener, Runnable {
                 Block b = welt.getBlockAt(x0 + pos[0], y0 + pos[1], z0 + pos[2]);
                 if (!(b.getState() instanceof Sign sign)) continue;
                 Schild.schreiben(sign, Component.empty(), Component.text(name, Schild.TITEL),
-                        Component.text("wohnt hier", Schild.LEISE), Component.empty());
+                        Component.text(T.t("wohnt hier"), Schild.LEISE), Component.empty());
             }
         }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
@@ -620,7 +620,7 @@ public final class StadtService implements Listener, Runnable {
     /** Gründet die Stadt des Spielers (oder schickt ihn nach Hause, wenn es sie schon gibt). */
     public void gruenden(Player p) {
         if (!aktiv()) {
-            fehler(p, "Eigene Städte sind auf diesem Server ausgeschaltet.");
+            fehler(p, T.t("Eigene Städte sind auf diesem Server ausgeschaltet."));
             return;
         }
         Stadt vorhanden = staedte.get(p.getUniqueId());
@@ -639,12 +639,12 @@ public final class StadtService implements Listener, Runnable {
         staedte.put(s.besitzer(), s);
         nachZelle.put(z.key(), s);
         speichern();
-        p.sendActionBar(Component.text("Deine Stadt wird vorbereitet …", SANFT));
+        p.sendActionBar(Component.text(T.t("Deine Stadt wird vorbereitet …"), SANFT));
         bauen(s).whenComplete((v, fehler) -> {
             imBau.remove(p.getUniqueId());
             if (fehler != null) {
-                log.log(Level.SEVERE, "Die Stadt von " + p.getName() + " konnte nicht gebaut werden", fehler);
-                if (p.isOnline()) fehler(p, "Beim Bau deiner Stadt ist etwas schiefgegangen. Versuch es gleich nochmal.");
+                log.log(Level.SEVERE, T.t("Die Stadt von {0} konnte nicht gebaut werden", p.getName()), fehler);
+                if (p.isOnline()) fehler(p, T.t("Beim Bau deiner Stadt ist etwas schiefgegangen. Versuch es gleich nochmal."));
                 return;
             }
             if (p.isOnline()) {
@@ -728,12 +728,12 @@ public final class StadtService implements Listener, Runnable {
                 Structure st = Bukkit.getStructureManager().loadStructure(vorlage);
                 BlockVector g = st.getSize();
                 if (g.getBlockX() > 13 || g.getBlockZ() > 13) {
-                    log.warning(vorlage.getName() + " ist " + g.getBlockX() + " × " + g.getBlockZ() + " groß, das Grundstück nur 13 × 13.");
+                    log.warning(T.t("{0} ist {1} × {2} groß, das Grundstück nur 13 × 13.", vorlage.getName(), g.getBlockX(), g.getBlockZ()));
                 }
                 st.place(vorlageOrt(st, x, z), true, StructureRotation.NONE, Mirror.NONE, 0, 1f, new Random());
                 return;
             } catch (IOException | RuntimeException e) {
-                log.warning(vorlage.getName() + " ließ sich nicht setzen, nehme das eingebaute Haus: " + e.getMessage());
+                log.warning(T.t("{0} ließ sich nicht setzen, nehme das eingebaute Haus: {1}", vorlage.getName(), e.getMessage()));
             }
         }
         Bauplan plan = Fassade.plan(stufe);
@@ -763,7 +763,7 @@ public final class StadtService implements Listener, Runnable {
                 }
                 return out;
             } catch (IOException | RuntimeException e) {
-                log.warning(vorlage.getName() + " ließ sich nicht lesen: " + e.getMessage());
+                log.warning(T.t("{0} ließ sich nicht lesen: {1}", vorlage.getName(), e.getMessage()));
             }
         }
         Bauplan plan = altesHaus ? Bauplan.haus() : Fassade.plan(stufe);
@@ -870,8 +870,8 @@ public final class StadtService implements Listener, Runnable {
             Block b = welt.getBlockAt(s.zelle().mitteX() - 3 + pos[0], StadtLayout.OBEN + pos[1],
                     s.zelle().mitteZ() + StadtLayout.GLEIS + 1 + pos[2]);
             if (!(b.getState() instanceof Sign sign)) continue;
-            Schild.schreiben(sign, Component.text("✿ Bahnhof ✿", Schild.TITEL), Component.text(s.name(), Schild.TEXT),
-                    Component.empty(), Component.text("Glocke = Abfahrt", Schild.LEISE));
+            Schild.schreiben(sign, Component.text(T.t("✿ Bahnhof ✿"), Schild.TITEL), Component.text(s.name(), Schild.TEXT),
+                    Component.empty(), Component.text(T.t("Glocke = Abfahrt"), Schild.LEISE));
         }
     }
 
@@ -891,7 +891,7 @@ public final class StadtService implements Listener, Runnable {
     public CompletableFuture<Boolean> reisen(Player p, Stadt s, boolean zurTuer) {
         if (!aktiv()) return CompletableFuture.completedFuture(false);
         if (!s.gebaut()) {
-            p.sendActionBar(Component.text("Die Stadt wird vorbereitet …", SANFT));
+            p.sendActionBar(Component.text(T.t("Die Stadt wird vorbereitet …"), SANFT));
             return bauen(s).thenCompose(v -> reisen(p, s, zurTuer));
         }
         return p.teleportAsync(zurTuer ? tuer(s) : bahnhof(s)).thenApply(ok -> {
@@ -903,7 +903,7 @@ public final class StadtService implements Listener, Runnable {
     public void heim(Player p) {
         Stadt s = staedte.get(p.getUniqueId());
         if (s == null) {
-            fehler(p, "Du hast noch keine eigene Stadt. Mira im Rathaus hilft dir dabei!");
+            fehler(p, T.t("Du hast noch keine eigene Stadt. Mira im Rathaus hilft dir dabei!"));
             return;
         }
         reisen(p, s, true);
@@ -915,7 +915,7 @@ public final class StadtService implements Listener, Runnable {
             return;
         }
         if (!s.darfBesuchen(p.getUniqueId()) && !p.hasPermission(ADMIN)) {
-            fehler(p, s.besitzerName() + " lässt gerade " + (s.tor() == Stadt.Tor.ZU ? "niemanden" : "nur Freunde") + " nach " + s.name() + ".");
+            fehler(p, T.t("{0} lässt gerade {1} nach {2}.", s.besitzerName(), (s.tor() == Stadt.Tor.ZU ? "niemanden" : T.t("nur Freunde")), s.name()));
             return;
         }
         reisen(p, s, false);
@@ -923,7 +923,7 @@ public final class StadtService implements Listener, Runnable {
 
     public void insDorf(Player p) {
         p.teleportAsync(dorf()).thenAccept(ok -> {
-            if (ok) p.showTitle(Title.title(Component.text("Das Dorf", AKZENT), Component.text("Rathaus, Laden und Museum", SANFT),
+            if (ok) p.showTitle(Title.title(Component.text(T.t("Das Dorf"), AKZENT), Component.text(T.t("Rathaus, Laden und Museum"), SANFT),
                     Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
         });
     }
@@ -932,12 +932,12 @@ public final class StadtService implements Listener, Runnable {
         grenzeSetzen(p, s.zelle());
         boolean eigene = s.besitzer().equals(p.getUniqueId());
         p.showTitle(Title.title(Component.text(s.name(), AKZENT),
-                Component.text(eigene ? "Willkommen zu Hause!" : "Die Stadt von " + s.besitzerName(), SANFT),
+                Component.text(eigene ? T.t("Willkommen zu Hause!") : T.t("Die Stadt von {0}", s.besitzerName()), SANFT),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
         if (!eigene) {
             Player besitzer = Bukkit.getPlayer(s.besitzer());
             if (besitzer != null) {
-                besitzer.sendMessage(Component.text("✿ " + p.getName() + " ist in " + s.name() + " zu Besuch!", AKZENT));
+                besitzer.sendMessage(Component.text(T.t("✿ {0} ist in {1} zu Besuch!", p.getName(), s.name()), AKZENT));
             }
         }
         nachAnkunft.accept(p, s);
@@ -945,29 +945,29 @@ public final class StadtService implements Listener, Runnable {
 
     /** Das Reisemenü an der Bahnhofsglocke. */
     public void reiseMenue(Player p) {
-        Menue m = new Menue(6, Component.text("Wohin soll die Reise gehen?"));
+        Menue m = new Menue(6, Component.text(T.t("Wohin soll die Reise gehen?")));
         boolean hatStadt = staedte.containsKey(p.getUniqueId());
-        m.set(2, items.icon("haus", Component.text("Nach Hause", AKZENT), List.of(Component.text(
-                hatStadt ? "Zurück vor die eigene Haustür" : "Mira im Rathaus hilft dir, eine Stadt zu gründen", SANFT))), e -> {
+        m.set(2, items.icon("haus", Component.text(T.t("Nach Hause"), AKZENT), List.of(Component.text(
+                hatStadt ? T.t("Zurück vor die eigene Haustür") : T.t("Mira im Rathaus hilft dir, eine Stadt zu gründen"), SANFT))), e -> {
             p.closeInventory();
             if (hatStadt) heim(p);
-            else fehler(p, "Du hast noch keine eigene Stadt. Mira im Rathaus hilft dir dabei!");
+            else fehler(p, T.t("Du hast noch keine eigene Stadt. Mira im Rathaus hilft dir dabei!"));
         });
         java.util.function.Consumer<Player> gasse = zurGasse;
-        m.set(gasse == null ? 4 : 13, items.icon("fahrkarte", Component.text("Reiseziele", AKZENT), List.of(
-                Component.text(gasse == null ? "Dein Zuhause, das Dorf und alle Städte," : "Darunter alle Städte,", SANFT),
-                Component.text("deren Tor für dich offen steht.", SANFT))));
+        m.set(gasse == null ? 4 : 13, items.icon("fahrkarte", Component.text(T.t("Reiseziele"), AKZENT), List.of(
+                Component.text(gasse == null ? T.t("Dein Zuhause, das Dorf und alle Städte,") : T.t("Darunter alle Städte,"), SANFT),
+                Component.text(T.t("deren Tor für dich offen steht."), SANFT))));
         if (gasse != null) {
             boolean schonDa = p.getWorld().getName().equals(dev.pfotenhain.PfotenhainConfig.GASSE_WELT);
-            m.set(4, items.icon("lindengasse", Component.text("In die Lindengasse", AKZENT), List.of(
-                    Component.text("Die Einkaufsstraße für alle:", SANFT),
-                    Component.text("Atelier, Café, Imkerei und mehr", SANFT),
-                    Component.text(schonDa ? "Du bist schon da." : "Abfahrt sofort", SANFT))), e -> {
+            m.set(4, items.icon("lindengasse", Component.text(T.t("In die Lindengasse"), AKZENT), List.of(
+                    Component.text(T.t("Die Einkaufsstraße für alle:"), SANFT),
+                    Component.text(T.t("Atelier, Café, Imkerei und mehr"), SANFT),
+                    Component.text(schonDa ? T.t("Du bist schon da.") : T.t("Abfahrt sofort"), SANFT))), e -> {
                 p.closeInventory();
                 if (!schonDa) gasse.accept(p);
             });
         }
-        m.set(6, items.icon("dorf", Component.text("Ins Dorf", AKZENT), List.of(Component.text("Rathaus, Laden und Museum", SANFT))), e -> {
+        m.set(6, items.icon("dorf", Component.text(T.t("Ins Dorf"), AKZENT), List.of(Component.text(T.t("Rathaus, Laden und Museum"), SANFT))), e -> {
             p.closeInventory();
             insDorf(p);
         });
@@ -980,19 +980,19 @@ public final class StadtService implements Listener, Runnable {
             Stadt s = ziele.get(i);
             boolean online = Bukkit.getPlayer(s.besitzer()) != null;
             m.set(18 + i, items.icon("haus", Component.text(s.name(), AKZENT), List.of(
-                    Component.text("Stadt von " + s.besitzerName(), SANFT),
-                    Component.text(online ? "● gerade da" : "○ nicht da", online ? TextColor.color(0x6FB04A) : SANFT),
-                    Component.text(s.istFreund(p.getUniqueId()) ? "Ihr seid befreundet" : "Tor offen", SANFT))), e -> {
+                    Component.text(T.t("Stadt von {0}", s.besitzerName()), SANFT),
+                    Component.text(online ? T.t("● gerade da") : T.t("○ nicht da"), online ? TextColor.color(0x6FB04A) : SANFT),
+                    Component.text(s.istFreund(p.getUniqueId()) ? T.t("Ihr seid befreundet") : T.t("Tor offen"), SANFT))), e -> {
                 p.closeInventory();
                 besuchen(p, s);
             });
         }
         if (ziele.isEmpty()) {
-            m.set(31, items.icon("unbekannt", Component.text("Noch keine Reiseziele", SANFT), List.of(
-                    Component.text("Freunde: /pfote stadt freund <Name>", SANFT),
-                    Component.text("Tor öffnen: /pfote stadt tor offen", SANFT))));
+            m.set(31, items.icon("unbekannt", Component.text(T.t("Noch keine Reiseziele"), SANFT), List.of(
+                    Component.text(T.t("Freunde: /pfote stadt freund <Name>"), SANFT),
+                    Component.text(T.t("Tor öffnen: /pfote stadt tor offen"), SANFT))));
         }
-        m.set(49, items.icon("knopf_nein", Component.text("Hierbleiben", SANFT), List.of()), e -> p.closeInventory());
+        m.set(49, items.icon("knopf_nein", Component.text(T.t("Hierbleiben"), SANFT), List.of()), e -> p.closeInventory());
         m.oeffnen(p);
     }
 
@@ -1074,7 +1074,7 @@ public final class StadtService implements Listener, Runnable {
             if (p.hasPermission(ADMIN) || imBau.contains(p.getUniqueId())) continue;
             Stadt s = nachZelle.get(z.key());
             if (s == null || !s.darfBesuchen(p.getUniqueId())) {
-                if (s != null) fehler(p, "Das Tor von " + s.name() + " ist jetzt zu.");
+                if (s != null) fehler(p, T.t("Das Tor von {0} ist jetzt zu.", s.name()));
                 rauswerfen(p);
                 continue;
             }

@@ -1,5 +1,7 @@
 package dev.pfotenhain.moebel;
 
+import dev.pfotenhain.sprache.Formate;
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.haus.Innenausbau;
 import dev.pfotenhain.haus.Raumplan;
@@ -240,7 +242,7 @@ public final class MoebelService implements Listener, Runnable {
             }
         }
         if (!unbekannt.isEmpty()) {
-            log.warning("Möbel ohne Eintrag in moebel.yml bleiben unsichtbar stehen (Barrieren bleiben): " + unbekannt);
+            log.warning(T.t("Möbel ohne Eintrag in moebel.yml bleiben unsichtbar stehen (Barrieren bleiben): {0}", unbekannt));
         }
         for (Chunk c : welt.getLoadedChunks()) {
             for (Entity e : c.getEntities()) {
@@ -248,7 +250,7 @@ public final class MoebelService implements Listener, Runnable {
             }
             if (c.isEntitiesLoaded()) zeigenIn(c.getX(), c.getZ());
         }
-        if (n > 0) log.info(n + " Möbel in " + staedte.alle().stream().filter(s -> s.einrichtung().anzahl() > 0).count() + " Städten.");
+        if (n > 0) log.info(T.t("{0} Möbel in {1} Städten.", n, staedte.alle().stream().filter(s -> s.einrichtung().anzahl() > 0).count()));
     }
 
     /** Entfernt alle Modelle und Vorschauen (Abschalten, Neuladen). Die Blöcke bleiben. */
@@ -359,7 +361,7 @@ public final class MoebelService implements Listener, Runnable {
             d = Bukkit.createBlockData(id);
         } catch (IllegalArgumentException e) {
             unbekannt.add(id);
-            log.warning("Möbel: Diesen Block kennt der Server nicht: " + id + ". Bedrock-Spieler sehen das Möbel dort nicht.");
+            log.warning(T.t("Möbel: Diesen Block kennt der Server nicht: {0}. Bedrock-Spieler sehen das Möbel dort nicht.", id));
             return null;
         }
         bloecke.put(id, d);
@@ -755,7 +757,7 @@ public final class MoebelService implements Listener, Runnable {
         welt.spawnParticle(Particle.CLOUD, st.x() + 0.5, st.y() + 0.3, st.z() + 0.5, 6, 0.3, 0.1, 0.3, 0.01);
         entdecken(p, ziel.moebel());
         if (s.einrichtung().anzahlOhneNachbarn() <= 2) {
-            hinweis(p, ziel.moebel().name() + " steht! Linksklick packt es wieder ein, Schleichen + Rechtsklick dreht es.");
+            hinweis(p, T.t("{0} steht! Linksklick packt es wieder ein, Schleichen + Rechtsklick dreht es.", ziel.moebel().name()));
         }
     }
 
@@ -773,11 +775,11 @@ public final class MoebelService implements Listener, Runnable {
         var stand = staende.get(p);
         if (!stand.moebelEntdecken(m.id())) return;
         long n = katalog.alle().stream().filter(x -> stand.kenntMoebel(x.id())).count();
-        p.sendMessage(Component.text("✿ " + (bei == null ? "Neu in deinem Möbelkatalog: " : "Bei " + bei + " abgeguckt: "), AKZENT)
+        p.sendMessage(Component.text("✿ " + (bei == null ? T.t("Neu in deinem Möbelkatalog: ") : T.t("Bei {0} abgeguckt: ", bei)), AKZENT)
                 .append(Component.text(m.name(), SANFT))
-                .append(Component.text(" (" + n + " von " + katalog.groesse() + ")", SANFT))
-                .hoverEvent(HoverEvent.showText(Component.text("Momo baut alles nach, was im Katalog steht. Klick öffnet ihn.")))
-                .clickEvent(ClickEvent.runCommand("/pfote katalog")));
+                .append(Component.text(T.t(" ({0} von {1})", n, katalog.groesse()), SANFT))
+                .hoverEvent(HoverEvent.showText(Component.text(T.t("Momo baut alles nach, was im Katalog steht. Klick öffnet ihn."))))
+                .clickEvent(ClickEvent.runCommand(T.t("/pfote katalog"))));
         if (bei != null) beutel.klang(p, "ui.seite");
     }
 
@@ -795,7 +797,7 @@ public final class MoebelService implements Listener, Runnable {
         e.setUseInteractedBlock(Event.Result.DENY);
         e.setUseItemInHand(Event.Result.DENY);
         if (welt == null || !b.getWorld().equals(welt)) {
-            hinweis(p, "Möbel kannst du in deiner Stadt aufstellen, drinnen und draußen.");
+            hinweis(p, T.t("Möbel kannst du in deiner Stadt aufstellen, drinnen und draußen."));
             return;
         }
         aufstellenAusHand(p, zielBlock(p, m.get(), b, e.getBlockFace()));
@@ -816,7 +818,7 @@ public final class MoebelService implements Listener, Runnable {
         if (inHand.isPresent()) {
             Optional<Ziel> ziel = zielMoebel(p, inHand.get(), tr);
             if (ziel.isPresent()) aufstellenAusHand(p, ziel.get());
-            else hinweis(p, "Stell " + inHand.get().mitArtikelAkk() + " daneben auf den Boden.");
+            else hinweis(p, T.t("Stell {0} daneben auf den Boden.", inHand.get().mitArtikelAkk()));
             return;
         }
         // Möbel aus anderen Städten und von Nachbarn zeichnet Momo ab: Sie kommen in den eigenen Katalog
@@ -828,19 +830,19 @@ public final class MoebelService implements Listener, Runnable {
         boolean darf = nachbar == null && (tr.stadt().darfBauen(p.getUniqueId()) || staedte.baumodus(p));
         if (p.isSneaking()) {
             if (darf) drehen(p, tr);
-            else if (nachbar != null) hinweis(p, nachbarName.apply(nachbar) + " mag es genau so, wie es steht.");
-            else hinweis(p, "Drehen dürfen hier nur " + tr.stadt().besitzerName() + " und Freunde.");
+            else if (nachbar != null) hinweis(p, T.t("{0} mag es genau so, wie es steht.", nachbarName.apply(nachbar)));
+            else hinweis(p, T.t("Drehen dürfen hier nur {0} und Freunde.", tr.stadt().besitzerName()));
             return;
         }
         if (!tr.moebel().sitze().isEmpty() && sitze != null) {
             if (p.getInventory().getItemInMainHand().isEmpty()) sitzen(p, tr);
-            else hinweis(p, "Zum Hinsetzen brauchst du eine freie Hand.");
+            else hinweis(p, T.t("Zum Hinsetzen brauchst du eine freie Hand."));
             return;
         }
         if (tr.moebel().lampe()) {
             if (darf) schalten(tr.stadt(), tr.stueck(), tr.moebel(), !tr.stueck().an());
-            else if (nachbar != null) hinweis(p, nachbarName.apply(nachbar) + " lässt das Licht gern an, bis Schlafenszeit ist.");
-            else hinweis(p, "Das Licht schalten hier nur " + tr.stadt().besitzerName() + " und Freunde.");
+            else if (nachbar != null) hinweis(p, T.t("{0} lässt das Licht gern an, bis Schlafenszeit ist.", nachbarName.apply(nachbar)));
+            else hinweis(p, T.t("Das Licht schalten hier nur {0} und Freunde.", tr.stadt().besitzerName()));
             return;
         }
         Handgriff h = handgriffe.get(tr.moebel().aktion());
@@ -852,8 +854,8 @@ public final class MoebelService implements Listener, Runnable {
             case UHR -> uhrZeigen(p, tr);
             case GLOBUS -> globus(p, tr);
             case BUCH -> buch(p, tr);
-            case WALZER -> musik(p, tr, Moebelmusik.WALZER, "Es knistert, dann spielt ein Walzer. Eins, zwei, drei …");
-            case TROMMELN -> musik(p, tr, Moebelmusik.WIRBEL, "Bumm, bumm, ba-dumm!");
+            case WALZER -> musik(p, tr, Moebelmusik.WALZER, T.t("Es knistert, dann spielt ein Walzer. Eins, zwei, drei …"));
+            case TROMMELN -> musik(p, tr, Moebelmusik.WIRBEL, T.t("Bumm, bumm, ba-dumm!"));
             case MIKROSKOP -> mikroskop(p);
             case KEINE, BIENEN -> hinweis(p, tr.moebel().name() + " · " + tr.moebel().text());
         }
@@ -869,12 +871,12 @@ public final class MoebelService implements Listener, Runnable {
         Treffer tr = t.get();
         if (tr.stueck().vonNachbar()) {
             String wem = nachbarName.apply(tr.stueck().nachbar());
-            hinweis(p, staende.get(p).kenntMoebel(tr.moebel().id()) ? "Das gehört " + wem + " und bleibt hier stehen."
-                    : "Das gehört " + wem + ". Mit Rechtsklick guckst du es dir ab.");
+            hinweis(p, staende.get(p).kenntMoebel(tr.moebel().id()) ? T.t("Das gehört {0} und bleibt hier stehen.", wem)
+                    : T.t("Das gehört {0}. Mit Rechtsklick guckst du es dir ab.", wem));
             return;
         }
         if (!tr.stadt().darfBauen(p.getUniqueId()) && !staedte.baumodus(p)) {
-            hinweis(p, "Das gehört zur Einrichtung von " + tr.stadt().besitzerName() + ".");
+            hinweis(p, T.t("Das gehört zur Einrichtung von {0}.", tr.stadt().besitzerName()));
             return;
         }
         einpacken(p, tr.stadt(), tr.stueck());
@@ -929,8 +931,8 @@ public final class MoebelService implements Listener, Runnable {
         geben(p, it.get());
         entdecken(p, om.get());
         klang(st, om.get(), false);
-        hinweis(p, om.get().name() + " eingepackt" + (dazu == 0 ? "." : dazu == 1 ? ", dazu eine Sache darauf."
-                : ", dazu " + dazu + " Sachen darauf."));
+        hinweis(p, T.t("{0} eingepackt{1}", om.get().name(), (dazu == 0 ? "." : dazu == 1 ? T.t(", dazu eine Sache darauf.")
+                : T.t(", dazu {0} Sachen darauf.", dazu))));
     }
 
     private void geben(Player p, ItemStack st) {
@@ -942,7 +944,7 @@ public final class MoebelService implements Listener, Runnable {
         Einrichtung.Stueck st = tr.stueck();
         Moebel m = tr.moebel();
         if (!obendrauf(s, m, st).isEmpty()) {
-            hinweis(p, "Räum erst ab, was auf " + m.mitArtikelDat() + " steht.");
+            hinweis(p, T.t("Räum erst ab, was auf {0} steht.", m.mitArtikelDat()));
             return;
         }
         Set<Long> eigene = new HashSet<>();
@@ -963,8 +965,8 @@ public final class MoebelService implements Listener, Runnable {
         }
         if (neu < 0) {
             eintragen(s, st);
-            hinweis(p, m.typ() == Moebel.Typ.WAND ? m.name() + " hängt an seiner Wand fest. Zum Umhängen einpacken."
-                    : "Zum Drehen ist hier nicht genug Platz.");
+            hinweis(p, m.typ() == Moebel.Typ.WAND ? T.t("{0} hängt an seiner Wand fest. Zum Umhängen einpacken.", m.name())
+                    : T.t("Zum Drehen ist hier nicht genug Platz."));
             beutel.klang(p, "ui.fehler");
             return;
         }
@@ -1028,7 +1030,7 @@ public final class MoebelService implements Listener, Runnable {
             }
         }
         if (beste < 0) {
-            hinweis(p, "Da sitzt schon jemand.");
+            hinweis(p, T.t("Da sitzt schon jemand."));
             return;
         }
         Moebel.Punkt s = Raster.punkt(m.sitze().get(beste), st.drehung());
@@ -1042,7 +1044,7 @@ public final class MoebelService implements Listener, Runnable {
 
     private void uhrZeigen(Player p, Treffer tr) {
         ZonedDateTime t = uhr.apply(p);
-        hinweis(p, tr.moebel().name() + ": " + String.format("%d:%02d Uhr", t.getHour(), t.getMinute()) + ". Tick, tack.");
+        hinweis(p, T.t("{0}: {1}. Tick, tack.", tr.moebel().name(), Formate.uhr(t.getHour(), t.getMinute())));
         p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.BLOCKS, 0.4f, 0.5f + t.getHour() / 24f);
     }
 
@@ -1050,7 +1052,7 @@ public final class MoebelService implements Listener, Runnable {
         List<String> b = katalog.buecher();
         if (b.isEmpty()) return;
         String titel = b.get(ThreadLocalRandom.current().nextInt(b.size()));
-        hinweis(p, "Du blätterst in „" + titel + "“.");
+        hinweis(p, T.t("Du blätterst in „{0}“.", titel));
         p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8f, 1f);
     }
 
@@ -1100,7 +1102,7 @@ public final class MoebelService implements Listener, Runnable {
     private void mikroskop(Player p) {
         List<String> funde = katalog.mikroskop();
         if (funde.isEmpty()) return;
-        hinweis(p, "Unter dem Mikroskop: " + funde.get(ThreadLocalRandom.current().nextInt(funde.size())));
+        hinweis(p, T.t("Unter dem Mikroskop: {0}", funde.get(ThreadLocalRandom.current().nextInt(funde.size()))));
         p.playSound(p.getLocation(), Sound.ITEM_SPYGLASS_USE, SoundCategory.BLOCKS, 0.8f, 1.2f);
     }
 
@@ -1140,16 +1142,16 @@ public final class MoebelService implements Listener, Runnable {
                 .filter(s -> s.darfBesuchen(p.getUniqueId()))
                 .toList();
         if (ziele.isEmpty()) {
-            hinweis(p, "Der Globus bleibt stehen. Dein Finger zeigt … auf das Dorf! Dort warst du bestimmt schon.");
+            hinweis(p, T.t("Der Globus bleibt stehen. Dein Finger zeigt … auf das Dorf! Dort warst du bestimmt schon."));
             return;
         }
         Stadt ziel = ziele.get(ThreadLocalRandom.current().nextInt(ziele.size()));
-        p.sendMessage(Component.text("✿ Der Globus bleibt stehen. Dein Finger zeigt auf ", AKZENT)
+        p.sendMessage(Component.text(T.t("✿ Der Globus bleibt stehen. Dein Finger zeigt auf "), AKZENT)
                 .append(Component.text(ziel.name(), SANFT))
                 .append(Component.text("! ", AKZENT))
-                .append(Component.text("[Hinreisen]", TextColor.color(0x7DA4D8))
-                        .clickEvent(ClickEvent.runCommand("/pfote besuchen " + ziel.besitzerName()))
-                        .hoverEvent(HoverEvent.showText(Component.text("Mit dem Zug nach " + ziel.name())))));
+                .append(Component.text(T.t("[Hinreisen]"), TextColor.color(0x7DA4D8))
+                        .clickEvent(ClickEvent.runCommand(T.t("/pfote besuchen {0}", ziel.besitzerName())))
+                        .hoverEvent(HoverEvent.showText(Component.text(T.t("Mit dem Zug nach {0}", ziel.name()))))));
     }
 
     private void klang(Einrichtung.Stueck st, Moebel m, boolean aufstellen) {
@@ -1262,12 +1264,11 @@ public final class MoebelService implements Listener, Runnable {
         Raster.Pos p = pos(b);
         if (belegung.belegt(p)) {
             e.setCancelled(true);
-            hinweis(e.getPlayer(), "Möbel packt man mit Linksklick ein.");
+            hinweis(e.getPlayer(), T.t("Möbel packt man mit Linksklick ein."));
         } else if (!belegung.traegt(p).isEmpty()) {
             e.setCancelled(true);
             Moebel m = belegung.traegt(p).getFirst().moebel();
-            hinweis(e.getPlayer(), "Hier " + (m.typ() == Moebel.Typ.WAND ? "hängt " : "steht ") + m.mitArtikel()
-                    + ". Pack es zuerst ein.");
+            hinweis(e.getPlayer(), T.t("Hier {0}{1}. Pack es zuerst ein.", (m.typ() == Moebel.Typ.WAND ? T.t("hängt ") : T.t("steht ")), m.mitArtikel()));
         }
     }
 
@@ -1276,7 +1277,7 @@ public final class MoebelService implements Listener, Runnable {
         Block b = e.getBlockPlaced();
         if (inWelt(b) && belegung.belegt(pos(b))) {
             e.setCancelled(true);
-            hinweis(e.getPlayer(), "Da steht schon ein Möbelstück.");
+            hinweis(e.getPlayer(), T.t("Da steht schon ein Möbelstück."));
         }
     }
 
@@ -1285,7 +1286,7 @@ public final class MoebelService implements Listener, Runnable {
         Block b = e.getBlock();
         if (inWelt(b) && belegung.belegt(pos(b))) {
             e.setCancelled(true);
-            hinweis(e.getPlayer(), "Da steht ein Möbelstück.");
+            hinweis(e.getPlayer(), T.t("Da steht ein Möbelstück."));
         }
     }
 
@@ -1398,8 +1399,7 @@ public final class MoebelService implements Listener, Runnable {
     /** Meldet einmal (pro Stadt, Nachbar und Serverstart), dass ein Lieblingsmöbel keinen Platz findet. */
     private boolean keinPlatz(Stadt s, String nachbar, Platzierung.Ergebnis e) {
         if (e != Platzierung.Ergebnis.JEMAND && ohnePlatz.add(s.besitzer() + "/" + nachbar)) {
-            log.info("Das Lieblingsmöbel von " + nachbarName.apply(nachbar) + " findet in " + s.name()
-                    + " gerade keinen Platz (" + e.text() + ") Es wird später noch mal versucht.");
+            log.info(T.t("Das Lieblingsmöbel von {0} findet in {1} gerade keinen Platz ({2}) Es wird später noch mal versucht.", nachbarName.apply(nachbar), s.name(), e.text()));
         }
         return false;
     }
@@ -1495,8 +1495,7 @@ public final class MoebelService implements Listener, Runnable {
             else welt.dropItem(staedte.tuer(s), st, it -> it.setUnlimitedLifetime(true));
         }
         if (besitzer != null) {
-            besitzer.sendMessage(Component.text("✿ " + weg.size() + (weg.size() == 1 ? " Möbelstück stand" : " Möbelstücke standen")
-                    + " beim Umbau im Weg. Bruno hat " + (weg.size() == 1 ? "es" : "sie") + " in die Fässer neben der Haustür gelegt.", AKZENT));
+            besitzer.sendMessage(Component.text(T.t("✿ {0}{1} beim Umbau im Weg. Bruno hat {2} in die Fässer neben der Haustür gelegt.", weg.size(), (weg.size() == 1 ? T.t(" Möbelstück stand") : T.t(" Möbelstücke standen")), (weg.size() == 1 ? "es" : "sie")), AKZENT));
         }
         return weg.size();
     }
@@ -1530,7 +1529,7 @@ public final class MoebelService implements Listener, Runnable {
     public static Laden moebelecke(MoebelKatalog k) {
         List<Laden.Angebot> alle = k.alle().stream().filter(k::beiMomo)
                 .map(m -> new Laden.Angebot(m.id(), null, 1, m.preis())).toList();
-        return new Laden(LADEN, "Momos Möbelecke", List.of(), ANGEBOT_PRO_TAG, alle);
+        return new Laden(LADEN, T.t("Momos Möbelecke"), List.of(), ANGEBOT_PRO_TAG, alle);
     }
 
     /** Wie viele Möbel in einer Stadt stehen, nach Möbel (ohne die Lieblingsmöbel der Nachbarn). */
@@ -1549,11 +1548,11 @@ public final class MoebelService implements Listener, Runnable {
     /** Wie man ein Möbel aufstellt (für die Vorschau und Hilfetexte). */
     public static String typHinweis(Moebel m) {
         return switch (m.typ()) {
-            case BODEN -> "Rechtsklick auf den Boden stellt es auf.";
-            case TEPPICH -> "Rechtsklick auf den Boden legt ihn hin. Möbel passen obendrauf.";
-            case WAND -> "Rechtsklick auf eine Wand hängt es auf.";
-            case KLEIN -> "Auf den Boden oder auf einen Tisch, eine Kommode oder ein Regal.";
-            case DECKE -> "Rechtsklick an die Decke hängt es auf.";
+            case BODEN -> T.t("Rechtsklick auf den Boden stellt es auf.");
+            case TEPPICH -> T.t("Rechtsklick auf den Boden legt ihn hin. Möbel passen obendrauf.");
+            case WAND -> T.t("Rechtsklick auf eine Wand hängt es auf.");
+            case KLEIN -> T.t("Auf den Boden oder auf einen Tisch, eine Kommode oder ein Regal.");
+            case DECKE -> T.t("Rechtsklick an die Decke hängt es auf.");
         };
     }
 

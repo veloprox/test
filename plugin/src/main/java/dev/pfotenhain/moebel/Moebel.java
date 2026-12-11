@@ -1,5 +1,6 @@
 package dev.pfotenhain.moebel;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.item.Genus;
 
 import java.util.List;
@@ -72,7 +73,7 @@ public record Moebel(String id, int nr, String name, Genus genus, String set, in
     /** Ein Quader in Pixeln innerhalb einer Zelle (0 bis 16). */
     public record Box(double x1, double y1, double z1, double x2, double y2, double z2) {
         public Box {
-            if (x1 > x2 || y1 > y2 || z1 > z2) throw new IllegalArgumentException("Box mit vertauschten Ecken");
+            if (x1 > x2 || y1 > y2 || z1 > z2) throw new IllegalArgumentException(T.t("Box mit vertauschten Ecken"));
         }
     }
 
@@ -88,7 +89,7 @@ public record Moebel(String id, int nr, String name, Genus genus, String set, in
      */
     public record Zelle(Raster.Pos pos, boolean fest, Box box, int licht, List<String> traeger, List<String> traegerAus) {
         public Zelle {
-            if (traeger.size() != 4 || traegerAus.size() != 4) throw new IllegalArgumentException("vier Drehungen nötig");
+            if (traeger.size() != 4 || traegerAus.size() != 4) throw new IllegalArgumentException(T.t("vier Drehungen nötig"));
             traeger = List.copyOf(traeger);
             traegerAus = List.copyOf(traegerAus);
         }
@@ -126,16 +127,16 @@ public record Moebel(String id, int nr, String name, Genus genus, String set, in
 
     /** "der Kirschholzstuhl" */
     public String mitArtikel() {
-        return genus.der() + " " + name;
+        return genus.der(name);
     }
 
     /** "einen Kirschholzstuhl" */
     public String mitArtikelAkk() {
-        return genus.einen() + " " + name;
+        return genus.einen(name);
     }
 
     /** "dem Ohrensessel", "der Stehlampe" (Dativ, z. B. nach "auf"). */
     public String mitArtikelDat() {
-        return genus.dem() + " " + name;
+        return genus.dem(name);
     }
 }

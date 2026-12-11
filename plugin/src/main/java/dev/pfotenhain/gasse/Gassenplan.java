@@ -1,5 +1,6 @@
 package dev.pfotenhain.gasse;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.stadt.Bauplan;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -53,7 +54,7 @@ public final class Gassenplan {
         Map<String, Haus> out = new LinkedHashMap<>();
         ConfigurationSection alle = y.getConfigurationSection("haeuser");
         if (alle == null) {
-            probleme.add("Abschnitt \"haeuser\" fehlt");
+            probleme.add(T.t("Abschnitt \"haeuser\" fehlt"));
             return new Gassenplan(out);
         }
         for (String id : alle.getKeys(false)) {
@@ -70,49 +71,48 @@ public final class Gassenplan {
 
     private static Haus lesen(String id, ConfigurationSection c, ConfigurationSection alle) {
         LindengasseLayout.Bauplatz platz = LindengasseLayout.platz(id)
-                .orElseThrow(() -> new IllegalArgumentException("kein Bauplatz dieses Namens (siehe Liste oben in der Datei)"));
+                .orElseThrow(() -> new IllegalArgumentException(T.t("kein Bauplatz dieses Namens (siehe Liste oben in der Datei)")));
         String name = c.getString("name", "").strip();
-        if (name.isEmpty() || name.length() > 32) throw new IllegalArgumentException("name fehlt oder ist länger als 32 Zeichen");
+        if (name.isEmpty() || name.length() > 32) throw new IllegalArgumentException(T.t("name fehlt oder ist länger als 32 Zeichen"));
         // "wie: haus_nw" übernimmt Zeichen und Schichten eines anderen Hauses (mit eigenen Werten)
         ConfigurationSection quelle = c;
         String wie = c.getString("wie", "").strip();
         if (!wie.isEmpty()) {
             quelle = alle.getConfigurationSection(wie);
             if (quelle == null || !quelle.getString("wie", "").isBlank()) {
-                throw new IllegalArgumentException("wie: " + wie + " gibt es nicht (oder es ist selbst nur eine Kopie)");
+                throw new IllegalArgumentException(T.t("wie: {0} gibt es nicht (oder es ist selbst nur eine Kopie)", wie));
             }
         }
         Map<Character, String> zeichen = new HashMap<>();
         ConfigurationSection z = quelle.getConfigurationSection("zeichen");
-        if (z == null) throw new IllegalArgumentException("zeichen fehlen");
+        if (z == null) throw new IllegalArgumentException(T.t("zeichen fehlen"));
         for (String k : z.getKeys(false)) {
             if (k.length() != 1 || k.equals(" ") || k.equals(".") || k.charAt(0) == FIGUR) {
-                throw new IllegalArgumentException("Zeichen \"" + k + "\" muss genau ein Buchstabe sein (nicht @, Punkt oder Leerzeichen)");
+                throw new IllegalArgumentException(T.t("Zeichen \"{0}\" muss genau ein Buchstabe sein (nicht @, Punkt oder Leerzeichen)", k));
             }
             String block = z.getString(k, "").strip();
-            if (!block.startsWith("minecraft:")) throw new IllegalArgumentException("Zeichen " + k + ": Block mit minecraft: angeben");
+            if (!block.startsWith("minecraft:")) throw new IllegalArgumentException(T.t("Zeichen {0}: Block mit minecraft: angeben", k));
             zeichen.put(k.charAt(0), block);
         }
         zeichen.put(FIGUR, "minecraft:air");
         List<List<String>> schichten = new ArrayList<>();
         for (Object o : quelle.getList("schichten", List.of())) {
-            if (!(o instanceof List<?> reihen)) throw new IllegalArgumentException("schichten: Liste von Listen erwartet");
+            if (!(o instanceof List<?> reihen)) throw new IllegalArgumentException(T.t("schichten: Liste von Listen erwartet"));
             List<String> s = new ArrayList<>();
             for (Object r : reihen) s.add(String.valueOf(r));
             schichten.add(s);
         }
         if (schichten.size() < 2 || schichten.getFirst().isEmpty()) {
-            throw new IllegalArgumentException("mindestens zwei Schichten (Boden und darüber)");
+            throw new IllegalArgumentException(T.t("mindestens zwei Schichten (Boden und darüber)"));
         }
         Bauplan plan = new Bauplan(id, zeichen, schichten);
         if (plan.breite() > platz.breite() || plan.tiefe() > platz.tiefe() || plan.hoehe() > MAX_HOEHE) {
-            throw new IllegalArgumentException("zu groß für den Platz (höchstens " + platz.breite() + " breit, "
-                    + platz.tiefe() + " tief, " + MAX_HOEHE + " hoch)");
+            throw new IllegalArgumentException(T.t("zu groß für den Platz (höchstens {0} breit, {1} tief, {2} hoch)", platz.breite(), platz.tiefe(), MAX_HOEHE));
         }
         String figur = c.getString("figur", "").strip();
         int plaetze = plan.finde(FIGUR).size();
-        if (!figur.isEmpty() && plaetze != 1) throw new IllegalArgumentException("figur: der Plan braucht genau ein @");
-        if (figur.isEmpty() && plaetze > 0) throw new IllegalArgumentException("@ im Plan, aber keine figur");
+        if (!figur.isEmpty() && plaetze != 1) throw new IllegalArgumentException(T.t("figur: der Plan braucht genau ein @"));
+        if (figur.isEmpty() && plaetze > 0) throw new IllegalArgumentException(T.t("@ im Plan, aber keine figur"));
         Map<String, String> werte = new LinkedHashMap<>();
         ConfigurationSection w = c.getConfigurationSection("werte");
         if (w != null) {
@@ -123,13 +123,13 @@ public final class Gassenplan {
         if (s != null) {
             for (String k : s.getKeys(false)) {
                 if (k.length() != 1 || !zeichen.containsKey(k.charAt(0)) || !istSchild(zeichen.get(k.charAt(0)))) {
-                    throw new IllegalArgumentException("schilder: " + k + " ist kein Schild im Plan");
+                    throw new IllegalArgumentException(T.t("schilder: {0} ist kein Schild im Plan", k));
                 }
                 List<String> zeilen = s.getStringList(k);
-                if (zeilen.size() > 4) throw new IllegalArgumentException("schilder: " + k + " hat mehr als vier Zeilen");
+                if (zeilen.size() > 4) throw new IllegalArgumentException(T.t("schilder: {0} hat mehr als vier Zeilen", k));
                 for (String zeile : zeilen) {
                     if (zeile.length() > SCHILD_ZEILE) {
-                        throw new IllegalArgumentException("schilder: \"" + zeile + "\" ist länger als " + SCHILD_ZEILE + " Zeichen");
+                        throw new IllegalArgumentException(T.t("schilder: \"{0}\" ist länger als {1} Zeichen", zeile, SCHILD_ZEILE));
                     }
                 }
                 schilder.put(k.charAt(0), List.copyOf(zeilen));

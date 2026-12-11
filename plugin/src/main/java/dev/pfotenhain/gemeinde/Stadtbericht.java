@@ -1,5 +1,6 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.sprache.T;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,10 +19,10 @@ public record Stadtbericht(LocalDate tag, int baeume, int blumen, int treibgut, 
     public static final int MAX_PUNKTE = 5;
 
     public enum Kategorie {
-        BAEUME("baeume", "Bäume"),
-        BLUMEN("blumen", "Blumen"),
-        ORDNUNG("ordnung", "Ordnung"),
-        BAUWERKE("bauwerke", "Bauwerke");
+        BAEUME("baeume", T.k("Bäume")),
+        BLUMEN("blumen", T.k("Blumen")),
+        ORDNUNG("ordnung", T.k("Ordnung")),
+        BAUWERKE("bauwerke", T.k("Bauwerke"));
 
         private final String id;
         private final String anzeige;
@@ -36,7 +37,7 @@ public record Stadtbericht(LocalDate tag, int baeume, int blumen, int treibgut, 
         }
 
         public String anzeige() {
-            return anzeige;
+            return T.t(anzeige);
         }
     }
 

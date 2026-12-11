@@ -1,0 +1,588 @@
+# More characters. Bruno expands houses, Penny runs the bank. The others' jobs come in
+# later versions; until then they chat. (Dr. Tamsin runs the museum: tamsin.yml; Zara with
+# her treasure maps and Sasha with the studio are in lindengasse.yml.)
+#   Bruno (badger): builder, construction and loans   Penny (hamster): bank, hoards everything
+#   Greta (goose): hot-air balloon to Cloud Island
+
+# ---- Bruno ---------------------------------------------------------------------------------------
+# Actions: haus:angebot (jumps to bruno.haus.angebot or to the reason it isn't possible right now:
+#           .keinestadt, .baustelle, .kredit, .fertig), haus:ausbauen (orders the extension),
+#           haus:stand (sets {haus_name} {haus_stufe} {haus_stufen}; jumps to
+#           bruno.haus.stand.baustelle during construction, to bruno.haus.stand.fertig for a finished house)
+# Placeholders: {ausbau_name} {ausbau_neu} {ausbau_preis} {kredit}
+
+bruno.kennenlernen:
+  sprecher: bruno
+  seiten:
+    - "Well, who do we have here? I'm Bruno. Builder. Whenever something gets built in {stadt}, I've got my paws in it."
+    - "If your little house ever gets too small, come by. I'll build an extension overnight, and you can pay at your own pace. There's cake too. {haus}"
+  danach: bruno.fragen
+
+bruno.gruss:
+  sprecher: bruno
+  seiten:
+    - "{gruss}, {spieler}! I built a shelf today. It's crooked. But it has character."
+  danach: bruno.fragen
+
+bruno.gruss.2:
+  sprecher: bruno
+  seiten:
+    - "You know what the most important part of a house is? … The bench out front. For resting. The rest is just trimmings."
+  danach: bruno.fragen
+
+bruno.gruss.morgen:
+  sprecher: bruno
+  seiten:
+    - "{gruss}! Breakfast is the most important building site of the day. Today: apple pie. Yesterday too."
+  danach: bruno.fragen
+
+bruno.gruss.regen:
+  sprecher: bruno
+  seiten:
+    - "No building in the rain. That's for drinking tea and drawing plans. Mostly tea. {regen}"
+  danach: bruno.fragen
+
+bruno.gruss.nacht:
+  sprecher: bruno
+  seiten:
+    - "Shh. I'm just resting on this bench for a moment. Since dinner. Good bench. Built it myself. {mond}"
+  danach: bruno.fragen
+
+bruno.gruss.geburtstag:
+  sprecher: bruno
+  seiten:
+    - "Happy birthday, {spieler}! I wanted to build you a stool. It still wobbles. Next year, then. With character! {herz}"
+  danach: bruno.fragen
+
+bruno.gruss.fest.laternenfest:
+  sprecher: bruno
+  seiten:
+    - "Lantern Festival! I built my lantern myself. It shines a little crooked. But it shines!"
+  danach: bruno.fragen
+
+bruno.gruss.fest.neujahr:
+  sprecher: bruno
+  seiten:
+    - "A new year is just around the corner! New building sites, new plans. Some of them even drawn with a ruler."
+  danach: bruno.fragen
+
+bruno.fragen:
+  sprecher: bruno
+  seiten:
+    - text: "What can I do for you?"
+      auswahl:
+        - text: "Expand my house"
+          aktion: haus:angebot
+          weiter: bruno.haus.keinestadt
+        - text: "How's my house?"
+          aktion: haus:stand
+          weiter: bruno.haus.stand
+        - text: "Decorating tips"
+          weiter: bruno.einrichten
+        - text: "Nothing, bye!"
+          weiter: bruno.tschuess
+
+bruno.fragen.noch:
+  sprecher: bruno
+  seiten:
+    - text: "Anything else on your mind?"
+      auswahl:
+        - text: "Expand my house"
+          aktion: haus:angebot
+          weiter: bruno.haus.keinestadt
+        - text: "Tell me something!"
+          weiter: [bruno.plausch.1, bruno.plausch.2, bruno.plausch.3]
+        - text: "Decorating tips"
+          weiter: bruno.einrichten
+        - text: "No, thanks!"
+          weiter: bruno.tschuess
+
+bruno.haus.angebot:
+  sprecher: bruno
+  seiten:
+    - "Hm, I took a look at your house. There's more we can do! I could build you {ausbau_neu}."
+    - text: "Then you'd have a {ausbau_name}. It costs {ausbau_preis} {eichel}, and you can pay it off later at Penny's. No interest. Shall I?"
+      auswahl:
+        - text: "Yes, start building!"
+          aktion: haus:ausbauen
+          weiter: bruno.haus.zugesagt
+        - text: "Maybe later."
+          weiter: bruno.haus.spaeter
+
+bruno.haus.zugesagt:
+  sprecher: bruno
+  seiten:
+    - "Deal! I'll put up the scaffolding right away. I build overnight, so nobody bothers me while I eat cake. {haus}"
+    - "Tomorrow morning it'll all be done. Anything in the way, I'll put in the barrels next to the front door. Promise, nothing gets broken!"
+
+bruno.haus.spaeter:
+  sprecher: bruno
+  seiten:
+    - "No problem. A house doesn't run away. Usually, anyway. Just come back when you feel like it."
+  danach: bruno.fragen.noch
+
+bruno.haus.baustelle:
+  sprecher: bruno
+  seiten:
+    - "I'm already on it! Your {ausbau_name} will be standing tomorrow morning. Good things take time. And cake breaks."
+  danach: bruno.fragen.noch
+
+bruno.haus.kredit:
+  sprecher: bruno
+  seiten:
+    - "First you pay off the old loan at Penny's. There are still {kredit} {eichel} left. No stress, I'm not going anywhere."
+    - "After that I'll gladly keep building. I already have ideas. Lots of ideas. Some of them even have windows."
+  danach: bruno.fragen.noch
+
+bruno.haus.fertig:
+  sprecher: bruno
+  seiten:
+    - "There's nothing more I can do to your house. Honestly! It's the most beautiful house far and wide. After mine, of course. {herz}"
+  danach: bruno.fragen.noch
+
+bruno.haus.keinestadt:
+  sprecher: bruno
+  seiten:
+    - "Expand? You don't even have a house yet! Ask Mira at town hall about a town of your own. Then we'll talk. {haus}"
+  danach: bruno.fragen.noch
+
+bruno.haus.stand:
+  sprecher: bruno
+  seiten:
+    - "Your house is currently a {haus_name}, stage {haus_stufe} of {haus_stufen}. There's more we can do! Let me know when you want more room."
+  danach: bruno.fragen.noch
+
+bruno.haus.stand.baustelle:
+  sprecher: bruno
+  seiten:
+    - "I'm building the extension right now! Tomorrow morning you'll have a {ausbau_name}. Until then the scaffolding stays up. Don't shake it!"
+  danach: bruno.fragen.noch
+
+bruno.haus.stand.fertig:
+  sprecher: bruno
+  seiten:
+    - "Your {haus_name} is finished, stage {haus_stufe} of {haus_stufen}. Completely finished! Now it just needs a bench out front. {herz}"
+  danach: bruno.fragen.noch
+
+bruno.einrichten:
+  sprecher: bruno
+  seiten:
+    - "Inside, you can put whatever you like. Only the walls, floor and ceiling belong to the house. They hold up the roof."
+    - "New wallpaper? Hold sneak and click the wall with a block: wood, wool, bricks … Then the whole room gets a new look."
+    - "The floor and the ceiling work the same way. And the barrels next to the door are your storage. Everything stays in there, even during an extension."
+  danach: bruno.fragen.noch
+
+bruno.plausch.1:
+  sprecher: bruno
+  seiten:
+    - "I once built a house made entirely of gingerbread. It lasted exactly one afternoon. Then I came along."
+  danach: bruno.fragen.noch
+
+bruno.plausch.2:
+  sprecher: bruno
+  seiten:
+    - "My grandpa always said: measure twice, cut once. I mostly measure once and cut twice. Holds up anyway."
+  danach: bruno.fragen.noch
+
+bruno.plausch.3:
+  sprecher: bruno
+  seiten:
+    - "Penny wanted a safe. For sunflower seeds. I've already built it bigger three times. It's still too small."
+  danach: bruno.fragen.noch
+
+bruno.tschuess:
+  sprecher: bruno
+  seiten:
+    - "{abschied}, {spieler}! And remember: a house isn't finished until there's a cake in it. {haus}"
+
+# ---- Penny ---------------------------------------------------------------------------------------
+# Actions: bank:konto (opens the bank menu), bank:stand (credits interest that's due and jumps to
+#           penny.zinsen, penny.stand.kredit or penny.stand)
+# Placeholders: {konto} {kredit} {zinssatz} (always set), {zinsen} (after bank:stand)
+
+penny.kennenlernen:
+  sprecher: penny
+  seiten:
+    - "Hellooo! I'm Penny! I run the bank of {stadt}. And a few sunflower seeds. Lots of sunflower seeds."
+    - "Saving is like filling your hamster cheeks: slowly at first, then properly! Deposit your {eichel} with me. With interest!"
+  danach: penny.fragen
+
+penny.gruss:
+  sprecher: penny
+  seiten:
+    - "{gruss}, {spieler}! Mmpf … Sorry, my mouth is full. Supplies for the winter. And for the next one."
+  danach: penny.fragen
+
+penny.gruss.2:
+  sprecher: penny
+  seiten:
+    - "I counted again: 1,284 seeds! Yesterday it was 1,290. I must have eaten in my sleep."
+  danach: penny.fragen
+
+penny.gruss.herbst:
+  sprecher: penny
+  seiten:
+    - "Autumn! The best time of the year! Everything falls off the trees, and I just have to collect it! {eichel}"
+  danach: penny.fragen
+
+penny.gruss.nacht:
+  sprecher: penny
+  seiten:
+    - "I'm most awake at night! Hamster thing. Shall I show you my seed collection? It only takes three hours."
+  danach: penny.fragen
+
+penny.gruss.geburtstag:
+  sprecher: penny
+  seiten:
+    - "Happy birthday, {spieler}! I saved you a nut. The best one from my stash. Well … the second best."
+  danach: penny.fragen
+
+penny.gruss.fest.geschenketag:
+  sprecher: penny
+  seiten:
+    - "Happy Gift Day! Mmpf … Today I'm even giving away something from my stash. A whole hazelnut! That's a big step for me."
+  danach: penny.fragen
+
+penny.gruss.fest.neujahr:
+  sprecher: penny
+  seiten:
+    - "New year, new interest! … Sorry, that's what we say at the bank. Of course I also wish you luck. And interest. {eichel}"
+  danach: penny.fragen
+
+penny.fragen:
+  sprecher: penny
+  seiten:
+    - text: "What can I do for you? Deposit, withdraw, pay off the loan?"
+      auswahl:
+        - text: "My account"
+          aktion: bank:konto
+        - text: "How much do I have?"
+          aktion: bank:stand
+          weiter: penny.stand
+        - text: "How does interest work?"
+          weiter: penny.erklaerung
+        - text: "Nothing, bye!"
+          weiter: penny.tschuess
+
+penny.fragen.noch:
+  sprecher: penny
+  seiten:
+    - text: "Anything else? I have time! Lots of time. And seeds."
+      auswahl:
+        - text: "My account"
+          aktion: bank:konto
+        - text: "Tell me something!"
+          weiter: [penny.plausch.1, penny.plausch.2, penny.plausch.3]
+        - text: "No, thanks!"
+          weiter: penny.tschuess
+
+penny.stand:
+  sprecher: penny
+  seiten:
+    - "You have {konto} {eichel} in your account! And no debts at all. Exemplary! {stern}"
+  danach: penny.fragen.noch
+
+penny.stand.kredit:
+  sprecher: penny
+  seiten:
+    - "You have {konto} {eichel} in your account. {kredit} {eichel} are still owed for your house."
+    - "No rush! I don't charge interest on loans, and there are no deadlines. Pay off whatever you like, whenever you like."
+  danach: penny.fragen.noch
+
+penny.zinsen:
+  sprecher: penny
+  seiten:
+    - text: "Oh! Oh! There was interest! I just credited you {zinsen} {eichel}! {stern}"
+      aktion: klang:ui.muenze
+    - "Now you have {konto} {eichel} in your account. Money that just grows by itself. Like sunflowers!"
+  danach: penny.fragen.noch
+
+penny.erklaerung:
+  sprecher: penny
+  seiten:
+    - "It's easy! Whatever is in your account gets {zinssatz} added every month. It's credited when you stop by."
+    - "And the interest earns interest too! The longer you save, the more you get. That's how one seed becomes a whole sack. {eichel}"
+    - "The loan for your house, on the other hand, costs nothing extra. Bruno builds, and you pay it off whenever you like."
+  danach: penny.fragen.noch
+
+penny.plausch.1:
+  sprecher: penny
+  seiten:
+    - "Do you know where I hide my emergency stash? … No, I'm not telling. But it has to do with my cheeks."
+  danach: penny.fragen.noch
+
+penny.plausch.2:
+  sprecher: penny
+  seiten:
+    - "Bruno built me a safe. It's great! Only it doesn't fit through the door. Now it's standing in the garden."
+  danach: penny.fragen.noch
+
+penny.plausch.3:
+  sprecher: penny
+  seiten:
+    - "Every evening I count all the acorns in the bank. Twice. On the third time I always fall asleep. {mond}"
+  danach: penny.fragen.noch
+
+penny.tschuess:
+  sprecher: penny
+  seiten:
+    - "{abschied}, {spieler}! And remember: every acorn counts! I counted. {eichel}"
+
+# ---- Greta ----------------------------------------------------------------------------------------
+# Flies the hot-air balloon from Linden Lane to Cloud Island (WolkeninselService).
+# Actions: insel:start (books and pays; jumps to greta.flug.los, .mit, .schon, .heute, .voll,
+#           .inseln, .geld or .aus), insel:aufgabe (on the island: jumps to
+#           greta.insel.aufgabe.federn, .fische, .insekten or .geschafft), insel:heim (flies home).
+# Placeholders: {insel_preis}, {insel_minuten}, {insel_pro_tag}, {sekunden}, {mitflieger}, {insel_name},
+#           {aufgabe_menge}, {aufgabe_stand}, {insel_rest}; after the task {inselgeschenk}.
+# On the island Greta only greets with greta.gruss.insel (and .insel.<time of day>).
+
+greta.kennenlernen:
+  sprecher: greta
+  seiten:
+    - "Ahoy! Greta, captain of the skies! My hot-air balloon will take you to Cloud Island! {wolke}"
+    - "The holes are patched, the burner is roaring, and my fear of heights … just comes along for the ride. Minor details!"
+  danach: greta.fragen
+
+greta.gruss:
+  sprecher: greta
+  seiten:
+    - "{gruss}, {spieler}! Perfect flying weather today! The balloon is already tugging at its chains. So am I! {wolke}"
+  danach: greta.fragen
+
+greta.gruss.2:
+  sprecher: greta
+  seiten:
+    - "Do you know why geese fly in a V? Because it looks good! I think. I prefer flying by balloon."
+  danach: greta.fragen
+
+greta.gruss.3:
+  sprecher: greta
+  seiten:
+    - "I've already cleaned the burner three times today. And myself once. You want to look tidy above the clouds, after all."
+  danach: greta.fragen
+
+greta.gruss.morgen:
+  sprecher: greta
+  seiten:
+    - "{gruss}! In the morning the air is so still, the balloon glides as if on cotton wool. And the clouds are still freshly ironed. {sonne}"
+  danach: greta.fragen
+
+greta.gruss.regen:
+  sprecher: greta
+  seiten:
+    - "Rain? Only down here! Above the clouds the sun always shines. That's the beauty of flying. {regen}"
+  danach: greta.fragen
+
+greta.gruss.schnee:
+  sprecher: greta
+  seiten:
+    - "Snow on the balloon! I'll shake it off before takeoff. It's warm up there, promise. Almost tropical! {schnee}"
+  danach: greta.fragen
+
+greta.gruss.abend:
+  sprecher: greta
+  seiten:
+    - "See the pink clouds up there? Cloud Island is right behind them. Almost. Roughly. Somewhere over there. {wolke}"
+  danach: greta.fragen
+
+greta.gruss.nacht:
+  sprecher: greta
+  seiten:
+    - "Flying at night? Of course! The lanterns are lit on the island then, and the stars are close enough to touch. {stern}"
+  danach: greta.fragen
+
+greta.gruss.fest.neujahr:
+  sprecher: greta
+  seiten:
+    - "Fireworks from above would be fantastic! But my balloon and rockets … not a good mix. At midnight I watch from down here. {stern}"
+  danach: greta.fragen
+
+greta.fragen:
+  sprecher: greta
+  seiten:
+    - text: "A trip to Cloud Island costs {insel_preis} {eichel}. Up to four fit in the basket. Are you getting in?"
+      auswahl:
+        - text: "Up into the clouds!"
+          aktion: insel:start
+        - text: "What's up there?"
+          weiter: greta.flug.info
+        - text: "How does it work?"
+          weiter: greta.flug.erklaerung
+        - text: "Not today."
+          weiter: greta.tschuess
+
+greta.flug.info:
+  sprecher: greta
+  seiten:
+    - "Cloud Island! Actually, there are lots of them. Little islands with palm trees, a lagoon and a spring pond, in the middle of a sea of clouds. {wolke}"
+    - "Up there live fish and bugs you won't find down here. Super colorful ones! Dr. Tamsin's eyes will pop. {fisch}"
+    - "And every time I need a little help. Whoever helps gets something nice to take home. What it is, I'm not telling! {geschenk}"
+  danach: greta.fragen
+
+greta.flug.erklaerung:
+  sprecher: greta
+  seiten:
+    - "Easy: you book, I fire up the burner. Anyone who books in the next few seconds flies along. Up to four fit in the basket."
+    - "Stay by the balloon until we take off! We stay up there for {insel_minuten} minutes. If you want to go home earlier, just tell me. {uhr}"
+    - "And don't worry: if anyone tumbles over the edge, I'll catch them again with the balloon rope. I'm good at that. I get plenty of practice."
+    - "We can fly {insel_pro_tag}. The burner needs a break too, after all. {wolke}"
+  danach: greta.fragen
+
+greta.flug.los:
+  sprecher: greta
+  seiten:
+    - "Wonderful! I'm firing up the burner. We take off in {sekunden} seconds. Stay here by the balloon! {wolke}"
+    - "Anyone who wants to come along can still book with me now. Meanwhile I'll count the sandbags. One, two … four. All there!"
+
+greta.flug.mit:
+  sprecher: greta
+  seiten:
+    - "One more! Into the basket, with {mitflieger}. We're off in {sekunden} seconds! {wolke}"
+
+greta.flug.schon:
+  sprecher: greta
+  seiten:
+    - "You're already booked! Just stay here by the balloon. We take off in {sekunden} seconds. {uhr}"
+
+greta.flug.heute:
+  sprecher: greta
+  seiten:
+    - "You've already been up today! My burner needs a rest. And so do I. Again tomorrow, okay? {mond}"
+
+greta.flug.voll:
+  sprecher: greta
+  seiten:
+    - "Oh no, the basket is full! More than four, and we'd scrape the rooftops. The next trip comes right after!"
+
+greta.flug.inseln:
+  sprecher: greta
+  seiten:
+    - "Phew, all the islands are being visited right now! It's never been this busy up there. Try again in a moment. {wolke}"
+
+greta.flug.geld:
+  sprecher: greta
+  seiten:
+    - "A trip costs {insel_preis} {eichel}. The gas isn't free, unfortunately. And neither are the cookies for the journey."
+
+greta.flug.aus:
+  sprecher: greta
+  seiten:
+    - "The balloon stays on the ground today. There's a wild wind whistling above the clouds. Another time! {wolke}"
+
+greta.tschuess:
+  sprecher: greta
+  seiten:
+    - "{abschied}, {spieler}! If you ever want to go up in the world: you know where my balloon is. {wolke}"
+
+# ---- Greta on Cloud Island -----------------------------------------------------------------------
+
+greta.insel.ankunft.federn:
+  sprecher: greta
+  seiten:
+    - "We've landed! Welcome to the island of {insel_name}! {wolke}"
+    - "Oh no. I lost feathers when we landed. Again. Now they're scattered all over the island."
+    - "Will you help me find {aufgabe_menge}? They sparkle a little. Just walk up close and you'll collect them."
+    - "We fly home in {insel_rest}. Until then: have fun! And not too close to the edge."
+
+greta.insel.ankunft.fische:
+  sprecher: greta
+  seiten:
+    - "We've landed! Welcome to the island of {insel_name}! {wolke}"
+    - "I keep a logbook of all the fish up here. This time I'm still missing {aufgabe_menge}. Will you catch some for me? {fisch}"
+    - "The lagoon and the spring pond are teeming with them. And of course you can keep them! We fly home in {insel_rest}."
+
+greta.insel.ankunft.insekten:
+  sprecher: greta
+  seiten:
+    - "We've landed! Welcome to the island of {insel_name}! {wolke}"
+    - "Today is the bug count! I need to know everything that buzzes and crawls up here. Will you catch {aufgabe_menge} for me? {kaefer}"
+    - "Look in the blossoms, on the palm trees and above the pond. We fly home in {insel_rest}!"
+
+greta.gruss.insel:
+  sprecher: greta
+  seiten:
+    - "So, how do you like the island of {insel_name}? No puddles, no rain, just clouds all the way to the horizon. {wolke}"
+  danach: greta.insel.fragen
+
+greta.gruss.insel.2:
+  sprecher: greta
+  seiten:
+    - "Psst! Have you seen the striped fish? It was staring at me earlier. So cheeky! {fisch}"
+  danach: greta.insel.fragen
+
+greta.gruss.insel.3:
+  sprecher: greta
+  seiten:
+    - "I'm just taking a short break here. Ballooning is exhausting. Especially sitting in the basket. {sonne}"
+  danach: greta.insel.fragen
+
+greta.gruss.insel.abend:
+  sprecher: greta
+  seiten:
+    - "Look, the sun is setting below the clouds! From up here you can see it snuggle into its cloud bed. {sonne}"
+  danach: greta.insel.fragen
+
+greta.gruss.insel.nacht:
+  sprecher: greta
+  seiten:
+    - "Do you hear that? Nothing! At night it's completely quiet up here. Only the lanterns hum a little. {mond}"
+  danach: greta.insel.fragen
+
+greta.insel.fragen:
+  sprecher: greta
+  seiten:
+    - text: "Need anything? {insel_rest} left, then we head home."
+      auswahl:
+        - text: "How far along are we?"
+          aktion: insel:aufgabe
+        - text: "I'd like to go home."
+          weiter: greta.insel.heim
+        - text: "I'll look around!"
+          weiter: greta.insel.tschuess
+
+greta.insel.aufgabe.federn:
+  sprecher: greta
+  seiten:
+    - "Feathers found: {aufgabe_stand}. The rest are still sparkling somewhere. Look behind the palm trees and by the jetty too!"
+  danach: greta.insel.fragen
+
+greta.insel.aufgabe.fische:
+  sprecher: greta
+  seiten:
+    - "Logbook so far: {aufgabe_stand}. Only fish from up here count. They're sure to bite in the lagoon and the pond! {fisch}"
+  danach: greta.insel.fragen
+
+greta.insel.aufgabe.insekten:
+  sprecher: greta
+  seiten:
+    - "Count so far: {aufgabe_stand}. Only bugs from up here count. Look in blossoms, on palm trees and above the water! {kaefer}"
+  danach: greta.insel.fragen
+
+greta.insel.aufgabe.geschafft:
+  sprecher: greta
+  seiten:
+    - "The task is done! Now it's time to laze around. Or fish. Or laze around while fishing. {sonne}"
+  danach: greta.insel.fragen
+
+greta.insel.geschafft:
+  sprecher: greta
+  seiten:
+    - "Done! Fantastic! I'm about to honk with joy. Honk! Honk! {herz}"
+    - "As a thank-you, you get {inselgeschenk}. A little souvenir from the clouds! {geschenk}"
+    - "We still have {insel_rest}. Enjoy the island! Meanwhile I'll take a nap in the basket."
+
+greta.insel.heim:
+  sprecher: greta
+  seiten:
+    - text: "Home already? The island isn't going anywhere. Well, it isn't floating away. Shall I fly you back?"
+      auswahl:
+        - text: "Yes, please!"
+          aktion: insel:heim
+        - text: "Not just yet."
+          weiter: greta.insel.fragen
+
+greta.insel.tschuess:
+  sprecher: greta
+  seiten:
+    - "Have fun! And not too close to the edge. The balloon rope is long, but my nerves are short. {wolke}"

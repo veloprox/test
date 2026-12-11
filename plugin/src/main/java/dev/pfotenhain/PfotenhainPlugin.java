@@ -1,5 +1,8 @@
 package dev.pfotenhain;
 
+import dev.pfotenhain.sprache.Sprache;
+import dev.pfotenhain.sprache.T;
+import dev.pfotenhain.sprache.Uebersetzung;
 import dev.pfotenhain.atelier.AtelierService;
 import dev.pfotenhain.cafe.CafeService;
 import dev.pfotenhain.cafe.Karte;
@@ -135,6 +138,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     /** Weitere Dateien für den Datenordner (auch in FESTE von tools/inhalte_fassungen.py). */
     static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml",
             "briefe.yml", "feste.yml", "projekte.yml", "moebel.yml", "lindengasse.yml", "cafe.yml");
+    /** Englische Dialoge: gleiche IDs und gleicher Aufbau wie die deutschen. */
+    static final List<String> DIALOGE_EN = DEFAULT_DIALOGS.stream().map(d -> Uebersetzung.ORDNER + d).toList();
+    /**
+     * Englische Texte der Inhaltsdateien: werden über die deutschen gelegt (siehe {@link Uebersetzung}). Die
+     * Café-Karte hat keine eigenen Texte (Namen und Beschreibungen der Getränke stehen in items.yml).
+     */
+    static final List<String> INHALTE_EN = INHALTE.stream().filter(d -> !d.equals("cafe.yml"))
+            .map(d -> Uebersetzung.ORDNER + d).toList();
     /** Geyser-Zuordnungen im Plugin (Gegenstände und Möbel-Blöcke für Bedrock). */
     private static final List<String> GEYSER = List.of("pfotenhain_items.json", "pfotenhain_moebel.json");
     /** Miras Kommentar zum Stadtbericht, je nach Pfoten (1 bis 5). */
@@ -195,17 +206,20 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private WettbewerbService wettbewerbe;
     private MusterService muster;
     private MeldeService melden;
+    /** In welcher Sprache die Befehle gebaut wurden (sie wechseln erst nach einem Neustart). */
+    private Sprache.Code befehlsSprache;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
 
     @Override
     public void onEnable() {
+        spracheLaden();
         inhalteAbgleichen();
         try (InputStream manifest = getResource("klang-manifest.json"); InputStream layout = getResource("hud-layout.json")) {
             sounds = SoundCatalog.load(manifest);
             hud = HudLayout.load(layout);
         } catch (IOException e) {
-            getLogger().severe("Plugin-Daten fehlen: " + e.getMessage());
+            getLogger().severe(T.t("Plugin-Daten fehlen: {0}", e.getMessage()));
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -218,14 +232,15 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new DialogListener(this::dialogs, this::npcs, this::bewohner), this);
         getServer().getPluginManager().registerEvents(new MenueListener(this), this);
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
-                event.registrar().register(PfoteCommand.build(this), "Pfotenhain: Stadt, Zeit, Musik, Dialoge", List.of("pf")));
-        getLogger().info("Pfotenhain ist bereit: " + sounds.musicIds().size() + " Musikstücke, "
-                + dialogs.dialogs().size() + " Dialoge, " + npcs.registry().all().size() + " Figuren, "
-                + catalog.items().size() + " Gegenstände, " + staedte.alle().size() + " Städte.");
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            befehlsSprache = Sprache.aktiv();
+            event.registrar().register(PfoteCommand.build(this), T.t("Pfotenhain: Stadt, Zeit, Musik, Dialoge"), List.of("pf"));
+        });
+        getLogger().info(T.t("Pfotenhain ist bereit: {0} Musikstücke, {1} Dialoge, {2} Figuren, {3} Gegenstände, {4} Städte.", sounds.musicIds().size(), dialogs.dialogs().size(), npcs.registry().all().size(), catalog.items().size(), staedte.alle().size()));
     }
 
     private void startServices() {
+        spracheLaden();
         config = PfotenhainConfig.from(getConfig(), getLogger());
         places = PlaceRegistry.load(getConfig().getConfigurationSection("orte"), getLogger()).mit(LindengasseService.orte());
         time = new TimeService(new GameClock(Clock.systemUTC(), config.zone()),
@@ -548,6 +563,25 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (packs.active()) packs.send(p);
         }
+        if (befehlsSprache != null && befehlsSprache != Sprache.aktiv()) {
+            getLogger().warning(T.t("Die Befehle wechseln die Sprache erst beim nächsten Serverstart."));
+        }
+    }
+
+    /**
+     * Stellt die Sprache aus config.yml ein (sprache: en oder de) und lädt die englischen Texte: die aus
+     * dem Plugin, darüber eigene aus sprache/en.yml im Datenordner.
+     */
+    private void spracheLaden() {
+        Sprache.Code code = Sprache.Code.von(getConfig().getString("sprache", "en"));
+        Map<String, String> tabelle = Map.of();
+        try (InputStream in = getResource("sprache/en.yml")) {
+            tabelle = Sprache.tabelle(in, getDataFolder().toPath().resolve("sprache").resolve("en.yml"));
+        } catch (IOException | RuntimeException e) {
+            getLogger().warning("sprache/en.yml: " + e.getMessage());
+        }
+        Sprache.setzen(code, tabelle);
+        Sprache.beiFehlendem(s -> getLogger().info("No English text yet for: " + s));
     }
 
     /**
@@ -588,8 +622,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         Map<String, Inhalte.Art> dateien = new LinkedHashMap<>();
         dateien.put("config.yml", Inhalte.Art.ERGAENZEN);
         dateien.put("npcs.yml", Inhalte.Art.ERGAENZEN);
-        DEFAULT_DIALOGS.forEach(d -> dateien.put(d, Inhalte.Art.DANEBEN));
+        // Dialoge nur in der eingestellten Sprache, die Inhaltsdateien (mit Preisen usw.) immer
+        (Sprache.englisch() ? DIALOGE_EN : DEFAULT_DIALOGS).forEach(d -> dateien.put(d, Inhalte.Art.DANEBEN));
         INHALTE.forEach(d -> dateien.put(d, Inhalte.Art.DANEBEN));
+        if (Sprache.englisch()) INHALTE_EN.forEach(d -> dateien.put(d, Inhalte.Art.DANEBEN));
         try {
             List<Inhalte.Ergebnis> ergebnis = Inhalte.abgleichen(getDataFolder().toPath(), dateien, this::getResource);
             List<String> aktualisiert = new ArrayList<>();
@@ -600,7 +636,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                     case NEU_DANEBEN -> daneben.add(e.pfad());
                     case ERGAENZT -> {
                         if (!e.ergaenzt().isEmpty()) {
-                            getLogger().info(e.pfad() + ": neu dazugekommen: " + String.join(", ", e.ergaenzt()));
+                            getLogger().info(T.t("{0}: neu dazugekommen: {1}", e.pfad(), String.join(", ", e.ergaenzt())));
                         }
                     }
                     case BEHALTEN -> {
@@ -610,67 +646,70 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                     }
                 }
             }
-            if (!aktualisiert.isEmpty()) getLogger().info("Auf den neuen Stand gebracht: " + String.join(", ", aktualisiert));
+            if (!aktualisiert.isEmpty()) getLogger().info(T.t("Auf den neuen Stand gebracht: {0}", String.join(", ", aktualisiert)));
             if (!daneben.isEmpty()) {
-                getLogger().warning("Diese Dateien hast du geändert, deshalb bleiben sie, wie sie sind: " + String.join(", ", daneben)
-                        + ". Die neue Fassung liegt jeweils als <datei>.neu daneben; übernimm daraus, was du brauchst, "
-                        + "und lösch die .neu-Datei. Fehlende Dialoge nimmt das Plugin bis dahin aus der neuen Fassung.");
+                getLogger().warning(T.t("Diese Dateien hast du geändert, deshalb bleiben sie, wie sie sind: {0}. Die neue Fassung liegt jeweils als <datei>.neu daneben; übernimm daraus, was du brauchst, und lösch die .neu-Datei. Fehlende Dialoge nimmt das Plugin bis dahin aus der neuen Fassung.", String.join(", ", daneben)));
             }
         } catch (IOException | RuntimeException e) {
-            getLogger().warning("Konnte die mitgelieferten Dateien nicht abgleichen: " + e.getMessage());
+            getLogger().warning(T.t("Konnte die mitgelieferten Dateien nicht abgleichen: {0}", e.getMessage()));
             saveDefaultConfig();
             saveIfMissing("npcs.yml");
-            DEFAULT_DIALOGS.forEach(this::saveIfMissing);
+            (Sprache.englisch() ? DIALOGE_EN : DEFAULT_DIALOGS).forEach(this::saveIfMissing);
             INHALTE.forEach(this::saveIfMissing);
+            if (Sprache.englisch()) INHALTE_EN.forEach(this::saveIfMissing);
         }
         reloadConfig();
     }
 
     /**
      * Lädt die Dialoge: erst die mitgelieferten aus dem Plugin, darüber die Dateien im Datenordner. So
-     * fehlt nach einem Update kein Dialog, auch wenn eine Datei geändert wurde und deshalb alt blieb.
+     * fehlt nach einem Update kein Dialog, auch wenn eine Datei geändert wurde und deshalb alt blieb. Auf
+     * Englisch liegen die englischen Dialoge über den deutschen (falls einer fehlt) und kommen aus
+     * sprache/en/dialoge/ im Datenordner.
      */
     private void loadDialogs() {
         List<String> problems = new ArrayList<>();
         Map<String, Dialog> all = new LinkedHashMap<>();
-        for (String res : DEFAULT_DIALOGS) {
+        List<String> eingebaut = new ArrayList<>(DEFAULT_DIALOGS);
+        if (Sprache.englisch()) eingebaut.addAll(DIALOGE_EN);
+        for (String res : eingebaut) {
             try (InputStream in = getResource(res)) {
                 if (in == null) continue;
                 all.putAll(DialogLoader.parse(DialogLoader.yaml(new InputStreamReader(in, StandardCharsets.UTF_8)),
                         new ArrayList<>(), res));
             } catch (IOException | InvalidConfigurationException e) {
-                problems.add(res + " im Plugin: " + e.getMessage());
+                problems.add(T.t("{0} im Plugin: {1}", res, e.getMessage()));
             }
         }
         try {
-            Map<String, Dialog> eigene = DialogLoader.loadDirectory(getDataFolder().toPath().resolve("dialoge"), problems);
+            String ordner = (Sprache.englisch() ? Uebersetzung.ORDNER : "") + "dialoge/";
+            Map<String, Dialog> eigene = DialogLoader.loadDirectory(getDataFolder().toPath().resolve(ordner), problems);
             List<String> nurImPlugin = all.keySet().stream().filter(id -> !eigene.containsKey(id)).sorted().toList();
             if (!nurImPlugin.isEmpty()) {
-                getLogger().info(nurImPlugin.size() + " Dialoge fehlen im Ordner dialoge/ und kommen aus dem Plugin, z. B. "
-                        + String.join(", ", nurImPlugin.subList(0, Math.min(5, nurImPlugin.size()))));
+                getLogger().info(T.t("{0} Dialoge fehlen im Ordner {1} und kommen aus dem Plugin, z. B. {2}", nurImPlugin.size(), ordner, String.join(", ", nurImPlugin.subList(0, Math.min(5, nurImPlugin.size())))));
             }
             all.putAll(eigene);
         } catch (IOException e) {
             problems.add(e.getMessage());
         }
         dialogs.setDialogs(all);
-        problems.forEach(p -> getLogger().warning("Dialoge: " + p));
+        problems.forEach(p -> getLogger().warning(T.t("Dialoge: {0}", p)));
     }
 
     private YamlConfiguration yaml(String datei) {
         File f = new File(getDataFolder(), datei);
         YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
         if (y.getKeys(false).isEmpty() && getResource(datei) != null) {
-            getLogger().warning(datei + " ist leer oder kaputt, nehme die eingebaute Fassung.");
+            getLogger().warning(T.t("{0} ist leer oder kaputt, nehme die eingebaute Fassung.", datei));
             y = YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(datei), StandardCharsets.UTF_8));
         }
-        return y;
+        return Uebersetzung.anwenden(this, datei, y);
     }
 
     private ItemCatalog ladeKatalog() {
         List<String> probleme = new ArrayList<>();
         ItemCatalog k = ItemCatalog.load(yaml("items.yml"), yaml("kreaturen.yml"), probleme);
-        probleme.forEach(p -> getLogger().warning("Gegenstände: " + p));
+        probleme.forEach(p -> getLogger().warning(T.t("Gegenstände: {0}", p)));
         return k;
     }
 
@@ -680,18 +719,18 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         MoebelKatalog k;
         try (InputStream in = getResource("moebel-modelle.json")) {
             if (in == null) {
-                getLogger().warning("moebel-modelle.json fehlt im Plugin: Es gibt keine Möbel.");
+                getLogger().warning(T.t("moebel-modelle.json fehlt im Plugin: Es gibt keine Möbel."));
                 return MoebelKatalog.leer();
             }
             k = MoebelKatalog.laden(yaml("moebel.yml"), new InputStreamReader(in, StandardCharsets.UTF_8), probleme);
         } catch (IOException | RuntimeException e) {
-            getLogger().warning("Möbel: " + e.getMessage());
+            getLogger().warning(T.t("Möbel: {0}", e.getMessage()));
             return MoebelKatalog.leer();
         }
         for (Moebel m : k.alle()) {
             catalog.hinzufuegen(new ItemDef(m.id(), m.name(), m.genus(), ItemDef.Gruppe.MOEBEL, m.ankauf(), 16, m.text()), probleme);
         }
-        probleme.forEach(p -> getLogger().warning("Möbel: " + p));
+        probleme.forEach(p -> getLogger().warning(T.t("Möbel: {0}", p)));
         return k;
     }
 
@@ -700,7 +739,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         List<String> probleme = new ArrayList<>();
         Karte k = Karte.laden(yaml("cafe.yml"),
                 id -> catalog.item(id).map(d -> d.gruppe() == ItemDef.Gruppe.GETRAENK).orElse(false), probleme);
-        probleme.forEach(p -> getLogger().warning("Café: " + p));
+        probleme.forEach(p -> getLogger().warning(T.t("Café: {0}", p)));
         return k;
     }
 
@@ -714,28 +753,28 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         BewohnerKatalog k = BewohnerKatalog.laden(yaml("bewohner.yml"), probleme);
         // Lieblingsmöbel: Gibt es sie, und passen sie in die Ecke der Häuschen? Sonst ziehen die Nachbarn ohne ein.
         if (moebelKatalog.groesse() > 0) k = k.lieblingsmoebelPruefen(moebelKatalog::alsLieblingsmoebel, probleme);
-        probleme.forEach(p -> getLogger().warning("Bewohner: " + p));
+        probleme.forEach(p -> getLogger().warning(T.t("Bewohner: {0}", p)));
         return k;
     }
 
     private BriefVorlagen ladeBriefe() {
         List<String> probleme = new ArrayList<>();
         BriefVorlagen v = BriefVorlagen.laden(yaml("briefe.yml"), probleme);
-        probleme.forEach(p -> getLogger().warning("Briefe: " + p));
+        probleme.forEach(p -> getLogger().warning(T.t("Briefe: {0}", p)));
         return v;
     }
 
     private ProjektKatalog ladeProjekte() {
         List<String> probleme = new ArrayList<>();
         ProjektKatalog k = ProjektKatalog.laden(yaml("projekte.yml"), probleme);
-        probleme.forEach(p -> getLogger().warning("Bauprojekte: " + p));
+        probleme.forEach(p -> getLogger().warning(T.t("Bauprojekte: {0}", p)));
         return ProjektService.pruefen(k, getLogger());
     }
 
     private Festkalender ladeFeste() {
         List<String> probleme = new ArrayList<>();
         Festkalender k = Festkalender.laden(yaml("feste.yml"), probleme);
-        probleme.forEach(p -> getLogger().warning("Feste: " + p));
+        probleme.forEach(p -> getLogger().warning(T.t("Feste: {0}", p)));
         return k;
     }
 
@@ -748,7 +787,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private Laden.Katalog ladeLaeden() {
         List<String> probleme = new ArrayList<>();
         Laden.Katalog k = Laden.Katalog.load(yaml("laden.yml"), id -> catalog.item(id).isPresent(), probleme);
-        probleme.forEach(p -> getLogger().warning("Läden: " + p));
+        probleme.forEach(p -> getLogger().warning(T.t("Läden: {0}", p)));
         // Momos Möbelecke: jeden Tag andere Möbel aus moebel.yml (laden.yml darf sie überschreiben)
         if (moebelKatalog.groesse() == 0 || k.laeden().containsKey(MoebelService.LADEN)) return k;
         Map<String, Laden> mit = new LinkedHashMap<>(k.laeden());
@@ -777,12 +816,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                     Files.move(tmp, ziel, StandardCopyOption.REPLACE_EXISTING);
                     kopiert.add(datei);
                 } catch (IOException e) {
-                    getLogger().warning("Konnte die Geyser-Zuordnung " + datei + " nicht kopieren: " + e.getMessage());
+                    getLogger().warning(T.t("Konnte die Geyser-Zuordnung {0} nicht kopieren: {1}", datei, e.getMessage()));
                 }
             }
             if (!kopiert.isEmpty()) {
-                getLogger().info("Geyser-Zuordnung " + String.join(" und ", kopiert) + " nach " + geyser.resolve("custom_mappings")
-                        + " kopiert. Geyser einmal neu starten, damit Bedrock sie sieht.");
+                getLogger().info(T.t("Geyser-Zuordnung {0} nach {1} kopiert. Geyser einmal neu starten, damit Bedrock sie sieht.", String.join(T.t(" und "), kopiert), geyser.resolve("custom_mappings")));
             }
             return;
         }
@@ -793,14 +831,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private Map<String, String> platzhalter(Player p) {
         Map<String, String> v = new HashMap<>();
         v.put("eicheln", Eicheln.format(geldbeutel.stand(p)));
-        v.put("meine_stadt", staedte.stadt(p.getUniqueId()).map(Stadt::name).orElse("deiner Stadt"));
+        v.put("meine_stadt", staedte.stadt(p.getUniqueId()).map(Stadt::name).orElse(T.t("deiner Stadt")));
         var stand = staende.get(p);
         v.put("konto", Eicheln.format(stand.konto()));
         v.put("kredit", Eicheln.format(stand.kredit()));
         v.put("zinssatz", bank.zinssatz());
         v.putAll(post.platzhalter());
         long moebelBekannt = moebelKatalog.alle().stream().filter(m -> stand.kenntMoebel(m.id())).count();
-        v.put("moebel_katalog", moebelBekannt + " von " + moebelKatalog.groesse());
+        v.put("moebel_katalog", T.t("{0} von {1}", moebelBekannt, moebelKatalog.groesse()));
         if (imkerei != null) v.putAll(imkerei.platzhalter(p));
         if (schatz != null) v.putAll(schatz.platzhalter(p));
         if (atelier != null) v.putAll(atelier.platzhalter(p));
@@ -872,7 +910,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         for (String eintrag : c.getStringList("gegenstaende")) {
             ItemStack st = geschenk(eintrag);
             if (st == null) {
-                getLogger().warning("staedte.umzugsgeschenk: unbekannter Gegenstand \"" + eintrag + "\"");
+                getLogger().warning(T.t("staedte.umzugsgeschenk: unbekannter Gegenstand \"{0}\"", eintrag));
                 continue;
             }
             if (truhe == null) geben(p, st);
@@ -932,7 +970,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 } else if (teile.length >= 2 && teile[0].equals("kaufen")) {
                     Bukkit.getScheduler().runTask(this, () -> laeden.kaufen(p, teile[1]));
                 } else {
-                    getLogger().warning("Dialog-Aktion laden: erwartet \"verkaufen\" oder \"kaufen <laden>\": " + action);
+                    getLogger().warning(T.t("Dialog-Aktion laden: erwartet \"verkaufen\" oder \"kaufen <laden>\": {0}", action));
                 }
             }
             case "museum" -> {
@@ -944,7 +982,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                         dialogs.end(p, true);
                         Bukkit.getScheduler().runTask(this, () -> museum.sammlung(p, ItemDef.Gruppe.FISCH));
                     }
-                    default -> getLogger().warning("Dialog-Aktion museum: unbekannt: " + action);
+                    default -> getLogger().warning(T.t("Dialog-Aktion museum: unbekannt: {0}", action));
                 }
             }
             case "stadt" -> {
@@ -993,12 +1031,12 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                             dialogs.redirect(p, "mira.stadt.nachbarn");
                         }
                     });
-                    default -> getLogger().warning("Dialog-Aktion stadt: unbekannt: " + action);
+                    default -> getLogger().warning(T.t("Dialog-Aktion stadt: unbekannt: {0}", action));
                 }
             }
             case "item" -> {
                 if (teile.length == 0 || catalog.item(teile[0]).isEmpty()) {
-                    getLogger().warning("Dialog-Aktion item: unbekannter Gegenstand in " + action);
+                    getLogger().warning(T.t("Dialog-Aktion item: unbekannter Gegenstand in {0}", action));
                     return;
                 }
                 int menge = teile.length > 1 ? Math.max(1, Math.min(64, Integer.parseInt(teile[1]))) : 1;
@@ -1022,17 +1060,17 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                         if (p.isOnline()) moebelMenue.oeffnen(p);
                     });
                 } else {
-                    getLogger().warning("Dialog-Aktion moebel: erwartet \"katalog\": " + action);
+                    getLogger().warning(T.t("Dialog-Aktion moebel: erwartet \"katalog\": {0}", action));
                 }
             }
             case "eicheln" -> {
                 try {
                     geldbeutel.geben(p, Long.parseLong(arg));
                 } catch (NumberFormatException e) {
-                    getLogger().warning("Dialog-Aktion eicheln: keine Zahl in " + action);
+                    getLogger().warning(T.t("Dialog-Aktion eicheln: keine Zahl in {0}", action));
                 }
             }
-            default -> getLogger().warning("Unbekannte Dialog-Aktion: " + action);
+            default -> getLogger().warning(T.t("Unbekannte Dialog-Aktion: {0}", action));
         }
     }
 
@@ -1041,7 +1079,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (id.isEmpty() || id.equals("auto")) {
             music.force(p, null);
         } else if (!sounds.has("musik." + id)) {
-            getLogger().warning("Dialog-Aktion: unbekanntes Musikstück " + id);
+            getLogger().warning(T.t("Dialog-Aktion: unbekanntes Musikstück {0}", id));
         } else if (arg.length > 1 && arg[1].equals("dauerhaft")) {
             music.force(p, id);
         } else {

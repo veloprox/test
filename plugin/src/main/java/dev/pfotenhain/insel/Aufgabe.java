@@ -1,5 +1,6 @@
 package dev.pfotenhain.insel;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.natur.Kreatur;
 
 /**
@@ -13,11 +14,11 @@ public record Aufgabe(Art art, int ziel) {
 
     public enum Art {
         /** Gretas Federn einsammeln, die beim Landen davongeweht sind. */
-        FEDERN("federn", "Gretas Federn"),
+        FEDERN("federn", T.k("Gretas Federn")),
         /** Zusammen Fische der Insel fangen, für Gretas Logbuch. */
-        FISCHE("fische", "Fische fürs Logbuch"),
+        FISCHE("fische", T.k("Fische fürs Logbuch")),
         /** Zusammen Insekten der Insel fangen und zählen. */
-        INSEKTEN("insekten", "Insektenzählung");
+        INSEKTEN("insekten", T.k("Insektenzählung"));
 
         private final String id;
         private final String titel;
@@ -32,7 +33,7 @@ public record Aufgabe(Art art, int ziel) {
         }
 
         public String titel() {
-            return titel;
+            return T.t(titel);
         }
     }
 
@@ -65,15 +66,15 @@ public record Aufgabe(Art art, int ziel) {
 
     /** "Gretas Federn: 3 von 8" */
     public String stand(int geschafft) {
-        return art.titel() + ": " + Math.min(geschafft, ziel) + " von " + ziel;
+        return T.t("{0}: {1} von {2}", art.titel(), Math.min(geschafft, ziel), ziel);
     }
 
     /** "8 Federn", "5 Fische", "5 Insekten" (für Gretas Erklärung). */
     public String menge() {
         return switch (art) {
-            case FEDERN -> ziel + " Federn";
-            case FISCHE -> ziel + (ziel == 1 ? " Fisch" : " Fische");
-            case INSEKTEN -> ziel + (ziel == 1 ? " Insekt" : " Insekten");
+            case FEDERN -> T.t("{0} Federn", ziel);
+            case FISCHE -> ziel + (ziel == 1 ? T.t(" Fisch") : T.t(" Fische"));
+            case INSEKTEN -> ziel + (ziel == 1 ? T.t(" Insekt") : T.t(" Insekten"));
         };
     }
 }

@@ -1,5 +1,6 @@
 package dev.pfotenhain.fest;
 
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -61,7 +62,7 @@ public final class Festkalender {
         for (String id : sec.getKeys(false)) {
             ConfigurationSection c = sec.getConfigurationSection(id);
             if (c == null) {
-                probleme.add("feste." + id + ": erwartet name, von, bis");
+                probleme.add(T.t("feste.{0}: erwartet name, von, bis", id));
                 continue;
             }
             try {
@@ -69,13 +70,13 @@ public final class Festkalender {
                 String[] bis = zeitpunkt(c.getString("bis", ""));
                 String effekt = c.getString("effekt", "");
                 if (!EFFEKTE.contains(effekt)) {
-                    probleme.add("feste." + id + ": unbekannter effekt \"" + effekt + "\" (" + String.join(", ", EFFEKTE) + ")");
+                    probleme.add(T.t("feste.{0}: unbekannter effekt \"{1}\" ({2})", id, effekt, String.join(", ", EFFEKTE)));
                     effekt = "";
                 }
                 out.add(new Fest(id, c.getString("name", id), MonthDay.parse("--" + von[0]), LocalTime.parse(von[1]),
                         MonthDay.parse("--" + bis[0]), LocalTime.parse(bis[1]), effekt, c.getString("text", "")));
             } catch (DateTimeParseException | IllegalArgumentException e) {
-                probleme.add("feste." + id + ": von/bis bitte als \"MM-TT HH:MM\", z. B. \"12-31 18:00\"");
+                probleme.add(T.t("feste.{0}: von/bis bitte als \"MM-TT HH:MM\", z. B. \"12-31 18:00\"", id));
             }
         }
         return new Festkalender(out);

@@ -1,5 +1,6 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.gemeinde.Gemeinde;
 import dev.pfotenhain.haus.Ausstattung;
 import dev.pfotenhain.haus.Hausstufe;
@@ -23,9 +24,9 @@ public final class Stadt {
 
     /** Wer zu Besuch kommen darf. */
     public enum Tor {
-        OFFEN("offen", "alle dürfen zu Besuch kommen"),
-        FREUNDE("freunde", "nur Freunde dürfen zu Besuch kommen"),
-        ZU("zu", "niemand darf zu Besuch kommen");
+        OFFEN("offen", T.k("alle dürfen zu Besuch kommen")),
+        FREUNDE("freunde", T.k("nur Freunde dürfen zu Besuch kommen")),
+        ZU("zu", T.k("niemand darf zu Besuch kommen"));
 
         private final String id;
         private final String text;
@@ -40,7 +41,7 @@ public final class Stadt {
         }
 
         public String text() {
-            return text;
+            return T.t(text);
         }
 
         public static Tor of(String s) {
@@ -566,7 +567,7 @@ public final class Stadt {
         for (char c : spieler.toCharArray()) {
             if (Character.isLetter(c)) b.append(c);
         }
-        String kern = b.isEmpty() ? "Pfoten" : b.toString();
+        String kern = b.isEmpty() ? T.t("Pfoten") : b.toString();
         if (kern.length() > 12) kern = kern.substring(0, 12);
         kern = kern.substring(0, 1).toUpperCase(Locale.ROOT) + kern.substring(1).toLowerCase(Locale.ROOT);
         if (kern.toLowerCase(Locale.ROOT).endsWith("hain")) return kern;

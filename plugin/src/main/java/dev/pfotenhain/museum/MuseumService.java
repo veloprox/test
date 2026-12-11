@@ -1,5 +1,6 @@
 package dev.pfotenhain.museum;
 
+import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.ItemCatalog;
@@ -111,7 +112,7 @@ public final class MuseumService implements Runnable {
                     spenden.put(id, new Spende(id, UUID.fromString(s.getString(id + ".spieler", "")),
                             s.getString(id + ".name", "?"), LocalDate.parse(s.getString(id + ".datum", "2026-01-01"))));
                 } catch (RuntimeException e) {
-                    plugin.getLogger().warning("museum.yml: Eintrag " + id + " ist kaputt: " + e.getMessage());
+                    plugin.getLogger().warning(T.t("museum.yml: Eintrag {0} ist kaputt: {1}", id, e.getMessage()));
                 }
             }
         }
@@ -126,7 +127,7 @@ public final class MuseumService implements Runnable {
 
     private void speichern() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Das Museum von Pfotenhain: Spenden und Ausstellungswände"));
+        y.options().setHeader(List.of(T.t("Das Museum von Pfotenhain: Spenden und Ausstellungswände")));
         spenden.forEach((id, sp) -> {
             y.set("spenden." + id + ".spieler", sp.spieler().toString());
             y.set("spenden." + id + ".name", sp.name());
@@ -142,7 +143,7 @@ public final class MuseumService implements Runnable {
         try {
             y.save(datei);
         } catch (IOException e) {
-            plugin.getLogger().severe("Konnte museum.yml nicht speichern: " + e.getMessage());
+            plugin.getLogger().severe(T.t("Konnte museum.yml nicht speichern: {0}", e.getMessage()));
         }
     }
 
@@ -173,14 +174,14 @@ public final class MuseumService implements Runnable {
 
     private void spendenMenue(Player p) {
         Map<String, ItemDef> moeglich = spendbar(p);
-        Menue m = new Menue(Math.max(2, Math.min(6, (moeglich.size() + 8) / 9 + 1)), Component.text("Ans Museum spenden"));
+        Menue m = new Menue(Math.max(2, Math.min(6, (moeglich.size() + 8) / 9 + 1)), Component.text(T.t("Ans Museum spenden")));
         boolean[] kaefer = {false};
         int[] anzahl = {0};
         int slot = 0;
         for (ItemDef d : moeglich.values()) {
             if (slot >= m.getInventory().getSize() - 9) break;
             ItemStack bild = items.icon(d.id(), Component.text(d.name()),
-                    List.of(Component.text(d.gruppe().anzeige(), GRAU), Component.text("Klicken zum Spenden", GRUEN)));
+                    List.of(Component.text(d.gruppe().anzeige(), GRAU), Component.text(T.t("Klicken zum Spenden"), GRUEN)));
             int s = slot++;
             m.set(s, bild, e -> {
                 if (spenden.containsKey(d.id()) || !entnehmen(p, d.id())) return;
@@ -189,14 +190,14 @@ public final class MuseumService implements Runnable {
                 anzahl[0]++;
                 if (d.gruppe() == ItemDef.Gruppe.INSEKT) kaefer[0] = true;
                 jingle(p, "jingle.museum");
-                m.set(s, items.icon("knopf_ok", Component.text(d.name() + " – gespendet!", GRUEN), List.of()));
+                m.set(s, items.icon("knopf_ok", Component.text(T.t("{0} – gespendet!", d.name()), GRUEN), List.of()));
                 wandAktualisieren(gruppeZuWand(d.gruppe()));
             });
         }
         int unten = m.getInventory().getSize() - 9;
-        m.set(unten + 8, items.icon("knopf_nein", Component.text("Fertig"), List.of()), e -> p.closeInventory());
-        m.set(unten + 4, items.icon("unbekannt", Component.text("Museum: " + spenden.size() + " Ausstellungsstücke"),
-                List.of(Component.text("Jede Art wird nur einmal ausgestellt.", GRAU))));
+        m.set(unten + 8, items.icon("knopf_nein", Component.text(T.t("Fertig")), List.of()), e -> p.closeInventory());
+        m.set(unten + 4, items.icon("unbekannt", Component.text(T.t("Museum: {0} Ausstellungsstücke", spenden.size())),
+                List.of(Component.text(T.t("Jede Art wird nur einmal ausgestellt."), GRAU))));
         m.beimSchliessen(() -> {
             if (anzahl[0] > 0) {
                 Bukkit.getScheduler().runTask(plugin, () -> sprich.accept(p,
@@ -256,9 +257,9 @@ public final class MuseumService implements Runnable {
     static String aufzaehlung(List<ItemDef> liste) {
         List<String> namen = liste.stream().map(ItemDef::mitArtikelAkk).toList();
         if (namen.size() == 1) return namen.getFirst();
-        if (namen.size() == 2) return namen.get(0) + " und " + namen.get(1);
-        if (namen.size() == 3) return namen.get(0) + ", " + namen.get(1) + " und " + namen.get(2);
-        return namen.get(0) + ", " + namen.get(1) + " und noch " + (namen.size() - 2) + " weitere";
+        if (namen.size() == 2) return T.t("{0} und {1}", namen.get(0), namen.get(1));
+        if (namen.size() == 3) return T.t("{0}, {1} und {2}", namen.get(0), namen.get(1), namen.get(2));
+        return T.t("{0}, {1} und noch {2} weitere", namen.get(0), namen.get(1), (namen.size() - 2));
     }
 
     // ---- Stand --------------------------------------------------------------------------------
@@ -277,7 +278,7 @@ public final class MuseumService implements Runnable {
                 case INSEKT -> "museum_insekten";
                 default -> "museum_fossilien";
             };
-            dialogs.setVar(p, key, da + " von " + alle.size());
+            dialogs.setVar(p, key, T.t("{0} von {1}", da, alle.size()));
         }
         dialogs.setVar(p, "museum_gesamt", String.valueOf(gesamt));
         dialogs.setVar(p, "museum_fehlt", String.valueOf(moeglich - gesamt));
@@ -289,9 +290,9 @@ public final class MuseumService implements Runnable {
     public void sammlung(Player p, ItemDef.Gruppe gruppe) {
         Spielstand s = staende.get(p);
         String titel = switch (gruppe) {
-            case FISCH -> "Sammlung: Fische";
-            case INSEKT -> "Sammlung: Insekten";
-            default -> "Sammlung: Fossilien";
+            case FISCH -> T.t("Sammlung: Fische");
+            case INSEKT -> T.t("Sammlung: Insekten");
+            default -> T.t("Sammlung: Fossilien");
         };
         Menue m = new Menue(6, Component.text(titel));
         List<ItemDef> alle = catalog.gruppe(gruppe);
@@ -304,39 +305,38 @@ public final class MuseumService implements Runnable {
             if (bekannt) gefunden++;
             List<Component> lore = new ArrayList<>();
             if (bekannt) {
-                lore.add(Component.text((gruppe == ItemDef.Gruppe.FOSSIL ? "Gefunden: " : "Gefangen: ") + s.anzahl(d.id()) + "×",
+                lore.add(Component.text((gruppe == ItemDef.Gruppe.FOSSIL ? T.t("Gefunden: ") : T.t("Gefangen: ")) + s.anzahl(d.id()) + "×",
                         NamedTextColor.WHITE));
-                if (s.rekord(d.id()) > 0) lore.add(Component.text("Rekord: " + s.rekord(d.id()) + " cm", NamedTextColor.WHITE));
+                if (s.rekord(d.id()) > 0) lore.add(Component.text(T.t("Rekord: {0} cm", s.rekord(d.id())), NamedTextColor.WHITE));
                 k.ifPresent(kr -> {
-                    lore.add(Component.text("Ort: " + kr.ortText(), GRAU));
-                    lore.add(Component.text("Monate: " + Verfuegbarkeit.monate(kr, sued), GRAU));
-                    lore.add(Component.text("Zeit: " + Verfuegbarkeit.zeiten(kr)
-                            + (kr.wetter() == Kreatur.Wetter.REGEN ? " · nur bei Regen" : ""), GRAU));
+                    lore.add(Component.text(T.t("Ort: {0}", kr.ortText()), GRAU));
+                    lore.add(Component.text(T.t("Monate: {0}", Verfuegbarkeit.monate(kr, sued)), GRAU));
+                    lore.add(Component.text(T.t("Zeit: {0}{1}", Verfuegbarkeit.zeiten(kr), (kr.wetter() == Kreatur.Wetter.REGEN ? T.t(" · nur bei Regen") : "")), GRAU));
                 });
-                if (d.preis() > 0) lore.add(Component.text("Wert: " + Eicheln.text(d.preis()), GOLD));
+                if (d.preis() > 0) lore.add(Component.text(T.t("Wert: {0}", Eicheln.text(d.preis())), GOLD));
             } else {
-                lore.add(Component.text(gruppe == ItemDef.Gruppe.FOSSIL ? "Noch nicht gefunden" : "Noch nicht gefangen", GRAU));
+                lore.add(Component.text(gruppe == ItemDef.Gruppe.FOSSIL ? T.t("Noch nicht gefunden") : T.t("Noch nicht gefangen"), GRAU));
                 if (k.isPresent() && Verfuegbarkeit.jetzt(k.get(), jetzt, sued)) {
-                    lore.add(Component.text(k.get().insel() ? "Gerade auf der Wolkeninsel unterwegs!" : "Gerade unterwegs!", GRUEN));
+                    lore.add(Component.text(k.get().insel() ? T.t("Gerade auf der Wolkeninsel unterwegs!") : T.t("Gerade unterwegs!"), GRUEN));
                 }
             }
             Spende sp = spenden.get(d.id());
-            lore.add(sp != null ? Component.text("Im Museum, gespendet von " + sp.name(), GRUEN)
-                    : Component.text("Noch nicht im Museum", GRAU));
+            lore.add(sp != null ? Component.text(T.t("Im Museum, gespendet von {0}", sp.name()), GRUEN)
+                    : Component.text(T.t("Noch nicht im Museum"), GRAU));
             m.set(i, bekannt ? items.icon(d.id(), Component.text(d.name()), lore)
                     : items.icon("unbekannt", Component.text("???"), lore));
         }
-        m.set(45, items.icon("eichelbeutel", Component.text(gefunden + " von " + alle.size() + " entdeckt", GOLD), List.of()));
-        reiter(p, m, 48, ItemDef.Gruppe.FISCH, "rotfeder", "Fische", gruppe);
-        reiter(p, m, 49, ItemDef.Gruppe.INSEKT, "tagpfauenauge", "Insekten", gruppe);
-        reiter(p, m, 50, ItemDef.Gruppe.FOSSIL, "ammonit", "Fossilien", gruppe);
-        m.set(53, items.icon("knopf_nein", Component.text("Schließen"), List.of()), e -> p.closeInventory());
+        m.set(45, items.icon("eichelbeutel", Component.text(T.t("{0} von {1} entdeckt", gefunden, alle.size()), GOLD), List.of()));
+        reiter(p, m, 48, ItemDef.Gruppe.FISCH, "rotfeder", T.t("Fische"), gruppe);
+        reiter(p, m, 49, ItemDef.Gruppe.INSEKT, "tagpfauenauge", T.t("Insekten"), gruppe);
+        reiter(p, m, 50, ItemDef.Gruppe.FOSSIL, "ammonit", T.t("Fossilien"), gruppe);
+        m.set(53, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
         m.oeffnen(p);
     }
 
     private void reiter(Player p, Menue m, int slot, ItemDef.Gruppe g, String bild, String name, ItemDef.Gruppe aktiv) {
         m.set(slot, items.icon(bild, Component.text(name, g == aktiv ? GOLD : NamedTextColor.WHITE),
-                List.of(Component.text(g == aktiv ? "Du bist hier" : "Klicken zum Blättern", GRAU))), e -> {
+                List.of(Component.text(g == aktiv ? T.t("Du bist hier") : T.t("Klicken zum Blättern"), GRAU))), e -> {
             if (g != aktiv) {
                 jingle(p, "ui.seite");
                 sammlung(p, g);
@@ -437,7 +437,7 @@ public final class MuseumService implements Runnable {
             ids.add(id.getUniqueId());
             if (sp != null) {
                 Component text = Component.text(d.name(), NamedTextColor.WHITE).appendNewline()
-                        .append(Component.text("gespendet von " + sp.name(), GRAU));
+                        .append(Component.text(T.t("gespendet von {0}", sp.name()), GRAU));
                 TextDisplay td = l.getWorld().spawn(l.clone().add(0, -0.62, 0), TextDisplay.class, e -> {
                     e.text(text);
                     e.setBillboard(Display.Billboard.VERTICAL);

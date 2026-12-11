@@ -1,0 +1,336 @@
+# Caring neighbors (Mathilda, Linus, Sage, Lavender, Mallow): warm-hearted, look after everyone,
+# love tea, plants and order. Placeholders and actions as described in gemuetlich.yml.
+
+bewohner.fuersorglich.kennenlernen:
+  seiten:
+    - "Oh, hello! You must be {spieler}. I'm {npc}, and I just moved to {meine_stadt}. Nice to meet you, {spruch}!"
+    - "I like watering flowers, making tea and checking that everyone is doing okay. Are you? Have you eaten anything today?"
+    - "If you ever need help or just want to chat: my door is always open. {haus}"
+    - "And don't forget to drink enough! I say that to everyone. Because it's true, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss:
+  seiten:
+    - "Hello, {spieler}! How lovely to see you. Are you doing well? You look a little tired, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.2:
+  seiten:
+    - "I watered all the flowers on the square today. They looked so thirsty. Now they're smiling again! {blume}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.3:
+  seiten:
+    - "I made tea. Far too much tea. Would you like a cup? Or five, {spruch}?"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.morgen:
+  seiten:
+    - "Good morning, {spieler}! Did you sleep well? A good day starts with a good breakfast! {sonne}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.abend:
+  seiten:
+    - "{gruss}! Don't do too much more today. Evenings are for resting, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.nacht:
+  seiten:
+    - "Still up so late? Take care, it's easy to trip in the dark. And then off to bed with you! {mond}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.regen:
+  seiten:
+    - "In this rain! You're getting soaked! Come, stand under here until it lets up, {spruch}. {regen}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.schnee:
+  seiten:
+    - "Snow! Bundle up warm, okay? Hat, scarf, gloves. I knitted some specially! {schnee}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.sommer:
+  seiten:
+    - "In this heat, always drink plenty and stay in the shade! The flowers and I both say so, {spruch}. {sonne}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.winter:
+  seiten:
+    - "In winter I make soup every day. If you're cold, just come by. There's always enough."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.kirschbluete:
+  seiten:
+    - "The cherry blossoms are so delicate. I collect the fallen ones and press them in a book, {spruch}. {blume}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.geburtstag:
+  seiten:
+    - "All the best on your birthday, {spieler}! Have you eaten something nice today? Today you can have an extra slice of cake, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.fest.laternenfest:
+  seiten:
+    - "A lovely Lantern Festival to you, {spieler}! Put on something warm tonight. And make sure your candle doesn't go out, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.fest.geschenketag:
+  seiten:
+    - "Happy Gift Day! I blended tea for everyone. With cinnamon and orange. It warms you from the inside, {spruch}. {geschenk}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.gruss.fest.neujahr:
+  seiten:
+    - "New Year's Eve! I hope the new year will be kind to you. And please don't stay up too late, {spruch}! {stern}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.geburtstag:
+  seiten:
+    - "Oh, {spieler}! How lovely that you stopped by. You see, today is my birthday. I've already set the table, {spruch}."
+    - "Of course you don't have to give me anything! But if you do … then I'll be twice as happy today. I'll be honest about that, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.fragen:
+  seiten:
+    - text: "What can I do for you, {spieler}?"
+      auswahl:
+        - text: "Let's chat!"
+          weiter: [bewohner.fuersorglich.plaudern.1, bewohner.fuersorglich.plaudern.2, bewohner.fuersorglich.plaudern.3,
+                   bewohner.fuersorglich.plaudern.4, bewohner.fuersorglich.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "Bye!"
+          weiter: bewohner.fuersorglich.tschuess
+
+bewohner.fuersorglich.fragen.noch:
+  seiten:
+    - text: "Anything else? Take your time, I have all day."
+      auswahl:
+        - text: "Chat a little more"
+          weiter: [bewohner.fuersorglich.plaudern.1, bewohner.fuersorglich.plaudern.2, bewohner.fuersorglich.plaudern.3,
+                   bewohner.fuersorglich.plaudern.4, bewohner.fuersorglich.plaudern.5]
+        - text: "I have a gift!"
+          aktion: bewohner:geschenk
+        - text: "Any wishes?"
+          aktion: bewohner:wunsch
+        - text: "See you soon!"
+          weiter: bewohner.fuersorglich.tschuess
+
+bewohner.fuersorglich.plaudern.1:
+  seiten:
+    - "I'm a little worried about {nachbar}. I bet they don't eat enough vegetables."
+    - "I'll bring some soup over later. But don't say anything, okay? It's supposed to be a surprise, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.2:
+  seiten:
+    - "You know why I like plants so much? They grow quietly, a little every day. Like friendships. {blatt}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.3:
+  seiten:
+    - "I'm knitting a scarf right now. It's already three meters long. I can't remember who it was for. Maybe for everyone, {spruch}?"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.4:
+  seiten:
+    - "Mira at town hall works so hard! I brought her cookies the other day. She was so happy. {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.5:
+  seiten:
+    - "You take such good care of {meine_stadt}, {spieler}. But don't forget to take care of yourself too, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.keins:
+  seiten:
+    - "A gift? How sweet! But I don't see anything. Hold it in your hand when you talk to me."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.schon:
+  seiten:
+    - "You already gave me something today! Better keep that for yourself. You should have something too, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.toll:
+  seiten:
+    - "Oh, {spieler}! That's wonderful! You knew exactly what I'd like. I'm quite moved, {spruch}! {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.gut:
+  seiten:
+    - "How thoughtful of you! Thank you so much. I'll put it in the window right away, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.naja:
+  seiten:
+    - "Oh, a gift. Thank you, that's sweet. I'm sure I'll think of something to use it for."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.geschenk.baeh:
+  seiten:
+    - "Oh … that's … unusual. Thank you anyway. I know you mean well."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch:
+  seiten:
+    - text: "A wish? If it's no trouble: I'd love {wunsch}. I'll give you {belohnung} {eichel} for it."
+      auswahl:
+        - text: "Sure, I will!"
+          weiter: bewohner.fuersorglich.wunsch.ja
+        - text: "We'll see."
+          weiter: bewohner.fuersorglich.wunsch.vielleicht
+
+bewohner.fuersorglich.wunsch.ja:
+  seiten:
+    - "That's so sweet of you! But take your time and don't overdo it, okay, {spruch}?"
+  danach: bewohner.fuersorglich.tschuess
+
+bewohner.fuersorglich.wunsch.vielleicht:
+  seiten:
+    - "Of course, whatever you like. It's only a small wish."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch.offen:
+  seiten:
+    - "Did you think of {wunsch}? If not, that's all right too. You have a lot to do, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch.keiner:
+  seiten:
+    - "I have everything I need. Above all, nice neighbors like you, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch.erledigt:
+  seiten:
+    - "You've already helped me so much today. Now get some rest, okay? That's my only wish."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.wunsch.fertig:
+  seiten:
+    - text: "Oh! Is that {wunsch}? You really remembered. Thank you, thank you!"
+      aktion: bewohner:wunsch-abgeben
+    - "Here's {belohnung} {eichel} for you. And come by for tea soon, {spruch}! {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.freunde:
+  seiten:
+    - text: "{spieler}, I'm so glad you live here. We're {freundschaft} now, did you know that? {herzen}"
+      aktion: bewohner:dankeschoen
+    - "Here, I got this for you. So you'll think of me, {spruch}. {geschenk}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.tschuess:
+  seiten:
+    - "Take care, {spieler}! And remember: drink enough, {spruch}!"
+
+bewohner.fuersorglich.schlaf:
+  seiten:
+    - "Zzz … have you … eaten enough … zzz …"
+
+bewohner.fuersorglich.schlaf.2:
+  seiten:
+    - "Oh, {spieler}? Still up this late? You'd better go to sleep, dear. Tomorrow is another day. Zzz …"
+
+# ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
+
+bewohner.fuersorglich.erinnerung.geschenk:
+  seiten:
+    - "I have to thank you once more, {spieler}. For {erinnerung} the other day. That was so sweet of you, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.erinnerung.wunsch:
+  seiten:
+    - "You know, ever since you brought me {erinnerung}, I feel truly at home here. Thank you for caring so much, {spruch}."
+  danach: bewohner.fuersorglich.fragen
+
+bewohner.fuersorglich.spruch.frage:
+  seiten:
+    - "{spieler}, I have a small favor to ask. I always say the same word. Maybe it's time for something new?"
+    - text: "You pick one for me. You have such a good feel for these things."
+      auswahl:
+        - text: "“{vorschlag_eins}”"
+          aktion: bewohner:spruch eins
+        - text: "“{vorschlag_zwei}”"
+          aktion: bewohner:spruch zwei
+        - text: "“{vorschlag_drei}”"
+          aktion: bewohner:spruch drei
+        - text: "Keep yours!"
+          weiter: bewohner.fuersorglich.spruch.behalten
+
+bewohner.fuersorglich.spruch.neu:
+  seiten:
+    - "“{spruch}”! How lovely. That sounds like freshly brewed tea. Thank you, {spieler}. From now on I'll say {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.spruch.behalten:
+  seiten:
+    - "You're right. “{spruch}” is like an old favorite recipe. Why change something that's good?"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.umzug.frage:
+  seiten:
+    - "{spieler}, sit with me for a moment. I need to talk something over with you."
+    - "I've heard someone somewhere else could use some help. Maybe I should move on. But only if that's all right with you."
+    - text: "What do you think?"
+      auswahl:
+        - text: "Please stay here!"
+          aktion: bewohner:bleiben
+        - text: "Go and help them."
+          aktion: bewohner:umziehen
+        - text: "I need to think."
+          aktion: bewohner:nachdenken
+
+bewohner.fuersorglich.umzug.bleiben:
+  seiten:
+    - "You'd like me to stay? How sweet of you. Then I'll stay and make us some tea first, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.umzug.gehen:
+  seiten:
+    - "Thank you, {spieler}. Tomorrow I'll pack my teapots. And my plants. They need someone, after all."
+    - "Take good care of yourself, okay? And of {meine_stadt}. I'll write to you as soon as I arrive, {spruch}."
+
+bewohner.fuersorglich.umzug.spaeter:
+  seiten:
+    - "Of course, take your time. And drink enough while you do, okay, {spruch}?"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.umzug.packen:
+  seiten:
+    - "I'm packing right now. I baked cookies for everyone in town. As a goodbye."
+    - "Tomorrow's the day. Thank you for everything, {spieler}. And don't forget to drink enough, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+# ---- House visit (invitation card in hand; placeholders {pfoten} {haus_lob} {haus_tipp}) ----
+
+bewohner.fuersorglich.besuch.ja:
+  seiten:
+    - "How thoughtful of you! I'd love to come. You go on ahead, and don't forget to drink something, {spruch}."
+
+bewohner.fuersorglich.besuch.nein:
+  seiten:
+    - "That's so sweet! But let's get to know each other a little better first, okay? Then I'll come with all my heart."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.besuch.spaeter:
+  seiten:
+    - "It's too late for me today, I still have to water my flowers. Ask me again tomorrow, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.besuch.urteil.toll:
+  seiten:
+    - "Oh, how delightful! You feel at home here right away. From me you get {pfoten} out of five paws! {pfote}"
+    - "I've taken {haus_lob} to my heart. And, said very gently: {haus_tipp}"
+
+bewohner.fuersorglich.besuch.urteil.gut:
+  seiten:
+    - "You really have it nice here, {spruch}. I'll give you {pfoten} out of five paws. {pfote}"
+    - "I especially liked {haus_lob}. A well-meant tip: {haus_tipp}"
+
+bewohner.fuersorglich.besuch.urteil.wenig:
+  seiten:
+    - "It's still a little bare here, isn't it? For now I'll give you {pfoten} out of five paws. {pfote}"
+    - "I liked {haus_lob}. And a tip from the heart: {haus_tipp} Then it'll be really snug."

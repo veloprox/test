@@ -196,7 +196,7 @@ class MusterWebTest {
         Pattern inline = Pattern.compile("<script(?![^>]*\\bsrc=)[^>]*>|\\son[a-z]+\\s*=|\\sstyle\\s*=|javascript:",
                 Pattern.CASE_INSENSITIVE);
         Pattern aussen = Pattern.compile("(src|href)\\s*=\\s*\"([^\"]+)\"", Pattern.CASE_INSENSITIVE);
-        for (String datei : new String[]{"index.html", "pruefen.html"}) {
+        for (String datei : new String[]{"index.html", "pruefen.html", "en/index.html", "en/pruefen.html"}) {
             String html = lesen(datei);
             Matcher m = inline.matcher(html);
             if (m.find()) fail(datei + ": " + html.substring(Math.max(0, m.start() - 20), m.end()));
@@ -212,6 +212,22 @@ class MusterWebTest {
                     "new Function", "setAttribute('style'", "http://", "https://"}) {
                 assertFalse(js.contains(verboten), datei + " enthält " + verboten);
             }
+        }
+    }
+
+    /** Die englischen Seiten haben dieselben Elemente wie die deutschen, sonst finden die Skripte sie nicht. */
+    @Test
+    void englischeSeitenHabenDieselbenElemente() throws Exception {
+        Pattern id = Pattern.compile("\\b(id|data-werkzeug|lang)=\"([^\"]+)\"");
+        for (String datei : new String[]{"index.html", "pruefen.html"}) {
+            List<String> de = new ArrayList<>();
+            List<String> en = new ArrayList<>();
+            Matcher m = id.matcher(lesen(datei));
+            while (m.find()) de.add(m.group(1).equals("lang") ? "lang" : m.group(2));
+            m = id.matcher(lesen("en/" + datei));
+            while (m.find()) en.add(m.group(1).equals("lang") ? "lang" : m.group(2));
+            assertEquals(de, en, datei);
+            assertTrue(lesen("en/" + datei).contains("<html lang=\"en\">"), datei);
         }
     }
 

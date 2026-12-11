@@ -9,6 +9,9 @@
   // Helligkeiten von dunkel nach hell (Kartenfarben: 3 = 135, 0 = 180, 1 = 220, 2 = 255)
   const HELL = [3, 0, 1, 2];
   const $ = (id) => document.getElementById(id);
+  // Sprache der Seite (der Server liefert index.html auf Deutsch oder Englisch): T('deutsch', 'english')
+  const EN = document.documentElement.lang === 'en';
+  const T = (de, en) => (EN ? en : de);
 
   const leinwand = $('leinwand');
   const ctx = leinwand.getContext('2d');
@@ -79,7 +82,7 @@
         credentials: 'omit'
       });
     } catch (e) {
-      throw new Error('Pfotenhain ist gerade nicht erreichbar. Versuch es gleich noch mal.');
+      throw new Error(T('Pfotenhain ist gerade nicht erreichbar. Versuch es gleich noch mal.', 'Pfotenhain can\'t be reached right now. Please try again in a moment.'));
     }
     let j = null;
     try {
@@ -88,7 +91,7 @@
       j = null;
     }
     if (!r.ok || !j || j.ok !== true) {
-      throw new Error(j && typeof j.fehler === 'string' ? j.fehler : 'Da ist etwas schiefgegangen (' + r.status + ').');
+      throw new Error(j && typeof j.fehler === 'string' ? j.fehler : T('Da ist etwas schiefgegangen (', 'Something went wrong (') + r.status + ').');
     }
     return j;
   }
@@ -137,7 +140,7 @@
     b.type = 'button';
     b.className = 'feld';
     b.dataset.byte = String(byte);
-    const titel = byte === 0 ? 'Durchsichtig' : farben.get(byte);
+    const titel = byte === 0 ? T('Durchsichtig', 'Transparent') : farben.get(byte);
     b.title = titel;
     b.setAttribute('aria-label', titel);
     if (byte === 0) b.classList.add('durchsichtig');
@@ -170,7 +173,7 @@
     const a = $('aktuell');
     a.classList.toggle('durchsichtig', farbe === 0);
     a.style.backgroundColor = farbe === 0 ? '' : farben.get(farbe);
-    $('aktuellname').textContent = farbe === 0 ? 'Durchsichtig' : 'Farbe ' + farben.get(farbe);
+    $('aktuellname').textContent = farbe === 0 ? T('Durchsichtig', 'Transparent') : T('Farbe ', 'Color ') + farben.get(farbe);
   }
 
   // ---- Zeichnen -----------------------------------------------------------------------------
@@ -458,7 +461,7 @@
     px = ausHex(j.punkte);
     if (typeof j.name === 'string' && j.name) $('name').value = j.name.slice(0, 24);
     fertig();
-    meldung('Der Entwurf ist geladen. Vergiss das Speichern nicht.', '');
+    meldung(T('Der Entwurf ist geladen. Vergiss das Speichern nicht.', 'The draft is loaded. Don\'t forget to save.'), '');
   });
 
   $('name').addEventListener('input', () => {
@@ -471,22 +474,23 @@
   async function speichern() {
     const name = $('name').value.trim().replace(/\s+/g, ' ');
     if (!name) {
-      meldung('Gib deinem Muster noch einen Namen.', 'fehler');
+      meldung(T('Gib deinem Muster noch einen Namen.', 'Give your pattern a name first.'), 'fehler');
       $('name').focus();
       return;
     }
     if (!NAME.test(name)) {
-      meldung('Im Namen gehen 1 bis 24 Zeichen: Buchstaben, Ziffern, Leerzeichen und . , ! ? \' & ( ) + : -', 'fehler');
+      meldung(T('Im Namen gehen 1 bis 24 Zeichen: Buchstaben, Ziffern, Leerzeichen und . , ! ? \' & ( ) + : -',
+        'A name has 1 to 24 characters: letters, digits, spaces and . , ! ? \' & ( ) + : -'), 'fehler');
       $('name').focus();
       return;
     }
     if (px.every((b) => b === 0)) {
-      meldung('Die Leinwand ist noch leer.', 'fehler');
+      meldung(T('Die Leinwand ist noch leer.', 'The canvas is still empty.'), 'fehler');
       return;
     }
     const knopf = $('speichern');
     knopf.disabled = true;
-    meldung('Speichere …', '');
+    meldung(T('Speichere …', 'Saving …'), '');
     const alterSchluessel = entwurfSchluessel();
     try {
       const j = await api('speichern', { code: code, name: name, punkte: hex(px) });
@@ -495,11 +499,14 @@
       entwurfWeg(entwurfSchluessel());
       geaendert = false;
       $('entwurf').hidden = true;
-      $('titel').textContent = 'Muster bearbeiten';
+      $('titel').textContent = T('Muster bearbeiten', 'Edit pattern');
       let text = j.neu
-        ? '„' + j.name + '“ ist gespeichert! Drucken kannst du es bei Sasha unter „Meine Muster“.'
-        : '„' + j.name + '“ ist gespeichert. Gedruckte Karten zeigen jetzt diese Fassung.';
-      if (j.geteilt) text += ' Im Musterbuch bleibt die geprüfte Fassung, bis du die neue bei Sasha teilst.';
+        ? T('„' + j.name + '“ ist gespeichert! Drucken kannst du es bei Sasha unter „Meine Muster“.',
+          '“' + j.name + '” is saved! You can print it at Sasha\'s under “My patterns”.')
+        : T('„' + j.name + '“ ist gespeichert. Gedruckte Karten zeigen jetzt diese Fassung.',
+          '“' + j.name + '” is saved. Printed maps now show this version.');
+      if (j.geteilt) text += T(' Im Musterbuch bleibt die geprüfte Fassung, bis du die neue bei Sasha teilst.',
+        ' The pattern book keeps the reviewed version until you share the new one at Sasha\'s.');
       meldung(text, 'gut');
     } catch (e) {
       meldung(e.message, 'fehler');
@@ -523,7 +530,7 @@
     const c = normal(eingabe);
     codeFehler('');
     if (c.length < 6) {
-      codeFehler('Der Code von Sasha hat sechs Zeichen.');
+      codeFehler(T('Der Code von Sasha hat sechs Zeichen.', 'Sasha\'s code has six characters.'));
       return;
     }
     try {
@@ -539,8 +546,9 @@
       musterId = j.id;
       px = ausHex(j.punkte);
       $('name').value = j.name || '';
-      $('titel').textContent = j.id >= 0 ? 'Muster bearbeiten' : 'Neues Muster';
-      $('fuer').textContent = 'Für ' + j.spieler + '. Der Code hält ' + j.minuten + ' Minuten nach dem letzten Speichern.';
+      $('titel').textContent = j.id >= 0 ? T('Muster bearbeiten', 'Edit pattern') : T('Neues Muster', 'New pattern');
+      $('fuer').textContent = T('Für ' + j.spieler + '. Der Code hält ' + j.minuten + ' Minuten nach dem letzten Speichern.',
+        'For ' + j.spieler + '. The code lasts ' + j.minuten + ' minutes after the last save.');
       palette();
       waehlen(farben.has(29 * 4 + 2) ? 29 * 4 + 2 : farben.keys().next().value);
       zeichnen();
@@ -549,7 +557,7 @@
       $('werkstatt').hidden = false;
       const e = entwurfLesen();
       if (e && e.punkte !== hex(px)) {
-        $('entwurfzeit').textContent = new Date(e.zeit).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+        $('entwurfzeit').textContent = new Date(e.zeit).toLocaleString(T('de-DE', 'en-US'), { dateStyle: 'medium', timeStyle: 'short' });
         $('entwurf').hidden = false;
       }
     } catch (e) {
