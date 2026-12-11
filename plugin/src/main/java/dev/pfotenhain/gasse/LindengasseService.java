@@ -24,6 +24,7 @@ import org.bukkit.block.Sign;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.sign.Side;
 import org.bukkit.block.sign.SignSide;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -38,6 +39,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
@@ -69,7 +71,7 @@ public final class LindengasseService implements Listener, Runnable {
 
     public static final String WELT = PfotenhainConfig.GASSE_WELT;
     /** Wird erhöht, wenn sich das Bauen selbst ändert; dann entstehen alle Häuser neu. */
-    static final int BAU_FASSUNG = 1;
+    static final int BAU_FASSUNG = 2;
     private static final TextColor AKZENT = TextColor.color(0xE07B39);
     private static final TextColor SANFT = TextColor.color(0xC9A27E);
     private static final PlainTextComponentSerializer TEXT = PlainTextComponentSerializer.plainText();
@@ -171,34 +173,83 @@ public final class LindengasseService implements Listener, Runnable {
         return plan;
     }
 
-    /** Die festen Plätze der Figuren: am @ ihres Hauses, Blick zur Gasse. */
+    /** Die festen Plätze der Figuren: an ihrem Zeichen im Plan (@, &, …), Blick zur Gasse. */
     public Map<String, NpcDefinition.NpcPosition> figuren() {
         Map<String, NpcDefinition.NpcPosition> out = new LinkedHashMap<>();
         if (!aktiv) return out;
         for (Gassenplan.Haus h : plan.alle()) {
-            if (h.figur().isEmpty()) continue;
-            for (Gassenplan.Stelle s : Gassenplan.finde(h, Gassenplan.FIGUR)) {
-                out.put(h.figur(), new NpcDefinition.NpcPosition(WELT, s.x() + 0.5, s.y(), s.z() + 0.5, Gassenplan.blick(h)));
+            for (Map.Entry<Character, String> f : h.figuren().entrySet()) {
+                for (Gassenplan.Stelle s : Gassenplan.finde(h, f.getKey())) {
+                    out.put(f.getValue(), new NpcDefinition.NpcPosition(WELT, s.x() + 0.5, s.y(), s.z() + 0.5, Gassenplan.blick(h)));
+                }
             }
         }
         return out;
     }
 
+    /** Die Ausstellungswände aus den Plänen (das Museum der Lindengasse), in Weltkoordinaten. */
+    public Map<String, Gassenplan.WeltWand> museumWaende() {
+        Map<String, Gassenplan.WeltWand> out = new LinkedHashMap<>();
+        if (!aktiv) return out;
+        for (Gassenplan.Haus h : plan.alle()) {
+            h.waende().forEach((art, w) -> out.putIfAbsent(art, Gassenplan.inWelt(h, w)));
+        }
+        return out;
+    }
+
+    /** Ein Platz vor einer Figur der Gasse, mit Blick zu ihr (ohne Platz für sie: die Ankunft am Bahnhof). */
+    public Location vorFigur(String npcId, double abstand) {
+        World w = welt;
+        NpcDefinition.NpcPosition f = figuren().get(npcId);
+        if (f == null || w == null) return ankunft(w);
+        double[] v = vor(f, abstand);
+        return new Location(w, v[0], v[1], v[2], (float) v[3], 0f);
+    }
+
+    /** x, y, z und Blick eines Platzes {@code abstand} Blöcke vor der Figur, zu ihr gewandt. */
+    static double[] vor(NpcDefinition.NpcPosition f, double abstand) {
+        double r = Math.toRadians(f.yaw());
+        return new double[]{f.x() - Math.sin(r) * abstand, f.y(), f.z() + Math.cos(r) * abstand, f.yaw() + 180f};
+    }
+
+    /** Wo eine Figur in der Gasse steht (leer, wenn sie dort keinen Platz hat). */
+    public Optional<NpcDefinition.NpcPosition> platzVon(String npcId) {
+        return Optional.ofNullable(figuren().get(npcId));
+    }
+
     /**
      * Orte mit eigener Musik und eigenem Ambiente: tagsüber das Stück „Lindengasse“ auf der Gasse, im
-     * Café knistert der Kamin (und es läuft das Stundenstück).
+     * Café knistert der Kamin (und es läuft das Stundenstück), im Museum und im Laden laufen ihre
+     * eigenen Stücke, und samstags abends spielt Rowan in seiner Laube am Lagerfeuer.
      */
     public static List<Place> orte() {
         List<Place> out = new ArrayList<>();
-        int y1 = LindengasseLayout.BODEN - 8;
-        int y2 = LindengasseLayout.BODEN + 40;
+        int boden = LindengasseLayout.BODEN;
+        int y1 = boden - 8;
+        int y2 = boden + 40;
         out.add(new Place("lindengasse", WELT, LindengasseLayout.GLEIS - 6, y1, -LindengasseLayout.KERN_Z,
                 LindengasseLayout.WIESE_X + 30, y2, LindengasseLayout.KERN_Z, "lindengasse", "", null, 7, 21));
         LindengasseLayout.platz("cafe").ifPresent(p -> {
             int[] f = p.flaeche();
             // das Haus ist der hintere Teil des Platzes, vorn liegt die Terrasse
-            out.add(new Place("lindengasse_cafe", WELT, f[0] + 1, LindengasseLayout.BODEN, f[1] + 1, f[2] - 1,
-                    LindengasseLayout.BODEN + 9, f[1] + 9, "", "kamin", null, 0, 24));
+            out.add(new Place("lindengasse_cafe", WELT, f[0] + 1, boden, f[1] + 1, f[2] - 1,
+                    boden + 9, f[1] + 9, "", "kamin", null, 0, 24));
+        });
+        LindengasseLayout.platz("museum").ifPresent(p -> {
+            int[] f = p.flaeche();
+            // die Halle ohne den Vorbau (die hinteren 12 Reihen)
+            out.add(new Place("lindengasse_museum", WELT, f[0] + 1, boden, f[1] + 1, f[2] - 1, boden + 18, f[1] + 11,
+                    "museum", "", null, 0, 24));
+        });
+        LindengasseLayout.platz("laden").ifPresent(p -> {
+            int[] f = p.flaeche();
+            out.add(new Place("lindengasse_laden", WELT, f[0] + 1, boden, f[1] + 1, f[2] - 1, boden + 9, f[3] - 2,
+                    "laden", "", null, 0, 24));
+        });
+        LindengasseLayout.platz("laube").ifPresent(p -> {
+            int[] f = p.flaeche();
+            out.add(new Place("lindengasse_lagerfeuer", WELT, f[0] - 2, boden, f[1] - 2, f[2] + 2, boden + 12, f[3] + 2,
+                    "lagerfeuer", "kamin", DayOfWeek.SATURDAY, 18, 24));
         });
         return out;
     }
@@ -296,12 +347,28 @@ public final class LindengasseService implements Listener, Runnable {
      */
     public CompletableFuture<Integer> bauen(String nur, boolean erzwingen) {
         if (welt == null) return CompletableFuture.completedFuture(0);
+        // Häuser, die es nicht mehr gibt (ihr Platz gehört jetzt einem anderen Haus), vergessen
+        ConfigurationSection alt = stand.getConfigurationSection("haeuser");
+        if (alt != null) {
+            for (String id : alt.getKeys(false)) {
+                if (plan.haus(id).isEmpty()) {
+                    stand.set("haeuser." + id, null);
+                    stand.set("schilder." + id, null);
+                }
+            }
+        }
         List<Gassenplan.Haus> liste = new ArrayList<>();
+        List<Gassenplan.Haus> nurSchilder = new ArrayList<>();
         for (Gassenplan.Haus h : plan.alle()) {
             if (nur != null && !nur.equals(h.id())) continue;
             if (erzwingen || !fingerabdruck(h).equals(stand.getString("haeuser." + h.id(), ""))) liste.add(h);
+            else if (!schilderAbdruck(h).equals(stand.getString("schilder." + h.id(), ""))) nurSchilder.add(h);
         }
-        if (liste.isEmpty()) return CompletableFuture.completedFuture(0);
+        if (!nurSchilder.isEmpty()) bau = bau.handle((n, fehler) -> 0).thenCompose(n -> beschriften(nurSchilder));
+        if (liste.isEmpty()) {
+            if (!nurSchilder.isEmpty()) bau = bau.whenComplete((n, fehler) -> speichern());
+            return CompletableFuture.completedFuture(0);
+        }
         log.info(T.t("Lindengasse: baue {0}{1} …", liste.size(), (liste.size() == 1 ? T.t(" Haus") : T.t(" Häuser"))));
         CompletableFuture<Integer> kette = bau.handle((n, fehler) -> 0);
         for (Gassenplan.Haus h : liste) kette = kette.thenCompose(n -> hausBauen(h).thenApply(v -> n + 1));
@@ -317,23 +384,50 @@ public final class LindengasseService implements Listener, Runnable {
     private CompletableFuture<Void> hausBauen(Gassenplan.Haus h) {
         World w = welt;
         int[] f = Gassenplan.platz(h).flaeche();
+        return chunksLaden(w, f).thenAccept(geladen -> {
+            try {
+                // Immer räumen: Auf dem Platz kann noch ein anderes Haus stehen (aus einer älteren Fassung)
+                raeumen(w, f);
+                setzen(w, h);
+                schilder(w, h);
+                stand.set("haeuser." + h.id(), fingerabdruck(h));
+                stand.set("schilder." + h.id(), schilderAbdruck(h));
+            } finally {
+                geladen.forEach(c -> c.removePluginChunkTicket(plugin));
+            }
+        });
+    }
+
+    /** Beschriftet die Schilder einiger Häuser neu, ohne sie neu zu bauen (z. B. nach dem Sprachwechsel). */
+    private CompletableFuture<Integer> beschriften(List<Gassenplan.Haus> haeuser) {
+        World w = welt;
+        CompletableFuture<Integer> kette = CompletableFuture.completedFuture(0);
+        for (Gassenplan.Haus h : haeuser) {
+            kette = kette.thenCompose(n -> chunksLaden(w, Gassenplan.platz(h).flaeche()).thenApply(geladen -> {
+                try {
+                    schilder(w, h);
+                    stand.set("schilder." + h.id(), schilderAbdruck(h));
+                } finally {
+                    geladen.forEach(c -> c.removePluginChunkTicket(plugin));
+                }
+                return n + 1;
+            }));
+        }
+        return kette;
+    }
+
+    /** Lädt die Chunks unter einer Fläche [x1, z1, x2, z2]; weiter geht es im Hauptthread, die Chunks mit Ticket. */
+    private CompletableFuture<List<Chunk>> chunksLaden(World w, int[] f) {
         Set<Long> chunks = new HashSet<>();
         for (int x = f[0]; x <= f[2] + 15; x += 16) {
             for (int z = f[1]; z <= f[3] + 15; z += 16) chunks.add(chunkKey(Math.min(x, f[2]), Math.min(z, f[3])));
         }
         List<CompletableFuture<Chunk>> laden = new ArrayList<>();
         for (long k : chunks) laden.add(w.getChunkAtAsync((int) (k >> 32), (int) k, true));
-        return CompletableFuture.allOf(laden.toArray(CompletableFuture[]::new)).thenRunAsync(() -> {
+        return CompletableFuture.allOf(laden.toArray(CompletableFuture[]::new)).thenApplyAsync(v -> {
             List<Chunk> geladen = laden.stream().map(CompletableFuture::join).toList();
             geladen.forEach(c -> c.addPluginChunkTicket(plugin));
-            try {
-                if (stand.contains("haeuser." + h.id())) raeumen(w, f);
-                setzen(w, h);
-                schilder(w, h);
-                stand.set("haeuser." + h.id(), fingerabdruck(h));
-            } finally {
-                geladen.forEach(c -> c.removePluginChunkTicket(plugin));
-            }
+            return geladen;
         }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
 
@@ -441,7 +535,11 @@ public final class LindengasseService implements Listener, Runnable {
         aushaenge.put(haus + "/" + zeichen, text);
     }
 
-    /** Fingerabdruck eines Hauses: Platz, gedrehter Plan mit eingesetzten Werten und die Schilder. */
+    /**
+     * Fingerabdruck eines Hauses: Platz und gedrehter Plan mit eingesetzten Werten. Die Texte der Schilder
+     * stehen in einem eigenen Abdruck ({@link #schilderAbdruck}): Ändern sie sich (etwa mit der Sprache),
+     * werden nur die Schilder neu beschriftet.
+     */
     static String fingerabdruck(Gassenplan.Haus h) {
         StringBuilder sb = new StringBuilder();
         sb.append(BAU_FASSUNG).append('|').append(Gassenplan.platz(h)).append('|');
@@ -456,15 +554,24 @@ public final class LindengasseService implements Listener, Runnable {
                 sb.append('/');
             }
         }
-        sb.append('|');
+        return hash(sb);
+    }
+
+    /** Abdruck der Schildtexte eines Hauses. */
+    static String schilderAbdruck(Gassenplan.Haus h) {
+        StringBuilder sb = new StringBuilder();
         for (Map.Entry<Character, List<String>> e : new TreeMap<>(h.schilder()).entrySet()) {
             sb.append(e.getKey()).append('=').append(String.join("\n", e.getValue())).append(';');
         }
+        return hash(sb);
+    }
+
+    private static String hash(CharSequence text) {
         try {
-            byte[] d = MessageDigest.getInstance("SHA-256").digest(sb.toString().getBytes(StandardCharsets.UTF_8));
+            byte[] d = MessageDigest.getInstance("SHA-256").digest(text.toString().getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(d, 0, 12);
         } catch (NoSuchAlgorithmException e) {
-            return Integer.toHexString(sb.toString().hashCode());
+            return Integer.toHexString(text.toString().hashCode());
         }
     }
 
@@ -483,7 +590,7 @@ public final class LindengasseService implements Listener, Runnable {
         List<String> out = new ArrayList<>();
         for (Gassenplan.Haus h : plan.alle()) {
             boolean aktuell = fingerabdruck(h).equals(stand.getString("haeuser." + h.id(), ""));
-            out.add(h.id() + " – " + h.name() + (h.figur().isEmpty() ? "" : " (" + h.figur() + ")")
+            out.add(h.id() + " – " + h.name() + (h.figuren().isEmpty() ? "" : " (" + String.join(", ", h.figuren().values()) + ")")
                     + (aktuell ? "" : stand.contains("haeuser." + h.id()) ? T.t(" – Plan geändert") : T.t(" – noch nicht gebaut")));
         }
         return out;

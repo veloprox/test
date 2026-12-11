@@ -75,7 +75,8 @@ staedte:
   # Diese Welt NICHT mit Multiverse o. Ä. laden, sonst fehlt ihr der Stadtgenerator.
   # Gegründet wird bei Mira im Rathaus oder mit /pfote stadt gruenden.
   aktiv: true
-  # Beim Betreten des Servers zu Hause aufwachen (false = dort, wo man zuletzt war)
+  # Beim Betreten des Servers zu Hause aufwachen, ohne eigene Stadt am Bahnhof der Lindengasse
+  # (false = dort, wo man zuletzt war). Ganz neue Spieler kommen immer in der Lindengasse an.
   heim-beim-beitreten: true
   # Wer eine neue Stadt besuchen darf: offen (alle), freunde oder zu (niemand).
   # Jeder kann das für seine Stadt mit /pfote stadt tor ändern.

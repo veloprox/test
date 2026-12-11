@@ -164,7 +164,7 @@ public final class PfoteCommand {
                                 return 0;
                             }
                             if (plugin.npcs().registry().hatFestenPlatz(id)) {
-                                p.sendMessage(Component.text(T.t("{0} hat einen festen Platz in der Lindengasse. Verschieben geht dort über das @ im Bauplan (lindengasse.yml).", id), NamedTextColor.RED));
+                                p.sendMessage(Component.text(T.t("{0} hat einen festen Platz in der Lindengasse. Verschieben geht dort über das Zeichen der Figur im Bauplan (figur oder figuren in lindengasse.yml).", id), NamedTextColor.RED));
                                 return 0;
                             }
                             Location l = p.getLocation();
@@ -945,6 +945,10 @@ public final class PfoteCommand {
                                 return 0;
                             }
                             plugin.museum().wandSetzen(art, p);
+                            if (plugin.museum().festeWand(art)) {
+                                p.sendMessage(Component.text(T.t("✿ Gespeichert. Solange die Lindengasse an ist, hängt die Wand \"{0}\" aber fest im Museum dort.", art), ACCENT));
+                                return 1;
+                            }
                             p.sendMessage(Component.text(T.t("✿ Die Ausstellungswand \"{0}\" steht jetzt einen Block vor dir: 8 Stücke pro Reihe nach rechts, die Reihen stapeln sich nach oben.", art), ACCENT));
                             return 1;
                         }).orElse(0)))));

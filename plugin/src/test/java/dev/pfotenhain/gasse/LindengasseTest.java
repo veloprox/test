@@ -145,7 +145,7 @@ class LindengasseTest {
         }
         assertEquals(List.of(), fehler);
         // der Test sieht wirklich etwas: so viel davon steht in der Gasse mindestens
-        for (Map.Entry<String, Integer> m : Map.of("Schild", 20, "Laterne", 15, "Tür", 20, "Bett", 10, "Pflanze", 20,
+        for (Map.Entry<String, Integer> m : Map.of("Schild", 20, "Laterne", 15, "Tür", 20, "Bett", 6, "Pflanze", 20,
                 "Teppich", 10).entrySet()) {
             assertTrue(geprueft.getOrDefault(m.getKey(), 0) >= m.getValue(), m.getKey() + ": " + geprueft);
         }
@@ -156,18 +156,123 @@ class LindengasseTest {
         YamlConfiguration npcs = YamlConfiguration.loadConfiguration(new File("src/main/resources/npcs.yml"));
         Set<String> figuren = new TreeSet<>();
         for (Gassenplan.Haus h : PLAENE.alle()) {
-            if (h.figur().isEmpty()) continue;
-            assertTrue(figuren.add(h.figur()), h.figur() + " steht nur in einem Haus");
-            assertTrue(npcs.isConfigurationSection(h.figur()), h.figur() + " fehlt in npcs.yml");
-            assertFalse(npcs.isConfigurationSection(h.figur() + ".position"), h.figur() + " braucht keine Position in npcs.yml");
-            List<Gassenplan.Stelle> stellen = Gassenplan.finde(h, Gassenplan.FIGUR);
-            assertEquals(1, stellen.size(), h.id());
-            Gassenplan.Stelle s = stellen.getFirst();
-            assertTrue(WELT.frei(s.x(), s.y(), s.z()) && WELT.frei(s.x(), s.y() + 1, s.z()), h.figur() + " hat keinen Platz zum Stehen");
-            assertTrue(WELT.traegt(s.x(), s.y() - 1, s.z()), h.figur() + " schwebt");
-            assertTrue(WELT.erreichbar(h, s), h.figur() + " ist von der Gasse aus nicht zu erreichen");
+            assertEquals(h.figur().isEmpty(), !h.figuren().containsKey(Gassenplan.FIGUR), h.id() + ": figur steht auf @");
+            for (Map.Entry<Character, String> f : h.figuren().entrySet()) {
+                String id = f.getValue();
+                assertTrue(figuren.add(id), id + " steht nur an einem Platz");
+                assertTrue(npcs.isConfigurationSection(id), id + " fehlt in npcs.yml");
+                assertFalse(npcs.isConfigurationSection(id + ".position"), id + " braucht keine Position in npcs.yml");
+                List<Gassenplan.Stelle> stellen = Gassenplan.finde(h, f.getKey());
+                assertEquals(1, stellen.size(), h.id() + " " + f.getKey());
+                Gassenplan.Stelle s = stellen.getFirst();
+                assertTrue(WELT.frei(s.x(), s.y(), s.z()) && WELT.frei(s.x(), s.y() + 1, s.z()), id + " hat keinen Platz zum Stehen");
+                assertTrue(WELT.traegt(s.x(), s.y() - 1, s.z()), id + " schwebt");
+                assertTrue(WELT.erreichbar(h, s), id + " ist von der Gasse aus nicht zu erreichen");
+            }
         }
-        assertEquals(new TreeSet<>(List.of("elio", "greta", "sasha", "wilma", "zara")), figuren);
+        // Alle Figuren aus npcs.yml haben ihren Platz in der Lindengasse (das alte Dorf gibt es nicht mehr)
+        assertEquals(new TreeSet<>(npcs.getKeys(false)), figuren);
+    }
+
+    @Test
+    void newcomersStandFreeInFrontOfMiraAndGreta() {
+        // Neue Spieler beginnen vor Mira, nach dem Ausflug geht es vor Gretas Ballon weiter
+        for (String npc : List.of("mira", "greta")) {
+            NpcStelle f = figur(npc);
+            Gassenplan.Haus h = PLAENE.alle().stream().filter(x -> x.figuren().containsValue(npc)).findFirst().orElseThrow();
+            double[] v = LindengasseService.vor(new dev.pfotenhain.npc.NpcDefinition.NpcPosition(LindengasseService.WELT,
+                    f.x() + 0.5, f.y(), f.z() + 0.5, Gassenplan.blick(h)), 2.5);
+            int x = (int) Math.floor(v[0]), y = (int) Math.floor(v[1]), z = (int) Math.floor(v[2]);
+            assertTrue(WELT.frei(x, y, z) && WELT.frei(x, y + 1, z), npc + ": vor der Figur ist kein Platz");
+            assertTrue(WELT.traegt(x, y - 1, z), npc + ": vor der Figur geht es hinunter");
+            assertTrue(LindengasseLayout.drinnen(v[0], v[2]));
+            // der Blick geht zur Figur
+            double r = Math.toRadians(v[3]);
+            assertEquals(f.x() + 0.5, v[0] - Math.sin(r) * 2.5, 1e-6);
+            assertEquals(f.z() + 0.5, v[2] + Math.cos(r) * 2.5, 1e-6);
+        }
+    }
+
+    @Test
+    void figuresAreReadFromTheirOwnCharacters() {
+        YamlConfiguration y = new YamlConfiguration();
+        y.set("haeuser.post.name", "Post");
+        y.set("haeuser.post.figur", "otto");
+        y.set("haeuser.post.figuren.&", "momo");
+        y.set("haeuser.post.zeichen.A", "minecraft:stone");
+        y.set("haeuser.post.schichten", List.of(List.of("AAA"), List.of("@.&")));
+        List<String> probleme = new ArrayList<>();
+        Gassenplan g = Gassenplan.laden(y, probleme);
+        assertEquals(List.of(), probleme);
+        Gassenplan.Haus h = g.haus("post").orElseThrow();
+        assertEquals(Map.of('@', "otto", '&', "momo"), h.figuren());
+        assertEquals("minecraft:air", h.plan().block('&', Map.of()));
+        // dieselbe Figur zweimal, ein Zeichen, das schon ein Block ist, oder ein fehlender Platz: Fehler
+        for (String[] kaputt : new String[][]{{"&", "otto", "@.&"}, {"A", "momo", "@.A"}, {"&", "momo", "@.."}}) {
+            YamlConfiguration k = new YamlConfiguration();
+            k.set("haeuser.post.name", "Post");
+            k.set("haeuser.post.figur", "otto");
+            k.set("haeuser.post.figuren." + kaputt[0], kaputt[1]);
+            k.set("haeuser.post.zeichen.A", "minecraft:stone");
+            k.set("haeuser.post.schichten", List.of(List.of("AAA"), List.of(kaputt[2])));
+            List<String> p = new ArrayList<>();
+            Gassenplan.laden(k, p);
+            assertEquals(1, p.size(), String.join("/", kaputt) + ": " + p);
+        }
+    }
+
+    @Test
+    void museumWallsHangInsideTheHallAndRotateWithTheHouse() {
+        Gassenplan.Haus museum = PLAENE.haus("museum").orElseThrow();
+        assertEquals(Set.copyOf(Gassenplan.WAENDE), museum.waende().keySet());
+        Map<String, Integer> stuecke = Map.of("fische", 35, "insekten", 36, "fossilien", 10);
+        List<double[]> alle = new ArrayList<>();
+        for (Map.Entry<String, Gassenplan.Wand> e : museum.waende().entrySet()) {
+            Gassenplan.WeltWand w = Gassenplan.inWelt(museum, e.getValue());
+            double yaw = Math.toRadians(w.yaw());
+            double rx = -Math.cos(yaw);
+            double rz = -Math.sin(yaw);
+            int n = stuecke.get(e.getKey());
+            int pro = w.proReihe();
+            int reihen = (n + pro - 1) / pro;
+            for (int i = 0; i < n; i++) {
+                double x = w.x() + rx * (i % pro) * 1.3;
+                double z = w.z() + rz * (i % pro) * 1.3;
+                double y = w.y() + (reihen - 1 - i / pro) * 1.45;
+                String wo = e.getKey() + " Nr. " + i + " bei " + x + ", " + y + ", " + z;
+                // das Stück (gut einen Block groß) schwebt frei in der Halle, die Wand ist direkt dahinter
+                for (double[] d : new double[][]{{0, 0, 0}, {0.45, 0, 0}, {-0.45, 0, 0}, {0, 0, 0.45}, {0, 0, -0.45},
+                        {0, 0.45, 0}, {0, -0.45, 0}}) {
+                    int bx = (int) Math.floor(x + d[0]);
+                    int by = (int) Math.floor(y + d[1]);
+                    int bz = (int) Math.floor(z + d[2]);
+                    assertTrue(WELT.frei(bx, by, bz), wo + ": steckt in " + WELT.block(bx, by, bz));
+                }
+                // einen Block weiter in Blickrichtung (Minecraft: vorn = (-sin yaw, cos yaw)) steht die Wand
+                int hx = (int) Math.floor(x - Math.sin(yaw));
+                int hz = (int) Math.floor(z + Math.cos(yaw));
+                assertFalse(WELT.frei(hx, (int) Math.floor(y), hz), wo + ": keine Wand dahinter (" + hx + ", " + hz + ")");
+                for (double[] a : alle) {
+                    assertTrue(Math.abs(a[0] - x) >= 1.0 || Math.abs(a[1] - y) >= 1.0 || Math.abs(a[2] - z) >= 1.0, wo + ": zu nah an einem anderen Stück");
+                }
+                alle.add(new double[]{x, y, z});
+            }
+        }
+        // stetige Drehung passt zur Drehung der Blöcke: die Mitte eines Blocks bleibt die Mitte desselben Blocks
+        for (String id : List.of("museum", "bahnhof", "ballon", "imkerei")) {
+            Gassenplan.Haus h = PLAENE.haus(id).orElseThrow();
+            for (int[] pos : new int[][]{{0, 2, 0}, {3, 1, 2}, {h.plan().breite() - 1, 0, h.plan().tiefe() - 1}}) {
+                Gassenplan.Stelle s = Gassenplan.inWelt(h, pos);
+                Gassenplan.WeltWand w = Gassenplan.inWelt(h, new Gassenplan.Wand(pos[0] + 0.5, pos[1], pos[2] + 0.5, "north", 8));
+                assertEquals(s.x() + 0.5, w.x(), 1e-9, id);
+                assertEquals(s.y(), w.y(), 1e-9, id);
+                assertEquals(s.z() + 0.5, w.z(), 1e-9, id);
+            }
+            // nach Norden blicken im Plan = zur Rückseite des Hauses, also weg von der Gasse
+            float vorn = Gassenplan.blick(h);
+            float wand = Gassenplan.inWelt(h, new Gassenplan.Wand(1, 1, 1, "north", 8)).yaw();
+            assertEquals(180f, Math.abs(((wand - vorn) % 360 + 540) % 360 - 180), 1e-3, id);
+        }
     }
 
     @Test
@@ -206,23 +311,29 @@ class LindengasseTest {
     }
 
     @Test
-    void fingerprintChangesWithThePlan() {
-        Gassenplan.Haus h = PLAENE.haus("haus_no").orElseThrow();
+    void fingerprintChangesWithThePlanButNotWithTheSigns() {
+        Gassenplan.Haus h = PLAENE.haus("haus_sw").orElseThrow();
         String a = LindengasseService.fingerabdruck(h);
         assertEquals(a, LindengasseService.fingerabdruck(h));
         Map<String, String> werte = new LinkedHashMap<>(h.werte());
         werte.put("wand", "blue_terracotta");
-        Gassenplan.Haus anders = new Gassenplan.Haus(h.id(), h.name(), h.figur(), h.plan(), werte, h.schilder());
+        Gassenplan.Haus anders = new Gassenplan.Haus(h.id(), h.name(), h.figur(), h.figuren(), h.plan(), werte, h.schilder(), h.waende());
         assertNotEquals(a, LindengasseService.fingerabdruck(anders));
         Gassenplan.Haus gleich = PLAENE.haus("haus_nw").orElseThrow();
         assertNotEquals(a, LindengasseService.fingerabdruck(gleich), "gleicher Plan, anderer Platz");
+        // andere Schilder (etwa nach dem Sprachwechsel): gleicher Bau, nur die Schilder werden neu beschriftet
+        Map<Character, List<String>> englisch = new LinkedHashMap<>();
+        h.schilder().forEach((k, v) -> englisch.put(k, List.of("House", "", "", "")));
+        Gassenplan.Haus beschriftet = new Gassenplan.Haus(h.id(), "House", h.figur(), h.figuren(), h.plan(), h.werte(), englisch, h.waende());
+        assertEquals(a, LindengasseService.fingerabdruck(beschriftet));
+        assertNotEquals(LindengasseService.schilderAbdruck(h), LindengasseService.schilderAbdruck(beschriftet));
     }
 
     @Test
     void streetHasItsMusicAndTheCafeItsFireplace() throws Exception {
         String manifest = Files.readString(Path.of("src/main/resources/klang-manifest.json"));
         List<Place> orte = LindengasseService.orte();
-        assertEquals(2, orte.size());
+        assertEquals(5, orte.size());
         Place gasse = orte.getFirst();
         assertEquals("lindengasse", gasse.music());
         assertTrue(manifest.contains("\"musik.lindengasse\""));
@@ -238,6 +349,40 @@ class LindengasseTest {
         for (Gassenplan.Stelle s : Gassenplan.bloecke(c, "minecraft:campfire")) {
             if (s.y() <= LindengasseLayout.BODEN + 2) assertTrue(cafe.contains(LindengasseService.WELT, s.x(), s.y(), s.z()), "Kamin im Café");
         }
+        // Museum, Laden und Rowans Laube haben ihre eigenen Stücke, das Lagerfeuer nur samstags abends
+        Map<String, Place> nachId = new HashMap<>();
+        for (Place o : orte) nachId.put(o.id(), o);
+        for (String[] t : new String[][]{{"lindengasse_museum", "museum", "tamsin"}, {"lindengasse_laden", "laden", "kiko"},
+                {"lindengasse_laden", "laden", "momo"}, {"lindengasse_lagerfeuer", "lagerfeuer", "rowan"}}) {
+            Place o = nachId.get(t[0]);
+            assertEquals(t[1], o.music(), t[0]);
+            assertTrue(manifest.contains("\"musik." + t[1] + "\""), t[1]);
+            assertTrue(o.volume() < gasse.volume(), t[0] + " gewinnt gegen die Gasse");
+            NpcStelle f = figur(t[2]);
+            assertTrue(o.contains(LindengasseService.WELT, f.x() + 0.5, f.y(), f.z() + 0.5), t[2] + " steht in " + t[0]);
+        }
+        Place feuer = nachId.get("lindengasse_lagerfeuer");
+        assertEquals(java.time.DayOfWeek.SATURDAY, feuer.day());
+        assertTrue(feuer.activeAt(java.time.DayOfWeek.SATURDAY, 20) && !feuer.activeAt(java.time.DayOfWeek.SATURDAY, 15)
+                && !feuer.activeAt(java.time.DayOfWeek.FRIDAY, 20));
+        Gassenplan.Haus laube = PLAENE.haus("laube").orElseThrow();
+        for (Gassenplan.Stelle s : Gassenplan.bloecke(laube, "minecraft:campfire")) {
+            assertTrue(feuer.contains(LindengasseService.WELT, s.x(), s.y(), s.z()), "Feuer in der Laube");
+        }
+    }
+
+    private record NpcStelle(int x, int y, int z) {
+    }
+
+    private static NpcStelle figur(String npc) {
+        for (Gassenplan.Haus h : PLAENE.alle()) {
+            for (Map.Entry<Character, String> f : h.figuren().entrySet()) {
+                if (!f.getValue().equals(npc)) continue;
+                Gassenplan.Stelle s = Gassenplan.finde(h, f.getKey()).getFirst();
+                return new NpcStelle(s.x(), s.y(), s.z());
+            }
+        }
+        throw new AssertionError(npc + " hat keinen Platz");
     }
 
     /** Die gebaute Gasse als Blockkarte: Gelände aus dem Lageplan, darüber die Häuser. */
@@ -546,6 +691,13 @@ class LindengasseTest {
                 case "brewing_stand" -> k.startsWith("has_bottle_") ? JA_NEIN : null;
                 case "cake" -> k.equals("bites") ? zahlen(0, 6) : null;
                 case "composter" -> k.equals("level") ? zahlen(0, 8) : null;
+                case "sea_pickle" -> k.equals("pickles") ? zahlen(1, 4) : null;
+                case "lightning_rod" -> switch (k) {
+                    case "facing" -> RICHTUNG6;
+                    case "powered" -> JA_NEIN;
+                    default -> null;
+                };
+                case "chiseled_bookshelf" -> k.equals("facing") ? RICHTUNG : k.matches("slot_[0-5]_occupied") ? JA_NEIN : null;
                 case "candle" -> switch (k) {
                     case "candles" -> zahlen(1, 4);
                     case "lit" -> JA_NEIN;

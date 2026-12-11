@@ -45,6 +45,10 @@ final class Blockfarben {
                 {"bamboo", 0x8DAA3A}, {"potted", 0x7B4232}, {"white_carpet", 0xF0EFEA},
                 {"iron_chain", 0x3E4247}, {"cartography_table", 0x5C4A3A}, {"decorated_pot", 0x9C5B3E},
                 {"brewing_stand", 0x6E6A5A}, {"cake", 0xF2E8DC}, {"polished_deepslate", 0x4A4A50},
+                // Museum, Bank und Post
+                {"polished_diorite", 0xC4C3C1}, {"bone_block", 0xE2DCC4}, {"polished_granite", 0x9A6A57},
+                {"iron_block", 0xD8D8D8}, {"iron_door", 0xC8C8C8}, {"gold_block", 0xF5D43C},
+                {"chiseled_bookshelf", 0x8A6A40},
                 // Wolkeninsel
                 {"clay", 0xA0A6B4}, {"hanging_roots", 0x9A7454}, {"jungle_leaves", 0x4E9A2A},
                 {"seagrass", 0x3E8C3A}, {"tall_seagrass", 0x3E8C3A}, {"sea_pickle", 0x6B7A33},
@@ -98,6 +102,8 @@ final class Blockfarben {
         if (b.contains("sandstone")) return 0xD8CB94;
         if (b.contains("brick")) return 0x96523E;
         if (b.contains("quartz")) return 0xEBE5DD;
+        if (b.contains("oxidized")) return 0x52A384;
+        if (b.contains("weathered")) return 0x6A9A6E;
         if (b.contains("copper")) return 0xC0704A;
         if (b.contains("deepslate")) return 0x45454B;
         if (b.contains("tuff")) return 0x6A6A60;

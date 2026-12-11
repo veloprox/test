@@ -283,7 +283,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         staedte.nachGruendung(this::nachGruendung);
         // Die Lindengasse: eigene Welt mit den Häusern aus lindengasse.yml, erreichbar über jeden Fahrplan
         gasse.start(Season.biomeFor(heute(), sued));
-        staedte.lindengasse(gasse.aktiv() ? gasse::reisen : null, gasse::istGlocke);
+        // ohne eigene Stadt beginnt man am Bahnhof der Lindengasse, vor Mira (oder wer sonst begrüßt)
+        staedte.lindengasse(gasse.aktiv() ? gasse::reisen : null, gasse::istGlocke,
+                () -> gasse.aktiv() ? gasse.vorFigur(config.welcomeNpc(), 2.5) : null);
         seasons = new SeasonPainter(this, config, time.clock(),
                 w -> StadtService.WELT.equals(w) || LindengasseService.WELT.equals(w), biom -> {
                     staedte.jahreszeit(biom);
@@ -306,6 +308,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 s -> proTag + (s.gemeinde().regel(spieltag()) == Charta.FUNDGRUBE ? Charta.EXTRA_HUEGEL : 0));
         museum = new MuseumService(this, catalog, items, staende, dialogs, sounds, time, sued);
         museum.sprich((p, id) -> mitFigur(p, id, "tamsin", Map.of()));
+        // Fische, Insekten und Fossilien hängen fest im Museum der Lindengasse
+        museum.festeWaende(LindengasseService.WELT, gasse.museumWaende());
         dialogs.setVariableProvider(this::platzhalter);
 
         // Nachbarn
@@ -852,11 +856,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     /** Vor Gretas Ballon in der Lindengasse, mit Blick zu ihr: Hier geht es nach dem Ausflug weiter. */
     private Optional<Location> beiGreta() {
         if (gasse == null || !gasse.aktiv()) return Optional.empty();
-        NpcDefinition.NpcPosition g = gasse.figuren().get("greta");
-        if (g == null) return Optional.of(gasse.ankunft());
-        double r = Math.toRadians(g.yaw());
-        return Optional.of(new Location(gasse.welt(), g.x() - Math.sin(r) * 2.5, g.y(), g.z() + Math.cos(r) * 2.5,
-                g.yaw() + 180f, 0f));
+        return Optional.of(gasse.vorFigur("greta", 2.5));
     }
 
     /** Startet einen Dialog mit einer Figur, samt Figur, falls sie in der Welt steht. */

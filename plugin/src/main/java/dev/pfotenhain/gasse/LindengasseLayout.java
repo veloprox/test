@@ -102,22 +102,26 @@ public final class LindengasseLayout {
     public record Baum(int x, int z, String art) {
     }
 
-    /** Die Plätze für die Häuser aus lindengasse.yml. */
+    /**
+     * Die Plätze für die Häuser aus lindengasse.yml: Nordseite von West nach Ost, das Museum am Kopf des
+     * Lindenplatzes, dann die Südseite; der Bahnhof steht zuerst, die Ballonwiese zuletzt.
+     */
     public static final List<Bauplatz> PLAETZE = List.of(
             new Bauplatz("bahnhof", WEST - 1, 0, 3, 15, 9),
             new Bauplatz("haus_nw", -55, -FRONT, 0, 9, 11),
             new Bauplatz("atelier", -40, -FRONT, 0, 15, 13),
-            new Bauplatz("brett", 0, -PLATZ_R - 2, 0, 7, 3),
+            new Bauplatz("laden", -24, -FRONT, 0, 13, 12),
+            new Bauplatz("museum", 0, -PLATZ_R - 2, 0, 29, 16),
+            new Bauplatz("brett", 14, -FRONT, 0, 7, 3),
             new Bauplatz("cafe", 26, -FRONT, 0, 17, 16),
-            new Bauplatz("haus_no", 46, -FRONT, 0, 9, 11),
-            new Bauplatz("haus_n3", -24, -FRONT, 0, 11, 11),
+            new Bauplatz("laube", 46, -FRONT, 0, 11, 11),
             new Bauplatz("haus_sw", -55, FRONT, 2, 9, 11),
             new Bauplatz("imkerei", -38, FRONT, 2, 17, 16),
-            new Bauplatz("haus_s2", -21, FRONT, 2, 11, 11),
+            new Bauplatz("gaertnerei", -21, FRONT, 2, 13, 13),
             new Bauplatz("brunnen", 0, PLATZ_R + 2, 2, 7, 7),
-            new Bauplatz("haus_s3", 14, FRONT, 2, 9, 11),
+            new Bauplatz("post", 15, FRONT, 2, 11, 11),
             new Bauplatz("wagen", 30, FRONT, 2, 13, 12),
-            new Bauplatz("haus_s4", 45, FRONT, 2, 11, 11),
+            new Bauplatz("bank", 45, FRONT, 2, 13, 12),
             new Bauplatz("ballon", WIESE_X + 14, 0, 1, 15, 15));
 
     // ---- Daten ------------------------------------------------------------------------------------

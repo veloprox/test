@@ -16,24 +16,41 @@ import java.util.Optional;
 
 /**
  * Die Häuser der Lindengasse aus {@code lindengasse.yml}: je Bauplatz ein Bauplan (Format wie die
- * Stadtprojekte), dazu Name, die Figur, die dort arbeitet, und die Texte der Schilder.
+ * Stadtprojekte), dazu Name, die Figuren, die dort arbeiten, die Texte der Schilder und (im Museum)
+ * die Ausstellungswände.
  */
 public final class Gassenplan {
 
-    /** Platz der Figur im Plan (wird als Luft gebaut). */
+    /** Platz der (ersten) Figur im Plan (wird als Luft gebaut). */
     public static final char FIGUR = '@';
     public static final int MAX_HOEHE = 32;
     public static final int SCHILD_ZEILE = 15;
+    /** Die Ausstellungswände, die ein Haus haben kann (wie im Museum). */
+    public static final List<String> WAENDE = List.of("fische", "insekten", "fossilien");
+    private static final List<String> BLICKE = List.of("south", "west", "north", "east");
 
     /**
      * Ein Haus der Gasse.
      *
-     * @param figur    NPC-ID aus npcs.yml oder leer
+     * @param figur    NPC-ID der Figur auf {@code @} oder leer
+     * @param figuren  alle Figuren: Zeichen im Plan → NPC-ID (mit {@code @})
      * @param werte    Platzhalter im Plan, z. B. {wand} → cherry
      * @param schilder Zeichen eines Schilds im Plan → bis zu vier Zeilen
+     * @param waende   Ausstellungswände: fische, insekten oder fossilien → Lage im ungedrehten Plan
      */
-    public record Haus(String id, String name, String figur, Bauplan plan, Map<String, String> werte,
-                       Map<Character, List<String>> schilder) {
+    public record Haus(String id, String name, String figur, Map<Character, String> figuren, Bauplan plan,
+                       Map<String, String> werte, Map<Character, List<String>> schilder, Map<String, Wand> waende) {
+    }
+
+    /**
+     * Eine Ausstellungswand im ungedrehten Plan: (x, y, z) ist die Mitte des ersten Stücks unten links in
+     * Blockeinheiten (y zählt wie die Schichten), {@code blick} die Richtung, in die man auf die Wand schaut.
+     */
+    public record Wand(double x, double y, double z, String blick, int proReihe) {
+    }
+
+    /** Eine Ausstellungswand in der Welt; {@code yaw} ist die Blickrichtung auf die Wand (wie bei Spielern). */
+    public record WeltWand(double x, double y, double z, float yaw, int proReihe) {
     }
 
     /** Eine Stelle des Hauses in der Welt; drehung wie beim Bauplatz. */
@@ -95,6 +112,7 @@ public final class Gassenplan {
             zeichen.put(k.charAt(0), block);
         }
         zeichen.put(FIGUR, "minecraft:air");
+        Map<Character, String> weitere = weitereFiguren(c, zeichen);
         List<List<String>> schichten = new ArrayList<>();
         for (Object o : quelle.getList("schichten", List.of())) {
             if (!(o instanceof List<?> reihen)) throw new IllegalArgumentException(T.t("schichten: Liste von Listen erwartet"));
@@ -113,6 +131,17 @@ public final class Gassenplan {
         int plaetze = plan.finde(FIGUR).size();
         if (!figur.isEmpty() && plaetze != 1) throw new IllegalArgumentException(T.t("figur: der Plan braucht genau ein @"));
         if (figur.isEmpty() && plaetze > 0) throw new IllegalArgumentException(T.t("@ im Plan, aber keine figur"));
+        Map<Character, String> figuren = new LinkedHashMap<>();
+        if (!figur.isEmpty()) figuren.put(FIGUR, figur);
+        for (Map.Entry<Character, String> e : weitere.entrySet()) {
+            if (plan.finde(e.getKey()).size() != 1) {
+                throw new IllegalArgumentException(T.t("figuren: das Zeichen {0} muss im Plan genau einmal vorkommen", e.getKey()));
+            }
+            if (figuren.containsValue(e.getValue())) {
+                throw new IllegalArgumentException(T.t("figuren: {0} steht schon an einem anderen Platz", e.getValue()));
+            }
+            figuren.put(e.getKey(), e.getValue());
+        }
         Map<String, String> werte = new LinkedHashMap<>();
         ConfigurationSection w = c.getConfigurationSection("werte");
         if (w != null) {
@@ -135,7 +164,53 @@ public final class Gassenplan {
                 schilder.put(k.charAt(0), List.copyOf(zeilen));
             }
         }
-        return new Haus(id, name, figur, plan, Map.copyOf(werte), Collections.unmodifiableMap(schilder));
+        return new Haus(id, name, figur, Collections.unmodifiableMap(figuren), plan, Map.copyOf(werte),
+                Collections.unmodifiableMap(schilder), waende(c, plan));
+    }
+
+    /**
+     * Weitere Figuren auf eigenen Zeichen ("&": momo). Das Zeichen darf kein Block sein und wird, wie
+     * {@code @}, als Luft gebaut: Es kommt dazu in {@code zeichen}, bevor der Bauplan entsteht.
+     */
+    private static Map<Character, String> weitereFiguren(ConfigurationSection c, Map<Character, String> zeichen) {
+        Map<Character, String> out = new LinkedHashMap<>();
+        ConfigurationSection f = c.getConfigurationSection("figuren");
+        if (f == null) return out;
+        for (String k : f.getKeys(false)) {
+            char ch = k.length() == 1 ? k.charAt(0) : 0;
+            if (k.length() != 1 || ch == ' ' || ch == '.' || ch == FIGUR || zeichen.containsKey(ch)) {
+                throw new IllegalArgumentException(T.t("figuren: \"{0}\" muss ein eigenes Zeichen sein (nicht @, Punkt, Leerzeichen oder ein Block)", k));
+            }
+            String npc = f.getString(k, "").strip();
+            if (npc.isEmpty()) throw new IllegalArgumentException(T.t("figuren: zu {0} fehlt die Figur", k));
+            out.put(ch, npc);
+            zeichen.put(ch, "minecraft:air");
+        }
+        return out;
+    }
+
+    /** Ausstellungswände: fische, insekten, fossilien → x, y, z, blick, pro-reihe. */
+    private static Map<String, Wand> waende(ConfigurationSection c, Bauplan plan) {
+        Map<String, Wand> out = new LinkedHashMap<>();
+        ConfigurationSection w = c.getConfigurationSection("waende");
+        if (w == null) return out;
+        for (String art : w.getKeys(false)) {
+            if (!WAENDE.contains(art)) throw new IllegalArgumentException(T.t("waende: {0} gibt es nicht (fische, insekten, fossilien)", art));
+            ConfigurationSection a = w.getConfigurationSection(art);
+            if (a == null || !a.isSet("x") || !a.isSet("y") || !a.isSet("z")) {
+                throw new IllegalArgumentException(T.t("waende: {0} braucht x, y und z", art));
+            }
+            Wand wand = new Wand(a.getDouble("x"), a.getDouble("y"), a.getDouble("z"),
+                    a.getString("blick", "north").strip().toLowerCase(java.util.Locale.ROOT), a.getInt("pro-reihe", 8));
+            if (!BLICKE.contains(wand.blick())) throw new IllegalArgumentException(T.t("waende: {0}: blick ist north, east, south oder west", art));
+            if (wand.proReihe() < 1 || wand.proReihe() > 20) throw new IllegalArgumentException(T.t("waende: {0}: pro-reihe von 1 bis 20", art));
+            if (wand.x() < 0 || wand.x() > plan.breite() || wand.z() < 0 || wand.z() > plan.tiefe()
+                    || wand.y() < 0 || wand.y() > MAX_HOEHE) {
+                throw new IllegalArgumentException(T.t("waende: {0} liegt außerhalb des Plans", art));
+            }
+            out.put(art, wand);
+        }
+        return Collections.unmodifiableMap(out);
     }
 
     /** Ist der Block ein Schild (stehend, an der Wand oder hängend)? */
@@ -220,6 +295,36 @@ public final class Gassenplan {
             case 3 -> -90f;
             default -> 0f;
         };
+    }
+
+    /**
+     * Eine Ausstellungswand in der Welt: Der Punkt wird mit dem Haus gedreht (wie die Blöcke, aber
+     * stetig), die Blickrichtung dreht sich mit.
+     */
+    public static WeltWand inWelt(Haus h, Wand w) {
+        LindengasseLayout.Bauplatz p = platz(h);
+        double x = w.x();
+        double z = w.z();
+        int b = h.plan().breite();
+        int t = h.plan().tiefe();
+        for (int i = 0; i < p.drehung(); i++) {
+            double nx = t - z;
+            z = x;
+            x = nx;
+            int tmp = b;
+            b = t;
+            t = tmp;
+        }
+        Stelle e = ecke(h);
+        float yaw = switch (w.blick()) {
+            case "south" -> 0f;
+            case "west" -> 90f;
+            case "east" -> -90f;
+            default -> 180f;
+        };
+        yaw += 90f * p.drehung();
+        while (yaw > 180f) yaw -= 360f;
+        return new WeltWand(e.x() + x, e.y() + w.y(), e.z() + z, yaw, w.proReihe());
     }
 
     /** Die Grundfläche des gebauten Hauses in der Welt: [x1, z1, x2, z2]. */

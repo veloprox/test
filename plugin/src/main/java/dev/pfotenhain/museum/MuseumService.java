@@ -2,6 +2,7 @@ package dev.pfotenhain.museum;
 
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
+import dev.pfotenhain.gasse.Gassenplan;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
@@ -65,7 +66,8 @@ public final class MuseumService implements Runnable {
     public record Spende(String id, UUID spieler, String name, LocalDate datum) {
     }
 
-    private record Wand(String welt, double x, double y, double z, float yaw) {
+    /** Eine Ausstellungswand: (x, y, z) ist das erste Stück der untersten Reihe, ganz links. */
+    private record Wand(String welt, double x, double y, double z, float yaw, int proReihe) {
     }
 
     private final Plugin plugin;
@@ -79,6 +81,8 @@ public final class MuseumService implements Runnable {
     private final File datei;
     private final Map<String, Spende> spenden = new LinkedHashMap<>();
     private final Map<String, Wand> waende = new HashMap<>();
+    /** Die Wände im Museum der Lindengasse; sie gehen den Wänden aus museum.yml vor. */
+    private final Map<String, Wand> festeWaende = new HashMap<>();
     private final Map<String, List<UUID>> wandBilder = new HashMap<>();
     private BiConsumer<Player, String> sprich = (p, id) -> { };
 
@@ -120,7 +124,7 @@ public final class MuseumService implements Runnable {
         if (w != null) {
             for (String art : w.getKeys(false)) {
                 waende.put(art, new Wand(w.getString(art + ".welt", "world"), w.getDouble(art + ".x"),
-                        w.getDouble(art + ".y"), w.getDouble(art + ".z"), (float) w.getDouble(art + ".yaw")));
+                        w.getDouble(art + ".y"), w.getDouble(art + ".z"), (float) w.getDouble(art + ".yaw"), 8));
             }
         }
     }
@@ -367,16 +371,42 @@ public final class MuseumService implements Runnable {
     }
 
     /**
+     * Die festen Wände im Museum der Lindengasse (Welt und Wände aus dem Bauplan). Für diese Arten gelten
+     * die Wände aus museum.yml nicht mehr; ohne Lindengasse (leere Karte) gelten sie wieder.
+     */
+    public void festeWaende(String welt, Map<String, Gassenplan.WeltWand> neu) {
+        for (String art : List.copyOf(festeWaende.keySet())) wandAktualisieren(art);
+        festeWaende.clear();
+        neu.forEach((art, w) -> {
+            festeWaende.put(art, new Wand(welt, w.x(), w.y(), w.z(), w.yaw(), w.proReihe()));
+            wandAktualisieren(art);
+        });
+    }
+
+    /** Steht diese Wand fest im Museum der Lindengasse? */
+    public boolean festeWand(String art) {
+        return festeWaende.containsKey(art);
+    }
+
+    /** Alle Wände, die gelten: die festen, sonst die aus museum.yml. */
+    private Map<String, Wand> geltendeWaende() {
+        Map<String, Wand> alle = new HashMap<>(waende);
+        alle.putAll(festeWaende);
+        return alle;
+    }
+
+    /**
      * Setzt eine Ausstellungswand: Raster einen Block vor dem Spieler, 8 Stücke pro Reihe nach rechts.
      * Die unterste Reihe schwebt einen Block über dem Boden, darüber stapeln sich die übrigen Reihen
-     * (die erste Reihe oben, wie beim Lesen).
+     * (die erste Reihe oben, wie beim Lesen). Steht die Wand fest im Museum der Lindengasse, wird sie
+     * nur gespeichert und gilt erst, wenn die Lindengasse aus ist.
      */
     public void wandSetzen(String art, Player p) {
         Location fuss = p.getLocation();
         Vector vor = p.getEyeLocation().getDirection().setY(0);
         if (vor.lengthSquared() < 1e-6) vor = new Vector(0, 0, 1);
         Location o = fuss.clone().add(vor.normalize()).add(0, 1.0, 0);
-        waende.put(art, new Wand(o.getWorld().getName(), o.getX(), o.getY(), o.getZ(), fuss.getYaw()));
+        waende.put(art, new Wand(o.getWorld().getName(), o.getX(), o.getY(), o.getZ(), fuss.getYaw(), 8));
         speichern();
         wandAktualisieren(art);
     }
@@ -392,7 +422,7 @@ public final class MuseumService implements Runnable {
     /** Läuft alle 5 Sekunden: Wände in der Nähe von Spielern aufbauen. */
     @Override
     public void run() {
-        for (var e : waende.entrySet()) {
+        for (var e : geltendeWaende().entrySet()) {
             Wand w = e.getValue();
             World welt = Bukkit.getWorld(w.welt());
             if (welt == null) continue;
@@ -419,10 +449,11 @@ public final class MuseumService implements Runnable {
         double yaw = Math.toRadians(w.yaw());
         Vector rechts = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
         List<ItemDef> alle = catalog.gruppe(wandZuGruppe(art));
-        int reihen = (alle.size() + 7) / 8;
+        int pro = Math.max(1, w.proReihe());
+        int reihen = (alle.size() + pro - 1) / pro;
         for (int i = 0; i < alle.size(); i++) {
             ItemDef d = alle.get(i);
-            Location l = o.clone().add(rechts.clone().multiply((i % 8) * 1.3)).add(0, (reihen - 1 - i / 8) * 1.45, 0);
+            Location l = o.clone().add(rechts.clone().multiply((i % pro) * 1.3)).add(0, (reihen - 1 - i / pro) * 1.45, 0);
             Spende sp = spenden.get(d.id());
             ItemStack bild = sp != null ? items.create(d.id(), 1) : items.icon("unbekannt", Component.text("?"), List.of());
             float groesse = sp != null ? 0.9f : 0.45f;

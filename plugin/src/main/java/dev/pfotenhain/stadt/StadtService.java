@@ -120,6 +120,8 @@ public final class StadtService implements Listener, Runnable {
     /** Die Lindengasse: Reise dorthin und ihre Bahnhofsglocke (oder null, wenn sie aus ist). */
     private java.util.function.Consumer<Player> zurGasse;
     private java.util.function.Predicate<Location> gassenGlocke = l -> false;
+    /** Ankunft am Bahnhof der Lindengasse: Dort beginnt, wer noch keine eigene Stadt hat (oder null). */
+    private Supplier<Location> gassenAnkunft = () -> null;
 
     public StadtService(Plugin plugin, ItemFactory items, Supplier<LocalDate> heute) {
         this.plugin = plugin;
@@ -606,9 +608,11 @@ public final class StadtService implements Listener, Runnable {
 
     /** Wird nach jeder Ankunft in einer Stadt aufgerufen (Reise, Heimweg, Gründung). */
     /** Bindet die Lindengasse ins Reisemenü ein; ihre Bahnhofsglocke öffnet es ebenfalls. */
-    public void lindengasse(java.util.function.Consumer<Player> reise, java.util.function.Predicate<Location> glocke) {
+    public void lindengasse(java.util.function.Consumer<Player> reise, java.util.function.Predicate<Location> glocke,
+                            Supplier<Location> ankunft) {
         this.zurGasse = reise;
         this.gassenGlocke = glocke == null ? l -> false : glocke;
+        this.gassenAnkunft = ankunft == null ? () -> null : ankunft;
     }
 
     public void nachAnkunft(BiConsumer<Player, Stadt> handler) {
@@ -998,13 +1002,21 @@ public final class StadtService implements Listener, Runnable {
 
     // ---- Ereignisse ---------------------------------------------------------------------------------
 
+    /**
+     * Wer eine Stadt hat, wacht vor der eigenen Haustür auf. Wer noch keine hat, beginnt am Bahnhof der
+     * Lindengasse, wo Mira wartet: ganz neue Spieler immer, alle anderen wie bei heim-beim-beitreten.
+     */
     @EventHandler
     public void onSpawn(AsyncPlayerSpawnLocationEvent e) {
-        if (!heimBeimBeitreten || welt == null || generator == null) return;
         UUID id = e.getConnection().getProfile().getId();
         Stadt s = id == null ? null : staedte.get(id);
-        if (s == null || !s.gebaut()) return;
-        e.setSpawnLocation(tuer(s));
+        if (s != null && s.gebaut()) {
+            if (heimBeimBeitreten && welt != null && generator != null) e.setSpawnLocation(tuer(s));
+            return;
+        }
+        if (!heimBeimBeitreten && !e.isNewPlayer()) return;
+        Location a = gassenAnkunft.get();
+        if (a != null && a.getWorld() != null) e.setSpawnLocation(a);
     }
 
     @EventHandler
