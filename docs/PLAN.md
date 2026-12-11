@@ -121,8 +121,8 @@ Blick von jemandem mit Ahnung.)*
 > **Umgesetzt in Version 0.7:** 39 Möbel in acht Sets (Kirschgarten, Waldhütte, Strandhaus,
 > Bücherstube, Landküche, Grünzeug, Teppiche, Wand und Decke), alle prozedural aus Quadern gebaut
 > und mit selbst gemalten Pixel-Stoffen. Man kann sitzen, Lampen schalten (echtes Licht), die Uhr
-> fragen, in Büchern blättern und am Globus eine Stadt zum Besuchen auslosen. Momos Möbelecke im Dorf
-> verkauft acht Möbel am Tag. Der Katalog nimmt alles auf, was man gekauft, aufgestellt, eingepackt
+> fragen, in Büchern blättern und am Globus eine Stadt zum Besuchen auslosen. Momos Möbelecke
+> (heute in der Lindengasse) verkauft acht Möbel am Tag. Der Katalog nimmt alles auf, was man gekauft, aufgestellt, eingepackt
 > oder in einer anderen Stadt gesehen hat; Momo baut es nach, und Otto bringt das Paket mit der
 > nächsten Postrunde samt Brief. Kleidung, Tapeten als Gegenstände, Werkzeug-Modelle und weitere
 > Sets kommen später (Muster-Designer, Lindengasse).

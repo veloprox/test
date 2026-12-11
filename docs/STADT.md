@@ -35,9 +35,9 @@ weiße Linie ist die Stadtgrenze.*
 
 ## So spielt sich das
 
-1. **Ankommen.** Beim ersten Besuch begrüßt dich Mira im Dorf. Am Ende fragt sie, ob sie dich für eine
-   eigene Stadt eintragen soll. Später geht das über „Meine eigene Stadt“ im Rathaus oder mit
-   `/pfote stadt gruenden`.
+1. **Ankommen.** Beim ersten Besuch begrüßt dich Mira am Bahnhof der Lindengasse. Am Ende fragt sie,
+   ob sie dich für eine eigene Stadt eintragen soll. Später geht das bei ihr über „Meine eigene Stadt“
+   oder mit `/pfote stadt gruenden`.
 2. **Umziehen.** Der Zug bringt dich in deine neue Stadt. Mira ist heimlich mitgefahren und zeigt dir
    alles. In der Truhe in deinem Haus liegt ein Umzugsgeschenk: Angel, Netz, Schaufel, etwas Brot und
    die ersten Möbel, ein Baumstammhocker und eine Sturmlaterne. Dazu kommen 1.000 Eicheln Startgeld. Beides lässt sich in der `config.yml` einstellen.
@@ -64,10 +64,11 @@ weiße Linie ist die Stadtgrenze.*
    Bruno an, und den Kredit zahlst du ganz in Ruhe bei Penny ab.
 8. **Briefe schreiben und feiern.** Brennt die Kerze auf dem Briefkasten, ist Post da. Antworten
    schreibst du in ein Buch mit Feder und gibst sie bei Otto ab. An Festen und an deinem Geburtstag
-   ist im Dorf und in der Stadt etwas los.
+   ist in der Lindengasse und in der Stadt etwas los.
 9. **Die Stadt gestalten.** An der Stadttafel am Dorfplatz suchst du ein Bauwerk aus und steckst die
    Baustelle ab. Spenden können alle, auch Freunde und Gäste. Miras Stadtbericht zeigt jeden Morgen,
-   wo es noch fehlt, und mehr Pfoten bringen größere Bauprojekte.
+   wo es noch fehlt, und mehr Pfoten bringen größere Bauprojekte. Im Rathaus am selben Platz stempelt
+   Mira dir einen neuen Stadtnamen, stellt das Stadttor und trägt deine Freunde ein.
 10. **In der Lindengasse bummeln.** Über den Fahrplan oder mit `/pfote lindengasse` geht es in die
     Einkaufsstraße. Dort holst du dir einen Bienenkasten, eine Schatzkarte, einen neuen Hut oder einen
     Becher Tee, und am Schwarzen Brett steht, was diese Woche los ist.
@@ -85,19 +86,59 @@ Landschaft entsteht aus einem eigenen Seed.
 
 - **Zu Hause aufwachen:** Wer eine Stadt hat, wacht beim Betreten des Servers vor seiner Haustür auf
   (abschaltbar mit `staedte.heim-beim-beitreten`).
-- **Reisen:** Am Bahnhof jeder Stadt hängt eine Glocke. Läuten öffnet den Fahrplan: nach Hause, ins
-  Dorf oder zu jeder Stadt, die du besuchen darfst. Dazu kommen die Befehle `/pfote heim`,
-  `/pfote dorf` und `/pfote besuchen <Name>`.
-- **Freunde und Gäste:** Bauen, graben und Truhen öffnen dürfen nur du und deine Freunde
-  (`/pfote stadt freund <Spieler>` trägt sie ein oder aus). Mit `/pfote stadt tor offen|freunde|zu`
-  bestimmst du, wer zu Besuch kommen darf. Gäste können sich umsehen, angeln, Insekten fangen,
-  Türen öffnen und die Bahnhofsglocke läuten. Graben und bauen dürfen nur die Bewohner.
-- **Name:** Die Stadt heißt zuerst nach dir (aus „Fuchs_42“ wird „Fuchshain“). Umbenennen geht mit
-  `/pfote stadt name <Name>` (3 bis 20 Buchstaben, Leerzeichen und Bindestriche).
+- **Reisen:** Am Bahnhof jeder Stadt hängt eine Glocke. Läuten öffnet den Fahrplan: nach Hause, in
+  die Lindengasse oder zu jeder Stadt, die du besuchen darfst. Dazu kommen die Befehle `/pfote heim`,
+  `/pfote lindengasse` und `/pfote besuchen <Name>`.
+- **Freunde und Gäste:** Bauen, graben und Truhen öffnen dürfen nur du und deine Freunde. Eingetragen
+  werden sie bei Mira im [Rathaus](#das-rathaus-version-11), und dort stellst du auch das Stadttor:
+  offen für alle, nur für Freunde oder zu. Gäste können sich umsehen, angeln, Insekten fangen, Türen
+  öffnen und die Bahnhofsglocke läuten. Graben und bauen dürfen nur die Bewohner.
+- **Landschaft:** Draußen bleibt die Stadt, wie sie ist. Abbauen kann man nur, was man selbst gesetzt
+  hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen: true` erlaubt wieder alles). Wasser
+  friert in den Pfotenhain-Welten nicht zu.
+- **Name:** Die Stadt heißt zuerst nach dir (aus „Fuchs_42“ wird „Fuchshain“). Einen neuen Namen
+  stempelt Mira im Rathaus (3 bis 20 Buchstaben, Leerzeichen und Bindestriche).
 - **Gemütlich:** In den Pfotenhain-Welten gibt es keinen Hunger und keinen Schaden, und in den Städten
   spawnen keine Monster. Wer zu weit hinausschwimmt oder ins Leere fällt, landet sanft am Bahnhof.
 - **Jahreszeiten:** Die ganze Stadtwelt färbt sich mit den Jahreszeiten, vom Kirschblüten-Rosa im
   April bis zum Schnee im Winter.
+
+### Das Rathaus (Version 1.1)
+
+![Das Rathaus von vorn, von der Seite, von hinten und aufgeschnitten mit Miras Platz (orange)](bilder/rathaus.png)
+
+*Das Rathaus aus der Vorschau der Tests: Fachwerk, Schieferdach und ein Glockenturm mit grüner
+Kupferhaube. Aufgeschnitten sieht man den Tresen, hinter dem Mira steht (orange).*
+
+Am Rand des Dorfplatzes steht in jeder Stadt ein kleines Rathaus, die Tür zur Platzmitte. Mira
+arbeitet dort hinter dem Tresen. Ein Gespräch mit ihr oder ein Rechtsklick auf eines der Schilder
+öffnet das Rathaus-Menü.
+
+- **Für die Gründer:in:**
+  - **Stadt umbenennen:** Mira zückt ihren Stempel, und in ein Eingabefeld kommt der neue Name
+    (3 bis 20 Buchstaben, Leerzeichen und Bindestriche). Tafel und Rathausschild ziehen gleich nach.
+  - **Stadttor:** Jeder Klick schaltet weiter: offen für alle, nur für Freunde, zu.
+  - **Freundesliste:** Eingetragene Freunde stehen oben, ein Klick trägt sie aus. Darunter alle, die
+    gerade online sind; ein Klick trägt sie ein. Wer gerade nicht da ist, kommt über „Mit Namen
+    eintragen“ auf die Liste, wenn die Person schon einmal auf dem Server war.
+  - **Nachbarn:** Wer hier wohnt, mit Freundschaftsherzen und ob jemand gerade packt oder etwas
+    besprechen möchte. Ein Klick auf einen Nachbarn lässt Mira einen Umzug anregen: Sie legt ein paar
+    Wohnungsanzeigen in den Briefkasten, und beim nächsten Plausch fragt der Nachbar, wie beim
+    [Weiterziehen](#weiterziehen-version-08). Ohne Ja der Gründer:in zieht niemand aus.
+  - **Stadtmappe:** Bericht, Bauprojekte, Charta und Bauwerke wie an der Stadttafel.
+- **Für Gäste:** Wer hier wohnt und die Stadtmappe zum Hineinschauen.
+- **Schilder:** Über der Tür steht der Name der Stadt. Drinnen hängen ein Aushang mit Nachbarn,
+  Freunden und Tor und ein Schild für die Gründer:in mit Gründungsdatum und den Pfoten aus dem
+  letzten Stadtbericht.
+- **Drinnen** spielt ein eigenes Stück, und Mira begrüßt dort mit eigenen Sätzen
+  (`mira.gruss.rathaus`). Das Rathaus lässt sich nicht abbauen, auch nicht von Freunden.
+- **Wo es steht:** Das Plugin sucht den Platz möglichst dicht an der Platzmitte. Bäume, die zu nah
+  stehen, fällt Bruno vorher samt Ästen und dem Laub, das danach keinen Halt mehr hat; jeder Baum
+  zählt dabei wie ein paar Schritte mehr Weg. In den Tests findet sich in 400 von 400 Städten ein
+  Platz, im Schnitt fällt weniger als ein Baum.
+- **Ältere Städte** bekommen ihr Rathaus bei der nächsten Ankunft, noch vor der Stadttafel. Findet
+  sich wirklich kein Platz, gibt es Name, Tor, Freunde und Nachbarn in der Stadtmappe unter
+  „Stadtverwaltung“.
 
 ## Nachbarn (Version 0.3, 0.8 und 1.0)
 
@@ -222,8 +263,10 @@ können. Ohne Zustimmung der Gründer:in zieht niemand aus.
    um. In die alte Stadt kommt der Nachbar frühestens nach 60 Tagen zurück (es sei denn, sonst ist
    niemand mehr frei).
 
-`/pfote bewohner` zeigt, wer etwas besprechen möchte und wer gerade packt. Alles lässt sich in
-`config.yml` unter `bewohner.umzug` einstellen oder abschalten.
+`/pfote bewohner` und die Nachbarliste im Rathaus zeigen, wer etwas besprechen möchte und wer gerade
+packt. Dort kann die Gründer:in auch selbst einen Umzug anregen: Mira legt dem Nachbarn ein paar
+Wohnungsanzeigen in den Briefkasten, und beim nächsten Plausch kommt die Frage wie oben. Alles lässt
+sich in `config.yml` unter `bewohner.umzug` einstellen oder abschalten.
 
 ## Zuhause (Version 0.4)
 
@@ -262,12 +305,12 @@ oben (Stufe 8) die Luke in den Keller.*
   Wand, Leiter oder Luke im Weg steht, packt Bruno dort hinein (samt Truheninhalt). Das gilt auch für
   Möbel, die danach nicht mehr stehen können, etwa ein Bild an einer Wand, die es nicht mehr gibt.
   Was nicht mehr passt, liegt drinnen vor der Tür auf dem Boden und verschwindet nicht.
-- **Ausbauen mit Bruno:** Bruno (im Dorf) bietet immer die nächste Stufe an und sagt, was sie kostet.
+- **Ausbauen mit Bruno:** Bruno (im Bauamt der Lindengasse) bietet immer die nächste Stufe an und sagt, was sie kostet.
   Sagst du ja, stellt er ein Gerüst ums Haus und baut über Nacht: Ab 5 Uhr am nächsten Spieltag ist
   alles fertig. Bist du dann nicht in der Stadt, erfährst du es bei der nächsten Ankunft. Was drinnen
   steht, bleibt stehen. Das Hauptzimmer wächst nach allen Seiten, neue Zimmer kommen dazu. Der Preis
   wird zum Kredit. Solange noch etwas offen ist, baut Bruno nicht weiter.
-- **Pennys Bank:** Penny (im Dorf) öffnet dein Konto als Kisten-Menü. Dort zahlst du ein und hebst
+- **Pennys Bank:** Penny (in der Bank der Lindengasse) öffnet dein Konto als Kisten-Menü. Dort zahlst du ein und hebst
   ab (100, 1.000, 10.000 oder alles) und zahlst den Kredit ab, aus dem Geldbeutel oder direkt vom
   Konto. Der Kredit kostet keine Zinsen und hat keine Frist. Das Konto dagegen bringt Zinsen: am
   Monatsanfang 0,5 %, höchstens 10.000 Eicheln im Monat. Gutgeschrieben wird beim nächsten Besuch bei
@@ -275,7 +318,7 @@ oben (Stufe 8) die Luke in den Keller.*
   nichts.
 - **Hinsetzen:** Mit leerer Hand auf eine untere Treppe oder Stufe rechtsklicken, schon sitzt du,
   auf Treppen mit Blick nach vorn. Schleichen lässt dich wieder aufstehen. Das geht überall in den
-  Pfotenhain-Welten, auch auf Bänken im Dorf.
+  Pfotenhain-Welten, auch auf den Bänken der Lindengasse.
 - **Drinnen ist es ruhig:** Im Haus knistert nur der Kamin, Vögel, Wind und Regen bleiben draußen.
   Die Musik läuft weiter.
 - **Städte aus 0.2 und 0.3:** Beim ersten Betreten bekommt das alte Häuschen seine neue Fassade, und
@@ -324,7 +367,7 @@ und den letzten Gast merkt sich der Spielstand (`notizen.hausbesuch`).
 Gleich nach der Gründung steht vor dem Haus ein Briefkasten: ein Fass auf einem Zaunpfahl, zwei
 Blöcke neben dem Weg zur Haustür. Bei Städten aus älteren Versionen stellt das Plugin ihn bei der
 nächsten Ankunft auf, sofern dort Platz ist. Darin ist Platz für 20 Briefe. Wer noch keine Stadt
-hat, holt die Post bei Otto im Dorf ab („Post abholen“); das geht auch mit Stadt.
+hat, holt die Post bei Otto in der Lindengasse ab („Post abholen“); das geht auch mit Stadt.
 
 - **Post da?** Dann brennt obendrauf eine rote Kerze. Beim Einloggen und sobald neue Post ankommt,
   gibt es eine kurze Nachricht mit den Absendern und dem Klang der Post.
@@ -337,7 +380,8 @@ hat, holt die Post bei Otto im Dorf ab („Post abholen“); das geht auch mit S
 
 1. Ein Buch mit Feder beschreiben (bis zu fünf Seiten). Briefpapier gibt es bei Otto für 20 Eicheln,
    jedes andere Buch mit Feder geht auch.
-2. Das Buch in die Hand nehmen, mit Otto im Dorf reden und „Brief verschicken“ wählen.
+2. Das Buch in die Hand nehmen, mit Otto in der Post der Lindengasse reden und „Brief verschicken“
+   wählen.
 3. Empfänger wählen: deine Nachbarn, deine Freunde, Spieler, die dich als Freund eingetragen haben,
    und alle, die gerade online sind.
 4. An Spieler kann ein Geschenk beiliegen: einfach ins freie Feld legen. Dann „Abschicken“; das
@@ -372,7 +416,7 @@ der Serverzeit, weil alle sie gleichzeitig sehen.
 
 Mit `/pfote geburtstag 24.12.` trägt jeder einmal seinen Geburtstag ein (ändern können ihn danach nur
 Admins). An dem Tag gibt es einen Glückwunsch auf dem Bildschirm, Mira schickt einen Kuchen,
-Nachbarn ab „Bekannte“ schreiben, und die Figuren im Dorf gratulieren. Wer am 29. Februar Geburtstag hat,
+Nachbarn ab „Bekannte“ schreiben, und die Figuren in der Lindengasse gratulieren. Wer am 29. Februar Geburtstag hat,
 feiert in anderen Jahren am 28.
 
 Auch die zwölf Nachbarn haben Geburtstag (`/pfote bewohner` zeigt ihn). Beim ersten Gespräch an dem
@@ -389,7 +433,8 @@ Pfoten), rechts die Charta und was gerade gebaut wird. Ein Rechtsklick auf die T
 **Stadtmappe** mit vier Seiten: Stadtbericht, Bauprojekte, Stadt-Charta und Bauwerke.
 Hineinschauen und spenden dürfen alle, die die Stadt besuchen. Abstecken, abreißen und die Charta
 wählen darf nur die Gründer:in. Ohne Tafel geht es mit `/pfote stadt mappe` (die Stadt, in der du
-stehst, sonst deine). Städte von vor 0.6 bekommen ihre Tafel beim nächsten Besuch.
+stehst, sonst deine) oder bei Mira im Rathaus. Städte von vor 0.6 bekommen ihre Tafel beim nächsten
+Besuch, und zwar so, dass sie dem Rathaus Platz lässt.
 
 ### Bauprojekte
 
@@ -514,7 +559,7 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 
 ### Momos Möbelecke und der Möbelkatalog
 
-- **Momos Möbelecke:** Momo im Dorf hat jeden Tag acht Möbel aus zehn Sets im Angebot; die Auswahl
+- **Momos Möbelecke:** Momo hat in Kikos Laden in der Lindengasse jeden Tag acht Möbel aus zehn Sets im Angebot; die Auswahl
   wechselt um Mitternacht. Die Sets Imkerei und Fernweh gibt es nur in der Lindengasse, das Set
   Wolkeninsel nur bei Greta. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein
   Viertel des Preises wieder an.
@@ -532,8 +577,10 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 ![Die Lindengasse von Süden](bilder/lindengasse.png)
 
 *Die Lindengasse von Süden (Vorschau aus den Tests): links der Bahnhof am Bach, in der Mitte der
-Lindenplatz mit der alten Linde und dem Brunnen, rechts Gretas Ballonwiese. An der Gasse liegen
-Sashas Atelier, das Café Gemächlich, Wilmas Imkerei, Zaras Wagen und das Schwarze Brett.*
+Lindenplatz mit der alten Linde, rechts Gretas Ballonwiese. Rund um die Gasse liegen Kikos Laden,
+Junipers Gärtnerei mit dem Gewächshaus, das Museum mit dem grünen Kupferdach, die Post, Bank und
+Bauamt, Rowans Laube, Sashas Atelier, das Café Gemächlich, Wilmas Imkerei, Zaras Wagen und das
+Schwarze Brett.*
 
 Die Lindengasse ist die Einkaufsstraße für alle auf dem Server. Sie liegt in einer eigenen Welt
 (`pfotenhain_lindengasse`), die das Plugin selbst anlegt und bebaut: eine gepflasterte Gasse mit
@@ -541,6 +588,10 @@ Linden, Laternen, Blumenkästen und Bänken, ringsum Wald und ein Bach.
 
 - **Hinkommen:** Jeder Fahrplan hat einen Eintrag „Lindengasse“, dazu gibt es `/pfote lindengasse`.
   Zurück geht es mit der Glocke am Bahnhof der Gasse.
+- **Alles an einem Ort (Version 1.1):** Die Lindengasse ist das ganze Zentrum. Mira wartet am
+  Bahnhof, Kiko und Momo haben ihren Laden, Juniper die Gärtnerei, Dr. Tamsin das Museum, Otto die
+  Post, Penny und Bruno teilen sich Bank und Bauamt, und samstagabends brennt Rowans Lagerfeuer in
+  der Laube. Das alte Dorf gibt es nicht mehr; Mira hat in jeder Stadt ihr eigenes Rathaus.
 - **Gemütlich wie in den Städten:** kein Hunger, kein Schaden, keine Monster. Die Gasse färbt sich mit
   den Jahreszeiten, und es regnet und schneit wie überall. Tagsüber läuft das Stück „Lindengasse“, im
   Café knistert der Kamin.
@@ -714,7 +765,7 @@ darin.
 | Ein Hausbesuch | „Brösel war zu Besuch: 4 Pfoten für mein Haus.“ |
 | Eine Ballonfahrt | „Mit Greta im Ballon zur Wolkeninsel geflogen.“ |
 | Ein Fest | „„Laternenfest“ mitgefeiert.“ |
-| Der eigene Geburtstag | „Heute hatte ich Geburtstag! Das ganze Dorf hat an mich gedacht.“ |
+| Der eigene Geburtstag | „Heute hatte ich Geburtstag! Alle haben an mich gedacht.“ |
 | Ein Brief bei Otto | „Einen Brief an Brösel geschrieben.“ |
 | Wettbewerbe: säen, wiegen, Glühwürmchen freilassen | „Beim Kürbiswiegen: 512,3 kg!“ |
 
@@ -926,20 +977,20 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
 1. Plugin installieren wie im [README](../README.md) beschrieben. Die Stadtwelt legt das Plugin beim
    ersten Start selbst an. **Diese Welt nicht mit Multiverse oder ähnlichen Plugins laden**, sonst
    fehlt ihr der Stadtgenerator und neue Chunks entstehen falsch.
-2. Das **Dorf** festlegen, also den Ort mit Rathaus, Laden und Museum: Dort hinstellen und
-   `/pfote dorf setzen` eingeben. Ohne diesen Schritt gilt der Spawn der Hauptwelt. Eine Glocke in
-   der Nähe (bis 8 Blöcke) öffnet beim Läuten den Fahrplan.
-3. Die Figuren im Dorf aufstellen: `/pfote npc setzen kiko`, `… juniper`, `… tamsin` und so weiter.
-4. Die **Lindengasse** legt das Plugin beim ersten Start ebenfalls selbst an (Welt
-   `pfotenhain_lindengasse`) und baut alle Häuser aus `lindengasse.yml`. Auch diese Welt nicht mit
-   Multiverse laden. Ihre Figuren stellt das Plugin selbst auf; `/pfote npc setzen` geht für sie nicht.
-   Genauso entsteht die **Wolkeninsel** (Welt `pfotenhain_wolkeninsel`, ebenfalls nicht mit Multiverse
-   laden). Neue Inseln wachsen erst beim ersten Ausflug dorthin.
-5. Die **Museumswände** einrichten: Vor die Wand stellen, an der die Ausstellung beginnen soll
-   (unten links), und `/pfote museum wand fische` eingeben, ebenso `insekten` und `fossilien`.
-   Die Stücke hängen in Reihen zu 8, die Reihen stapeln sich nach oben. Für 36 Insekten (mit denen
-   der Wolkeninsel) braucht die Wand also etwa 11 Blöcke Breite und 8 Blöcke Höhe. Noch fehlende Stücke erscheinen als
-   Fragezeichen.
+2. Die **Lindengasse** legt das Plugin beim ersten Start ebenfalls selbst an (Welt
+   `pfotenhain_lindengasse`) und baut alle Häuser aus `lindengasse.yml`: Bahnhof, Kikos Laden,
+   Gärtnerei, Museum, Post, Bank und Bauamt, Café und die anderen. Auch diese Welt nicht mit Multiverse
+   laden. Alle Figuren stellt das Plugin dort selbst auf, und das Museum hängt seine Stücke an die
+   Wände aus dem Bauplan; `/pfote npc setzen` und `/pfote museum wand` braucht es dafür nicht. Genauso
+   entsteht die **Wolkeninsel** (Welt `pfotenhain_wolkeninsel`, ebenfalls nicht mit Multiverse laden).
+   Neue Inseln wachsen erst beim ersten Ausflug dorthin. Das Rathaus mit Mira baut das Plugin in jeder
+   Stadt selbst.
+3. **Nur ohne Lindengasse** (`lindengasse.aktiv: false`): die Figuren mit `/pfote npc setzen <id>`
+   an ihre Plätze stellen und die Museumswände einrichten. Dafür vor die Wand stellen, an der die
+   Ausstellung beginnen soll (unten links), und `/pfote museum wand fische` eingeben, ebenso
+   `insekten` und `fossilien`. Die Stücke hängen in Reihen zu 8, die Reihen stapeln sich nach oben.
+   Für 36 Insekten (mit denen der Wolkeninsel) braucht die Wand also etwa 11 Blöcke Breite und 8
+   Blöcke Höhe. Noch fehlende Stücke erscheinen als Fragezeichen.
 
 ### Einstellungen (`config.yml`)
 
@@ -951,7 +1002,7 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
 | `staedte.fossilien-pro-tag` | `4` | Erdhügel pro Stadt und Tag (0 bis 8) |
 | `staedte.vorlage-versatz` | `0` | Höhenversatz für ein eigenes Haus (siehe unten) |
 | `staedte.umzugsgeschenk` | Angel, Netz, Schaufel, 8 Brot, Baumstammhocker, Sturmlaterne, 1.000 Eicheln | Inhalt der Truhe im neuen Haus und Startgeld |
-| `staedte.dorf` | Spawn | Wird von `/pfote dorf setzen` geschrieben |
+| `staedte.freies-bauen` | `false` | `true`: Besitzer und Freunde bauen draußen alles ab wie in Minecraft (sonst nur Selbstgesetztes, Blumen, Gras, Setzlinge) |
 | `bewohner.aktiv` | `true` | Nachbarn an oder aus |
 | `bewohner.start` | `3` | So viele ziehen gleich bei der Gründung ein |
 | `bewohner.einzug-alle-tage` | `2` | Danach alle so viele Tage jemand Neues (1 = täglich, 0 = alle sofort) |
@@ -1138,8 +1189,8 @@ ihr Chunk gerade geladen ist; sonst gilt die letzte Zählung.
 
 | Befehl | Was |
 |---|---|
-| `/pfote dorf setzen` | Dorf (Ziel von `/pfote dorf` und dem Fahrplan) an die eigene Position legen |
-| `/pfote museum wand fische\|insekten\|fossilien` | Ausstellungswand einrichten |
+| `/pfote baumodus` | Schutz für dich aus- oder wieder einschalten: Im Baumodus veränderst du alles, auch Nachbarhäuser, Rathaus und Lindengasse |
+| `/pfote museum wand fische\|insekten\|fossilien` | Ausstellungswand einrichten (nur ohne Lindengasse) |
 | `/pfote eicheln <Spieler> <Anzahl>` | Eicheln geben (negativ: abziehen) |
 | `/pfote item <id> [Anzahl]` | Pfotenhain-Gegenstand nehmen, z. B. `netz` oder `ammonit` |
 | `/pfote laden <id>` | Laden öffnen, ohne mit der Figur zu reden |
@@ -1199,7 +1250,7 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - Die Gegenstände haben eigene Bilder im Bedrock-Paket. Die Zuordnung `pfotenhain_items.json`
   kopiert das Plugin beim Start selbst in den Geyser-Ordner `custom_mappings/` (nach dem ersten
   Kopieren Geyser bzw. den Server einmal neu starten).
-- Die Nachbarn sind dieselben Figuren wie im Dorf. Bedrock-Spieler sehen sie mit Standard-Skin, und
+- Die Nachbarn sind Figuren wie die in der Lindengasse. Bedrock-Spieler sehen sie mit Standard-Skin, und
   die Gespräche erscheinen als Formulare (mit Floodgate). Die Wahl eines neuen Lieblingsworts und die
   Antwort auf eine Umzugsfrage sind dort ganz normale Formular-Knöpfe.
 - Briefkasten und Otto funktionieren mit denselben Truhen-Menüs. Briefe werden als Bücher mit Feder
@@ -1219,8 +1270,12 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
   Aufstellen sind dort grüne oder rote Funken. Mit echten Bedrock-Spielern ausprobiert ist das alles
   noch nicht.
 - **Lindengasse:** Die Gasse ist eine normale Welt mit normalen Blöcken; die Figuren erscheinen dort
-  wie im Dorf mit Standard-Skin. Elios Karte, Wilmas und Sashas Laden und die Auswahl der Porträts sind
+  mit Standard-Skin. Elios Karte, Wilmas und Sashas Laden und die Auswahl der Porträts sind
   Truhen-Menüs.
+- **Rathaus:** Miras Menüs sind Truhen-Menüs. Das Eingabefeld für einen neuen Stadtnamen oder einen
+  Freund ist ein Dialog von Paper; Geyser zeigt solche Dialoge auf Bedrock als Formular
+  ([GeyserMC/Geyser#5603](https://github.com/GeyserMC/Geyser/pull/5603)). Mit echten Bedrock-Spielern
+  ausprobiert ist das noch nicht.
 - **Tagebuch:** Es ist ein normales signiertes Buch. Weil Bedrock Bücher selbst aufschlägt, schreibt
   das Plugin es frisch, sobald man es in die Hand nimmt (oder nach `/pfote tagebuch`). Mit echten
   Bedrock-Spielern ausprobiert ist das noch nicht.

@@ -32,7 +32,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -245,48 +244,6 @@ public final class PfoteCommand {
                     plugin.staedte().gruenden(p);
                     return 1;
                 }).orElse(0)))
-                .then(w("name", "name").then(Commands.argument("name", StringArgumentType.greedyString())
-                        .executes(ctx -> player(ctx).map(p -> eigeneStadt(plugin, p).map(s -> {
-                            String name = StringArgumentType.getString(ctx, "name");
-                            if (!plugin.staedte().umbenennen(s, name)) {
-                                p.sendMessage(Component.text(T.t("Der Name braucht 3 bis 20 Buchstaben (Leerzeichen und Bindestriche gehen auch)."), NamedTextColor.RED));
-                                return 0;
-                            }
-                            p.sendMessage(Component.text(T.t("✿ Deine Stadt heißt jetzt {0}!", s.name()), ACCENT));
-                            return 1;
-                        }).orElse(0)).orElse(0))))
-                .then(w("freund", "friend").then(Commands.argument("spieler", StringArgumentType.word())
-                        .suggests((c, b) -> suggest(b, freundVorschlaege(plugin, c.getSource())))
-                        .executes(ctx -> player(ctx).map(p -> eigeneStadt(plugin, p).map(s -> {
-                            String name = StringArgumentType.getString(ctx, "spieler");
-                            OfflinePlayer o = Bukkit.getOfflinePlayerIfCached(name);
-                            if (o == null || o.getUniqueId().equals(p.getUniqueId())) {
-                                p.sendMessage(Component.text(T.t("Unbekannter Spieler: {0}", name), NamedTextColor.RED));
-                                return 0;
-                            }
-                            boolean jetzt = s.freundUmschalten(o.getUniqueId());
-                            plugin.staedte().speichern();
-                            String wer = o.getName() == null ? name : o.getName();
-                            p.sendMessage(Component.text(jetzt ? T.t("✿ {0} ist jetzt dein Freund und darf in {1} bauen und graben.", wer, s.name())
-                                    : T.t("✿ {0} ist nicht mehr auf deiner Freundesliste.", wer), ACCENT));
-                            Player f = o.getPlayer();
-                            if (f != null && jetzt) f.sendMessage(Component.text(T.t("✿ {0} hat dich zum Freund gemacht! Besuch: /pfote besuchen {1}", p.getName(), p.getName()), ACCENT));
-                            return 1;
-                        }).orElse(0)).orElse(0))))
-                .then(w("tor", "gate").then(Commands.argument("zustand", StringArgumentType.word())
-                        .suggests((c, b) -> suggest(b, TOR.keySet().stream()
-                                .filter(z -> Sprache.englisch() != List.of("offen", "freunde", "zu").contains(z)).toList()))
-                        .executes(ctx -> player(ctx).map(p -> eigeneStadt(plugin, p).map(s -> {
-                            String z = TOR.get(StringArgumentType.getString(ctx, "zustand").toLowerCase(Locale.ROOT));
-                            if (z == null) {
-                                p.sendMessage(Component.text(T.t("Tor: offen, freunde oder zu"), NamedTextColor.RED));
-                                return 0;
-                            }
-                            s.tor(Stadt.Tor.of(z));
-                            plugin.staedte().speichern();
-                            p.sendMessage(Component.text(T.t("✿ Tor von {0}: {1}.", s.name(), s.tor().text()), ACCENT));
-                            return 1;
-                        }).orElse(0)).orElse(0))))
                 // Stadtmappe: Bericht, Bauprojekte, Charta, Bauwerke (die Stadt, in der man steht, sonst die eigene)
                 .then(w("mappe", "folder").executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> plugin.tafel().mappe(p, s))).orElse(0)))
                 .then(w("projekte", "projects").executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> plugin.projekte().katalogMenue(p, s))).orElse(0)))
@@ -712,25 +669,6 @@ public final class PfoteCommand {
         return 1;
     }
 
-    private static java.util.Optional<Stadt> eigeneStadt(PfotenhainPlugin plugin, Player p) {
-        var s = plugin.staedte().stadt(p.getUniqueId());
-        if (s.isEmpty()) p.sendMessage(Component.text(T.t("Du hast noch keine eigene Stadt (/pfote stadt gruenden)."), NamedTextColor.RED));
-        return s;
-    }
-
-    private static List<String> freundVorschlaege(PfotenhainPlugin plugin, CommandSourceStack src) {
-        List<String> namen = new ArrayList<>();
-        Bukkit.getOnlinePlayers().forEach(o -> namen.add(o.getName()));
-        if (src.getExecutor() instanceof Player p) {
-            plugin.staedte().stadt(p.getUniqueId()).ifPresent(s -> s.freunde().forEach(id -> {
-                String n = Bukkit.getOfflinePlayer(id).getName();
-                if (n != null && !namen.contains(n)) namen.add(n);
-            }));
-            namen.remove(p.getName());
-        }
-        return namen;
-    }
-
     private static List<String> besuchsziele(PfotenhainPlugin plugin, CommandSourceStack src) {
         UUID ich = src.getExecutor() instanceof Player p ? p.getUniqueId() : null;
         List<String> ziele = new ArrayList<>();
@@ -980,7 +918,7 @@ public final class PfoteCommand {
 
     private static int help(CommandSourceStack src) {
         src.getSender().sendMessage(Component.text(T.t("✿ Pfotenhain"), ACCENT));
-        for (String line : List.of(T.t("/pfote stadt – deine Stadt (Name, Freunde, Tor)"),
+        for (String line : List.of(T.t("/pfote stadt – deine Stadt auf einen Blick"),
                 T.t("/pfote stadt mappe – Stadtbericht, Bauprojekte, Charta, Bauwerke"),
                 T.t("/pfote bewohner – deine Nachbarn und eure Freundschaft"),
                 T.t("/pfote haus – dein Haus, dein Konto und der Kredit"),
@@ -1040,10 +978,6 @@ public final class PfoteCommand {
     static LiteralArgumentBuilder<CommandSourceStack> w(String deutsch, String englisch) {
         return Commands.literal(Sprache.englisch() ? englisch : deutsch);
     }
-
-    /** Wie das Stadttor stehen kann (Eingabe in beiden Sprachen → Wert in stadte.yml). */
-    private static final Map<String, String> TOR = Map.of("offen", "offen", "freunde", "freunde", "zu", "zu",
-            "open", "offen", "friends", "freunde", "closed", "zu");
 
     private static boolean admin(CommandSourceStack s) {
         return s.getSender().hasPermission("pfotenhain.admin");

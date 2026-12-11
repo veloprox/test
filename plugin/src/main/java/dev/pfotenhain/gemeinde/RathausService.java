@@ -441,6 +441,7 @@ public final class RathausService implements Listener {
                     if (!staedte.umbenennen(s, name)) {
                         beutel.klang(p, "ui.fehler");
                         p.sendMessage(Component.text(T.t("Der Name braucht 3 bis 20 Buchstaben (Leerzeichen und Bindestriche gehen auch)."), FEHLER));
+                        menue(p, s);
                         return;
                     }
                     beutel.klang(p, "ui.bestaetigen");
@@ -498,12 +499,42 @@ public final class RathausService implements Listener {
         }
         if (slot == 9) {
             m.set(22, items.icon("unbekannt", Component.text(T.t("Gerade ist niemand sonst da."), SANFT), List.of(
-                    Component.text(T.t("Eintragen geht, solange jemand online ist."), SANFT))));
+                    Component.text(T.t("Wen du kennst, trägst du unten mit Namen ein."), SANFT))));
         }
         m.set(36, items.icon("pfeil_links", Component.text(T.t("Zum Rathaus"), SANFT), List.of()), k -> menue(p, s));
         m.set(40, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
+        m.set(44, items.symbol(Material.WRITABLE_BOOK, Component.text(T.t("Mit Namen eintragen"), AKZENT), List.of(
+                Component.text(T.t("Auch wer gerade nicht da ist."), SANFT),
+                Component.text(T.t("Klick: Namen eingeben"), GRUEN))), k -> freundEingeben(p, s));
         m.oeffnen(p);
         beutel.klang(p, "ui.seite");
+    }
+
+    /** Einen Namen eintippen: Wer schon einmal hier war, kommt auf die Liste (oder wieder herunter). */
+    private void freundEingeben(Player p, Stadt s) {
+        p.closeInventory();
+        Eingabe.text(plugin, p, Component.text(T.t("Freund eintragen")),
+                Component.text(T.t("Mira schlägt die Freundesliste von {0} auf. Wie heißt die Person im Spiel?", s.name())),
+                Component.text(T.t("Name")), "", 16, Component.text(T.t("Eintragen")), Component.text(T.t("Doch nicht")), name -> {
+                    if (!gruender(p, s)) return;
+                    OfflinePlayer o = name.isBlank() ? null : Bukkit.getOfflinePlayerIfCached(name);
+                    if (o == null) {
+                        beutel.klang(p, "ui.fehler");
+                        p.sendMessage(Component.text(T.t("Mira findet niemanden, der {0} heißt. Die Person muss schon einmal hier gewesen sein.", name), FEHLER));
+                        freunde(p, s);
+                        return;
+                    }
+                    String wer = o.getName() == null ? name : o.getName();
+                    if (o.getUniqueId().equals(s.besitzer())) {
+                        p.sendMessage(Component.text(T.t("Die Gründer:in darf in {0} sowieso alles.", s.name()), SANFT));
+                        freunde(p, s);
+                    } else if (s.freunde().contains(o.getUniqueId())) {
+                        p.sendMessage(Component.text(T.t("{0} steht schon auf der Liste.", wer), SANFT));
+                        freunde(p, s);
+                    } else {
+                        freundUmschalten(p, s, o.getUniqueId(), wer);
+                    }
+                });
     }
 
     private ItemStack kopf(OfflinePlayer o, Component name, List<Component> lore) {

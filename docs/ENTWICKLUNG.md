@@ -70,10 +70,11 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
   src/test/             JUnit-Tests und hud-golden.json (generiert)
 resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skins, HUD, Gegenstände)
 tools/music/            Komponist und Klang-Synthese (Python)
-tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Dorf, bewohner_skins.py:
+tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Figuren, bewohner_skins.py:
                         Nachbarn), Möbel (moebel.py: Modelle aus Quadern für Java und Bedrock),
                         Accessoires (accessoires.py), Porträts (portraets.py), Pakete (Python)
 tools/lindengasse.py    schreibt die Baupläne der Lindengasse (lindengasse.yml)
+tools/rathaus.py        schreibt den Bauplan des Rathauses (stadt/rathaus.yml, nur im Plugin)
 tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
 dist/                   Ausgabe: Pakete und Vorschauen (nicht im Git)
 ```
@@ -97,6 +98,7 @@ pip install -r tools/requirements.txt
 | Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json` |
 | Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Möbel- und Accessoire-Modelle, Porträts, `moebel-modelle.json`, Datapack, Geyser-Zuordnungen, die Bilder in `docs/bilder/` (Möbel, Gegenstände, Accessoires, Porträts, Nachbarn), `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
 | Lindengasse | `python tools/lindengasse.py` | `plugin/src/main/resources/lindengasse.yml` (überschreibt Änderungen von Hand) |
+| Rathaus | `python tools/rathaus.py` | `plugin/src/main/resources/stadt/rathaus.yml` (überschreibt Änderungen von Hand) |
 | Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox in `dist/vorschau/`, `hud-golden.json` |
 | Hörseite | `python -m tools.pack.hoerseite` | Webseite mit allen Stücken, Jingles, Ambiente und der Dialogbox zum Ausprobieren in `dist/hoerseite/` |
 | Frühere Fassungen | `python tools/inhalte_fassungen.py` | `plugin/src/main/resources/inhalte-fassungen.txt` (vor jedem Release, siehe unten) |
@@ -142,7 +144,7 @@ der Golden-Test fehl.
   und einander. Von jeder Haustür erreichen die Nachbarn Platz, Ufer, Strand, Wiese und Bahnsteig.
   Wege machen nur Schritte von höchstens einem Block, sind geglättet und gehen um Hindernisse herum.
 - **Nachbarn**: `bewohner.yml` ohne Fehler, 40 Nachbarn mit je fünf für jeden der acht Charaktere,
-  keine Tierart doppelt (auch nicht mit den Dorffiguren), Skins im richtigen Format (schmal oder
+  keine Tierart doppelt (auch nicht mit den Figuren aus `npcs.yml`), Skins im richtigen Format (schmal oder
   breit), Hobby-Blöcke und Dankeschöns gibt es wirklich, Wachzeiten über Mitternacht, jeder hat einen
   eigenen Geburtstag und ein eigenes Lieblingsmöbel. Die Wörter zum Beibringen sind gültig und gehören
   keinem Nachbarn schon; ein Lieblingsmöbel, das nicht passt, wird gemeldet und gestrichen.
@@ -233,6 +235,14 @@ der Golden-Test fehl.
   erreichbar. Schilder haben ihre Texte, das Schwarze Brett seine Aushänge, der Brunnen fließt, und
   der Fingerabdruck eines Hauses ändert sich mit dem Plan. Schreibt eine Karte, zwei schräge
   Ansichten und jedes Haus einzeln nach `plugin/build/lindengasse/`.
+- **Rathaus**: Mira steht frei hinter dem Tresen und schaut zur Tür, ein Gang führt von der Tür zu
+  ihr, die Schilder hängen dort, wo das Plugin sie beschriftet, und schauen zur Vorderseite. In 400
+  von 400 Test-Städten findet sich ein Platz am Dorfplatz, die Tür zeigt zur Platzmitte, höchstens drei
+  Bäume müssen weichen, und Tafel und Rathaus kommen sich nicht in die Quere. Schreibt das Rathaus
+  allein und am Platz von vier Städten nach `plugin/build/stadt/`.
+- **Bäume fällen**: Ein ganzer Baum fällt mit Ästen (auch über Ecken verbunden) und dem Laub, das
+  danach keinen Halt mehr hat. Laub, das ein Nachbarbaum noch erreicht, bleibt, ebenso gesetztes Laub
+  und Holz einer anderen Sorte oder eines anderen Stamms.
 - **Wolkeninsel**: Die Inseln liegen in einer Reihe mit Abstand, jede hat genug Land, eine Lagune, einen
   Quellteich und einen Steg übers Wasser. Die Ankunftsplätze im Korb und Gretas Platz sind frei, die
   Federn liegen auf trockenem Boden und nicht in Gebautem (eine am Ende des Stegs) und reichen für vier.
@@ -369,9 +379,22 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   Sichtlinien. Was Spieler gebaut haben, sieht der Plan nicht: Die Figuren prüfen das nächste Feld in
   der echten Welt und merken sich Hindernisse fünf Minuten lang. Eine Stadt „lebt“ nur, solange
   jemand darin ist; die Mannequins sind nicht persistent und tragen im PDC
-  `pfotenhain:bewohner = <Besitzer>/<id>`, damit das Aufräumen der Dorf-NPCs sie nicht erwischt.
+  `pfotenhain:bewohner = <Besitzer>/<id>`, damit das Aufräumen der übrigen Figuren sie nicht erwischt.
   Sie bewegen sich per Teleport (ohne Schwerkraft), das ist auf dem Hauptthread billig und bleibt
   genau auf dem Weg.
+- **Rathaus**: `Rathaus` rechnet rein auf dem Stadtplan: alle Plätze rund um den Dorfplatz (vier
+  Seiten, 15 Abstände, 9 seitliche Versätze), sortiert nach Weg zur Platzmitte plus drei Schritten je
+  Baum, der weichen muss. `RathausService` lädt die Chunks asynchron, prüft in der echten Welt, ob
+  der Boden fest und darüber frei ist (Holz und Laub der zu fällenden Bäume zählen als frei), fällt
+  mit `Baumfaeller` und baut. Mira ist eine zweite Kopie der Figur aus `npcs.yml` (`NpcService`,
+  Schlüssel `rathaus:<Besitzer>`); sie entsteht erst, wenn jemand in der Nähe ist. Die Eingabefelder
+  sind Dialoge der Paper-API (`gui/Eingabe`) mit einem Rückruf, der einmal gilt und nach zehn Minuten
+  verfällt.
+- **Bäume fällen**: `Baumfaeller` arbeitet auf einer `Sicht` (Holz, Laub, gesetztes Laub, Sonstiges)
+  und ist so ohne Server testbar. Holz gehört zum Baum, wenn es über die 26 Nachbarn am Fuß hängt,
+  dieselbe Sorte hat und nicht näher an einem anderen Stamm aus dem Stadtplan steht. Laub fällt mit,
+  wenn es danach wie im Spiel keinen Stamm mehr in sechs Schritten durchs Laub erreicht. Entfernt wird
+  ohne Drops und ohne Blockupdates, Schnee obendrauf gleich mit.
 - **Grenzen pro Spieler**: Jeder Spieler bekommt eine eigene `WorldBorder` um die Stadt, in der er
   gerade steht (`Player#setWorldBorder`).
 - **Fossilien**: flache `ItemDisplay`s auf dem Gras, nur in Sichtweite und nicht gespeichert. Für

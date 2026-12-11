@@ -4,7 +4,8 @@ Alle Texte liegen nach dem ersten Start in `plugins/Pfotenhain/`. Bei einem Plug
 neue Gespräche von selbst dazu. Eine Datei, die du geändert hast, bleibt dabei, wie sie ist; die neue
 Fassung liegt als `<datei>.neu` daneben (Details im [README](../README.md#installation-auf-dem-server)).
 
-- `npcs.yml`: die Figuren im Dorf und in der Lindengasse (Name, Tierart, Stimme, Skin, Begrüßung)
+- `npcs.yml`: die Figuren der Lindengasse; Mira steht außerdem im Rathaus jeder Stadt (Name, Tierart,
+  Stimme, Skin, Begrüßung). Die englischen Tierarten stehen in `sprache/en/npcs.yml`.
 - `bewohner.yml`: die Nachbarn in den Städten der Spieler (siehe [STADT.md](STADT.md))
 - `dialoge/*.yml`: die Gespräche. Jede `.yml`-Datei im Ordner wird geladen, auch in Unterordnern.
   Die Gespräche der Nachbarn liegen in `dialoge/bewohner/`, eine Datei pro Charakter.
@@ -64,10 +65,10 @@ Steht bei einer Figur `dialog: mira.gruss`, sucht das Plugin in dieser Reihenfol
 0. **Mittagsschlaf**: Döst die Figur gerade (Elio im Café von 13 bis halb drei), kommt
    `elio.gruss.schlaf` (oder eine Schwester wie `.schlaf.2`), falls es die Variante gibt. Sie hat
    Vorrang vor allem anderen, auch vor dem ersten Treffen. Ohne sie geht es normal weiter.
-1. **Besonderer Ort**: Auf der Wolkeninsel kommen nur Begrüßungen für diesen Ort, also
-   `greta.gruss.insel` (Gewicht 1) und `greta.gruss.insel.<tageszeit>` (Gewicht 2, z. B.
-   `greta.gruss.insel.abend`), jeweils mit Geschwistern wie `.insel.2`. Gibt es keine davon, geht es
-   normal weiter.
+1. **Besonderer Ort**: Auf der Wolkeninsel und im Rathaus kommen nur Begrüßungen für diesen Ort, also
+   `greta.gruss.insel` bzw. `mira.gruss.rathaus` (Gewicht 1) und `….insel.<tageszeit>` bzw.
+   `….rathaus.<tageszeit>` (Gewicht 2, z. B. `mira.gruss.rathaus.abend`), jeweils mit Geschwistern wie
+   `.rathaus.2`. Gibt es keine davon, geht es normal weiter.
 2. **Erstes Treffen**: `erstes-treffen` aus `npcs.yml`, solange der Spieler die Figur noch nie
    gesprochen hat.
 3. **Feste Termine** (haben Vorrang): `mira.gruss.samstag.abend`, dann `mira.gruss.samstag`.
@@ -109,6 +110,8 @@ ohnehin kommt.
 | `{steuerung}` | erklärt die Steuerung (auf Java und Bedrock jeweils passend) |
 | `{eicheln}` | 1.234 (Stand im Geldbeutel) |
 | `{meine_stadt}` | Fuchshain (eigene Stadt, sonst „deiner Stadt“) |
+| `{diese_stadt}` | Fuchshain (die Stadt, in deren Rathaus man gerade steht, sonst die Stadt ringsum; ohne Stadt „dieser Stadt“) |
+| `{gruender}` | Fuchs_42 (wer diese Stadt gegründet hat, sonst „jemand Nettes“) |
 | `{porto}`, `{papier_preis}` | 50, 20 (Eicheln, aus `config.yml`: `post`) |
 | `{runden}`, `{runden_sonntag}` | „um 9, um 13 und um 18 Uhr“, „um 13 Uhr“ (wann Otto die Post bringt) |
 | `{moebel_katalog}` | „12 von 39“ (so viele Möbel stehen im eigenen Möbelkatalog) |
@@ -183,6 +186,9 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `stadt:bericht` | Setzt `{pfoten}`, `{baeume}`, `{blumen}`, `{treibgut}`, `{bauwerke}` aus dem letzten Stadtbericht der eigenen Stadt; weiter zu `mira.bericht.1` bis `.5` (nach Pfoten). Gibt es noch keinen Bericht, gilt das `weiter` der Antwort |
 | `stadt:tipp` | Weiter zu `mira.bericht.tipp.baeume`, `.blumen`, `.ordnung` oder `.bauwerke`, je nachdem, wo im Bericht am meisten fehlt. Bei 5 Pfoten springt sie nicht |
 | `stadt:mappe` / `stadt:projekte` / `stadt:charta` | Beendet das Gespräch und öffnet für die eigene Stadt die Stadtmappe, den Baukatalog oder die Seite der Stadt-Charta |
+| `rathaus:pruefen` | Im Rathaus: weiter zu `mira.rathaus.gruender` (die Gründer:in) oder `mira.rathaus.gast` (alle anderen) |
+| `rathaus:menue` | Beendet das Gespräch und öffnet Miras Rathaus-Menü: Name, Tor, Freunde, Nachbarn und Stadtmappe für die Gründer:in, Nachbarn und Stadtmappe für Gäste |
+| `rathaus:nachbarn` / `rathaus:mappe` | Beendet das Gespräch und zeigt, wer in der Stadt wohnt, bzw. öffnet ihre Stadtmappe |
 | `bewohner:geschenk` | Nimmt das Geschenk aus der Hand; weiter zu `….geschenk.toll`, `.gut`, `.naja`, `.baeh`, `.keins` (Hand leer) oder `.schon` (heute schon beschenkt) |
 | `bewohner:wunsch` | Weiter zu `….wunsch` (neuer Wunsch), `.offen`, `.erledigt` oder `.keiner` |
 | `bewohner:wunsch-abgeben` | Nimmt den gewünschten Gegenstand und zahlt die Belohnung (in `….wunsch.fertig`) |

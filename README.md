@@ -12,6 +12,19 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
+### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum
+
+![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
+
+| Bereich | Was es kann |
+|---|---|
+| **Englisch und Deutsch** | Englisch ist jetzt Standard, `sprache: "de"` in `config.yml` schaltet auf Deutsch. Alle Meldungen, Dialoge, Gegenstände, Nachbarn, Briefe, Feste, Möbel und die Tierarten der Figuren gibt es in beiden Sprachen, die Befehle heißen `/paw …` bzw. `/pfote …`. Eigene englische Texte kommen nach `sprache/en.yml` und `sprache/en/`. |
+| **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
+| **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
+| **Weniger Befehle** | Name, Tor und Freunde gibt es nur noch bei Mira im Rathaus statt über `/pfote stadt name`, `freund` und `tor`. |
+| **Schutz** | Draußen in der Stadt baut man nur ab, was man selbst gesetzt hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen`). Auch Admins verändern Nachbarhäuser, Rathaus und Lindengasse nur im `/pfote baumodus`. Wasser friert nicht mehr zu, das Tagebuch lässt sich nicht fallen lassen, und Fische und Insekten stapeln sich nicht. |
+| **Kleinigkeiten** | Der Kamin knistert nur, wenn ein Kaminofen brennt, und bei Regen prasselt es leise aufs Dach. Alle Schilder des Plugins leuchten mit hellem Rand. Die Weltgrenze um die Städte ist unsichtbar. |
+
 ### Version 1.0: Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch, Wettbewerbe, Muster und Melden
 
 ![Zwei Wolkeninseln: Strand, Palmen, Blütenbaum, türkise Lagune mit Steg und Gretas Ballon](docs/bilder/wolkeninsel.png)
@@ -114,7 +127,7 @@ Die neuen Nachbarn:
 | **Möbel** | 39 eigene Möbel mit 3D-Modellen in acht Sets: Kirschgarten, Waldhütte, Strandhaus, Bücherstube, Landküche, Grünzeug, Teppiche sowie Wand und Decke. Stühle, Sofa, Bett, Tische, Regale, Herd, Pflanzen, Bilder, Uhren und Lampen. |
 | **Einrichten** | Möbel in die Hand nehmen, hinschauen, rechtsklicken: Sie stehen auf dem Blockraster, drinnen und draußen. Ein grüner oder roter Umriss zeigt vorher, ob es passt. Kleines kommt auf Tische und Regale, Teppiche liegen unter den Möbeln, Bilder hängen an der Wand und Lampen an der Decke. Schleichen und rechtsklicken dreht, ein Linksklick packt ein. |
 | **Benutzen** | Auf Stühle, Sessel, Sofa, Bett und Liegestuhl setzen, Lampen, Laternen und den Kaminofen an- und ausschalten (mit echtem Licht), an der Standuhr die Uhrzeit ablesen, im Bücherregal blättern und den Globus drehen, bis er auf eine Stadt zum Besuchen zeigt. |
-| **Momos Möbelecke** | Momo verkauft im Dorf jeden Tag acht Möbel. Zum Start liegen ein Baumstammhocker und eine Sturmlaterne im Umzugsgeschenk. |
+| **Momos Möbelecke** | Momo verkauft in ihrer Möbelecke jeden Tag acht Möbel. Zum Start liegen ein Baumstammhocker und eine Sturmlaterne im Umzugsgeschenk. |
 | **Möbelkatalog** | Was man einmal gekauft, aufgestellt oder eingepackt hat, steht im Katalog, dazu alles, was man sich in anderen Städten abgeguckt hat. Mit `/pfote katalog` bestellt man nach: Momo baut es, und Otto bringt das Paket mit der nächsten Post. |
 | **Bedrock** | Dieselben Modelle als eigene Bedrock-Blöcke über Geyser (mit Floodgate). |
 
@@ -134,7 +147,7 @@ Die neuen Nachbarn:
 | Bereich | Was es kann |
 |---|---|
 | **Briefkasten** | Vor jedem Haus steht ein Briefkasten. Wartet Post darin, brennt obendrauf eine rote Kerze. Ein Rechtsklick öffnet ihn: Briefe kommen als Bücher heraus, und was beiliegt, gleich mit. |
-| **Otto und die Post** | Briefe schreibst du in ein Buch mit Feder und gibst sie bei Otto im Dorf ab: an Freunde, an andere Spieler oder an deine Nachbarn. Ein Geschenk kann beiliegen. Otto fliegt dreimal am Tag, sonntags einmal. Manchmal kommt er eine Runde später, weil er unterwegs etwas Glänzendes anschauen musste. |
+| **Otto und die Post** | Briefe schreibst du in ein Buch mit Feder und gibst sie bei Otto in der Post ab: an Freunde, an andere Spieler oder an deine Nachbarn. Ein Geschenk kann beiliegen. Otto fliegt dreimal am Tag, sonntags einmal. Manchmal kommt er eine Runde später, weil er unterwegs etwas Glänzendes anschauen musste. |
 | **Briefe der Nachbarn** | Nachbarn antworten auf deine Briefe, und ein Brief am Tag bringt einen Freundschaftspunkt. Nach einem schönen Geschenk schreibt manchmal jemand zurück und legt ein kleines Dankeschön bei. |
 | **Feste** | Das Kirschblütenfest (rosa Blüten in der Luft), das Laternenfest am 11. November (alle tragen Laternen, die Nachbarn treffen sich auf dem Platz), der Winter-Geschenketag am 24. Dezember und das Neujahrsfeuerwerk mit Countdown. Zu jedem Fest gibt es eine Ankündigung, Briefe mit Geschenken und eigene Begrüßungen. Die Termine stehen in `feste.yml`. |
 | **Geburtstage** | Mit `/pfote geburtstag 24.12.` trägst du deinen Geburtstag ein. An dem Tag gratulieren die Figuren, Mira schickt einen Kuchen, und Nachbarn, die dich kennen, schreiben dir. Auch die Nachbarn haben Geburtstag, und ein Geschenk bringt dann zwei Freundschaftspunkte extra. |
@@ -190,7 +203,7 @@ Die Nachbarn:
 | Bereich | Was es kann |
 |---|---|
 | **Eigene Stadt** | Jeder bekommt seine eigene Stadt mit Wald, Anhöhe, Quelle, Fluss mit zwei Wasserfällen und Brücken, Teichen, Dorfplatz, Strand und Meer. Jede sieht anders aus. Dazu ein Häuschen (zufällige Dach- und Wandfarben) und ein Bahnhof. Beim Betreten des Servers wacht man zu Hause auf. |
-| **Reisen und Besuche** | Die Glocke am Bahnhof öffnet den Fahrplan: nach Hause, ins Dorf oder zu Freunden. Jeder bestimmt selbst, wer bauen darf (Freunde) und wer zu Besuch kommen darf (Stadttor). |
+| **Reisen und Besuche** | Die Glocke am Bahnhof öffnet den Fahrplan: nach Hause, in die Lindengasse oder zu Freunden. Jeder bestimmt selbst, wer bauen darf (Freunde) und wer zu Besuch kommen darf (Stadttor), beides bei Mira im Rathaus. |
 | **Sammeln** | 25 Fische, 26 Insekten und 10 Fossilien, je nach Monat, Uhrzeit, Wetter und Ort. Angeln im Fluss, im Teich und im Meer, Insekten mit dem Kescher fangen, jeden Tag neue Erdhügel zum Ausgraben. Mit Sammelbuch und Größenrekorden. |
 | **Eicheln und Läden** | Eigene Währung. Kiko kauft alles an, was man fängt und findet, und verkauft Werkzeug, Laternen und Kleinkram. Juniper hat Blumen und Setzlinge. Die Angebote wechseln täglich. |
 | **Museum** | Dr. Tamsin bestimmt Fossilien und nimmt Spenden an. Jede Art wird einmal ausgestellt, mit dem Namen der Person, die sie gespendet hat. |
@@ -235,6 +248,9 @@ Die Figuren:
    Dabei entsteht `plugins/Pfotenhain/` mit `config.yml`, `npcs.yml`, `dialoge/` und den
    Inhaltsdateien (`items.yml`, `kreaturen.yml`, `laden.yml`, `bewohner.yml`, `briefe.yml`,
    `feste.yml`, `projekte.yml`, `moebel.yml`, `lindengasse.yml`, `cafe.yml`).
+   - **Sprache:** Englisch ist Standard (Befehle `/paw …`). Für Deutsch in `config.yml`
+     `sprache: "de"` eintragen und den Server neu starten. Auf Englisch kommen die englischen Texte
+     nach `sprache/en/` dazu.
    - **Update:** Einfach die neue `.jar` einlegen. Beim Start bringt das Plugin seine Dateien selbst
      auf den neuen Stand. Was du nicht verändert hast, wird ersetzt. Hast du eine Datei geändert,
      bleibt sie, wie sie ist, und die neue Fassung liegt als `<datei>.neu` daneben. Übernimm daraus,
@@ -256,18 +272,18 @@ Die Figuren:
    ohne Floodgate gibt es eine Textfassung im Chat, und die Möbel bleiben unsichtbar. Die
    Zuordnungen für Gegenstände und Möbel kopiert das Plugin selbst nach `custom_mappings/`; danach
    den Server einmal neu starten.
-5. Im Spiel an die gewünschten Stellen gehen und die Figuren setzen:
-   `/pfote npc setzen mira`, `/pfote npc setzen kiko` … (`/pfote npc liste` zeigt alle).
+5. Die Figuren stehen von selbst in der Lindengasse, und Mira hat in jeder Stadt ihr Rathaus. Nur wer
+   die Lindengasse abschaltet (`lindengasse.aktiv: false`), stellt sie mit `/pfote npc setzen <id>`
+   auf (`/pfote npc liste` zeigt alle).
 6. Orte mit eigener Musik anlegen, z. B. ein Lagerfeuer mit 12 Blöcken Radius:
    `/pfote ort setzen lagerfeuer 12 lagerfeuer`. Uhrzeit, Wochentag und Ambiente stellst du
    danach in `config.yml` ein und lädst mit `/pfote neuladen` neu.
 7. Jahreszeiten-Farben für die Stadt einschalten, z. B. 200 Blöcke um die Mitte:
    `/pfote jahreszeiten bereich 200`. Dabei werden die Biome in diesem Bereich **dauerhaft**
    ersetzt. Nimm deshalb nur den Stadtbereich und nicht eine ganze Survival-Welt.
-8. Für die eigenen Städte: das Dorf mit `/pfote dorf setzen` festlegen und die Museumswände
-   einrichten. Die Stadtwelt und die Lindengasse legt das Plugin selbst an; beide Welten dürfen nicht
-   von Multiverse geladen werden. Die Figuren der Lindengasse stellt es selbst an ihre Plätze.
-   Details: [docs/STADT.md](docs/STADT.md).
+8. Die Stadtwelt, die Lindengasse und die Wolkeninsel legt das Plugin selbst an; diese Welten dürfen
+   nicht von Multiverse geladen werden. Das Museum in der Lindengasse hat seine Ausstellungswände
+   schon. Details: [docs/STADT.md](docs/STADT.md).
 
 Neue Spieler werden beim ersten Betreten automatisch von Mira begrüßt. Sie bietet ihnen auch gleich
 eine eigene Stadt an.
@@ -282,10 +298,7 @@ eine eigene Stadt an.
 | `/pfote zeitzone <Zone>` · `zuruecksetzen` | alle | Eigene Zeitzone, z. B. `Europe/Vienna` |
 | `/pfote pack` | alle | Ressourcenpaket erneut senden |
 | `/pfote stadt` · `gruenden` | alle | Infos zur eigenen Stadt; Stadt gründen |
-| `/pfote stadt name <Name>` | alle | Stadt umbenennen |
-| `/pfote stadt freund <Spieler>` | alle | Freund eintragen oder austragen (darf bauen und immer besuchen) |
-| `/pfote stadt tor offen` · `freunde` · `zu` | alle | Wer zu Besuch kommen darf |
-| `/pfote heim` · `/pfote dorf` · `/pfote lindengasse` · `/pfote besuchen <Name>` | alle | Reisen |
+| `/pfote heim` · `/pfote lindengasse` · `/pfote besuchen <Name>` | alle | Reisen |
 | `/pfote geldbeutel` · `/pfote sammlung` | alle | Eicheln (mit Konto und Kredit); Sammelbuch mit Fischen, Insekten und Fossilien |
 | `/pfote haus` | alle | Dein Haus (Stufe, Zimmer, nächster Ausbau), dein Konto und der Kredit |
 | `/pfote bewohner` | alle | Die Nachbarn der Stadt, in der du stehst (sonst deiner), mit euren Freundschaftsherzen |
@@ -300,10 +313,11 @@ eine eigene Stadt an.
 | `/pfote stadt mappe` · `projekte` · `charta` · `bericht` · `bauwerke` | alle | Stadtmappe, Baukatalog, Stadt-Charta, Stadtbericht oder die fertigen Bauwerke der Stadt, in der du stehst (sonst deiner) |
 | `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
-| `/pfote npc liste` · `setzen <id>` | Admin | Figuren anzeigen und platzieren |
+| `/pfote npc liste` · `setzen <id>` | Admin | Figuren anzeigen und platzieren (nur ohne Lindengasse nötig) |
+| `/pfote baumodus` | Admin | Schutz für dich aus und wieder an: Im Baumodus veränderst du alles, auch Nachbarhäuser, Rathaus und Lindengasse |
 | `/pfote ort setzen <id> <radius> <musik>` | Admin | Ort mit eigener Musik anlegen |
 | `/pfote jahreszeiten` · `bereich <radius>` | Admin | Stand der Jahreszeiten-Farben; Bereich um dich herum festlegen |
-| `/pfote dorf setzen` · `museum wand <art>` | Admin | Dorf festlegen; Ausstellungswand fürs Museum einrichten |
+| `/pfote museum wand <art>` | Admin | Ausstellungswand fürs Museum einrichten (nur ohne Lindengasse) |
 | `/pfote bewohner liste` · `einziehen [id]` · `ausziehen <id>` · `umzug <id>` | Admin | Alle Nachbarn; jemanden (bestimmten) in die Stadt ziehen lassen, in der du stehst; ausziehen lassen (das Häuschen wird abgerissen, ohne Abschiedsbrief); jemanden die Gründer:in gleich nach einem Umzug fragen lassen (ohne ihr Ja zieht niemand aus) |
 | `/pfote post zustellen` · `briefkasten` | Admin | Alle Briefe, die unterwegs sind, sofort zustellen; den eigenen Briefkasten von überall öffnen |
 | `/pfote fest test <id>` | Admin | Ein Fest zehn Minuten lang ausprobieren (Briefe dazu einmal im Jahr) |
@@ -320,6 +334,12 @@ eine eigene Stadt an.
 | `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
 
 Die Kurzform `/pf` funktioniert auch. Admin heißt: Berechtigung `pfotenhain.admin` (standardmäßig OPs).
+Auf Englisch (Standard) heißen die Befehle `/paw …` mit englischen Wörtern, etwa `/paw home`,
+`/paw lane` oder `/paw town folder`; `/paw` allein zeigt die wichtigsten.
+
+**Rathaus:** Mit Mira im Rathaus am Dorfplatz reden oder ein Schild darin rechtsklicken. Die
+Gründer:in benennt dort die Stadt um, stellt das Stadttor, trägt Freunde ein oder aus und sieht nach
+den Nachbarn; Gäste sehen, wer hier wohnt, und blättern in der Stadtmappe.
 
 **Post:** Rechtsklick auf den Briefkasten vor deinem Haus öffnet ihn. Zum Schreiben ein Buch mit
 Feder beschreiben (bis zu fünf Seiten), in die Hand nehmen und mit Otto reden.
@@ -393,7 +413,7 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   nicht (stoßen aber an sie). Steht ein Möbel auf einem Teppich, fehlt auf Bedrock das Stück Teppich
   darunter. Echte Notenblöcke mit einem Kopf darauf oder mit Trompetenklang können für
   Bedrock-Spieler wie ein Möbelstück aussehen, wenn sie zufällig dieselbe Tonhöhe haben.
-- Möbel gehen nur in den Städten, nicht im Dorf. Jedes Möbel braucht ein Item-Display und eine
+- Möbel gehen nur in den Städten, nicht in der Lindengasse. Jedes Möbel braucht ein Item-Display und eine
   Klickfläche pro Block, deshalb stehen höchstens 400 in einer Stadt (`moebel.hoechstens`).
 - Die Freundschaft gilt pro Nachbar, nicht pro Stadt: Wohnt Brösel auch in einer befreundeten Stadt,
   kennt Brösel dich dort schon. Für Erinnerungen gilt dasselbe. Ein beigebrachtes Lieblingswort gilt
