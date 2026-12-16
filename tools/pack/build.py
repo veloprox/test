@@ -13,6 +13,7 @@ Ausgabe:
     dist/geyser/pfotenhain_items.json  Geyser-Zuordnung der Gegenstände, Möbel und Accessoires (custom_mappings/-Ordner)
     dist/geyser/pfotenhain_moebel.json Geyser-Zuordnung der Möbelblöcke für Bedrock (custom_mappings/-Ordner)
     plugin/src/main/resources/moebel-modelle.json  Zellen, Sitze, Licht und Bedrock-Träger der Möbel
+    plugin/src/main/resources/zug-modelle.json     Teile, Achsen und Fahrt des Dampfzugs (tools/pack/zug.py)
     plugin/src/main/resources/datapack Datapack (wird vom Plugin beim Start registriert)
     plugin/src/main/resources/hud-layout.json
     plugin/src/main/resources/portraets/  Porträts der Nachbarn für Sashas Atelier (Kartenbilder)
@@ -30,7 +31,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import accessoires, bewohner_skins, hud, icons, items, moebel, portraets, skins
+from . import accessoires, bewohner_skins, hud, icons, items, moebel, portraets, skins, zug
 
 ROOT = Path(__file__).resolve().parents[2]
 RP = ROOT / "resourcepack"
@@ -393,6 +394,7 @@ def main(argv=None):
     bilder = portraets.build()
     moebel_erg = moebel.build(ASSETS, DIST)
     acc = accessoires.build(ASSETS)
+    zugteile = zug.build(ASSETS)
     gegenstaende = items.build(ASSETS, None, DIST, moebel_erg.geyser_items + acc.geyser_items)
     dump(RP / "pack.mcmeta", {"pack": {"description": DESCRIPTION, **RESOURCE_FORMAT}})
     pack_icon(128).save(RP / "pack.png")
@@ -419,6 +421,7 @@ def main(argv=None):
     print(f"Möbel: {len(moebel_erg.daten)} Modelle, Bedrock: {moebel_erg.zustaende} Blockzustände, "
           f"{n_bloecke} Texturen, Zuordnung: dist/geyser/pfotenhain_moebel.json")
     print(f"Accessoires: {len(acc.daten)} Modelle (Java: auf dem Kopf und im Inventar, Bedrock: Attachables)")
+    print(f"Zug: {len(zugteile)} Modelle (nur Java, Lage: plugin/src/main/resources/zug-modelle.json)")
     print(f"Porträts: {len(bilder)} Bilder für Sashas Atelier (plugin/src/main/resources/portraets/)")
 
 

@@ -37,6 +37,8 @@ public final class StadtLayout {
     public static final int WASSER = 60;
     /** Reihe mit den Gleisen am Nordrand. */
     public static final int GLEIS = -79;
+    /** In neuen Städten wächst so nah am Gleis (Abstand in z) kein Baum (ab Fassung 2). */
+    static final int GLEIS_FREI = 6;
     /** Halbe Größe des Grundstücks fürs Haus (13 × 13). */
     public static final int HAUS_RAND = 6;
     /** Halbe Größe eines Grundstücks für Nachbarn (11 × 11); das Häuschen darauf misst 5 × 5. */
@@ -1052,6 +1054,8 @@ public final class StadtLayout {
     private boolean baumPlatz(int x, int z, double abstand) {
         int i = idx(x, z);
         if (reserviert[i] || besetzt[i] || stuecke.containsKey(i)) return false;
+        // neue Städte: Am Gleis bleibt ein Streifen frei, sonst führe der Zug durch Baumkronen
+        if (fassung >= 2 && Math.abs(z - GLEIS) < GLEIS_FREI && Math.abs(x) <= GRENZE) return false;
         int h = hoehe[i];
         for (int dz = -2; dz <= 2; dz++) {
             for (int dx = -2; dx <= 2; dx++) {

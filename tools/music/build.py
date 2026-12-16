@@ -2,7 +2,8 @@
 
     python -m tools.music.build              # alles
     python -m tools.music.build --only stunde_08,titel --preview
-    python -m tools.music.build --skip-music  # nur Jingles/UI/Stimmen/Ambiente
+    python -m tools.music.build --skip-music  # nur Jingles/UI/Stimmen/Ambiente/Zug
+    python -m tools.music.build --only zug    # nur die Klänge des Dampfzugs
 
 Ausgabe:
     resourcepack/assets/pfotenhain/sounds/**.ogg
@@ -87,7 +88,7 @@ def _render_ui(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="", help="Komma-getrennte IDs (Musik/Jingles/UI)")
+    ap.add_argument("--only", default="", help="Komma-getrennte IDs (Musik/Jingles/UI, sfx, zug)")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     ap.add_argument("--preview", action="store_true", help="zusätzlich MP3-Vorschau in dist/vorschau")
     ap.add_argument("--skip-music", action="store_true")
@@ -118,6 +119,11 @@ def main(argv=None):
 
     if not a.skip_sfx and (not only or "sfx" in only):
         for key, info in sfx.build_all(SOUNDS, PREVIEW if a.preview else None).items():
+            sounds[key] = info
+            print(f"  {key:<24} {info['duration_ms']/1000:6.2f}s", flush=True)
+
+    if not a.skip_sfx and (not only or "zug" in only):
+        for key, info in sfx.build_zug(SOUNDS, PREVIEW if a.preview else None).items():
             sounds[key] = info
             print(f"  {key:<24} {info['duration_ms']/1000:6.2f}s", flush=True)
 

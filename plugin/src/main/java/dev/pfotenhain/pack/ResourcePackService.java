@@ -26,6 +26,7 @@ import java.util.HexFormat;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
+import java.util.zip.ZipFile;
 
 /**
  * Liefert das Java-Ressourcenpaket aus: entweder über eine feste URL (CDN) oder über den kleinen
@@ -124,6 +125,24 @@ public final class ResourcePackService {
     /** Darf der Spieler Pfotenhain-Klänge hören? (Paket geladen, Bedrock oder Paket ausgeschaltet) */
     public boolean ready(Player p) {
         return !active() || platform.isBedrock(p) || loaded.contains(p.getUniqueId());
+    }
+
+    /** Hat der Spieler das Paket wirklich geladen (also Java)? Nur dann sieht er eigene Modelle. */
+    public boolean geladen(Player p) {
+        return active() && loaded.contains(p.getUniqueId());
+    }
+
+    /**
+     * Steht diese Datei im Paket (etwa "assets/pfotenhain/items/zug/wagen.json")? So merkt das Plugin, wenn
+     * noch ein älteres Paket im Ordner liegt. Falsch, wenn es kein Paket gibt.
+     */
+    public boolean enthaelt(String eintrag) {
+        if (sha1 == null || !Files.isRegularFile(file)) return false;
+        try (ZipFile zip = new ZipFile(file.toFile())) {
+            return zip.getEntry(eintrag) != null;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     public void onStatus(PlayerResourcePackStatusEvent e) {

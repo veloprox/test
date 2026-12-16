@@ -1583,5 +1583,45 @@
         "stream": false
       }
     ]
+  },
+  "zug.bremse": {
+    "sounds": [
+      {
+        "name": "pfotenhain:zug/bremse",
+        "stream": false
+      }
+    ]
+  },
+  "zug.dampf": {
+    "sounds": [
+      {
+        "name": "pfotenhain:zug/dampf",
+        "stream": false
+      }
+    ]
+  },
+  "zug.pfiff": {
+    "sounds": [
+      {
+        "name": "pfotenhain:zug/pfiff",
+        "stream": false
+      }
+    ]
+  },
+  "zug.schiene": {
+    "sounds": [
+      {
+        "name": "pfotenhain:zug/schiene",
+        "stream": false
+      }
+    ]
+  },
+  "zug.zischen": {
+    "sounds": [
+      {
+        "name": "pfotenhain:zug/zischen",
+        "stream": false
+      }
+    ]
   }
 }

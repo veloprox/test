@@ -1,6 +1,8 @@
 package dev.pfotenhain.stadt;
 
 import dev.pfotenhain.sprache.T;
+import dev.pfotenhain.reise.Strecke;
+import dev.pfotenhain.reise.Zugfahrt;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.haus.Fassade;
 import dev.pfotenhain.haus.Hausstufe;
@@ -122,6 +124,8 @@ public final class StadtService implements Listener, Runnable {
     private java.util.function.Predicate<Location> gassenGlocke = l -> false;
     /** Ankunft am Bahnhof der Lindengasse: Dort beginnt, wer noch keine eigene Stadt hat (oder null). */
     private Supplier<Location> gassenAnkunft = () -> null;
+    /** Der Dampfzug, mit dem man an den Bahnhof einer Stadt reist (null: direkt dorthin). */
+    private Zugfahrt zug;
 
     public StadtService(Plugin plugin, ItemFactory items, Supplier<LocalDate> heute) {
         this.plugin = plugin;
@@ -613,6 +617,16 @@ public final class StadtService implements Listener, Runnable {
         this.nachAnkunft = handler;
     }
 
+    /** Ab jetzt fährt man mit diesem Zug an den Bahnhof einer Stadt. */
+    public void zug(Zugfahrt zug) {
+        this.zug = zug;
+    }
+
+    /** Das Gleis am Bahnhof einer Stadt. */
+    public Strecke strecke(Stadt s) {
+        return Strecke.stadt(s.zelle().mitteX(), s.zelle().mitteZ());
+    }
+
     // ---- Gründen und Bauen --------------------------------------------------------------------------
 
     /**
@@ -945,12 +959,18 @@ public final class StadtService implements Listener, Runnable {
 
     // ---- Reisen -------------------------------------------------------------------------------------
 
+    /**
+     * Bringt eine Spielerin oder einen Spieler in eine Stadt: vor die Haustür ({@code zurTuer}) oder mit dem
+     * Zug an den Bahnhof. Bei der Ankunft erscheint der Titel, und die Weltgrenze passt sich an.
+     */
     public CompletableFuture<Boolean> reisen(Player p, Stadt s, boolean zurTuer) {
         if (!aktiv()) return CompletableFuture.completedFuture(false);
         if (!s.gebaut()) {
             p.sendActionBar(Component.text(T.t("Die Stadt wird vorbereitet …"), SANFT));
             return bauen(s).thenCompose(v -> reisen(p, s, zurTuer));
         }
+        Zugfahrt z = zug;
+        if (!zurTuer && z != null) return z.fahren(p, welt, strecke(s), s.name(), bahnhof(s), () -> ankommen(p, s));
         return p.teleportAsync(zurTuer ? tuer(s) : bahnhof(s)).thenApply(ok -> {
             if (ok) ankommen(p, s);
             return ok;
@@ -963,7 +983,8 @@ public final class StadtService implements Listener, Runnable {
             fehler(p, T.t("Du hast noch keine eigene Stadt. Mira am Bahnhof der Lindengasse hilft dir dabei!"));
             return;
         }
-        reisen(p, s, true);
+        // mit dem Zug an den eigenen Bahnhof (vor die Haustür geht es nur beim Beitreten und Hinauswerfen)
+        reisen(p, s, false);
     }
 
     public void besuchen(Player p, Stadt s) {
@@ -985,6 +1006,13 @@ public final class StadtService implements Listener, Runnable {
         else p.teleportAsync(Bukkit.getWorlds().getFirst().getSpawnLocation());
     }
 
+    /** Ist die Spielerin oder der Spieler gerade in dieser Stadt? */
+    public boolean istDort(Player p, Stadt s) {
+        Location l = p.getLocation();
+        World w = welt;
+        return w != null && w.equals(l.getWorld()) && Parzellen.zelleBei(l.getBlockX(), l.getBlockZ()).key() == s.zelle().key();
+    }
+
     private void ankommen(Player p, Stadt s) {
         grenzeSetzen(p, s.zelle());
         boolean eigene = s.besitzer().equals(p.getUniqueId());
@@ -1003,14 +1031,17 @@ public final class StadtService implements Listener, Runnable {
     /** Das Reisemenü an der Bahnhofsglocke. */
     public void reiseMenue(Player p) {
         Menue m = new Menue(6, Component.text(T.t("Wohin soll die Reise gehen?")));
-        boolean hatStadt = staedte.containsKey(p.getUniqueId());
+        Stadt eigene = staedte.get(p.getUniqueId());
+        boolean hatStadt = eigene != null;
+        boolean daheim = hatStadt && istDort(p, eigene);
         java.util.function.Consumer<Player> gasse = zurGasse;
         // oben zwei Ziele: nach Hause und in die Lindengasse; darunter die Städte der anderen
-        m.set(gasse == null ? 4 : 3, items.icon("haus", Component.text(T.t("Nach Hause"), AKZENT), List.of(Component.text(
-                hatStadt ? T.t("Zurück vor die eigene Haustür") : T.t("Mira am Bahnhof der Lindengasse hilft dir, eine Stadt zu gründen"), SANFT))), e -> {
+        String heimText = !hatStadt ? T.t("Mira am Bahnhof der Lindengasse hilft dir, eine Stadt zu gründen")
+                : daheim ? T.t("Du bist schon da.") : T.t("Mit dem Zug zu deinem Bahnhof");
+        m.set(gasse == null ? 4 : 3, items.icon("haus", Component.text(T.t("Nach Hause"), AKZENT), List.of(Component.text(heimText, SANFT))), e -> {
             p.closeInventory();
-            if (hatStadt) heim(p);
-            else fehler(p, T.t("Du hast noch keine eigene Stadt. Mira am Bahnhof der Lindengasse hilft dir dabei!"));
+            if (!hatStadt) fehler(p, T.t("Du hast noch keine eigene Stadt. Mira am Bahnhof der Lindengasse hilft dir dabei!"));
+            else if (!daheim) heim(p);
         });
         m.set(13, items.icon("fahrkarte", Component.text(T.t("Reiseziele"), AKZENT), List.of(
                 Component.text(T.t("Darunter alle Städte,"), SANFT),

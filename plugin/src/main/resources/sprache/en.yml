@@ -46,6 +46,9 @@
 "Dialog-Aktion eicheln: keine Zahl in {0}": "Dialog action eicheln: no number in {0}"
 "Unbekannte Dialog-Aktion: {0}": "Unknown dialog action: {0}"
 "Dialog-Aktion: unbekanntes Musikstück {0}": "Dialog action: unknown music track {0}"
+"zug-modelle.json fehlt im Plugin: Es fährt kein Zug.": "zug-modelle.json is missing from the plugin: no train will run."
+"Im Ressourcenpaket fehlt der Zug ({0}). Bitte dist/Pfotenhain-Java.zip neu in den Plugin-Ordner kopieren; bis dahin reisen alle direkt.": "The resource pack has no train ({0}). Please copy dist/Pfotenhain-Java.zip into the plugin folder again; until then everyone travels directly."
+"Zug: {0}": "Train: {0}"
 # ---- atelier/AtelierService.java
 "Atelier: {0} Porträts aufgehängt.": "Studio: hung up {0} portraits."
 "Dialog-Aktion atelier: unbekannt: {0}": "Dialog action atelier: unknown: {0}"
@@ -1727,6 +1730,18 @@
 "Otto kommt {0}. Runden: {1}, sonntags {2}.": "Otto comes {0}. Rounds: {1}, Sundays {2}."
 "keine": "none"
 "Porto: {0}, Briefpapier bei Otto: {1}.": "Postage: {0}, stationery at Otto's: {1}."
+# ---- reise/Fahrplan.java
+"Fahrplan des Zugs passt nicht zusammen: {0}": "The train timetable does not add up: {0}"
+# ---- reise/Strecke.java
+"Ein Gleis verläuft genau entlang x oder z: {0}, {1}": "A track runs exactly along x or z: {0}, {1}"
+# ---- reise/Zugfahrt.java
+"Nächster Halt: {0} · Schleichen: gleich aussteigen": "Next stop: {0} · Sneak: get off right away"
+"Unterbrochene Zugfahrt von {0} ließ sich nicht zurücksetzen: {1}": "Could not restore {0} after an interrupted train ride: {1}"
+# ---- reise/Zugmodell.java
+"zug-modelle.json beschreibt keinen ganzen Zug": "zug-modelle.json does not describe a whole train"
+"Ein Rad des Zugs hat keinen Radius: {0}": "A train wheel has no radius: {0}"
+"zug-modelle.json ist nicht lesbar: {0}": "zug-modelle.json cannot be read: {0}"
+"zug-modelle.json: Ein Punkt braucht drei Zahlen": "zug-modelle.json: a point needs three numbers"
 # ---- schatz/Schatz.java
 "Eiskalt": "Ice cold"
 "Kalt": "Cold"
@@ -1831,7 +1846,7 @@
 "✿ {0} ist in {1} zu Besuch!": "✿ {0} is visiting {1}!"
 "Wohin soll die Reise gehen?": "Where would you like to go?"
 "Nach Hause": "Home"
-"Zurück vor die eigene Haustür": "Back to your own front door"
+"Mit dem Zug zu deinem Bahnhof": "By train to your station"
 "Mira am Bahnhof der Lindengasse hilft dir, eine Stadt zu gründen": "Mira at the Linden Lane station helps you found a town"
 "Reiseziele": "Destinations"
 "Darunter alle Städte,": "Below are all towns"

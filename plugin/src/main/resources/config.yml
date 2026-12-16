@@ -84,6 +84,10 @@ staedte:
   # Beim Betreten des Servers zu Hause aufwachen, ohne eigene Stadt am Bahnhof der Lindengasse
   # (false = dort, wo man zuletzt war). Ganz neue Spieler kommen immer in der Lindengasse an.
   heim-beim-beitreten: true
+  # Reisen mit dem Dampfzug: Er fährt am Bahnsteig ein, man steigt aus, und er dampft wieder davon
+  # (Schleichen springt gleich zum Halt). Braucht das Ressourcenpaket; Bedrock-Spieler und alle ohne
+  # Paket reisen direkt. false = alle reisen direkt an den Bahnhof.
+  zug: true
   # Wer eine neue Stadt besuchen darf: offen (alle), freunde oder zu (niemand).
   # Jeder kann das für seine Stadt bei Mira im Rathaus ändern.
   tor: freunde

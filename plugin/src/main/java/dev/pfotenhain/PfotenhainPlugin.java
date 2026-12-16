@@ -200,6 +200,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private dev.pfotenhain.stadt.Stadtwahl stadtwahl;
     private dev.pfotenhain.stadt.GruendungsbaumService gruendungsbaum;
     private dev.pfotenhain.tutorial.Kamerafahrt kamerafahrt;
+    private dev.pfotenhain.reise.Zugfahrt zug;
     private dev.pfotenhain.tutorial.Rundfluege rundfluege;
     private dev.pfotenhain.tutorial.ErsteSchritteService ersteSchritte;
     private BerichtService berichte;
@@ -300,6 +301,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         kamerafahrt = new dev.pfotenhain.tutorial.Kamerafahrt(this, platform::isBedrock,
                 () -> getConfig().getBoolean("tutorial.kamerafahrt", true));
         rundfluege = new dev.pfotenhain.tutorial.Rundfluege(this, kamerafahrt, staedte, gasse);
+        // Reisen mit dem Dampfzug: Er fährt am Bahnsteig ein (Modelle aus dem Ressourcenpaket, nur Java)
+        zug = new dev.pfotenhain.reise.Zugfahrt(this, ladeZug(), sounds, p -> packs.geladen(p) && !platform.isBedrock(p),
+                () -> getConfig().getBoolean("staedte.zug", true));
+        staedte.zug(zug);
+        gasse.zug(zug);
         // ohne eigene Stadt beginnt man am Bahnhof der Lindengasse, vor Mira (oder wer sonst begrüßt)
         staedte.lindengasse(gasse.aktiv() ? gasse::reisen : null, gasse::istGlocke,
                 () -> gasse.aktiv() ? gasse.vorFigur(config.welcomeNpc(), 2.5) : null);
@@ -479,7 +485,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         post.keinBrief(tagebuch::istTagebuch);
         // Erste Schritte in neuen Städten: eine kleine Liste mit Lohn, die auch im Tagebuch steht
         ersteSchritte = new dev.pfotenhain.tutorial.ErsteSchritteService(staedte, staende, catalog, geldbeutel, tagebuch,
-                tagebuch::auffrischen, this::spieltag, p -> dialogs.inDialog(p) || kamerafahrt.faehrt(p),
+                tagebuch::auffrischen, this::spieltag, p -> dialogs.inDialog(p) || kamerafahrt.faehrt(p) || zug.faehrt(p),
                 p -> rathaus.rathausBei(p.getLocation()));
         tagebuch.ersteSchritte(dev.pfotenhain.tutorial.ErsteSchritteService::zeilen);
         // Wettbewerbe: Riesenkürbis (Herbst, Samen bei Wilma) und Glühwürmchen-Nacht (Sommer, alte Linde)
@@ -495,7 +501,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 new Meldungen(new java.io.File(getDataFolder(), "meldungen.yml"), getLogger()), items, geldbeutel, post,
                 muster, config.zone());
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, haus, post, projekte, tafel, rathaus,
+        registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
                 berichte, moebel,
                 new StadtSchutz(staedte, new dev.pfotenhain.stadt.Gesetzt(this), w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b), gruendungsbaum::istBaum),
@@ -514,6 +520,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, stadtwahl, 20L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, kamerafahrt, 1L, 1L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, zug, 1L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, gasse, 60L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, imkerei, 80L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, schatz, 60L, 10L));
@@ -572,6 +579,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (moebel != null) moebel.stop();
         if (stadtwahl != null) stadtwahl.stop();
         if (kamerafahrt != null) kamerafahrt.stop();
+        if (zug != null) zug.stop();
         if (staedte != null) staedte.stop();
         if (gasse != null) gasse.stop();
         if (imkerei != null) imkerei.stop();
@@ -755,6 +763,31 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         ItemCatalog k = ItemCatalog.load(yaml("items.yml"), yaml("kreaturen.yml"), probleme);
         probleme.forEach(p -> getLogger().warning(T.t("Gegenstände: {0}", p)));
         return k;
+    }
+
+    /**
+     * Der Zug aus zug-modelle.json. Fehlt die Datei oder liegt noch ein Ressourcenpaket ohne Zug im Ordner,
+     * fährt keiner: Dann reisen alle wie früher direkt ans Ziel.
+     */
+    private dev.pfotenhain.reise.Zugmodell ladeZug() {
+        try (InputStream in = getResource("zug-modelle.json")) {
+            if (in == null) {
+                getLogger().warning(T.t("zug-modelle.json fehlt im Plugin: Es fährt kein Zug."));
+                return null;
+            }
+            dev.pfotenhain.reise.Zugmodell m = dev.pfotenhain.reise.Zugmodell.laden(new InputStreamReader(in, StandardCharsets.UTF_8));
+            if (packs.active()) {
+                for (String modell : m.modelle()) {
+                    if (packs.enthaelt(dev.pfotenhain.reise.Zugmodell.paketPfad(modell))) continue;
+                    getLogger().warning(T.t("Im Ressourcenpaket fehlt der Zug ({0}). Bitte dist/Pfotenhain-Java.zip neu in den Plugin-Ordner kopieren; bis dahin reisen alle direkt.", modell));
+                    return null;
+                }
+            }
+            return m;
+        } catch (IOException | IllegalArgumentException e) {
+            getLogger().warning(T.t("Zug: {0}", e.getMessage()));
+            return null;
+        }
     }
 
     /** Möbel aus moebel.yml mit den Modelldaten aus dem Plugin; jedes Möbel ist auch ein Gegenstand. */
@@ -1204,7 +1237,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private void scheduleWelcome(Player p) {
         if (config.welcomeDialog().isBlank() || prefs.flag(p, "willkommen")) return;
         Bukkit.getScheduler().runTaskLater(this, () -> {
-            if (!p.isOnline() || dialogs.inDialog(p) || prefs.flag(p, "willkommen") || kamerafahrt.faehrt(p)) return;
+            if (!p.isOnline() || dialogs.inDialog(p) || prefs.flag(p, "willkommen") || kamerafahrt.faehrt(p) || zug.faehrt(p)) return;
             var npc = npcs.registry().get(config.welcomeNpc()).orElse(null);
             Runnable begruessen = () -> {
                 if (!p.isOnline() || dialogs.inDialog(p) || prefs.flag(p, "willkommen")) return;

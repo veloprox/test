@@ -1,0 +1,103 @@
+{
+  "sitz_ueber_schiene": 1.0625,
+  "vorn": 5.6875,
+  "hinten": -1.8125,
+  "teile": [
+    {
+      "modell": "pfotenhain:zug/wagen",
+      "versatz": [
+        0,
+        0.4375,
+        -0.3125
+      ]
+    },
+    {
+      "modell": "pfotenhain:zug/lok_hinten",
+      "versatz": [
+        0,
+        0.3125,
+        2.1875
+      ]
+    },
+    {
+      "modell": "pfotenhain:zug/lok_vorn",
+      "versatz": [
+        0,
+        0.3125,
+        4.4375
+      ]
+    }
+  ],
+  "achsen": [
+    {
+      "modell": "pfotenhain:zug/achse_lok",
+      "versatz": [
+        0,
+        -0.6875,
+        4.3125
+      ],
+      "radius": 0.375
+    },
+    {
+      "modell": "pfotenhain:zug/achse_lok",
+      "versatz": [
+        0,
+        -0.6875,
+        3.5625
+      ],
+      "radius": 0.375
+    },
+    {
+      "modell": "pfotenhain:zug/achse_lok",
+      "versatz": [
+        0,
+        -0.6875,
+        2.8125
+      ],
+      "radius": 0.375
+    },
+    {
+      "modell": "pfotenhain:zug/achse_wagen",
+      "versatz": [
+        0,
+        -0.7812,
+        -1.125
+      ],
+      "radius": 0.2812
+    },
+    {
+      "modell": "pfotenhain:zug/achse_wagen",
+      "versatz": [
+        0,
+        -0.7812,
+        0.5
+      ],
+      "radius": 0.2812
+    }
+  ],
+  "schornstein": [
+    0,
+    1.1562,
+    5.1875
+  ],
+  "zylinder": [
+    [
+      -0.4531,
+      -0.4375,
+      4.9375
+    ],
+    [
+      0.4531,
+      -0.4375,
+      4.9375
+    ]
+  ],
+  "fahrt": {
+    "strecke": 64.0,
+    "tempo": 0.8,
+    "gleichmaessig": 30,
+    "auslauf": 2.2,
+    "halt": 50,
+    "anfahren": 1.9
+  }
+}

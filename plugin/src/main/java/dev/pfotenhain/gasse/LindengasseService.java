@@ -88,6 +88,8 @@ public final class LindengasseService implements Listener, Runnable {
     private StadtBiome biome;
     private final Map<String, BlockData> daten = new HashMap<>();
     private CompletableFuture<Integer> bau = CompletableFuture.completedFuture(0);
+    /** Der Dampfzug, mit dem man an den Bahnsteig fährt (null: direkt vor den Bahnhof). */
+    private dev.pfotenhain.reise.Zugfahrt zug;
     /** Schilder, deren Text ein anderer Dienst liefert (Schwarzes Brett, Karte im Café …): "haus/zeichen". */
     private final Map<String, Supplier<List<String>>> aushaenge = new LinkedHashMap<>();
     private long takt;
@@ -602,17 +604,38 @@ public final class LindengasseService implements Listener, Runnable {
 
     // ---- Reisen -----------------------------------------------------------------------------------
 
-    /** Bringt einen Spieler vor den Bahnhof (wartet, falls die Häuser gerade entstehen). */
+    /** Ab jetzt fährt man mit diesem Zug an den Bahnsteig der Lindengasse. */
+    public void zug(dev.pfotenhain.reise.Zugfahrt zug) {
+        this.zug = zug;
+    }
+
+    /**
+     * Bringt einen Spieler mit dem Zug an den Bahnsteig, ohne Zug direkt vor den Bahnhof (wartet, falls die
+     * Häuser gerade entstehen).
+     */
     public void reisen(Player p) {
         if (!aktiv()) {
             p.sendMessage(Component.text(T.t("Die Lindengasse ist auf diesem Server geschlossen."), TextColor.color(0xD0605A)));
             return;
         }
         if (!bau.isDone()) p.sendActionBar(Component.text(T.t("Die Lindengasse wird gerade aufgebaut …"), SANFT));
-        bau.handle((n, fehler) -> null).thenCompose(v -> p.teleportAsync(ankunft())).thenAccept(ok -> {
-            if (ok) p.showTitle(Title.title(Component.text(T.t("Lindengasse"), AKZENT), Component.text(T.t("Die Einkaufsstraße für alle"), SANFT),
-                    Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
-        });
+        bau.handle((n, fehler) -> null).thenRunAsync(() -> {
+            World w = welt;
+            dev.pfotenhain.reise.Zugfahrt z = zug;
+            if (!p.isOnline() || w == null) return;
+            if (z != null) {
+                z.fahren(p, w, dev.pfotenhain.reise.Strecke.lindengasse(), T.t("Lindengasse"), ankunft(), () -> willkommen(p));
+            } else {
+                p.teleportAsync(ankunft()).thenAccept(ok -> {
+                    if (ok) willkommen(p);
+                });
+            }
+        }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
+    }
+
+    private void willkommen(Player p) {
+        p.showTitle(Title.title(Component.text(T.t("Lindengasse"), AKZENT), Component.text(T.t("Die Einkaufsstraße für alle"), SANFT),
+                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
     }
 
     /** Ist das die Abfahrtsglocke am Bahnhof der Lindengasse? */

@@ -390,6 +390,103 @@ def paper_rustle(seed):
     return _pan(y, 0.0)
 
 
+# ---------------------------------------------------------------------------
+# Der kleine Dampfzug (tools/pack/zug.py): kurze Klänge, die das Plugin im Takt der Fahrt abspielt
+# ---------------------------------------------------------------------------
+
+def zug_pfiff(seed=31):
+    """Freundlicher Dampfpfiff: kurz, Pause, lang. Drei Töne im Dur-Dreiklang, mit Hauch und Zischer."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int(1.9 * SR))
+    for start, dauer in ((0.0, 0.26), (0.4, 1.05)):
+        n = int(dauer * SR)
+        t = np.arange(n) / SR
+        gleiten = 1 - 0.06 * np.exp(-t / 0.05)
+        vibrato = 1 + 0.004 * np.sin(2 * np.pi * 5.2 * t)
+        ton = np.zeros(n)
+        for f, a in ((523.25, 1.0), (659.25, 0.8), (783.99, 0.65)):
+            phase = 2 * np.pi * np.cumsum(f * gleiten * vibrato) / SR
+            ton += a * (np.sin(phase) + 0.22 * np.sin(2 * phase) + 0.07 * np.sin(3 * phase))
+        hauch = fx.bandpass(rng.standard_normal(n), 700, 2600) * 0.1
+        zischer = fx.bandpass(rng.standard_normal(n), 1500, 5000) * np.exp(-t / 0.025) * 0.2
+        _place(out, (ton / 2.4 + hauch) * _env(n, 0.04, 0.22) + zischer, start * SR)
+    return _space(_pan(out, 0.0), rt60=1.4, mix=0.3, seed=seed)
+
+
+def zug_dampf(seed=32):
+    """Ein Dampfstoß aus dem Schornstein: weiches Rauschen mit dumpfem Puff."""
+    rng = np.random.default_rng(seed)
+    n = int(0.42 * SR)
+    t = np.arange(n) / SR
+    roh = rng.standard_normal(n)
+    koerper = fx.lowpass(fx.bandpass(roh, 180, 1600), 1400) * np.exp(-t / 0.09)
+    zisch = fx.bandpass(roh, 1600, 4500) * np.exp(-t / 0.04) * 0.12
+    puff = np.sin(2 * np.pi * 90 * t) * np.exp(-t / 0.035) * 0.6
+    y = (koerper + zisch + puff) * np.minimum(1.0, t / 0.006) * _env(n, 0.001, 0.05)
+    return _space(_pan(y, 0.0), rt60=0.6, mix=0.18, seed=seed)
+
+
+def zug_schiene(seed=33):
+    """Schienenstoß: ta-dam, zwei Achsen rollen über eine Fuge."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int(0.36 * SR))
+    for start, laut in ((0.0, 1.0), (0.11, 0.8)):
+        m = int(0.12 * SR)
+        t = np.arange(m) / SR
+        klick = rng.standard_normal(m) * np.exp(-t / 0.004)
+        ring = sum(_resonator(klick, f, 70) * a for f, a in ((1650, 1.0), (2900, 0.55), (4300, 0.3)))
+        ring = ring / (np.max(np.abs(ring)) + 1e-9)
+        dumpf = np.sin(2 * np.pi * 120 * t) * np.exp(-t / 0.02) * 0.7
+        _place(out, (ring * 0.35 + dumpf + klick * 0.1) * laut * _env(m, 0.001, 0.03), start * SR)
+    return _space(_pan(out, 0.0), rt60=0.5, mix=0.15, seed=seed)
+
+
+def zug_bremse(seed=34):
+    """Leises Quietschen der Bremse, das anschwillt und kurz vor dem Halt verklingt."""
+    rng = np.random.default_rng(seed)
+    n = int(2.2 * SR)
+    t = np.arange(n) / SR
+    wackeln = fx.lowpass(rng.standard_normal(n), 4.0)
+    wackeln /= np.max(np.abs(wackeln)) + 1e-9
+    f = 1480 + 55 * np.sin(2 * np.pi * 0.8 * t) + 30 * wackeln
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    quietschen = (np.sin(phase) + 0.15 * np.sin(2 * phase)) * (0.65 + 0.35 * np.sin(2 * np.pi * 6.5 * t) ** 2)
+    reiben = fx.bandpass(rng.standard_normal(n), 600, 3500) * 0.5
+    huelle = np.sin(np.pi * np.clip(t / 2.15, 0, 1)) ** 1.5
+    y = (quietschen * 0.35 + reiben * 0.65) * huelle
+    return _space(_pan(y, 0.0), rt60=0.8, mix=0.2, seed=seed)
+
+
+def zug_zischen(seed=35):
+    """Pschhh: Die Lok lässt am Bahnsteig Dampf ab."""
+    rng = np.random.default_rng(seed)
+    n = int(2.4 * SR)
+    t = np.arange(n) / SR
+    huelle = np.minimum(1.0, t / 0.03) * np.where(t < 0.5, 1.0, np.exp(-(t - 0.5) / 0.55))
+    zisch = fx.bandpass(rng.standard_normal(n), 1200, 6000) * huelle
+    tief = fx.lowpass(rng.standard_normal(n), 300) * huelle * 0.4
+    y = (zisch + tief) * _env(n, 0.002, 0.2)
+    return _space(_pan(y, 0.0), rt60=0.9, mix=0.2, seed=seed)
+
+
+# Spitzenpegel je Klang (dB): Der Pfiff darf auffallen, die Bremse bleibt leise
+ZUG = {"pfiff": (zug_pfiff, -4.0), "dampf": (zug_dampf, -5.0), "schiene": (zug_schiene, -7.0),
+       "bremse": (zug_bremse, -13.0), "zischen": (zug_zischen, -8.0)}
+
+
+def build_zug(sounds_dir, preview_dir=None) -> dict:
+    """Mono, damit Minecraft sie am Zug ortet (Stereo-Klänge spielt es überall gleich laut)."""
+    info = {}
+    for name, (make, pegel) in ZUG.items():
+        y = _normalize_peak(make(), pegel)
+        path = os.path.join(str(sounds_dir), "zug", f"{name}.ogg")
+        mp3 = os.path.join(str(preview_dir), "zug", f"{name}.mp3") if preview_dir else None
+        encode(y, path, quality=3.0, mono=True, mp3_path=mp3)
+        info[f"zug.{name}"] = {"file": f"zug/{name}", "category": "neutral", "stream": False,
+                               "duration_ms": int(y.shape[0] / SR * 1000), "title": f"Zug: {name}"}
+    return info
+
+
 AMBIENCE = {
     "voegel_morgen": lambda: amb_birds(11, density=1.4),
     "voegel_tag": lambda: amb_birds(12, density=0.6, kinds=("whistler", "warbler", "dove")),

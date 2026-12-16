@@ -1493,6 +1493,41 @@
       "stream": false,
       "duration_ms": 280,
       "title": "Papier"
+    },
+    "zug.bremse": {
+      "file": "zug/bremse",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 2200,
+      "title": "Zug: bremse"
+    },
+    "zug.dampf": {
+      "file": "zug/dampf",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 420,
+      "title": "Zug: dampf"
+    },
+    "zug.pfiff": {
+      "file": "zug/pfiff",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 1900,
+      "title": "Zug: pfiff"
+    },
+    "zug.schiene": {
+      "file": "zug/schiene",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 360,
+      "title": "Zug: schiene"
+    },
+    "zug.zischen": {
+      "file": "zug/zischen",
+      "category": "neutral",
+      "stream": false,
+      "duration_ms": 2400,
+      "title": "Zug: zischen"
     }
   }
 }
