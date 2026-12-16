@@ -151,6 +151,243 @@ class StadtLayoutTest {
     }
 
     @Test
+    void newTownsGrowGrovesAndMeadowsInsteadOfScatteredTrees() {
+        int alt = 0;
+        int neu = 0;
+        int inGruppen = 0;
+        for (long seed : SEEDS) {
+            StadtLayout a = StadtLayout.erzeugen(seed, StadtLayout.ALTE_FASSUNG);
+            StadtLayout n = StadtLayout.erzeugen(seed);
+            List<StadtLayout.Baum> imOrtAlt = imOrt(a);
+            List<StadtLayout.Baum> imOrtNeu = imOrt(n);
+            alt += imOrtAlt.size();
+            neu += imOrtNeu.size();
+            // im Hain: mindestens zwei andere Bäume in der Nähe
+            for (StadtLayout.Baum b : imOrtNeu) {
+                long nachbarn = imOrtNeu.stream().filter(c -> c != b && Math.hypot(c.x() - b.x(), c.z() - b.z()) < 8).count();
+                if (nachbarn >= 2) inGruppen++;
+            }
+            int gras = 0;
+            int bewachsen = 0;
+            for (int z = StadtLayout.NORD + 4; z < 40; z++) {
+                for (int x = -StadtLayout.HALB + 2; x <= StadtLayout.HALB - 2; x++) {
+                    if (n.feld(x, z) != StadtLayout.Feld.GRAS || n.reserviert(x, z)) continue;
+                    gras++;
+                    if (!n.stuecke(x, z).isEmpty()) bewachsen++;
+                }
+            }
+            assertTrue(bewachsen > gras / 8, "Seed " + seed + ": zu kahle Wiesen (" + bewachsen + " von " + gras + ")");
+        }
+        System.out.println("Bäume im Ort: Fassung 1 " + alt + ", Fassung 2 " + neu + ", davon in Gruppen " + inGruppen);
+        assertTrue(neu < alt * 3 / 4, "neue Städte haben nicht weniger Bäume im Ort: " + neu + " gegen " + alt);
+        assertTrue(inGruppen > neu * 7 / 10, "zu viele Bäume stehen einzeln: " + inGruppen + " von " + neu);
+    }
+
+    /** Der Stadtbericht gibt einer neuen Stadt so genau drei Pfoten, wie früher (siehe StadtberichtTest). */
+    @Test
+    void newTownsAlwaysHaveAboutTheSameNumberOfTreesAndFlowers() {
+        for (long seed = 1; seed <= 150; seed++) {
+            StadtLayout l = StadtLayout.erzeugen(seed * 104729);
+            int baeume = imOrt(l).size();
+            String s = "Seed " + seed * 104729;
+            assertTrue(baeume >= StadtLayout.BAEUME_MIN && baeume <= StadtLayout.BAEUME_MAX, s + ": " + baeume + " Bäume im Ort");
+            assertTrue(l.blumen() >= StadtLayout.BLUMEN_MIN, s + ": nur " + l.blumen() + " Blumen");
+            for (StadtLayout.Baum b : l.baeume()) {
+                boolean imKern = b.x() >= -StadtLayout.HALB && b.x() <= StadtLayout.HALB && b.z() >= StadtLayout.NORD && b.z() <= 60;
+                assertEquals(l.feld(b.x(), b.z()) == StadtLayout.Feld.GRAS, imKern, s + ": Baum " + b);
+            }
+        }
+    }
+
+    @Test
+    void trampledPathsLeadFromThePlazaToEverything() {
+        for (long seed : SEEDS) {
+            StadtLayout l = StadtLayout.erzeugen(seed);
+            Set<StadtLayout.Punkt> netz = pfadnetz(l);
+            String s = "Seed " + seed;
+            assertTrue(netz.contains(new StadtLayout.Punkt(l.haus().x(), l.haus().z() + 4)), s + ": bis vor die Haustür");
+            for (int i = 0; i < l.grundstuecke().size(); i++) {
+                assertTrue(netz.contains(l.grundstueckTuer(i)), s + ": zum Grundstück " + i);
+            }
+            assertTrue(netz.contains(new StadtLayout.Punkt(0, StadtLayout.GLEIS + 6)), s + ": zum Bahnsteig");
+            for (StadtLayout.Bruecke b : l.bruecken()) {
+                assertTrue(netz.contains(new StadtLayout.Punkt(b.x1() - 1, b.z())), s + ": zur Brücke bei " + b);
+                assertTrue(netz.contains(new StadtLayout.Punkt(b.x2() + 1, b.z())), s + ": über die Brücke bei " + b);
+            }
+            for (StadtLayout.Rampe r : l.rampen()) {
+                assertTrue(netz.contains(new StadtLayout.Punkt(r.x(), r.z() - 1)), s + ": zur Rampe bei " + r);
+            }
+            // Pfade liegen auf Wiese, nie unter Steinen oder Stämmen
+            for (StadtLayout.Punkt p : netz) {
+                if (l.oben(p.x(), p.z()) != StadtLayout.Boden.PFAD || l.feld(p.x(), p.z()) != StadtLayout.Feld.GRAS) continue;
+                assertTrue(l.stuecke(p.x(), p.z()).isEmpty(), s + ": auf dem Pfad steht etwas bei " + p);
+            }
+        }
+        // alte Städte bekommen keine Pfade
+        StadtLayout alt = StadtLayout.erzeugen(SEEDS[0], StadtLayout.ALTE_FASSUNG);
+        for (int z = -StadtLayout.R; z < StadtLayout.R; z++) {
+            for (int x = -StadtLayout.R; x < StadtLayout.R; x++) {
+                if (alt.feld(x, z) == StadtLayout.Feld.GRAS) assertEquals(StadtLayout.Boden.GRAS, alt.oben(x, z));
+            }
+        }
+    }
+
+    @Test
+    void stonesAndLogsBlockTheWayButKeepClearOfTheTown() {
+        for (long seed : SEEDS) {
+            StadtLayout l = StadtLayout.erzeugen(seed);
+            int steine = 0;
+            for (int z = -StadtLayout.R; z < StadtLayout.R; z++) {
+                for (int x = -StadtLayout.R; x < StadtLayout.R; x++) {
+                    int h = l.hoehe(x, z);
+                    boolean fest = l.stuecke(x, z).stream().anyMatch(st -> st.y() == h + 1 && hindernis(st.block()));
+                    if (!fest) continue;
+                    steine++;
+                    String s = "Seed " + seed + " bei " + x + "," + z;
+                    assertFalse(l.begehbar(x, z), s + ": Bewohner liefen durch " + l.stuecke(x, z));
+                    assertFalse(l.reserviert(x, z), s + ": auf reserviertem Grund");
+                    assertTrue(l.platz().abstand(x, z) > 20, s + ": zu nah am Platz");
+                    assertTrue(l.grundstueckBei(x, z) < 0, s + ": auf einem Grundstück");
+                    assertTrue(l.haus().abstand(x, z) > 12, s + ": zu nah am Haus");
+                }
+            }
+            assertTrue(steine > 20, "Seed " + seed + ": nur " + steine + " Felder mit Steinen, Stämmen und Sträuchern");
+        }
+    }
+
+    @Test
+    void tallPlantsHaveBothHalvesAndWaterPlantsSitInWater() {
+        for (long seed : SEEDS) {
+            StadtLayout l = StadtLayout.erzeugen(seed);
+            int seerosen = 0;
+            int seegras = 0;
+            for (int z = -StadtLayout.R; z < StadtLayout.R; z++) {
+                for (int x = -StadtLayout.R; x < StadtLayout.R; x++) {
+                    List<StadtLayout.Stueck> st = l.stuecke(x, z);
+                    String s = "Seed " + seed + " bei " + x + "," + z + ": " + st;
+                    for (StadtLayout.Stueck t : st) {
+                        String b = t.block();
+                        if (b.endsWith("[half=lower]")) {
+                            String oben = b.replace("lower", "upper");
+                            assertTrue(st.contains(new StadtLayout.Stueck(t.y() + 1, oben)), s);
+                        }
+                        if (b.endsWith("[half=upper]")) {
+                            assertTrue(st.contains(new StadtLayout.Stueck(t.y() - 1, b.replace("upper", "lower"))), s);
+                        }
+                        if (b.contains("seagrass")) {
+                            seegras++;
+                            assertTrue(l.feld(x, z).nass() && t.y() > l.hoehe(x, z) && t.y() <= l.wasser(x, z), s);
+                        }
+                        if (b.equals("minecraft:lily_pad")) {
+                            seerosen++;
+                            assertEquals(StadtLayout.Feld.TEICH, l.feld(x, z), s);
+                            assertEquals(l.wasser(x, z) + 1, t.y(), s);
+                        }
+                        if (StadtLayout.istPflanze(b) && !b.contains("upper")) {
+                            assertEquals(l.hoehe(x, z) + 1, t.y(), s + ": Pflanze schwebt");
+                            assertFalse(l.feld(x, z).nass(), s + ": Pflanze im Wasser");
+                        }
+                    }
+                }
+            }
+            assertTrue(seerosen > 0 && seegras > 100, "Seed " + seed + ": Seerosen " + seerosen + ", Seegras " + seegras);
+        }
+    }
+
+    @Test
+    void plantsMayBeBuiltOverButStonesNot() {
+        for (String b : List.of("minecraft:poppy", "minecraft:short_grass", "minecraft:tall_grass[half=lower]",
+                "minecraft:leaf_litter[facing=north,segment_amount=3]", "minecraft:pink_petals[facing=east,flower_amount=2]",
+                "minecraft:wildflowers[facing=south,flower_amount=4]", "minecraft:fern", "minecraft:firefly_bush",
+                "minecraft:brown_mushroom", "minecraft:lilac[half=upper]")) {
+            assertTrue(StadtLayout.istPflanze(b), b);
+        }
+        for (String b : List.of("minecraft:mossy_cobblestone", "minecraft:oak_log[axis=x]", "minecraft:azalea",
+                "minecraft:spruce_fence", "minecraft:lantern[hanging=false]", "minecraft:moss_carpet", "minecraft:lily_pad")) {
+            assertFalse(StadtLayout.istPflanze(b), b);
+        }
+    }
+
+    /** Jeder Block, den ein Plan setzen kann, existiert, und seine Zustände passen zu ihm. */
+    @Test
+    void everyBlockIsARealBlockWithRealStates() {
+        List<String> fehler = new java.util.ArrayList<>();
+        for (String id : StadtLayout.alleBloecke()) {
+            if (!id.matches("minecraft:[a-z_]+(\\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*])?")) {
+                fehler.add(id + ": Schreibweise");
+                continue;
+            }
+            String name = id.contains("[") ? id.substring(10, id.indexOf('[')) : id.substring(10);
+            if (org.bukkit.Material.matchMaterial(name) == null) fehler.add(id + ": gibt es nicht");
+            if (!id.contains("[")) continue;
+            for (String kv : id.substring(id.indexOf('[') + 1, id.length() - 1).split(",")) {
+                String[] t = kv.split("=");
+                Set<String> werte = zustaende(name, t[0]);
+                if (werte == null) fehler.add(id + ": " + name + " hat kein " + t[0]);
+                else if (!werte.contains(t[1])) fehler.add(id + ": " + t[0] + "=" + t[1] + " gibt es nicht");
+            }
+        }
+        assertEquals(List.of(), fehler);
+    }
+
+    private static Set<String> zustaende(String name, String k) {
+        Set<String> richtung = Set.of("north", "east", "south", "west");
+        Set<String> eins4 = Set.of("1", "2", "3", "4");
+        return switch (name) {
+            case "leaf_litter" -> k.equals("facing") ? richtung : k.equals("segment_amount") ? eins4 : null;
+            case "pink_petals", "wildflowers" -> k.equals("facing") ? richtung : k.equals("flower_amount") ? eins4 : null;
+            case "tall_grass", "large_fern", "tall_seagrass", "lilac", "peony", "rose_bush" ->
+                    k.equals("half") ? Set.of("upper", "lower") : null;
+            case "oak_log", "birch_log", "spruce_log", "dark_oak_log", "cherry_log" -> k.equals("axis") ? Set.of("x", "y", "z") : null;
+            case "spruce_stairs", "sandstone_stairs", "mossy_cobblestone_stairs" -> k.equals("facing") ? richtung : null;
+            case "spruce_fence" -> richtung.contains(k) ? Set.of("true", "false") : null;
+            case "lantern" -> k.equals("hanging") ? Set.of("true", "false") : null;
+            case "rail" -> k.equals("shape") ? Set.of("north_south", "east_west") : null;
+            case "water" -> k.equals("level") ? Set.of("0", "1", "2", "3", "4", "5", "6", "7", "8") : null;
+            default -> null;
+        };
+    }
+
+    private static boolean hindernis(String block) {
+        if (block.contains("_stairs")) return false;
+        return block.contains("_log") || block.contains("cobblestone") || block.contains("andesite")
+                || block.equals("minecraft:stone") || block.contains("tuff") || block.contains("azalea");
+    }
+
+    /** Bäume, deren Stamm im Ort steht (auf Wiese, nicht im Wald ringsum). */
+    private static List<StadtLayout.Baum> imOrt(StadtLayout l) {
+        return l.baeume().stream().filter(b -> l.feld(b.x(), b.z()) == StadtLayout.Feld.GRAS).toList();
+    }
+
+    /** Alle Felder, die man vom Dorfplatz aus über Pfade, Brücken und Rampen erreicht (auch schräg). */
+    private static Set<StadtLayout.Punkt> pfadnetz(StadtLayout l) {
+        Set<StadtLayout.Punkt> gesehen = new HashSet<>();
+        ArrayDeque<StadtLayout.Punkt> offen = new ArrayDeque<>();
+        offen.add(new StadtLayout.Punkt(0, l.platz().z() + 5));
+        while (!offen.isEmpty()) {
+            StadtLayout.Punkt p = offen.poll();
+            if (!gesehen.add(p)) continue;
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    int x = p.x() + dx;
+                    int z = p.z() + dz;
+                    if (StadtLayout.imBereich(x, z) && verbindet(l, x, z)) offen.add(new StadtLayout.Punkt(x, z));
+                }
+            }
+        }
+        return gesehen;
+    }
+
+    private static boolean verbindet(StadtLayout l, int x, int z) {
+        StadtLayout.Feld f = l.feld(x, z);
+        if (f == StadtLayout.Feld.PLATZ || f == StadtLayout.Feld.RAMPE) return true;
+        if (l.stuecke(x, z).stream().anyMatch(s -> s.block().equals("minecraft:spruce_planks") && s.y() == StadtLayout.BODEN)) {
+            return true;
+        }
+        return f == StadtLayout.Feld.GRAS && l.oben(x, z) == StadtLayout.Boden.PFAD;
+    }
+
+    @Test
     void writesPreviewMaps() throws IOException {
         File dir = new File("build/stadt");
         dir.mkdirs();
@@ -268,16 +505,40 @@ class StadtLayoutTest {
 
     private static int farbe(StadtLayout l, int x, int z) {
         List<StadtLayout.Stueck> st = l.stuecke(x, z);
+        int pflanze = -1;
         for (StadtLayout.Stueck s : st) {
-            if (s.block().contains("water[level=8]")) return 0xD8F0FF;
-            if (s.block().contains("planks")) return 0x8A6038;
-            if (s.block().contains("stairs") && l.feld(x, z) == StadtLayout.Feld.RAMPE) return 0x9A9488;
-            if (s.block().contains("rail")) return 0x6A5A4A;
-            if (s.block().contains("lantern") || s.block().contains("fence")) return 0x4A3018;
+            String b = s.block();
+            if (b.contains("water[level=8]")) return 0xD8F0FF;
+            if (b.contains("planks")) return 0x8A6038;
+            if (b.contains("stairs") && l.feld(x, z) == StadtLayout.Feld.RAMPE) return 0x9A9488;
+            if (b.contains("rail")) return 0x6A5A4A;
+            if (b.contains("lantern") || b.contains("fence")) return 0x4A3018;
+            if (b.contains("_log")) return 0x7A5230;
+            if (b.contains("cobblestone") || b.contains("andesite") || b.equals("minecraft:stone") || b.contains("tuff")) return 0x8A8A80;
+            if (b.contains("azalea")) return 0x4E7E2E;
+            if (b.contains("lily_pad")) return 0x3E8E3A;
+            if (b.contains("seagrass")) pflanze = 0x2E6E7A;
+            else if (b.contains("pink_petals")) pflanze = 0xF0A0C8;
+            else if (StadtLayout.istBlume(b) || b.contains("wildflowers") || b.contains("lilac") || b.contains("peony")
+                    || b.contains("rose_bush")) pflanze = 0xF0D040;
+            else if (b.contains("leaf_litter")) pflanze = 0xB08A3A;
+            else if (b.contains("mushroom")) pflanze = 0xB05030;
+            else if (b.contains("firefly")) pflanze = 0xD8E870;
+            else if (b.contains("dry_grass")) pflanze = 0xC8B070;
+            else if (b.contains("grass") || b.contains("fern") || b.contains("bush")) pflanze = 0x6EA846;
         }
         int base = switch (l.feld(x, z)) {
-            case GRAS -> l.hoehe(x, z) >= StadtLayout.OBEN ? 0x7CB84E : 0x8CC85A;
-            case WALD -> 0x5E9A44;
+            case GRAS, WALD -> switch (l.oben(x, z)) {
+                case PFAD -> 0xC8A870;
+                case GROBERDE -> 0x8E6E4A;
+                case ERDE, WURZELERDE -> 0x86603A;
+                case PODSOL -> 0x6E5230;
+                case MOOS -> 0x5E8E34;
+                case KIES -> 0x9A9890;
+                case SAND -> 0xE0D29C;
+                default -> l.feld(x, z) == StadtLayout.Feld.WALD ? 0x5E9A44
+                        : l.hoehe(x, z) >= StadtLayout.OBEN ? 0x7CB84E : 0x8CC85A;
+            };
             case SAND -> 0xE8D8A0;
             case PLATZ -> switch (l.oben(x, z)) {
                 case ZIEGEL -> 0xA05040;
@@ -291,9 +552,7 @@ class StadtLayoutTest {
             case TEICH -> 0x3A88C8;
             case MEER -> 0x2A70B8;
         };
-        boolean st0 = !st.isEmpty() && st.stream().anyMatch(s -> s.y() == l.hoehe(x, z) + 1 && s.block().startsWith("minecraft:")
-                && !s.block().contains("water") && !s.block().contains("stairs") && !s.block().contains("fence"));
-        if (st0 && l.feld(x, z) == StadtLayout.Feld.GRAS) base = 0xF0D040;
+        if (pflanze >= 0) base = pflanze;
         // Schattierung nach Höhe und Kanten
         int h = l.oberflaeche(x, z);
         double licht = 1 + (h - StadtLayout.BODEN) * 0.012;

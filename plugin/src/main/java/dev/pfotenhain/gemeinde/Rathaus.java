@@ -323,7 +323,7 @@ public final class Rathaus {
         if (feld != StadtLayout.Feld.PLATZ && feld != StadtLayout.Feld.GRAS) return false;
         if (l.hoehe(x, z) != StadtLayout.BODEN) return false;
         for (StadtLayout.Stueck s : l.stuecke(x, z)) {
-            if (!StadtLayout.istBlume(s.block())) return false;
+            if (!StadtLayout.istPflanze(s.block())) return false;
         }
         return true;
     }

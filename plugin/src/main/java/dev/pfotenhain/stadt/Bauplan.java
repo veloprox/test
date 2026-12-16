@@ -2,7 +2,9 @@ package dev.pfotenhain.stadt;
 
 import dev.pfotenhain.sprache.T;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 
 import java.util.ArrayList;
@@ -239,9 +241,28 @@ public final class Bauplan {
                 for (int x = 0; x < reihe.length(); x++) {
                     char c = reihe.charAt(x);
                     if (c == ' ') continue;
-                    welt.getBlockAt(x0 + x, y0 + y, z0 + z).setBlockData(daten(block(c, werte)), false);
+                    Block b = welt.getBlockAt(x0 + x, y0 + y, z0 + z);
+                    halbePflanzeWeg(b);
+                    b.setBlockData(daten(block(c, werte)), false);
                 }
             }
+        }
+    }
+
+    /** Zwei Blöcke hohe Pflanzen an Land (hohes Gras, Farn, Flieder …). */
+    private static final java.util.Set<Material> DOPPELT = java.util.EnumSet.of(Material.TALL_GRASS, Material.LARGE_FERN,
+            Material.LILAC, Material.PEONY, Material.ROSE_BUSH, Material.SUNFLOWER, Material.PITCHER_PLANT);
+
+    /**
+     * Überbaut ein Plan eine Hälfte einer hohen Pflanze, verschwindet auch die andere. Gebaut wird
+     * ohne Blockupdates, sonst bliebe sie halb in der Luft stehen.
+     */
+    private static void halbePflanzeWeg(Block b) {
+        Material t = b.getType();
+        if (!DOPPELT.contains(t)) return;
+        for (int dy = -1; dy <= 1; dy += 2) {
+            Block n = b.getRelative(0, dy, 0);
+            if (n.getType() == t) n.setType(Material.AIR, false);
         }
     }
 

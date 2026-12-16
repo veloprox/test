@@ -289,10 +289,16 @@ public final class ProjektService implements Listener, Runnable {
         return null;
     }
 
-    /** Darf Bruno hier einfach drüberbauen? Luft, Gras, Blumen, Schnee und Laub von Bäumen. */
+    /** Was in neuen Städten am Boden wächst und nicht ohnehin zu den ersetzbaren Blöcken zählt. */
+    private static final java.util.Set<Material> BODENPFLANZEN = java.util.EnumSet.of(Material.LEAF_LITTER, Material.BUSH,
+            Material.FIREFLY_BUSH, Material.BROWN_MUSHROOM, Material.RED_MUSHROOM, Material.SHORT_DRY_GRASS,
+            Material.TALL_DRY_GRASS, Material.PINK_PETALS, Material.WILDFLOWERS);
+
+    /** Darf Bruno hier einfach drüberbauen? Luft, Gras, Blumen, Laubstreu, Pilze, Schnee und Laub von Bäumen. */
     static boolean frei(Block b) {
         Material t = b.getType();
         if (t.isAir() || Tag.REPLACEABLE.isTagged(t) || Tag.SMALL_FLOWERS.isTagged(t) || t == Material.SNOW) return true;
+        if (BODENPFLANZEN.contains(t)) return true;
         if (Tag.FLOWERS.isTagged(t) && !Tag.LEAVES.isTagged(t)) return true;
         return b.getBlockData() instanceof Leaves leaves && !leaves.isPersistent();
     }

@@ -11,7 +11,7 @@ import java.util.Set;
 
 /**
  * Zeichnet Zaras Skizze einer Stadt: altes Papier mit eingerissenem Rand, Fluss, Teiche und Meer
- * mit Wellen, Wald als kleine Bäume, Platz, Bahnhof, das eigene Haus und die Häuschen der Nachbarn,
+ * mit Wellen, Wald als kleine Bäume, Platz und Trampelpfade, Bahnhof, das eigene Haus und die Häuschen der Nachbarn,
  * eine gepunktete Spur von der Haustür zum roten Kreuz, eine Windrose und unten der Name der Stadt.
  *
  * <p>Rein rechnerisch (für Tests und die Vorschau ohne Server): Ergebnis sind 128 × 128 Farben als
@@ -42,6 +42,7 @@ public final class KartenBild {
     static final int KIRSCHE = 0xFFE59BB8;
     static final int STAMM = 0xFF6B4A2B;
     static final int PLATZ = 0xFFAEA473;
+    static final int WEG = 0xFFB59E6E;
     static final int PLATZ_STEIN = 0xFF837B56;
     static final int GLEIS = 0xFF5E5A56;
     static final int BAHNSTEIG = 0xFFA8A39C;
@@ -129,6 +130,7 @@ public final class KartenBild {
         }
         gelaende(img, feld);
         linien(img, feld, hoehe);
+        pfade(img, feld, l);
         baeume(img, l);
         bruecken(img, l);
         return img;
@@ -219,6 +221,19 @@ public final class KartenBild {
                 }
                 if (ufer) img[i] = UFER;
                 else if (stufe) img[i] = TINTE;
+            }
+        }
+    }
+
+    /** Trampelpfade (Städte ab Fassung 2): jedes Pixel, in das ein Block Pfad fällt. */
+    private static void pfade(int[] img, Feld[] feld, StadtLayout l) {
+        for (int bz = -Schatz.SICHT; bz < Schatz.SICHT; bz++) {
+            for (int bx = -Schatz.SICHT; bx < Schatz.SICHT; bx++) {
+                if (!StadtLayout.imBereich(bx, bz) || l.feld(bx, bz) != Feld.GRAS || l.oben(bx, bz) != StadtLayout.Boden.PFAD) continue;
+                int x = (int) Math.floor(Schatz.pixel(bx + 0.5));
+                int y = (int) Math.floor(Schatz.pixel(bz + 0.5));
+                if (x < 0 || y < 0 || x >= N || y >= N || feld[y * N + x] != Feld.GRAS) continue;
+                img[y * N + x] = WEG;
             }
         }
     }

@@ -265,12 +265,13 @@ EMPTY_SPAWNS = {"argument": {"spawn_costs": {}, "spawns_by_category": {
                     "water_ambient", "water_creature")}}, "modifier": "overlay"}
 
 # Name: (Temperatur, Niederschlag, Himmel, Wasser, Wassernebel, Gras, Laub, trockenes Laub)
+# Das Gras bleibt in jeder Jahreszeit sattgrün (seit 1.1): im Herbst goldgrün, im Winter kühl, nie graubraun.
 SEASON_BIOMES = {
-    "stadt_fruehling": (0.7, 0.7, "#8fc2ff", "#4fb4e6", "#3c9ad0", "#86d36a", "#72c457", "#b8a072"),
-    "stadt_kirschbluete": (0.7, 0.6, "#9cc8ff", "#5db7ef", "#4aa6d8", "#a2d870", "#f2a7c6", "#c9a37e"),
-    "stadt_sommer": (0.85, 0.5, "#78a7ff", "#3f9fe4", "#2f86c4", "#6cc24a", "#57b236", "#a8955f"),
-    "stadt_herbst": (0.6, 0.6, "#a2b9e2", "#4a86b8", "#3a6c96", "#c2ad52", "#e08a35", "#b0702c"),
-    "stadt_winter": (-0.3, 0.6, "#b7cbe8", "#5d8fc2", "#4a77a6", "#9fbea8", "#8faf9f", "#a09a8a"),
+    "stadt_fruehling": (0.7, 0.7, "#8fc2ff", "#4fb4e6", "#3c9ad0", "#79d455", "#62c444", "#b8a072"),
+    "stadt_kirschbluete": (0.7, 0.6, "#9cc8ff", "#5db7ef", "#4aa6d8", "#8ad85e", "#f2a7c6", "#c9a37e"),
+    "stadt_sommer": (0.85, 0.5, "#78a7ff", "#3f9fe4", "#2f86c4", "#62c943", "#4db534", "#a8955f"),
+    "stadt_herbst": (0.6, 0.6, "#a2b9e2", "#4a86b8", "#3a6c96", "#a7c04f", "#e08a35", "#b0702c"),
+    "stadt_winter": (-0.3, 0.6, "#b7cbe8", "#5d8fc2", "#4a77a6", "#84bf86", "#7aab8a", "#a09a8a"),
 }
 # Biome ohne Jahreszeiten und ohne Regen: die Wolkeninsel mit türkisem Wasser und sattem Grün
 SUNNY_BIOMES = {
