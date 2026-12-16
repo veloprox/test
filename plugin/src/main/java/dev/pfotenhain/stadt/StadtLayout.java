@@ -59,6 +59,10 @@ public final class StadtLayout {
     public static final int BAEUME_MAX = 92;
     /** So viele Blumen blühen ab Fassung 2 mindestens (fünf Punkte im Stadtbericht gibt es ab 300). */
     public static final int BLUMEN_MIN = 340;
+    /** So viele Obstbäume pflanzt Mira bei der Gründung auf die Obstwiese (seit 1.1, in allen Städten). */
+    public static final int OBSTBAEUME = 6;
+    /** So weit stehen die Stämme auf der Obstwiese mindestens auseinander. */
+    static final double OBST_ABSTAND = 6;
 
     public enum Feld {
         GRAS, WALD, SAND, PLATZ, BAHNSTEIG, GLEIS, RAMPE, FLUSS, TEICH, MEER;
@@ -256,6 +260,8 @@ public final class StadtLayout {
     private int hausZ;
     private int blumen;
     private Punkt quelle;
+    /** Plätze der Obstwiese, erst bei Bedarf berechnet (siehe {@link #obstwiese()}). */
+    private List<Punkt> obstwiese;
 
     private StadtLayout(long seed, int fassung) {
         this.seed = seed;
@@ -483,6 +489,103 @@ public final class StadtLayout {
      */
     public List<Punkt> schatzstellen() {
         return Collections.unmodifiableList(schatzstellen);
+    }
+
+    /**
+     * Die Obstwiese: Plätze für die Obstbäume, mit denen jede Stadt beginnt, die besten zuerst. Es sind
+     * ein paar mehr als {@link #OBSTBAEUME}, falls in der Welt schon etwas im Weg steht (in alten
+     * Städten kommt die Wiese erst mit Version 1.1). Ebene Wiese nicht weit vom Haus, nah beieinander,
+     * abseits von Wegen, Bäumen, Grundstücken, Platz und Bahnhof und nicht vor der Haustür. Gerechnet
+     * wird mit eigenen Zufallszahlen auf dem fertigen Plan: Am Plan selbst ändert sich nichts.
+     */
+    public synchronized List<Punkt> obstwiese() {
+        if (obstwiese == null) obstwiese = obstwieseBerechnen();
+        return obstwiese;
+    }
+
+    private List<Punkt> obstwieseBerechnen() {
+        SplittableRandom r = new SplittableRandom(seed * 0x2545F4914F6CDD1DL + 31);
+        List<Punkt> kandidaten = new ArrayList<>();
+        List<Double> wert = new ArrayList<>();
+        for (int z = NORD + 6; z <= GRENZE - 24; z++) {
+            for (int x = -HALB + 6; x <= HALB - 6; x++) {
+                double d = Math.hypot(x - hausX, z - hausZ);
+                if (d < 10 || d > 48 || !obstPlatz(x, z)) continue;
+                kandidaten.add(new Punkt(x, z));
+                wert.add(d + r.nextDouble() * 10);
+            }
+        }
+        if (kandidaten.isEmpty()) return List.of();
+        int erster = 0;
+        for (int i = 1; i < kandidaten.size(); i++) {
+            if (wert.get(i) < wert.get(erster)) erster = i;
+        }
+        Punkt anker = kandidaten.get(erster);
+        // die übrigen möglichst nah am ersten: eine kleine Wiese statt verstreuter Bäume
+        List<Integer> reihe = new ArrayList<>();
+        double[] naehe = new double[kandidaten.size()];
+        for (int i = 0; i < kandidaten.size(); i++) {
+            reihe.add(i);
+            naehe[i] = kandidaten.get(i).abstand(anker.x(), anker.z()) + r.nextDouble() * 3;
+        }
+        reihe.sort(Comparator.comparingDouble(i -> naehe[i]));
+        List<Punkt> wahl = new ArrayList<>();
+        for (int i : reihe) {
+            if (wahl.size() >= OBSTBAEUME + 4) break;
+            Punkt p = kandidaten.get(i);
+            boolean frei = true;
+            for (Punkt w : wahl) {
+                if (w.abstand(p.x(), p.z()) < OBST_ABSTAND) {
+                    frei = false;
+                    break;
+                }
+            }
+            if (frei) wahl.add(p);
+        }
+        return List.copyOf(wahl);
+    }
+
+    /**
+     * Passt hier ein Obstbaum hin? Stamm auf ebener Wiese, die Krone (zwei Blöcke ringsum) über Gras
+     * ohne Zaun, Stein oder Laterne, kein anderer Baum näher als sechs Blöcke.
+     */
+    private boolean obstPlatz(int x, int z) {
+        int i = idx(x, z);
+        if (feld[i] != Feld.GRAS.ordinal() || oben[i] != Boden.GRAS.ordinal()) return false;
+        if (Math.abs(x - hausX) <= HAUS_RAND + 3 && Math.abs(z - hausZ) <= HAUS_RAND + 3) return false;
+        // vor der Haustür bleibt der Blick frei (dort landet auch die Kamera nach dem Rundflug)
+        if (x >= hausX - 9 && x <= hausX + 9 && z >= hausZ && z <= hausZ + 26) return false;
+        for (Punkt g : grundstuecke) {
+            if (Math.abs(x - g.x()) <= GRUND_RAND + 3 && Math.abs(z - g.z()) <= GRUND_RAND + 3) return false;
+        }
+        if (Math.hypot(x, z - platzZ) < 18) return false;
+        if (z < GLEIS + 16 && Math.abs(x) < 18) return false;
+        for (Rampe rp : rampen) {
+            if (Math.hypot(x - rp.x(), z - (rp.z() + 1)) < 7) return false;
+        }
+        for (Bruecke b : bruecken) {
+            if (Math.hypot(x - (b.x1() - 1), z - b.z()) < 6 || Math.hypot(x - (b.x2() + 1), z - b.z()) < 6) return false;
+        }
+        int h = hoehe[i];
+        for (int dz = -2; dz <= 2; dz++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                if (!imBereich(x + dx, z + dz)) return false;
+                int j = idx(x + dx, z + dz);
+                if (feld[j] != Feld.GRAS.ordinal() || reserviert[j] || baum[j] || hindernis[j]) return false;
+                boolean nah = Math.abs(dx) <= 1 && Math.abs(dz) <= 1;
+                if (nah ? hoehe[j] != h || weg[j] : Math.abs(hoehe[j] - h) > 1) return false;
+                for (Stueck st : stuecke.getOrDefault(j, List.of())) {
+                    if (!istPflanze(st.block())) return false;
+                }
+            }
+        }
+        for (int dz = -6; dz <= 6; dz++) {
+            for (int dx = -6; dx <= 6; dx++) {
+                if (dx * dx + dz * dz >= 36 || !imBereich(x + dx, z + dz)) continue;
+                if (baum[idx(x + dx, z + dz)]) return false;
+            }
+        }
+        return true;
     }
 
     // ---- Aufbau -----------------------------------------------------------------------------------

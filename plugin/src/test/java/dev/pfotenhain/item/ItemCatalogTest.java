@@ -83,6 +83,24 @@ class ItemCatalogTest {
     }
 
     @Test
+    void obstHaengtIn3DAmBaumUndLiegtIn3DAmBoden() throws Exception {
+        List<ItemDef> obst = catalog.gruppe(ItemDef.Gruppe.OBST);
+        assertEquals(5, obst.size());
+        for (ItemDef d : obst) {
+            JsonObject def = JsonParser.parseString(Files.readString(ASSETS.resolve("items/" + d.id() + ".json")))
+                    .getAsJsonObject().getAsJsonObject("model");
+            assertEquals("minecraft:display_context", def.get("property").getAsString(), d.id());
+            JsonObject fall = def.getAsJsonArray("cases").get(0).getAsJsonObject();
+            assertEquals("[\"fixed\",\"ground\"]", fall.get("when").toString(), d.id());
+            assertEquals("pfotenhain:item/obst/" + d.id(), fall.getAsJsonObject("model").get("model").getAsString());
+            assertEquals("pfotenhain:item/" + d.id(), def.getAsJsonObject("fallback").get("model").getAsString());
+            assertTrue(Files.isRegularFile(ASSETS.resolve("models/item/obst/" + d.id() + ".json")), d.id());
+            assertTrue(Files.isRegularFile(ASSETS.resolve("textures/item/obst/" + d.id() + ".png")), d.id());
+            assertTrue(dev.pfotenhain.obst.Sorte.von(d.id()).isPresent(), "jede Frucht wächst auch an einem Baum: " + d.id());
+        }
+    }
+
+    @Test
     void geyserKnowsEveryItem() throws Exception {
         JsonObject root = JsonParser.parseString(Files.readString(RES.resolve("geyser/pfotenhain_items.json"))).getAsJsonObject();
         Set<String> gemappt = new HashSet<>();

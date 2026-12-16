@@ -79,6 +79,7 @@ public final class Geschmack {
             case WERKZEUG -> Art.WERKZEUG;
             case MOEBEL -> Art.MOEBEL;
             case ESSEN, GETRAENK -> Art.ESSEN; // Honig und Getränke aus der Lindengasse
+            case OBST -> Art.ESSEN; // von den Obstbäumen, aber keine besondere Leckerei
             case KURIOS -> Art.KURIOS; // Zaras „fast echte“ Fundstücke
             case ACCESSOIRE -> Art.ACCESSOIRE; // Hüte, Brillen und Ohrenreifen aus Sashas Atelier
             case KRAM -> def.id().startsWith("fossil") ? Art.FOSSIL : Art.MUELL;

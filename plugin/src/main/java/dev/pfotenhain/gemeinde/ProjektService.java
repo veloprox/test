@@ -319,6 +319,28 @@ public final class ProjektService implements Listener, Runnable {
         return out;
     }
 
+    /**
+     * Wie {@link #belegt}, dazu Rathaus und Tafel an dem Platz, den sie laut Stadtplan bekommen werden,
+     * solange sie noch nicht stehen. So kommt ihnen die Obstwiese einer neuen Stadt nicht zuvor.
+     */
+    public List<int[]> belegtUndGeplant(Stadt s) {
+        List<int[]> out = new ArrayList<>(belegt(s));
+        StadtLayout l = staedte.layout(s);
+        if (s.gemeinde().rathaus() == null) {
+            int[] r = Rathaus.suchen(l, out);
+            if (r != null) out.addAll(Rathaus.belegung(r));
+        }
+        if (s.gemeinde().tafel() == null) {
+            for (int[] k : Tafel.kandidaten(l)) {
+                if (Tafel.passt(l, k, out)) {
+                    out.add(Tafel.flaeche(k));
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onSchild(PlayerInteractEvent e) {
         if (e.getHand() != EquipmentSlot.HAND) return;

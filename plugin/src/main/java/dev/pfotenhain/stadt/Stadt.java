@@ -5,6 +5,7 @@ import dev.pfotenhain.gemeinde.Gemeinde;
 import dev.pfotenhain.haus.Ausstattung;
 import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.moebel.Einrichtung;
+import dev.pfotenhain.obst.Obstgarten;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -136,6 +137,7 @@ public final class Stadt {
     private int baumPflege;
     private LocalDate baumGegossen;
     private final Einrichtung einrichtung = new Einrichtung();
+    private final Obstgarten obstgarten = new Obstgarten();
 
     public Stadt(UUID besitzer, String besitzerName, String name, Parzellen.Zelle zelle, LocalDate gegruendet,
                  Tor tor, String dach, String wand) {
@@ -284,6 +286,11 @@ public final class Stadt {
     /** Die aufgestellten Möbel, drinnen und draußen (seit 0.7). */
     public Einrichtung einrichtung() {
         return einrichtung;
+    }
+
+    /** Die Obstbäume (seit 1.1): die Obstwiese der Gründung und alles, was später gepflanzt wurde. */
+    public Obstgarten obstgarten() {
+        return obstgarten;
     }
 
     public boolean darfBesuchen(UUID id) {

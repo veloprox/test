@@ -1,5 +1,5 @@
 """Pixel-Bilder (16×16) für alle Gegenstände von Pfotenhain: Fische, Insekten, Fossilien, Kram,
-Werkzeug, Leckereien, Getränke, Fundstücke und Menü-Symbole. Alles wird hier prozedural gezeichnet, es gibt keine fremden Grafiken.
+Werkzeug, Leckereien, Obst, Getränke, Fundstücke und Menü-Symbole. Alles wird hier prozedural gezeichnet, es gibt keine fremden Grafiken.
 
     python -m tools.pack.items            # nur Bilder + Vorschau (docs/bilder/gegenstaende.png)
 
@@ -7,6 +7,8 @@ Normalerweise ruft `python -m tools.pack.build` das hier mit auf. Erzeugt werden
     resourcepack/assets/pfotenhain/textures/item/<id>.png
     resourcepack/assets/pfotenhain/models/item/<id>.json
     resourcepack/assets/pfotenhain/items/<id>.json          (Item-Definition, seit 1.21.4)
+    resourcepack/assets/pfotenhain/models/item/obst/<id>.json + textures/item/obst/<id>.png
+                                                            (Früchte am Baum und am Boden in 3D)
     <bedrock>/textures/items/pfotenhain/<id>.png + textures/item_texture.json
     dist/geyser/pfotenhain_items.json                       (Geyser: Custom Items, Format 2)
     plugin/src/main/resources/geyser/pfotenhain_items.json  (das Plugin legt sie bei Geyser ab)
@@ -1080,6 +1082,234 @@ def draw_essen():
     return {k: finish(v) for k, v in out.items()}
 
 
+# ---- Obst von der Obstwiese ----------------------------------------------------------------------
+STIEL = c("#6b4a2b")
+BLATT = c("#6aa84f")
+
+
+def blatt(s: Sprite, pts, col=BLATT):
+    """Ein kleines Blatt mit heller Mittelrippe vom Stiel zur Spitze."""
+    s.poly(pts, col)
+    (x0, y0), (x1, y1) = pts[0], pts[len(pts) // 2]
+    s.line(x0 + 0.5, y0, (x0 + x1) / 2, (y0 + y1) / 2, light(col, 0.3), keep=True)
+
+
+def obst_sprites() -> dict[str, Sprite]:
+    out = {}
+    # Apfel: rund, oben mit Delle am Stiel, rot mit grüngelber Backe
+    s = Sprite()
+    rot, backe = c("#d63c36"), c("#c4c246")
+    s.ellipse(8, 10, 5.7, 5.0, lambda x, y: mix(rot, backe, max(0.0, min(0.6, (x - 9.5) / 6 + (y - 10) / 7))))
+    s.set(7, 5, None)
+    s.set(8, 5, None)
+    s.dots([(5, 8), (5, 9), (6, 7)], light(rot, 0.55))
+    s.line(8, 5, 9, 2, STIEL, keep=True)
+    blatt(s, [(9.6, 3.6), (11.6, 1.4), (14.2, 1.6), (12.6, 3.8)])
+    out["apfel"] = s
+
+    # Birne: bauchig unten, schmal oben, gelbgrün mit Sommersprossen
+    s = Sprite()
+    gelb, wange = c("#c8c548"), c("#d9a24a")
+
+    def birne(x, y):
+        col = mix(gelb, wange, max(0.0, min(0.45, (8 - x) / 8 + (y - 10) / 10)))
+        return dark(col, 0.32) if hash01("birne", int(x), int(y)) < 0.09 and y > 6 else col
+    s.ellipse(8, 11, 4.9, 4.2, birne)
+    s.ellipse(8, 8.6, 3.7, 2.6, birne)
+    s.ellipse(8, 6.2, 2.7, 3.0, birne)
+    s.dots([(5, 10), (5, 11), (6, 6)], light(gelb, 0.5))
+    s.line(8, 3, 7, 1, STIEL, keep=True)
+    blatt(s, [(8.6, 2.4), (10.8, 0.6), (13.2, 1.0), (11.2, 2.8)])
+    out["birne"] = s
+
+    # Pflaume: oval, tief blauviolett mit hellem Reif und einer Naht
+    s = Sprite()
+    blau, reif = c("#5a3f86"), c("#b2b0d8")
+
+    def pflaume(x, y):
+        col = mix(blau, reif, 0.38) if hash01("pflaume", int(x), int(y)) < 0.2 else blau
+        return dark(col, 0.25) if int(x) == 10 and 5 <= y <= 13 else col
+    s.ellipse(8, 9.4, 4.8, 5.6, pflaume)
+    s.dots([(5, 7), (5, 8), (6, 6)], light(blau, 0.45))
+    s.line(8, 4, 9, 2, STIEL, keep=True)
+    blatt(s, [(9.4, 2.8), (11.6, 1.6), (13.6, 2.6), (11.4, 4.0)])
+    out["pflaume"] = s
+
+    # Aprikose: rund und samtig orange, rote Sonnenseite und eine feine Furche
+    s = Sprite()
+    orange, sonne = c("#f0943a"), c("#df5a36")
+    s.ellipse(8, 9.8, 5.5, 5.2,
+              lambda x, y: mix(orange, sonne, max(0.0, min(0.85, (x - 6.5) / 5)) * max(0.0, min(1.0, (12.5 - y) / 6))))
+    for x, y in ((8, 6), (8, 7), (7, 8), (7, 9), (7, 10), (6, 11), (6, 12)):
+        s.set(x, y, dark(s.get(x, y) or orange, 0.3), keep=True)
+    for x, y in ((9, 7), (8, 9), (8, 10), (7, 12)):
+        s.set(x, y, light(s.get(x, y) or orange, 0.25), keep=True)
+    s.dots([(4, 9), (5, 7), (4, 10)], light(orange, 0.45))
+    s.line(8, 4, 8, 3, STIEL, keep=True)
+    blatt(s, [(8.8, 3.4), (11.2, 1.6), (13.6, 2.0), (11.6, 4.0)])
+    out["aprikose"] = s
+
+    # Quitte: knubbelig, goldgelb mit hellem Flaum, unten die dunkle Blüte
+    s = Sprite()
+    gold, flaum = c("#e3c03a"), c("#f6eed2")
+
+    def quitte(x, y):
+        col = mix(gold, c("#b9bf4a"), 0.3) if y < 7 else gold
+        return mix(col, flaum, 0.45) if hash01("quitte", int(x), int(y)) < 0.16 else col
+    s.ellipse(8, 10.2, 5.6, 4.6, quitte)
+    s.ellipse(8, 6.8, 3.7, 2.8, quitte)
+    s.ellipse(3.6, 10.6, 1.6, 2.2, quitte)
+    s.ellipse(12.5, 9.6, 1.5, 2.1, quitte)
+    s.dots([(7, 14), (8, 14), (8, 13)], dark(gold, 0.5))
+    s.dots([(5, 8), (5, 9), (6, 7)], light(gold, 0.45))
+    s.line(8, 4, 8, 2, STIEL, keep=True)
+    blatt(s, [(8.8, 2.6), (11.6, 0.8), (14.0, 1.4), (11.6, 3.4)])
+    blatt(s, [(7.2, 2.8), (4.8, 1.2), (2.4, 1.8), (4.8, 3.6)], col=dark(BLATT, 0.1))
+    out["quitte"] = s
+    return out
+
+
+def draw_obst():
+    return {k: finish(v) for k, v in obst_sprites().items()}
+
+
+# Die Früchte am Baum und am Boden als kleine Körper: je Sorte Quader (von, bis) in Modell-Pixeln mit
+# einer Rolle für die Textur. Unten am Stiel hängt die Frucht 0,02 Blöcke unter dem Laub (ObstService).
+OBST_3D = {
+    "apfel": {"farbe": "#d63c36", "backe": "#c4c246", "koerper": [((5, 5, 5), (11, 11, 11))], "stiel": 11,
+              "delle": True},
+    "birne": {"farbe": "#c8c548", "backe": "#d9a24a", "koerper": [((5, 4, 5), (11, 9, 11)), ((6, 9, 6), (10, 12, 10))],
+              "stiel": 12, "punkte": "#8a7a34"},
+    "pflaume": {"farbe": "#5a3f86", "backe": "#b2b0d8", "koerper": [((5.5, 5, 5.5), (10.5, 11, 10.5))], "stiel": 11,
+                "reif": True},
+    "aprikose": {"farbe": "#f0943a", "backe": "#df5a36", "koerper": [((5, 5, 5), (11, 11, 11))], "stiel": 11,
+                 "furche": True},
+    "quitte": {"farbe": "#e3c03a", "backe": "#f6eed2", "koerper": [((4.5, 4, 4.5), (11.5, 9, 11.5)), ((5.5, 9, 5.5), (10.5, 11, 10.5))],
+               "stiel": 11, "reif": True},
+}
+# Bereiche der 32×32-Textur (in Texeln): Seiten A und B, oben, unten, zweiter Körper, Stiel, Blatt
+OBST_UV = {"seite_a": (0, 0), "seite_b": (8, 0), "oben": (16, 0), "unten": (24, 0),
+           "zwei_a": (0, 8), "zwei_b": (8, 8), "zwei_oben": (16, 8), "stiel": (24, 8), "blatt": (26, 8)}
+
+
+def obst_textur(key: str) -> Image.Image:
+    d = OBST_3D[key]
+    farbe, backe = c(d["farbe"]), c(d["backe"])
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+
+    def flaeche(bereich, w, h, seite_b=False, oben=False, unten=False, rund=0.22):
+        x0, y0 = OBST_UV[bereich]
+        for v in range(h):
+            for u in range(w):
+                fu = (u + 0.5) / w
+                fv = (v + 0.5) / h
+                col = farbe
+                if seite_b and not d.get("reif"):
+                    col = mix(col, backe, 0.45 * max(0.0, fu - 0.2) * (1.0 - fv * 0.5))
+                if d.get("reif") and hash01(key, bereich, u, v) < 0.22:
+                    col = mix(col, backe, 0.4)
+                if d.get("punkte") and hash01(key, bereich, u, v) < 0.1:
+                    col = mix(col, c(d["punkte"]), 0.6)
+                # rund wirken: zu den Kanten dunkler, oben heller, unten dunkler
+                rand = max(abs(fu - 0.5), 0 if oben or unten else 0.0) * 2
+                if oben or unten:
+                    rand = max(abs(fu - 0.5), abs(fv - 0.5)) * 2
+                col = dark(col, rund * rand * rand)
+                if oben:
+                    col = light(col, 0.18)
+                elif unten:
+                    col = dark(col, 0.22)
+                else:
+                    col = light(col, 0.2 * (1 - fv)) if fv < 0.5 else dark(col, 0.25 * (fv - 0.5) * 2)
+                if d.get("furche") and seite_b and abs(fu - 0.5) < 1.0 / w:
+                    col = dark(col, 0.2)
+                img.putpixel((x0 + u, y0 + v), col)
+        if oben and d.get("delle"):
+            m = w // 2
+            for u, v in ((m - 1, m - 1), (m, m - 1), (m - 1, m), (m, m)):
+                img.putpixel((x0 + u, y0 + v), dark(farbe, 0.3))
+        if unten:
+            m = w // 2
+            for u, v in ((m - 1, m), (m, m - 1)):
+                img.putpixel((x0 + u, y0 + v), dark(c("#6b4a2b"), 0.1))
+
+    (a, b) = d["koerper"][0]
+    w, h = round(b[0] - a[0]), round(b[1] - a[1])
+    flaeche("seite_a", w, h)
+    flaeche("seite_b", w, h, seite_b=True)
+    flaeche("oben", w, w, oben=True)
+    flaeche("unten", w, w, unten=True)
+    if len(d["koerper"]) > 1:
+        (a2, b2) = d["koerper"][1]
+        w2, h2 = round(b2[0] - a2[0]), round(b2[1] - a2[1])
+        flaeche("zwei_a", w2, h2)
+        flaeche("zwei_b", w2, h2, seite_b=True)
+        flaeche("zwei_oben", w2, w2, oben=True)
+    sx, sy = OBST_UV["stiel"]
+    for v in range(4):
+        img.putpixel((sx, sy + v), STIEL if v else light(STIEL, 0.2))
+    bx, by = OBST_UV["blatt"]
+    for v in range(3):
+        for u in range(5):
+            if (u, v) in ((0, 0), (0, 2), (4, 0), (4, 2)):
+                continue
+            img.putpixel((bx + u, by + v), light(BLATT, 0.3) if v == 1 else BLATT)
+    return img
+
+
+def obst_modell(key: str) -> dict:
+    """Das Modell einer Frucht: Körper, Stiel und ein schräges Blatt, die Textur ist 32×32."""
+    d = OBST_3D[key]
+    uv = lambda bereich, w, h: [OBST_UV[bereich][0] / 2, OBST_UV[bereich][1] / 2,
+                                (OBST_UV[bereich][0] + w) / 2, (OBST_UV[bereich][1] + h) / 2]
+    elemente = []
+    for i, (a, b) in enumerate(d["koerper"]):
+        w, h = round(b[0] - a[0]), round(b[1] - a[1])
+        sa, sb, ob = ("seite_a", "seite_b", "oben") if i == 0 else ("zwei_a", "zwei_b", "zwei_oben")
+        faces = {"north": {"uv": uv(sa, w, h), "texture": "#0"}, "south": {"uv": uv(sa, w, h), "texture": "#0"},
+                 "east": {"uv": uv(sb, w, h), "texture": "#0"}, "west": {"uv": uv(sb, w, h), "texture": "#0"},
+                 "up": {"uv": uv(ob, w, w), "texture": "#0"}}
+        if i == 0:
+            faces["down"] = {"uv": uv("unten", w, w), "texture": "#0"}
+        elemente.append({"from": list(a), "to": list(b), "faces": faces})
+    st = d["stiel"]
+    stiel = {"uv": uv("stiel", 1, 4), "texture": "#0"}
+    elemente.append({"from": [7.5, st, 7.5], "to": [8.5, 14, 8.5],
+                     "faces": {k: dict(stiel) for k in ("north", "south", "east", "west")} |
+                              {"up": {"uv": uv("stiel", 1, 1), "texture": "#0"}}})
+    blatt_uv = {"uv": uv("blatt", 5, 3), "texture": "#0"}
+    elemente.append({"from": [8.5, 13, 7], "to": [13.5, 13, 10],
+                     "rotation": {"origin": [8.5, 13, 8.5], "axis": "z", "angle": 22.5},
+                     "faces": {"up": dict(blatt_uv), "down": dict(blatt_uv)}})
+    return {
+        "textures": {"0": f"{NS}:item/obst/{key}", "particle": f"{NS}:item/{key}"},
+        "elements": elemente,
+        "display": {
+            "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.75, 0.75, 0.75]},
+            "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+        },
+    }
+
+
+def write_obst_3d(assets: Path, cat: dict[str, dict]):
+    """Früchte: im Rahmen-Kontext (die Anzeige am Baum) und am Boden das 3D-Modell, sonst das Bild."""
+    import shutil
+    tex = assets / NS / "textures" / "item" / "obst"
+    models = assets / NS / "models" / "item" / "obst"
+    for d in (tex, models):
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True)
+    defs = assets / NS / "items"
+    for key in sorted(k for k in cat if cat[k]["gruppe"] == "obst"):
+        obst_textur(key).save(tex / f"{key}.png")
+        (models / f"{key}.json").write_text(json.dumps(obst_modell(key), indent=2) + "\n", "utf-8")
+        (defs / f"{key}.json").write_text(json.dumps({"model": {
+            "type": "minecraft:select", "property": "minecraft:display_context",
+            "cases": [{"when": ["fixed", "ground"], "model": {"type": "minecraft:model", "model": f"{NS}:item/obst/{key}"}}],
+            "fallback": {"type": "minecraft:model", "model": f"{NS}:item/{key}"}}}, indent=2) + "\n", "utf-8")
+
+
 # ---- Getränke aus Elios Café Gemächlich --------------------------------------------------------
 def dampf(img: Image.Image, pts, alpha=150) -> Image.Image:
     """Halb durchsichtige Dampfwölkchen ohne Umrandung (nach finish)."""
@@ -1906,7 +2136,7 @@ def catalog() -> dict[str, dict]:
     for group in ("fische", "insekten"):
         for k, v in kre[group].items():
             out[k] = {"name": v["name"], "gruppe": group}
-    for group in ("fossilien", "kram", "werkzeug", "essen", "getraenke", "kurios", "gui"):
+    for group in ("fossilien", "kram", "werkzeug", "essen", "obst", "getraenke", "kurios", "gui"):
         for k, v in (items.get(group) or {}).items():
             out[k] = {"name": v["name"], "gruppe": group, "stapel": int(v.get("stapel", 16))}
     for group in ("fische", "insekten"):
@@ -1917,8 +2147,8 @@ def catalog() -> dict[str, dict]:
 
 def draw_all() -> dict[str, Image.Image]:
     imgs = {}
-    for fn in (draw_fish, draw_bugs, draw_inseltiere, draw_fossils, draw_misc, draw_essen, draw_getraenke, draw_kurios,
-               draw_gui):
+    for fn in (draw_fish, draw_bugs, draw_inseltiere, draw_fossils, draw_misc, draw_essen, draw_obst, draw_getraenke,
+               draw_kurios, draw_gui):
         imgs.update(fn())
     return imgs
 
@@ -2005,9 +2235,10 @@ def preview(imgs: dict[str, Image.Image], cat: dict[str, dict], out: Path, scale
     from .hud import FONT_FILE  # Varela Round aus dem Projekt
     font = ImageFont.truetype(str(FONT_FILE), 13)
     head = ImageFont.truetype(str(FONT_FILE), 18)
-    groups = ["fische", "insekten", "fossilien", "kram", "werkzeug", "essen", "getraenke", "kurios", "gui"]
+    groups = ["fische", "insekten", "fossilien", "kram", "werkzeug", "essen", "obst", "getraenke", "kurios", "gui"]
     titles = {"fische": "Fische", "insekten": "Insekten", "fossilien": "Fossilien", "kram": "Kram",
-              "werkzeug": "Werkzeug", "essen": "Leckereien", "getraenke": "Getränke aus Elios Café",
+              "werkzeug": "Werkzeug", "essen": "Leckereien", "obst": "Obst von der Obstwiese",
+              "getraenke": "Getränke aus Elios Café",
               "kurios": "Fundstücke aus Zaras Truhen",
               "gui": "Menü-Symbole"}
     cols, cell_w, cell_h = 9, 112, 112
@@ -2056,6 +2287,7 @@ def build(assets: Path, bedrock_out: Path | None, dist: Path, extra_geyser: list
     if extra:
         raise SystemExit(f"Bild ohne Eintrag in kreaturen.yml/items.yml: {', '.join(extra)}")
     write_java(assets, imgs, cat)
+    write_obst_3d(assets, cat)
     if bedrock_out is not None:
         write_bedrock(bedrock_out, imgs)
     write_geyser(dist, cat, extra_geyser)

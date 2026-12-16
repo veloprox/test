@@ -632,6 +632,17 @@ class StadtLayoutTest {
         }
     }
 
+    /** Die Obstwiese (seit 1.1) ist nur ein Blick auf den Plan: Alte Städte bleiben, wie sie waren. */
+    @Test
+    void obstwieseAendertNichtsAmPlan() {
+        for (long seed : new long[]{42L, -7L}) {
+            StadtLayout l = StadtLayout.erzeugen(seed, StadtLayout.ALTE_FASSUNG);
+            long vorher = fingerabdruck(l);
+            assertTrue(l.obstwiese().size() >= StadtLayout.OBSTBAEUME);
+            assertEquals(vorher, fingerabdruck(l));
+        }
+    }
+
     /** Alles, was der Generator baut, als eine Zahl. */
     static long fingerabdruck(StadtLayout l) {
         long h = 1469598103934665603L;

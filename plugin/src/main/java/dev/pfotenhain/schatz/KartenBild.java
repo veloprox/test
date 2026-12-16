@@ -1,5 +1,6 @@
 package dev.pfotenhain.schatz;
 
+import dev.pfotenhain.obst.Sorte;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtLayout.Feld;
@@ -7,6 +8,7 @@ import dev.pfotenhain.stadt.StadtLayout.Punkt;
 import org.bukkit.map.MapFont;
 import org.bukkit.map.MinecraftFont;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -103,6 +105,7 @@ public final class KartenBild {
      */
     public static int[] stadtplan(StadtLayout l, String titel) {
         int[] img = landschaft(l);
+        obstwiese(img, l);
         for (Punkt g : l.grundstuecke()) grundstueck(img, mitte(g.x()), mitte(g.z()));
         Punkt baum = l.gruendungsbaum();
         if (baum != null) setzling(img, mitte(baum.x()), mitte(baum.z()));
@@ -156,6 +159,34 @@ public final class KartenBild {
         punkt(img, cx, cy - 3, BAUM);
         punkt(img, cx - 2, cy - 1, BAUM);
         punkt(img, cx + 2, cy - 1, BAUM);
+    }
+
+    /** So sehen die Früchte auf der Karte aus. */
+    static int fruchtfarbe(Sorte s) {
+        return switch (s) {
+            case APFEL -> 0xFFD8433B;
+            case BIRNE -> 0xFFC9C84A;
+            case PFLAUME -> 0xFF6B4A8C;
+            case APRIKOSE -> 0xFFF0943A;
+            case QUITTE -> 0xFFE8C83A;
+        };
+    }
+
+    /** Die Obstwiese: kleine runde Bäume mit zwei Früchten in der Farbe der Heimatfrucht. */
+    static void obstwiese(int[] img, StadtLayout l) {
+        int frucht = fruchtfarbe(Sorte.heimat(l.seed()));
+        List<Punkt> plaetze = l.obstwiese();
+        for (int i = 0; i < Math.min(StadtLayout.OBSTBAEUME, plaetze.size()); i++) {
+            int x = mitte(plaetze.get(i).x());
+            int y = mitte(plaetze.get(i).z());
+            if (x < 3 || y < 3 || x >= N - 3 || y >= N - 3) continue;
+            punkt(img, x, y - 1, BAUM_HELL);
+            punkt(img, x + 1, y - 1, frucht);
+            punkt(img, x - 1, y, frucht);
+            punkt(img, x, y, BAUM_HELL);
+            punkt(img, x + 1, y, BAUM);
+            punkt(img, x, y + 1, STAMM);
+        }
     }
 
     /** Mitte eines Blocks als Pixel. */

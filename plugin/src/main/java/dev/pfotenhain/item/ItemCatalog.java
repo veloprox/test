@@ -26,6 +26,7 @@ public final class ItemCatalog {
         c.readItems(itemsYml.getConfigurationSection("kram"), ItemDef.Gruppe.KRAM, problems);
         c.readItems(itemsYml.getConfigurationSection("werkzeug"), ItemDef.Gruppe.WERKZEUG, problems);
         c.readItems(itemsYml.getConfigurationSection("essen"), ItemDef.Gruppe.ESSEN, problems);
+        c.readItems(itemsYml.getConfigurationSection("obst"), ItemDef.Gruppe.OBST, problems);
         c.readItems(itemsYml.getConfigurationSection("getraenke"), ItemDef.Gruppe.GETRAENK, problems);
         c.readItems(itemsYml.getConfigurationSection("kurios"), ItemDef.Gruppe.KURIOS, problems);
         c.readItems(itemsYml.getConfigurationSection("accessoires"), ItemDef.Gruppe.ACCESSOIRE, problems);

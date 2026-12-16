@@ -272,6 +272,7 @@ public final class StadtService implements Listener, Runnable {
                 List<String> probleme = new ArrayList<>();
                 st.gemeinde().laden(alsMap(c.getConfigurationSection("gemeinde")), probleme);
                 st.einrichtung().laden(c.getMapList("einrichtung"), probleme);
+                st.obstgarten().laden(alsMap(c.getConfigurationSection("obst")), probleme);
                 for (String pr : probleme) log.warning(T.t("staedte.yml: {0}: {1}", key, pr));
                 staedte.put(id, st);
                 nachZelle.put(st.zelle().key(), st);
@@ -343,6 +344,8 @@ public final class StadtService implements Listener, Runnable {
             if (!gemeinde.isEmpty()) y.createSection(b + "gemeinde", gemeinde);
             List<Map<String, Object>> einrichtung = s.einrichtung().alsListe();
             if (!einrichtung.isEmpty()) y.set(b + "einrichtung", einrichtung);
+            Map<String, Object> obst = s.obstgarten().alsMap();
+            if (!obst.isEmpty()) y.createSection(b + "obst", obst);
         }
         try {
             File tmp = new File(datei.getParentFile(), "staedte.yml.tmp");

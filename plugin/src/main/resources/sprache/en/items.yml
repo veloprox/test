@@ -95,6 +95,23 @@ essen:
     name: "Forest honey"
     text: "Dark and strong, from the shade of the trees."
 
+obst:
+  apfel:
+    name: "Apple"
+    text: "Crisp and rosy-cheeked. Polish it on your sleeve and it shines like new."
+  birne:
+    name: "Pear"
+    text: "Juicy and sweet, with a skin full of freckles."
+  pflaume:
+    name: "Plum"
+    text: "Deep blue with a hint of bloom. Tastes like late summer."
+  aprikose:
+    name: "Apricot"
+    text: "Velvety soft and sunny orange. A little sun for your pocket."
+  quitte:
+    name: "Quince"
+    text: "Smells like a whole orchard, but it's rock hard when raw. Best as jelly!"
+
 kurios:
   papierkrone:
     name: "Almost-real crown"

@@ -74,6 +74,34 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:apfel",
+        "bedrock_identifier": "pfotenhain:apfel",
+        "display_name": "Apfel",
+        "bedrock_options": {
+          "icon": "pfotenhain.apfel",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 32
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:aprikose",
+        "bedrock_identifier": "pfotenhain:aprikose",
+        "display_name": "Aprikose",
+        "bedrock_options": {
+          "icon": "pfotenhain.aprikose",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 32
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:arowana",
         "bedrock_identifier": "pfotenhain:arowana",
         "display_name": "Arowana",
@@ -162,6 +190,20 @@
         },
         "components": {
           "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:birne",
+        "bedrock_identifier": "pfotenhain:birne",
+        "display_name": "Birne",
+        "bedrock_options": {
+          "icon": "pfotenhain.birne",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 32
         }
       },
       {
@@ -1317,6 +1359,20 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:pflaume",
+        "bedrock_identifier": "pfotenhain:pflaume",
+        "display_name": "Pflaume",
+        "bedrock_options": {
+          "icon": "pfotenhain.pflaume",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 32
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:prachtlibelle",
         "bedrock_identifier": "pfotenhain:prachtlibelle",
         "display_name": "Prachtlibelle",
@@ -1341,6 +1397,20 @@
         },
         "components": {
           "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:quitte",
+        "bedrock_identifier": "pfotenhain:quitte",
+        "display_name": "Quitte",
+        "bedrock_options": {
+          "icon": "pfotenhain.quitte",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 32
         }
       },
       {

@@ -16,6 +16,7 @@ import java.util.function.Predicate;
  */
 public enum ErsteSchritte {
     GIESSEN(T.k("Gründungsbaum gießen"), T.k("Gieß den Gründungsbaum auf dem Dorfplatz mit der Gießkanne."), Lage::gegossen),
+    OBST(T.k("Obst pflücken"), T.k("Pflück eine Frucht auf der Obstwiese deiner Stadt."), Lage::obst),
     HALLO(T.k("Nachbarn begrüßen"), T.k("Sag jemandem aus der Nachbarschaft Hallo."), Lage::begruesst),
     FISCH(T.k("Einen Fisch fangen"), T.k("Fang mit der Angel einen Fisch."), Lage::fisch),
     INSEKT(T.k("Ein Insekt fangen"), T.k("Fang mit dem Netz ein Insekt."), Lage::insekt),
@@ -28,7 +29,8 @@ public enum ErsteSchritte {
     public static final long BONUS = 300;
 
     /** Was jemand schon getan hat. */
-    public record Lage(boolean gegossen, boolean begruesst, boolean fisch, boolean insekt, boolean fund, boolean rathaus) {
+    public record Lage(boolean gegossen, boolean obst, boolean begruesst, boolean fisch, boolean insekt, boolean fund,
+                       boolean rathaus) {
     }
 
     private final String titel;

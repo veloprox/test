@@ -147,6 +147,41 @@ essen:
     preis: 260
     text: "Dunkel und kräftig, aus dem Schatten der Bäume."
 
+# Obst von den Obstbäumen der Städte (seit 1.1). Jede Stadt hat eine Heimatfrucht; die anderen Sorten
+# gibt es bei Freunden, in Junipers Gärtnerei oder als Geschenk. Mit Rechtsklick auf eine Wiese in der
+# eigenen Stadt gepflanzt, wächst daraus in fünf Tagen ein Obstbaum.
+obst:
+  apfel:
+    name: Apfel
+    genus: m
+    preis: 100
+    stapel: 32
+    text: "Knackig und rotwangig. Am Ärmel poliert, glänzt er wie neu."
+  birne:
+    name: Birne
+    genus: f
+    preis: 100
+    stapel: 32
+    text: "Saftig und süß, mit einer Schale voller Sommersprossen."
+  pflaume:
+    name: Pflaume
+    genus: f
+    preis: 100
+    stapel: 32
+    text: "Dunkelblau mit einem Hauch von Reif. Schmeckt nach Spätsommer."
+  aprikose:
+    name: Aprikose
+    genus: f
+    preis: 100
+    stapel: 32
+    text: "Samtweich und sonnenorange. Eine kleine Sonne für die Tasche."
+  quitte:
+    name: Quitte
+    genus: f
+    preis: 100
+    stapel: 32
+    text: "Duftet wie ein ganzer Obstgarten, ist roh aber steinhart. Am besten als Gelee!"
+
 # Fundstücke aus Zaras Schatztruhen: „fast echt“, mit einem Augenzwinkern. Neugierige Nachbarn
 # freuen sich darüber besonders.
 kurios:

@@ -1,6 +1,7 @@
 package dev.pfotenhain.stadt;
 
 import dev.pfotenhain.gui.Eingabe;
+import dev.pfotenhain.obst.Sorte;
 import dev.pfotenhain.schatz.KartenBild;
 import dev.pfotenhain.sprache.T;
 import net.kyori.adventure.text.Component;
@@ -96,6 +97,8 @@ public final class Stadtwahl implements Listener, Runnable {
         int hinweis;
         volatile int[] bild;
         volatile String name;
+        /** Was auf der Obstwiese dieser Gegend wächst. */
+        volatile Sorte obst;
         volatile int stand;
 
         Wahl(UUID spieler, Parzellen.Zelle zelle, MapView karte) {
@@ -170,21 +173,27 @@ public final class Stadtwahl implements Listener, Runnable {
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             int[] bild = null;
             String name = null;
+            Sorte obst = null;
             try {
                 StadtLayout l = staedte.vorschau(w.zelle, variante);
                 name = Stadtnamen.vorschlag(l.seed(), vergeben);
+                obst = Sorte.heimat(l.seed());
                 bild = KartenBild.stadtplan(l, name);
             } catch (RuntimeException e) {
                 plugin.getLogger().warning(T.t("Stadtwahl: Die Gegend {0} ließ sich nicht zeichnen: {1}", variante, e.getMessage()));
             }
             int[] fertig = bild;
             String fertigName = name;
+            Sorte fertigObst = obst;
             Bukkit.getScheduler().runTask(plugin, () -> {
                 w.rechnet = false;
                 if (wahlen.get(w.spieler) != w || fertig == null) return;
                 w.bild = fertig;
                 w.name = fertigName;
+                w.obst = fertigObst;
                 w.stand++;
+                // zuerst, was dort wächst; danach wechselt die Leiste mit der Anleitung ab
+                w.hinweis = 0;
                 if (p.isOnline()) leiste(p, w);
             });
         });
@@ -292,9 +301,15 @@ public final class Stadtwahl implements Listener, Runnable {
                 }, oft));
     }
 
-    /** Über der Schnellleiste: welche Gegend, welcher Name und wie es weitergeht. */
+    /** Über der Schnellleiste: welche Gegend, welcher Name, was dort wächst und wie es weitergeht. */
     private void leiste(Player p, Wahl w) {
         String name = w.name == null ? "…" : w.name;
+        Sorte obst = w.obst;
+        if (obst != null && (w.hinweis / 4) % 2 == 0) {
+            p.sendActionBar(Component.text(T.t("Gegend {0}: {1} · mit einer Obstwiese voller {2}", w.variante + 1, name,
+                    obst.mehrzahl()), SANFT));
+            return;
+        }
         String text = bedrock.test(p)
                 ? T.t("Gegend {0}: {1} · Benutzen: nächste · Schleichen und benutzen: nehmen", w.variante + 1, name)
                 : T.t("Gegend {0}: {1} · Rechtsklick: nächste · Schleichen und Rechtsklick: nehmen", w.variante + 1, name);

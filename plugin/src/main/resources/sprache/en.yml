@@ -49,6 +49,7 @@
 "zug-modelle.json fehlt im Plugin: Es fährt kein Zug.": "zug-modelle.json is missing from the plugin: no train will run."
 "Im Ressourcenpaket fehlt der Zug ({0}). Bitte dist/Pfotenhain-Java.zip neu in den Plugin-Ordner kopieren; bis dahin reisen alle direkt.": "The resource pack has no train ({0}). Please copy dist/Pfotenhain-Java.zip into the plugin folder again; until then everyone travels directly."
 "Zug: {0}": "Train: {0}"
+"Tafel in {0}: {1}": "Town board in {0}: {1}"
 # ---- atelier/AtelierService.java
 "Atelier: {0} Porträts aufgehängt.": "Studio: hung up {0} portraits."
 "Dialog-Aktion atelier: unbekannt: {0}": "Dialog action atelier: unknown: {0}"
@@ -1204,6 +1205,7 @@
 "Fundstück": "Curiosity"
 "Accessoire": "Accessory"
 "Symbol": "Symbol"
+"Obst": "Fruit"
 # ---- item/ItemFactory.java
 "Unbekannter Gegenstand {0}": "Unknown item {0}"
 "Fossil · bestimmt von Dr. Tamsin": "Fossil · identified by Dr. Tamsin"
@@ -1212,6 +1214,7 @@
 "Accessoire aus Sashas Atelier · Rechtsklick setzt es auf": "Accessory from Sasha's studio · right-click to put it on"
 "Aus dem Café Gemächlich · Rechtsklick halten zum Trinken": "From the Unhurried Café · hold right-click to drink"
 "Wert: {0} Eicheln": "Value: {0} acorns"
+"Obst · Rechtsklick auf die Wiese pflanzt einen Baum": "Fruit · Right-click on a meadow to plant a tree"
 # ---- klang/SoundCatalog.java
 "klang-manifest.json fehlt im Plugin": "klang-manifest.json is missing from the plugin"
 "Unbekannter Klang: {0}": "Unknown sound: {0}"
@@ -1627,6 +1630,45 @@
 "{0}–{1} Uhr": "{0}–{1}"
 # ---- npc/NpcService.java
 "döst gerade …": "is dozing …"
+# ---- obst/ObstService.java
+"Stadt {0}: Auf der Obstwiese war nur Platz für {1} Obstbäume.": "Town {0}: The orchard only had room for {1} fruit trees."
+"✿ Neu in {0}: eine kleine Obstwiese voller {1}! Ein Rechtsklick auf einen Baum pflückt eine Frucht.": "✿ New in {0}: a little orchard full of {1}! Right-click a tree to pick a fruit."
+"Obstbäume wachsen mit der Zeit, ganz ohne Knochenmehl.": "Fruit trees grow with time, no bone meal needed."
+"Ein junger {0}. Morgen trägt er die ersten {1}.": "A young {0}. Its first {1} will be ripe tomorrow."
+"Ein junger {0}. In {1} Tagen trägt er die ersten {2}.": "A young {0}. Its first {2} will be ripe in {1} days."
+"Gerade hängen keine {0} dran. Morgen wieder!": "No {0} on it right now. More tomorrow!"
+"Gerade hängen keine {0} dran. In {1} Tagen wieder!": "No {0} on it right now. More in {1} days!"
+"Mehr pflücken dürfen hier {0} und Freunde.": "Only {0} and friends can pick more here."
+"{0} als Andenken an {1}!": "{0} as a keepsake from {1}!"
+"{0}! Mehr hängt gerade nicht am Baum.": "{0}! That was the last one on the tree for now."
+"{0}! Noch {1} am Baum.": "{0}! {1} more on the tree."
+"Obstbäume brauchen Sonne. Pflanz sie draußen!": "Fruit trees need sunshine. Plant them outside!"
+"Pflanzen dürfen hier {0} und Freunde.": "Only {0} and friends can plant here."
+"Obstbäume wachsen auf Wiese und Erde.": "Fruit trees grow on grass and soil."
+"In eine Stadt passen höchstens {0} Obstbäume.": "A town can have at most {0} fruit trees."
+"Zu nah am nächsten Obstbaum. Lass ihm etwas mehr Platz.": "Too close to the next fruit tree. Give it a little more room."
+"Die Krone würde zu weit hinüberwachsen. Pflanz den Baum etwas weiter weg.": "The crown would grow too far over. Plant the tree a little further away."
+"Hier ist zu wenig Platz. Ein Obstbaum braucht ringsum zwei Blöcke Luft.": "Not enough room here. A fruit tree needs two blocks of space all around."
+"Ausgegraben. Die Frucht kannst du woanders pflanzen.": "Dug up. You can plant the fruit somewhere else."
+"Gepflanzt! In {0} Tagen trägt dein {1} die ersten Früchte.": "Planted! Your {1} will bear its first fruit in {0} days."
+# ---- obst/Obstgarten.java
+"Obstbaum ohne x, y, z": "fruit tree without x, y, z"
+"unbekannte Obstsorte {0}": "unknown fruit {0}"
+"Obstbaum ohne Pflanztag": "fruit tree without planting day"
+"Obstbaum: {0}": "Fruit tree: {0}"
+# ---- obst/Obstplan.java
+"ein Obstbaum": "a fruit tree"
+# ---- obst/Sorte.java
+"Äpfel": "apples"
+"Apfelbaum": "apple tree"
+"Birnen": "pears"
+"Birnbaum": "pear tree"
+"Pflaumen": "plums"
+"Pflaumenbaum": "plum tree"
+"Aprikosen": "apricots"
+"Aprikosenbaum": "apricot tree"
+"Quitten": "quinces"
+"Quittenbaum": "quince tree"
 # ---- ort/PlaceRegistry.java
 "Ort '{0}': min/max brauchen je drei Zahlen [x, y, z]": "Location '{0}': min/max each need three numbers [x, y, z]"
 "Ort '{0}': unbekannter Wochentag {1}": "Location '{0}': unknown weekday {1}"
@@ -1891,6 +1933,7 @@
 "Linksklick: vorige Gegend": "Left-click: previous spot"
 "Schleichen + Rechtsklick: diese nehmen": "Sneak + right-click: take this one"
 "Wegwerfen (Q): abbrechen": "Drop (Q): cancel"
+"Gegend {0}: {1} · mit einer Obstwiese voller {2}": "Spot {0}: {1} · with an orchard full of {2}"
 # ---- tagebuch/Kapitel.java
 "Ein neues Zuhause": "A new home"
 "Heute habe ich {stadt} gegründet. Noch ist alles neu: die Wege, die Bäume, die Nachbarn. Ich glaube, hier werde ich mich wohlfühlen.": "Today I founded {stadt}. Everything is still new: the paths, the trees, the neighbors. I think I'm going to like it here."
@@ -1958,6 +2001,8 @@
 "Grab an einer Grabstelle etwas aus und lass es von Dr. Tamsin im Museum bestimmen.": "Dig something up at a dig spot and have Dr. Tamsin identify it at the museum."
 "Das Rathaus besuchen": "Visit the town hall"
 "Schau bei Mira im Rathaus am Dorfplatz vorbei.": "Drop by and see Mira at the town hall on the town square."
+"Obst pflücken": "Pick fruit"
+"Pflück eine Frucht auf der Obstwiese deiner Stadt.": "Pick a fruit in your town's orchard."
 # ---- tutorial/ErsteSchritteService.java
 "Als Nächstes: {0}": "Next: {0}"
 "Je Schritt {0}, alle zusammen {1} extra.": "{0} per step, {1} extra for all of them."

@@ -73,6 +73,12 @@ laeden:
       - {material: SWEET_BERRIES, menge: 4, preis: 200}
       - {material: PUMPKIN_SEEDS, menge: 4, preis: 300}
       - {material: MELON_SEEDS, menge: 4, preis: 300}
+      # Obst zum Pflanzen (seit 1.1): So kommen auch andere Sorten als die Heimatfrucht in die Stadt
+      - {item: apfel, preis: 450}
+      - {item: birne, preis: 450}
+      - {item: pflaume, preis: 450}
+      - {item: aprikose, preis: 450}
+      - {item: quitte, preis: 450}
 
   # Lindengasse: Wilmas Imkerei. Die Möbel aus dem Set „imkerei“ gibt es nur hier (moebel.yml).
   wilma:

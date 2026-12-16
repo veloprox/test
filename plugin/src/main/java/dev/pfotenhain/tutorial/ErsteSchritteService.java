@@ -204,7 +204,8 @@ public final class ErsteSchritteService implements Listener, Runnable {
             }
         }
         boolean hallo = s.beziehungen().values().stream().anyMatch(b -> b.punkte() > 0);
-        return new ErsteSchritte.Lage(stadt.baumPflege() > 0, hallo, fisch, insekt, fund, imRathausGewesen.contains(p.getUniqueId()));
+        return new ErsteSchritte.Lage(stadt.baumPflege() > 0, stadt.obstgarten().geerntet() > 0, hallo, fisch, insekt, fund,
+                imRathausGewesen.contains(p.getUniqueId()));
     }
 
     // ---- Ereignisse ---------------------------------------------------------------------------------

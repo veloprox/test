@@ -170,6 +170,9 @@ public final class ItemFactory implements Listener {
         } else if (def.gruppe() == ItemDef.Gruppe.ACCESSOIRE) {
             text(out, def.text());
             out.add(plain(Component.text(T.t("Accessoire aus Sashas Atelier · Rechtsklick setzt es auf"), GRAU)));
+        } else if (def.gruppe() == ItemDef.Gruppe.OBST) {
+            text(out, def.text());
+            out.add(plain(Component.text(T.t("Obst · Rechtsklick auf die Wiese pflanzt einen Baum"), GRAU)));
         } else if (def.gruppe() == ItemDef.Gruppe.GETRAENK) {
             text(out, def.text());
             for (String z : zusatz.apply(def)) out.add(plain(Component.text(z, GOLD)));

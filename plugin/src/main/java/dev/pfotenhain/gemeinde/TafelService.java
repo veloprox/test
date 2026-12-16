@@ -90,11 +90,16 @@ public final class TafelService implements Listener {
 
     // ---- Tafel in der Welt --------------------------------------------------------------------------
 
-    /** Nach jeder Ankunft: Tafel aufstellen (falls es noch keine gibt) oder ihre Schilder auffrischen. */
-    public void nachAnkunft(Player p, Stadt s) {
-        if (!s.gebaut()) return;
-        if (s.gemeinde().tafel() == null) aufstellen(s);
-        else beschriften(s);
+    /**
+     * Nach jeder Ankunft: Tafel aufstellen (falls es noch keine gibt) oder ihre Schilder auffrischen.
+     *
+     * @return fertig, sobald die Tafel steht oder feststeht, dass es keinen Platz gibt
+     */
+    public CompletableFuture<Boolean> nachAnkunft(Player p, Stadt s) {
+        if (!s.gebaut()) return CompletableFuture.completedFuture(false);
+        if (s.gemeinde().tafel() == null) return aufstellen(s);
+        beschriften(s);
+        return CompletableFuture.completedFuture(true);
     }
 
     /**

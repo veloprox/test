@@ -3,6 +3,7 @@ package dev.pfotenhain.tutorial;
 import dev.pfotenhain.gasse.Gassenplan;
 import dev.pfotenhain.gasse.LindengasseLayout;
 import dev.pfotenhain.haus.Fassade;
+import dev.pfotenhain.obst.Obstplan;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.stadt.Bauplan;
 import dev.pfotenhain.stadt.Gruendungsbaum;
@@ -139,6 +140,12 @@ public final class Kamerawege {
         StadtLayout.Punkt g = l.gruendungsbaum();
         if (g != null) {
             h.baum(g.x(), g.z(), Gruendungsbaum.RADIUS + 1, l.hoehe(g.x(), g.z()) + Gruendungsbaum.HOEHE + 1);
+        }
+        // die Obstwiese (in neuen Städten gleich bei der Gründung, in alten mit Version 1.1)
+        List<StadtLayout.Punkt> obst = l.obstwiese();
+        for (int i = 0; i < Math.min(obst.size(), StadtLayout.OBSTBAEUME); i++) {
+            StadtLayout.Punkt o = obst.get(i);
+            h.baum(o.x(), o.z(), Obstplan.RADIUS + 1, l.hoehe(o.x(), o.z()) + Obstplan.HOEHE + 1);
         }
         int haus = 0;
         for (Bauplan p : Fassade.alle()) haus = Math.max(haus, p.hoehe());

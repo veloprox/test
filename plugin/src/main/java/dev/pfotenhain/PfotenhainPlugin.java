@@ -50,6 +50,7 @@ import dev.pfotenhain.natur.InsektenService;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.npc.NpcRegistry;
 import dev.pfotenhain.npc.NpcService;
+import dev.pfotenhain.obst.ObstService;
 import dev.pfotenhain.ort.PlaceRegistry;
 import dev.pfotenhain.gasse.LindengasseGenerator;
 import dev.pfotenhain.gasse.LindengasseService;
@@ -197,6 +198,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private ProjektService projekte;
     private TafelService tafel;
     private RathausService rathaus;
+    private ObstService obst;
     private dev.pfotenhain.stadt.Stadtwahl stadtwahl;
     private dev.pfotenhain.stadt.GruendungsbaumService gruendungsbaum;
     private dev.pfotenhain.tutorial.Kamerafahrt kamerafahrt;
@@ -372,15 +374,22 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         berichte.beiNeuemBericht(rathaus::beschriften);
         music.ortMusik(p -> rathaus.imRathaus(p) ? Optional.of("rathaus") : Optional.empty());
 
+        // Die Obstwiese: Bäume mit der Heimatfrucht der Stadt, pflücken, Obst pflanzen
+        obst = new ObstService(this, staedte, items, this::spieltag, geldbeutel::klang, projekte::belegtUndGeplant);
+
         staedte.nachAnkunft((p, s) -> {
             gruendungsbaum.nachAnkunft(p, s);
             haus.nachAnkunft(p, s);
             post.nachAnkunft(p, s);
             projekte.nachAnkunft(p, s);
-            // erst das Rathaus, dann die Tafel: So lässt die Tafel dem Rathaus und seinem Vorplatz Raum
+            // erst das Rathaus, dann die Tafel, zuletzt die Obstwiese älterer Städte: So lässt jedes dem
+            // vorigen Raum
             rathaus.nachAnkunft(p, s).whenComplete((ok, fehler) -> {
                 if (fehler != null) getLogger().warning(T.t("Rathaus in {0}: {1}", s.name(), String.valueOf(fehler)));
-                tafel.nachAnkunft(p, s);
+                tafel.nachAnkunft(p, s).whenComplete((ok2, fehler2) -> {
+                    if (fehler2 != null) getLogger().warning(T.t("Tafel in {0}: {1}", s.name(), String.valueOf(fehler2)));
+                    obst.nachAnkunft(p, s);
+                });
             });
         });
         sitze = new SitzService(this, pfotenhainWelt, dialogs::inDialog);
@@ -502,7 +511,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 muster, config.zone());
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
-                berichte, moebel,
+                berichte, moebel, obst,
                 new StadtSchutz(staedte, new dev.pfotenhain.stadt.Gesetzt(this), w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b), gruendungsbaum::istBaum),
                 gasse, schatz, cafe, insel, tagebuch, ersteSchritte, wettbewerbe, new MusterRahmen(this), melden,
@@ -539,6 +548,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, muster, 1200L, 1200L));
         moebel.start();
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, moebel, 20L, 2L));
+        obst.start();
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, obst, 100L, 100L));
         schatz.start();
         atelier.start();
         muster.start();
@@ -577,6 +588,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (bewohner != null) bewohner.entfernenAlle();
         if (sitze != null) sitze.alleAufstehen();
         if (moebel != null) moebel.stop();
+        if (obst != null) obst.stop();
         if (stadtwahl != null) stadtwahl.stop();
         if (kamerafahrt != null) kamerafahrt.stop();
         if (zug != null) zug.stop();
@@ -965,6 +977,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private Runnable nachGruendung(Player p, Stadt s) {
         long startgeld = umzugsgeschenk(p, s);
         gruendungsbaum.nachGruendung(p, s);
+        // gleich mit der Stadt: die Obstwiese (Rathaus und Tafel bekommen ihren Platz trotzdem, siehe belegtUndGeplant)
+        obst.anlegen(s);
         tagebuch.gruendung(p, s);
         bewohner.nachGruendung(p, s);
         post.nachGruendung(p, s);
@@ -1181,7 +1195,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private boolean eigeneFigur(Entity e) {
         return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || fossilien.istGrabstelle(e) || bewohner.istBewohner(e)
-                || berichte.istTreibgut(e) || (moebel != null && moebel.istMoebel(e));
+                || berichte.istTreibgut(e) || (moebel != null && moebel.istMoebel(e)) || (obst != null && obst.istFrucht(e));
     }
 
     private void saveIfMissing(String resource) {

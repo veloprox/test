@@ -43,16 +43,18 @@ class ErsteSchritteTest {
 
     /** Eine Lage, in der nur das i-te Feld erfüllt ist. */
     private static ErsteSchritte.Lage nur(int i) {
-        boolean[] b = new boolean[6];
+        boolean[] b = new boolean[7];
         b[i] = true;
-        return new ErsteSchritte.Lage(b[0], b[1], b[2], b[3], b[4], b[5]);
+        return new ErsteSchritte.Lage(b[0], b[1], b[2], b[3], b[4], b[5], b[6]);
     }
 
     @Test
     void jederSchrittHaengtAnSeinemFeld() {
-        assertEquals(6, ErsteSchritte.values().length, "Lage und Schritte gehören paarweise zusammen");
-        assertEquals(List.of(), ErsteSchritte.neu(new ErsteSchritte.Lage(false, false, false, false, false, false), ErsteSchritte.keine()));
-        for (int i = 0; i < 6; i++) {
+        assertEquals(7, ErsteSchritte.values().length, "Lage und Schritte gehören paarweise zusammen");
+        assertEquals(7, ErsteSchritte.Lage.class.getRecordComponents().length);
+        assertEquals(List.of(), ErsteSchritte.neu(new ErsteSchritte.Lage(false, false, false, false, false, false, false),
+                ErsteSchritte.keine()));
+        for (int i = 0; i < 7; i++) {
             assertEquals(List.of(ErsteSchritte.values()[i]), ErsteSchritte.neu(nur(i), ErsteSchritte.keine()));
         }
     }
@@ -61,18 +63,21 @@ class ErsteSchritteTest {
     void hakenAbWasGeschafftIstUndNichtsDoppelt() {
         Set<ErsteSchritte> erledigt = ErsteSchritte.keine();
         assertEquals(ErsteSchritte.GIESSEN, ErsteSchritte.naechster(erledigt));
-        ErsteSchritte.Lage lage = new ErsteSchritte.Lage(false, true, true, false, false, true);
+        ErsteSchritte.Lage lage = new ErsteSchritte.Lage(false, false, true, true, false, false, true);
         List<ErsteSchritte> neu = ErsteSchritte.neu(lage, erledigt);
         assertEquals(List.of(ErsteSchritte.HALLO, ErsteSchritte.FISCH, ErsteSchritte.RATHAUS), neu);
         erledigt.addAll(neu);
         assertEquals(List.of(), ErsteSchritte.neu(lage, erledigt), "schon abgehakt");
         assertEquals(ErsteSchritte.GIESSEN, ErsteSchritte.naechster(erledigt), "der erste offene Schritt");
         erledigt.add(ErsteSchritte.GIESSEN);
+        assertEquals(ErsteSchritte.OBST, ErsteSchritte.naechster(erledigt));
+        erledigt.add(ErsteSchritte.OBST);
         assertEquals(ErsteSchritte.INSEKT, ErsteSchritte.naechster(erledigt));
         assertNull(ErsteSchritte.naechster(EnumSet.allOf(ErsteSchritte.class)));
         List<String> zeilen = ErsteSchritte.zeilen(erledigt);
         assertEquals("✔ " + ErsteSchritte.GIESSEN.titel(), zeilen.get(0));
-        assertEquals("○ " + ErsteSchritte.INSEKT.titel(), zeilen.get(3));
+        assertEquals("✔ " + ErsteSchritte.OBST.titel(), zeilen.get(1));
+        assertEquals("○ " + ErsteSchritte.INSEKT.titel(), zeilen.get(4));
     }
 
     @Test
@@ -88,8 +93,8 @@ class ErsteSchritteTest {
         s.notiz(ErsteSchritteService.NOTIZ + ErsteSchritte.GIESSEN.id(), TAG.toString());
         List<String> z = ErsteSchritteService.zeilen(s);
         assertEquals("✔ " + ErsteSchritte.GIESSEN.titel(), z.get(0));
-        assertEquals("○ " + ErsteSchritte.HALLO.titel(), z.get(1));
-        assertTrue(z.contains(T.t("Als Nächstes: {0}", ErsteSchritte.HALLO.aufgabe())), z.toString());
+        assertEquals("○ " + ErsteSchritte.OBST.titel(), z.get(1));
+        assertTrue(z.contains(T.t("Als Nächstes: {0}", ErsteSchritte.OBST.aufgabe())), z.toString());
 
         List<String> ohne = Tagebuch.seiten("Fuchs", "Moosbach", Tagebuch.Stand.LEER, Map.of(Kapitel.ANFANG, TAG), List.of());
         List<String> mit = Tagebuch.seiten("Fuchs", "Moosbach", Tagebuch.Stand.LEER, Map.of(Kapitel.ANFANG, TAG), List.of(), z);
