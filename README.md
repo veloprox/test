@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume und Wege
+### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege und Nachbarzimmer
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
@@ -29,6 +29,10 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Wege legen** | Die Pflasterkelle aus Kikos Laden legt Wege mit Rechtsklick und nimmt sie mit Linksklick wieder auf, darunter liegt dann wieder das Gras. Gedrückt halten und loslaufen zieht einen ganzen Weg. 14 Beläge vom Trampelpfad über Kopfsteinpflaster bis zu Holzbohlen, ein bis drei Blöcke breit, gewählt im Menü der Kelle. Bauwerke, Rathaus, Haus und Bahnhof überpflastert sie nicht. |
 | **Garten-Set und mehr Möbel** | Juniper hat jetzt ein ganzes Garten-Set für draußen: Zum Blumenbeet kommen Blumenkasten, Buchskugel, Rosenbogen, Gartenbank, Bistrotisch und -stuhl, Vogeltränke, Gartenlaterne, Hochbeet, Zinkgießkanne und Gartenzwerg (zusammen 82 Möbel in 14 Sets). Für Bedrock trägt ein zweiter Träger-Block, damit noch viele Möbel dazukommen können. |
 | **Geisterbild beim Abstecken** | Wer ein Bauschild hält, sieht auf Java das ganze Bauwerk dort, wo Bruno es bauen würde, grün umrandet, wenn es passt, sonst rot. Nur man selbst sieht es, und es gleitet mit. |
+| **Zu Besuch bei den Nachbarn** | Hinter jeder Nachbartür liegt jetzt ein ganzes Zimmer, eingerichtet nach Charakter: eine Küchenecke mit Kaminofen bei den Gemütlichen, Staffelei, Schach und Weltkarte bei den Neugierigen, Hängematte und Palme bei den Fröhlichen, dazu das Lieblingsmöbel am Bett. Wer daheim und wach ist, lässt dich herein und kommt dir zur Begrüßung entgegen. Drinnen laufen die Nachbarn umher, abends gehen sie ins Bett und schlafen dort wirklich; ein Klick aufs Bett, und es wird im Traum gemurmelt. Wer ausgeht, öffnet die Tür und tritt heraus. |
+| **Klingel und Türschild** | Neben jeder Tür hängen eine Klingel und ein Schild, das zeigt, ob jemand daheim ist, schläft oder unterwegs ist. Nachts bleibt es beim ersten Klingeln still; wer gleich noch mal klingelt, sieht drinnen ein Licht angehen und bekommt eine verschlafene Antwort durch die Tür. |
+| **Licht in den Fenstern** | Die Fenster leuchten draußen so hell, wie drinnen Licht brennt: Abends sind die Häuschen erleuchtet und werden eins nach dem anderen dunkel, wenn die Nachbarn schlafen gehen. Auch das eigene Haus leuchtet nach außen; eine kleine Lampe gibt nur einen Schimmer, viele Lampen ein helles Fenster. |
+| **Geburtstage herausfinden** | Wann ein Nachbar Geburtstag hat, erfährt man jetzt erst beim Plaudern: Bekannte erzählen von ihrem eigenen, Freunde tratschen auch über andere. Was man weiß, steht in `/pfote bewohner` und im Rathaus, und am Tag davor und am Tag selbst kommt eine Erinnerung. |
 | **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
 | **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
 | **Weniger Befehle** | Name, Tor und Freunde gibt es nur noch bei Mira im Rathaus statt über `/pfote stadt name`, `freund` und `tor`. |
@@ -423,11 +427,14 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Abstand zum Gleis), der Dampfzug (Fahrplan, Modelle im Paket, Schienen und Bahnsteig), die Obstbäume
   (Wuchs, Früchte, Plätze der Obstwiese, Speichern), das Fällen (Kippen, Landen an Wänden und Hängen,
   welches Holz und Laub mitfällt, Laubfarben), die Beläge der Pflasterkelle und wo sie Wege legen darf,
-  das Geisterbild der Bauprojekte und der Abgleich der Dateien bei Updates (479 Tests). Wie die 15 Bauwerke, die
+  das Geisterbild der Bauprojekte, die Zimmer der Nachbarn (Einrichtung, freie Wege, Schlafplatz, Empfang),
+  das Fensterlicht, die Nachtklingel, wann Nachbarn von Geburtstagen erzählen und der Abgleich der
+  Dateien bei Updates (498 Tests). Wie die 15 Bauwerke, die
   82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
-  Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.
+  Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein. Bei den Häuschen der Nachbarn
+  ist es genauso; dafür leuchten die Fenster so hell, wie drinnen Licht brennt.
 - Hinsetzen, Tapezieren, Briefe schreiben, das Abstecken von Bauprojekten und das Aufstellen von
   Möbeln (die Vorschau sind dort farbige Funken) sind mit Bedrock-Spielern noch nicht ausprobiert.
   Bedrock kennt Bücher mit Feder auch; ob Geyser den Text sauber herüberreicht, ist noch nicht geprüft.
@@ -438,7 +445,7 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Möbel gehen nur in den Städten, nicht in der Lindengasse. Jedes Möbel braucht ein Item-Display und eine
   Klickfläche pro Block, deshalb stehen höchstens 400 in einer Stadt (`moebel.hoechstens`).
 - Die Freundschaft gilt pro Nachbar, nicht pro Stadt: Wohnt Brösel auch in einer befreundeten Stadt,
-  kennt Brösel dich dort schon. Für Erinnerungen gilt dasselbe. Ein beigebrachtes Lieblingswort gilt
+  kennt Brösel dich dort schon. Für Erinnerungen und bekannte Geburtstage gilt dasselbe. Ein beigebrachtes Lieblingswort gilt
   dagegen nur in der Stadt, in der man es beigebracht hat, und zieht bei einem Umzug mit.
 - Umzüge laufen nur, während die Gründer:in in der eigenen Stadt ist: Die Frage kommt beim nächsten
   Gespräch, der Auszug am Tag nach dem Ja beim nächsten Besuch. Eine Postkarte kommt nur, wenn der
