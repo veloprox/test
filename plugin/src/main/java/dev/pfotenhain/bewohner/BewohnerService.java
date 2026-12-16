@@ -419,6 +419,7 @@ public final class BewohnerService implements Runnable {
             if (l == null) return;
             l.figur(n.id()).ifPresent(f -> {
                 f.licht = null;
+                f.schild = null;
                 if (f.zustand == Zustand.DAHEIM) f.nachHause();
             });
         });
@@ -637,8 +638,69 @@ public final class BewohnerService implements Runnable {
         boolean wach = b.get().charakter().wach(stunde);
         Figur f = l == null ? null : l.figur(id).orElse(null);
         if (f == null) return wach ? Daheim.UNTERWEGS : Daheim.SCHLAEFT;
-        if (f.zustand != Zustand.DAHEIM || f.besuch != null) return Daheim.UNTERWEGS;
-        return wach && !f.liegt ? Daheim.WACH : Daheim.SCHLAEFT;
+        return f.jetzt();
+    }
+
+    /** Was passiert, wenn jemand am Häuschen eines Nachbarn klingelt. */
+    public enum Klingeln {
+        /** Daheim und wach: Gleich geht die Tür auf. */
+        AUF,
+        /** Schläft: Drinnen bleibt es still. */
+        STILL,
+        /** Schläft, aber es hat gleich noch mal geklingelt: Drinnen geht ein Licht an. */
+        WACHT_AUF,
+        /** Ist eben erst wieder eingeschlafen. */
+        SCHLAEFT_WIEDER,
+        /** Niemand daheim. */
+        UNTERWEGS
+    }
+
+    /** So lange (Ticks) brennt das Licht, wenn jemand nachts geweckt wird. */
+    private static final long KURZ_WACH = 300;
+
+    /**
+     * Jemand klingelt am Häuschen eines Nachbarn. Wer wach daheim ist, kommt zur Tür. Wer schläft, hört
+     * es erst beim zweiten Mal: Drinnen geht ein Licht an, und eine verschlafene Stimme antwortet durch
+     * die Tür. Danach bleibt es eine Weile still.
+     */
+    public Klingeln klingeln(Player p, Stadt s, String id) {
+        Daheim d = daheim(s, id);
+        if (d == Daheim.UNTERWEGS) return Klingeln.UNTERWEGS;
+        Leben l = leben.get(s.besitzer());
+        Figur f = l == null ? null : l.figur(id).orElse(null);
+        if (d == Daheim.WACH) {
+            if (f != null) f.empfangen(false);
+            return Klingeln.AUF;
+        }
+        if (f == null) return Klingeln.STILL;
+        Nachtklingel.Ergebnis nachts = f.nachtklingel.klingeln(tick);
+        if (nachts == Nachtklingel.Ergebnis.STILL) return Klingeln.STILL;
+        if (nachts == Nachtklingel.Ergebnis.SCHLAEFT_WIEDER) return Klingeln.SCHLAEFT_WIEDER;
+        f.kurzWachBis = tick + KURZ_WACH;
+        f.licht();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> durchDieTuer(p, f), 30L);
+        return Klingeln.WACHT_AUF;
+    }
+
+    /** Die verschlafene Antwort durch die Tür. Wer den Nachbarn noch nicht kennt, hört nur eine Stimme. */
+    private void durchDieTuer(Player p, Figur f) {
+        if (!p.isOnline() || dialogs.inDialog(p)) return;
+        Location tuer = staedte.nachbarTuer(f.leben.stadt, f.grundstueck);
+        if (!p.getWorld().equals(tuer.getWorld()) || p.getLocation().distanceSquared(tuer) > 8 * 8) return;
+        NpcDefinition npc = f.b.npc();
+        String id = f.b.dialog("klingel.nacht");
+        if (!prefs.flag(p, "getroffen." + npc.id()) || !dialogs.dialogs().containsKey(id)) {
+            p.sendActionBar(Component.text(T.t("„Wer ist da …?“, fragt eine verschlafene Stimme. Dann ist es wieder still."), SANFT));
+            return;
+        }
+        Spielstand.Beziehung bz = staende.get(p).beziehung(f.b.id());
+        dialogs.start(p, id, npc, null, vars(f, bz, zeit.moment(p).gameDay()));
+    }
+
+    /** Jemand kommt ins Zimmer eines Nachbarn: Wer wach daheim ist, kommt zur Tür und grüßt. */
+    public void besuchKommt(Stadt s, String id) {
+        Leben l = leben.get(s.besitzer());
+        if (l != null) l.figur(id).ifPresent(f -> f.empfangen(true));
     }
 
     /**
@@ -1234,6 +1296,12 @@ public final class BewohnerService implements Runnable {
         long nachTuer;
         /** Wann die Tür im Zimmer wieder zugeht (0: sie ist zu). */
         long zimmertuerZu;
+        /** Was gerade auf dem Türschild steht (null: noch nicht geschrieben). */
+        Daheim schild;
+        /** Nachts an der Tür: Erst ein zweites Klingeln weckt. */
+        final Nachtklingel nachtklingel = new Nachtklingel();
+        /** Nachts geweckt: Bis dann brennt das Licht. */
+        long kurzWachBis;
 
         Figur(Leben leben, Bewohner b, int grundstueck) {
             this.leben = leben;
@@ -1295,6 +1363,7 @@ public final class BewohnerService implements Runnable {
             }
             if (tick % 40 == 0 && !liegt && e instanceof LivingEntity le && le.getEquipment() != null) laterne(le);
             if (tick % 40 == 20) licht();
+            if (tick % 40 == 30) schildPruefen();
             if (besuch != null && besuch.phase == Besuch.Phase.HINWEG && zustand != Zustand.GEHT) {
                 // nach der Einladung: erst aus dem Zimmer, dann los zum Haus (klappt der Weg nicht, nach ein
                 // paar Versuchen direkt hinein)
@@ -1316,9 +1385,38 @@ public final class BewohnerService implements Runnable {
             }
         }
 
+        /** Daheim und wach, im Bett (oder auf dem Weg dorthin) oder unterwegs? */
+        Daheim jetzt() {
+            if (zustand != Zustand.DAHEIM || besuch != null) return Daheim.UNTERWEGS;
+            return b.charakter().wach(leben.moment().hour()) && !liegt ? Daheim.WACH : Daheim.SCHLAEFT;
+        }
+
+        /** Das Türschild sagt, ob der Nachbar daheim ist, schläft oder unterwegs ist. */
+        private void schildPruefen() {
+            if (!hatZimmer()) return;
+            Daheim d = jetzt();
+            if (d == schild) return;
+            String text = switch (d) {
+                case WACH -> T.t("ist daheim");
+                case SCHLAEFT -> T.t("schläft gerade");
+                case UNTERWEGS -> T.t("ist unterwegs");
+            };
+            if (staedte.nachbarSchild(leben.stadt, grundstueck, b.name(), text)) schild = d;
+        }
+
+        /** Besuch kommt: Wer wach im Zimmer ist, geht zur Tür (und grüßt, sobald der Besuch drin ist). */
+        void empfangen(boolean gruss) {
+            if (zustand != Zustand.DAHEIM || liegt || redet != null || !hatZimmer()) return;
+            if (innenGang != null && innenZiel == Innenziel.BETT) return; // auf dem Weg ins Bett
+            bis = Math.max(bis, tick + 600);
+            innenLos(Nachbarzimmer.EMPFANG, Innenziel.STEHEN);
+            Entity e = entity();
+            if (gruss && e != null) denken(e, zufall.nextBoolean() ? T.t("Oh, Besuch!") : T.t("Schön, dass du da bist!"));
+        }
+
         /** Die Lampen im Zimmer sind aus, solange der Nachbar schläft (oder schlafen geht). */
         private void licht() {
-            boolean an = !liegt && (zustand != Zustand.DAHEIM || b.charakter().wach(leben.moment().hour()));
+            boolean an = !liegt && (zustand != Zustand.DAHEIM || b.charakter().wach(leben.moment().hour())) || tick < kurzWachBis;
             if (licht != null && licht == an) return;
             if (zimmermoebel.licht(leben.stadt, b, an)) licht = an;
         }

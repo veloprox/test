@@ -11,6 +11,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.Tag;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,8 +32,9 @@ import java.util.UUID;
 
 /**
  * Die Häuschen der Nachbarn von außen und innen: Durch die Haustür kommt man ins Zimmer darunter,
- * wenn der Nachbar daheim und wach ist. Schläft er oder ist er unterwegs, klopft man vergeblich;
- * daneben hängt eine Klingel. Die Tür im Zimmer führt wieder hinaus.
+ * wenn der Nachbar daheim und wach ist. Schläft er oder ist er unterwegs, klopft man vergeblich.
+ * Daneben hängt eine Klingel: Wer wach ist, kommt zur Tür; wer schläft, wacht erst beim zweiten
+ * Klingeln kurz auf. Die Tür im Zimmer führt wieder hinaus.
  */
 public final class Nachbarhaus implements Listener {
 
@@ -133,6 +135,7 @@ public final class Nachbarhaus implements Listener {
             p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 14, 0, false, false, false));
             p.playSound(p.getLocation(), Sound.BLOCK_WOODEN_DOOR_CLOSE, 0.6f, 1f);
             p.sendActionBar(Component.text(T.t("Zu Besuch bei {0}", bewohner.name(id)), SANFT));
+            bewohner.besuchKommt(s, id);
         });
     }
 
@@ -157,23 +160,39 @@ public final class Nachbarhaus implements Listener {
                 : T.t("Niemand macht auf. {0} ist wohl unterwegs.", bewohner.name(id)), SANFT));
     }
 
-    /** Ding-dong: Wer daheim und wach ist, macht auf. */
+    /**
+     * Ding-dong (draußen und drinnen zu hören): Wer daheim und wach ist, macht auf. Wer schläft, hört
+     * es erst, wenn gleich noch mal geklingelt wird.
+     */
     private void klingeln(Block b, Player p, Stadt s, Stadt.Nachbar n) {
         Location l = b.getLocation().add(0.5, 0.5, 0.5);
-        p.getWorld().playSound(l, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.BLOCKS, 0.8f, 1.26f);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> p.getWorld().playSound(l, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.BLOCKS, 0.8f, 1f), 6L);
+        dingDong(l);
+        if (n.hatZimmer()) dingDong(staedte.nachbarEingang(s, n.grundstueck()).add(0, 1, 0));
         p.getWorld().spawnParticle(Particle.NOTE, l.clone().add(0, 0.6, 0), 1, 0.1, 0.1, 0.1, 0.4);
-        BewohnerService.Daheim d = n.hatZimmer() ? bewohner.daheim(s, n.id()) : BewohnerService.Daheim.UNTERWEGS;
-        if (d != BewohnerService.Daheim.WACH) {
-            p.sendActionBar(Component.text(d == BewohnerService.Daheim.SCHLAEFT
-                    ? T.t("Drinnen bleibt es still. {0} schläft schon.", bewohner.name(n.id()))
-                    : T.t("Niemand macht auf. {0} ist wohl unterwegs.", bewohner.name(n.id())), SANFT));
-            return;
-        }
-        p.sendActionBar(Component.text(T.t("„Komm rein!“ ruft {0}.", bewohner.name(n.id())), SANFT));
+        BewohnerService.Klingeln k = n.hatZimmer() ? bewohner.klingeln(p, s, n.id()) : BewohnerService.Klingeln.UNTERWEGS;
+        String name = bewohner.name(n.id());
+        String text = switch (k) {
+            case AUF -> T.t("„Komm rein!“ ruft {0}.", name);
+            case STILL -> T.t("Drinnen bleibt es still. {0} schläft schon.", name);
+            case WACHT_AUF -> T.t("Drinnen geht ein Licht an …");
+            case SCHLAEFT_WIEDER -> T.t("Drinnen ist es wieder still. Lass {0} lieber schlafen.", name);
+            case UNTERWEGS -> T.t("Niemand macht auf. {0} ist wohl unterwegs.", name);
+        };
+        p.sendActionBar(Component.text(text, SANFT));
+        if (k != BewohnerService.Klingeln.AUF) return;
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (p.isOnline() && p.getLocation().distanceSquared(l) < 6 * 6) herein(p, s, n.grundstueck(), n.id());
+            if (p.isOnline() && p.getWorld().equals(l.getWorld()) && p.getLocation().distanceSquared(l) < 6 * 6) {
+                herein(p, s, n.grundstueck(), n.id());
+            }
         }, 20L);
+    }
+
+    /** Zwei Töne, wie bei einer Türglocke. */
+    private void dingDong(Location l) {
+        World w = l.getWorld();
+        if (w == null) return;
+        w.playSound(l, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.BLOCKS, 0.8f, 1.26f);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> w.playSound(l, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.BLOCKS, 0.8f, 1f), 6L);
     }
 
     /** Wer im Zimmer eines Nachbarn aufwacht, der dort nicht mehr wohnt, steht vor dem Häuschen. */

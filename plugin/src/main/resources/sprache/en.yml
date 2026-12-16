@@ -271,6 +271,12 @@
 "{0}.moebel: {1}": "{0}.moebel: {1}"
 # ---- bewohner/BewohnerService.java
 "Hach, gut geschlafen!": "Ahh, slept like a log!"
+"ist daheim": "is home"
+"schläft gerade": "is asleep"
+"ist unterwegs": "is out and about"
+"„Wer ist da …?“, fragt eine verschlafene Stimme. Dann ist es wieder still.": "\"Who's there …?\" asks a sleepy voice. Then it's quiet again."
+"Oh, Besuch!": "Oh, a visitor!"
+"Schön, dass du da bist!": "So glad you came by!"
 "bewohner.yml: charaktere.{0}.hobby ist kein gültiger Block: {1}": "bewohner.yml: charaktere.{0}.hobby is not a valid block: {1}"
 "{0} zieht nach {1}.": "{0} is moving to {1}."
 "{0} gleich mit eingezogen.": "{0} moved in too."
@@ -418,6 +424,8 @@
 "Niemand macht auf. {0} ist wohl unterwegs.": "Nobody answers. {0} must be out and about."
 "Drinnen bleibt es still. {0} schläft schon.": "It stays quiet inside. {0} is already asleep."
 "„Komm rein!“ ruft {0}.": "\"Come on in!\" {0} calls."
+"Drinnen geht ein Licht an …": "A light comes on inside …"
+"Drinnen ist es wieder still. Lass {0} lieber schlafen.": "It's quiet inside again. Better let {0} sleep."
 "Das Bett von {0} ist ordentlich gemacht.": "{0}'s bed is neatly made."
 
 # ---- bewohner/Wunsch.java

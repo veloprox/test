@@ -446,8 +446,14 @@ Neben dem Kopfende des Betts steht das Lieblingsmöbel.
 - **Hinein:** Ein Rechtsklick auf die Haustür bringt dich ins Zimmer, wenn jemand daheim und wach ist.
   Wird drinnen schon geschlafen oder ist niemand da, klopfst du vergeblich. Die Tür im Zimmer führt
   wieder hinaus vors Häuschen.
+- **Türschild:** Neben der Tür steht, wer hier wohnt und ob er gerade daheim ist, schläft oder
+  unterwegs ist.
 - **Klingeln:** Neben der Tür hängt eine Klingel. Ist jemand daheim und wach, heißt es „Komm rein!“,
-  und kurz darauf stehst du drinnen. Klingeln darf jeder, auch Gäste aus anderen Städten.
+  kurz darauf stehst du drinnen, und der Nachbar kommt dir zur Begrüßung entgegen. Wird schon
+  geschlafen, bleibt es still. Wer gleich noch mal klingelt, sieht drinnen ein Licht angehen und
+  bekommt eine verschlafene Antwort durch die Tür (bei Fremden nur ein „Wer ist da …?“). Danach
+  bleibt es ein paar Minuten still, egal wie oft es klingelt. Klingeln darf jeder, auch Gäste aus
+  anderen Städten; drinnen hört man die Klingel auch.
 - **Daheim:** Drinnen geht man ein paar Schritte hin und her und schaut nach, wer zu Besuch ist. Zur
   Schlafenszeit geht es ins Bett, und dort wird wirklich geschlafen („Zzz …“), bei ausgeschalteten
   Lampen. Ein Klick aufs Bett, und es wird im Traum gemurmelt. Zur Wachzeit wird aufgestanden.

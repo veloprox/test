@@ -239,6 +239,11 @@ bewohner.vertraeumt.schlaf.3:
   seiten:
     - "Zzz … der Mond hat mir zugewinkt … zzz … ich winke zurück … zzz …"
 
+# Nachts zweimal geklingelt: Antwort durch die Tür (seit 1.1)
+bewohner.vertraeumt.klingel.nacht:
+  seiten:
+    - "Ein Glöckchen … mitten in der Nacht … War das eine Sternschnuppe? … Ach, du bist's, {spieler}. Ich träum gerade so schön … Bis morgen …"
+
 # ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
 
 bewohner.vertraeumt.erinnerung.geschenk:

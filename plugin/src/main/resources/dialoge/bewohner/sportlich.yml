@@ -235,6 +235,11 @@ bewohner.sportlich.schlaf.2:
   seiten:
     - "Hmm … wer da? {spieler}? Psst, ich lade gerade meine Muskeln auf. Morgen früh wieder, ja? Zzz …"
 
+# Nachts zweimal geklingelt: Antwort durch die Tür (seit 1.1)
+bewohner.sportlich.klingel.nacht:
+  seiten:
+    - "Hm? Schon Zeit fürs Training? … Ach nee, es ist ja noch dunkel. {spieler}, Schlafen ist auch Training! Bis morgen früh, ja? Zzz …"
+
 # ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
 
 bewohner.sportlich.erinnerung.geschenk:

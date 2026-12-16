@@ -234,6 +234,11 @@ bewohner.schick.schlaf.2:
   seiten:
     - "Excuse me? At this hour? Without an appointment? Come back tomorrow, {spieler}. Zzz …"
 
+# Rang the bell twice at night: an answer through the door (since 1.1)
+bewohner.schick.klingel.nacht:
+  seiten:
+    - "No visitors at this hour, {spieler}. I'm wearing a sleep mask! Tomorrow, gladly, with proper hair and tea. Bonne nuit!"
+
 # ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
 
 bewohner.schick.erinnerung.geschenk:

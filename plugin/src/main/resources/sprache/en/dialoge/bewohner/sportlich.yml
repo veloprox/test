@@ -235,6 +235,11 @@ bewohner.sportlich.schlaf.2:
   seiten:
     - "Hmm … who's there? {spieler}? Psst, I'm recharging my muscles. Tomorrow morning, okay? Zzz …"
 
+# Rang the bell twice at night: an answer through the door (since 1.1)
+bewohner.sportlich.klingel.nacht:
+  seiten:
+    - "Hm? Time for training already? … Oh, no, it's still dark. {spieler}, sleeping is training too! See you early tomorrow, okay? Zzz …"
+
 # ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
 
 bewohner.sportlich.erinnerung.geschenk:

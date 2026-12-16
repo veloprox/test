@@ -234,6 +234,11 @@ bewohner.fuersorglich.schlaf.2:
   seiten:
     - "Oh, {spieler}? So spät noch? Geh lieber schlafen, Liebes. Morgen ist auch noch ein Tag. Zzz …"
 
+# Nachts zweimal geklingelt: Antwort durch die Tür (seit 1.1)
+bewohner.fuersorglich.klingel.nacht:
+  seiten:
+    - "Wer klingelt denn da …? Ach, {spieler}! Ist etwas passiert? … Nein? Dann ab ins Bett mit dir, und zieh dir was Warmes an. Gute Nacht, {spruch}."
+
 # ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
 
 bewohner.fuersorglich.erinnerung.geschenk:

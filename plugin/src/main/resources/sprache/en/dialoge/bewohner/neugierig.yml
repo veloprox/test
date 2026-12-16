@@ -239,6 +239,11 @@ bewohner.neugierig.schlaf.3:
   seiten:
     - "Zzz … see page fourteen … zzz … footnote three … zzz …"
 
+# Rang the bell twice at night: an answer through the door (since 1.1)
+bewohner.neugierig.klingel.nacht:
+  seiten:
+    - "Hm? A ring at this hour? How exciting … Who … oh, {spieler}! Tell me tomorrow, okay? I'm too sleepy to be amazed. Zzz …"
+
 # ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
 
 bewohner.neugierig.erinnerung.geschenk:

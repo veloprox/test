@@ -234,6 +234,11 @@ bewohner.froehlich.schlaf.2:
   seiten:
     - "Hmm? Ist schon Morgen? Nein? Dann … zzz … gute Nacht, {spieler} … zzz …"
 
+# Nachts zweimal geklingelt: Antwort durch die Tür (seit 1.1)
+bewohner.froehlich.klingel.nacht:
+  seiten:
+    - "Ding-dong? Ding-dong! … Oh, {spieler}! Ich hab geträumt, ich wär eine Türklingel … Morgen klingeln wir zusammen, ja? Gute Nacht, {spruch}! Zzz …"
+
 # ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
 
 bewohner.froehlich.erinnerung.geschenk:

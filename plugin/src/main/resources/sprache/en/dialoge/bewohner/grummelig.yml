@@ -235,6 +235,11 @@ bewohner.grummelig.schlaf.2:
   seiten:
     - "I'm sleeping. Can't you see? Tomorrow, {spieler}. TOMORROW. Zzz …"
 
+# Rang the bell twice at night: an answer through the door (since 1.1)
+bewohner.grummelig.klingel.nacht:
+  seiten:
+    - "WHO is ringing in the middle of the night? … {spieler}. Of course. People are sleeping here! The sign on the door isn't there for fun. Good night!"
+
 # ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
 
 bewohner.grummelig.erinnerung.geschenk:

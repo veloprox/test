@@ -239,6 +239,11 @@ bewohner.neugierig.schlaf.3:
   seiten:
     - "Zzz … siehe Seite vierzehn … zzz … Fußnote drei … zzz …"
 
+# Nachts zweimal geklingelt: Antwort durch die Tür (seit 1.1)
+bewohner.neugierig.klingel.nacht:
+  seiten:
+    - "Hm? Ein Klingeln um diese Uhrzeit? Wie spannend … Wer … ach, {spieler}! Erzähl's mir morgen, ja? Ich bin zu müde zum Staunen. Zzz …"
+
 # ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
 
 bewohner.neugierig.erinnerung.geschenk:

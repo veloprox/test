@@ -255,6 +255,11 @@ bewohner.gemuetlich.schlaf.3:
   seiten:
     - "Hmm? {spieler}? Es ist doch mitten in der Nacht … Komm morgen wieder … zzz …"
 
+# Nachts zweimal geklingelt: Antwort durch die Tür (seit 1.1)
+bewohner.gemuetlich.klingel.nacht:
+  seiten:
+    - "Mmmh … die Tür … die schläft schon. Und ich auch. Komm morgen wieder, {spieler}, dann gibt's Kuchen. Zzz …"
+
 # ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
 
 bewohner.gemuetlich.erinnerung.geschenk:

@@ -234,6 +234,11 @@ bewohner.fuersorglich.schlaf.2:
   seiten:
     - "Oh, {spieler}? Still up this late? You'd better go to sleep, dear. Tomorrow is another day. Zzz …"
 
+# Rang the bell twice at night: an answer through the door (since 1.1)
+bewohner.fuersorglich.klingel.nacht:
+  seiten:
+    - "Who's ringing at this hour …? Oh, {spieler}! Did something happen? … No? Then off to bed with you, and put on something warm. Good night, {spruch}."
+
 # ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
 
 bewohner.fuersorglich.erinnerung.geschenk:

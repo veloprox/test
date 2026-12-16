@@ -255,6 +255,11 @@ bewohner.gemuetlich.schlaf.3:
   seiten:
     - "Hmm? {spieler}? It's the middle of the night … Come back tomorrow … zzz …"
 
+# Rang the bell twice at night: an answer through the door (since 1.1)
+bewohner.gemuetlich.klingel.nacht:
+  seiten:
+    - "Mmmh … the door … it's already asleep. And so am I. Come back tomorrow, {spieler}, there'll be cake. Zzz …"
+
 # ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
 
 bewohner.gemuetlich.erinnerung.geschenk:

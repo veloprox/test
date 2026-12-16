@@ -246,6 +246,7 @@ Brösel, Bommel, Tümpel, Mümmel und Wonne. Sie haben **keinen** `sprecher`: Da
 | `fragen`, `fragen.noch` | Auswahl: plaudern, Geschenk, Wunsch, tschüss |
 | `tschuess` | Zum Abschied |
 | `schlaf` (optional `schlaf.2`, `schlaf.3`) | Wer nachts zu Hause angesprochen wird |
+| `klingel.nacht` | Nachts zweimal geklingelt: die verschlafene Antwort durch die Tür (nur wer sich schon kennt) |
 | `freunde` | Neue Freundschaftsstufe erreicht (mit `aktion: bewohner:dankeschoen`) |
 | `geschenk.toll`, `.gut`, `.naja`, `.baeh`, `.keins`, `.schon` | Antworten auf Geschenke |
 | `wunsch`, `wunsch.ja`, `wunsch.vielleicht`, `wunsch.offen`, `wunsch.keiner`, `wunsch.erledigt` | Rund um Wünsche |

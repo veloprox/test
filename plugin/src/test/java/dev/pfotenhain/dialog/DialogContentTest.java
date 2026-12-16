@@ -72,7 +72,7 @@ class DialogContentTest {
     private static final Set<String> RATHAUS = Set.of("pruefen", "menue", "mappe", "nachbarn");
     /** Gespräche, die jeder Charakter braucht, weil das Plugin sie startet oder dorthin weiterleitet. */
     private static final List<String> BEWOHNER_PFLICHT = List.of("kennenlernen", "gruss", "fragen", "fragen.noch",
-            "tschuess", "schlaf", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
+            "tschuess", "schlaf", "klingel.nacht", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
             "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig", "geschenk.keins", "geschenk.schon",
             "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh", "geburtstag", "gruss.geburtstag",
             "gruss.fest.laternenfest", "gruss.fest.geschenketag", "gruss.fest.neujahr", "erinnerung.geschenk",
@@ -81,7 +81,7 @@ class DialogContentTest {
             "besuch.urteil.toll", "besuch.urteil.gut", "besuch.urteil.wenig");
     /** Startet das Plugin direkt, ohne dass ein anderer Dialog dorthin führt. */
     private static final List<String> BEWOHNER_CODE = List.of("kennenlernen", "freunde", "schlaf", "schlaf.2",
-            "schlaf.3", "wunsch", "wunsch.offen", "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig",
+            "schlaf.3", "klingel.nacht", "wunsch", "wunsch.offen", "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig",
             "geschenk.keins", "geschenk.schon", "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh",
             "geburtstag", "erinnerung.geschenk", "erinnerung.wunsch", "spruch.frage", "spruch.neu", "umzug.frage",
             "umzug.bleiben", "umzug.gehen", "umzug.spaeter", "umzug.packen", "besuch.ja", "besuch.nein", "besuch.spaeter",

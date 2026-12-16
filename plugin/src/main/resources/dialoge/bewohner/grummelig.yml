@@ -235,6 +235,11 @@ bewohner.grummelig.schlaf.2:
   seiten:
     - "Ich schlafe. Sieht man doch. Morgen, {spieler}. MORGEN. Zzz …"
 
+# Nachts zweimal geklingelt: Antwort durch die Tür (seit 1.1)
+bewohner.grummelig.klingel.nacht:
+  seiten:
+    - "WER klingelt da mitten in der Nacht? … {spieler}. Natürlich. Hier wird geschlafen! Das Schild an der Tür hängt da nicht zum Spaß. Gute Nacht!"
+
 # ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
 
 bewohner.grummelig.erinnerung.geschenk:

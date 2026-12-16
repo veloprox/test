@@ -59,12 +59,14 @@ public final class Nachbarzimmer {
     public static final int LIEBLINGSDREHUNG = 0;
     /** Hier steht der Nachbar, wenn er wach zu Hause ist. */
     public static final Pos STEHPLATZ = new Pos(0, 1, 0);
+    /** Hier empfängt der Nachbar Besuch: zwei Schritte vor der Tür, Blick zur Tür. */
+    public static final Pos EMPFANG = new Pos(0, 1, 1);
     /** Das Licht unter der Decke: hell, solange jemand wach ist, nachts nur ein Schimmer. */
     public static final Pos LICHT = new Pos(0, HOEHE, 0);
     /** Die Fenster (jeweils der untere von zwei Blöcken): Nord-, West- und Ostwand. */
     public static final List<Pos> FENSTER = List.of(new Pos(0, 2, -HALB - 1), new Pos(-HALB - 1, 2, 0), new Pos(HALB + 1, 2, 0));
-    /** Felder, die zum Gehen frei bleiben müssen (Eingang, Stehplatz, Bettkante). */
-    public static final List<Pos> FREI = List.of(EINGANG, STEHPLATZ, BETTKANTE);
+    /** Felder, die zum Gehen frei bleiben müssen (Eingang, Empfang, Stehplatz, Bettkante). */
+    public static final List<Pos> FREI = List.of(EINGANG, EMPFANG, STEHPLATZ, BETTKANTE);
 
     /** Lichtstärke unter der Decke, solange der Nachbar wach zu Hause ist. */
     public static final int LICHT_WACH = 12;

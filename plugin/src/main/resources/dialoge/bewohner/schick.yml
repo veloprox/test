@@ -234,6 +234,11 @@ bewohner.schick.schlaf.2:
   seiten:
     - "Wie bitte? Um diese Zeit? Ohne Termin? Komm morgen wieder, {spieler}. Zzz …"
 
+# Nachts zweimal geklingelt: Antwort durch die Tür (seit 1.1)
+bewohner.schick.klingel.nacht:
+  seiten:
+    - "Um diese Uhrzeit wird nicht mehr empfangen, {spieler}. Ich trage eine Schlafmaske! Morgen gern, mit Frisur und Tee. Bonne nuit!"
+
 # ---- Erinnerungen, Lieblingswort, Umzug (seit 0.8) ---------------------------------------------
 
 bewohner.schick.erinnerung.geschenk:

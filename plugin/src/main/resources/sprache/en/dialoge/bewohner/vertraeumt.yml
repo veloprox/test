@@ -239,6 +239,11 @@ bewohner.vertraeumt.schlaf.3:
   seiten:
     - "Zzz … the moon waved at me … zzz … I'm waving back … zzz …"
 
+# Rang the bell twice at night: an answer through the door (since 1.1)
+bewohner.vertraeumt.klingel.nacht:
+  seiten:
+    - "A little bell … in the middle of the night … Was that a shooting star? … Oh, it's you, {spieler}. I'm having such a lovely dream … See you tomorrow …"
+
 # ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
 
 bewohner.vertraeumt.erinnerung.geschenk:

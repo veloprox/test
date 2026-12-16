@@ -23,7 +23,7 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
                         Wünsche, Freundschaft, Erinnerungen, Lieblingswörter und Umzüge
                         (Nachbarschaft), Zimmer samt Lieblingsmöbel (Zimmerstueck),
-                        Tür und Klingel am Häuschen (Nachbarhaus)
+                        Tür und Klingel am Häuschen (Nachbarhaus, nachts: Nachtklingel)
     haus/               eigenes Haus: Hausstufen, Fassaden, Raumplan der Innenräume, Ausbau,
                         Tapezieren, Pennys Bank (Konto, Zinsen, Kredit), Sitzen, Haus-Bewertung
                         (reine Rechnung), Rundgang und Wege der Gäste durch die Zimmer
@@ -181,6 +181,8 @@ der Golden-Test fehl.
   Wochen lang zur Sprache.
 - **Geschmack**: Einordnung von Gegenständen, jeder Name in den Listen ist ein echtes Material,
   Reaktionen je nach Vorlieben und Wert
+- **Nachtklingel**: Wer schläft, wacht erst beim zweiten Klingeln kurz nacheinander auf, danach bleibt
+  es eine Weile still, und wer zu lange wartet, fängt von vorn an.
 - **Freundschaft, Wünsche, Spaziergänge**: Stufen und Herzen, Belohnungen, Wunsch-Gewichte,
   Gehen um Ecken und Blickrichtung
 - **Stadt**: Namensvorschläge, gültige Namen, Freunde und Stadttor, Grabstellen pro Tag, freie
@@ -246,7 +248,8 @@ der Golden-Test fehl.
   Platz neben dem Bett (ein Block Grundfläche, höchstens zwei hoch, Kleines auf einem Sockel mit
   Ablage), und was nicht passt, wird erkannt. Jedes der 40 Zimmer lässt sich ganz einrichten (in der
   Reihenfolge aus `bewohner.yml`, nach denselben Regeln wie beim Aufstellen), jeder Charakter hat
-  eine Lampe, vor den Fenstern steht nichts, und von der Tür kommt man zur Mitte und ans Bett.
+  eine Lampe, vor den Fenstern steht nichts, und von der Tür kommt man zum Empfangsplatz, zur Mitte
+  und ans Bett.
   Begehbar sind im Zimmer genau die Felder, auf denen laut Plan weder Bett noch Hobby-Block steht.
   Wer schläft, liegt mit den Füßen an der Bettkante und dem Kopf auf dem Kissen, in Blickrichtung
   des Betts und auf Matratzenhöhe.

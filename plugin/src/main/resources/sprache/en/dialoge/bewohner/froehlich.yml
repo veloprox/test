@@ -234,6 +234,11 @@ bewohner.froehlich.schlaf.2:
   seiten:
     - "Hmm? Is it morning already? No? Then … zzz … good night, {spieler} … zzz …"
 
+# Rang the bell twice at night: an answer through the door (since 1.1)
+bewohner.froehlich.klingel.nacht:
+  seiten:
+    - "Ding-dong? Ding-dong! … Oh, {spieler}! I dreamt I was a doorbell … Tomorrow we'll ring together, okay? Good night, {spruch}! Zzz …"
+
 # ---- Memories, catchphrase, moving (since 0.8) -------------------------------------------------
 
 bewohner.froehlich.erinnerung.geschenk:

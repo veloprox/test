@@ -533,6 +533,7 @@ public final class StadtService implements Listener, Runnable {
     private static final int[] HAUS_TUER = Bauplan.bewohnerHaus().finde('D').getFirst();
     private static final int[] HAUS_KLINGEL = Bauplan.bewohnerHaus().finde('K').getFirst();
     private static final List<int[]> HAUS_NISCHEN = Bauplan.bewohnerHaus().finde('N');
+    private static final List<int[]> HAUS_SCHILD = Bauplan.bewohnerHaus().finde('Y');
 
     /** Eine Tür (oder Klingel) an einem Nachbarhaus: welche Stadt, welches Grundstück und was genau. */
     public record Nachbartuer(Stadt stadt, int grundstueck, Art art) {
@@ -644,12 +645,35 @@ public final class StadtService implements Listener, Runnable {
         haus.bauen(welt, m[0] - 3, y0, m[1] - 3, werte);
         Bauplan.nachbarZimmer().bauen(welt, m[0] + Nachbarzimmer.ecke(), Nachbarzimmer.Y, m[1] + Nachbarzimmer.ecke(), werte);
         nachbarLicht(s, grundstueck, Nachbarzimmer.LICHT_WACH, 0);
-        for (int[] pos : haus.finde('Y')) {
-            Block b = welt.getBlockAt(m[0] - 3 + pos[0], y0 + pos[1], m[1] - 3 + pos[2]);
+        nachbarSchild(s, grundstueck, name, "");
+    }
+
+    /**
+     * Das Schild am Häuschen eines Nachbarn: Name, „wohnt hier“ und darunter, ob er daheim ist, schläft
+     * oder unterwegs ist (leer: nichts davon). Nur in geladenen Chunks.
+     *
+     * @return ob es geklappt hat (false: Chunk nicht geladen, später noch mal)
+     */
+    public boolean nachbarSchild(Stadt s, int grundstueck, String name, String status) {
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
+        int[] m = grundstueckMitte(s, grundstueck);
+        int y0 = l.hoehe(g.x(), g.z());
+        boolean fertig = true;
+        for (int[] pos : HAUS_SCHILD) {
+            int x = m[0] - 3 + pos[0];
+            int z = m[1] - 3 + pos[2];
+            if (!welt.isChunkLoaded(x >> 4, z >> 4)) {
+                fertig = false;
+                continue;
+            }
+            Block b = welt.getBlockAt(x, y0 + pos[1], z);
             if (!(b.getState() instanceof Sign sign)) continue;
             Schild.schreiben(sign, Component.empty(), Component.text(name, Schild.TITEL),
-                    Component.text(T.t("wohnt hier"), Schild.LEISE), Component.empty());
+                    Component.text(T.t("wohnt hier"), Schild.LEISE),
+                    status.isEmpty() ? Component.empty() : Component.text(status, Schild.TEXT));
         }
+        return fertig;
     }
 
     /**
