@@ -11,6 +11,7 @@ import dev.pfotenhain.befehl.PfoteCommand;
 import dev.pfotenhain.bewohner.Bewohner;
 import dev.pfotenhain.bewohner.BewohnerKatalog;
 import dev.pfotenhain.bewohner.BewohnerService;
+import dev.pfotenhain.bewohner.Nachbarhaus;
 import dev.pfotenhain.dialog.Dialog;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.dialog.DialogListener;
@@ -70,6 +71,7 @@ import dev.pfotenhain.schatz.SchatzService;
 import dev.pfotenhain.spieler.PlayerPrefs;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Gemuetlich;
+import dev.pfotenhain.stadt.Nachbarzimmer;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.tagebuch.TagebuchService;
 import dev.pfotenhain.web.Webserver;
@@ -342,11 +344,12 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         // Nachbarn
         bewohner = new BewohnerService(this, staedte, dialogs, time, staende, geldbeutel, items, prefs, sounds,
                 ladeBewohner(), this::geben, sued);
+        Nachbarhaus nachbarhaus = new Nachbarhaus(this, staedte, bewohner);
 
         // Zuhause: Innenräume, Ausbau bei Bruno, Bank bei Penny
         haus = new HausService(this, staedte, staende, geldbeutel, dialogs, this::spieltag);
         bank = new BankService(this, staende, geldbeutel, items, dialogs, () -> YearMonth.from(time.clock().now()));
-        ambience.drinnen(haus::drinnen, p -> moebel != null && moebel.feuerNah(p, 12));
+        ambience.drinnen(this::drinnen, p -> moebel != null && moebel.feuerNah(p, 12));
 
         // Post: Briefkasten vor dem Haus, Otto in der Lindengasse, Briefe von Figuren und Nachbarn
         post = new PostService(this, staende, staedte, bewohner.katalog(), geldbeutel, dialogs, items, time.clock()::now,
@@ -355,7 +358,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
         // Feste und Geburtstage
         feste = new FestService(this, ladeFeste(), time, post, staende, prefs, npcs, geldbeutel, pfotenhainWelt,
-                haus::drinnen, dialogs::inDialog);
+                this::drinnen, dialogs::inDialog);
         dialogs.setAnlassProvider(feste::anlaesse);
         bewohner.laternen(feste::laternen);
 
@@ -420,17 +423,16 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         // Möbel und Bauprojekte kommen sich nicht in die Quere
         moebel.baustelle(projekte::baustelleOderBauwerk);
         projekte.moebelImWeg(moebel::geschuetzt);
-        // Lieblingsmöbel in den Häuschen der Nachbarn, Abschiedsbriefe und Postkarten beim Umzug
+        // Die Zimmer der Nachbarn (Einrichtung samt Lieblingsmöbel), Abschiedsbriefe und Postkarten beim Umzug
         moebel.nachbarNamen(id -> bewohner.katalog().bewohner(id).map(Bewohner::name).orElse(id));
-        bewohner.lieblingsmoebel(new BewohnerService.Lieblingsmoebel() {
+        bewohner.zimmermoebel(new BewohnerService.Zimmermoebel() {
             @Override
-            public void aufstellen(Stadt s, int grundstueck, Bewohner b) {
-                if (b.moebel() == null) { // keins (mehr) in bewohner.yml: was noch von früher dasteht, kommt weg
-                    if (!s.einrichtung().vonNachbar(b.id()).isEmpty()) moebel.nachbarMoebelAbbauen(s, b.id());
-                    return;
-                }
-                moebel.nachbarMoebelAufstellen(s, staedte.nachbarMoebelPlatz(s, grundstueck), StadtService.NACHBAR_MOEBEL_DREHUNG,
-                        b.id(), b.moebel(), b.sockel());
+            public boolean aufstellen(Stadt s, int grundstueck, Bewohner b) {
+                int[] m = staedte.grundstueckMitte(s, grundstueck);
+                return moebel.nachbarEinrichten(s, b.id(), b.einrichtung().stream()
+                        .map(st -> new MoebelService.NachbarStueck(st.moebel(), m[0] + st.x(), Nachbarzimmer.Y + st.y(),
+                                m[1] + st.z(), st.drehung()))
+                        .toList());
             }
 
             @Override
@@ -527,9 +529,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 muster, config.zone());
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
-                berichte, moebel, obst, faellen, kelle,
+                berichte, moebel, obst, faellen, kelle, nachbarhaus,
                 new StadtSchutz(staedte, gesetzt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
-                        b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b), gruendungsbaum::istBaum),
+                        b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b) || nachbarhaus.istKlingel(b),
+                        gruendungsbaum::istBaum),
                 gasse, schatz, cafe, insel, tagebuch, ersteSchritte, wettbewerbe, new MusterRahmen(this), melden,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
@@ -577,6 +580,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             tasks.add(Bukkit.getScheduler().runTaskTimer(this, sitze, 20L, 20L));
         }
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staende, 2400L, 2400L));
+    }
+
+    /** Drinnen: im eigenen Haus oder im Zimmer eines Nachbarn (fürs Ambiente und die Feste). */
+    private boolean drinnen(Player p) {
+        return haus.drinnen(p) || staedte.nachbarzimmerBei(p.getLocation()).isPresent();
     }
 
     private void registrieren(Listener... neue) {

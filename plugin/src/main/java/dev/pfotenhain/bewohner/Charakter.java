@@ -17,11 +17,12 @@ import java.util.Set;
  * @param zeichen     kleines Zeichen über dem Kopf, wenn ein Gedanke erscheint (siehe {@link #ZEICHEN})
  * @param einrichtung Lieblingssets aus moebel.yml: Stehen davon drei Stücke in einem Zimmer, gibt es beim
  *                    Hausbesuch eine Pfote mehr
+ * @param zimmer      so ist das eigene Zimmer eingerichtet (dazu kommt das Lieblingsmöbel jedes Nachbarn)
  */
 public record Charakter(String id, String name, int wachVon, int wachBis, Map<String, Integer> orte,
                         Set<Geschmack.Art> mag, Set<Geschmack.Art> magNicht, Map<String, Integer> wuensche,
                         String hobby, List<String> dankeschoen, List<String> gedanken, double gehen,
-                        boolean regenScheu, String zeichen, List<String> einrichtung) {
+                        boolean regenScheu, String zeichen, List<String> einrichtung, List<Zimmerstueck> zimmer) {
 
     public static final List<String> ORTE = List.of("platz", "ufer", "strand", "wiese", "bahnsteig", "nachbarn",
             "besuch", "zuhause");
@@ -36,6 +37,7 @@ public record Charakter(String id, String name, int wachVon, int wachBis, Map<St
         gehen = Math.max(GEHEN_MIN, Math.min(GEHEN_MAX, gehen));
         if (zeichen == null || !ZEICHEN.contains(zeichen)) zeichen = "keins";
         einrichtung = einrichtung == null ? List.of() : List.copyOf(einrichtung);
+        zimmer = zimmer == null ? List.of() : List.copyOf(zimmer);
     }
 
     /** Ohne besondere Eigenheiten: Spaziertempo, Regen egal, kein Zeichen. */
@@ -43,7 +45,7 @@ public record Charakter(String id, String name, int wachVon, int wachBis, Map<St
                      Set<Geschmack.Art> mag, Set<Geschmack.Art> magNicht, Map<String, Integer> wuensche,
                      String hobby, List<String> dankeschoen, List<String> gedanken) {
         this(id, name, wachVon, wachBis, orte, mag, magNicht, wuensche, hobby, dankeschoen, gedanken,
-                GEHEN_STANDARD, false, "keins", List.of());
+                GEHEN_STANDARD, false, "keins", List.of(), List.of());
     }
 
     /** Ist man zu dieser Stunde wach? */

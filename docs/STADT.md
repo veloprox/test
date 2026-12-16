@@ -403,15 +403,17 @@ Buchstaben bei Neugierigen.
 
 - **Einzug:** Bei der Gründung ziehen drei Nachbarn ein, danach kommt alle zwei Tage jemand dazu
   (nur wenn du in deiner Stadt bist), bis alle Grundstücke belegt sind. Es wird möglichst jeder
-  Charakter nur einmal gewählt. Jeder bekommt ein Häuschen in seinen Lieblingsfarben, mit Bett,
-  Teppich, Lieblingsblock (Fass, Zielscheibe, Lesepult, Amethyst, Plattenspieler, Webstuhl, Kerzen
-  oder Kartentisch), Lieblingsmöbel und einem Namensschild an der Tür. Städte, die vor Version 0.3
-  gegründet wurden, bekommen ihre ersten Nachbarn beim nächsten Besuch.
+  Charakter nur einmal gewählt. Jeder bekommt ein Häuschen in seinen Lieblingsfarben, mit Vorhängen,
+  Klingel und einem Namensschild an der Tür. Drinnen ist es viel größer, als es von außen aussieht:
+  ein eigenes Zimmer mit Bett, Lieblingsblock (Fass, Zielscheibe, Lesepult, Amethyst, Plattenspieler,
+  Webstuhl, Kerzen oder Kartentisch), Möbeln passend zum Charakter und dem Lieblingsmöbel (siehe
+  „Zu Besuch bei den Nachbarn“). Städte, die vor Version 0.3 gegründet wurden, bekommen ihre ersten
+  Nachbarn beim nächsten Besuch.
 - **Tagesablauf:** Tagsüber spazieren die Nachbarn zu ihren Lieblingsorten: Dorfplatz, Ufer, Strand,
   Wiese, Bahnsteig, zu anderen Nachbarn oder vor dein Haus. Sie gehen auf richtigen Wegen, über
   Brücken und Rampen, und laufen um alles herum, was du gebaut hast. Wer mag, macht zwischendurch
   eine Pause zu Hause. Bei Regen bleiben Gemütliche und Schicke gern daheim, und nachts schlafen alle
-  in ihren Häuschen („Zzz …“). Ab und zu steht ein Gedanke unter ihrem Namen.
+  in ihren Zimmern („Zzz …“). Ab und zu steht ein Gedanke unter ihrem Namen.
 - **Reden:** Rechtsklick startet ein Gespräch. Die Begrüßung passt zu Tageszeit, Jahreszeit und
   Wetter. Danach kannst du plaudern, ein Geschenk machen oder nach einem Wunsch fragen. Wer schläft,
   murmelt nur im Traum.
@@ -425,18 +427,44 @@ Buchstaben bei Neugierigen.
   für erfüllte Wünsche drei. Die Stufen heißen Fremde, Bekannte (10), Freunde (30), gute Freunde (60)
   und beste Freunde (100). Bei jeder neuen Stufe bedankt sich der Nachbar mit einem Geschenk und
   Eicheln. `/pfote bewohner` zeigt alle Nachbarn mit euren Herzen.
-- **Grundstücke:** Auf den Grundstücken der Nachbarn baut niemand, auch du nicht. Türen gehen auf,
-  du darfst also gern zu Besuch kommen.
+- **Grundstücke:** Auf den Grundstücken der Nachbarn baut niemand, auch du nicht. Zu Besuch kommen
+  darfst du aber gern, wenn jemand daheim ist.
 
 Die Freundschaft gehört zum Nachbarn, nicht zur Stadt: Wohnt Brösel auch in der Stadt von jemand
 anderem, kennt Brösel dich dort schon. Eine Stadt „lebt“ nur, solange jemand darin ist. Die Figuren
 werden nicht in der Welt gespeichert, sondern beim Betreten neu aufgestellt.
 
+### Zu Besuch bei den Nachbarn (Version 1.1)
+
+Von außen ist das Häuschen eines Nachbarn klein, drinnen wohnt man in einem Zimmer von 7 × 7 Blöcken
+mit drei Fenstern, Bett, Lieblingsblock und Möbeln, die zum Charakter passen: Gemütliche haben eine
+Küchenecke mit Kaminofen, Sportliche eine Werkbank und Liegestuhl, Grummelige einen Schreibtisch mit
+Bücherregal, Schicke Sofa und Schaukelstuhl, Fröhliche Hängematte und Palme, Fürsorgliche viel
+Geschirr und Blumen, Verträumte Seekiste und Fernrohr, Neugierige Staffelei, Schach und Weltkarte.
+Neben dem Kopfende des Betts steht das Lieblingsmöbel.
+
+- **Hinein:** Ein Rechtsklick auf die Haustür bringt dich ins Zimmer, wenn jemand daheim und wach ist.
+  Wird drinnen schon geschlafen oder ist niemand da, klopfst du vergeblich. Die Tür im Zimmer führt
+  wieder hinaus vors Häuschen.
+- **Klingeln:** Neben der Tür hängt eine Klingel. Ist jemand daheim und wach, heißt es „Komm rein!“,
+  und kurz darauf stehst du drinnen. Klingeln darf jeder, auch Gäste aus anderen Städten.
+- **Besuch hält daheim:** Solange du im Zimmer bist, geht niemand aus dem Haus. Schlafen gegangen
+  wird trotzdem, wenn es Zeit ist.
+- **Alles gehört dem Nachbarn:** Im Zimmer baust und räumst du nichts um. Auf Stühlen und Sesseln
+  darfst du sitzen, Uhren, Globus, Bücher, Grammophon, Schlagzeug und Mikroskop ausprobieren, und
+  was du noch nicht kennst, guckst du dir per Rechtsklick für deinen Möbelkatalog ab.
+- **Häuschen von früher:** Nachbarn, die vor Version 1.1 eingezogen sind, bekommen ihr Zimmer,
+  sobald das nächste Mal jemand in der Stadt ist: Das Häuschen wird dabei neu gebaut, das
+  Lieblingsmöbel zieht mit nach unten.
+- **Das Zimmer selbst einrichten:** Welche Möbel wo stehen, steht je Charakter unter `zimmer` in
+  `bewohner.yml` (siehe die Erklärung oben in der Datei). Geänderte Zimmer werden beim nächsten
+  Besuch in der Stadt umgeräumt.
+
 ### Lieblingsmöbel (Version 0.8)
 
 Jeder Nachbar bringt ein Möbel mit, an dem das Herz hängt: Brösel einen Ohrensessel, Flitz eine
 Standuhr, Scholle ein Buddelschiff auf der Kirschholzkommode, Schnuppe einen Globus auf dem
-Kirschholztisch. Es steht im Häuschen am Fußende des Betts (von der Tür aus links). Kleines steht auf
+Kirschholztisch. Es steht im Zimmer neben dem Kopfende des Betts. Kleines steht auf
 einem Tisch, einer Kommode, dem Küchenschrank oder dem Herd, manches auch einfach auf dem Boden wie
 Heddas Kaktus. Die Neuen aus Version 1.0 bringen Stücke aus den Sets Hobbyzimmer und Flohmarkt mit:
 Mümmel einen Sitzsack, Spurt einen Hantelständer, Samt ein Grammophon auf der Kirschholzkommode,
@@ -451,7 +479,7 @@ Konfetti ein Schlagzeug und Schnüffel ein Mikroskop auf dem Kirschholztisch.
 - **Zählt nicht mit:** Lieblingsmöbel gehören dem Nachbarn und zählen nicht zu den 400 Möbeln der
   Stadt.
 - **Häuschen von früher:** Nachbarn, die vor Version 0.8 eingezogen sind, stellen ihr Lieblingsmöbel
-  auf, sobald die Gründer:in das nächste Mal in der Stadt ist.
+  auf, sobald das nächste Mal jemand in der Stadt ist.
 
 ### Erinnerungen (Version 0.8)
 

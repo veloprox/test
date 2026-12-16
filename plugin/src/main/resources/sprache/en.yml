@@ -263,6 +263,7 @@
 "sprueche: \"{0}\" (Buchstaben, höchstens {1} Zeichen)": "sprueche: \"{0}\" (letters, at most {1} characters)"
 "sprueche: \"{0}\" steht doppelt da": "sprueche: \"{0}\" appears twice"
 "{0}: eine Set-ID aus moebel.yml erwartet ({1})": "{0}: expected a set ID from moebel.yml ({1})"
+"{0}: \"{1}\" (Möbel x y z Drehung, x und z von -3 bis 3, y von 1 bis 4, Drehung 0 bis 3)": "{0}: \"{1}\" (furniture x y z rotation, x and z from -3 to 3, y from 1 to 4, rotation 0 to 3)"
 "{0}: eine Möbel-ID aus moebel.yml erwartet ({1})": "{0}: expected a furniture ID from moebel.yml ({1})"
 "{0}: {1} gibt es nicht ({2})": "{0}: {1} doesn't exist ({2})"
 "{0}.{1}: unbekannt ({2})": "{0}.{1}: unknown ({2})"
@@ -410,6 +411,13 @@
 "Freunde": "friends"
 "gute Freunde": "good friends"
 "beste Freunde": "best friends"
+# ---- bewohner/Nachbarhaus.java
+"{0} räumt gerade um. Versuch es gleich noch mal.": "{0} is rearranging the place. Try again in a moment."
+"Psst … {0} schläft schon.": "Shh … {0} is already asleep."
+"Niemand macht auf. {0} ist wohl unterwegs.": "Nobody answers. {0} must be out and about."
+"Drinnen bleibt es still. {0} schläft schon.": "It stays quiet inside. {0} is already asleep."
+"„Komm rein!“ ruft {0}.": "\"Come on in!\" {0} calls."
+
 # ---- bewohner/Wunsch.java
 "einen Löwenzahn": "a dandelion"
 "eine Mohnblume": "a poppy"
@@ -1421,7 +1429,7 @@
 "steht ": "standing "
 "Da steht schon ein Möbelstück.": "There's already a piece of furniture there."
 "Da steht ein Möbelstück.": "There's a piece of furniture there."
-"Das Lieblingsmöbel von {0} findet in {1} gerade keinen Platz ({2}) Es wird später noch mal versucht.": "{0}'s favorite piece of furniture can't find a spot in {1} right now ({2}). It'll try again later."
+"Im Zimmer von {0} in {1} findet {2} gerade keinen Platz ({3}) Es wird später noch mal versucht.": "In {0}'s room in {1}, {2} can't find a spot right now ({3}). It'll be tried again later."
 "✿ {0}{1} beim Umbau im Weg. Bruno hat {2} in die Fässer neben der Haustür gelegt.": "✿ {0}{1} in the way during the renovation. Bruno put {2} in the barrels next to the front door."
 " Möbelstück stand": " piece of furniture was"
 " Möbelstücke standen": " pieces of furniture were"

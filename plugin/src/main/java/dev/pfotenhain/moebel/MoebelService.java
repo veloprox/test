@@ -1341,54 +1341,73 @@ public final class MoebelService implements Listener, Runnable {
 
     // ---- Lieblingsmöbel der Nachbarn -----------------------------------------------------------------
 
-    /**
-     * Stellt das Lieblingsmöbel eines Nachbarn in sein Häuschen, falls es dort noch nicht steht. Darf oft
-     * aufgerufen werden (alte Städte bekommen es so nachträglich): Steht schon alles richtig, passiert
-     * nichts. Kleines steht auf einem Sockel, der auch dem Nachbarn gehört. Nur in geladenen Chunks.
-     *
-     * @param sockelId worauf Kleines steht (null = auf dem Boden)
-     * @return ob es jetzt dort steht
-     */
-    public boolean nachbarMoebelAufstellen(Stadt s, Location ort, int drehung, String nachbar, String moebelId,
-                                           String sockelId) {
-        if (welt == null || ort.getWorld() == null || !ort.getWorld().equals(welt)) return false;
-        Optional<Moebel> om = katalog.moebel(moebelId);
-        if (om.isEmpty()) return false;
-        Moebel m = om.get();
-        Optional<Moebel> sockel = m.typ() == Moebel.Typ.KLEIN && sockelId != null
-                ? katalog.moebel(sockelId).filter(x -> x.typ() == Moebel.Typ.BODEN) : Optional.empty();
-        List<String> soll = new ArrayList<>();
-        sockel.ifPresent(x -> soll.add(x.id()));
-        soll.add(m.id());
-        List<Einrichtung.Stueck> da = s.einrichtung().vonNachbar(nachbar);
-        if (!da.isEmpty()) {
-            List<String> ist = da.stream().sorted(Comparator.comparingInt(Einrichtung.Stueck::y))
-                    .map(Einrichtung.Stueck::moebel).toList();
-            if (ist.equals(soll)) return true;
-            nachbarMoebelAbbauen(s, nachbar); // ein anderes Lieblingsmöbel als früher (bewohner.yml geändert)
+    /** Ein Stück aus dem Zimmer eines Nachbarn, in Weltkoordinaten. */
+    public record NachbarStueck(String moebel, int x, int y, int z, int drehung) {
+        static NachbarStueck von(Einrichtung.Stueck st) {
+            return new NachbarStueck(st.moebel(), st.x(), st.y(), st.z(), st.drehung());
         }
-        int x = ort.getBlockX();
-        int y = ort.getBlockY();
-        int z = ort.getBlockZ();
-        if (!welt.isChunkLoaded(x >> 4, z >> 4)) return false;
-        Einrichtung.Stueck unten = null;
-        if (sockel.isPresent()) {
-            Platzierung.Ergebnis e = nachbarPlatz(sockel.get(), x, y, z, drehung);
-            if (!e.ok()) return keinPlatz(s, nachbar, e);
-            unten = aufstellen(s, sockel.get(), x, y, z, drehung, nachbar);
-            y++;
-        }
-        Platzierung.Ergebnis e = nachbarPlatz(m, x, y, z, drehung);
-        if (!e.ok()) {
-            if (unten != null) wegraeumen(s, unten);
-            return keinPlatz(s, nachbar, e);
-        }
-        aufstellen(s, m, x, y, z, drehung, nachbar);
-        ohnePlatz.remove(s.besitzer() + "/" + nachbar);
-        return true;
     }
 
-    /** Platz, Halt und niemand im Weg (Stadtgrenze und Erlaubnis zählen nicht: Das Häuschen gehört dem Nachbarn). */
+    /**
+     * Richtet das Zimmer eines Nachbarn ein. Was ihm gehört, aber nicht (mehr) dazugehört, wird
+     * weggeräumt, samt allem, was darauf steht (Fremdes kommt vor die Haustür der Stadt). Was fehlt,
+     * wird in der angegebenen Reihenfolge aufgestellt, Kleines also nach dem, worauf es steht. Darf oft
+     * aufgerufen werden: Steht schon alles, passiert nichts. Nur, wenn alle Chunks geladen sind.
+     *
+     * @return ob jetzt alles steht
+     */
+    public boolean nachbarEinrichten(Stadt s, String nachbar, List<NachbarStueck> soll) {
+        if (welt == null) return false;
+        List<Einrichtung.Stueck> da = new ArrayList<>(s.einrichtung().vonNachbar(nachbar));
+        for (NachbarStueck st : soll) {
+            if (!welt.isChunkLoaded(st.x() >> 4, st.z() >> 4)) return false;
+        }
+        for (Einrichtung.Stueck st : da) {
+            if (!welt.isChunkLoaded(st.x() >> 4, st.z() >> 4)) return false;
+        }
+        Set<NachbarStueck> gewollt = new HashSet<>(soll);
+        da.sort(Comparator.comparingInt(Einrichtung.Stueck::y).reversed()); // erst was oben steht
+        for (Einrichtung.Stueck st : da) {
+            if (s.einrichtung().stueck(st.nr()).isEmpty()) continue; // schon mit weggeräumt
+            if (gewollt.contains(NachbarStueck.von(st)) && moebel(st).isPresent()) continue;
+            nachbarWegraeumen(s, st);
+        }
+        Set<NachbarStueck> steht = new HashSet<>();
+        for (Einrichtung.Stueck st : s.einrichtung().vonNachbar(nachbar)) steht.add(NachbarStueck.von(st));
+        boolean alles = true;
+        for (NachbarStueck st : soll) {
+            if (steht.contains(st)) continue;
+            Optional<Moebel> om = katalog.moebel(st.moebel());
+            Platzierung.Ergebnis e = om.isEmpty() ? Platzierung.Ergebnis.NICHT_HIER
+                    : nachbarPlatz(om.get(), st.x(), st.y(), st.z(), st.drehung());
+            if (!e.ok()) {
+                if (alles) keinPlatz(s, nachbar, st.moebel(), e); // nur das erste: der Rest hängt oft daran
+                alles = false;
+                continue;
+            }
+            aufstellen(s, om.get(), st.x(), st.y(), st.z(), st.drehung(), nachbar);
+            steht.add(st);
+        }
+        if (alles) ohnePlatz.remove(s.besitzer() + "/" + nachbar);
+        return alles;
+    }
+
+    /** Räumt ein Stück eines Nachbarn weg und was darauf steht (Fremdes vor die Haustür der Stadt). */
+    private void nachbarWegraeumen(Stadt s, Einrichtung.Stueck st) {
+        Optional<Moebel> om = moebel(st);
+        if (om.isEmpty()) { // das Möbel gibt es nicht mehr: nur den Eintrag löschen
+            s.einrichtung().wegnehmen(st.nr());
+            geaendert();
+            return;
+        }
+        for (Einrichtung.Stueck oben : obendrauf(s, om.get(), st)) {
+            if (oben.vonNachbar()) nachbarWegraeumen(s, oben);
+            else wegraeumen(s, oben).ifPresent(it -> welt.dropItem(staedte.tuer(s), it, i -> i.setUnlimitedLifetime(true)));
+        }
+        wegraeumen(s, st);
+    }
+
+    /** Platz, Halt und niemand im Weg (Stadtgrenze und Erlaubnis zählen nicht: Das Zimmer gehört dem Nachbarn). */
     private Platzierung.Ergebnis nachbarPlatz(Moebel m, int x, int y, int z, int d) {
         Platzierung.Ergebnis e = Platzierung.pruefen(m, x, y, z, d, weltFuer(Set.of()), belegung);
         if (!e.ok()) return e;
@@ -1396,32 +1415,23 @@ public final class MoebelService implements Listener, Runnable {
                 : Platzierung.Ergebnis.OK;
     }
 
-    /** Meldet einmal (pro Stadt, Nachbar und Serverstart), dass ein Lieblingsmöbel keinen Platz findet. */
-    private boolean keinPlatz(Stadt s, String nachbar, Platzierung.Ergebnis e) {
+    /** Meldet einmal (pro Stadt, Nachbar und Serverstart), dass ein Möbel im Zimmer keinen Platz findet. */
+    private void keinPlatz(Stadt s, String nachbar, String moebelId, Platzierung.Ergebnis e) {
         if (e != Platzierung.Ergebnis.JEMAND && ohnePlatz.add(s.besitzer() + "/" + nachbar)) {
-            log.info(T.t("Das Lieblingsmöbel von {0} findet in {1} gerade keinen Platz ({2}) Es wird später noch mal versucht.", nachbarName.apply(nachbar), s.name(), e.text()));
+            String name = katalog.moebel(moebelId).map(Moebel::name).orElse(moebelId);
+            log.info(T.t("Im Zimmer von {0} in {1} findet {2} gerade keinen Platz ({3}) Es wird später noch mal versucht.",
+                    nachbarName.apply(nachbar), s.name(), name, e.text()));
         }
-        return false;
     }
 
-    /** Räumt die Möbel eines Nachbarn weg (Auszug). Was jemand darauf abgestellt hat, kommt vor die Haustür. */
+    /** Räumt die Möbel eines Nachbarn weg (Auszug, Umbau). Was jemand darauf abgestellt hat, kommt vor die Haustür. */
     public void nachbarMoebelAbbauen(Stadt s, String nachbar) {
         ohnePlatz.remove(s.besitzer() + "/" + nachbar);
         if (welt == null) return;
         List<Einrichtung.Stueck> da = new ArrayList<>(s.einrichtung().vonNachbar(nachbar));
         da.sort(Comparator.comparingInt(Einrichtung.Stueck::y).reversed()); // erst was oben steht
         for (Einrichtung.Stueck st : da) {
-            Optional<Moebel> om = moebel(st);
-            if (om.isEmpty()) { // das Möbel gibt es nicht mehr: nur den Eintrag löschen
-                s.einrichtung().wegnehmen(st.nr());
-                geaendert();
-                continue;
-            }
-            for (Einrichtung.Stueck oben : obendrauf(s, om.get(), st)) {
-                if (oben.vonNachbar()) continue;
-                wegraeumen(s, oben).ifPresent(it -> welt.dropItem(staedte.tuer(s), it, i -> i.setUnlimitedLifetime(true)));
-            }
-            wegraeumen(s, st);
+            if (s.einrichtung().stueck(st.nr()).isPresent()) nachbarWegraeumen(s, st);
         }
     }
 

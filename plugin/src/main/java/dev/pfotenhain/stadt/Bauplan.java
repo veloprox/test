@@ -280,6 +280,19 @@ public final class Bauplan {
         }
     }
 
+    /** Setzt überall, wo der Plan etwas baut, denselben Block (z. B. Stein, wenn ein Zimmer verschwindet). */
+    public void fuellen(World welt, int x0, int y0, int z0, BlockData block) {
+        for (int y = schichten.size() - 1; y >= 0; y--) {
+            List<String> schicht = schichten.get(y);
+            for (int z = 0; z < schicht.size(); z++) {
+                String reihe = schicht.get(z);
+                for (int x = 0; x < reihe.length(); x++) {
+                    if (reihe.charAt(x) != ' ') welt.getBlockAt(x0 + x, y0 + y, z0 + z).setBlockData(block, false);
+                }
+            }
+        }
+    }
+
     private static BlockData daten(String id) {
         return CACHE.computeIfAbsent(id, Bukkit::createBlockData);
     }
@@ -307,7 +320,7 @@ public final class Bauplan {
         Map<String, List<String>> werte = Map.of("dach", DAECHER, "wand", WAENDE, "farbe", FARBEN,
                 "hobby", List.of("minecraft:air"));
         java.util.LinkedHashSet<String> alle = new java.util.LinkedHashSet<>();
-        List<Bauplan> plaene = new ArrayList<>(List.of(haus(), bahnhof(), bewohnerHaus()));
+        List<Bauplan> plaene = new ArrayList<>(List.of(haus(), bahnhof(), bewohnerHaus(), nachbarZimmer()));
         plaene.addAll(dev.pfotenhain.haus.Fassade.alle());
         for (int v = 0; v < 4; v++) {
             plaene.add(tafel().gedreht(v));
@@ -465,10 +478,12 @@ public final class Bauplan {
     }
 
     /**
-     * Das Häuschen eines Nachbarn: 5 × 5 mit Satteldach, Tür nach Süden und Namensschild davor.
-     * Der Plan ist 7 × 7 (ein Block Dachüberstand); die Tür liegt bei x = 3, z = 5, das Schild
-     * (Zeichen 'Y') bei x = 5, z = 6. Platzhalter: {dach}, {wand}, {farbe} für Bett und Teppich
-     * und {hobby}, ein ganzer Block-Text, der zum Charakter passt.
+     * Das Häuschen eines Nachbarn von außen: 5 × 5 mit Satteldach, Tür nach Süden, Klingel daneben und
+     * Namensschild davor. Der Plan ist 7 × 7 (ein Block Dachüberstand); die Tür liegt bei x = 3, z = 5,
+     * die Klingel (Zeichen 'K') bei x = 4, z = 6 an der Wand, das Schild ('Y') bei x = 5, z = 6.
+     * Wohnen tut der Nachbar im Zimmer darunter ({@link #nachbarZimmer()}): Innen ist das Häuschen
+     * zu. Hinter jedem Fenster liegt eine kleine Nische ('N') vor dem Vorhang ('V'); dort leuchtet das
+     * Licht von drinnen. Platzhalter: {dach}, {wand} und {farbe} für die Vorhänge.
      */
     public static Bauplan bewohnerHaus() {
         Map<Character, String> p = new HashMap<>();
@@ -480,12 +495,9 @@ public final class Bauplan {
         p.put('I', "minecraft:glass_pane[north=true,south=true]");
         p.put('D', "minecraft:{wand}_door[half=lower,facing=north,hinge=left]");
         p.put('d', "minecraft:{wand}_door[half=upper,facing=north,hinge=left]");
-        p.put('H', "minecraft:{farbe}_bed[part=head,facing=north]");
-        p.put('h', "minecraft:{farbe}_bed[part=foot,facing=north]");
-        p.put('c', "minecraft:{farbe}_carpet");
-        p.put('X', "{hobby}");
-        p.put('o', "minecraft:potted_cornflower");
-        p.put('T', "minecraft:lantern[hanging=true]");
+        p.put('V', "minecraft:{farbe}_wool");
+        p.put('N', "minecraft:air");
+        p.put('K', "minecraft:{wand}_button[face=wall,facing=south]");
         p.put('r', "minecraft:{dach}_stairs[facing=east]");
         p.put('l', "minecraft:{dach}_stairs[facing=west]");
         p.put('Q', "minecraft:{dach}_planks");
@@ -500,28 +512,28 @@ public final class Bauplan {
                         " FPPPF ",
                         " FFFFF ",
                         "       "),
-                List.of( // 1: Wände, Tür, Bett, Hobby, Schild
+                List.of( // 1: Wände, Tür, Schild (innen zu)
                         "       ",
                         " LWWWL ",
-                        " WHcXW ",
-                        " WhcoW ",
-                        " W.c.W ",
+                        " WPPPW ",
+                        " WPPPW ",
+                        " WPPPW ",
                         " LWDWL ",
                         "     Y "),
-                List.of( // 2: Fenster
+                List.of( // 2: Fenster, dahinter Nische und Vorhang; Klingel neben der Tür
                         "       ",
                         " LWGWL ",
-                        " W...W ",
-                        " I...I ",
-                        " W...W ",
+                        " WVNVW ",
+                        " INVNI ",
+                        " WVPVW ",
                         " LWdWL ",
-                        "       "),
-                List.of( // 3: Wandkrone
+                        "    K  "),
+                List.of( // 3: Wandkrone (innen zu)
                         "       ",
                         " LWWWL ",
-                        " W...W ",
-                        " W...W ",
-                        " W...W ",
+                        " WPPPW ",
+                        " WPPPW ",
+                        " WPPPW ",
                         " LWWWL ",
                         "       "),
                 List.of( // 4: Traufe
@@ -536,7 +548,7 @@ public final class Bauplan {
                         " rQ.Ql ",
                         " rWWWl ",
                         " rQ.Ql ",
-                        " rQTQl ",
+                        " rQ.Ql ",
                         " rQ.Ql ",
                         " rWWWl ",
                         " rQ.Ql "),
@@ -556,6 +568,63 @@ public final class Bauplan {
                         "   R   ",
                         "   R   ",
                         "   R   ")));
+    }
+
+    /**
+     * Das Zimmer eines Nachbarn tief unter seinem Häuschen: 7 × 7 Blöcke und 4 hoch, mit Wänden, Boden,
+     * Decke, drei Fenstern mit Ausblick, Tür, Bett und Hobby-Block. Der Plan ist 11 × 11 (Wände und
+     * Ausblick hinter den Fenstern); seine Mitte liegt unter der Mitte des Grundstücks, Schicht 0 ist der
+     * Boden. Leerzeichen lassen den Stein stehen. Lagen siehe {@link Nachbarzimmer}. Platzhalter: {dach}
+     * für den Boden, {wand} für Wände, Decke und Tür, {farbe} fürs Bett und {hobby}.
+     */
+    public static Bauplan nachbarZimmer() {
+        Map<Character, String> p = new HashMap<>();
+        p.put('B', "minecraft:{dach}_planks");
+        p.put('W', "minecraft:{wand}_planks");
+        p.put('C', "minecraft:stripped_{wand}_wood");
+        p.put('G', "minecraft:glass_pane[east=true,west=true]");
+        p.put('I', "minecraft:glass_pane[north=true,south=true]");
+        p.put('M', "minecraft:moss_block");
+        p.put('S', "minecraft:light_blue_concrete");
+        p.put('D', "minecraft:{wand}_door[half=lower,facing=north,hinge=left]");
+        p.put('d', "minecraft:{wand}_door[half=upper,facing=north,hinge=left]");
+        p.put('P', "minecraft:spruce_planks");
+        p.put('H', "minecraft:{farbe}_bed[part=head,facing=north]");
+        p.put('h', "minecraft:{farbe}_bed[part=foot,facing=north]");
+        p.put('X', "{hobby}");
+        String leer = "           ";
+        String boden = " BBBBBBBBB ";
+        String wand = " WWWWWWWWW ";
+        String luft = " W.......W ";
+        String decke = " CCCCCCCCC ";
+        return new Bauplan("nachbarzimmer", p, List.of(
+                List.of(leer, boden, boden, boden, boden, boden, boden, boden, boden, boden, leer), // 0: Boden
+                List.of( // 1: Bett, Hobby, Tür
+                        leer,
+                        wand,
+                        " WH.....XW ",
+                        " Wh......W ",
+                        luft, luft, luft, luft, luft,
+                        " WWWWDWWWW ",
+                        "     P     "),
+                List.of( // 2: Fenster (unten Hecke)
+                        "     M     ",
+                        " WWWWGWWWW ",
+                        luft, luft, luft,
+                        "MI.......IM",
+                        luft, luft, luft,
+                        " WWWWdWWWW ",
+                        "     P     "),
+                List.of( // 3: Fenster (oben Himmel)
+                        "     S     ",
+                        " WWWWGWWWW ",
+                        luft, luft, luft,
+                        "SI.......IS",
+                        luft, luft, luft,
+                        wand,
+                        leer),
+                List.of(leer, wand, luft, luft, luft, luft, luft, luft, luft, wand, leer), // 4
+                List.of(leer, decke, decke, decke, decke, decke, decke, decke, decke, decke, leer))); // 5: Decke
     }
 
     /**

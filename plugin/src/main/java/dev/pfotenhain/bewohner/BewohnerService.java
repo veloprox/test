@@ -18,6 +18,7 @@ import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.spieler.PlayerPrefs;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
+import dev.pfotenhain.stadt.Nachbarzimmer;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout.Punkt;
 import dev.pfotenhain.stadt.StadtLayout;
@@ -144,6 +145,8 @@ public final class BewohnerService implements Runnable {
     private final Map<UUID, Figur> gespraech = new HashMap<>();
     /** Wie viele Häuschen pro Stadt gerade gebaut werden (so lange zieht niemand Neues ein). */
     private final Map<UUID, Integer> imUmzug = new HashMap<>();
+    /** Nachbarn (Besitzer/ID), deren Häuschen gerade ein Zimmer bekommt. */
+    private final Set<String> imUmbau = new HashSet<>();
     /** Wortvorschläge, die ein Nachbar einem Spieler gerade gemacht hat. */
     private final Map<UUID, List<String>> vorschlaege = new HashMap<>();
     /** „Darüber muss ich nachdenken“: heute nicht noch einmal fragen ("spieler|nachbar" → Tag). */
@@ -159,9 +162,10 @@ public final class BewohnerService implements Runnable {
         public void postkarte(Stadt alt, Bewohner b, Stadt neu) {
         }
     };
-    private Lieblingsmoebel lieblingsmoebel = new Lieblingsmoebel() {
+    private Zimmermoebel zimmermoebel = new Zimmermoebel() {
         @Override
-        public void aufstellen(Stadt s, int grundstueck, Bewohner b) {
+        public boolean aufstellen(Stadt s, int grundstueck, Bewohner b) {
+            return true;
         }
 
         @Override
@@ -192,10 +196,10 @@ public final class BewohnerService implements Runnable {
         void postkarte(Stadt alt, Bewohner b, Stadt neu);
     }
 
-    /** Das Lieblingsmöbel im Häuschen eines Nachbarn (stellt der Möbeldienst auf und ab). */
-    public interface Lieblingsmoebel {
-        /** Stellt es auf, falls es noch fehlt. Darf oft aufgerufen werden. */
-        void aufstellen(Stadt s, int grundstueck, Bewohner b);
+    /** Die Möbel im Zimmer eines Nachbarn, samt Lieblingsmöbel (stellt der Möbeldienst auf und ab). */
+    public interface Zimmermoebel {
+        /** Richtet das Zimmer ein: Was fehlt, kommt dazu. Darf oft aufgerufen werden. @return ob alles steht */
+        boolean aufstellen(Stadt s, int grundstueck, Bewohner b);
 
         /** Räumt alles weg, was diesem Nachbarn gehört (auch wenn er in bewohner.yml fehlt). */
         void abbauen(Stadt s, String nachbar);
@@ -286,8 +290,8 @@ public final class BewohnerService implements Runnable {
         this.umzugsPost = p;
     }
 
-    public void lieblingsmoebel(Lieblingsmoebel m) {
-        this.lieblingsmoebel = m;
+    public void zimmermoebel(Zimmermoebel m) {
+        this.zimmermoebel = m;
     }
 
     /** Wer gerade in Plauderlaune ist (Lindenblütentee aus dem Café): Das erste Gespräch bringt mehr. */
@@ -322,7 +326,6 @@ public final class BewohnerService implements Runnable {
         LocalDate heute = zeit.moment(zeit.clock().now()).gameDay();
         auszuegeErledigen(s, besitzer, heute);
         umzugsfrage(s, besitzer, heute);
-        lieblingsmoebelPruefen(s);
         int anzahl = s.nachbarn().size();
         int platz = Math.min(hoechstens, staedte.layout(s).grundstuecke().size());
         if (anzahl >= platz) return;
@@ -350,22 +353,68 @@ public final class BewohnerService implements Runnable {
     }
 
     /**
-     * Alte Städte bekommen die Lieblingsmöbel nachträglich, und was fehlt, kommt wieder an seinen Platz.
-     * Was Nachbarn gehört, die hier nicht mehr wohnen, wird weggeräumt.
+     * Die Zimmer der Nachbarn: Wer noch im kleinen Häuschen von früher wohnt, bekommt sein Zimmer; in
+     * den anderen kommt, was fehlt, wieder an seinen Platz. Was Nachbarn gehört, die hier nicht mehr
+     * wohnen, wird weggeräumt. Nicht, solange in der Stadt gerade gebaut wird (Einzug).
      */
-    private void lieblingsmoebelPruefen(Stadt s) {
+    private void zimmerPruefen(Leben l) {
+        Stadt s = l.stadt;
+        if (imUmzug.containsKey(s.besitzer())) return;
         Set<String> da = new HashSet<>();
-        int grundstuecke = staedte.layout(s).grundstuecke().size();
+        int grundstuecke = l.layout.grundstuecke().size();
         for (Stadt.Nachbar n : s.nachbarn()) {
             da.add(n.id());
-            if (n.grundstueck() < grundstuecke) katalog.bewohner(n.id()).ifPresent(b -> lieblingsmoebel.aufstellen(s, n.grundstueck(), b));
+            if (n.grundstueck() >= grundstuecke) continue;
+            Optional<Bewohner> b = katalog.bewohner(n.id());
+            if (b.isEmpty()) continue;
+            if (n.zimmer() < Nachbarzimmer.FASSUNG) {
+                umbauen(s, n, b.get());
+                continue;
+            }
+            zimmermoebel.aufstellen(s, n.grundstueck(), b.get());
+            l.figur(n.id()).ifPresent(f -> f.licht = null); // neue Lampen gleich richtig schalten
         }
         s.einrichtung().alle().stream().map(Einrichtung.Stueck::nachbar).filter(id -> id != null && !da.contains(id))
-                .distinct().forEach(id -> lieblingsmoebel.abbauen(s, id));
+                .distinct().forEach(id -> zimmermoebel.abbauen(s, id));
     }
 
     /**
-     * Lässt Nachbarn einziehen und baut ihre Häuschen.
+     * Ein Nachbar aus der Zeit vor den Zimmern (oder mit einem älteren Zimmer) zieht innen um: Häuschen
+     * und Zimmer werden neu gebaut, die Möbel kommen hinein, und wer daheim ist, steht dann im Zimmer.
+     */
+    private void umbauen(Stadt s, Stadt.Nachbar n, Bewohner b) {
+        String k = s.besitzer() + "/" + n.id();
+        if (!imUmbau.add(k)) return;
+        int g = n.grundstueck();
+        staedte.grundstueckLaden(s, g).whenComplete((v, fehler) -> {
+            imUmbau.remove(k);
+            if (fehler != null) {
+                log.warning(T.t("Das Häuschen von {0} ließ sich nicht bauen: {1}", b.name(), fehler.getMessage()));
+                return;
+            }
+            Optional<Stadt.Nachbar> jetzt = s.nachbar(n.id());
+            if (jetzt.isEmpty() || jetzt.get().grundstueck() != g || jetzt.get().zimmer() >= Nachbarzimmer.FASSUNG) return;
+            zimmermoebel.abbauen(s, n.id());
+            staedte.nachbarHausSetzen(s, g, werte(b), b.name());
+            s.aendern(n.id(), x -> x.mitZimmer(Nachbarzimmer.FASSUNG));
+            zimmermoebel.aufstellen(s, g, b);
+            staedte.speichern();
+            Leben l = leben.get(s.besitzer());
+            if (l == null) return;
+            l.figur(n.id()).ifPresent(f -> {
+                f.licht = null;
+                if (f.zustand == Zustand.DAHEIM) f.nachHause();
+            });
+        });
+    }
+
+    /** Was im Bauplan von Häuschen und Zimmer eingesetzt wird. */
+    private static Map<String, String> werte(Bewohner b) {
+        return Map.of("dach", b.dach(), "wand", b.wand(), "farbe", b.teppich(), "hobby", b.charakter().hobby());
+    }
+
+    /**
+     * Lässt Nachbarn einziehen und baut ihre Häuschen samt Zimmer.
      *
      * @param wunsch ein bestimmter Bewohner (oder null = zufällig, mit möglichst verschiedenen Charakteren)
      * @return wer eingezogen ist
@@ -386,16 +435,15 @@ public final class BewohnerService implements Runnable {
             // Wer aus einer anderen Stadt kommt, bringt das Lieblingswort mit, das man dort beigebracht hat
             String wort = alt.stream().map(o -> o.ehemalige().get(b.id())).filter(x -> x != null && x.spruch() != null)
                     .map(Stadt.Ehemalig::spruch).findFirst().orElse(null);
-            s.einziehen(new Stadt.Nachbar(b.id(), g, heute).mitSpruch(wort));
+            s.einziehen(new Stadt.Nachbar(b.id(), g, heute).mitSpruch(wort).mitZimmer(Nachbarzimmer.FASSUNG));
             neu.add(b);
             imUmzug.merge(s.besitzer(), 1, Integer::sum);
-            staedte.nachbarHausBauen(s, g, Map.of("dach", b.dach(), "wand", b.wand(), "farbe", b.teppich(),
-                    "hobby", b.charakter().hobby()), b.name()).whenComplete((v, fehler) -> {
+            staedte.nachbarHausBauen(s, g, werte(b), b.name()).whenComplete((v, fehler) -> {
                 imUmzug.computeIfPresent(s.besitzer(), (wer, n) -> n > 1 ? n - 1 : null);
                 if (fehler != null) {
                     log.warning(T.t("Das Häuschen von {0} ließ sich nicht bauen: {1}", b.name(), fehler.getMessage()));
                 } else if (s.nachbar(b.id()).isPresent()) {
-                    Bukkit.getScheduler().runTask(plugin, () -> lieblingsmoebel.aufstellen(s, g, b));
+                    Bukkit.getScheduler().runTask(plugin, () -> zimmermoebel.aufstellen(s, g, b));
                 }
             });
             // Ein Nachbar, der anderswo ausgezogen ist, hat hier ein neues Zuhause gefunden
@@ -452,7 +500,7 @@ public final class BewohnerService implements Runnable {
     public boolean ausziehen(Stadt s, String id) {
         Optional<Stadt.Nachbar> n = s.nachbar(id);
         if (n.isEmpty()) return false;
-        lieblingsmoebel.abbauen(s, id);
+        zimmermoebel.abbauen(s, id);
         s.ausziehen(id);
         staedte.nachbarHausAbreissen(s, n.get().grundstueck());
         staedte.speichern();
@@ -543,11 +591,43 @@ public final class BewohnerService implements Runnable {
             }
             l.abgleichen();
             l.hindernisse.values().removeIf(bis -> bis < tick);
+            if (!l.zimmerGeprueft || tick % 1200 == 40) {
+                l.zimmerGeprueft = true;
+                zimmerPruefen(l);
+            }
         }
         gespraech.entrySet().removeIf(e -> {
             Player p = Bukkit.getPlayer(e.getKey());
             return p == null || !dialogs.inDialog(p);
         });
+    }
+
+    /** Wo ein Nachbar gerade ist. */
+    public enum Daheim {
+        /** Im Zimmer und wach: Man darf hinein. */
+        WACH,
+        /** Im Zimmer und schläft. */
+        SCHLAEFT,
+        /** Draußen unterwegs oder zu Besuch. */
+        UNTERWEGS
+    }
+
+    /** Ist dieser Nachbar gerade daheim, und ist er wach? */
+    public Daheim daheim(Stadt s, String id) {
+        Optional<Bewohner> b = katalog.bewohner(id);
+        if (b.isEmpty()) return Daheim.UNTERWEGS;
+        Leben l = leben.get(s.besitzer());
+        int stunde = l != null ? l.moment().hour() : zeit.moment(zeit.clock().now()).hour();
+        boolean wach = b.get().charakter().wach(stunde);
+        Figur f = l == null ? null : l.figur(id).orElse(null);
+        if (f == null) return wach ? Daheim.UNTERWEGS : Daheim.SCHLAEFT;
+        if (f.zustand != Zustand.DAHEIM || f.besuch != null) return Daheim.UNTERWEGS;
+        return wach ? Daheim.WACH : Daheim.SCHLAEFT;
+    }
+
+    /** Der Name eines Nachbarn (oder die ID, wenn er in bewohner.yml fehlt). */
+    public String name(String id) {
+        return katalog.bewohner(id).map(Bewohner::name).orElse(id);
     }
 
     /** Alle Figuren entfernen (Neuladen, Serverstopp). */
@@ -1018,6 +1098,7 @@ public final class BewohnerService implements Runnable {
         long zuletzt;
         UUID bezug;
         boolean neu = true;
+        boolean zimmerGeprueft;
 
         Leben(Stadt stadt) {
             this.stadt = stadt;
@@ -1050,6 +1131,10 @@ public final class BewohnerService implements Runnable {
                 katalog.bewohner(n.id()).ifPresentOrElse(b -> figuren.add(new Figur(this, b, n.grundstueck())),
                         () -> log.warning(T.t("Stadt {0}: unbekannter Nachbar {1} (fehlt in bewohner.yml)", stadt.name(), n.id())));
             }
+        }
+
+        Optional<Figur> figur(String id) {
+            return figuren.stream().filter(f -> f.b.id().equals(id)).findFirst();
         }
 
         Moment moment() {
@@ -1168,7 +1253,7 @@ public final class BewohnerService implements Runnable {
         private void licht() {
             boolean an = zustand != Zustand.DAHEIM || b.charakter().wach(leben.moment().hour());
             if (licht != null && licht == an) return;
-            if (lieblingsmoebel.licht(leben.stadt, b, an)) licht = an;
+            if (zimmermoebel.licht(leben.stadt, b, an)) licht = an;
         }
 
         private void laterne(LivingEntity le) {
@@ -1191,7 +1276,13 @@ public final class BewohnerService implements Runnable {
                 bis = tick + 1200;
                 return;
             }
+            if (besuchDrinnen()) { // wer Besuch hat, bleibt da
+                bis = tick + 200;
+                return;
+            }
             // raus aus dem Haus
+            Location tuer = staedte.nachbarTuer(leben.stadt, grundstueck);
+            if (tuer.getWorld() != null) tuer.getWorld().playSound(tuer, org.bukkit.Sound.BLOCK_WOODEN_DOOR_OPEN, 0.7f, 1f);
             setzen(leben.layout.grundstueckTuer(grundstueck));
             yaw = 0f;
             if (e instanceof Mannequin m) m.setDescription(beschreibung());
@@ -1506,9 +1597,16 @@ public final class BewohnerService implements Runnable {
             }
         }
 
-        /** Ins Häuschen, mitten auf den Teppich. */
-        private void nachHause() {
-            Location drin = staedte.nachbarDrinnen(leben.stadt, grundstueck);
+        /** Nach Hause: ins Zimmer, mitten hinein, mit Blick zur Tür (ohne Zimmer: ins Häuschen von früher). */
+        void nachHause() {
+            Location drin;
+            if (hatZimmer()) {
+                drin = staedte.imNachbarzimmer(leben.stadt, grundstueck, Nachbarzimmer.STEHPLATZ, 0f);
+            } else {
+                StadtLayout.Punkt g = leben.layout.grundstuecke().get(grundstueck);
+                drin = new Location(leben.welt(), leben.mx + g.x() + 0.5, leben.layout.hoehe(g.x(), g.z()) + 1.0625,
+                        leben.mz + g.z() + 0.5, 0f, 0f);
+            }
             x = drin.getX();
             y = drin.getY();
             z = drin.getZ();
@@ -1517,6 +1615,24 @@ public final class BewohnerService implements Runnable {
             bis = tick + 200;
             Entity e = entity();
             if (e != null) e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+        }
+
+        /** Wohnt der Nachbar schon im Zimmer unter seinem Häuschen? */
+        boolean hatZimmer() {
+            return leben.stadt.nachbar(b.id()).map(Stadt.Nachbar::hatZimmer).orElse(false);
+        }
+
+        /** Ist gerade jemand zu Besuch im Zimmer? */
+        boolean besuchDrinnen() {
+            World w = leben.welt();
+            if (w == null || !hatZimmer()) return false;
+            for (Player p : w.getPlayers()) {
+                Optional<StadtService.Nachbartuer> t = staedte.nachbarzimmerBei(p.getLocation());
+                if (t.isPresent() && t.get().grundstueck() == grundstueck && t.get().stadt().besitzer().equals(leben.stadt.besitzer())) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void setzen(Punkt p) {

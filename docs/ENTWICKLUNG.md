@@ -22,7 +22,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Belägen und dem Boden unter den Wegen (Wegboden)
     bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
                         Wünsche, Freundschaft, Erinnerungen, Lieblingswörter und Umzüge
-                        (Nachbarschaft), Lieblingsmöbel im Häuschen
+                        (Nachbarschaft), Zimmer samt Lieblingsmöbel (Zimmerstueck),
+                        Tür und Klingel am Häuschen (Nachbarhaus)
     haus/               eigenes Haus: Hausstufen, Fassaden, Raumplan der Innenräume, Ausbau,
                         Tapezieren, Pennys Bank (Konto, Zinsen, Kredit), Sitzen, Haus-Bewertung
                         (reine Rechnung), Rundgang und Wege der Gäste durch die Zimmer
@@ -158,8 +159,11 @@ der Golden-Test fehl.
   (`natur-1.png` ist `docs/bilder/natur.png`).
 - **Parzellen**: Spirale ohne Lücken und Doppelte, keine Zelle teilt einen Chunk, jede Zelle hat
   einen eigenen Seed
-- **Baupläne**: Tür und Ankunftspunkt passen zusammen, das Nachbarhäuschen steht mit Tür und
-  Schild auf seinem Grundstück, alle Blöcke gibt es für jedes Dach, jede Wand und jede Farbe.
+- **Baupläne**: Tür und Ankunftspunkt passen zusammen, das Nachbarhäuschen steht mit Tür, Klingel und
+  Schild auf seinem Grundstück und ist innen zu, hinter jedem Fenster eine Lichtnische. Das Zimmer
+  darunter hat Bett, Hobby-Block, Tür und drei Fenster an den Stellen aus `Nachbarzimmer`, liegt unter
+  den eigenen Innenräumen und berührt kein anderes Zimmer. Alle Blöcke gibt es für jedes Dach, jede
+  Wand und jede Farbe.
   Gedreht wird im Uhrzeigersinn, samt Treppen, Stämmen, Schildern, Zäunen und Schienen, und jeder
   Block landet in jeder Drehung an der richtigen Stelle.
 - **Wege**: In zwölf Städten gibt es mindestens fünf ebene Grundstücke mit Abstand zu Haus, Bäumen
@@ -238,9 +242,11 @@ der Golden-Test fehl.
   Träger-Zustand steht genau einmal in der Geyser-Zuordnung, und dort steht nichts zu viel; beim
   Sculk-Sensor nur Zustände, die es in der Welt nicht gibt. Keine Möbel-ID ist schon ein Gegenstand.
   Momos Möbelecke zeigt acht Möbel am Tag, für alle gleich, und nichts aus den Sets anderer Läden. Kaputte Einträge in `moebel.yml` und
-  `moebel-modelle.json` werden mit Grund gemeldet. Die Lieblingsmöbel der Nachbarn passen in die
-  Ecke des Häuschens (ein Block Grundfläche, höchstens zwei hoch, Kleines auf einem Sockel mit
-  Ablage), und was nicht passt, wird erkannt.
+  `moebel-modelle.json` werden mit Grund gemeldet. Die Lieblingsmöbel der Nachbarn passen auf ihren
+  Platz neben dem Bett (ein Block Grundfläche, höchstens zwei hoch, Kleines auf einem Sockel mit
+  Ablage), und was nicht passt, wird erkannt. Jedes der 40 Zimmer lässt sich ganz einrichten (in der
+  Reihenfolge aus `bewohner.yml`, nach denselben Regeln wie beim Aufstellen), jeder Charakter hat
+  eine Lampe, vor den Fenstern steht nichts, und von der Tür kommt man zur Mitte und ans Bett.
 - **Möbelmusik**: Walzer und Trommelwirbel bleiben im Tonumfang des Notenblocks (zwei Oktaven),
   laufen Tick für Tick vorwärts und dauern höchstens acht Sekunden. Der Walzer hat auf jeder Eins
   einen Basston. Die Stücke nutzen eigene Instrumentnamen, denn die Klänge von Minecraft gibt es in

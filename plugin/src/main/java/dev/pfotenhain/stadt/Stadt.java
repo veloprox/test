@@ -60,31 +60,48 @@ public final class Stadt {
      * @param umzug  seit diesem Tag möchte der Nachbar fragen, ob ein Umzug in Ordnung wäre (null = nein)
      * @param auszug an diesem Tag ist Auszug; gesetzt nur, wenn die Gründer:in zugestimmt hat (null = bleibt)
      * @param bleibt bis zu diesem Tag kommt keine neue Umzugsfrage (nach „Bleib doch!“; null = egal)
+     * @param zimmer  Fassung des Zimmers unter dem Häuschen (0 = noch keins, nur das kleine Häuschen aus
+     *                Version 1.0; siehe {@link Nachbarzimmer#FASSUNG})
      */
     public record Nachbar(String id, int grundstueck, LocalDate seit, String spruch, LocalDate umzug,
-                          LocalDate auszug, LocalDate bleibt) {
+                          LocalDate auszug, LocalDate bleibt, int zimmer) {
 
+        public Nachbar {
+            zimmer = Math.max(0, zimmer);
+        }
+
+        /** Ein Nachbar ohne Besonderheiten (und noch ohne Zimmer, siehe {@link #mitZimmer(int)}). */
         public Nachbar(String id, int grundstueck, LocalDate seit) {
-            this(id, grundstueck, seit, null, null, null, null);
+            this(id, grundstueck, seit, null, null, null, null, 0);
         }
 
         public Nachbar mitSpruch(String wort) {
-            return new Nachbar(id, grundstueck, seit, wort, umzug, auszug, bleibt);
+            return new Nachbar(id, grundstueck, seit, wort, umzug, auszug, bleibt, zimmer);
         }
 
         /** Möchte fragen, ob ein Umzug in Ordnung wäre. */
         public Nachbar fragtNachUmzug(LocalDate tag) {
-            return new Nachbar(id, grundstueck, seit, spruch, tag, null, bleibt);
+            return new Nachbar(id, grundstueck, seit, spruch, tag, null, bleibt, zimmer);
         }
 
         /** „Bleib doch!“: keine Frage mehr bis {@code bis}. */
         public Nachbar bleibtBis(LocalDate bis) {
-            return new Nachbar(id, grundstueck, seit, spruch, null, null, bis);
+            return new Nachbar(id, grundstueck, seit, spruch, null, null, bis, zimmer);
         }
 
         /** Die Gründer:in hat zugestimmt: Auszug am Tag {@code tag}. */
         public Nachbar ziehtAus(LocalDate tag) {
-            return new Nachbar(id, grundstueck, seit, spruch, null, tag, bleibt);
+            return new Nachbar(id, grundstueck, seit, spruch, null, tag, bleibt, zimmer);
+        }
+
+        /** Das Häuschen hat jetzt ein Zimmer dieser Fassung. */
+        public Nachbar mitZimmer(int fassung) {
+            return new Nachbar(id, grundstueck, seit, spruch, umzug, auszug, bleibt, fassung);
+        }
+
+        /** Gibt es unter dem Häuschen schon ein Zimmer (sonst wohnt der Nachbar noch im kleinen Häuschen)? */
+        public boolean hatZimmer() {
+            return zimmer > 0;
         }
 
         /** Wartet auf eine Antwort zur Umzugsfrage. */
@@ -445,7 +462,7 @@ public final class Stadt {
         return letzterEinzug;
     }
 
-    /** Für staedte.yml: [{id, grundstueck, seit, spruch?, umzug?, auszug?, bleibt?}, …]. */
+    /** Für staedte.yml: [{id, grundstueck, seit, spruch?, umzug?, auszug?, bleibt?, zimmer}, …]. */
     public synchronized List<Map<String, Object>> nachbarnAlsListe() {
         List<Map<String, Object>> liste = new ArrayList<>();
         for (Nachbar n : nachbarn) {
@@ -457,12 +474,16 @@ public final class Stadt {
             if (n.umzug() != null) m.put("umzug", n.umzug().toString());
             if (n.auszug() != null) m.put("auszug", n.auszug().toString());
             if (n.bleibt() != null) m.put("bleibt", n.bleibt().toString());
+            m.put("zimmer", n.zimmer());
             liste.add(m);
         }
         return liste;
     }
 
-    /** Liest die Nachbarn aus staedte.yml. Kaputte Einträge werden übersprungen, ein kaputtes Datum ersetzt. */
+    /**
+     * Liest die Nachbarn aus staedte.yml. Kaputte Einträge werden übersprungen, ein kaputtes Datum ersetzt.
+     * Ohne {@code zimmer} (gespeichert vor Version 1.1) wohnt der Nachbar noch im kleinen Häuschen.
+     */
     public static List<Nachbar> nachbarnAusListe(List<Map<?, ?>> liste, LocalDate ersatzDatum) {
         List<Nachbar> out = new ArrayList<>();
         for (Map<?, ?> m : liste) {
@@ -473,7 +494,7 @@ public final class Stadt {
             Object spruch = m.get("spruch");
             out.add(new Nachbar(wer.toString(), n.intValue(), seit == null ? ersatzDatum : seit,
                     spruch == null || spruch.toString().isBlank() ? null : spruch.toString(), datumAus(m, "umzug"),
-                    datumAus(m, "auszug"), datumAus(m, "bleibt")));
+                    datumAus(m, "auszug"), datumAus(m, "bleibt"), m.get("zimmer") instanceof Number z ? z.intValue() : 0));
         }
         return out;
     }

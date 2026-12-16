@@ -71,7 +71,8 @@ public final class BewohnerKatalog {
                         gewichte(c.getConfigurationSection("wuensche"), Charakter.WUNSCH_ARTEN, "charaktere." + id + ".wuensche", probleme),
                         c.getString("hobby", "minecraft:flower_pot"), List.copyOf(c.getStringList("dankeschoen")),
                         List.copyOf(c.getStringList("gedanken")), gehen, regen.equals("drinnen"), zeichen,
-                        sets(c.getStringList("einrichtung"), "charaktere." + id + ".einrichtung", probleme)));
+                        sets(c.getStringList("einrichtung"), "charaktere." + id + ".einrichtung", probleme),
+                        zimmer(c.getStringList("zimmer"), "charaktere." + id + ".zimmer", probleme)));
             }
         }
         Map<String, Bewohner> bw = new LinkedHashMap<>();
@@ -140,6 +141,17 @@ public final class BewohnerKatalog {
         for (String w : werte) {
             if (w != null && w.matches("[a-z0-9_]+")) out.add(w);
             else probleme.add(T.t("{0}: eine Set-ID aus moebel.yml erwartet ({1})", pfad, w));
+        }
+        return out;
+    }
+
+    /** Die Einrichtung eines Zimmers (ob alles passt, prüft ein Test mit moebel.yml). */
+    private static List<Zimmerstueck> zimmer(List<String> werte, String pfad, List<String> probleme) {
+        List<Zimmerstueck> out = new ArrayList<>();
+        for (String w : werte) {
+            Optional<Zimmerstueck> st = Zimmerstueck.lesen(w);
+            if (st.isPresent()) out.add(st.get());
+            else probleme.add(T.t("{0}: \"{1}\" (Möbel x y z Drehung, x und z von -3 bis 3, y von 1 bis 4, Drehung 0 bis 3)", pfad, w));
         }
         return out;
     }

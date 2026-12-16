@@ -90,8 +90,6 @@ public final class StadtService implements Listener, Runnable {
 
     public static final String WELT = dev.pfotenhain.PfotenhainConfig.STAEDTE_WELT;
     public static final String ADMIN = "pfotenhain.admin";
-    /** Drehung des Lieblingsmöbels im Nachbarhäuschen (siehe {@code Raster}: 3 = vorne nach Osten, in den Raum). */
-    public static final int NACHBAR_MOEBEL_DREHUNG = 3;
     private static final TextColor AKZENT = TextColor.color(0xE07B39);
     private static final TextColor SANFT = TextColor.color(0xC9A27E);
     private static final List<String> JAHRESZEITEN = List.of("stadt_fruehling", "stadt_sommer", "stadt_herbst",
@@ -467,62 +465,183 @@ public final class StadtService implements Listener, Runnable {
                 s.zelle().mitteZ() + t.z() + 0.5, 180f, 0f);
     }
 
-    /** Welt-Ort im Nachbarhäuschen, mitten auf dem Teppich (Blick zur Tür). */
-    public Location nachbarDrinnen(Stadt s, int grundstueck) {
-        StadtLayout l = layout(s);
-        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
-        return new Location(welt, s.zelle().mitteX() + g.x() + 0.5, l.hoehe(g.x(), g.z()) + 1.0625,
-                s.zelle().mitteZ() + g.z() + 0.5, 0f, 0f);
+    /** Die Mitte eines Grundstücks in der Welt (x, z); darunter liegt die Mitte des Zimmers. */
+    public int[] grundstueckMitte(Stadt s, int grundstueck) {
+        StadtLayout.Punkt g = layout(s).grundstuecke().get(grundstueck);
+        return new int[]{s.zelle().mitteX() + g.x(), s.zelle().mitteZ() + g.z()};
     }
 
     /**
-     * Die Ecke im Nachbarhäuschen für das Lieblingsmöbel: am Fußende des Betts, von der Tür aus links
-     * (Bauplan {@link Bauplan#bewohnerHaus()}, Schicht 1, x = 2, z = 4).
+     * Ein Ort im Zimmer eines Nachbarn, (x, y, z) relativ zur Zimmermitte wie in {@link Nachbarzimmer}:
+     * Mit y = 1 steht man auf dem Boden. Für die Mitte eines Felds 0.5 zu x und z dazuzählen.
      */
-    public Location nachbarMoebelPlatz(Stadt s, int grundstueck) {
-        StadtLayout l = layout(s);
-        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
-        return new Location(welt, s.zelle().mitteX() + g.x() - 1, l.hoehe(g.x(), g.z()) + 1, s.zelle().mitteZ() + g.z() + 1);
+    public Location imNachbarzimmer(Stadt s, int grundstueck, double x, double y, double z, float yaw) {
+        int[] m = grundstueckMitte(s, grundstueck);
+        return new Location(welt, m[0] + x, Nachbarzimmer.Y + y, m[1] + z, yaw, 0f);
     }
 
-    /** Reißt das Häuschen eines Nachbarn ab; das Grundstück wird wieder Wiese. */
+    /** Ein Feld im Zimmer eines Nachbarn, mittig, mit Blick in Richtung {@code yaw}. */
+    public Location imNachbarzimmer(Stadt s, int grundstueck, Nachbarzimmer.Pos p, float yaw) {
+        return imNachbarzimmer(s, grundstueck, p.x() + 0.5, p.y(), p.z() + 0.5, yaw);
+    }
+
+    /** Wo man im Zimmer eines Nachbarn ankommt: an der Tür, Blick ins Zimmer. */
+    public Location nachbarEingang(Stadt s, int grundstueck) {
+        return imNachbarzimmer(s, grundstueck, Nachbarzimmer.EINGANG, 180f);
+    }
+
+    /** Haustür (untere Hälfte), Klingel und Lichtnischen im Plan des Nachbarhäuschens, [x, y, z] ab der Ecke. */
+    private static final int[] HAUS_TUER = Bauplan.bewohnerHaus().finde('D').getFirst();
+    private static final int[] HAUS_KLINGEL = Bauplan.bewohnerHaus().finde('K').getFirst();
+    private static final List<int[]> HAUS_NISCHEN = Bauplan.bewohnerHaus().finde('N');
+
+    /** Eine Tür (oder Klingel) an einem Nachbarhaus: welche Stadt, welches Grundstück und was genau. */
+    public record Nachbartuer(Stadt stadt, int grundstueck, Art art) {
+        public enum Art { HAUSTUER, ZIMMERTUER, KLINGEL }
+    }
+
+    /**
+     * Gehört dieser Block zu einem Nachbarhaus: die Haustür (untere oder obere Hälfte), die Tür im
+     * Zimmer oder die Klingel daneben? Ob dort gerade jemand wohnt, prüft das nicht.
+     */
+    public Optional<Nachbartuer> nachbartuer(Block b) {
+        if (!istStadtwelt(b.getWorld())) return Optional.empty();
+        Optional<Lage> lage = lage(b.getLocation());
+        if (lage.isEmpty() || lage.get().stadt() == null) return Optional.empty();
+        Lage g = lage.get();
+        int i = g.layout().grundstueckBei(g.x(), g.z());
+        if (i < 0) return Optional.empty();
+        StadtLayout.Punkt p = g.layout().grundstuecke().get(i);
+        int dx = g.x() - p.x();
+        int dz = g.z() - p.z();
+        int y = b.getY();
+        int boden = g.layout().hoehe(p.x(), p.z());
+        int[] tuer = HAUS_TUER;
+        int[] klingel = HAUS_KLINGEL;
+        if (dx == tuer[0] - 3 && dz == tuer[2] - 3 && (y == boden + tuer[1] || y == boden + tuer[1] + 1)) {
+            return Optional.of(new Nachbartuer(g.stadt(), i, Nachbartuer.Art.HAUSTUER));
+        }
+        if (dx == klingel[0] - 3 && dz == klingel[2] - 3 && y == boden + klingel[1]) {
+            return Optional.of(new Nachbartuer(g.stadt(), i, Nachbartuer.Art.KLINGEL));
+        }
+        Nachbarzimmer.Pos t = Nachbarzimmer.TUER;
+        int zy = y - Nachbarzimmer.Y;
+        if (dx == t.x() && dz == t.z() && (zy == t.y() || zy == t.y() + 1)) {
+            return Optional.of(new Nachbartuer(g.stadt(), i, Nachbartuer.Art.ZIMMERTUER));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Ist dieser Ort im Zimmer eines Nachbarn? Leer, wenn nicht; sonst die Stadt und das Grundstück
+     * (ob dort gerade jemand wohnt, prüft das nicht).
+     */
+    public Optional<Nachbartuer> nachbarzimmerBei(Location l) {
+        if (!istStadtwelt(l.getWorld()) || !Nachbarzimmer.inZimmerHoehe(l.getBlockY())) return Optional.empty();
+        Optional<Lage> lage = lage(l);
+        if (lage.isEmpty() || lage.get().stadt() == null) return Optional.empty();
+        Lage g = lage.get();
+        int i = g.layout().grundstueckBei(g.x(), g.z());
+        if (i < 0) return Optional.empty();
+        StadtLayout.Punkt p = g.layout().grundstuecke().get(i);
+        if (!Nachbarzimmer.imBereich(g.x() - p.x(), l.getBlockY() - Nachbarzimmer.Y, g.z() - p.z())) return Optional.empty();
+        return Optional.of(new Nachbartuer(g.stadt(), i, Nachbartuer.Art.ZIMMERTUER));
+    }
+
+    /** Reißt das Häuschen eines Nachbarn ab und füllt sein Zimmer wieder mit Stein; das Grundstück wird Wiese. */
     public void nachbarHausAbreissen(Stadt s, int grundstueck) {
         StadtLayout l = layout(s);
         StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
-        int x0 = s.zelle().mitteX() + g.x() - 3;
-        int z0 = s.zelle().mitteZ() + g.z() - 3;
+        int[] m = grundstueckMitte(s, grundstueck);
         int y0 = l.hoehe(g.x(), g.z());
-        welt.getChunkAtAsync(x0 >> 4, z0 >> 4, true).thenCombine(welt.getChunkAtAsync((x0 + 6) >> 4, (z0 + 6) >> 4, true), (a, b) -> a)
-                .thenRunAsync(() -> Bauplan.bewohnerHaus().abreissen(welt, x0, y0, z0, Material.GRASS_BLOCK.createBlockData()),
-                        Bukkit.getScheduler().getMainThreadExecutor(plugin));
+        // Wer gerade im Zimmer ist, steht danach vor der Tür
+        Location tuer = nachbarTuer(s, grundstueck);
+        tuer.setYaw(0f);
+        for (Player p : welt.getPlayers()) {
+            Optional<Nachbartuer> drin = nachbarzimmerBei(p.getLocation());
+            if (drin.isPresent() && drin.get().stadt().besitzer().equals(s.besitzer()) && drin.get().grundstueck() == grundstueck) {
+                p.teleportAsync(tuer);
+            }
+        }
+        grundstueckLaden(s, grundstueck).thenRunAsync(() -> {
+            Bauplan.bewohnerHaus().abreissen(welt, m[0] - 3, y0, m[1] - 3, Material.GRASS_BLOCK.createBlockData());
+            Bauplan.nachbarZimmer().fuellen(welt, m[0] + Nachbarzimmer.ecke(), Nachbarzimmer.Y, m[1] + Nachbarzimmer.ecke(),
+                    Material.STONE.createBlockData());
+        }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
 
     /**
-     * Baut das Häuschen eines Nachbarn und schreibt den Namen aufs Schild. Lädt die Chunks selbst;
-     * das Ergebnis ist fertig, wenn das Haus steht (im Hauptthread).
+     * Baut das Häuschen eines Nachbarn samt Zimmer darunter und schreibt den Namen aufs Schild. Lädt
+     * die Chunks selbst; das Ergebnis ist fertig, wenn alles steht (im Hauptthread).
      */
     public CompletableFuture<Void> nachbarHausBauen(Stadt s, int grundstueck, Map<String, String> werte, String name) {
-        StadtLayout l = layout(s);
-        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
-        int x0 = s.zelle().mitteX() + g.x() - 3;
-        int z0 = s.zelle().mitteZ() + g.z() - 3;
-        int y0 = l.hoehe(g.x(), g.z());
+        return grundstueckLaden(s, grundstueck).thenRunAsync(() -> nachbarHausSetzen(s, grundstueck, werte, name),
+                Bukkit.getScheduler().getMainThreadExecutor(plugin));
+    }
+
+    /** Lädt die Chunks unter einem Grundstück (Häuschen und Zimmer); fertig im Hauptthread. */
+    public CompletableFuture<Void> grundstueckLaden(Stadt s, int grundstueck) {
+        int[] m = grundstueckMitte(s, grundstueck);
         Set<Long> chunks = new HashSet<>();
-        for (int dx = 0; dx <= 6; dx += 3) {
-            for (int dz = 0; dz <= 6; dz += 3) chunks.add(chunkKey(x0 + dx, z0 + dz));
+        for (int dx = -Nachbarzimmer.RAND; dx <= Nachbarzimmer.RAND; dx += Nachbarzimmer.RAND) {
+            for (int dz = -Nachbarzimmer.RAND; dz <= Nachbarzimmer.RAND; dz += Nachbarzimmer.RAND) chunks.add(chunkKey(m[0] + dx, m[1] + dz));
         }
         List<CompletableFuture<Chunk>> laden = new ArrayList<>();
         for (long k : chunks) laden.add(welt.getChunkAtAsync((int) (k >> 32), (int) k, true));
-        return CompletableFuture.allOf(laden.toArray(CompletableFuture[]::new)).thenRunAsync(() -> {
-            Bauplan plan = Bauplan.bewohnerHaus();
-            plan.bauen(welt, x0, y0, z0, werte);
-            for (int[] pos : plan.finde('Y')) {
-                Block b = welt.getBlockAt(x0 + pos[0], y0 + pos[1], z0 + pos[2]);
-                if (!(b.getState() instanceof Sign sign)) continue;
-                Schild.schreiben(sign, Component.empty(), Component.text(name, Schild.TITEL),
-                        Component.text(T.t("wohnt hier"), Schild.LEISE), Component.empty());
-            }
-        }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
+        return CompletableFuture.allOf(laden.toArray(CompletableFuture[]::new))
+                .thenRunAsync(() -> { }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
+    }
+
+    /**
+     * Setzt Häuschen, Zimmer und Schild eines Nachbarn (Chunks müssen geladen sein, nur im Hauptthread).
+     * Baut auch über ein altes Häuschen: Möbel darin vorher wegräumen.
+     */
+    public void nachbarHausSetzen(Stadt s, int grundstueck, Map<String, String> werte, String name) {
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
+        int[] m = grundstueckMitte(s, grundstueck);
+        int y0 = l.hoehe(g.x(), g.z());
+        Bauplan haus = Bauplan.bewohnerHaus();
+        haus.bauen(welt, m[0] - 3, y0, m[1] - 3, werte);
+        Bauplan.nachbarZimmer().bauen(welt, m[0] + Nachbarzimmer.ecke(), Nachbarzimmer.Y, m[1] + Nachbarzimmer.ecke(), werte);
+        nachbarLicht(s, grundstueck, Nachbarzimmer.LICHT_WACH, 0);
+        for (int[] pos : haus.finde('Y')) {
+            Block b = welt.getBlockAt(m[0] - 3 + pos[0], y0 + pos[1], m[1] - 3 + pos[2]);
+            if (!(b.getState() instanceof Sign sign)) continue;
+            Schild.schreiben(sign, Component.empty(), Component.text(name, Schild.TITEL),
+                    Component.text(T.t("wohnt hier"), Schild.LEISE), Component.empty());
+        }
+    }
+
+    /**
+     * Das Licht im Zimmer eines Nachbarn: das Grundlicht unter der Decke und das Licht hinter den
+     * Fenstern des Häuschens, das man von draußen sieht (0 = aus). Nur in geladenen Chunks.
+     *
+     * @return ob es geklappt hat (false: Chunk nicht geladen, später noch mal)
+     */
+    public boolean nachbarLicht(Stadt s, int grundstueck, int zimmer, int fenster) {
+        int[] m = grundstueckMitte(s, grundstueck);
+        if (!welt.isChunkLoaded(m[0] >> 4, m[1] >> 4)) return false;
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
+        int y0 = l.hoehe(g.x(), g.z());
+        Nachbarzimmer.Pos p = Nachbarzimmer.LICHT;
+        licht(welt.getBlockAt(m[0] + p.x(), Nachbarzimmer.Y + p.y(), m[1] + p.z()), zimmer);
+        for (int[] n : HAUS_NISCHEN) licht(welt.getBlockAt(m[0] - 3 + n[0], y0 + n[1], m[1] - 3 + n[2]), fenster);
+        return true;
+    }
+
+    /** Ein Lichtblock (oder Luft bei 0), aber nur, wo gerade Luft oder Licht ist. */
+    private static void licht(Block b, int stufe) {
+        if (b.getType() != Material.AIR && b.getType() != Material.LIGHT) return;
+        if (stufe <= 0) {
+            if (b.getType() != Material.AIR) b.setType(Material.AIR, false);
+            return;
+        }
+        if (b.getBlockData() instanceof org.bukkit.block.data.Levelled lv && b.getType() == Material.LIGHT && lv.getLevel() == stufe) return;
+        org.bukkit.block.data.Levelled neu = (org.bukkit.block.data.Levelled) Material.LIGHT.createBlockData();
+        neu.setLevel(Math.min(15, stufe));
+        b.setBlockData(neu, false);
     }
 
     /** Wo man vor der eigenen Haustür ankommt (Blick zum Haus). */

@@ -53,11 +53,13 @@ class BauplanTest {
         }
         assertEquals(1, h.finde('d').size());
         assertEquals(1, h.finde('Y').size(), "Namensschild");
-        assertEquals(1, h.finde('H').size(), "Bett");
-        assertEquals(1, h.finde('X').size(), "Hobby-Block");
-        // Laterne hängt unter einem Dachbrett
-        int[] lampe = h.finde('T').getFirst();
-        assertTrue(h.finde('Q').stream().anyMatch(q -> q[0] == lampe[0] && q[2] == lampe[2] && q[1] == lampe[1] + 1));
+        assertEquals(1, h.finde('K').size(), "Klingel");
+        assertEquals(3, h.finde('N').size(), "Lichtnischen hinter den Fenstern");
+        // Bett und Hobby stehen jetzt im Zimmer darunter
+        Bauplan z = Bauplan.nachbarZimmer();
+        assertEquals(1, z.finde('H').size(), "Bett");
+        assertEquals(1, z.finde('X').size(), "Hobby-Block");
+        assertEquals(1, z.finde('D').size(), "Tür nach draußen");
     }
 
     @Test
