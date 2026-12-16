@@ -145,6 +145,8 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `{freundschaft}`, `{herzen}` | Nachbarn: „gute Freunde“, „♥♥♥♡“ |
 | `{wunsch}`, `{belohnung}` | Nachbarn: „einen Hecht“ (Akkusativ), „600“ |
 | `{nachbar}` | Nachbarn: Name eines anderen Nachbarn in derselben Stadt (sonst „Mira“) |
+| `{mein_geburtstag}` | Nachbarn, `….plaudern.geburtstag`: „am 3. Mai“, „morgen“ oder „heute“, also „Ich hab {mein_geburtstag} Geburtstag“ (nie an den Satzanfang) |
+| `{geburtstagskind}`, `{geburtstagskind_wann}` | Nachbarn, `….plaudern.tratsch`: ein anderer Nachbar der Stadt und wann er Geburtstag hat (wie `{mein_geburtstag}`) |
 | `{ausbau_name}`, `{ausbau_neu}`, `{ausbau_preis}` | `bruno.haus.*` nach `haus:angebot`: „Haus mit Dachboden“, „einen Dachboden über dem großen Zimmer, mit Leiter und Luke“ (Akkusativ), „120.000“ |
 | `{haus_name}`, `{haus_stufe}`, `{haus_stufen}` | `bruno.haus.stand*` nach `haus:stand`: „Großes Haus“, „3“, „8“ |
 | `{konto}`, `{kredit}`, `{zinsen}`, `{zinssatz}` | `penny.*` nach `bank:stand`: „12.500“, „60.000“, „62“, „0,5 %“ (`{kredit}` auch in `bruno.haus.kredit`) |
@@ -190,6 +192,7 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `rathaus:pruefen` | Im Rathaus: weiter zu `mira.rathaus.gruender` (die Gründer:in) oder `mira.rathaus.gast` (alle anderen) |
 | `rathaus:menue` | Beendet das Gespräch und öffnet Miras Rathaus-Menü: Name, Tor, Freunde, Nachbarn und Stadtmappe für die Gründer:in, Nachbarn und Stadtmappe für Gäste |
 | `rathaus:nachbarn` / `rathaus:mappe` | Beendet das Gespräch und zeigt, wer in der Stadt wohnt, bzw. öffnet ihre Stadtmappe |
+| `bewohner:plaudern` | Beim Plaudern: Ab „Bekannte“ erzählt der Nachbar manchmal von seinem Geburtstag (`….plaudern.geburtstag`, in den 14 Tagen davor immer), ab „Freunde“ auch mal von dem eines anderen Nachbarn (`….plaudern.tratsch`). Sonst gilt das `weiter` der Antwort |
 | `bewohner:geschenk` | Nimmt das Geschenk aus der Hand; weiter zu `….geschenk.toll`, `.gut`, `.naja`, `.baeh`, `.keins` (Hand leer) oder `.schon` (heute schon beschenkt) |
 | `bewohner:wunsch` | Weiter zu `….wunsch` (neuer Wunsch), `.offen`, `.erledigt` oder `.keiner` |
 | `bewohner:wunsch-abgeben` | Nimmt den gewünschten Gegenstand und zahlt die Belohnung (in `….wunsch.fertig`) |
@@ -243,7 +246,9 @@ Brösel, Bommel, Tümpel, Mümmel und Wonne. Sie haben **keinen** `sprecher`: Da
 |---|---|
 | `kennenlernen` | Beim allerersten Gespräch |
 | `gruss` (mit Varianten wie `gruss.morgen`, `gruss.regen`, `gruss.2`) | Sonst zur Begrüßung |
-| `fragen`, `fragen.noch` | Auswahl: plaudern, Geschenk, Wunsch, tschüss |
+| `fragen`, `fragen.noch` | Auswahl: plaudern (mit `aktion: bewohner:plaudern`), Geschenk, Wunsch, tschüss |
+| `plaudern.1` bis `plaudern.5` | Was der Nachbar beim Plaudern erzählt (das `weiter` der Plauder-Antwort) |
+| `plaudern.geburtstag`, `plaudern.tratsch` | Beim Plaudern manchmal: der eigene Geburtstag (`{mein_geburtstag}`) oder der eines anderen Nachbarn (`{geburtstagskind}`, `{geburtstagskind_wann}`). Danach kennt man ihn |
 | `tschuess` | Zum Abschied |
 | `schlaf` (optional `schlaf.2`, `schlaf.3`) | Wer nachts zu Hause angesprochen wird |
 | `klingel.nacht` | Nachts zweimal geklingelt: die verschlafene Antwort durch die Tür (nur wer sich schon kennt) |
@@ -253,7 +258,7 @@ Brösel, Bommel, Tümpel, Mümmel und Wonne. Sie haben **keinen** `sprecher`: Da
 | `wunsch.fertig` | Du hast das Gewünschte dabei (mit `aktion: bewohner:wunsch-abgeben`) |
 | `gruss.geburtstag` | Begrüßung am Geburtstag des Spielers |
 | `gruss.fest.laternenfest`, `gruss.fest.geschenketag`, `gruss.fest.neujahr` | Begrüßungen an den Festen (für ein neues Fest kommt eine neue Variante dazu) |
-| `geburtstag` | Der eigene Geburtstag des Nachbarn: beim ersten Gespräch an dem Tag, sobald man sich kennt |
+| `geburtstag` | Der eigene Geburtstag des Nachbarn: beim ersten Gespräch an dem Tag, sobald man sich kennt (danach kennt man den Geburtstag) |
 | `erinnerung.geschenk`, `erinnerung.wunsch` | Ein paar Tage nach einem tollen Geschenk oder einem erfüllten Wunsch, oft beim ersten Gespräch des Tages (`{erinnerung}`) |
 | `spruch.frage` | Ab „gute Freunde“ ab und zu: drei neue Lieblingswörter zur Wahl (Antworten mit `aktion: bewohner:spruch eins`, `zwei`, `drei` und eine vierte zum Behalten) |
 | `spruch.neu`, `spruch.behalten` | Nach der Wahl: das neue Wort oder alles bleibt, wie es ist |

@@ -96,6 +96,7 @@ bewohner.vertraeumt.fragen:
     - text: "Would you like to stay a while, {spieler}? Time passes so nicely and slowly here."
       auswahl:
         - text: "Let's chat."
+          aktion: bewohner:plaudern
           weiter: [bewohner.vertraeumt.plaudern.1, bewohner.vertraeumt.plaudern.2, bewohner.vertraeumt.plaudern.3,
                    bewohner.vertraeumt.plaudern.4, bewohner.vertraeumt.plaudern.5]
         - text: "I have a gift!"
@@ -110,6 +111,7 @@ bewohner.vertraeumt.fragen.noch:
     - text: "Anything else? … Oh, sorry, I was lost in thought for a moment. What did you want to say?"
       auswahl:
         - text: "Chat a little more"
+          aktion: bewohner:plaudern
           weiter: [bewohner.vertraeumt.plaudern.1, bewohner.vertraeumt.plaudern.2, bewohner.vertraeumt.plaudern.3,
                    bewohner.vertraeumt.plaudern.4, bewohner.vertraeumt.plaudern.5]
         - text: "I have a gift!"
@@ -143,6 +145,19 @@ bewohner.vertraeumt.plaudern.4:
 bewohner.vertraeumt.plaudern.5:
   seiten:
     - "I don't really like tools. Hammering is so loud and angular. I prefer things that glow or sound softly, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+# While chatting (bewohner:plaudern): their own birthday or another neighbor's (since 1.1)
+bewohner.vertraeumt.plaudern.geburtstag:
+  seiten:
+    - "You know … my birthday is {mein_geburtstag}. Or did I only dream that? … No, it's true."
+    - "On my birthday I always look at what color the sky is. It's a little different every year, {spruch}. {wolke}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.tratsch:
+  seiten:
+    - "I was just thinking of {geburtstagskind} … oh yes: {geburtstagskind}'s birthday is {geburtstagskind_wann}."
+    - "I wanted to write a poem for it. So far I only have the title. It's called … hold on … {stern}"
   danach: bewohner.vertraeumt.fragen.noch
 
 bewohner.vertraeumt.geschenk.keins:

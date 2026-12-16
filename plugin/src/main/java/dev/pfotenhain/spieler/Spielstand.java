@@ -35,6 +35,13 @@ public final class Spielstand {
     private final Map<String, String> notizen = new TreeMap<>();
     private boolean dirty;
 
+    /**
+     * Fassung der Datei: 1 bis 1.0, 2 seit 1.1 (Geburtstage der Nachbarn muss man herausfinden).
+     */
+    static final int FASSUNG = 2;
+    /** Punkte für „Freunde“ (wie {@code Freundschaft.AB[2]}): So gut Befreundete kennen den Geburtstag aus 1.0 schon. */
+    static final int ALTE_FREUNDE = 30;
+
     public Spielstand(UUID uuid, String name) {
         this.uuid = uuid;
         this.name = name;
@@ -231,6 +238,20 @@ public final class Spielstand {
         private LocalDate brief;
         private Erinnerung erinnerung;
         private LocalDate spruchGefragt;
+        private boolean geburtstagBekannt;
+
+        /** Weiß der Spieler schon, wann der Nachbar Geburtstag hat? (seit 1.1 muss man es erst herausfinden) */
+        public boolean geburtstagBekannt() {
+            return geburtstagBekannt;
+        }
+
+        /** @return true, wenn der Geburtstag bis eben noch unbekannt war */
+        public boolean geburtstagErfahren() {
+            if (geburtstagBekannt) return false;
+            geburtstagBekannt = true;
+            dirty = true;
+            return true;
+        }
 
         /** Woran sich der Nachbar gerade erinnert (null = an nichts Besonderes). */
         public Erinnerung erinnerung() {
@@ -355,6 +376,7 @@ public final class Spielstand {
     public YamlConfiguration toYaml() {
         YamlConfiguration y = new YamlConfiguration();
         y.options().setHeader(java.util.List.of(T.t("Spielstand von {0} (Pfotenhain)", name)));
+        y.set("fassung", FASSUNG);
         y.set("name", name);
         y.set("eicheln", eicheln);
         if (konto > 0) y.set("bank.konto", konto);
@@ -379,6 +401,7 @@ public final class Spielstand {
                 y.set(p + "erinnerung.tag", b.erinnerung.tag().toString());
             }
             if (b.spruchGefragt != null) y.set(p + "spruch-gefragt", b.spruchGefragt.toString());
+            if (b.geburtstagBekannt) y.set(p + "geburtstag-bekannt", true);
             if (b.wunschTag != null) {
                 y.set(p + "wunsch.tag", b.wunschTag.toString());
                 y.set(p + "wunsch.key", b.wunsch);
@@ -392,6 +415,7 @@ public final class Spielstand {
 
     public static Spielstand from(UUID uuid, YamlConfiguration y) {
         Spielstand s = new Spielstand(uuid, y.getString("name", "?"));
+        boolean vorGeburtstagen = y.getInt("fassung", 1) < 2;
         s.eicheln = Math.max(0, y.getLong("eicheln", 0));
         s.konto = Math.max(0, y.getLong("bank.konto", 0));
         s.kredit = Math.max(0, y.getLong("bank.kredit", 0));
@@ -443,6 +467,8 @@ public final class Spielstand {
                     b.erinnerung = new Erinnerung(art, text, erinnert);
                 }
                 b.spruchGefragt = datum(c.getString("spruch-gefragt"));
+                // Vor 1.1 zeigte /pfote bewohner jeden Geburtstag: Wer da schon befreundet war, kennt ihn weiter.
+                b.geburtstagBekannt = c.getBoolean("geburtstag-bekannt") || vorGeburtstagen && b.punkte >= ALTE_FREUNDE;
             }
         }
         s.dirty = false;

@@ -96,6 +96,7 @@ bewohner.neugierig.fragen:
     - text: "What's new, {spieler}? Tell me! I'm listening very closely."
       auswahl:
         - text: "Let's chat!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.neugierig.plaudern.1, bewohner.neugierig.plaudern.2, bewohner.neugierig.plaudern.3,
                    bewohner.neugierig.plaudern.4, bewohner.neugierig.plaudern.5]
         - text: "I have a gift!"
@@ -110,6 +111,7 @@ bewohner.neugierig.fragen.noch:
     - text: "Anything else? I still have at least eleven questions left."
       auswahl:
         - text: "Chat a little more"
+          aktion: bewohner:plaudern
           weiter: [bewohner.neugierig.plaudern.1, bewohner.neugierig.plaudern.2, bewohner.neugierig.plaudern.3,
                    bewohner.neugierig.plaudern.4, bewohner.neugierig.plaudern.5]
         - text: "I have a gift!"
@@ -143,6 +145,19 @@ bewohner.neugierig.plaudern.4:
 bewohner.neugierig.plaudern.5:
   seiten:
     - "I don't get jewelry. It sparkles, and then what? A telescope, on the other hand! With it you can see things that used to be much too far away!"
+  danach: bewohner.neugierig.fragen.noch
+
+# While chatting (bewohner:plaudern): their own birthday or another neighbor's (since 1.1)
+bewohner.neugierig.plaudern.geburtstag:
+  seiten:
+    - "Everything's in my notebook. Including that my birthday is {mein_geburtstag}! Write it down too, okay?"
+    - "I calculated how many candles fit on my cake. A lot! But not infinitely many, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.tratsch:
+  seiten:
+    - "I checked my notebook: {geburtstagskind}'s birthday is {geburtstagskind_wann}! Did you know that?"
+    - "I'd love to know what they'd wish for. Can you find out? Then tell me, {spruch}! {geschenk}"
   danach: bewohner.neugierig.fragen.noch
 
 bewohner.neugierig.geschenk.keins:

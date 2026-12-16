@@ -7,14 +7,20 @@
 # {freundschaft}, {herzen}. Nur in erinnerung.*: {erinnerung} (das Geschenk oder der Wunsch mit
 # bestimmtem Artikel im Akkusativ, z. B. „den Hecht“, „die Süßbeeren“; nie an den Satzanfang).
 # Nur in spruch.frage: {vorschlag_eins}, {vorschlag_zwei}, {vorschlag_drei} (Wörter zur Auswahl).
+# Nur in plaudern.geburtstag: {mein_geburtstag} („am 3. Mai“, „morgen“ oder „heute“, also „Ich hab
+# {mein_geburtstag} Geburtstag“). Nur in plaudern.tratsch: {geburtstagskind} (ein anderer Nachbar) und
+# {geburtstagskind_wann} (wie {mein_geburtstag}). Die beiden Tage nie an den Satzanfang.
 #
-# Aktionen: bewohner:geschenk, bewohner:wunsch, bewohner:wunsch-abgeben, bewohner:dankeschoen,
+# Aktionen: bewohner:plaudern (beim Plaudern: erzählt manchmal vom Geburtstag, weiter mit
+# plaudern.geburtstag oder plaudern.tratsch, sonst gilt weiter:),
+# bewohner:geschenk, bewohner:wunsch, bewohner:wunsch-abgeben, bewohner:dankeschoen,
 # bewohner:spruch eins|zwei|drei (übernimmt den Vorschlag, weiter mit spruch.neu),
 # bewohner:bleiben, bewohner:umziehen, bewohner:nachdenken (Antworten auf umzug.frage; weiter mit
 # umzug.bleiben, umzug.gehen oder umzug.spaeter).
 #
 # Gespräche, die das Plugin selbst startet: kennenlernen, gruss (und Varianten), geburtstag,
-# freunde, wunsch.fertig, schlaf (.2, .3), umzug.packen (Auszug steht an), umzug.frage (nur die
+# freunde, wunsch.fertig, schlaf (.2, .3), klingel.nacht (nachts zweimal geklingelt),
+# umzug.packen (Auszug steht an), umzug.frage (nur die
 # Gründer:in), erinnerung.geschenk und erinnerung.wunsch (ein paar Tage nach einem tollen Geschenk
 # oder erfüllten Wunsch), spruch.frage (ab „gute Freunde“, ab und zu).
 
@@ -112,6 +118,7 @@ bewohner.gemuetlich.fragen:
     - text: "Was gibt's denn, {spieler}?"
       auswahl:
         - text: "Lass uns plaudern!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.gemuetlich.plaudern.1, bewohner.gemuetlich.plaudern.2, bewohner.gemuetlich.plaudern.3,
                    bewohner.gemuetlich.plaudern.4, bewohner.gemuetlich.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -126,6 +133,7 @@ bewohner.gemuetlich.fragen.noch:
     - text: "Sonst noch was? Ich hätte jetzt Zeit. Ich hab eigentlich immer Zeit."
       auswahl:
         - text: "Noch ein bisschen plaudern"
+          aktion: bewohner:plaudern
           weiter: [bewohner.gemuetlich.plaudern.1, bewohner.gemuetlich.plaudern.2, bewohner.gemuetlich.plaudern.3,
                    bewohner.gemuetlich.plaudern.4, bewohner.gemuetlich.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -159,6 +167,19 @@ bewohner.gemuetlich.plaudern.4:
 bewohner.gemuetlich.plaudern.5:
   seiten:
     - "Ich träume oft von einem Haus aus Lebkuchen. Mit einem Teich aus Honig. Und einem Bett aus Pfannkuchen, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+# Beim Plaudern (bewohner:plaudern): der eigene Geburtstag oder der eines anderen Nachbarn (seit 1.1)
+bewohner.gemuetlich.plaudern.geburtstag:
+  seiten:
+    - "Mmh … weißt du, was das Schönste an Geburtstagen ist? Der Kuchen. Ich hab übrigens {mein_geburtstag} Geburtstag."
+    - "Falls du vorbeikommst … ich teile. Meistens, {spruch}. {geschenk}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.tratsch:
+  seiten:
+    - "{geburtstagskind} hat {geburtstagskind_wann} Geburtstag. Das weiß ich, weil es dann immer Kuchen gibt."
+    - "Ich merke mir alle Geburtstage, an denen es Kuchen gibt. Also alle, {spruch}."
   danach: bewohner.gemuetlich.fragen.noch
 
 bewohner.gemuetlich.geschenk.keins:

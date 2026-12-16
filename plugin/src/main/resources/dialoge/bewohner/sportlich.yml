@@ -96,6 +96,7 @@ bewohner.sportlich.fragen:
     - text: "Was steht an, {spieler}? Kurz und knackig, ich hab noch Training!"
       auswahl:
         - text: "Lass uns plaudern!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.sportlich.plaudern.1, bewohner.sportlich.plaudern.2, bewohner.sportlich.plaudern.3,
                    bewohner.sportlich.plaudern.4, bewohner.sportlich.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -110,6 +111,7 @@ bewohner.sportlich.fragen.noch:
     - text: "Noch was? Ich kann auch beim Reden auf der Stelle laufen. Siehst du? Geht prima!"
       auswahl:
         - text: "Noch ein bisschen plaudern"
+          aktion: bewohner:plaudern
           weiter: [bewohner.sportlich.plaudern.1, bewohner.sportlich.plaudern.2, bewohner.sportlich.plaudern.3,
                    bewohner.sportlich.plaudern.4, bewohner.sportlich.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -143,6 +145,19 @@ bewohner.sportlich.plaudern.4:
 bewohner.sportlich.plaudern.5:
   seiten:
     - "Du bist echt in Form, {spieler}! Wie du jeden Tag durch die Stadt flitzt. Ich hab dich beobachtet. Respekt, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+# Beim Plaudern (bewohner:plaudern): der eigene Geburtstag oder der eines anderen Nachbarn (seit 1.1)
+bewohner.sportlich.plaudern.geburtstag:
+  seiten:
+    - "Kurze Trainingspause! Wusstest du, dass ich {mein_geburtstag} Geburtstag hab? Da lauf ich immer eine Extrarunde!"
+    - "Eine Runde für jedes Jahr! Na ja, fast. Irgendwann hab ich aufgehört zu zählen, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.tratsch:
+  seiten:
+    - "Ich weiß was! {geburtstagskind} hat {geburtstagskind_wann} Geburtstag! Hab ich beim Joggen aufgeschnappt."
+    - "Ich backe eine Torte in Form einer Hantel. Oder du bringst ein Geschenk mit. Das geht schneller, {spruch}! {geschenk}"
   danach: bewohner.sportlich.fragen.noch
 
 bewohner.sportlich.geschenk.keins:

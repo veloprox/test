@@ -95,6 +95,7 @@ bewohner.fuersorglich.fragen:
     - text: "Was kann ich für dich tun, {spieler}?"
       auswahl:
         - text: "Lass uns plaudern!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.fuersorglich.plaudern.1, bewohner.fuersorglich.plaudern.2, bewohner.fuersorglich.plaudern.3,
                    bewohner.fuersorglich.plaudern.4, bewohner.fuersorglich.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -109,6 +110,7 @@ bewohner.fuersorglich.fragen.noch:
     - text: "Noch etwas? Lass dir ruhig Zeit, ich hab ja den ganzen Tag."
       auswahl:
         - text: "Noch ein bisschen plaudern"
+          aktion: bewohner:plaudern
           weiter: [bewohner.fuersorglich.plaudern.1, bewohner.fuersorglich.plaudern.2, bewohner.fuersorglich.plaudern.3,
                    bewohner.fuersorglich.plaudern.4, bewohner.fuersorglich.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -142,6 +144,19 @@ bewohner.fuersorglich.plaudern.4:
 bewohner.fuersorglich.plaudern.5:
   seiten:
     - "Du kümmerst dich so gut um {meine_stadt}, {spieler}. Aber vergiss nicht, dich auch um dich selbst zu kümmern, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+# Beim Plaudern (bewohner:plaudern): der eigene Geburtstag oder der eines anderen Nachbarn (seit 1.1)
+bewohner.fuersorglich.plaudern.geburtstag:
+  seiten:
+    - "Ach, ich rede immer nur von den anderen. Dabei hab ich selbst {mein_geburtstag} Geburtstag."
+    - "Du musst mir nichts schenken! Komm einfach auf eine Tasse Tee vorbei. Das ist das schönste Geschenk, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.tratsch:
+  seiten:
+    - "Ich führe einen kleinen Geburtstagskalender für alle hier. {geburtstagskind} hat {geburtstagskind_wann} Geburtstag."
+    - "Schau doch mal vorbei! Über ein kleines Geschenk freut man sich doch immer, {spruch}. {geschenk}"
   danach: bewohner.fuersorglich.fragen.noch
 
 bewohner.fuersorglich.geschenk.keins:

@@ -127,6 +127,32 @@ class SpielstandTest {
         assertNull(Spielstand.from(id, y).beziehung("tau").erinnerung());
     }
 
+    /** Seit 1.1 muss man Geburtstage herausfinden; befreundete Nachbarn aus 1.0 behalten ihren. */
+    @Test
+    void knownBirthdaysSurviveSavingAndOldFriendsKeepTheirs() throws Exception {
+        assertEquals(dev.pfotenhain.bewohner.Freundschaft.AB[2], Spielstand.ALTE_FREUNDE, "„Freunde“");
+        UUID id = UUID.randomUUID();
+        Spielstand s = new Spielstand(id, "x");
+        assertFalse(s.beziehung("tau").geburtstagBekannt());
+        s.beziehung("tau").plus(50);
+        assertTrue(s.beziehung("linse").geburtstagErfahren());
+        assertFalse(s.beziehung("linse").geburtstagErfahren(), "nur einmal neu");
+
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(s.toYaml().saveToString());
+        Spielstand t = Spielstand.from(id, y);
+        assertTrue(t.beziehung("linse").geburtstagBekannt());
+        assertFalse(t.beziehung("tau").geburtstagBekannt(), "neue Spielstände: auch Freunde verraten ihn erst");
+
+        // Ein Spielstand aus 1.0 (ohne Fassung)
+        y.set("fassung", null);
+        y.set("beziehung.knorz.punkte", 29);
+        Spielstand alt = Spielstand.from(id, y);
+        assertTrue(alt.beziehung("tau").geburtstagBekannt(), "Freunde aus 1.0");
+        assertFalse(alt.beziehung("knorz").geburtstagBekannt(), "Bekannte aus 1.0");
+        assertTrue(alt.beziehung("linse").geburtstagBekannt());
+    }
+
     @Test
     void furnitureCatalogSurvivesSaving() throws Exception {
         UUID id = UUID.randomUUID();

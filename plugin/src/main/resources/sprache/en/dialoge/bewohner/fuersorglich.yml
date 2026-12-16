@@ -95,6 +95,7 @@ bewohner.fuersorglich.fragen:
     - text: "What can I do for you, {spieler}?"
       auswahl:
         - text: "Let's chat!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.fuersorglich.plaudern.1, bewohner.fuersorglich.plaudern.2, bewohner.fuersorglich.plaudern.3,
                    bewohner.fuersorglich.plaudern.4, bewohner.fuersorglich.plaudern.5]
         - text: "I have a gift!"
@@ -109,6 +110,7 @@ bewohner.fuersorglich.fragen.noch:
     - text: "Anything else? Take your time, I have all day."
       auswahl:
         - text: "Chat a little more"
+          aktion: bewohner:plaudern
           weiter: [bewohner.fuersorglich.plaudern.1, bewohner.fuersorglich.plaudern.2, bewohner.fuersorglich.plaudern.3,
                    bewohner.fuersorglich.plaudern.4, bewohner.fuersorglich.plaudern.5]
         - text: "I have a gift!"
@@ -142,6 +144,19 @@ bewohner.fuersorglich.plaudern.4:
 bewohner.fuersorglich.plaudern.5:
   seiten:
     - "You take such good care of {meine_stadt}, {spieler}. But don't forget to take care of yourself too, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
+# While chatting (bewohner:plaudern): their own birthday or another neighbor's (since 1.1)
+bewohner.fuersorglich.plaudern.geburtstag:
+  seiten:
+    - "Oh, I only ever talk about the others. But my own birthday is {mein_geburtstag}."
+    - "You don't have to give me anything! Just come by for a cup of tea. That's the nicest gift, {spruch}. {herz}"
+  danach: bewohner.fuersorglich.fragen.noch
+
+bewohner.fuersorglich.plaudern.tratsch:
+  seiten:
+    - "I keep a little birthday calendar for everyone here. {geburtstagskind}'s birthday is {geburtstagskind_wann}."
+    - "Why not stop by? A little gift always brings joy, {spruch}. {geschenk}"
   danach: bewohner.fuersorglich.fragen.noch
 
 bewohner.fuersorglich.geschenk.keins:

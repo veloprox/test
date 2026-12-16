@@ -96,6 +96,7 @@ bewohner.sportlich.fragen:
     - text: "What's up, {spieler}? Short and sweet, I've still got training!"
       auswahl:
         - text: "Let's chat!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.sportlich.plaudern.1, bewohner.sportlich.plaudern.2, bewohner.sportlich.plaudern.3,
                    bewohner.sportlich.plaudern.4, bewohner.sportlich.plaudern.5]
         - text: "I have a gift!"
@@ -110,6 +111,7 @@ bewohner.sportlich.fragen.noch:
     - text: "Anything else? I can jog on the spot while we talk. See? Works great!"
       auswahl:
         - text: "Chat a little more"
+          aktion: bewohner:plaudern
           weiter: [bewohner.sportlich.plaudern.1, bewohner.sportlich.plaudern.2, bewohner.sportlich.plaudern.3,
                    bewohner.sportlich.plaudern.4, bewohner.sportlich.plaudern.5]
         - text: "I have a gift!"
@@ -143,6 +145,19 @@ bewohner.sportlich.plaudern.4:
 bewohner.sportlich.plaudern.5:
   seiten:
     - "You're in really good shape, {spieler}! The way you zip through town every day. I've been watching you. Respect, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+# While chatting (bewohner:plaudern): their own birthday or another neighbor's (since 1.1)
+bewohner.sportlich.plaudern.geburtstag:
+  seiten:
+    - "Quick training break! Did you know my birthday is {mein_geburtstag}? I always run an extra lap that day!"
+    - "One lap for every year! Well, almost. At some point I stopped counting, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
+bewohner.sportlich.plaudern.tratsch:
+  seiten:
+    - "I know something! {geburtstagskind}'s birthday is {geburtstagskind_wann}! I overheard it while jogging."
+    - "I'll bake a cake shaped like a dumbbell. Or you bring a gift. That's quicker, {spruch}! {geschenk}"
   danach: bewohner.sportlich.fragen.noch
 
 bewohner.sportlich.geschenk.keins:

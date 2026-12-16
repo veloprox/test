@@ -96,6 +96,7 @@ bewohner.grummelig.fragen:
     - text: "Well? Make it quick."
       auswahl:
         - text: "Let's chat!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.grummelig.plaudern.1, bewohner.grummelig.plaudern.2, bewohner.grummelig.plaudern.3,
                    bewohner.grummelig.plaudern.4, bewohner.grummelig.plaudern.5]
         - text: "I have a gift!"
@@ -110,6 +111,7 @@ bewohner.grummelig.fragen.noch:
     - text: "Anything else? … I didn't say you had to go."
       auswahl:
         - text: "Chat a little more"
+          aktion: bewohner:plaudern
           weiter: [bewohner.grummelig.plaudern.1, bewohner.grummelig.plaudern.2, bewohner.grummelig.plaudern.3,
                    bewohner.grummelig.plaudern.4, bewohner.grummelig.plaudern.5]
         - text: "I have a gift!"
@@ -143,6 +145,19 @@ bewohner.grummelig.plaudern.4:
 bewohner.grummelig.plaudern.5:
   seiten:
     - "You come by often. Hmph. … That's good. I mean, not bad. I mean … keep it up, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+# While chatting (bewohner:plaudern): their own birthday or another neighbor's (since 1.1)
+bewohner.grummelig.plaudern.geburtstag:
+  seiten:
+    - "Chat, huh? Hmph. Fine. My birthday is {mein_geburtstag}. Not that anyone cares."
+    - "And no, that wasn't a hint. … Remember it anyway, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.tratsch:
+  seiten:
+    - "{geburtstagskind}'s birthday is {geburtstagskind_wann}. How do I know? I've been told three times already."
+    - "Bring something by, or there'll be long faces again. You didn't hear it from me, {spruch}."
   danach: bewohner.grummelig.fragen.noch
 
 bewohner.grummelig.geschenk.keins:

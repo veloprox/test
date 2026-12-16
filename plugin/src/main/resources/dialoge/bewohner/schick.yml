@@ -95,6 +95,7 @@ bewohner.schick.fragen:
     - text: "Nun, {spieler}? Was kann ich für dich tun?"
       auswahl:
         - text: "Lass uns plaudern!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.schick.plaudern.1, bewohner.schick.plaudern.2, bewohner.schick.plaudern.3,
                    bewohner.schick.plaudern.4, bewohner.schick.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -109,6 +110,7 @@ bewohner.schick.fragen.noch:
     - text: "Sonst noch etwas? Meine Zeit ist kostbar. Aber für dich nehme ich sie mir."
       auswahl:
         - text: "Noch ein bisschen plaudern"
+          aktion: bewohner:plaudern
           weiter: [bewohner.schick.plaudern.1, bewohner.schick.plaudern.2, bewohner.schick.plaudern.3,
                    bewohner.schick.plaudern.4, bewohner.schick.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -142,6 +144,19 @@ bewohner.schick.plaudern.4:
 bewohner.schick.plaudern.5:
   seiten:
     - "Weißt du, {spieler}, du hast eigentlich sehr guten Geschmack. Du bist ja auch mit mir befreundet, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+# Beim Plaudern (bewohner:plaudern): der eigene Geburtstag oder der eines anderen Nachbarn (seit 1.1)
+bewohner.schick.plaudern.geburtstag:
+  seiten:
+    - "Ein Geheimnis unter uns, {spieler}: Ich habe {mein_geburtstag} Geburtstag. Trag es dir ein. Mit Goldtinte, bitte."
+    - "Ich feiere natürlich mit Stil. Kleine Runde, schöne Musik, ein Hauch von Glitzer, {spruch}. {stern}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.tratsch:
+  seiten:
+    - "Unter uns: {geburtstagskind} hat {geburtstagskind_wann} Geburtstag. Ich weiß so etwas. Ich weiß alles, was zählt."
+    - "Ein Geschenk mit hübscher Schleife macht immer Eindruck. Glaub mir, {spruch}. {geschenk}"
   danach: bewohner.schick.fragen.noch
 
 bewohner.schick.geschenk.keins:

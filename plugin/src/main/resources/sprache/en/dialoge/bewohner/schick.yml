@@ -95,6 +95,7 @@ bewohner.schick.fragen:
     - text: "Well, {spieler}? What can I do for you?"
       auswahl:
         - text: "Let's chat!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.schick.plaudern.1, bewohner.schick.plaudern.2, bewohner.schick.plaudern.3,
                    bewohner.schick.plaudern.4, bewohner.schick.plaudern.5]
         - text: "I have a gift!"
@@ -109,6 +110,7 @@ bewohner.schick.fragen.noch:
     - text: "Anything else? My time is precious. But for you, I'll make time."
       auswahl:
         - text: "Chat a little more"
+          aktion: bewohner:plaudern
           weiter: [bewohner.schick.plaudern.1, bewohner.schick.plaudern.2, bewohner.schick.plaudern.3,
                    bewohner.schick.plaudern.4, bewohner.schick.plaudern.5]
         - text: "I have a gift!"
@@ -142,6 +144,19 @@ bewohner.schick.plaudern.4:
 bewohner.schick.plaudern.5:
   seiten:
     - "You know, {spieler}, you actually have very good taste. After all, you're friends with me, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
+# While chatting (bewohner:plaudern): their own birthday or another neighbor's (since 1.1)
+bewohner.schick.plaudern.geburtstag:
+  seiten:
+    - "A secret between us, {spieler}: my birthday is {mein_geburtstag}. Write it down. In gold ink, please."
+    - "Of course I celebrate in style. A small gathering, lovely music, a touch of glitter, {spruch}. {stern}"
+  danach: bewohner.schick.fragen.noch
+
+bewohner.schick.plaudern.tratsch:
+  seiten:
+    - "Between us: {geburtstagskind}'s birthday is {geburtstagskind_wann}. I know these things. I know everything that matters."
+    - "A gift with a pretty bow always makes an impression. Trust me, {spruch}. {geschenk}"
   danach: bewohner.schick.fragen.noch
 
 bewohner.schick.geschenk.keins:

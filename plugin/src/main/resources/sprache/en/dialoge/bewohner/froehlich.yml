@@ -96,6 +96,7 @@ bewohner.froehlich.fragen:
     - text: "What are we doing, {spieler}? Everything is great with you!"
       auswahl:
         - text: "Let's chat!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.froehlich.plaudern.1, bewohner.froehlich.plaudern.2, bewohner.froehlich.plaudern.3,
                    bewohner.froehlich.plaudern.4, bewohner.froehlich.plaudern.5]
         - text: "I have a gift!"
@@ -110,6 +111,7 @@ bewohner.froehlich.fragen.noch:
     - text: "Anything else? Anything else? I have so much energy!"
       auswahl:
         - text: "Chat a little more"
+          aktion: bewohner:plaudern
           weiter: [bewohner.froehlich.plaudern.1, bewohner.froehlich.plaudern.2, bewohner.froehlich.plaudern.3,
                    bewohner.froehlich.plaudern.4, bewohner.froehlich.plaudern.5]
         - text: "I have a gift!"
@@ -142,6 +144,19 @@ bewohner.froehlich.plaudern.4:
 bewohner.froehlich.plaudern.5:
   seiten:
     - "You know what I like most about you, {spieler}? Everything! Okay, that was cheating. But it's true, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+# While chatting (bewohner:plaudern): their own birthday or another neighbor's (since 1.1)
+bewohner.froehlich.plaudern.geburtstag:
+  seiten:
+    - "{spieler}, I have to tell you something super important! My birthday is {mein_geburtstag}! Remember it, okay?"
+    - "Then we'll celebrate together, with music and confetti and lots of dancing, {spruch}! {note}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.tratsch:
+  seiten:
+    - "Psst, {spieler}! I heard a secret: {geburtstagskind}'s birthday is {geburtstagskind_wann}!"
+    - "We should plan a surprise! I'll sing the song, you bring the gift, {spruch}! {geschenk}"
   danach: bewohner.froehlich.fragen.noch
 
 bewohner.froehlich.geschenk.keins:

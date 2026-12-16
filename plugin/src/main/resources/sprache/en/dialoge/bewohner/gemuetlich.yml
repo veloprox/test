@@ -7,14 +7,20 @@
 # {freundschaft}, {herzen}. Only in erinnerung.*: {erinnerung} (the gift or the wish with
 # the definite article, e.g. "the pike", "the sweet berries"; never at the start of a sentence).
 # Only in spruch.frage: {vorschlag_eins}, {vorschlag_zwei}, {vorschlag_drei} (words to choose from).
+# Only in plaudern.geburtstag: {mein_geburtstag} ("on May 3", "tomorrow" or "today", so "My birthday
+# is {mein_geburtstag}"). Only in plaudern.tratsch: {geburtstagskind} (another neighbor) and
+# {geburtstagskind_wann} (like {mein_geburtstag}).
 #
-# Actions: bewohner:geschenk, bewohner:wunsch, bewohner:wunsch-abgeben, bewohner:dankeschoen,
+# Actions: bewohner:plaudern (when chatting: sometimes talks about a birthday, continues with
+# plaudern.geburtstag or plaudern.tratsch, otherwise weiter: applies),
+# bewohner:geschenk, bewohner:wunsch, bewohner:wunsch-abgeben, bewohner:dankeschoen,
 # bewohner:spruch eins|zwei|drei (takes the suggestion, continues with spruch.neu),
 # bewohner:bleiben, bewohner:umziehen, bewohner:nachdenken (answers to umzug.frage; continues with
 # umzug.bleiben, umzug.gehen or umzug.spaeter).
 #
 # Conversations the plugin starts itself: kennenlernen, gruss (and variants), geburtstag,
-# freunde, wunsch.fertig, schlaf (.2, .3), umzug.packen (moving out soon), umzug.frage (only the
+# freunde, wunsch.fertig, schlaf (.2, .3), klingel.nacht (rang twice at night),
+# umzug.packen (moving out soon), umzug.frage (only the
 # founder), erinnerung.geschenk and erinnerung.wunsch (a few days after a great gift
 # or a granted wish), spruch.frage (from "good friends" on, now and then).
 
@@ -112,6 +118,7 @@ bewohner.gemuetlich.fragen:
     - text: "What's up, {spieler}?"
       auswahl:
         - text: "Let's chat!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.gemuetlich.plaudern.1, bewohner.gemuetlich.plaudern.2, bewohner.gemuetlich.plaudern.3,
                    bewohner.gemuetlich.plaudern.4, bewohner.gemuetlich.plaudern.5]
         - text: "I have a gift!"
@@ -126,6 +133,7 @@ bewohner.gemuetlich.fragen.noch:
     - text: "Anything else? I've got time now. Actually, I always have time."
       auswahl:
         - text: "Chat a little more"
+          aktion: bewohner:plaudern
           weiter: [bewohner.gemuetlich.plaudern.1, bewohner.gemuetlich.plaudern.2, bewohner.gemuetlich.plaudern.3,
                    bewohner.gemuetlich.plaudern.4, bewohner.gemuetlich.plaudern.5]
         - text: "I have a gift!"
@@ -159,6 +167,19 @@ bewohner.gemuetlich.plaudern.4:
 bewohner.gemuetlich.plaudern.5:
   seiten:
     - "I often dream of a house made of gingerbread. With a pond of honey. And a bed made of pancakes, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
+# While chatting (bewohner:plaudern): their own birthday or another neighbor's (since 1.1)
+bewohner.gemuetlich.plaudern.geburtstag:
+  seiten:
+    - "Mmm … you know the best thing about birthdays? The cake. My birthday is {mein_geburtstag}, by the way."
+    - "If you drop by … I'll share. Usually, {spruch}. {geschenk}"
+  danach: bewohner.gemuetlich.fragen.noch
+
+bewohner.gemuetlich.plaudern.tratsch:
+  seiten:
+    - "{geburtstagskind}'s birthday is {geburtstagskind_wann}. I know because there's always cake."
+    - "I remember every birthday with cake. So, all of them, {spruch}."
   danach: bewohner.gemuetlich.fragen.noch
 
 bewohner.gemuetlich.geschenk.keins:

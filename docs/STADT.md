@@ -701,9 +701,23 @@ Admins). An dem Tag gibt es einen Glückwunsch auf dem Bildschirm, Mira schickt 
 Nachbarn ab „Bekannte“ schreiben, und die Figuren in der Lindengasse gratulieren. Wer am 29. Februar Geburtstag hat,
 feiert in anderen Jahren am 28.
 
-Auch die zwölf Nachbarn haben Geburtstag (`/pfote bewohner` zeigt ihn). Beim ersten Gespräch an dem
-Tag erzählen sie davon, und ein Geschenk (außer einem ungeliebten) bringt zwei Freundschaftspunkte
-extra.
+Auch alle Nachbarn haben Geburtstag. Beim ersten Gespräch an dem Tag erzählen sie davon, und ein
+Geschenk (außer einem ungeliebten) bringt zwei Freundschaftspunkte extra.
+
+**Geburtstage herausfinden (Version 1.1).** Wann ein Nachbar Geburtstag hat, muss man erst erfahren:
+
+- **Beim Plaudern** („Lass uns plaudern!“) erzählt ein Nachbar ab „Bekannte“ ab und zu von seinem
+  Geburtstag (in drei von zehn Plaudereien, in den 14 Tagen davor immer).
+- **Unter Freunden** wird auch getratscht: Ab „Freunde“ verrät ein Nachbar manchmal (in einer von vier
+  Plaudereien), wann ein anderer Nachbar der Stadt Geburtstag hat, und zwar der, dessen Geburtstag als
+  Nächstes kommt.
+- **Am Geburtstag selbst** erzählt der Nachbar sowieso davon.
+
+Was man erfahren hat, steht im Chat („Gemerkt: …“), in `/pfote bewohner` und in Miras
+Nachbarliste im Rathaus; alles andere ist dort „noch ein Geheimnis“. Für bekannte Geburtstage kommt
+einmal am Tag eine Erinnerung, wenn man in der Stadt ist: am Tag davor („Morgen hat … Geburtstag“) und
+am Geburtstag selbst. Spielstände aus 1.0 kennen die Geburtstage der Nachbarn, mit denen man da schon
+„Freunde“ war.
 
 ## Stadtprojekte (Version 0.6)
 

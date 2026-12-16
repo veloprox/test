@@ -96,6 +96,7 @@ bewohner.froehlich.fragen:
     - text: "Was machen wir, {spieler}? Alles ist toll mit dir!"
       auswahl:
         - text: "Lass uns plaudern!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.froehlich.plaudern.1, bewohner.froehlich.plaudern.2, bewohner.froehlich.plaudern.3,
                    bewohner.froehlich.plaudern.4, bewohner.froehlich.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -110,6 +111,7 @@ bewohner.froehlich.fragen.noch:
     - text: "Noch was? Noch was? Ich hab so viel Energie!"
       auswahl:
         - text: "Noch ein bisschen plaudern"
+          aktion: bewohner:plaudern
           weiter: [bewohner.froehlich.plaudern.1, bewohner.froehlich.plaudern.2, bewohner.froehlich.plaudern.3,
                    bewohner.froehlich.plaudern.4, bewohner.froehlich.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -142,6 +144,19 @@ bewohner.froehlich.plaudern.4:
 bewohner.froehlich.plaudern.5:
   seiten:
     - "Weißt du, was ich an dir am meisten mag, {spieler}? Alles! Okay, das war geschummelt. Aber es stimmt, {spruch}!"
+  danach: bewohner.froehlich.fragen.noch
+
+# Beim Plaudern (bewohner:plaudern): der eigene Geburtstag oder der eines anderen Nachbarn (seit 1.1)
+bewohner.froehlich.plaudern.geburtstag:
+  seiten:
+    - "{spieler}, ich muss dir was ganz Wichtiges verraten! Ich hab {mein_geburtstag} Geburtstag! Merk dir das gut, ja?"
+    - "Dann feiern wir zusammen, mit Musik und Konfetti und ganz viel Tanzen, {spruch}! {note}"
+  danach: bewohner.froehlich.fragen.noch
+
+bewohner.froehlich.plaudern.tratsch:
+  seiten:
+    - "Psst, {spieler}! Ich hab ein Geheimnis gehört: {geburtstagskind} hat {geburtstagskind_wann} Geburtstag!"
+    - "Wir sollten eine Überraschung planen! Ich singe das Lied, du bringst das Geschenk, {spruch}! {geschenk}"
   danach: bewohner.froehlich.fragen.noch
 
 bewohner.froehlich.geschenk.keins:

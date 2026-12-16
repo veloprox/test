@@ -96,6 +96,7 @@ bewohner.grummelig.fragen:
     - text: "Also? Mach's kurz."
       auswahl:
         - text: "Lass uns plaudern!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.grummelig.plaudern.1, bewohner.grummelig.plaudern.2, bewohner.grummelig.plaudern.3,
                    bewohner.grummelig.plaudern.4, bewohner.grummelig.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -110,6 +111,7 @@ bewohner.grummelig.fragen.noch:
     - text: "Noch was? … Ich hab nicht gesagt, dass du gehen sollst."
       auswahl:
         - text: "Noch ein bisschen plaudern"
+          aktion: bewohner:plaudern
           weiter: [bewohner.grummelig.plaudern.1, bewohner.grummelig.plaudern.2, bewohner.grummelig.plaudern.3,
                    bewohner.grummelig.plaudern.4, bewohner.grummelig.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -143,6 +145,19 @@ bewohner.grummelig.plaudern.4:
 bewohner.grummelig.plaudern.5:
   seiten:
     - "Du kommst oft vorbei. Hmpf. … Das ist gut. Also, nicht schlecht. Also … mach weiter so, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+# Beim Plaudern (bewohner:plaudern): der eigene Geburtstag oder der eines anderen Nachbarn (seit 1.1)
+bewohner.grummelig.plaudern.geburtstag:
+  seiten:
+    - "Plaudern, ja? Hmpf. Na gut. Ich hab {mein_geburtstag} Geburtstag. Nicht, dass das jemanden interessiert."
+    - "Und nein, das war kein Wink mit dem Zaunpfahl. … Merk's dir trotzdem, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
+bewohner.grummelig.plaudern.tratsch:
+  seiten:
+    - "{geburtstagskind} hat {geburtstagskind_wann} Geburtstag. Woher ich das weiß? Es wurde mir schon dreimal erzählt."
+    - "Bring was vorbei, sonst gibt's wieder lange Gesichter. Von mir hast du das aber nicht, {spruch}."
   danach: bewohner.grummelig.fragen.noch
 
 bewohner.grummelig.geschenk.keins:

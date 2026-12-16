@@ -320,6 +320,14 @@
 "Kisten packen …": "Packing boxes …"
 "Hab ich alles?": "Have I got everything?"
 "Ob ich weiterziehe …?": "Should I move on …?"
+"  · Geburtstag noch unbekannt": "  · birthday still unknown"
+"Geburtstag am {0}": "Birthday on {0}"
+"Geburtstag: noch ein Geheimnis": "Birthday: still a secret"
+"Gemerkt: {0} hat am {1} Geburtstag. (/pfote bewohner)": "Noted: {0}'s birthday is on {1}. (/paw neighbors)"
+"Heute hat {0} Geburtstag! Ein kleines Geschenk wäre eine schöne Überraschung.": "It's {0}'s birthday today! A little gift would be a lovely surprise."
+"Heute haben {0} Geburtstag! Ein kleines Geschenk wäre eine schöne Überraschung.": "{0} have birthdays today! A little gift would be a lovely surprise."
+"Morgen hat {0} Geburtstag. Vielleicht findest du noch ein Geschenk?": "Tomorrow is {0}'s birthday. Maybe you can still find a gift?"
+"Morgen haben {0} Geburtstag. Vielleicht findest du noch Geschenke?": "{0} have birthdays tomorrow. Maybe you can still find some gifts?"
 # ---- bewohner/Erinnerungen.java
 "den Löwenzahn": "the dandelion"
 "die Mohnblume": "the poppy"
@@ -558,6 +566,7 @@
 "120 Minuten": "120 minutes"
 "12.345 Eicheln und ein Wolkenwolkenwolkenmobile": "12,345 acorns and a cloud-cloud-cloud mobile"
 "30. September": "September 30"
+"am 30. September": "on September 30"
 # ---- dialog/TextTokens.java
 "Eicheln": "acorns"
 "Pfotenstempel": "paw stamps"
@@ -878,6 +887,7 @@
 "Dann kannst du immer noch Nein sagen.": "You can still say no then."
 "Ja, anregen": "Yes, suggest it"
 "✿ Mira legt {0} ein paar Wohnungsanzeigen in den Briefkasten. Beim nächsten Plausch spricht {0} dich darauf an.": "✿ Mira puts a few flat listings in {0}'s mailbox. {0} will bring it up at your next chat."
+"Wann jemand Geburtstag hat, erfährst du beim Plaudern.": "You'll find out when someone's birthday is by chatting."
 # ---- gemeinde/Stadtbericht.java
 "Bäume": "Trees"
 "Blumen": "Flowers"

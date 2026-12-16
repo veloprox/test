@@ -23,7 +23,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
                         Wünsche, Freundschaft, Erinnerungen, Lieblingswörter und Umzüge
                         (Nachbarschaft), Zimmer samt Lieblingsmöbel (Zimmerstueck),
-                        Tür und Klingel am Häuschen (Nachbarhaus, nachts: Nachtklingel)
+                        Tür und Klingel am Häuschen (Nachbarhaus, nachts: Nachtklingel),
+                        wann sie von Geburtstagen erzählen (Geburtstage)
     haus/               eigenes Haus: Hausstufen, Fassaden, Raumplan der Innenräume, Ausbau,
                         Tapezieren, Pennys Bank (Konto, Zinsen, Kredit), Sitzen, Haus-Bewertung
                         (reine Rechnung), Rundgang und Wege der Gäste durch die Zimmer,
@@ -184,6 +185,8 @@ der Golden-Test fehl.
   Reaktionen je nach Vorlieben und Wert
 - **Nachtklingel**: Wer schläft, wacht erst beim zweiten Klingeln kurz nacheinander auf, danach bleibt
   es eine Weile still, und wer zu lange wartet, fängt von vorn an.
+- **Geburtstage**: Tage bis zum nächsten Geburtstag (über Silvester, 29. Februar), vom eigenen erzählt
+  ein Nachbar erst ab „Bekannte“ (kurz davor immer), über andere tratschen nur Freunde.
 - **Freundschaft, Wünsche, Spaziergänge**: Stufen und Herzen, Belohnungen, Wunsch-Gewichte,
   Gehen um Ecken und Blickrichtung
 - **Stadt**: Namensvorschläge, gültige Namen, Freunde und Stadttor, Grabstellen pro Tag, freie
@@ -196,8 +199,8 @@ der Golden-Test fehl.
 - **Verfügbarkeit**: Zeitfenster über Mitternacht, Südhalbkugel, und zu jeder Stunde jedes Monats
   beißt im Fluss und im Meer etwas an
 - **Spielstand**: Speichern und Laden ergibt denselben Stand, auch Freundschaften, Wünsche, Geburtstag
-  (29. Februar in anderen Jahren am 28.), der Brief des Tages an einen Nachbarn, Erinnerungen und
-  der Tag der letzten Wortfrage
+  (29. Februar in anderen Jahren am 28.), der Brief des Tages an einen Nachbarn, Erinnerungen,
+  der Tag der letzten Wortfrage und welche Geburtstage man kennt (aus 1.0 die von Freunden)
 - **Post**: Ottos Runden (auch sonntags, über Mitternacht und ohne Runden), Briefe überstehen Speichern
   und Laden, ein voller Briefkasten nimmt nichts mehr an, Anlässe werden nur einmal bedient, Admins
   können sofort zustellen. Alle mitgelieferten Briefe haben bekannte Platzhalter, passen mit den

@@ -61,6 +61,7 @@ import org.bukkit.util.Vector;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.MonthDay;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -122,6 +123,8 @@ public final class BewohnerService implements Runnable {
     public static final String BESUCH_BESTE = "hausbesuch.beste";
     public static final String BESUCH_ANZAHL = "hausbesuch.anzahl";
     public static final String BESUCH_GAST = "hausbesuch.gast";
+    /** Merkzettel im Spielstand: an welchem Tag zuletzt an Geburtstage der Nachbarn erinnert wurde. */
+    private static final String GEBURTSTAG_ERINNERT = "geburtstage.erinnert";
 
     private final Plugin plugin;
     private final Logger log;
@@ -601,6 +604,7 @@ public final class BewohnerService implements Runnable {
             Stadt s = lage.get().stadt();
             Leben l = leben.computeIfAbsent(s.besitzer(), k -> new Leben(s));
             l.zuletzt = tick;
+            geburtstageErinnern(p, s);
             if (p.getUniqueId().equals(s.besitzer())) {
                 l.bezug = p.getUniqueId();
                 if (tick % 1200 == 20 || l.neu) einzugPruefen(s, p);
@@ -800,6 +804,7 @@ public final class BewohnerService implements Runnable {
                 id = einladen(p, f, bz, heute);
             } else if (kennt && ersterBesuch && b.hatGeburtstag(heute) && dialogs.dialogs().containsKey(b.dialog("geburtstag"))) {
                 id = b.dialog("geburtstag");
+                geburtstagErfahren(p, b, bz);
             } else if (kennt && Freundschaft.stufe(bz.punkte()) > bz.gefeiert()) {
                 id = b.dialog("freunde");
             } else if (kennt && besitzer && n != null && n.fragt()
@@ -880,6 +885,7 @@ public final class BewohnerService implements Runnable {
         Spielstand.Beziehung bz = staende.get(p).beziehung(b.id());
         String[] teile = was.trim().split("\\s+");
         switch (teile[0]) {
+            case "plaudern" -> plaudern(p, f, bz, heute);
             case "geschenk" -> geschenk(p, f, bz, heute);
             case "wunsch" -> wunschFragen(p, f, bz, heute);
             case "wunsch-abgeben" -> wunschAbgeben(p, f, bz, heute);
@@ -888,6 +894,94 @@ public final class BewohnerService implements Runnable {
             case "bleiben", "umziehen", "nachdenken" -> umzugAntwort(p, f, bz, heute, teile[0]);
             default -> log.warning(T.t("Dialog-Aktion bewohner: unbekannt: {0}", was));
         }
+    }
+
+    /**
+     * „Lass uns plaudern!“: Ab und zu erzählt der Nachbar dabei von seinem Geburtstag oder, unter Freunden,
+     * von dem eines anderen Nachbarn (siehe {@link Geburtstage}). Sonst geht es mit einer der Plaudereien weiter.
+     */
+    private void plaudern(Player p, Figur f, Spielstand.Beziehung bz, LocalDate heute) {
+        Bewohner b = f.b;
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        String selbst = b.dialog("plaudern.geburtstag");
+        if (b.geburtstag() != null && dialogs.dialogs().containsKey(selbst) && Geburtstage.selbstErzaehlen(
+                bz.geburtstagBekannt(), bz.punkte(), Geburtstage.tageBis(b.geburtstag(), heute), r.nextInt(100))) {
+            dialogs.setVar(p, "mein_geburtstag", wann(b.geburtstag(), heute));
+            geburtstagErfahren(p, b, bz);
+            dialogs.redirect(p, selbst);
+            return;
+        }
+        String tratsch = b.dialog("plaudern.tratsch");
+        if (!dialogs.dialogs().containsKey(tratsch) || !Geburtstage.tratschen(bz.punkte(), r.nextInt(100))) return;
+        Spielstand st = staende.get(p);
+        // Wessen Geburtstag als Nächstes kommt, ist das spannendste Thema.
+        f.leben.figuren.stream().map(o -> o.b)
+                .filter(o -> !o.id().equals(b.id()) && o.geburtstag() != null && !kenntGeburtstag(st, o))
+                .min(Comparator.comparingInt(o -> Geburtstage.tageBis(o.geburtstag(), heute)))
+                .ifPresent(o -> {
+                    dialogs.setVar(p, "geburtstagskind", o.name());
+                    dialogs.setVar(p, "geburtstagskind_wann", wann(o.geburtstag(), heute));
+                    geburtstagErfahren(p, o, st.beziehung(o.id()));
+                    dialogs.redirect(p, tratsch);
+                });
+    }
+
+    private static boolean kenntGeburtstag(Spielstand st, Bewohner b) {
+        Spielstand.Beziehung z = st.beziehungen().get(b.id());
+        return z != null && z.geburtstagBekannt();
+    }
+
+    /** "heute", "morgen" oder "am 3. Mai" */
+    private static String wann(MonthDay geburtstag, LocalDate heute) {
+        int tage = Geburtstage.tageBis(geburtstag, heute);
+        return tage == 0 ? T.t("heute") : tage == 1 ? T.t("morgen") : T.t("am {0}", Formate.tagMonat(geburtstag));
+    }
+
+    /** Der Spieler kennt jetzt den Geburtstag: Ab jetzt steht er in /pfote bewohner und im Rathaus. */
+    private void geburtstagErfahren(Player p, Bewohner b, Spielstand.Beziehung bz) {
+        if (b.geburtstag() == null || !bz.geburtstagErfahren()) return;
+        p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(
+                T.t("Gemerkt: {0} hat am {1} Geburtstag. (/pfote bewohner)", b.name(), Formate.tagMonat(b.geburtstag())), SANFT)));
+    }
+
+    /**
+     * Einmal am Tag: Hat in dieser Stadt heute oder morgen jemand Geburtstag, dessen Geburtstag der Spieler
+     * kennt, kommt eine kleine Erinnerung. Nicht mitten in einem Gespräch, und nicht an wen, mit dem man
+     * heute schon geredet hat (der hat es dann selbst erzählt).
+     */
+    private void geburtstageErinnern(Player p, Stadt s) {
+        Spielstand st = staende.get(p);
+        LocalDate heute = zeit.moment(p).gameDay();
+        if (heute.toString().equals(st.notiz(GEBURTSTAG_ERINNERT)) || dialogs.inDialog(p)) return;
+        List<String> heuteDran = new ArrayList<>();
+        List<String> morgenDran = new ArrayList<>();
+        for (Stadt.Nachbar n : s.nachbarn()) {
+            katalog.bewohner(n.id()).filter(b -> b.geburtstag() != null && kenntGeburtstag(st, b)).ifPresent(b -> {
+                int tage = Geburtstage.tageBis(b.geburtstag(), heute);
+                if (tage == 0 && !st.beziehung(b.id()).heuteGesprochen(heute)) heuteDran.add(b.name());
+                if (tage == 1) morgenDran.add(b.name());
+            });
+        }
+        if (heuteDran.isEmpty() && morgenDran.isEmpty()) return;
+        st.notiz(GEBURTSTAG_ERINNERT, heute.toString());
+        if (!heuteDran.isEmpty()) {
+            String wer = BewohnerKatalog.aufzaehlung(heuteDran);
+            p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(heuteDran.size() == 1
+                    ? T.t("Heute hat {0} Geburtstag! Ein kleines Geschenk wäre eine schöne Überraschung.", wer)
+                    : T.t("Heute haben {0} Geburtstag! Ein kleines Geschenk wäre eine schöne Überraschung.", wer), SANFT)));
+        }
+        if (!morgenDran.isEmpty()) {
+            String wer = BewohnerKatalog.aufzaehlung(morgenDran);
+            p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(morgenDran.size() == 1
+                    ? T.t("Morgen hat {0} Geburtstag. Vielleicht findest du noch ein Geschenk?", wer)
+                    : T.t("Morgen haben {0} Geburtstag. Vielleicht findest du noch Geschenke?", wer), SANFT)));
+        }
+    }
+
+    /** "Geburtstag am 3. Mai", solange unbekannt "Geburtstag: noch ein Geheimnis", ohne Geburtstag leer. */
+    private static String geburtstagZeile(Spielstand st, Bewohner b) {
+        if (b.geburtstag() == null) return "";
+        return kenntGeburtstag(st, b) ? T.t("Geburtstag am {0}", Formate.tagMonat(b.geburtstag())) : T.t("Geburtstag: noch ein Geheimnis");
     }
 
     /** Wortnummern in der Dialog-Aktion bewohner:spruch &lt;nummer&gt;. */
@@ -1115,8 +1209,14 @@ public final class BewohnerService implements Runnable {
 
     // ---- Abfragen für Befehle -----------------------------------------------------------------------
 
-    /** Ein Nachbar für die Liste im Rathaus: wer, wie gut befreundet und ob ein Umzug ansteht. */
-    public record Eintrag(String id, String name, String beschreibung, int punkte, boolean packt, boolean fragt) {
+    /**
+     * Ein Nachbar für die Liste im Rathaus: wer, wie gut befreundet und ob ein Umzug ansteht.
+     *
+     * @param geburtstag       "Geburtstag am 3. Mai" oder "Geburtstag: noch ein Geheimnis" (leer: hat keinen)
+     * @param geburtstagGeheim den Geburtstag kennt der Spieler noch nicht
+     */
+    public record Eintrag(String id, String name, String beschreibung, int punkte, boolean packt, boolean fragt,
+                          String geburtstag, boolean geburtstagGeheim) {
     }
 
     /** Die Nachbarn einer Stadt mit der Freundschaft zum Spieler (fürs Rathaus). */
@@ -1126,7 +1226,8 @@ public final class BewohnerService implements Runnable {
         for (Stadt.Nachbar n : s.nachbarn()) {
             katalog.bewohner(n.id()).ifPresent(b -> {
                 int punkte = st.beziehungen().containsKey(b.id()) ? st.beziehung(b.id()).punkte() : 0;
-                out.add(new Eintrag(b.id(), b.name(), b.art() + " · " + b.charakter().name(), punkte, n.auszug() != null, n.fragt()));
+                out.add(new Eintrag(b.id(), b.name(), b.art() + " · " + b.charakter().name(), punkte, n.auszug() != null, n.fragt(),
+                        geburtstagZeile(st, b), b.geburtstag() != null && !kenntGeburtstag(st, b)));
             });
         }
         return out;
@@ -1139,7 +1240,8 @@ public final class BewohnerService implements Runnable {
         for (Stadt.Nachbar n : s.nachbarn()) {
             katalog.bewohner(n.id()).ifPresent(b -> {
                 int punkte = st.beziehungen().containsKey(b.id()) ? st.beziehung(b.id()).punkte() : 0;
-                String tag = b.geburtstag() == null ? "" : T.t("  · Geburtstag am {0}", Formate.tagMonat(b.geburtstag()));
+                String tag = b.geburtstag() == null ? "" : kenntGeburtstag(st, b)
+                        ? T.t("  · Geburtstag am {0}", Formate.tagMonat(b.geburtstag())) : T.t("  · Geburtstag noch unbekannt");
                 String wort = n.spruch() == null ? "" : T.t("  · sagt jetzt „{0}“", n.spruch());
                 String umzug = n.auszug() != null ? T.t("  · packt die Kisten") : n.fragt() ? T.t("  · möchte etwas besprechen") : "";
                 zeilen.add(BewohnerKatalog.kurz(b) + "  " + Freundschaft.herzen(punkte) + "  " + Freundschaft.name(punkte)

@@ -96,6 +96,7 @@ bewohner.neugierig.fragen:
     - text: "Was gibt es Neues, {spieler}? Erzähl! Ich hör ganz genau zu."
       auswahl:
         - text: "Lass uns plaudern!"
+          aktion: bewohner:plaudern
           weiter: [bewohner.neugierig.plaudern.1, bewohner.neugierig.plaudern.2, bewohner.neugierig.plaudern.3,
                    bewohner.neugierig.plaudern.4, bewohner.neugierig.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -110,6 +111,7 @@ bewohner.neugierig.fragen.noch:
     - text: "Noch etwas? Ich hab noch mindestens elf Fragen übrig."
       auswahl:
         - text: "Noch ein bisschen plaudern"
+          aktion: bewohner:plaudern
           weiter: [bewohner.neugierig.plaudern.1, bewohner.neugierig.plaudern.2, bewohner.neugierig.plaudern.3,
                    bewohner.neugierig.plaudern.4, bewohner.neugierig.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -143,6 +145,19 @@ bewohner.neugierig.plaudern.4:
 bewohner.neugierig.plaudern.5:
   seiten:
     - "Schmuck verstehe ich nicht. Er glänzt, und dann? Ein Fernrohr dagegen! Damit sieht man Dinge, die vorher viel zu weit weg waren!"
+  danach: bewohner.neugierig.fragen.noch
+
+# Beim Plaudern (bewohner:plaudern): der eigene Geburtstag oder der eines anderen Nachbarn (seit 1.1)
+bewohner.neugierig.plaudern.geburtstag:
+  seiten:
+    - "In meinem Notizbuch steht alles. Auch, dass ich {mein_geburtstag} Geburtstag hab! Schreib's dir auch auf, ja?"
+    - "Ich hab ausgerechnet, wie viele Kerzen auf meinen Kuchen passen. Sehr viele! Aber nicht unendlich viele, {spruch}."
+  danach: bewohner.neugierig.fragen.noch
+
+bewohner.neugierig.plaudern.tratsch:
+  seiten:
+    - "Ich hab in meinem Notizbuch nachgeschaut: {geburtstagskind} hat {geburtstagskind_wann} Geburtstag! Wusstest du das?"
+    - "Ich wüsste so gern, was man sich da wünscht. Findest du es heraus? Dann erzähl es mir, {spruch}! {geschenk}"
   danach: bewohner.neugierig.fragen.noch
 
 bewohner.neugierig.geschenk.keins:

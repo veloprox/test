@@ -569,6 +569,9 @@ public final class RathausService implements Listener {
         if (darf && !liste.isEmpty()) {
             kopf.add(Component.text(T.t("Mira kann auch einen Umzug anregen."), SANFT));
         }
+        if (liste.stream().anyMatch(BewohnerService.Eintrag::geburtstagGeheim)) {
+            kopf.add(Component.text(T.t("Wann jemand Geburtstag hat, erfährst du beim Plaudern."), SANFT));
+        }
         m.set(4, items.symbol(Material.OAK_DOOR, Component.text(T.t("Nachbarn"), AKZENT), kopf));
         int slot = 10;
         for (BewohnerService.Eintrag e : liste) {
@@ -576,6 +579,7 @@ public final class RathausService implements Listener {
             List<Component> lore = new ArrayList<>();
             lore.add(Component.text(e.beschreibung(), SANFT));
             lore.add(Component.text(Freundschaft.herzen(e.punkte()) + "  " + Freundschaft.name(e.punkte()), Geldbeutel.FARBE));
+            if (!e.geburtstag().isEmpty()) lore.add(Component.text(e.geburtstag(), SANFT));
             if (e.packt()) lore.add(Component.text(T.t("Packt gerade die Kisten."), SANFT));
             else if (e.fragt()) lore.add(Component.text(T.t("Möchte mit dir über einen Umzug sprechen."), SANFT));
             else if (darf) lore.add(Component.text(T.t("Klick: Umzug anregen"), GRUEN));

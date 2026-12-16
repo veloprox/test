@@ -34,6 +34,10 @@ public final class Platzhalter {
             Map.entry("freundschaft", T.k("beste Freunde")),
             Map.entry("herzen", "♥♥♡♡"),
             Map.entry("nachbar", "Mathilda"),
+            // Geburtstage herausfinden: "heute", "morgen" oder "am 30. September"
+            Map.entry("mein_geburtstag", T.k("am 30. September")),
+            Map.entry("geburtstagskind", "Mathilda"),
+            Map.entry("geburtstagskind_wann", T.k("am 30. September")),
             Map.entry("neue_nachbarn", T.k("Mathilda, Wuschel, Brösel, Bommel, Odette und Funkel")),
             Map.entry("ausbau_name", T.k("Haus mit Hinterzimmer")),
             Map.entry("ausbau_neu", T.k("einen Dachboden über dem großen Zimmer, mit Leiter und Luke")),

@@ -53,7 +53,7 @@ class DialogContentTest {
     private static final Set<String> STADT = Set.of("pruefen", "angebot", "gruenden", "heim", "lindengasse", "reise", "nachbarn",
             "bericht", "tipp", "mappe", "charta", "projekte");
     /** Unterbefehle der Dialog-Aktion bewohner: (siehe BewohnerService#aktion). */
-    private static final Set<String> BEWOHNER = Set.of("geschenk", "wunsch", "wunsch-abgeben", "dankeschoen",
+    private static final Set<String> BEWOHNER = Set.of("plaudern", "geschenk", "wunsch", "wunsch-abgeben", "dankeschoen",
             "spruch eins", "spruch zwei", "spruch drei", "bleiben", "umziehen", "nachdenken");
     /** Unterbefehle von haus: und bank: (siehe HausService#aktion und BankService#aktion). */
     private static final Set<String> HAUS = Set.of("angebot", "ausbauen", "stand");
@@ -78,14 +78,14 @@ class DialogContentTest {
             "gruss.fest.laternenfest", "gruss.fest.geschenketag", "gruss.fest.neujahr", "erinnerung.geschenk",
             "erinnerung.wunsch", "spruch.frage", "spruch.neu", "spruch.behalten", "umzug.frage", "umzug.bleiben",
             "umzug.gehen", "umzug.spaeter", "umzug.packen", "besuch.ja", "besuch.nein", "besuch.spaeter",
-            "besuch.urteil.toll", "besuch.urteil.gut", "besuch.urteil.wenig");
+            "besuch.urteil.toll", "besuch.urteil.gut", "besuch.urteil.wenig", "plaudern.geburtstag", "plaudern.tratsch");
     /** Startet das Plugin direkt, ohne dass ein anderer Dialog dorthin führt. */
     private static final List<String> BEWOHNER_CODE = List.of("kennenlernen", "freunde", "schlaf", "schlaf.2",
             "schlaf.3", "klingel.nacht", "wunsch", "wunsch.offen", "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig",
             "geschenk.keins", "geschenk.schon", "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh",
             "geburtstag", "erinnerung.geschenk", "erinnerung.wunsch", "spruch.frage", "spruch.neu", "umzug.frage",
             "umzug.bleiben", "umzug.gehen", "umzug.spaeter", "umzug.packen", "besuch.ja", "besuch.nein", "besuch.spaeter",
-            "besuch.urteil.toll", "besuch.urteil.gut", "besuch.urteil.wenig");
+            "besuch.urteil.toll", "besuch.urteil.gut", "besuch.urteil.wenig", "plaudern.geburtstag", "plaudern.tratsch");
     private static final Pattern LITERAL = Pattern.compile("\"([a-z_]+(?:\\.[a-z_0-9]+)+)\"");
 
     private static HudLayout layout;
@@ -349,7 +349,7 @@ class DialogContentTest {
             if (!hatAktion(Bewohner.PRAEFIX + c + ".freunde", "bewohner:dankeschoen")) {
                 errors.add(c + ": freunde schenkt nichts");
             }
-            for (String aktion : List.of("bewohner:geschenk", "bewohner:wunsch")) {
+            for (String aktion : List.of("bewohner:plaudern", "bewohner:geschenk", "bewohner:wunsch")) {
                 if (!hatAktion(Bewohner.PRAEFIX + c + ".fragen", aktion) || !hatAktion(Bewohner.PRAEFIX + c + ".fragen.noch", aktion)) {
                     errors.add(c + ": fragen bietet " + aktion + " nicht an");
                 }

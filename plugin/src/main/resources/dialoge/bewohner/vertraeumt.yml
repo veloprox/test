@@ -96,6 +96,7 @@ bewohner.vertraeumt.fragen:
     - text: "Möchtest du ein bisschen bleiben, {spieler}? Die Zeit vergeht hier so schön langsam."
       auswahl:
         - text: "Lass uns plaudern."
+          aktion: bewohner:plaudern
           weiter: [bewohner.vertraeumt.plaudern.1, bewohner.vertraeumt.plaudern.2, bewohner.vertraeumt.plaudern.3,
                    bewohner.vertraeumt.plaudern.4, bewohner.vertraeumt.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -110,6 +111,7 @@ bewohner.vertraeumt.fragen.noch:
     - text: "Noch etwas? … Oh, entschuldige, ich war kurz in Gedanken. Was wolltest du sagen?"
       auswahl:
         - text: "Noch ein bisschen plaudern"
+          aktion: bewohner:plaudern
           weiter: [bewohner.vertraeumt.plaudern.1, bewohner.vertraeumt.plaudern.2, bewohner.vertraeumt.plaudern.3,
                    bewohner.vertraeumt.plaudern.4, bewohner.vertraeumt.plaudern.5]
         - text: "Ich hab ein Geschenk!"
@@ -143,6 +145,19 @@ bewohner.vertraeumt.plaudern.4:
 bewohner.vertraeumt.plaudern.5:
   seiten:
     - "Werkzeug mag ich nicht so. Hämmern ist so laut und eckig. Ich mag lieber Dinge, die leise leuchten oder klingen, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
+# Beim Plaudern (bewohner:plaudern): der eigene Geburtstag oder der eines anderen Nachbarn (seit 1.1)
+bewohner.vertraeumt.plaudern.geburtstag:
+  seiten:
+    - "Weißt du … ich hab {mein_geburtstag} Geburtstag. Oder hab ich das nur geträumt? … Nein, es stimmt."
+    - "An meinem Geburtstag schaue ich immer, welche Farbe der Himmel hat. Er ist jedes Jahr ein bisschen anders, {spruch}. {wolke}"
+  danach: bewohner.vertraeumt.fragen.noch
+
+bewohner.vertraeumt.plaudern.tratsch:
+  seiten:
+    - "Ich hab gerade an {geburtstagskind} gedacht … ach ja: {geburtstagskind} hat {geburtstagskind_wann} Geburtstag."
+    - "Ich wollte ein Gedicht dafür schreiben. Bis jetzt hab ich nur die Überschrift. Sie heißt … Moment … {stern}"
   danach: bewohner.vertraeumt.fragen.noch
 
 bewohner.vertraeumt.geschenk.keins:
