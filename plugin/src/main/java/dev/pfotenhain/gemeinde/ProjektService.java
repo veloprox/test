@@ -111,6 +111,9 @@ public final class ProjektService implements Listener, Runnable {
     private BiConsumer<Player, Stadt> zurMappe = (p, s) -> { };
     private Consumer<Stadt> geaendert = s -> { };
     private Predicate<Block> moebelImWeg = b -> false;
+    /** Wer beim Abstecken das Geisterbild sieht (Java-Spieler; Bedrock zeigt keine Anzeigen). */
+    private Predicate<Player> mitGeisterbild = p -> false;
+    private final Geisterbild geister;
     private long ticks;
 
     /** Ein Versuch, mit dem Bauschild abzustecken: wo, und wenn es nicht geht, warum. */
@@ -129,6 +132,17 @@ public final class ProjektService implements Listener, Runnable {
         this.katalog = katalog;
         this.hoechstens = Math.max(1, hoechstens);
         this.schildKey = new NamespacedKey(plugin, "bauschild");
+        this.geister = new Geisterbild(plugin);
+    }
+
+    /** Wer beim Abstecken das Bauwerk als Geisterbild sieht (sonst nur die Funken am Rand). */
+    public void geisterbild(Predicate<Player> wer) {
+        this.mitGeisterbild = wer == null ? p -> false : wer;
+    }
+
+    /** Beim Abschalten: alle Geisterbilder weg. */
+    public void stop() {
+        geister.alleWeg();
     }
 
     /**
@@ -657,18 +671,22 @@ public final class ProjektService implements Listener, Runnable {
         World w = staedte.welt();
         if (w == null || !staedte.aktiv()) return;
         ticks += 4;
+        Set<UUID> mitBild = new HashSet<>();
         for (Player p : w.getPlayers()) {
-            schild(p.getInventory().getItemInMainHand()).ifPresent(pr -> vorschau(p, pr));
+            Optional<Projekt> pr = schild(p.getInventory().getItemInMainHand());
+            if (pr.isPresent() && vorschau(p, pr.get())) mitBild.add(p.getUniqueId());
         }
+        geister.nurFuer(mitBild);
         if (ticks % 40 == 0) baustellenZeigen(w);
         if (ticks % 200 == 0) faelligeBauen();
     }
 
-    private void vorschau(Player p, Projekt pr) {
+    /** @return ob der Spieler ein Geisterbild sieht */
+    private boolean vorschau(Player p, Projekt pr) {
         Versuch v = versuch(p, pr);
         if (v.ergebnis() == null) {
             if (ticks % 20 == 0) p.sendActionBar(Component.text(v.fehler(), FEHLER));
-            return;
+            return false;
         }
         Bauplatz.Ergebnis e = v.ergebnis();
         Stadt s = v.stadt();
@@ -681,6 +699,11 @@ public final class ProjektService implements Listener, Runnable {
                     ? Component.text(T.t("Rechtsklick: {0} hier abstecken · Vorderseite nach {1}", pr.name(), vorne(e.drehung())), GRUEN)
                     : Component.text(v.fehler(), FEHLER));
         }
+        if (!mitGeisterbild.test(p)) return false;
+        // die unterste Schicht liegt auf Bodenhöhe, wie beim Bauen
+        geister.zeigen(p, pr.id(), e.drehung(), e.plan(), staedte.welt(), s.zelle().mitteX() + e.x(), y,
+                s.zelle().mitteZ() + e.z(), ok);
+        return true;
     }
 
     /** Partikel an den Rändern einer Fläche [x1, z1, x2, z2] (relativ), nur für einen Spieler. */

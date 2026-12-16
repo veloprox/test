@@ -362,6 +362,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         // Stadtprojekte, Stadttafel und Miras Stadtbericht
         projekte = new ProjektService(this, staedte, items, geldbeutel, staende, this::spieltag, ladeProjekte(),
                 getConfig().getInt("stadtprojekte.hoechstens", 40));
+        // Beim Abstecken zeigt das Bauschild das Bauwerk als Geisterbild (Bedrock: nur die Funken am Rand)
+        projekte.geisterbild(p -> !platform.isBedrock(p));
         tafel = new TafelService(this, staedte, items, geldbeutel, projekte, this::spieltag);
         berichte = new BerichtService(this, staedte, projekte, items, platform, geldbeutel, this::spieltag,
                 getConfig().getInt("stadtprojekte.treibgut-hoechstens", 8));
@@ -603,6 +605,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (sitze != null) sitze.alleAufstehen();
         if (moebel != null) moebel.stop();
         if (faellen != null) faellen.stop();
+        if (projekte != null) projekte.stop();
         if (obst != null) obst.stop();
         if (stadtwahl != null) stadtwahl.stop();
         if (kamerafahrt != null) kamerafahrt.stop();

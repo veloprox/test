@@ -24,6 +24,36 @@ class ProjektKatalogTest {
         return ProjektKatalog.laden(YamlConfiguration.loadConfiguration(RES.resolve("projekte.yml").toFile()), probleme);
     }
 
+    /** Das Geisterbild beim Abstecken zeigt jedes Bauwerk ganz, in jeder Drehung, ohne Luft und Wasser. */
+    @Test
+    void geisterbilderZeigenDieAussenseite() {
+        List<String> probleme = new ArrayList<>();
+        ProjektKatalog k = mitgeliefert(probleme);
+        for (Projekt pr : k.alle()) {
+            for (int drehung = 0; drehung < 4; drehung++) {
+                Bauplan g = pr.plan().gedreht(drehung);
+                List<int[]> sichtbar = Geisterbild.sichtbar(g);
+                assertFalse(sichtbar.isEmpty(), pr.id());
+                assertTrue(sichtbar.size() <= Geisterbild.HOECHSTENS, pr.id() + ": " + sichtbar.size() + " Teile");
+                for (int[] c : sichtbar) {
+                    String id = g.block(g.zeichen(c), java.util.Map.of());
+                    assertFalse(Geisterbild.durchsichtig(id), pr.id() + ": " + id);
+                }
+            }
+        }
+        assertTrue(Geisterbild.durchsichtig("minecraft:water[level=0]"));
+        assertTrue(Geisterbild.durchsichtig("minecraft:air"));
+        assertFalse(Geisterbild.durchsichtig("minecraft:spruce_stairs[facing=north]"), "Treppen sind keine Luft");
+        assertFalse(Geisterbild.durchsichtig("minecraft:water_cauldron[level=3]"));
+        // ein Würfel aus 3 × 3 × 3: Nur der Kern ist von außen nicht zu sehen
+        Bauplan wuerfel = new Bauplan("wuerfel", java.util.Map.of('S', "minecraft:stone"),
+                List.of(List.of("SSS", "SSS", "SSS"), List.of("SSS", "SSS", "SSS"), List.of("SSS", "SSS", "SSS")));
+        assertEquals(26, Geisterbild.sichtbar(wuerfel).size());
+        Bauplan becken = new Bauplan("becken", java.util.Map.of('S', "minecraft:stone", 'W', "minecraft:water"),
+                List.of(List.of("SSS", "SSS", "SSS"), List.of("SSS", "SWS", "SSS"), List.of("SSS", "SSS", "SSS")));
+        assertEquals(26, Geisterbild.sichtbar(becken).size(), "Wasser zählt nicht, und durch Wasser sieht man");
+    }
+
     @Test
     void shippedCatalogLoadsCleanlyAndGrowsWithThePaws() {
         List<String> probleme = new ArrayList<>();
