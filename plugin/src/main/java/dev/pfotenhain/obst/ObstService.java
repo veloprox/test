@@ -692,7 +692,19 @@ public final class ObstService implements Listener, Runnable {
         }
     }
 
-    /** Für das Fällen mit der Axt: den Obstbaum austragen und seine Früchte zurückgeben. */
+    /** Stamm und Laub des Baums, so wie sie gerade in der Welt stehen (zum Fällen mit der Axt). */
+    public List<Block> bloecke(Treffer t) {
+        Obstgarten.Baum b = t.baum();
+        List<Block> da = new ArrayList<>();
+        if (welt == null) return da;
+        for (Map.Entry<Obstplan.Pos, String> e : plan(b, b.stufe()).entrySet()) {
+            Block bl = block(welt, b, e.getKey());
+            if (bl.getType() == daten(e.getValue()).getMaterial()) da.add(bl);
+        }
+        return da;
+    }
+
+    /** Für das Fällen mit der Axt: den Obstbaum austragen; zurück kommt, wie viele Früchte reif waren. */
     public int faellen(Treffer t) {
         Stadt s = t.stadt();
         Obstgarten.Baum b = t.baum();

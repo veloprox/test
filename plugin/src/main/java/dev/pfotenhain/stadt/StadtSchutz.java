@@ -178,7 +178,12 @@ public final class StadtSchutz implements Listener {
         if (!draussenGeschuetzt(e.getPlayer(), b) || pflanze(b.getType())) return;
         if (selbstGesetzt(b)) return;
         e.setCancelled(true);
-        hinweis(e.getPlayer(), T.t("Die Landschaft bleibt, wie sie ist. Abbauen kannst du, was du selbst gesetzt hast, dazu Blumen und Gras."));
+        // Bäume fällt man mit der Axt (natur/FaellService); wer es mit der Hand versucht, bekommt den Tipp
+        boolean baum = Tag.LOGS.isTagged(b.getType()) || Tag.LEAVES.isTagged(b.getType());
+        boolean axt = Tag.ITEMS_AXES.isTagged(e.getPlayer().getInventory().getItemInMainHand().getType());
+        hinweis(e.getPlayer(), baum && !axt
+                ? T.t("Bäume fällst du mit einer Axt. Kiko hat eine im Laden.")
+                : T.t("Die Landschaft bleibt, wie sie ist. Abbauen kannst du, was du selbst gesetzt hast, dazu Blumen und Gras."));
     }
 
     /** Hat ein Spieler den Block (oder bei Türen und hohen Blumen die andere Hälfte) selbst gesetzt? */

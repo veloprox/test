@@ -128,6 +128,45 @@ class BaumfaellerTest {
     }
 
     @Test
+    void fromABranchTheFootIsFoundAtTheBottomOfTheTrunk() {
+        Wald w = new Wald();
+        w.baum(0, 0, "eiche");
+        w.holz(1, 6, 1, "eiche");
+        w.holz(2, 7, 2, "eiche");
+        assertEquals(new Pos(0, 1, 0), Baumfaeller.fuss(w, new Pos(2, 7, 2), p -> true));
+        assertEquals(new Pos(0, 1, 0), Baumfaeller.fuss(w, new Pos(0, 4, 0), p -> true));
+        assertEquals(null, Baumfaeller.fuss(w, new Pos(3, 3, 3), p -> true), "Luft ist kein Holz");
+    }
+
+    @Test
+    void theFootSearchNeverClimbsOverToTheNeighbour() {
+        Wald w = new Wald();
+        w.baum(0, 0, "eiche");
+        // der Nachbar steht eine Stufe tiefer, die Kronen berühren sich oben
+        for (int y = 0; y <= 5; y++) w.holz(3, y, 0, "eiche");
+        w.holz(1, 6, 0, "eiche");
+        w.holz(2, 6, 0, "eiche");
+        assertEquals(new Pos(0, 1, 0), Baumfaeller.fuss(w, new Pos(0, 3, 0), p -> true));
+        assertEquals(new Pos(3, 0, 0), Baumfaeller.fuss(w, new Pos(3, 3, 0), p -> true));
+    }
+
+    @Test
+    void theFootCountsOnlyMatchingWoodAndPrefersTheNearestOfAThickTrunk() {
+        Wald w = new Wald();
+        w.baum(0, 0, "eiche");
+        // nur Holz ab y 2 zählt (etwa: darunter hat jemand selbst gebaut)
+        assertEquals(new Pos(0, 2, 0), Baumfaeller.fuss(w, new Pos(0, 5, 0), p -> p.y() >= 2));
+        Wald dick = new Wald();
+        for (int y = 1; y <= 6; y++) {
+            for (int x = 0; x <= 1; x++) {
+                for (int z = 0; z <= 1; z++) dick.holz(x, y, z, "dunkeleiche");
+            }
+        }
+        assertEquals(new Pos(1, 1, 1), Baumfaeller.fuss(dick, new Pos(1, 4, 1), p -> true));
+        assertEquals(new Pos(0, 1, 1), Baumfaeller.fuss(dick, new Pos(0, 4, 1), p -> true));
+    }
+
+    @Test
     void twoTreesFallTogetherWithTheLeavesBetweenThem() {
         Wald w = new Wald();
         w.baum(0, 0, "eiche");

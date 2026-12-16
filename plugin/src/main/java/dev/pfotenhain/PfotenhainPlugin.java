@@ -44,6 +44,7 @@ import dev.pfotenhain.museum.MuseumService;
 import dev.pfotenhain.musik.AmbienceDirector;
 import dev.pfotenhain.musik.MusicDirector;
 import dev.pfotenhain.natur.AngelService;
+import dev.pfotenhain.natur.FaellService;
 import dev.pfotenhain.natur.Fang;
 import dev.pfotenhain.natur.FossilService;
 import dev.pfotenhain.natur.InsektenService;
@@ -199,6 +200,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private TafelService tafel;
     private RathausService rathaus;
     private ObstService obst;
+    private FaellService faellen;
     private dev.pfotenhain.stadt.Stadtwahl stadtwahl;
     private dev.pfotenhain.stadt.GruendungsbaumService gruendungsbaum;
     private dev.pfotenhain.tutorial.Kamerafahrt kamerafahrt;
@@ -376,6 +378,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
         // Die Obstwiese: Bäume mit der Heimatfrucht der Stadt, pflücken, Obst pflanzen
         obst = new ObstService(this, staedte, items, this::spieltag, geldbeutel::klang, projekte::belegtUndGeplant);
+        // Bäume fällen mit der Axt; Laub in der Farbe der Jahreszeit braucht die Laub-Modelle im Paket
+        dev.pfotenhain.stadt.Gesetzt gesetzt = new dev.pfotenhain.stadt.Gesetzt(this);
+        boolean laubImPaket = packs.active() && packs.enthaelt(FaellService.PAKET_PFAD);
+        if (packs.active() && !laubImPaket) {
+            getLogger().info(T.t("Im Ressourcenpaket fehlen die Laub-Modelle: Fallende Bäume zeigen ihr Laub im Standard-Grün, bis dist/Pfotenhain-Java.zip neu im Plugin-Ordner liegt."));
+        }
+        faellen = new FaellService(this, staedte, gesetzt, obst, items, gruendungsbaum::istBaum, packs::geladen,
+                platform::isBedrock, laubImPaket);
 
         staedte.nachAnkunft((p, s) -> {
             gruendungsbaum.nachAnkunft(p, s);
@@ -511,8 +521,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 muster, config.zone());
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
-                berichte, moebel, obst,
-                new StadtSchutz(staedte, new dev.pfotenhain.stadt.Gesetzt(this), w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
+                berichte, moebel, obst, faellen,
+                new StadtSchutz(staedte, gesetzt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b), gruendungsbaum::istBaum),
                 gasse, schatz, cafe, insel, tagebuch, ersteSchritte, wettbewerbe, new MusterRahmen(this), melden,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
@@ -550,6 +560,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, moebel, 20L, 2L));
         obst.start();
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, obst, 100L, 100L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, faellen, 1L, 1L));
         schatz.start();
         atelier.start();
         muster.start();
@@ -588,6 +599,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (bewohner != null) bewohner.entfernenAlle();
         if (sitze != null) sitze.alleAufstehen();
         if (moebel != null) moebel.stop();
+        if (faellen != null) faellen.stop();
         if (obst != null) obst.stop();
         if (stadtwahl != null) stadtwahl.stop();
         if (kamerafahrt != null) kamerafahrt.stop();

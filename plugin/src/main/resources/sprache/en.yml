@@ -48,6 +48,7 @@
 "Dialog-Aktion: unbekanntes Musikstück {0}": "Dialog action: unknown music track {0}"
 "zug-modelle.json fehlt im Plugin: Es fährt kein Zug.": "zug-modelle.json is missing from the plugin: no train will run."
 "Im Ressourcenpaket fehlt der Zug ({0}). Bitte dist/Pfotenhain-Java.zip neu in den Plugin-Ordner kopieren; bis dahin reisen alle direkt.": "The resource pack has no train ({0}). Please copy dist/Pfotenhain-Java.zip into the plugin folder again; until then everyone travels directly."
+"Im Ressourcenpaket fehlen die Laub-Modelle: Fallende Bäume zeigen ihr Laub im Standard-Grün, bis dist/Pfotenhain-Java.zip neu im Plugin-Ordner liegt.": "The resource pack has no leaf models yet: falling trees show their leaves in plain green until dist/Pfotenhain-Java.zip is in the plugin folder again."
 "Zug: {0}": "Train: {0}"
 "Tafel in {0}: {1}": "Town board in {0}: {1}"
 # ---- atelier/AtelierService.java
@@ -1583,6 +1584,10 @@
 "Die Anfrage ist unlesbar.": "The request can't be read."
 "Welches Muster?": "Which pattern?"
 "zu viele Felder": "too many fields"
+# ---- natur/FaellService.java
+"Noch ein Schlag, und der {0} fällt. Eine Frucht zum Neupflanzen bekommst du zurück.": "One more swing and the {0} comes down. You'll get a fruit back to plant again."
+"Der {0} fällt! Pflanz die Frucht dort, wo er neu wachsen soll.": "The {0} is coming down! Plant the fruit wherever it should grow again."
+"Baum fällt!": "Timber!"
 # ---- natur/Fang.java
 "Gefangen!": "Caught!"
 "Zum ersten Mal {0} gefangen{1}.": "Caught {0} for the first time{1}."
@@ -1857,6 +1862,7 @@
 "die Verwaltung": "the admins"
 "Hier dürfen nur {0} etwas verändern.": "Only {0} may change things here."
 "Die Landschaft bleibt, wie sie ist. Abbauen kannst du, was du selbst gesetzt hast, dazu Blumen und Gras.": "The landscape stays as it is. You can break what you placed yourself, plus flowers and grass."
+"Bäume fällst du mit einer Axt. Kiko hat eine im Laden.": "Trees are felled with an axe. Kiko sells one in the shop."
 "Der Gründungsbaum gehört der ganzen Stadt. Er bleibt stehen.": "The founding tree belongs to the whole town. It stays where it is."
 # ---- stadt/StadtService.java
 "Eigene Städte sind ausgeschaltet (staedte.aktiv: false).": "Own towns are switched off (staedte.aktiv: false)."

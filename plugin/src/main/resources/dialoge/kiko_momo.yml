@@ -140,7 +140,7 @@ kiko.fragen:
 kiko.waren:
   sprecher: kiko
   seiten:
-    - "Netze, Angeln und Schaufeln gibt es immer! Dazu jeden Tag neue Angebote: Laternen, Baustoffe, Kleinkram {haus} Richtige Möbel baut Momo in ihrer Möbelecke."
+    - "Netze, Angeln, Schaufeln und Äxte gibt es immer! Mit der Axt fällst du Bäume in deiner Stadt. Dazu jeden Tag neue Angebote: Laternen, Baustoffe, Kleinkram {haus} Richtige Möbel baut Momo in ihrer Möbelecke."
     - text: "Und Fische, Insekten, Fossilien oder Obst kaufe ich dir ab! Nur Momo ist nicht zu verkaufen. Na, was darf's sein?"
       auswahl:
         - text: "Zeig mal her!"

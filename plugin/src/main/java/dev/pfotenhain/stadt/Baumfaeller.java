@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 /**
  * Fällt ganze Bäume: Stamm und Äste ab dem Fuß und das Laub, das danach an keinem Stamm mehr hängt, so
@@ -84,6 +85,46 @@ public final class Baumfaeller {
         for (Pos f : fuesse) holz.addAll(stamm(sicht, f, eigen));
         if (holz.isEmpty()) return Faellung.NICHTS;
         return new Faellung(holz, laubOhneHalt(sicht, holz));
+    }
+
+    /**
+     * Der Fuß des Baums, an dem das Holz bei {@code p} hängt. Von dort geht es durch Holz derselben Sorte
+     * (über Kanten und Ecken) nur abwärts oder zur Seite, nie hinauf: Vom Ast führt das zum Stamm, aber
+     * nicht über eine Krone, die eine andere berührt, auf den Nachbarbaum hinauf. Gezählt wird nur Holz,
+     * für das {@code zaehlt} gilt. Der Fuß ist das tiefste gefundene Holz; stehen dort mehrere (dicke
+     * Stämme), das, das {@code p} waagrecht am nächsten steht. Null, wenn bei {@code p} kein Holz ist.
+     */
+    public static Pos fuss(Sicht sicht, Pos p, Predicate<Pos> zaehlt) {
+        if (sicht.art(p.x(), p.y(), p.z()) != Art.HOLZ || !zaehlt.test(p)) return null;
+        Object sorte = sicht.sorte(p.x(), p.y(), p.z());
+        Set<Pos> gesehen = new HashSet<>();
+        ArrayDeque<Pos> offen = new ArrayDeque<>();
+        gesehen.add(p);
+        offen.add(p);
+        Pos best = p;
+        while (!offen.isEmpty() && gesehen.size() < HOECHSTENS) {
+            Pos q = offen.poll();
+            if (q.y() < best.y() || (q.y() == best.y() && waagrecht2(q, p) < waagrecht2(best, p))) best = q;
+            for (int dy = -1; dy <= 0; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    for (int dx = -1; dx <= 1; dx++) {
+                        Pos n = new Pos(q.x() + dx, q.y() + dy, q.z() + dz);
+                        if (Math.abs(n.x() - p.x()) > AST || Math.abs(n.z() - p.z()) > AST || p.y() - n.y() > HOEHE) continue;
+                        if (gesehen.contains(n) || sicht.art(n.x(), n.y(), n.z()) != Art.HOLZ) continue;
+                        if (!Objects.equals(sicht.sorte(n.x(), n.y(), n.z()), sorte) || !zaehlt.test(n)) continue;
+                        gesehen.add(n);
+                        offen.add(n);
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private static long waagrecht2(Pos a, Pos b) {
+        long dx = a.x() - b.x();
+        long dz = a.z() - b.z();
+        return dx * dx + dz * dz;
     }
 
     /** Stamm und Äste ab dem Fuß: Holz derselben Sorte, über Kanten und Ecken verbunden. */

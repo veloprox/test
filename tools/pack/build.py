@@ -159,6 +159,21 @@ def cozy_hud(enabled: bool):
     return len(HUD_SPRITES)
 
 
+# Laub für fallende Bäume (Plugin: natur/FaellService). Block-Anzeigen zeigen Laub, dessen Farbe vom
+# Biom kommt, immer im Standard-Grün. Als Gegenstand mit Farbe (dyed_color) zeichnet das Paket denselben
+# Laubblock in der Farbe der Jahreszeit; Birke, Fichte, Kirsche und Azalee brauchen das nicht.
+GEFAERBTES_LAUB = ["oak", "jungle", "acacia", "dark_oak", "mangrove"]
+
+
+def laub_modelle() -> int:
+    for typ in GEFAERBTES_LAUB:
+        dump(ASSETS / "pfotenhain" / "items" / "laub" / f"{typ}.json", {
+            "model": {"type": "minecraft:model", "model": f"minecraft:block/{typ}_leaves",
+                      # 0xFF48B518: das Standard-Grün, falls die Farbe fehlt
+                      "tints": [{"type": "minecraft:dye", "default": -12012264}]}})
+    return len(GEFAERBTES_LAUB)
+
+
 def unsichtbare_grenze():
     """Die Weltgrenze um jede Stadt bleibt fest, aber unsichtbar: keine blaue Wand am Stadtrand."""
     p = ASSETS / "minecraft" / "textures" / "misc" / "forcefield.png"
@@ -390,6 +405,7 @@ def main(argv=None):
     layout = hud.build(ASSETS, PLUGIN_RES)
     n_hud = cozy_hud(not a.vanilla_hud)
     unsichtbare_grenze()
+    n_laub = laub_modelle()
     figuren = skins.build() + bewohner_skins.build()
     bilder = portraets.build()
     moebel_erg = moebel.build(ASSETS, DIST)
@@ -422,6 +438,7 @@ def main(argv=None):
           f"{n_bloecke} Texturen, Zuordnung: dist/geyser/pfotenhain_moebel.json")
     print(f"Accessoires: {len(acc.daten)} Modelle (Java: auf dem Kopf und im Inventar, Bedrock: Attachables)")
     print(f"Zug: {len(zugteile)} Modelle (nur Java, Lage: plugin/src/main/resources/zug-modelle.json)")
+    print(f"Laub: {n_laub} Modelle für fallende Bäume (nur Java)")
     print(f"Porträts: {len(bilder)} Bilder für Sashas Atelier (plugin/src/main/resources/portraets/)")
 
 
