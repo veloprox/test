@@ -53,6 +53,7 @@ import dev.pfotenhain.natur.FossilService;
 import dev.pfotenhain.natur.InsektenService;
 import dev.pfotenhain.natur.Kreaturmodell;
 import dev.pfotenhain.natur.TierAnzeigen;
+import dev.pfotenhain.natur.WasserFische;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.npc.NpcRegistry;
 import dev.pfotenhain.npc.NpcService;
@@ -195,6 +196,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private InsektenService insekten;
     private TierAnzeigen tiere;
     private AngelService angel;
+    private WasserFische wasserFische;
     private FossilService fossilien;
     private MuseumService museum;
     private BewohnerService bewohner;
@@ -340,6 +342,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                         .map(s -> s.gemeinde().regel(spieltag()) == Charta.ANGLERGLUECK ? Charta.ANGEL_ZEIT : 1.0).orElse(1.0)
                         * (wirkt(p, Wirkung.GEDULD) ? Wirkung.GEDULD_ZEIT : 1.0),
                 () -> getConfig().getBoolean("angeln.drill", true), dialogs::inDialog, platform::isBedrock);
+        // Fische, die man im Wasser schwimmen sieht (scheu; einer kommt vielleicht an den Köder)
+        wasserFische = new WasserFische(this, tiere, pfotenhainWelt, angel::artBei,
+                () -> getConfig().getInt("angeln.fische-im-wasser", 3));
+        angel.schwarm(wasserFische);
         insekten = new InsektenService(this, catalog, items, tiere, time, fang, pfotenhainWelt, dialogs::inDialog, sued);
         int proTag = Math.max(0, Math.min(8, getConfig().getInt("staedte.fossilien-pro-tag", 4)));
         // Stadt-Charta „Fundgrube“: zwei Erdhügel mehr am Tag
@@ -568,6 +574,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, seasons, 40L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, insekten, 80L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, angel, 20L, 1L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, wasserFische, 100L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, fossilien, 60L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, stadtwahl, 20L, 20L));
@@ -632,6 +639,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (seasons != null) seasons.stop();
         if (insekten != null) insekten.entfernenAlle();
         if (angel != null) angel.entfernenAlle();
+        if (wasserFische != null) wasserFische.entfernenAlle();
         if (fossilien != null) fossilien.entfernenAlle();
         if (berichte != null) berichte.entfernenAlle();
         if (museum != null) museum.entfernenAlle();
@@ -1276,6 +1284,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     private boolean eigeneFigur(Entity e) {
         return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || tiere.istErsatz(e) || angel.istAngelbild(e)
+                || wasserFische.istWasserfisch(e)
                 || fossilien.istGrabstelle(e)
                 || bewohner.istBewohner(e)
                 || berichte.istTreibgut(e) || (moebel != null && moebel.istMoebel(e)) || (obst != null && obst.istFrucht(e));

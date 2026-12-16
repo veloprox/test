@@ -117,4 +117,19 @@ class KreaturmodellTest {
                 "{\"ameise\": {\"ansicht\": \"oben\", \"bewegung\": \"krabbeln\", \"groesse\": 0.1, \"vorne\": 180,"
                         + " \"laenge\": 10, \"ausdehnung\": 10, \"hoehe\": 1, \"fassungen\": []}}")));
     }
+
+    /** Die Fische im Wasser (WasserFische) zeigen nur Arten, die schwimmen oder treiben können. */
+    @Test
+    void fastJederFischKannImWasserSchwimmen() throws IOException {
+        Map<String, Kreaturmodell> m = modelle();
+        List<String> nicht = new ArrayList<>();
+        int fische = 0;
+        for (Kreatur k : katalog().kreaturen(Kreatur.Art.FISCH)) {
+            fische++;
+            Kreaturmodell km = m.get(k.id());
+            if (!"treiben".equals(km.bewegung()) && !km.fassungen().contains("schwimmt")) nicht.add(k.id());
+        }
+        assertEquals(List.of("frosch"), nicht, "nur der Frosch sitzt lieber am Ufer");
+        assertTrue(fische > 30);
+    }
 }

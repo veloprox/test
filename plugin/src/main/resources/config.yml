@@ -216,6 +216,9 @@ angeln:
   # Hat ein Fisch angebissen, wird er gedrillt: einholen, solange er ruht, locker lassen, wenn er zieht
   # (sonst reißt die Schnur). false = wer beim Biss einholt, hat ihn sofort.
   drill: true
+  # So viele Fische schwimmen sichtbar im Wasser um jede Gründer:in (0 = keine, höchstens 8). Sie sind
+  # scheu, und wer in Ruhe angelt, an dessen Köder kommt vielleicht einer von ihnen.
+  fische-im-wasser: 3
 
 moebel:
   # Eigene Möbel aus moebel.yml, drinnen und draußen in der eigenen Stadt: Rechtsklick stellt auf,

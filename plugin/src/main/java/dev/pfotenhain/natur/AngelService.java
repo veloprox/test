@@ -68,6 +68,8 @@ public final class AngelService implements Runnable, Listener {
     private static final double TIEFE = 0.42;
     /** In so vielen Ticks taucht ein Fisch aus der Tiefe auf (wächst von winzig zu seiner Größe). */
     private static final int AUFTAUCHEN = 12;
+    /** Aus so vielen Blöcken Umkreis kommt ein Fisch, den man schon im Wasser sieht, zum Köder. */
+    private static final double NEUGIER = 7;
     private static final TextColor GRUEN = TextColor.color(0x8FD694), GELB = TextColor.color(0xF2C14E),
             ROT = TextColor.color(0xE8775A), GRAU = TextColor.color(0xA89A86), BLAU = TextColor.color(0x7EC8E3);
 
@@ -86,6 +88,8 @@ public final class AngelService implements Runnable, Listener {
         String kram;
         double laenge;
         float skala;
+        /** ein neu aufgetauchter Fisch wächst auf dem ersten Stück Weg; einer aus dem Schwarm ist schon groß */
+        boolean waechst;
         TierAnzeige anzeige;
         Fischweg weg;
         int wegTick;
@@ -126,6 +130,8 @@ public final class AngelService implements Runnable, Listener {
     private final Map<UUID, Runde> runden = new HashMap<>();
     private final List<Fangschau> schauen = new ArrayList<>();
     private final List<TierAnzeige> unterwegs = new ArrayList<>();
+    /** Die Fische, die man im Wasser sieht: Einer von ihnen kommt vielleicht zum Köder. */
+    private WasserFische schwarm;
 
     /**
      * @param drillAn  config.yml angeln.drill: false = wer beim Biss einholt, hat den Fisch gleich
@@ -155,6 +161,11 @@ public final class AngelService implements Runnable, Listener {
     /** Welche Welt die Wolkeninsel ist (dort gibt es nur deren Fische). */
     public void wolkeninsel(Predicate<World> insel) {
         this.inselWelt = insel == null ? w -> false : insel;
+    }
+
+    /** Die Fische im Wasser: Schwimmt einer in der Nähe des Köders, kommt er neugierig heran. */
+    public void schwarm(WasserFische schwarm) {
+        this.schwarm = schwarm;
     }
 
     // ---- Ereignisse ----------------------------------------------------------------------------
@@ -266,19 +277,25 @@ public final class AngelService implements Runnable, Listener {
         if (r.warten < 0) r.warten = wartezeit(r, rnd);
         if (--r.warten > 0) return true;
         r.wasserY = wy;
-        Auswahl a = auswaehlen(r.spieler, r.haken.getLocation(), rnd);
+        Location h = r.haken.getLocation();
+        Auswahl a = auswaehlen(r.spieler, h, rnd);
         r.kram = a.kram();
-        r.fisch = a.fisch();
-        r.cm = a.cm();
-        if (r.fisch == null) {
+        r.fisch = null;
+        if (r.kram != null) {
             // Kram kommt nicht angeschwommen: Der Schwimmer zuckt einfach
             bissBeginnt(r, rnd);
             return true;
         }
+        if (schwarm != null && uebernehmen(r, h, wy, rnd)) {
+            r.zustand = Zustand.SCHWIMMT;
+            return true;
+        }
+        r.fisch = a.fisch();
+        r.cm = a.cm();
         Kreaturmodell m = tiere.modell(r.fisch.id());
-        r.laenge = Math.max(Kreaturmodell.FISCH_MIN, Math.min(Kreaturmodell.FISCH_MAX, r.cm / 100.0));
+        r.laenge = laenge(r.cm);
         r.skala = m != null ? m.skalierung(r.cm) : (float) r.laenge;
-        Location h = r.haken.getLocation();
+        r.waechst = true;
         r.weg = weg(r, h, wy, rnd);
         r.wegTick = 0;
         Fischweg.Punkt start = r.weg.bei(0);
@@ -301,7 +318,7 @@ public final class AngelService implements Runnable, Listener {
         World w = r.haken.getWorld();
         if (r.wegTick % 2 == 0 || r.wegTick >= r.weg.dauer()) {
             Kreaturmodell m = r.anzeige.modell();
-            if (r.wegTick <= AUFTAUCHEN + 1) r.anzeige.naechsteGroesse(r.skala * (float) Math.min(1, 0.05 + 0.95 * r.wegTick / AUFTAUCHEN));
+            if (r.waechst && r.wegTick <= AUFTAUCHEN + 1) r.anzeige.naechsteGroesse(r.skala * (float) Math.min(1, 0.05 + 0.95 * r.wegTick / AUFTAUCHEN));
             // beim Innehalten wiegt er sich leicht und schaut
             float gier = p.ruht() ? p.gier() + (float) Math.sin(r.wegTick * 0.25) * 12 : p.gier();
             r.anzeige.bewegen(p.x(), p.y(), p.z(), Kreaturlage.frei(gier, 0, 0, m != null ? m.vorne() : 0),
@@ -317,6 +334,39 @@ public final class AngelService implements Runnable, Listener {
         if (r.wegTick % 9 == 0) w.spawnParticle(Particle.BUBBLE, p.x(), p.y() + 0.1, p.z(), 1, 0.05, 0.05, 0.05, 0.02);
         if (r.wegTick >= r.weg.dauer()) bissBeginnt(r, ThreadLocalRandom.current());
         return true;
+    }
+
+    /**
+     * Ein Fisch, der schon in der Nähe schwimmt, kommt neugierig zum Köder (wenn ihn das Wasser hinlässt).
+     * @return true, wenn einer kommt
+     */
+    private boolean uebernehmen(Runde r, Location h, int wy, RandomGenerator rnd) {
+        World w = h.getWorld();
+        for (WasserFische.Uebergabe u : schwarm.nahe(h, NEUGIER)) {
+            Location f = u.anzeige().ort();
+            double laenge = laenge(u.cm());
+            double a = Math.atan2(f.getZ() - h.getZ(), f.getX() - h.getX());
+            // die Mitte des Fischs liegt hinter dem Haken, das Maul am Haken
+            double ex = h.getX() + Math.cos(a) * laenge * 0.45, ez = h.getZ() + Math.sin(a) * laenge * 0.45;
+            double tempo = rnd.nextDouble(0.06, 0.09);
+            int pause = rnd.nextInt(8, 25);
+            double bogen = rnd.nextDouble(0.3, 0.7) * (rnd.nextBoolean() ? 1 : -1);
+            Fischweg weg = new Fischweg(f.getX(), f.getY(), f.getZ(), ex, wy + TIEFE, ez, bogen, tempo, pause);
+            if (!imWasser(w, weg)) weg = new Fischweg(f.getX(), f.getY(), f.getZ(), ex, wy + TIEFE, ez, 0, tempo, pause);
+            if (!imWasser(w, weg) || !schwarm.abgeben(u)) continue;
+            r.fisch = u.art();
+            r.cm = u.cm();
+            r.laenge = laenge;
+            r.skala = u.skala();
+            r.waechst = false;
+            r.anzeige = u.anzeige();
+            r.anzeige.naechsteGroesse(u.skala());
+            r.weg = weg;
+            r.wegTick = 0;
+            r.gier = weg.bei(0).gier();
+            return true;
+        }
+        return false;
     }
 
     /** Er beißt: Der Schwimmer taucht weg, es spritzt. Jetzt einholen! */
@@ -600,9 +650,8 @@ public final class AngelService implements Runnable, Listener {
 
     private Auswahl auswaehlen(Player p, Location haken, RandomGenerator r) {
         Kreatur.Ort ort = gewaesserHinweis.apply(haken).orElseGet(() -> gewaesser(haken));
-        Moment m = time.moment(p);
         boolean insel = inselWelt.test(haken.getWorld());
-        List<Kreatur> moeglich = Verfuegbarkeit.verfuegbar(catalog.kreaturen(Kreatur.Art.FISCH), ort, m, sued, insel);
+        List<Kreatur> moeglich = moeglich(p, haken, ort);
         if (r.nextDouble() < KRAM_CHANCE || moeglich.isEmpty()) {
             // über den Wolken wirft niemand Stiefel weg: dort hängt höchstens Seetang am Haken
             String id = insel || ort == Kreatur.Ort.MEER && r.nextBoolean() ? "seetang"
@@ -611,6 +660,24 @@ public final class AngelService implements Runnable, Listener {
         }
         Kreatur k = Verfuegbarkeit.gewichtet(moeglich, Kreatur::seltenheit, r);
         return new Auswahl(k, Verfuegbarkeit.groesse(k, r), null);
+    }
+
+    /** Welche Fische hier gerade unterwegs sind: nach Gewässer, Monat, Uhrzeit, Wetter und Welt. */
+    private List<Kreatur> moeglich(Player p, Location l, Kreatur.Ort ort) {
+        Moment m = time.moment(p);
+        return Verfuegbarkeit.verfuegbar(catalog.kreaturen(Kreatur.Art.FISCH), ort, m, sued, inselWelt.test(l.getWorld()));
+    }
+
+    /** Eine Fischart, die hier gerade schwimmen könnte (für die Fische, die man im Wasser sieht), oder keine. */
+    public Optional<Kreatur> artBei(Player p, Location l, Predicate<Kreatur> passt, RandomGenerator r) {
+        Kreatur.Ort ort = gewaesserHinweis.apply(l).orElseGet(() -> gewaesser(l));
+        List<Kreatur> moeglich = moeglich(p, l, ort).stream().filter(passt).toList();
+        return moeglich.isEmpty() ? Optional.empty() : Optional.of(Verfuegbarkeit.gewichtet(moeglich, Kreatur::seltenheit, r));
+    }
+
+    /** Länge in Blöcken, wie sie das 3D-Modell zeigt. */
+    static double laenge(int cm) {
+        return Math.max(Kreaturmodell.FISCH_MIN, Math.min(Kreaturmodell.FISCH_MAX, cm / 100.0));
     }
 
     /** Wie lange es dauert, bis etwas anbeißt (Ticks): 4 bis 18 Sekunden, mit Köder, Regen und Anglerglück weniger. */
@@ -643,20 +710,20 @@ public final class AngelService implements Runnable, Listener {
             double sx = h.getX() + Math.cos(a) * d, sz = h.getZ() + Math.sin(a) * d;
             double bogen = rnd.nextDouble(0.4, 1.0) * (rnd.nextBoolean() ? 1 : -1);
             Fischweg weg = new Fischweg(sx, y, sz, ex, y, ez, bogen, tempo, pause);
-            if (imWasser(w, weg, wy)) return weg;
+            if (imWasser(w, weg)) return weg;
             weg = new Fischweg(sx, y, sz, ex, y, ez, 0, tempo, pause);
-            if (imWasser(w, weg, wy)) return weg;
+            if (imWasser(w, weg)) return weg;
         }
         double ex = h.getX() + Math.cos(fort) * r.laenge * 0.45, ez = h.getZ() + Math.sin(fort) * r.laenge * 0.45;
         return new Fischweg(ex + Math.cos(fort) * 0.6, y - 0.25, ez + Math.sin(fort) * 0.6, ex, y, ez, 0, 0.03, pause / 2);
     }
 
-    /** Liegt der ganze Weg im Wasser (in der Höhe des Wasserblocks unter dem Schwimmer)? */
-    private static boolean imWasser(World w, Fischweg weg, int wy) {
+    /** Liegt der ganze Weg im Wasser? */
+    static boolean imWasser(World w, Fischweg weg) {
         for (int t = 0; t <= weg.dauer(); t += 2) {
             Fischweg.Punkt p = weg.bei(t);
             int bx = (int) Math.floor(p.x()), bz = (int) Math.floor(p.z());
-            if (!w.isChunkLoaded(bx >> 4, bz >> 4) || !wasser(w.getBlockAt(bx, wy, bz))) return false;
+            if (!w.isChunkLoaded(bx >> 4, bz >> 4) || !wasser(w.getBlockAt(bx, (int) Math.floor(p.y()), bz))) return false;
         }
         return true;
     }
@@ -696,7 +763,8 @@ public final class AngelService implements Runnable, Listener {
         return wasser(u) ? u.getY() : Integer.MIN_VALUE;
     }
 
-    private static boolean wasser(Block b) {
+    /** Wasser, in dem ein Fisch schwimmen kann (auch zwischen Seegras und Tang und in gefluteten Blöcken). */
+    static boolean wasser(Block b) {
         Material t = b.getType();
         if (t == Material.WATER || t == Material.SEAGRASS || t == Material.TALL_SEAGRASS || t == Material.KELP
                 || t == Material.KELP_PLANT) return true;
