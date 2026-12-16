@@ -51,10 +51,15 @@ public final class Nachbarhaus implements Listener {
         this.bewohner = bewohner;
     }
 
-    /** Ist das die Klingel an einem Nachbarhaus? (Für den Bauschutz: Klingeln darf jeder.) */
-    public boolean istKlingel(Block b) {
-        return Tag.BUTTONS.isTagged(b.getType())
-                && staedte.nachbartuer(b).filter(t -> t.art() == StadtService.Nachbartuer.Art.KLINGEL).isPresent();
+    /**
+     * Was am Nachbarhaus jeder anklicken darf (für den Bauschutz): die Klingel und das Bett im Zimmer
+     * (darin wird nicht geschlafen, aber wer darin liegt, murmelt im Traum).
+     */
+    public boolean oeffentlich(Block b) {
+        if (Tag.BUTTONS.isTagged(b.getType())) {
+            return staedte.nachbartuer(b).filter(t -> t.art() == StadtService.Nachbartuer.Art.KLINGEL).isPresent();
+        }
+        return Tag.BEDS.isTagged(b.getType()) && staedte.nachbarzimmerBei(b.getLocation()).isPresent();
     }
 
     @EventHandler(priority = EventPriority.LOW)
@@ -62,6 +67,10 @@ public final class Nachbarhaus implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND) return;
         Block b = e.getClickedBlock();
         if (b == null || !staedte.istStadtwelt(b.getWorld())) return;
+        if (Tag.BEDS.isTagged(b.getType())) {
+            bett(e, b);
+            return;
+        }
         boolean tuer = Tag.DOORS.isTagged(b.getType());
         if (!tuer && !Tag.BUTTONS.isTagged(b.getType())) return;
         Optional<StadtService.Nachbartuer> ot = staedte.nachbartuer(b);
@@ -89,6 +98,20 @@ public final class Nachbarhaus implements Listener {
             case KLINGEL -> {
                 if (darf(p)) klingeln(b, p, t.stadt(), n.get());
             }
+        }
+    }
+
+    /** Ein Klick aufs Bett im Zimmer eines Nachbarn: Schlafende murmeln im Traum, sonst ist es nur ein Bett. */
+    private void bett(PlayerInteractEvent e, Block b) {
+        Optional<StadtService.Nachbartuer> t = staedte.nachbarzimmerBei(b.getLocation());
+        if (t.isEmpty()) return;
+        e.setCancelled(true);
+        Optional<Stadt.Nachbar> n = t.get().stadt().nachbarn().stream()
+                .filter(x -> x.grundstueck() == t.get().grundstueck()).findFirst();
+        if (n.isEmpty()) return;
+        Player p = e.getPlayer();
+        if (!bewohner.imBettAnsprechen(p, t.get().stadt(), n.get().id())) {
+            p.sendActionBar(Component.text(T.t("Das Bett von {0} ist ordentlich gemacht.", bewohner.name(n.get().id())), SANFT));
         }
     }
 

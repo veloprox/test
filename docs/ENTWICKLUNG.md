@@ -247,6 +247,9 @@ der Golden-Test fehl.
   Ablage), und was nicht passt, wird erkannt. Jedes der 40 Zimmer lässt sich ganz einrichten (in der
   Reihenfolge aus `bewohner.yml`, nach denselben Regeln wie beim Aufstellen), jeder Charakter hat
   eine Lampe, vor den Fenstern steht nichts, und von der Tür kommt man zur Mitte und ans Bett.
+  Begehbar sind im Zimmer genau die Felder, auf denen laut Plan weder Bett noch Hobby-Block steht.
+  Wer schläft, liegt mit den Füßen an der Bettkante und dem Kopf auf dem Kissen, in Blickrichtung
+  des Betts und auf Matratzenhöhe.
 - **Möbelmusik**: Walzer und Trommelwirbel bleiben im Tonumfang des Notenblocks (zwei Oktaven),
   laufen Tick für Tick vorwärts und dauern höchstens acht Sekunden. Der Walzer hat auf jeder Eins
   einen Basston. Die Stücke nutzen eigene Instrumentnamen, denn die Klänge von Minecraft gibt es in

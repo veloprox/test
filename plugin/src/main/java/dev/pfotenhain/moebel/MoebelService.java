@@ -1435,6 +1435,11 @@ public final class MoebelService implements Listener, Runnable {
         }
     }
 
+    /** Steht an dieser Stelle (Weltblock) ein Möbel, an dem man nicht vorbeikommt? Teppiche zählen nicht. */
+    public boolean imWeg(int x, int y, int z) {
+        return belegung.platz(Belegung.Ebene.RAUM, new Raster.Pos(x, y, z)).isPresent();
+    }
+
     /** Möbel, die knistern, wenn sie an sind (für das Ambiente drinnen). */
     private static final Set<String> FEUER = Set.of("kaminofen");
 

@@ -224,6 +224,33 @@ class NachbarzimmerTest {
         return p.zeichen(pos.x() - Nachbarzimmer.ecke(), pos.y(), pos.z() - Nachbarzimmer.ecke());
     }
 
+    /** Wo man im leeren Zimmer stehen kann, stimmt mit dem Plan überein (Bett und Hobby-Block stehen im Weg). */
+    @Test
+    void begehbarWieImPlan() {
+        Bauplan p = Bauplan.nachbarZimmer();
+        for (int x = -Nachbarzimmer.RAND; x <= Nachbarzimmer.RAND; x++) {
+            for (int z = -Nachbarzimmer.RAND; z <= Nachbarzimmer.RAND; z++) {
+                boolean frei = zeichen(p, new Nachbarzimmer.Pos(x, 1, z)) == '.' && zeichen(p, new Nachbarzimmer.Pos(x, 2, z)) == '.';
+                assertEquals(frei, Nachbarzimmer.begehbar(x, z), x + "," + z);
+            }
+        }
+    }
+
+    /**
+     * Schlafend liegt die Figur im Bett: Ohne Bett-Richtung zeichnet Minecraft den Körper vom Standort aus
+     * in Blickrichtung, also stehen die Füße an der Bettkante und der Kopf liegt auf dem Kissen, knapp
+     * über der Matratze (Betten sind 9/16 hoch; so liegen auch Spieler im Bett).
+     */
+    @Test
+    void imBettLiegtManRichtig() {
+        double fuss = Nachbarzimmer.BETT_KOPF.z() + 0.5 + Nachbarzimmer.SCHLAF_VERSATZ;
+        assertEquals(Nachbarzimmer.BETTKANTE.z(), (int) Math.floor(fuss), "Füße an der Bettkante");
+        assertEquals(Nachbarzimmer.BETT_KOPF.z(), (int) Math.floor(fuss - 1.8), "Kopf auf dem Kissen");
+        assertEquals(Nachbarzimmer.BETT_FUSS.z(), Nachbarzimmer.BETT_KOPF.z() + 1, "Kopfende im Norden");
+        assertEquals(270f, Nachbarzimmer.SCHLAF_YAW, "Blick nach Norden liegend: wie im Bett mit facing=north");
+        assertEquals(Nachbarzimmer.BETT_KOPF.y() + 0.6875, Nachbarzimmer.SCHLAF_HOEHE, 1e-9);
+    }
+
     @Test
     void zimmerstueckeAusBewohnerYml() {
         assertEquals(Optional.of(new Zimmerstueck("ohrensessel", -2, 1, 2, 3)), Zimmerstueck.lesen(" ohrensessel  -2 1 2 3 "));

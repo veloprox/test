@@ -444,6 +444,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             public boolean licht(Stadt s, Bewohner b, boolean an) {
                 return moebel.nachbarLicht(s, b.id(), an);
             }
+
+            @Override
+            public boolean imWeg(int x, int y, int z) {
+                return moebel.imWeg(x, y, z);
+            }
         });
         // Hausbesuche: Mit einer Einladungskarte kommen befreundete Nachbarn vorbei und bewerten das Haus
         hausrundgang = new Hausrundgang(staedte, () -> moebelKatalog);
@@ -531,7 +536,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
                 berichte, moebel, obst, faellen, kelle, nachbarhaus,
                 new StadtSchutz(staedte, gesetzt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
-                        b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b) || nachbarhaus.istKlingel(b),
+                        b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b) || nachbarhaus.oeffentlich(b),
                         gruendungsbaum::istBaum),
                 gasse, schatz, cafe, insel, tagebuch, ersteSchritte, wettbewerbe, new MusterRahmen(this), melden,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),

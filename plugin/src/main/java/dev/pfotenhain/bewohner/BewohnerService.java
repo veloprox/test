@@ -7,6 +7,7 @@ import dev.pfotenhain.gemeinde.Charta;
 import dev.pfotenhain.gemeinde.Stadtbericht;
 import dev.pfotenhain.haus.Hausbewertung;
 import dev.pfotenhain.haus.Hausrundgang;
+import dev.pfotenhain.haus.Innenweg;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
@@ -50,6 +51,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Pose;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
@@ -96,10 +98,16 @@ public final class BewohnerService implements Runnable {
     /** Wie lange ein Hindernis aus der Welt gemerkt wird (Ticks). */
     private static final long HINDERNIS_DAUER = 20L * 60 * 5;
 
-    private enum Zustand { DAHEIM, STEHT, GEHT, BESUCH }
+    private enum Zustand { DAHEIM, STEHT, GEHT, BESUCH, TUER }
+
+    /** Was im Zimmer am Ende eines Wegs passiert. */
+    private enum Innenziel { STEHEN, BETT, TUER }
 
     private enum Ziel { HEIM, PAUSE, ORT, BESUCH }
 
+    /** Durch die Haustür: so viele Ticks im Rahmen stehen, dann so viele für den Schritt hinaus oder hinein. */
+    private static final int TUER_WARTEN = 5;
+    private static final int TUER_GEHEN = 12;
     /** Die Karte, mit der man Nachbarn zu sich nach Hause einlädt (items.yml). */
     public static final String EINLADUNGSKARTE = "einladungskarte";
     /** Ab dieser Freundschaftsstufe („Freunde“) kommt ein Nachbar zu Besuch. */
@@ -176,6 +184,11 @@ public final class BewohnerService implements Runnable {
         public boolean licht(Stadt s, Bewohner b, boolean an) {
             return true;
         }
+
+        @Override
+        public boolean imWeg(int x, int y, int z) {
+            return false;
+        }
     };
     /** Laternenfest: Alle tragen eine Laterne und treffen sich gern auf dem Platz. */
     private java.util.function.BooleanSupplier laternen = () -> false;
@@ -206,6 +219,9 @@ public final class BewohnerService implements Runnable {
 
         /** Lampen an oder aus. @return false, wenn es später noch einmal versucht werden soll */
         boolean licht(Stadt s, Bewohner b, boolean an);
+
+        /** Steht an dieser Stelle (Weltblock) ein Möbel, an dem man nicht vorbeikommt? Teppiche zählen nicht. */
+        boolean imWeg(int x, int y, int z);
     }
 
     /** Das Haus einer Stadt, wenn ein Nachbar zu Besuch kommt (stellt das Plugin aus Haus und Möbeln bereit). */
@@ -622,7 +638,22 @@ public final class BewohnerService implements Runnable {
         Figur f = l == null ? null : l.figur(id).orElse(null);
         if (f == null) return wach ? Daheim.UNTERWEGS : Daheim.SCHLAEFT;
         if (f.zustand != Zustand.DAHEIM || f.besuch != null) return Daheim.UNTERWEGS;
-        return wach ? Daheim.WACH : Daheim.SCHLAEFT;
+        return wach && !f.liegt ? Daheim.WACH : Daheim.SCHLAEFT;
+    }
+
+    /**
+     * Ein Klick aufs Bett im Zimmer: Wer darin schläft, murmelt im Traum (das Schlaf-Gespräch).
+     *
+     * @return false, wenn gerade niemand im Bett liegt
+     */
+    public boolean imBettAnsprechen(Player p, Stadt s, String id) {
+        Leben l = leben.get(s.besitzer());
+        Figur f = l == null ? null : l.figur(id).orElse(null);
+        if (f == null || !f.liegt || dialogs.inDialog(p)) return f != null && f.liegt;
+        Entity e = f.entity();
+        if (e == null) return false;
+        ansprechen(p, e);
+        return true;
     }
 
     /** Der Name eines Nachbarn (oder die ID, wenn er in bewohner.yml fehlt). */
@@ -675,7 +706,7 @@ public final class BewohnerService implements Runnable {
         Stadt.Nachbar n = stadt.nachbar(b.id()).orElse(null);
         Map<String, String> extra = new HashMap<>();
         String id;
-        if (f.zustand == Zustand.DAHEIM && !b.charakter().wach(f.leben.moment().hour())) {
+        if (f.liegt || f.zustand == Zustand.DAHEIM && !b.charakter().wach(f.leben.moment().hour())) {
             id = zufall(b.dialog("schlaf"), b.dialog("schlaf.2"), b.dialog("schlaf.3"));
         } else {
             boolean ersterBesuch = !bz.heuteGesprochen(heute);
@@ -1186,11 +1217,29 @@ public final class BewohnerService implements Runnable {
         Boolean licht;
         /** Zu Besuch bei der Gründer:in (oder auf dem Weg dorthin), sonst null. */
         Besuch besuch;
+        /** Mitte des Grundstücks in der Welt; darunter liegt die Mitte des Zimmers. */
+        final int[] mitte;
+        /** Im Zimmer: der Weg (Felder relativ zur Zimmermitte) und was an seinem Ende passiert. */
+        Gang innenGang;
+        Innenziel innenZiel = Innenziel.STEHEN;
+        /** Liegt im Bett und schläft. */
+        boolean liegt;
+        /** Wann aufgestanden wird, sobald Wachzeit ist (-1: noch nicht ausgewürfelt). */
+        long aufwachen = -1;
+        /** Frühestens dann geht es wieder ein paar Schritte durchs Zimmer. */
+        long wandernAb;
+        /** Durch die Haustür: hinaus oder herein, der wievielte Tick, und wie lange danach daheim. */
+        boolean tuerHinaus;
+        int tuerSchritt;
+        long nachTuer;
+        /** Wann die Tür im Zimmer wieder zugeht (0: sie ist zu). */
+        long zimmertuerZu;
 
         Figur(Leben leben, Bewohner b, int grundstueck) {
             this.leben = leben;
             this.b = b;
             this.grundstueck = grundstueck;
+            this.mitte = staedte.grundstueckMitte(leben.stadt, grundstueck);
             this.zufall = new SplittableRandom(b.id().hashCode() * 31L + leben.stadt.besitzer().hashCode() + System.nanoTime());
             if (b.charakter().wach(leben.moment().hour())) {
                 // Die Stadt wacht auf: alle sind schon irgendwo unterwegs
@@ -1212,10 +1261,24 @@ public final class BewohnerService implements Runnable {
             Entity e = entity();
             if (e != null) e.remove();
             entity = null;
+            if (zustand == Zustand.TUER) staedte.nachbarHaustuer(leben.stadt, grundstueck, false);
+            if (zimmertuerZu > 0) staedte.nachbarZimmertuer(leben.stadt, grundstueck, false);
+            zimmertuerZu = 0;
+        }
+
+        /** Neu erscheinen (nach Hinlegen und Aufstehen: So stimmen Haltung und Blickrichtung gleich). */
+        private void neuErscheinen() {
+            Entity e = entity();
+            if (e != null) e.remove();
+            entity = null;
         }
 
         void tick() {
             Entity e = sichtbar();
+            if (zimmertuerZu > 0 && tick >= zimmertuerZu) {
+                zimmertuerZu = 0;
+                staedte.nachbarZimmertuer(leben.stadt, grundstueck, false);
+            }
             if (redet != null) {
                 Player p = Bukkit.getPlayer(redet);
                 if (p == null || !dialogs.inDialog(p)) {
@@ -1230,11 +1293,14 @@ public final class BewohnerService implements Runnable {
                 gedankeBis = 0;
                 if (e instanceof Mannequin m) m.setDescription(beschreibung());
             }
-            if (tick % 40 == 0 && e instanceof LivingEntity le && le.getEquipment() != null) laterne(le);
+            if (tick % 40 == 0 && !liegt && e instanceof LivingEntity le && le.getEquipment() != null) laterne(le);
             if (tick % 40 == 20) licht();
             if (besuch != null && besuch.phase == Besuch.Phase.HINWEG && zustand != Zustand.GEHT) {
-                // nach der Einladung: los zum Haus (klappt der Weg nicht, nach ein paar Versuchen direkt hinein)
-                if (tick >= bis || zustand == Zustand.DAHEIM) losgehen(staedte.hausTuer(leben.stadt), Ziel.BESUCH);
+                // nach der Einladung: erst aus dem Zimmer, dann los zum Haus (klappt der Weg nicht, nach ein
+                // paar Versuchen direkt hinein)
+                if (zustand == Zustand.TUER) tuerTick(e);
+                else if (zustand == Zustand.DAHEIM && hatZimmer()) aufbrechen(e);
+                else if (tick >= bis || zustand == Zustand.DAHEIM) losgehen(staedte.hausTuer(leben.stadt), Ziel.BESUCH);
                 return;
             }
             switch (zustand) {
@@ -1246,12 +1312,13 @@ public final class BewohnerService implements Runnable {
                 }
                 case GEHT -> gehen(e);
                 case BESUCH -> besuchen(e);
+                case TUER -> tuerTick(e);
             }
         }
 
-        /** Die Lampe im Häuschen (falls das Lieblingsmöbel eine ist) ist aus, solange der Nachbar schläft. */
+        /** Die Lampen im Zimmer sind aus, solange der Nachbar schläft (oder schlafen geht). */
         private void licht() {
-            boolean an = zustand != Zustand.DAHEIM || b.charakter().wach(leben.moment().hour());
+            boolean an = !liegt && (zustand != Zustand.DAHEIM || b.charakter().wach(leben.moment().hour()));
             if (licht != null && licht == an) return;
             if (zimmermoebel.licht(leben.stadt, b, an)) licht = an;
         }
@@ -1265,6 +1332,48 @@ public final class BewohnerService implements Runnable {
 
         private void daheim(Entity e) {
             boolean wach = b.charakter().wach(leben.moment().hour());
+            if (!hatZimmer()) {
+                imHaeuschen(e, wach);
+                return;
+            }
+            if (innenGang != null) {
+                innenSchritt(e);
+                return;
+            }
+            if (liegt) {
+                if (tick % 40 == 0 && e instanceof Mannequin m && gedankeBis == 0) m.setDescription(Component.text("Zzz …", GEDANKE));
+                if (!wach) {
+                    aufwachen = -1;
+                } else if (aufwachen < 0) {
+                    aufwachen = tick + zufall.nextInt(20, 1200); // nicht alle stehen in derselben Sekunde auf
+                } else if (tick >= aufwachen) {
+                    aufstehen();
+                }
+                return;
+            }
+            if (!wach) { // Schlafenszeit: ab ins Bett
+                if (!innenLos(Nachbarzimmer.BETTKANTE, Innenziel.BETT)) hinlegen();
+                return;
+            }
+            if (tick < bis || tick % 20 != 0) {
+                if (tick % 10 == 0) umschauen(e);
+                if (tick % 20 == 0 && tick >= wandernAb && zufall.nextInt(6) == 0) herumgehen();
+                return;
+            }
+            if (regenPause()) {
+                bis = tick + 1200;
+                return;
+            }
+            if (besuchDrinnen()) { // wer Besuch hat, bleibt da
+                bis = tick + 200;
+                return;
+            }
+            // raus aus dem Haus: zur Tür und hinaus
+            if (!innenLos(Nachbarzimmer.EINGANG, Innenziel.TUER)) hinausStarten();
+        }
+
+        /** Ohne Zimmer (bis zum Umbau): im Häuschen von früher stehen und bei Wachzeit hinaus. */
+        private void imHaeuschen(Entity e, boolean wach) {
             if (tick % 40 == 0 && e instanceof Mannequin m && !wach && gedankeBis == 0) {
                 m.setDescription(Component.text("Zzz …", GEDANKE));
             }
@@ -1276,17 +1385,219 @@ public final class BewohnerService implements Runnable {
                 bis = tick + 1200;
                 return;
             }
-            if (besuchDrinnen()) { // wer Besuch hat, bleibt da
-                bis = tick + 200;
-                return;
-            }
-            // raus aus dem Haus
-            Location tuer = staedte.nachbarTuer(leben.stadt, grundstueck);
-            if (tuer.getWorld() != null) tuer.getWorld().playSound(tuer, org.bukkit.Sound.BLOCK_WOODEN_DOOR_OPEN, 0.7f, 1f);
             setzen(leben.layout.grundstueckTuer(grundstueck));
             yaw = 0f;
             if (e instanceof Mannequin m) m.setDescription(beschreibung());
             warten(20, 60);
+        }
+
+        // ---- Im Zimmer ---------------------------------------------------------------------------------
+
+        /** Nach einer Einladung: aufstehen (falls nötig), zur Tür gehen und hinaus. */
+        private void aufbrechen(Entity e) {
+            if (liegt) aufstehen();
+            if (innenGang != null && innenZiel == Innenziel.TUER) {
+                innenSchritt(e);
+            } else if (!innenLos(Nachbarzimmer.EINGANG, Innenziel.TUER)) {
+                hinausStarten();
+            }
+        }
+
+        /** Das Feld im Zimmer, auf dem die Figur gerade steht (relativ zur Zimmermitte). */
+        private Punkt innenFeld() {
+            return new Punkt((int) Math.floor(x) - mitte[0], (int) Math.floor(z) - mitte[1]);
+        }
+
+        /** Kann man im Zimmer über dieses Feld gehen? Bett, Hobby-Block und Möbel stehen im Weg. */
+        private boolean innenFrei(int ix, int iz) {
+            if (!Nachbarzimmer.begehbar(ix, iz)) return false;
+            int wx = mitte[0] + ix;
+            int wz = mitte[1] + iz;
+            return !zimmermoebel.imWeg(wx, Nachbarzimmer.Y + 1, wz) && !zimmermoebel.imWeg(wx, Nachbarzimmer.Y + 2, wz);
+        }
+
+        /**
+         * Los zu einem Feld im Zimmer. Ist man schon da, passiert gleich, was dort passieren soll.
+         *
+         * @return false, wenn es keinen Weg gibt
+         */
+        private boolean innenLos(Nachbarzimmer.Pos nach, Innenziel was) {
+            Punkt von = innenFeld();
+            Punkt ziel = new Punkt(nach.x(), nach.z());
+            List<Punkt> weg = Innenweg.suchen(von, ziel, this::innenFrei, 200);
+            if (weg.isEmpty()) return false;
+            innenZiel = was;
+            if (weg.size() < 2) {
+                innenGang = null;
+                innenAngekommen();
+            } else {
+                innenGang = new Gang(weg);
+            }
+            return true;
+        }
+
+        private void innenSchritt(Entity e) {
+            innenGang.schritt(tempo() * 0.8);
+            x = mitte[0] + innenGang.x();
+            z = mitte[1] + innenGang.z();
+            y = Nachbarzimmer.Y + 1;
+            yaw = innenGang.blick();
+            if (e != null) {
+                e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+                if (e instanceof LivingEntity le) le.setBodyYaw(yaw);
+            }
+            if (innenGang.fertig()) {
+                innenGang = null;
+                innenAngekommen();
+            }
+        }
+
+        private void innenAngekommen() {
+            switch (innenZiel) {
+                case BETT -> hinlegen();
+                case TUER -> hinausStarten();
+                case STEHEN -> wandernAb = tick + 20L * zufall.nextInt(15, 50);
+            }
+        }
+
+        /** Ein paar Schritte durchs Zimmer, zu einem freien Feld. */
+        private void herumgehen() {
+            Punkt hier = innenFeld();
+            for (int versuch = 0; versuch < 8; versuch++) {
+                int ix = zufall.nextInt(-Nachbarzimmer.HALB, Nachbarzimmer.HALB + 1);
+                int iz = zufall.nextInt(-Nachbarzimmer.HALB, Nachbarzimmer.HALB + 1);
+                if ((ix == hier.x() && iz == hier.z()) || !innenFrei(ix, iz)) continue;
+                if (innenLos(new Nachbarzimmer.Pos(ix, 1, iz), Innenziel.STEHEN)) return;
+            }
+            wandernAb = tick + 200;
+        }
+
+        /** Ins Bett: Der Kopf liegt auf dem Kissen, das Licht geht aus. */
+        private void hinlegen() {
+            Nachbarzimmer.Pos k = Nachbarzimmer.BETT_KOPF;
+            Location l = staedte.imNachbarzimmer(leben.stadt, grundstueck, k.x() + 0.5, Nachbarzimmer.SCHLAF_HOEHE,
+                    k.z() + 0.5 + Nachbarzimmer.SCHLAF_VERSATZ, Nachbarzimmer.SCHLAF_YAW);
+            x = l.getX();
+            y = l.getY();
+            z = l.getZ();
+            yaw = Nachbarzimmer.SCHLAF_YAW;
+            zustand = Zustand.DAHEIM;
+            innenGang = null;
+            liegt = true;
+            aufwachen = -1;
+            licht = null;
+            neuErscheinen();
+        }
+
+        /** Aus dem Bett: an der Bettkante stehen, mit Blick ins Zimmer. */
+        private void aufstehen() {
+            Location l = staedte.imNachbarzimmer(leben.stadt, grundstueck, Nachbarzimmer.BETTKANTE, 270f);
+            x = l.getX();
+            y = l.getY();
+            z = l.getZ();
+            yaw = 270f;
+            liegt = false;
+            aufwachen = -1;
+            licht = null;
+            bis = Math.max(bis, tick + 20L * zufall.nextInt(10, 40)); // erst mal wach werden
+            wandernAb = tick + 100;
+            neuErscheinen();
+            Entity e = sichtbar();
+            if (e != null) denken(e, T.t("Hach, gut geschlafen!"));
+        }
+
+        // ---- Durch die Haustür -------------------------------------------------------------------------
+
+        /** Aus dem Zimmer: Die Haustür geht auf, und die Figur tritt aus dem Rahmen vors Häuschen. */
+        private void hinausStarten() {
+            staedte.nachbarZimmertuer(leben.stadt, grundstueck, true);
+            zimmertuerZu = tick + 12;
+            Location rahmen = staedte.nachbarTuerRahmen(leben.stadt, grundstueck);
+            x = rahmen.getX();
+            y = rahmen.getY();
+            z = rahmen.getZ();
+            yaw = 0f;
+            innenGang = null;
+            zustand = Zustand.TUER;
+            tuerHinaus = true;
+            tuerSchritt = 0;
+            Entity e = entity();
+            if (e != null) {
+                e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+                if (e instanceof LivingEntity le) le.setBodyYaw(yaw);
+                if (e instanceof Mannequin m && gedankeBis == 0) m.setDescription(beschreibung());
+            }
+            staedte.nachbarHaustuer(leben.stadt, grundstueck, true);
+        }
+
+        /** Nach Hause: vor der Tür stehen bleiben, die Tür geht auf, und hinein. Danach {@code dauer} Ticks daheim. */
+        private void heimkommen(long dauer) {
+            Location vor = staedte.nachbarTuer(leben.stadt, grundstueck);
+            if (!hatZimmer() || Math.hypot(x - vor.getX(), z - vor.getZ()) > 2.5) { // weit weg (kein Weg): gleich hinein
+                nachHause();
+                bis = tick + dauer;
+                return;
+            }
+            x = vor.getX();
+            y = vor.getY();
+            z = vor.getZ();
+            yaw = 180f;
+            zustand = Zustand.TUER;
+            tuerHinaus = false;
+            tuerSchritt = 0;
+            nachTuer = dauer;
+            staedte.nachbarHaustuer(leben.stadt, grundstueck, true);
+        }
+
+        /** Ein Schritt durch die offene Haustür: erst kurz stehen, dann gehen, dann geht die Tür zu. */
+        private void tuerTick(Entity e) {
+            tuerSchritt++;
+            Location rahmen = staedte.nachbarTuerRahmen(leben.stadt, grundstueck);
+            Location vor = staedte.nachbarTuer(leben.stadt, grundstueck);
+            Location von = tuerHinaus ? rahmen : vor;
+            Location nach = tuerHinaus ? vor : rahmen;
+            double t = Math.min(1.0, Math.max(0, tuerSchritt - TUER_WARTEN) / (double) TUER_GEHEN);
+            x = von.getX() + (nach.getX() - von.getX()) * t;
+            y = von.getY() + (nach.getY() - von.getY()) * t;
+            z = von.getZ() + (nach.getZ() - von.getZ()) * t;
+            yaw = tuerHinaus ? 0f : 180f;
+            if (e != null && tuerSchritt <= TUER_WARTEN + TUER_GEHEN) {
+                e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+                if (e instanceof LivingEntity le) le.setBodyYaw(yaw);
+            }
+            if (tuerSchritt < TUER_WARTEN + TUER_GEHEN + 4) return;
+            staedte.nachbarHaustuer(leben.stadt, grundstueck, false);
+            if (tuerHinaus) {
+                zustand = Zustand.STEHT;
+                setzen(leben.layout.grundstueckTuer(grundstueck));
+                warten(20, 60);
+            } else {
+                drinnenAnkommen();
+            }
+        }
+
+        /** Durch die Tür ins Zimmer: an der Tür stehen, dann in die Mitte (oder gleich ins Bett). */
+        private void drinnenAnkommen() {
+            Location ein = staedte.nachbarEingang(leben.stadt, grundstueck);
+            x = ein.getX();
+            y = ein.getY();
+            z = ein.getZ();
+            yaw = 180f;
+            zustand = Zustand.DAHEIM;
+            bis = tick + nachTuer;
+            wandernAb = tick + 60;
+            Entity e = entity();
+            if (e != null) {
+                e.teleport(new Location(e.getWorld(), x, y, z, yaw, 0f));
+                if (e instanceof LivingEntity le) le.setBodyYaw(yaw);
+            }
+            staedte.nachbarZimmertuer(leben.stadt, grundstueck, true);
+            zimmertuerZu = tick + 12;
+            if (!b.charakter().wach(leben.moment().hour())) {
+                if (!innenLos(Nachbarzimmer.BETTKANTE, Innenziel.BETT)) hinlegen();
+            } else {
+                innenLos(Nachbarzimmer.STEHPLATZ, Innenziel.STEHEN);
+            }
         }
 
         /** Wer Regen nicht mag, legt bei Regen und Schnee öfter eine Pause zu Hause ein. */
@@ -1399,11 +1710,8 @@ public final class BewohnerService implements Runnable {
         private void ankommen() {
             gang = null;
             switch (ziel) {
-                case HEIM -> nachHause();
-                case PAUSE -> {
-                    nachHause();
-                    bis = tick + 20L * zufall.nextInt(45, 120);
-                }
+                case HEIM -> heimkommen(200);
+                case PAUSE -> heimkommen(20L * zufall.nextInt(45, 120));
                 case ORT -> {
                     zustand = Zustand.STEHT;
                     warten(300, 900);
@@ -1597,8 +1905,21 @@ public final class BewohnerService implements Runnable {
             }
         }
 
-        /** Nach Hause: ins Zimmer, mitten hinein, mit Blick zur Tür (ohne Zimmer: ins Häuschen von früher). */
+        /**
+         * Sofort nach Hause, ohne Weg und Tür: ins Zimmer, mitten hinein, mit Blick zur Tür, oder gleich ins
+         * Bett, wenn Schlafenszeit ist (ohne Zimmer: ins Häuschen von früher).
+         */
         void nachHause() {
+            innenGang = null;
+            if (hatZimmer() && !b.charakter().wach(leben.moment().hour())) {
+                bis = tick + 200;
+                hinlegen();
+                return;
+            }
+            if (liegt) {
+                liegt = false;
+                neuErscheinen();
+            }
             Location drin;
             if (hatZimmer()) {
                 drin = staedte.imNachbarzimmer(leben.stadt, grundstueck, Nachbarzimmer.STEHPLATZ, 0f);
@@ -1649,15 +1970,15 @@ public final class BewohnerService implements Runnable {
             bis = tick + zufall.nextInt(min, max + 1);
         }
 
-        /** Das Feld im Stadtplan, auf dem man gerade steht (daheim: vor der Tür). */
+        /** Das Feld im Stadtplan, auf dem man gerade steht (daheim und in der Tür: vor der Tür). */
         Punkt feld() {
-            if (zustand == Zustand.DAHEIM) return leben.layout.grundstueckTuer(grundstueck);
+            if (zustand == Zustand.DAHEIM || zustand == Zustand.TUER) return leben.layout.grundstueckTuer(grundstueck);
             return new Punkt((int) Math.floor(x) - leben.mx, (int) Math.floor(z) - leben.mz);
         }
 
         void schauen(Player p) {
             Entity e = entity();
-            if (e == null) return;
+            if (e == null || liegt) return;
             Vector dir = p.getEyeLocation().toVector().subtract(e.getLocation().add(0, 1.62, 0).toVector());
             float ya = (float) Math.toDegrees(Math.atan2(-dir.getX(), dir.getZ()));
             float pi = (float) Math.toDegrees(-Math.atan2(dir.getY(), Math.hypot(dir.getX(), dir.getZ())));
@@ -1665,7 +1986,7 @@ public final class BewohnerService implements Runnable {
         }
 
         private void umschauen(Entity e) {
-            if (e == null) return;
+            if (e == null || liegt) return;
             Player naechster = null;
             double best = 6 * 6;
             for (Player p : e.getLocation().getNearbyPlayers(6)) {
@@ -1727,8 +2048,12 @@ public final class BewohnerService implements Runnable {
                 mq.setSilent(true);
                 mq.customName(Component.text(b.name(), TextColor.fromHexString(b.farbe())));
                 mq.setCustomNameVisible(true);
-                mq.setDescription(zustand == Zustand.DAHEIM && !b.charakter().wach(leben.moment().hour())
+                mq.setDescription(liegt || zustand == Zustand.DAHEIM && !b.charakter().wach(leben.moment().hour())
                         ? Component.text("Zzz …", GEDANKE) : beschreibung());
+                // Liegend im Bett: Körper und Kopf zeigen gleich beim Erscheinen in dieselbe Richtung
+                mq.setRotation(yaw, 0f);
+                mq.setBodyYaw(yaw);
+                if (liegt) mq.setPose(Pose.SLEEPING, true);
                 mq.setProfile(ResolvableProfile.resolvableProfile()
                         .skinPatch(s -> s.body(Key.key("pfotenhain", "entity/npc/" + b.id()))
                                 .model(b.schmal() ? PlayerTextures.SkinModel.SLIM : PlayerTextures.SkinModel.CLASSIC))

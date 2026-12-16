@@ -485,6 +485,45 @@ public final class StadtService implements Listener, Runnable {
         return imNachbarzimmer(s, grundstueck, p.x() + 0.5, p.y(), p.z() + 0.5, yaw);
     }
 
+    /** Mitten im Rahmen der Haustür eines Nachbarhäuschens (für das Hinaus- und Hineingehen der Figuren). */
+    public Location nachbarTuerRahmen(Stadt s, int grundstueck) {
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
+        int[] m = grundstueckMitte(s, grundstueck);
+        return new Location(welt, m[0] + HAUS_TUER[0] - 3 + 0.5, l.hoehe(g.x(), g.z()) + HAUS_TUER[1],
+                m[1] + HAUS_TUER[2] - 3 + 0.5, 0f, 0f);
+    }
+
+    /**
+     * Öffnet oder schließt die Haustür eines Nachbarhäuschens, mit Geräusch. Das ist nur fürs Auge:
+     * Hinein geht es per Klick ins Zimmer. Nur in geladenen Chunks.
+     */
+    public void nachbarHaustuer(Stadt s, int grundstueck, boolean auf) {
+        if (welt != null) tuerBewegen(nachbarTuerRahmen(s, grundstueck), auf);
+    }
+
+    /** Öffnet oder schließt die Tür im Zimmer eines Nachbarn, mit Geräusch (nur fürs Auge, wie die Haustür). */
+    public void nachbarZimmertuer(Stadt s, int grundstueck, boolean auf) {
+        if (welt != null) tuerBewegen(imNachbarzimmer(s, grundstueck, Nachbarzimmer.TUER, 0f), auf);
+    }
+
+    /** Eine Tür, deren untere Hälfte bei {@code unten} steht, auf oder zu (nur in geladenen Chunks). */
+    private void tuerBewegen(Location unten, boolean auf) {
+        if (!welt.isChunkLoaded(unten.getBlockX() >> 4, unten.getBlockZ() >> 4)) return;
+        boolean geaendert = false;
+        for (int dy = 0; dy <= 1; dy++) {
+            Block b = welt.getBlockAt(unten.getBlockX(), unten.getBlockY() + dy, unten.getBlockZ());
+            if (!(b.getBlockData() instanceof org.bukkit.block.data.type.Door d) || d.isOpen() == auf) continue;
+            d.setOpen(auf);
+            b.setBlockData(d, false);
+            geaendert = true;
+        }
+        if (geaendert) {
+            welt.playSound(unten.clone().add(0, 1, 0), auf ? org.bukkit.Sound.BLOCK_WOODEN_DOOR_OPEN
+                    : org.bukkit.Sound.BLOCK_WOODEN_DOOR_CLOSE, org.bukkit.SoundCategory.BLOCKS, 0.8f, 1f);
+        }
+    }
+
     /** Wo man im Zimmer eines Nachbarn ankommt: an der Tür, Blick ins Zimmer. */
     public Location nachbarEingang(Stadt s, int grundstueck) {
         return imNachbarzimmer(s, grundstueck, Nachbarzimmer.EINGANG, 180f);

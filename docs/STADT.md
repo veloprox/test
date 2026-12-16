@@ -448,6 +448,11 @@ Neben dem Kopfende des Betts steht das Lieblingsmöbel.
   wieder hinaus vors Häuschen.
 - **Klingeln:** Neben der Tür hängt eine Klingel. Ist jemand daheim und wach, heißt es „Komm rein!“,
   und kurz darauf stehst du drinnen. Klingeln darf jeder, auch Gäste aus anderen Städten.
+- **Daheim:** Drinnen geht man ein paar Schritte hin und her und schaut nach, wer zu Besuch ist. Zur
+  Schlafenszeit geht es ins Bett, und dort wird wirklich geschlafen („Zzz …“), bei ausgeschalteten
+  Lampen. Ein Klick aufs Bett, und es wird im Traum gemurmelt. Zur Wachzeit wird aufgestanden.
+- **Durch die Tür:** Wer aus dem Haus geht, geht zur Zimmertür; draußen geht die Haustür auf, und man
+  tritt heraus. Wer heimkommt, bleibt kurz vor der Tür stehen, die Tür geht auf, und hinein geht es.
 - **Besuch hält daheim:** Solange du im Zimmer bist, geht niemand aus dem Haus. Schlafen gegangen
   wird trotzdem, wenn es Zeit ist.
 - **Alles gehört dem Nachbarn:** Im Zimmer baust und räumst du nichts um. Auf Stühlen und Sesseln

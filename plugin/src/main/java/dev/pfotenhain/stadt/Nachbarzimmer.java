@@ -84,6 +84,13 @@ public final class Nachbarzimmer {
         return Math.abs(x) <= RAND && Math.abs(z) <= RAND && y >= 0 && y <= HOEHE + 1;
     }
 
+    /** Kann man auf diesem Feld (Boden des Zimmers) stehen, wenn keine Möbel im Weg sind? Bett und Hobby-Block nicht. */
+    public static boolean begehbar(int x, int z) {
+        if (!innen(x, 1, z)) return false;
+        if (x == BETT_KOPF.x() && (z == BETT_KOPF.z() || z == BETT_FUSS.z())) return false;
+        return x != HOBBY.x() || z != HOBBY.z();
+    }
+
     /** Liegt eine Weltposition (Block-y) im Bereich eines Nachbarzimmers (unabhängig von x und z)? */
     public static boolean inZimmerHoehe(int weltY) {
         return weltY >= Y && weltY <= Y + HOEHE + 1;
