@@ -21,6 +21,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +36,16 @@ import java.util.function.Function;
 public final class ItemFactory implements Listener {
 
     public static final Material BASIS = Material.FLINT;
+
+    /**
+     * Minecraft zeichnet das Modell in einem Item-Display um 180° um die Hochachse gedreht (seit 23w16a,
+     * damit es zu Rahmen und Köpfen passt). Als rechte Drehung einer Transformation hebt das diese halbe
+     * Drehung wieder auf: Dann liegt ein Modell so in der Welt, wie die Paketwerkzeuge es zeichnen
+     * (Südseite nach Süden, wenn die Anzeige nach Süden schaut).
+     */
+    public static Quaternionf wieGezeichnet() {
+        return new Quaternionf().rotationY((float) Math.PI);
+    }
     public static final String NS = "pfotenhain";
     /** So lange trinkt man an einem Getränk aus dem Café (wie in der Geyser-Zuordnung für Bedrock). */
     public static final float TRINKEN_SEKUNDEN = 1.6f;

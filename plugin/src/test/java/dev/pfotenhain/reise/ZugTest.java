@@ -1,5 +1,6 @@
 package dev.pfotenhain.reise;
 
+import dev.pfotenhain.AnzeigeImClient;
 import dev.pfotenhain.gasse.LindengasseLayout;
 import dev.pfotenhain.stadt.Bauplan;
 import dev.pfotenhain.stadt.StadtLayout;
@@ -148,6 +149,22 @@ class ZugTest {
         Vector3f oben = t.getLeftRotation().transform(new Vector3f(0, 1, 0));
         assertEquals(1, oben.z, 1e-6);
         assertEquals(0, oben.y, 1e-6);
+    }
+
+    @Test
+    void theLocomotiveLooksAheadInTheClient() {
+        // Der Client zeichnet Item-Displays um eine halbe Drehung gedreht; die Lage gleicht das aus
+        Transformation t = Zugfahrt.lage(new Zugmodell.Punkt(0, 0, 0), 0);
+        for (float blick : new float[]{0f, -90f, 90f, 180f}) {
+            Vector3f vorn = AnzeigeImClient.punkt(t, blick, 0f, new Vector3f(0.5f, 0.5f, 1.5f));
+            double rad = Math.toRadians(blick);
+            assertEquals(-Math.sin(rad), vorn.x, 1e-5, "ein Block vor der Mitte liegt in Fahrtrichtung: " + blick);
+            assertEquals(Math.cos(rad), vorn.z, 1e-5, "ein Block vor der Mitte liegt in Fahrtrichtung: " + blick);
+        }
+        // +x im Modell ist links in Fahrtrichtung: nach Süden fahrend also Osten
+        Vector3f links = AnzeigeImClient.punkt(t, 0f, 0f, new Vector3f(1.5f, 0.5f, 0.5f));
+        assertEquals(1, links.x, 1e-5);
+        assertEquals(0, links.z, 1e-5);
     }
 
     @Test

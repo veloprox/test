@@ -584,6 +584,13 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   Aus-Fassung) und für Bedrock je Zelle und Drehung eine Blockgeometrie mit einer Textur pro Möbel.
   Das Skript prüft, dass jedes Teil in seiner Zelle bleibt, Ablagen oben bündig sind, Bilder an der
   Wand anliegen und keine Flächen flackern.
+- **Item-Displays drehen das Modell**: Seit Snapshot 23w16a zeichnet der Java-Client das Modell in
+  einem `ItemDisplay` um 180° um die Hochachse gedreht, passend zu Rahmen und Köpfen
+  ([Minecraft Wiki](https://minecraft.wiki/w/Item_display),
+  [MC-261492](https://bugs-legacy.mojang.com/browse/MC-261492)). Wo die Richtung zählt (Möbel, Zug,
+  Fische und Insekten), steht deshalb `ItemFactory.wieGezeichnet()` als rechte Drehung in der
+  Transformation: Dann liegt ein Modell so in der Welt, wie die Paketwerkzeuge es zeichnen.
+  `AnzeigeImClient` (Tests) rechnet wie der Client und prüft das.
 - **Möbel auf Java**: pro Möbel ein nicht persistentes `ItemDisplay` mit dem Modell am Ankerblock und
   pro Zelle eine `Interaction` zum Anklicken (PDC `pfotenhain:moebel`: `<Besitzer>/<Nummer>`, bei den
   Klickflächen mit `/<Zelle>` dahinter). In

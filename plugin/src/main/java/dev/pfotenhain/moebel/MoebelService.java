@@ -453,10 +453,10 @@ public final class MoebelService implements Listener, Runnable {
         return st;
     }
 
-    /** Drehung eines Modells um die Mitte des Ankerblocks. */
+    /** Drehung eines Modells um die Mitte des Ankerblocks (die halbe Drehung des Clients ist ausgeglichen). */
     static Transformation transformation(int drehung, float groesse) {
         return new Transformation(new Vector3f(), new Quaternionf().rotateY((float) (-Math.PI / 2 * drehung)),
-                new Vector3f(groesse, groesse, groesse), new Quaternionf());
+                new Vector3f(groesse, groesse, groesse), ItemFactory.wieGezeichnet());
     }
 
     private void zeigen(Stadt s, Einrichtung.Stueck st) {
@@ -1130,7 +1130,7 @@ public final class MoebelService implements Listener, Runnable {
                     float winkel = schritt >= 7 ? 0 : (float) (-Math.PI * 2 / 3 * schritt);
                     d.setTransformation(new Transformation(new Vector3f(),
                             new Quaternionf().rotateY((float) (-Math.PI / 2 * start) + winkel), new Vector3f(1, 1, 1),
-                            new Quaternionf()));
+                            ItemFactory.wieGezeichnet()));
                 }
                 if (schritt < 7) return;
                 cancel();

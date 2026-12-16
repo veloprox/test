@@ -235,10 +235,13 @@ public final class Zugfahrt implements Listener, Runnable {
         return st;
     }
 
-    /** Lage eines Teils im Zug: an seiner Mitte, um die eigene Achse (links–rechts) gedreht. */
+    /**
+     * Lage eines Teils im Zug: an seiner Mitte, um die eigene Achse (links–rechts) gedreht. Die halbe
+     * Drehung, mit der der Client Item-Displays zeichnet, ist ausgeglichen: Die Lok schaut nach vorn.
+     */
     static Transformation lage(Zugmodell.Punkt mitte, double winkel) {
         return new Transformation(new Vector3f((float) mitte.links(), (float) mitte.oben(), (float) mitte.vorn()),
-                new Quaternionf().rotateX((float) winkel), new Vector3f(1, 1, 1), new Quaternionf());
+                new Quaternionf().rotateX((float) winkel), new Vector3f(1, 1, 1), ItemFactory.wieGezeichnet());
     }
 
     /** So weit fährt der Sitzplatz nach dem Halt, bis die Lok das Ende des Gleises erreicht. */
