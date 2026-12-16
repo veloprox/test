@@ -1359,6 +1359,20 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:pflasterkelle",
+        "bedrock_identifier": "pfotenhain:pflasterkelle",
+        "display_name": "Pflasterkelle",
+        "bedrock_options": {
+          "icon": "pfotenhain.pflasterkelle",
+          "allow_offhand": true,
+          "display_handheld": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:pflaume",
         "bedrock_identifier": "pfotenhain:pflaume",
         "display_name": "Pflaume",

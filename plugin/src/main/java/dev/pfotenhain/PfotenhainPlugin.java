@@ -386,6 +386,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         }
         faellen = new FaellService(this, staedte, gesetzt, obst, items, gruendungsbaum::istBaum, packs::geladen,
                 platform::isBedrock, laubImPaket);
+        // Wege legen mit der Pflasterkelle aus Kikos Laden; was darunter lag, merkt sich der Chunk
+        dev.pfotenhain.stadt.Pflasterkelle kelle = new dev.pfotenhain.stadt.Pflasterkelle(this, staedte, items, geldbeutel,
+                new dev.pfotenhain.stadt.Wegboden(this), gruendungsbaum::istBaum);
 
         staedte.nachAnkunft((p, s) -> {
             gruendungsbaum.nachAnkunft(p, s);
@@ -521,7 +524,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 muster, config.zone());
 
         registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
-                berichte, moebel, obst, faellen,
+                berichte, moebel, obst, faellen, kelle,
                 new StadtSchutz(staedte, gesetzt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b), gruendungsbaum::istBaum),
                 gasse, schatz, cafe, insel, tagebuch, ersteSchritte, wettbewerbe, new MusterRahmen(this), melden,

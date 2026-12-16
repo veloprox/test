@@ -74,6 +74,9 @@ werkzeug:
   giesskanne:
     name: "Watering can"
     text: "Water once a day: the founding tree on the town square and the giant pumpkin. Works at friends' places too."
+  pflasterkelle:
+    name: "Paving trowel"
+    text: "For paths in your town: right-click lays, left-click picks up again. Sneak and right-click: surface and width."
 
 essen:
   wiesenhonig:

@@ -112,6 +112,13 @@ werkzeug:
     preis: 0
     stapel: 1
     text: "Einmal am Tag gießen: den Gründungsbaum auf dem Dorfplatz und den Riesenkürbis. Klappt auch bei Freunden."
+  # seit 1.1: Wege legen (stadt/Pflasterkelle). Belag und Breite stehen im Gegenstand selbst.
+  pflasterkelle:
+    name: Pflasterkelle
+    genus: f
+    preis: 300
+    stapel: 1
+    text: "Für Wege in deiner Stadt: Rechtsklick legt, Linksklick nimmt wieder auf. Schleichen und Rechtsklick: Belag und Breite."
 
 # Leckereien aus der Lindengasse. Nachbarn freuen sich darüber immer ein bisschen mehr.
 essen:

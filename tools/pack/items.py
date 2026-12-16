@@ -1032,6 +1032,21 @@ def draw_misc():
     s.rect(12, 4, 14, 5, dark(kanne, 0.25))
     s.line(4, 8, 4, 12, light(kanne, 0.35), keep=True)
     out["giesskanne"] = s
+
+    # Pflasterkelle: breites Stahlblatt mit Holzgriff, daneben zwei Pflastersteine
+    s = Sprite()
+    for (x0, y0, x1, y1), farbe in (((9, 13, 12, 15), c("#a6a49d")), ((13, 11, 15, 14), c("#8e8c86"))):
+        s.rect(x0, y0, x1, y1, farbe)
+        s.line(x0, y0, x1 - 1, y0, light(farbe, 0.25), keep=True)
+    s.poly([(7.0, 8.9), (6.6, 4.0), (15.4, 0.6), (12.0, 9.4)], c("#c6cdd6"))
+    s.line(8, 7, 14, 1, c("#eef2f6"), keep=True)                         # Mittelgrat
+    s.line(11, 9, 14, 3, c("#8d95a0"), keep=True)
+    s.dots([(6, 9), (5, 10)], c("#5a6068"))                              # Hals
+    holz = c("#b07a42")
+    s.line(4, 11, 1, 14, holz)
+    s.line(5, 11, 2, 14, dark(holz, 0.18))
+    s.line(4, 10, 1, 13, light(holz, 0.15))
+    out["pflasterkelle"] = s
     return {k: finish(v, shade=k != "netz") for k, v in out.items()}
 
 

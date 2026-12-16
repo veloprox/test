@@ -15,6 +15,8 @@ laeden:
       - {material: STONE_SHOVEL, preis: 400}
       # seit 1.1: Bäume fällen (in der eigenen Stadt und bei Freunden)
       - {material: STONE_AXE, preis: 400}
+      # seit 1.1: Wege legen
+      - {item: pflasterkelle, preis: 1200}
       - {item: einladungskarte, menge: 3, preis: 150}
     taeglich: 6
     auswahl:
