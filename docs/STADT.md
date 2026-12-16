@@ -28,10 +28,11 @@ Riesenkürbis groß, und in der Glühwürmchen-Nacht bringen alle zusammen die L
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
-*Drei zufällige Städte (Kartenvorschau aus den Tests): Wald ringsum, oben die Anhöhe mit Quelle und
-Bahnhof, ein Fluss mit zwei Wasserfällen und Brücken, Teiche, der Dorfplatz mit dem großen Baum,
-das eigene Haus (rot), die eingezäunten Grundstücke der Nachbarn (orange), Strand und Meer. Die
-weiße Linie ist die Stadtgrenze.*
+*Drei zufällige Städte, wie sie bis Version 1.0 entstanden (Kartenvorschau aus den Tests): Wald ringsum,
+oben die Anhöhe mit Quelle und Bahnhof, ein Fluss mit zwei Wasserfällen und Brücken, Teiche, der
+Dorfplatz mit dem großen Baum, das eigene Haus (rot), die eingezäunten Grundstücke der Nachbarn
+(orange), Strand und Meer. Die weiße Linie ist die Stadtgrenze. Wie neue Städte aussehen, zeigt
+[Natur in neuen Städten](#natur-in-neuen-städten-version-11).*
 
 ## So spielt sich das
 
@@ -41,12 +42,13 @@ weiße Linie ist die Stadtgrenze.*
    eigene Stadt“ oder mit `/pfote stadt gruenden`.
 2. **Eine Gegend aussuchen.** Mira gibt dir einen [Stadtplan](#die-stadtwahl-version-11) in die Hand.
    Darauf blätterst du durch Gegenden, bis dir eine gefällt, und gibst deiner Stadt einen Namen.
-3. **Umziehen.** Der Zug bringt dich in deine neue Stadt, und die Kamera fliegt einmal über alles bis
-   vor deine Haustür. Mira ist heimlich mitgefahren und erzählt dir den Rest. In der Truhe in deinem
-   Haus liegt ein Umzugsgeschenk: Angel, Netz, Schaufel, etwas Brot und die ersten Möbel, ein
-   Baumstammhocker und eine Sturmlaterne. Dazu kommen 1.000 Eicheln Startgeld. Beides lässt sich in der
-   `config.yml` einstellen. Auf dem Dorfplatz hat Mira einen [Gründungsbaum](#der-gründungsbaum-version-11)
-   gepflanzt, die Gießkanne dafür hast du dabei, und im Tagebuch stehen deine ersten Schritte.
+3. **Umziehen.** Der [Zug](#mit-dem-zug-reisen-version-11) bringt dich in deine neue Stadt, und die
+   Kamera fliegt einmal über alles bis vor deine Haustür. Mira ist heimlich mitgefahren und erzählt dir
+   den Rest. In der Truhe in deinem Haus liegt ein Umzugsgeschenk: Angel, Netz, Schaufel, etwas Brot
+   und die ersten Möbel, ein Baumstammhocker und eine Sturmlaterne. Dazu kommen 1.000 Eicheln
+   Startgeld. Beides lässt sich in der `config.yml` einstellen. Auf dem Dorfplatz hat Mira einen
+   [Gründungsbaum](#der-gründungsbaum-version-11) gepflanzt, die Gießkanne dafür hast du dabei, und im
+   Tagebuch stehen deine ersten Schritte.
 4. **Sammeln.**
    - **Angeln** mit der Angel in Fluss, Teich oder Meer. Was anbeißt, hängt vom Gewässer, vom Monat,
      von der Uhrzeit und vom Wetter ab. Manchmal hängt auch nur ein alter Stiefel am Haken.
@@ -75,9 +77,9 @@ weiße Linie ist die Stadtgrenze.*
     Baustelle ab. Spenden können alle, auch Freunde und Gäste. Miras Stadtbericht zeigt jeden Morgen,
     wo es noch fehlt, und mehr Pfoten bringen größere Bauprojekte. Im Rathaus am selben Platz stempelt
     Mira dir einen neuen Stadtnamen, stellt das Stadttor und trägt deine Freunde ein.
-11. **In der Lindengasse bummeln.** Über den Fahrplan oder mit `/pfote lindengasse` geht es in die
-    Einkaufsstraße. Dort holst du dir einen Bienenkasten, eine Schatzkarte, einen neuen Hut oder einen
-    Becher Tee, und am Schwarzen Brett steht, was diese Woche los ist.
+11. **In der Lindengasse bummeln.** Über den Fahrplan oder mit `/pfote lindengasse` bringt dich der Zug
+    in die Einkaufsstraße. Dort holst du dir einen Bienenkasten, eine Schatzkarte, einen neuen Hut oder
+    einen Becher Tee, und am Schwarzen Brett steht, was diese Woche los ist.
 
 Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote geldbeutel`, den
 Stand von Haus, Konto und Kredit mit `/pfote haus`, den Möbelkatalog mit `/pfote katalog` und dein
@@ -95,7 +97,8 @@ man sich unter mehreren Gegenden eine aus.
   (abschaltbar mit `staedte.heim-beim-beitreten`).
 - **Reisen:** Am Bahnhof jeder Stadt hängt eine Glocke. Läuten öffnet den Fahrplan: nach Hause, in
   die Lindengasse oder zu jeder Stadt, die du besuchen darfst. Dazu kommen die Befehle `/pfote heim`,
-  `/pfote lindengasse` und `/pfote besuchen <Name>`.
+  `/pfote lindengasse` und `/pfote besuchen <Name>`. Du kommst mit dem
+  [Dampfzug](#mit-dem-zug-reisen-version-11) am Bahnsteig des Ziels an, auch zu Hause.
 - **Freunde und Gäste:** Bauen, graben und Truhen öffnen dürfen nur du und deine Freunde. Eingetragen
   werden sie bei Mira im [Rathaus](#das-rathaus-version-11), und dort stellst du auch das Stadttor:
   offen für alle, nur für Freunde oder zu. Gäste können sich umsehen, angeln, Insekten fangen, Türen
@@ -134,6 +137,37 @@ Schnellleiste). Er zeigt eine Gegend, wie sie wirklich entstehen würde, mit ein
 - Solange man blättert, entsteht noch nichts in der Welt: Die Gegenden sind nur gerechnet, und die
   Zelle bleibt für die Dauer der Wahl vorgemerkt.
 
+### Natur in neuen Städten (Version 1.1)
+
+![Dieselbe Gegend als Stadt aus Version 1.0 (links) und mit der neuen Natur (rechts)](bilder/natur.png)
+
+*Dieselbe Gegend aus der Vorschau der Tests: links, wie sie bis Version 1.0 entstand, rechts mit der
+Natur neuer Städte. Haine aus Eichen, Birken, Kirschen (rosa) und Dunkeleichen, Wiesen mit Blumen
+und Erdflecken, Trampelpfade (hellbraun) vom Dorfplatz zu Haus, Grundstücken, Brücken und Bahnhof,
+Seegras im Meer.*
+
+Städte, die ab Version 1.1 gegründet werden, bekommen eine eigene Natur:
+
+- **Haine:** Die meisten Bäume wachsen in kleinen Wäldchen aus Eichen, Birken, Kirschen oder
+  Dunkeleichen oder gemischt, jedes mit eigenem Waldboden aus Podsol, Moos, grober Erde oder
+  Wurzelerde. Dazwischen stehen ein paar Einzelbäume auf der Wiese. Im Ort sind es immer 76 bis 92
+  Bäume, deshalb hat eine neue Stadt im Stadtbericht wie bisher drei Pfoten.
+- **Wiesen:** Gras, hohes Gras, Farn, Laubstreu, Pilze, Wildblumen, Rosablüten und Flieder, dazu
+  Erdflecken. Am Ufer liegen Kies und Sand, am Wasser stehen Glühwürmchenbüsche, am Strand
+  Strandgras, und in Teichen und Meer wachsen Seerosen und Seegras.
+- **Findlinge und Totholz:** Moosige Steine, umgestürzte Stämme und Sträucher liegen draußen in der
+  Landschaft, nie auf Wegen, Grundstücken oder nah am Haus. Die Nachbarn laufen um sie herum.
+- **Trampelpfade:** Vom Dorfplatz führen ausgetretene Pfade bis vor die Haustür, zu jedem Grundstück,
+  über die Brücken, zu den Rampen und zum Bahnhof. Miras Stadtplan und Zaras Schatzkarten zeigen sie.
+- **Bauen:** Rathaus und Bauprojekte dürfen über Gras, Laub und Blumen gebaut werden; hohe Pflanzen
+  verschwinden dabei ganz. Entlang des Gleises bleiben sechs Blöcke frei von Bäumen, damit der Zug
+  nicht durch Kronen fährt.
+- **Grüneres Gras:** Überall, wo die Jahreszeiten färben, also auch in alten Städten und in der
+  Lindengasse, ist das Gras jetzt satter grün, im Herbst goldgrün und im Winter kühl statt graugrün.
+
+Städte aus der Zeit vor Version 1.1 bleiben Block für Block, wie sie sind. Das Plugin merkt sich zu
+jeder Stadt ihre Fassung, damit neu erzeugte Chunks zu den schon gebauten passen.
+
 ### Der Gründungsbaum (Version 1.1)
 
 ![Die sechs Stufen des Gründungsbaums vom Setzling bis zur prächtigen Linde](bilder/gruendungsbaum.png)
@@ -167,14 +201,15 @@ damit dort nichts Gebautes im Weg steht.
 und Bahnhof bis vor die Haustür, unten ihr Höhenprofil: Die Kamera bleibt immer ein paar Blöcke über
 Bäumen, Dächern und dem Rathaus.*
 
-- **Rundflüge:** Beim ersten Besuch der Lindengasse und gleich nach der Gründung fliegt die Kamera
-  einmal über alles. Über die Lindengasse geht es am Lindenplatz und am Museum vorbei bis zu Mira am
-  Bahnhof, über die neue Stadt vom Meer über Dorfplatz und Bahnhof bis vor die eigene Haustür.
-  Untertitel sagen, was man gerade sieht. Die Fahrt gleitet weich an und bremst sanft ab, dauert je
-  nach Weg 10 bis 32 Sekunden und endet genau dort, wo man danach steht. **Schleichen** überspringt
-  sie. Wer mitten im Flug den Server verlässt (oder wenn der Server abstürzt), steht beim nächsten
-  Betreten dort, wo der Flug geendet hätte, im gewohnten Spielmodus. Bedrock-Spieler sehen statt des
-  Flugs nur den Titel, und mit `tutorial.kamerafahrt: false` gilt das für alle.
+- **Rundflüge:** Beim ersten Besuch der Lindengasse und nach der Gründung, sobald der Zug in der neuen
+  Stadt angekommen ist, fliegt die Kamera einmal über alles. Über die Lindengasse geht es am
+  Lindenplatz und am Museum vorbei bis zu Mira am Bahnhof, über die neue Stadt vom Meer über Dorfplatz
+  und Bahnhof bis vor die eigene Haustür. Untertitel sagen, was man gerade sieht. Die Fahrt gleitet
+  weich an und bremst sanft ab, dauert je nach Weg 10 bis 32 Sekunden und endet genau dort, wo man
+  danach steht. **Schleichen** überspringt sie. Wer mitten im Flug den Server verlässt (oder wenn der
+  Server abstürzt), steht beim nächsten Betreten dort, wo der Flug geendet hätte, im gewohnten
+  Spielmodus. Bedrock-Spieler sehen statt des Flugs nur den Titel, und mit
+  `tutorial.kamerafahrt: false` gilt das für alle.
 - **Erste Schritte:** Nach dem Rundflug und Miras Begrüßung steht eine kleine Liste im Chat und auf
   einer eigenen Seite im Tagebuch:
 
@@ -194,6 +229,35 @@ Bäumen, Dächern und dem Rathaus.*
 
 *Der Rundflug über die Lindengasse: vom Ostende über den Lindenplatz und das Museum bis zu Mira am
 Bahnhof im Westen.*
+
+### Mit dem Zug reisen (Version 1.1)
+
+![Der Dampfzug schräg von vorn, von der anderen Seite und von der Seite, dazu Lok-Rad und Wagenrad](bilder/zug.png)
+
+*Der kleine Dampfzug aus dem Paketbau: eine grüne Lok mit Messingbändern und Dampfdom und ein offener
+Wagen mit gestreiftem Sonnendach und zwei Holzbänken. Jedes Teil ist ein eigenes 3D-Modell, und die
+Räder drehen sich beim Fahren mit.*
+
+Wer verreist, sitzt im Wagen eines kleinen Dampfzugs, ein Stück vor dem Ziel auf dem Gleis:
+
+1. **Einfahren:** Der Zug rollt mit Dampfstößen und Schienenstoß heran, die Lok schnauft weiße
+   Wolken, und kurz vor dem Bahnsteig quietscht die Bremse. Über der Schnellleiste steht der nächste
+   Halt.
+2. **Aussteigen:** Am Bahnsteig zischt Dampf aus den Zylindern, und du stehst neben dem Wagen auf dem
+   Bahnsteig. Wer nicht warten mag, **schleicht**: Dann ist der Zug sofort am Bahnsteig.
+3. **Abfahren:** Die Lok pfeift, fährt wieder an und verschwindet am Ende des Gleises in einer
+   Dampfwolke.
+
+Mit dem Zug geht es nach Hause (Fahrplan und `/pfote heim`), zu Besuch in andere Städte, in die
+Lindengasse und beim Umzug in die eigene, neue Stadt. Vor der Haustür wacht man weiterhin auf, wenn
+man den Server betritt oder aus einer Stadt hinausgeworfen wird. Wer während der Fahrt geht (oder wenn
+der Server abstürzt), landet beim nächsten Betreten nicht auf dem Gleis, sondern auf dem Bahnsteig
+oder wie gewohnt vor der eigenen Haustür.
+
+Der Zug braucht das Ressourcenpaket. Wer es nicht geladen hat und wer auf Bedrock spielt, reist wie
+bisher direkt an den Bahnhof, nach der Gründung vor die Haustür; mit `staedte.zug: false` gilt das für
+alle. In Städten aus der Zeit vor Version 1.1 können Baumkronen über das Gleis ragen. Dann fährt der
+Zug durch die Blätter hindurch.
 
 ### Das Rathaus (Version 1.1)
 
@@ -1083,6 +1147,10 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
    `insekten` und `fossilien`. Die Stücke hängen in Reihen zu 8, die Reihen stapeln sich nach oben.
    Für 36 Insekten (mit denen der Wolkeninsel) braucht die Wand also etwa 11 Blöcke Breite und 8
    Blöcke Höhe. Noch fehlende Stücke erscheinen als Fragezeichen.
+4. **Nach einem Update das neue Ressourcenpaket kopieren** (`Pfotenhain-Java.zip` nach
+   `plugins/Pfotenhain/`). Fehlen dem Paket dort die Modelle des Dampfzugs, etwa weil noch das Paket
+   aus Version 1.0 liegt, steht beim Start ein Hinweis im Log, und bis zum Austausch reisen alle direkt
+   an den Bahnhof.
 
 ### Einstellungen (`config.yml`)
 
@@ -1095,6 +1163,7 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
 | `staedte.vorlage-versatz` | `0` | Höhenversatz für ein eigenes Haus (siehe unten) |
 | `staedte.umzugsgeschenk` | Angel, Netz, Schaufel, 8 Brot, Baumstammhocker, Sturmlaterne, 1.000 Eicheln | Inhalt der Truhe im neuen Haus und Startgeld |
 | `staedte.freies-bauen` | `false` | `true`: Besitzer und Freunde bauen draußen alles ab wie in Minecraft (sonst nur Selbstgesetztes, Blumen, Gras, Setzlinge) |
+| `staedte.zug` | `true` | Reisen mit dem Dampfzug (`false`: alle reisen direkt an den Bahnhof; ohne Ressourcenpaket und auf Bedrock geht es immer direkt) |
 | `tutorial.kamerafahrt` | `true` | Rundflüge beim ersten Besuch der Lindengasse und nach der Gründung (`false`: nur der Titel; Bedrock sieht immer nur den Titel) |
 | `bewohner.aktiv` | `true` | Nachbarn an oder aus |
 | `bewohner.start` | `3` | So viele ziehen gleich bei der Gründung ein |
@@ -1365,6 +1434,8 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - **Lindengasse:** Die Gasse ist eine normale Welt mit normalen Blöcken; die Figuren erscheinen dort
   mit Standard-Skin. Elios Karte, Wilmas und Sashas Laden und die Auswahl der Porträts sind
   Truhen-Menüs.
+- **Dampfzug:** Geyser übersetzt keine Item-Displays, deshalb gibt es auf Bedrock keinen Zug.
+  Bedrock-Spieler reisen direkt an den Bahnsteig, nach der Gründung vor die Haustür.
 - **Rathaus:** Miras Menüs sind Truhen-Menüs. Das Eingabefeld für einen neuen Stadtnamen oder einen
   Freund ist ein Dialog von Paper; Geyser zeigt solche Dialoge auf Bedrock als Formular
   ([GeyserMC/Geyser#5603](https://github.com/GeyserMC/Geyser/pull/5603)). Mit echten Bedrock-Spielern

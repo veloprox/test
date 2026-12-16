@@ -6,6 +6,8 @@ import dev.pfotenhain.natur.Kreatur;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -394,6 +396,33 @@ class StadtLayoutTest {
         for (long seed : SEEDS) {
             ImageIO.write(karte(StadtLayout.erzeugen(seed), 3), "png", new File(dir, "stadt-" + seed + ".png"));
         }
+    }
+
+    @Test
+    void writesNatureBeforeAndAfter() throws IOException {
+        File dir = new File("build/stadt");
+        dir.mkdirs();
+        for (long seed : SEEDS) {
+            ImageIO.write(vorherNachher(seed, 4), "png", new File(dir, "natur-" + seed + ".png"));
+        }
+    }
+
+    /** Links die Gegend in Fassung 1, rechts dieselbe in der neuesten Fassung, jeweils nur die Stadt. */
+    static BufferedImage vorherNachher(long seed, int px) {
+        int rand = StadtLayout.GRENZE + 8;
+        int von = (StadtLayout.R - rand) * px;
+        int breite = 2 * rand * px;
+        int luecke = 4 * px;
+        BufferedImage bild = new BufferedImage(2 * breite + luecke, breite, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = bild.createGraphics();
+        g.setColor(Color.WHITE);
+        g.fillRect(0, 0, bild.getWidth(), bild.getHeight());
+        BufferedImage vorher = karte(StadtLayout.erzeugen(seed, StadtLayout.ALTE_FASSUNG), px);
+        BufferedImage nachher = karte(StadtLayout.erzeugen(seed, StadtLayout.FASSUNG), px);
+        g.drawImage(vorher.getSubimage(von, von, breite, breite), 0, 0, null);
+        g.drawImage(nachher.getSubimage(von, von, breite, breite), breite + luecke, 0, null);
+        g.dispose();
+        return bild;
     }
 
     // ---- Hilfen -------------------------------------------------------------------------------------

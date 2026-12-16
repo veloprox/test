@@ -48,6 +48,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     tagebuch/           das Tagebuch: Erlebnisse, Kapitel, Seitenaufbau (reine Rechnung) und das Buch
     tutorial/           Rundflüge mit der Kamera (Wege über Dächer und Bäume und eine gleichmäßige
                         Bahn als reine Rechnung, die Fahrt selbst) und die Liste der ersten Schritte
+    reise/              der Dampfzug: Fahrplan (Einfahren, Bremsen, Anfahren), Gleise an den Bahnhöfen
+                        und Zugmodell (zug-modelle.json) als reine Rechnung, die Fahrt selbst (Zugfahrt)
     muster/             Sashas Muster-Designer: Kartenfarben, Muster mit Fassungen, Codes, Bremse,
                         Speicher (plugins/Pfotenhain/muster/<id>.yml), die Leinwand im Browser
                         (MusterWeb: feste Seiten, kleine Formulare, Sicherheits-Header), Druck als
@@ -68,7 +70,7 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         portraets/ (die Bilder der Porträts), web/muster/ (Leinwand und Prüfliste:
                         HTML, CSS, JavaScript ohne fremde Bibliotheken),
                         Datapack (Jahreszeiten-Biome und das Inselbiom), geyser/pfotenhain_items.json und
-                        pfotenhain_moebel.json, moebel-modelle.json, hud-layout.json,
+                        pfotenhain_moebel.json, moebel-modelle.json, zug-modelle.json, hud-layout.json,
                         klang-manifest.json und inhalte-fassungen.txt (alles ab den Geyser-Dateien
                         generiert)
   src/test/             JUnit-Tests und hud-golden.json (generiert)
@@ -76,7 +78,8 @@ resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skin
 tools/music/            Komponist und Klang-Synthese (Python)
 tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Figuren, bewohner_skins.py:
                         Nachbarn), Möbel (moebel.py: Modelle aus Quadern für Java und Bedrock),
-                        Accessoires (accessoires.py), Porträts (portraets.py), Pakete (Python)
+                        der Dampfzug (zug.py, nur Java), Accessoires (accessoires.py), Porträts
+                        (portraets.py), Pakete (Python)
 tools/lindengasse.py    schreibt die Baupläne der Lindengasse (lindengasse.yml)
 tools/rathaus.py        schreibt den Bauplan des Rathauses (stadt/rathaus.yml, nur im Plugin)
 tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
@@ -100,7 +103,8 @@ pip install -r tools/requirements.txt
 | Schritt | Befehl | Ergebnis |
 |---|---|---|
 | Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json` |
-| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Möbel- und Accessoire-Modelle, Porträts, `moebel-modelle.json`, Datapack, Geyser-Zuordnungen, die Bilder in `docs/bilder/` (Möbel, Gegenstände, Accessoires, Porträts, Nachbarn), `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
+| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Möbel-, Accessoire- und Zug-Modelle, Porträts, `moebel-modelle.json`, `zug-modelle.json`, Datapack, Geyser-Zuordnungen, die Bilder in `docs/bilder/` (Möbel, Gegenstände, Accessoires, Porträts, Nachbarn, Zug), `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
+| Zug-Vorschau | `python -m tools.pack.zug` | nur `docs/bilder/zug.png`, ohne die Pakete neu zu bauen |
 | Lindengasse | `python tools/lindengasse.py` | `plugin/src/main/resources/lindengasse.yml` (überschreibt Änderungen von Hand) |
 | Rathaus | `python tools/rathaus.py` | `plugin/src/main/resources/stadt/rathaus.yml` (überschreibt Änderungen von Hand) |
 | Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox in `dist/vorschau/`, `hud-golden.json` |
@@ -137,7 +141,16 @@ der Golden-Test fehl.
   bietet drei Wörter an, die Umzugsfrage alle drei Antworten.
 - **Stadt-Layout**: gleicher Seed = gleiche Stadt, alle Bestandteile vorhanden (Brücken, Rampen,
   Teiche, Wasserfälle …), Fluss von der Quelle bis ins Meer, vom Bahnhof zu Fuß zum Haus und an den
-  Strand, Grabstellen jeden Tag woanders. Schreibt Kartenvorschauen nach `plugin/build/stadt/`.
+  Strand, Grabstellen jeden Tag woanders. In neuen Städten (Fassung 2) stehen die meisten Bäume in
+  Hainen, insgesamt weniger als früher und in 150 Städten immer 76 bis 92 im Ort (so bleibt es bei drei
+  Pfoten), dazu mindestens 340 Blumen und Wiesen, die nicht kahl sind. Trampelpfade führen vom
+  Dorfplatz bis vor die Haustür, zu jedem Grundstück, zum Bahnsteig, über jede Brücke und zu jeder
+  Rampe, und auf ihnen steht nichts; alte Städte bekommen keine. Findlinge, Stämme und Sträucher
+  versperren den Nachbarn den Weg, liegen aber nie auf reserviertem Grund oder einem Grundstück und
+  halten Abstand zu Platz und Haus. Pflanzen dürfen überbaut werden, Steine nicht. Hohe Pflanzen haben
+  beide Hälften, Seerosen und Seegras sitzen im Wasser. Schreibt Kartenvorschauen nach
+  `plugin/build/stadt/`, dazu `natur-<seed>.png` mit derselben Gegend in Fassung 1 und 2 nebeneinander
+  (`natur-1.png` ist `docs/bilder/natur.png`).
 - **Parzellen**: Spirale ohne Lücken und Doppelte, keine Zelle teilt einen Chunk, jede Zelle hat
   einen eigenen Seed
 - **Baupläne**: Tür und Ankunftspunkt passen zusammen, das Nachbarhäuschen steht mit Tür und
@@ -257,6 +270,14 @@ der Golden-Test fehl.
 - **Gründungsbaum**: Die Gießtage führen durch alle Stufen, jede Stufe wächst und lässt rund um den
   Stamm Platz, jede Stadt bekommt ihre eigene Krone. Schreibt eine Seitenansicht nach
   `plugin/build/stadt/gruendungsbaum.png`.
+- **Dampfzug** (`ZugTest`): `zug-modelle.json` beschreibt einen ganzen Zug, dessen Räder auf der
+  Schiene stehen, und jedes Modell darin liegt im Ressourcenpaket. Kaputte Modelldateien und
+  unmögliche Fahrpläne werden mit Grund abgelehnt. Der Zug rollt ein und bremst ohne Ruck, fährt
+  wieder bis zum Reisetempo an, Punkte im Zug folgen dem Gleis, und die Räder drehen sich vorwärts. In
+  acht Städten beider Fassungen liegen unter der ganzen Fahrt Schienen, und der Ausstieg liegt frei auf
+  dem Bahnsteig neben dem Wagen, wo das Bahnhofsdach nicht im Weg ist. Neue Städte halten ihre Bäume
+  sechs Blöcke vom Zug fern. In der Lindengasse fährt er am Bahnsteig entlang. Wer nach einem Absturz
+  noch auf dem Gleis steht, wird erkannt.
 - **Rundflüge**: Die Bahn beginnt und endet genau auf den Wegpunkten, Blickwinkel wie in Minecraft,
   gleichmäßiges Tempo durch jeden Wegpunkt, sanftes Anfahren und Bremsen (`BahnTest`). Über 120 neuen
   und 20 alten Städten und über der Lindengasse bleibt die Kamera mindestens vier Blöcke über Gelände,
@@ -331,7 +352,8 @@ rechnet das Plugin nur für Spieler mit dem passenden Gegenstand in der Hand. Al
 Minute). Muster-Karten malen ihr Bild einmal und dann erst wieder nach einer Änderung; Paper prüft sie
 trotzdem regelmäßig, wenn jemand in der Nähe ist, wie bei allen Karten mit eigenem Bild. Die meisten
 Kosten machen Möbel (ein Item-Display und eine Klickfläche pro Block), deshalb gibt es
-`moebel.hoechstens`.
+`moebel.hoechstens`. Ein Dampfzug besteht aus neun Displays und fährt nur, solange jemand mitreist;
+nach der Abfahrt ist er wieder weg.
 
 ## Mitgelieferte Dateien und Updates
 
@@ -424,6 +446,20 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   vorher war (Ort, Spielmodus, Fliegen), steht während der Fahrt im PDC des Spielers; so landet
   auch nach einem Absturz niemand im Zuschauermodus. Schleichen, ein fremder Teleport oder ein
   anderer Spielmodus beenden die Fahrt.
+- **Dampfzug**: Ein unsichtbares `ItemDisplay` am Sitzplatz trägt Lok, Wagen und Achsen als
+  mitfahrende Displays und dazu die Spielerin oder den Spieler. Die Modelle baut `tools/pack/zug.py`,
+  ihre Lage steht in `zug-modelle.json`. Jeden Tick wird nur das Display am Sitzplatz teleportiert:
+  Seit Paper 1.21.10 nimmt ein Teleport die Mitfahrer mit (die alten `TeleportFlag.EntityState` tun
+  nichts mehr; Quellen: [Paper 1.21.9 und 1.21.10](https://papermc.io/news/1-21-9-and-10),
+  [Javadoc](https://jd.papermc.io/paper/26.2/io/papermc/paper/entity/TeleportFlag.EntityState.html)).
+  `setTeleportDuration(2)` lässt den Client weich gleiten, die Räder drehen sich über die Transformation
+  der Achsen. `Fahrplan` rechnet Einfahrt (gleichmäßig, dann eine Bremskurve bis zum Halt), Halt und
+  Abfahrt rein aus, `Strecke` kennt die Gleise an den Bahnhöfen der Städte und der Lindengasse. Dampf,
+  Rauch und die Klänge `zug.*` kommen nach dem gefahrenen Weg. Absteigen wird abgefangen: Schleichen
+  springt zum Halt. Wer während der Fahrt geht oder wenn der Server abstürzt, steht beim nächsten
+  Betreten auf dem Bahnsteig (Marke `pfotenhain:zug_ausstieg` im PDC). Die Displays sind nicht
+  persistent und tragen das Tag `pfotenhain_zug`; ein Rest, auf dem jemand beim Betreten noch sitzt,
+  wird entfernt.
 - **Bäume fällen**: `Baumfaeller` arbeitet auf einer `Sicht` (Holz, Laub, gesetztes Laub, Sonstiges)
   und ist so ohne Server testbar. Holz gehört zum Baum, wenn es über die 26 Nachbarn am Fuß hängt,
   dieselbe Sorte hat und nicht näher an einem anderen Stamm aus dem Stadtplan steht. Laub fällt mit,

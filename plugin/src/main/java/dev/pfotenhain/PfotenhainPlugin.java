@@ -958,7 +958,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (moebel != null && a.item() != null) moebelKatalog.moebel(a.item()).ifPresent(m -> moebel.entdecken(p, m));
     }
 
-    private void nachGruendung(Player p, Stadt s) {
+    /**
+     * Gleich nach dem Bau der neuen Stadt: Umzugsgeschenk, Gießkanne, Tagebuch, die ersten Nachbarn und
+     * Miras Brief. Zurück kommt der Empfang, wenn die Gründer:in mit dem Zug angekommen ist.
+     */
+    private Runnable nachGruendung(Player p, Stadt s) {
         long startgeld = umzugsgeschenk(p, s);
         gruendungsbaum.nachGruendung(p, s);
         tagebuch.gruendung(p, s);
@@ -973,7 +977,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 nachDialog(p, () -> ersteSchritte.beginnen(p));
             }
         };
-        Bukkit.getScheduler().runTaskLater(this, () -> {
+        return () -> Bukkit.getScheduler().runTaskLater(this, () -> {
             if (p.isOnline()) rundfluege.stadt(p, s, mira);
         }, 30L);
     }

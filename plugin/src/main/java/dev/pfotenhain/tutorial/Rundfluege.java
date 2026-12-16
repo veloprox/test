@@ -46,14 +46,21 @@ public final class Rundfluege {
         this.gasse = gasse;
     }
 
-    /** Rundflug über die eigene, eben gegründete Stadt; er endet, wo die Spielerin oder der Spieler steht. */
+    /**
+     * Rundflug über die eigene, eben gegründete Stadt. Er endet vor der Haustür, auch wenn man mit dem Zug
+     * gekommen ist; ohne Rundflug geht es gleich dorthin.
+     */
     public void stadt(Player p, Stadt s, Runnable danach) {
         World w = staedte.welt();
-        if (!kamera.an() || w == null || p.getWorld() != w) {
+        if (w == null || p.getWorld() != w) {
             danach.run();
             return;
         }
-        Location ende = p.getLocation();
+        Location ende = staedte.tuer(s);
+        if (!kamera.an()) {
+            hin(p, ende, danach);
+            return;
+        }
         int mx = s.zelle().mitteX();
         int mz = s.zelle().mitteZ();
         int[] rathaus = s.gemeinde().rathaus();
@@ -101,9 +108,18 @@ public final class Rundfluege {
         if (!p.isOnline()) return;
         if (fehler != null || weg == null) {
             plugin.getLogger().log(Level.WARNING, T.t("Rundflug für {0} ließ sich nicht berechnen", p.getName()), fehler);
-            danach.run();
+            hin(p, ende, danach);
             return;
         }
         kamera.starten(p, w, weg, titel, untertitel, ende, danach);
+    }
+
+    /** Ohne Rundflug gleich dorthin, wo er geendet hätte, und dann weiter. */
+    private static void hin(Player p, Location ende, Runnable danach) {
+        if (ende == null || ende.getWorld() != p.getWorld()) {
+            danach.run();
+            return;
+        }
+        p.teleportAsync(ende).whenComplete((ok, fehler) -> danach.run());
     }
 }

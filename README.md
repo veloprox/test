@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl und Rundflüge
+### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur und Dampfzug
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
@@ -21,6 +21,8 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Englisch und Deutsch** | Englisch ist jetzt Standard, `sprache: "de"` in `config.yml` schaltet auf Deutsch. Alle Meldungen, Dialoge, Gegenstände, Nachbarn, Briefe, Feste, Möbel und die Tierarten der Figuren gibt es in beiden Sprachen, die Befehle heißen `/paw …` bzw. `/pfote …`. Eigene englische Texte kommen nach `sprache/en.yml` und `sprache/en/`. |
 | **Stadtwahl mit Stadtplan** | Vor der Gründung gibt Mira einen Stadtplan in die Hand. Darauf blättert man durch Gegenden mit Fluss, Teichen, Strand, dem eigenen Haus und den Grundstücken der Nachbarn, nimmt die schönste und gibt der Stadt einen eigenen Namen; vorgeschlagen ist einer wie „Kleebach“ oder „Otterbucht“. Gebaut wird erst die gewählte Gegend. |
 | **Gründungsbaum** | Mitten auf dem Dorfplatz pflanzt Mira einen Ableger der alten Linde. Wer ihn jeden Tag mit der Gießkanne gießt, sieht ihn in sechs Stufen zur prächtigen Linde wachsen. |
+| **Natur in neuen Städten** | Neue Städte wachsen mit Hainen aus Eichen, Birken, Kirschen oder Dunkeleichen statt verstreuter Einzelbäume, mit Wiesen voller Gras, Farn, Wildblumen und Flieder, Erdflecken, Findlingen und Totholz, Glühwürmchenbüschen am Wasser und Seegras im Meer. Trampelpfade führen vom Dorfplatz zum Haus, zu den Nachbarn, über die Brücken und zum Bahnhof. Das Gras ist in jeder Jahreszeit satter grün. Städte aus Version 1.0 bleiben Block für Block, wie sie sind. |
+| **Mit dem Dampfzug reisen** | Wer verreist, sitzt im Wagen eines kleinen Dampfzugs: Er rollt mit Dampfstößen und Schienenstoß am Bahnsteig ein, bremst, man steigt aus, und er pfeift und dampft wieder davon. So geht es nach Hause, zu Besuch, in die Lindengasse und beim Umzug in die neue Stadt; Schleichen springt gleich zum Halt. Lok, Wagen und Räder sind eigene 3D-Modelle, die Klänge eigene Geräusche. Bedrock-Spieler und alle ohne Ressourcenpaket reisen wie bisher direkt. |
 | **Rundflüge und erste Schritte** | Beim ersten Besuch der Lindengasse und nach der Gründung fliegt die Kamera einmal über alles, weich, mit Untertiteln und immer über Dächern und Bäumen; Schleichen überspringt den Flug. Danach führt eine kleine Liste durch die ersten Schritte (Baum gießen, Nachbarn begrüßen, Fisch und Insekt fangen, einen Fund bestimmen lassen, das Rathaus besuchen), mit Eicheln für jeden Schritt und einer eigenen Seite im Tagebuch. |
 | **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
 | **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
@@ -29,6 +31,10 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Kleinigkeiten** | Der Kamin knistert nur, wenn ein Kaminofen brennt, und bei Regen prasselt es leise aufs Dach. Alle Schilder des Plugins leuchten mit hellem Rand. Die Weltgrenze um die Städte ist unsichtbar. |
 
 ![Vier Gegenden auf Miras Stadtplan, jede mit Namensvorschlag](docs/bilder/stadtwahl.png)
+
+![Dieselbe Gegend als Stadt aus Version 1.0 (links) und mit der neuen Natur (rechts)](docs/bilder/natur.png)
+
+![Der kleine Dampfzug mit Lok und offenem Wagen](docs/bilder/zug.png)
 
 ### Version 1.0: Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch, Wettbewerbe, Muster und Melden
 
@@ -262,7 +268,8 @@ Die Figuren:
      was du brauchst, und lösch die `.neu`-Datei. Bis dahin nimmt das Plugin fehlende Dialoge aus
      der neuen Fassung. In `config.yml` und `npcs.yml` ergänzt es neue Einstellungen und Figuren
      direkt, deine Werte bleiben. Was es zuletzt mitgeliefert hat, merkt es sich in
-     `inhalte-stand.txt`.
+     `inhalte-stand.txt`. Das Ressourcenpaket gehört zum Update dazu (Schritt 3): Fehlt dem alten
+     Paket etwas Neues wie der Dampfzug, steht das beim Start im Log.
 3. **Ressourcenpaket**: `Pfotenhain-Java.zip` nach `plugins/Pfotenhain/` kopieren.
    - In `config.yml` unter `ressourcenpaket.webserver.oeffentliche-adresse` eintragen, wie
      Spieler den Server erreichen, z. B. `http://mein-server.de:8163`. Den Port 8163 in der
@@ -303,7 +310,7 @@ eine eigene Stadt an.
 | `/pfote zeitzone <Zone>` · `zuruecksetzen` | alle | Eigene Zeitzone, z. B. `Europe/Vienna` |
 | `/pfote pack` | alle | Ressourcenpaket erneut senden |
 | `/pfote stadt` · `gruenden` | alle | Infos zur eigenen Stadt; Stadt gründen |
-| `/pfote heim` · `/pfote lindengasse` · `/pfote besuchen <Name>` | alle | Reisen |
+| `/pfote heim` · `/pfote lindengasse` · `/pfote besuchen <Name>` | alle | Reisen (mit dem Dampfzug an den Bahnhof des Ziels) |
 | `/pfote geldbeutel` · `/pfote sammlung` | alle | Eicheln (mit Konto und Kredit); Sammelbuch mit Fischen, Insekten und Fossilien |
 | `/pfote haus` | alle | Dein Haus (Stufe, Zimmer, nächster Ausbau), dein Konto und der Kredit |
 | `/pfote bewohner` | alle | Die Nachbarn der Stadt, in der du stehst (sonst deiner), mit euren Freundschaftsherzen |
@@ -407,7 +414,9 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   der Muster-Designer (Kartenfarben, Codes, Musterbuch, Speicher, die Leinwand im Browser samt ihrer
   Schutzregeln), das Melden (Gründe, Grenzen, Speicher), das Rathaus (Platz am Dorfplatz, Bäume
   fällen), die Stadtwahl, der Gründungsbaum, die Rundflüge der Kamera (Abstand zu Dächern und Bäumen,
-  Landung vor der Tür), die ersten Schritte und der Abgleich der Dateien bei Updates (416 Tests). Wie die 15 Bauwerke, die
+  Landung vor der Tür), die ersten Schritte, die Natur neuer Städte (Haine, Wiesen, Pfade, Findlinge,
+  Abstand zum Gleis), der Dampfzug (Fahrplan, Modelle im Paket, Schienen und Bahnsteig) und der
+  Abgleich der Dateien bei Updates (436 Tests). Wie die 15 Bauwerke, die
   70 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
@@ -465,6 +474,14 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   jemand hoch hinaus gebaut hat, sieht sie nicht; über einer frisch gegründeten Stadt steht aber noch
   nichts Eigenes. Bedrock-Spieler sehen nur den Titel; ob das Mitfliegen über Geyser klappt, ist nicht
   geprüft. Mit echten Spielern sind die Flüge und die Liste der ersten Schritte noch nicht ausprobiert.
+- Dampfzug: Er fährt nur für Java-Spieler mit geladenem Ressourcenpaket, und wer ihn ohne Paket
+  vorbeifahren sieht, sieht nur Platzhalter. In Städten aus Version 1.0 können Baumkronen über das
+  Gleis ragen; der Zug fährt dann durch die Blätter. Am Ende des Gleises verschwindet er in einer
+  Dampfwolke statt in einem Tunnel. Mit echten Spielern ist die Fahrt noch nicht ausprobiert, auch
+  nicht, wie weich sie bei hohem Ping wirkt.
+- Natur: Die neue Natur gibt es nur in Städten, die ab Version 1.1 gegründet werden. Alte Städte
+  behalten ihre Landschaft, damit neue Chunks zu den schon gebauten passen; nur das grünere Gras
+  sehen alle.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

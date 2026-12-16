@@ -76,6 +76,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -117,7 +118,7 @@ public final class StadtService implements Listener, Runnable {
     private boolean freiesBauen;
     private Stadt.Tor standardTor;
     private int vorlageVersatz;
-    private BiConsumer<Player, Stadt> nachGruendung = (p, s) -> { };
+    private BiFunction<Player, Stadt, Runnable> nachGruendung = (p, s) -> () -> { };
     private BiConsumer<Player, Stadt> nachAnkunft = (p, s) -> { };
     /** Die Lindengasse: Reise dorthin und ihre Bahnhofsglocke (oder null, wenn sie aus ist). */
     private java.util.function.Consumer<Player> zurGasse;
@@ -600,11 +601,14 @@ public final class StadtService implements Listener, Runnable {
         return new Location(welt, s.zelle().mitteX() + a.x() + 0.5, StadtLayout.OBEN + 1, s.zelle().mitteZ() + a.z() + 0.5, 0f, 0f);
     }
 
-    public void nachGruendung(BiConsumer<Player, Stadt> handler) {
+    /**
+     * Was nach dem Bau einer neuen Stadt geschieht, sofort und noch vor dem Umzug. Zurück kommt der
+     * Empfang, der folgt, sobald die Gründer:in in der Stadt angekommen ist.
+     */
+    public void nachGruendung(BiFunction<Player, Stadt, Runnable> handler) {
         this.nachGruendung = handler;
     }
 
-    /** Wird nach jeder Ankunft in einer Stadt aufgerufen (Reise, Heimweg, Gründung). */
     /** Bindet die Lindengasse ins Reisemenü ein; ihre Bahnhofsglocke öffnet es ebenfalls. */
     public void lindengasse(java.util.function.Consumer<Player> reise, java.util.function.Predicate<Location> glocke,
                             Supplier<Location> ankunft) {
@@ -613,6 +617,7 @@ public final class StadtService implements Listener, Runnable {
         this.gassenAnkunft = ankunft == null ? () -> null : ankunft;
     }
 
+    /** Wird nach jeder Ankunft in einer Stadt aufgerufen (Reise, Heimweg, Gründung). */
     public void nachAnkunft(BiConsumer<Player, Stadt> handler) {
         this.nachAnkunft = handler;
     }
@@ -689,11 +694,27 @@ public final class StadtService implements Listener, Runnable {
                 if (p.isOnline()) fehler(p, T.t("Beim Bau deiner Stadt ist etwas schiefgegangen. Versuch es gleich nochmal."));
                 return;
             }
-            if (p.isOnline()) {
-                reisen(p, s, true).thenAccept(ok -> {
-                    if (ok) nachGruendung.accept(p, s);
-                });
-            }
+            if (p.isOnline()) einziehen(p, s, nachGruendung.apply(p, s));
+        });
+    }
+
+    /**
+     * Der Umzug in die eben gegründete Stadt: mit dem Zug an den neuen Bahnhof, ohne Zug gleich vor die
+     * Haustür. Bei der Ankunft folgt der {@code empfang}. Wer unterwegs geht, verpasst nur ihn, denn
+     * Geschenk, Nachbarn und Post sind dann schon da.
+     */
+    private void einziehen(Player p, Stadt s, Runnable empfang) {
+        Runnable da = () -> {
+            ankommen(p, s);
+            empfang.run();
+        };
+        Zugfahrt z = zug;
+        if (z != null && z.moeglich(p)) {
+            z.fahren(p, welt, strecke(s), s.name(), tuer(s), da);
+            return;
+        }
+        p.teleportAsync(tuer(s)).thenAccept(ok -> {
+            if (ok) da.run();
         });
     }
 

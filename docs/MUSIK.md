@@ -63,6 +63,11 @@ Insgesamt 35 Stücke mit gut 62 Minuten Musik.
   Spende ans Museum, Post ist da, Geschafft!, Entwischt …, Alles Gute!, Das Haus wächst!
 - **Oberfläche**: Dialog öffnen, schließen und weiter, Auswahl, Bestätigen, Fehler, Münze, Kaufen, Seite
 - **Ambiente**: Vögel am Morgen und am Tag, Abend, Grillen, Regen, Wind, Meer, Fluss, Kamin
+- **Dampfzug** (Version 1.1): Pfiff, Dampfstoß, Schienenstoß, Bremse und Zischen. Sie sind mono, damit
+  sie in Minecraft aus der Richtung des Zugs kommen. Das Plugin spielt sie nach dem Weg, den der Zug
+  fährt: Dampfstöße im Takt der Räder, alle paar Blöcke ein Schienenstoß, die Bremse kurz vor dem
+  Halt, ein Zischen aus den Zylindern, wenn er steht, und der Pfiff beim Einsteigen und vor der
+  Abfahrt.
 - **Brabbelstimmen**: fünf Stimmlagen (piepsig, hell, mittel, tief, rau) mit je 16 Silben.
   Vokale klingen nach ihrem Vokal, damit Sätze „sprechend“ wirken.
 
@@ -80,7 +85,8 @@ python -m tools.music.build
 ```
 
 Der erste Befehl baut nur zwei Stücke und legt MP3-Vorschauen nach `dist/vorschau/`. Der zweite baut
-alles neu: 144 Klänge, das dauert einige Minuten. Danach `python -m tools.pack.build` für die Pakete.
+alles neu: 149 Klänge, das dauert einige Minuten. Danach `python -m tools.pack.build` für die Pakete.
+`--only zug` baut nur die Klänge des Dampfzugs; die Geräusche stehen in `tools/music/sfx.py`.
 
 ## Hörseite
 
