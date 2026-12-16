@@ -54,10 +54,12 @@ Dorfplatz mit dem großen Baum, das eigene Haus (rot), die eingezäunten Grundst
    - **Obst** hängt an den Bäumen der Obstwiese. Ein Rechtsklick auf einen Baum pflückt eine Frucht,
      und nach zwei Tagen ist sie nachgewachsen. Aus einer Frucht wird in fünf Tagen ein neuer Baum.
    - **Angeln** mit der Angel in Fluss, Teich oder Meer. Was anbeißt, hängt vom Gewässer, vom Monat,
-     von der Uhrzeit und vom Wetter ab. Manchmal hängt auch nur ein alter Stiefel am Haken.
+     von der Uhrzeit und vom Wetter ab. Der Fisch schwimmt sichtbar heran, und hat er angebissen, wird
+     er [gedrillt](#angeln): einholen, solange er ruht, locker lassen, wenn er zieht. Manchmal hängt
+     auch nur ein alter Stiefel am Haken.
    - **Insekten** krabbeln und flattern in deiner Nähe herum, an Blumen, Bäumen, am Wasser und nachts
-     an Laternen. Mit dem Netz in der Hand fängst du sie per Links- oder Rechtsklick. Wer rennt,
-     verscheucht sie!
+     an Laternen, jedes auf [seine Art](#insekten). Mit dem Netz in der Hand fängst du sie per Links-
+     oder Rechtsklick. Wer rennt, verscheucht sie!
    - **Fossilien** liegen jeden Tag an anderen Stellen in deiner Stadt unter kleinen Erdhügeln.
      Ausgraben kannst du sie mit der Schaufel (Rechts- oder Linksklick).
 5. **Verkaufen und einkaufen.** Kiko kauft dir Fische, Insekten, Fossilien, Obst und mehr ab. Bei ihm
@@ -373,6 +375,75 @@ Freunden, die einen eingetragen haben:
   gesetzt hat, und auf Wege, die schon liegen. Bauwerke, Stadttafel, Rathaus und Gründungsbaum
   überpflastert die Kelle nie, ebenso Haus, Bahnhofsgebäude, Brücken und die Grundstücke der
   Nachbarn. Im Haus gibt es dafür Teppiche.
+
+## Angeln, Fische und Insekten (Version 1.1)
+
+Fische und Insekten sind kleine 3D-Modelle. Fische haben ihre echte Länge, ein großer Hecht misst
+also über einen Meter. Insekten sind so klein, dass man sie gerade noch gut sieht: ein Marienkäfer
+etwa ein Zehntel Block, ein großer Falter ein Drittel. Falter schlagen mit den Flügeln, Fische bewegen
+Flossen und Schwanz. Ohne das neue Ressourcenpaket erscheinen sie wie früher als flache Bilder; wie es
+auf Bedrock aussieht, steht [unten](#bedrock).
+
+### Angeln
+
+1. **Auswerfen und warten.** Nach 4 bis 18 Sekunden kommt etwas. Mit der Verzauberung Köder, bei
+   Regen oder Schnee, mit der Charta „Anglerglück“ und nach Elios Geduldstee geht es schneller.
+2. **Ein Fisch schwimmt heran.** Man sieht ihn kommen: Er zieht im Bogen durchs Wasser, hält kurz vor
+   dem Köder inne und beißt dann zu. Schwimmt in der Nähe schon ein Fisch umher (siehe
+   [Fische im Wasser](#fische-im-wasser)), ist es oft genau der. Welche Art kommt, hängt wie bisher
+   vom Gewässer, vom Monat, von der Uhrzeit und vom Wetter ab.
+3. **Anbeißen.** Taucht der Schwimmer weg und spritzt es, ist der Moment da: jetzt einholen
+   (Rechtsklick). Wer zu früh einholt, verschreckt den Fisch. Wer zu lange wartet, dem schwimmt er
+   davon, und mit etwas Geduld kommt der nächste.
+4. **Drillen.** Über der Schnellleiste steht, was der Fisch gerade tut, wie weit er noch draußen ist
+   (■□) und wie straff die Schnur ist (▮▯):
+   - **Ruhig – jetzt einholen!** Jeder Rechtsklick holt ihn ein Stück heran, mit dem Maul voran.
+     Kleine, häufige Fische sind nach 7 Klicks da, große, seltene erst nach 16.
+   - **Achtung, gleich zieht er!** Der Fisch zuckt und dreht sich vom Ufer weg.
+   - **Er zieht – locker lassen!** Jetzt nicht kurbeln: Jeder Klick strafft die Schnur, und erst eine
+     überspannte Schnur reißt. Wer abwartet, verliert nur ein Stück Abstand. Mit jedem Zug wird der
+     Fisch müder und ruht länger.
+
+   Wer in Ruhe einholt und beim Ziehen abwartet, verliert keinen Fisch. Holt man ihn 45 Sekunden lang
+   nicht heran, reißt er sich los.
+5. **Die Fangschau.** Ist er heran, springt er in hohem Bogen aus dem Wasser und schraubt sich dabei
+   einmal um sich selbst. Dann zeigt er sich quer vor dir, und ein Maßband misst ihn aus; bei einem
+   neuen Rekord leuchtet „Neuer Rekord!“ in Gold. Danach ist er in der Tasche und im Sammelbuch.
+
+Wie beim Angeln in Minecraft gibt es etwas Erfahrung, die Statistik zählt mit, und die Angel nutzt
+sich ein wenig ab. Kram (ein alter Stiefel, eine Dose, Seetang) kommt nicht angeschwommen, da zuckt
+nur der Schwimmer. Wer den Drill nicht mag, stellt `angeln.drill: false` ein: Dann hat man den Fisch,
+sobald man beim Anbeißen einholt.
+
+### Fische im Wasser
+
+Um jede Gründer:in schwimmen ein paar Fische (drei, einstellbar mit `angeln.fische-im-wasser`), in
+Teichen, Flüssen und im Meer, und zwar genau die Arten, die dort gerade anbeißen könnten. Sie tauchen
+aus der Tiefe auf, bummeln umher, halten mal inne und tauchen nach ein bis anderthalb Minuten wieder
+ab. Quallen, Seepferdchen und Tintenfische treiben langsam und wiegen sich. Die Fische sind scheu: Wer
+auf gut zwei Blöcke herankommt, ins Wasser steigt oder am Ufer entlangrennt, vor dem flitzen sie davon,
+und ein Schwimmer, der direkt neben ihnen ins Wasser plumpst, verscheucht sie auch. Wer still am Ufer
+steht und angelt, stört sie nicht.
+
+### Insekten
+
+Jedes Insekt bewegt sich auf seine Art:
+
+| Wie | Wer |
+|---|---|
+| gaukeln umher und setzen sich auf Blüten | Kohlweißling, Zitronenfalter, Tagpfauenauge, Admiral, Schwalbenschwanz |
+| brummen von Blüte zu Blüte | Hummel |
+| krabbeln über Blüten oder den Boden | Marienkäfer, Rosenkäfer, Ameise; die Weinbergschnecke kriecht |
+| klettern am Baumstamm | Maikäfer, Hirschkäfer, Nashornkäfer, Zikade, Kreuzspinne |
+| lauern reglos auf Blüten | Gottesanbeterin |
+| springen im Bogen | Grashüpfer, Grille, Schneefloh |
+| flitzen über das Wasser | Wasserläufer |
+| stehen über dem Wasser in der Luft | Libelle, Prachtlibelle |
+| umkreisen nachts Laternen | Nachtpfauenauge, Frostspanner |
+| glimmen in der Dämmerung | Glühwürmchen; Wintermücken tanzen in der Luft |
+
+Die Insekten der Wolkeninsel machen es ihren Verwandten nach. Wer rennt, verscheucht sie: Was fliegt,
+fliegt davon, der Rest huscht weg. Ein gefangenes Insekt fliegt sichtbar ins Netz.
 
 ## Nachbarn (Version 0.3, 0.8 und 1.0)
 
@@ -1332,6 +1403,8 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
 | `stadtprojekte.hoechstens` | `40` | Höchstens so viele Bauwerke pro Stadt |
 | `stadtprojekte.treibgut-hoechstens` | `8` | Höchstens so viel Treibgut liegt gleichzeitig herum (0 = kein Treibgut) |
 | `sitzen.aktiv` | `true` | Auf Treppen, Stufen und Sitzmöbeln sitzen |
+| `angeln.drill` | `true` | Fische drillen; `false`: wer beim Anbeißen einholt, hat den Fisch sofort |
+| `angeln.fische-im-wasser` | `3` | So viele Fische schwimmen sichtbar um jede Gründer:in (0 = keine, höchstens 8) |
 | `moebel.hoechstens` | `400` | Höchstens so viele Möbel pro Stadt (Display-Entities kosten Leistung) |
 | `lindengasse.aktiv` | `true` | Die Lindengasse an oder aus |
 | `lindengasse.automatisch-bauen` | `true` | Häuser beim Start neu bauen, wenn sich ihr Plan in `lindengasse.yml` geändert hat |
@@ -1561,8 +1634,13 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - Briefkasten und Otto funktionieren mit denselben Truhen-Menüs. Briefe werden als Bücher mit Feder
   geschrieben, die es auf Bedrock auch gibt; mit echten Bedrock-Spielern ausprobiert ist das noch nicht.
 - Bedrock zeigt keine flachen Item-Anzeigen auf dem Boden. Erdhügel mit Fossilien erscheinen dort
-  deshalb als Wurzelerde und werfen zusätzlich Erdkrümel. Insekten glitzern grün. Treibgut sieht
-  auf Bedrock aus wie ein vertrockneter Busch.
+  deshalb als Wurzelerde und werfen zusätzlich Erdkrümel. Treibgut sieht auf Bedrock aus wie ein
+  vertrockneter Busch.
+- **Fische und Insekten:** Geyser übersetzt keine Item-Anzeigen, also auch nicht die 3D-Tiere. An ihrer
+  Stelle sehen Bedrock-Spieler einen schwebenden Gegenstand mit dem Bild des Tiers, der mitwandert,
+  und nur sie sehen ihn. Beim Angeln kommen Biss, Drill und die Zeile über der Schnellleiste genauso;
+  statt der Fangschau zeigt ein Titel Namen und Länge. Mit echten Bedrock-Spielern ausprobiert ist das
+  noch nicht.
 - Stadtmappe, Baukatalog, Spendenkasse und Charta sind Truhen-Menüs. Die Vorschau beim Abstecken
   besteht aus farbigen Funken; ob Geyser sie auf Bedrock genauso zeigt, ist noch nicht ausprobiert.
   Das Geisterbild des Bauwerks besteht aus Block-Anzeigen und fehlt deshalb auf Bedrock.

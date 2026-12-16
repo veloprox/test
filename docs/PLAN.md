@@ -133,6 +133,15 @@ Blick von jemandem mit Ahnung.)*
 - Jedes Tier hat Monate, Uhrzeiten, Orte (Fluss, Teich, Meer, Bäume, Blumen) und Wetterbedingungen.
 - Fische zeigen sich als **Schatten** im Wasser (Display-Entity). Angeln ist ein Minigame mit Timing.
 - Insekten sitzen als Display-Entities auf Blumen und Bäumen und fliehen bei Sprint oder Lärm.
+
+> **Entschieden in Version 1.1:** Statt Schatten schwimmen die Fische als 3D-Modelle in ihrer echten
+> Länge sichtbar im Wasser und sind scheu; an den Köder kommt oft einer von ihnen, im Bogen und mit
+> kurzem Innehalten. Das Minigame ist ein Drill statt eines Zeitfensters: einholen, solange der Fisch
+> ruht, locker lassen, wenn er zieht (er kündigt es mit einem Zucken an), sonst reißt die Schnur.
+> Danach springt er aus dem Wasser und wird mit dem Maßband gemessen. Insekten sind ebenfalls
+> 3D-Modelle und bewegen sich je nach Art (gaukeln, klettern, springen, flitzen …). Siehe
+> [STADT.md](STADT.md#angeln-fische-und-insekten-version-11).
+
 - **Museum** mit einer eigenen Kuratorin, z. B. **Dr. Tamsin, ein Gürteltier**. Die Ausstellung
   füllt sich sichtbar.
 - Datengetrieben: Alle Arten stehen in `content/creatures/*.yml`.

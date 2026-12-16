@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege und Nachbarzimmer
+### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege, Nachbarzimmer, Tiere in 3D und Angeln mit Drill
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
@@ -33,6 +33,9 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Klingel und Türschild** | Neben jeder Tür hängen eine Klingel und ein Schild, das zeigt, ob jemand daheim ist, schläft oder unterwegs ist. Nachts bleibt es beim ersten Klingeln still; wer gleich noch mal klingelt, sieht drinnen ein Licht angehen und bekommt eine verschlafene Antwort durch die Tür. |
 | **Licht in den Fenstern** | Die Fenster leuchten draußen so hell, wie drinnen Licht brennt: Abends sind die Häuschen erleuchtet und werden eins nach dem anderen dunkel, wenn die Nachbarn schlafen gehen. Auch das eigene Haus leuchtet nach außen; eine kleine Lampe gibt nur einen Schimmer, viele Lampen ein helles Fenster. |
 | **Geburtstage herausfinden** | Wann ein Nachbar Geburtstag hat, erfährt man jetzt erst beim Plaudern: Bekannte erzählen von ihrem eigenen, Freunde tratschen auch über andere. Was man weiß, steht in `/pfote bewohner` und im Rathaus, und am Tag davor und am Tag selbst kommt eine Erinnerung. |
+| **Fische und Insekten in 3D** | Alle 71 Tiere sind kleine 3D-Modelle: Falter schlagen mit den Flügeln, Fische bewegen Flossen und Schwanz, und Fische haben ihre echte Länge. Jedes Insekt bewegt sich auf seine Art: Falter gaukeln umher und setzen sich auf Blüten, Hummeln brummen von Blüte zu Blüte, Käfer krabbeln oder klettern am Stamm, Grashüpfer springen im Bogen, Wasserläufer flitzen übers Wasser, Libellen stehen in der Luft. Ein gefangenes Insekt fliegt sichtbar ins Netz. Bedrock sieht schwebende Bilder, ohne neues Ressourcenpaket gibt es die flachen Bilder wie bisher. |
+| **Angeln mit Drill** | Man sieht den Fisch kommen: Er schwimmt im Bogen heran, hält kurz inne und beißt, der Schwimmer taucht weg. Wer jetzt einholt, hat ihn am Haken und drillt ihn: einholen, solange er ruht, locker lassen, wenn er zieht (vorher zuckt er und dreht sich weg), sonst reißt die Schnur. Zum Schluss springt er aus dem Wasser, ein Maßband misst ihn aus, und ein neuer Rekord leuchtet in Gold. `angeln.drill: false` lässt den Drill weg. |
+| **Fische im Wasser** | Um jede Gründer:in schwimmen ein paar Fische, genau die Arten, die dort gerade anbeißen könnten; Quallen und Seepferdchen treiben. Sie sind scheu und flitzen davon, wer zu nah kommt, ins Wasser steigt oder rennt. Wer still am Ufer angelt, an dessen Köder kommt oft einer von ihnen. |
 | **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
 | **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
 | **Weniger Befehle** | Name, Tor und Freunde gibt es nur noch bei Mira im Rathaus statt über `/pfote stadt name`, `freund` und `tor`. |
@@ -44,6 +47,8 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 ![Dieselbe Gegend als Stadt aus Version 1.0 (links) und mit der neuen Natur (rechts)](docs/bilder/natur.png)
 
 ![Der kleine Dampfzug mit Lok und offenem Wagen](docs/bilder/zug.png)
+
+![Alle 35 Fische und 36 Insekten als 3D-Modelle](docs/bilder/kreaturen.png)
 
 ### Version 1.0: Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch, Wettbewerbe, Muster und Melden
 
@@ -428,10 +433,12 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   (Wuchs, Früchte, Plätze der Obstwiese, Speichern), das Fällen (Kippen, Landen an Wänden und Hängen,
   welches Holz und Laub mitfällt, Laubfarben), die Beläge der Pflasterkelle und wo sie Wege legen darf,
   das Geisterbild der Bauprojekte, die Zimmer der Nachbarn (Einrichtung, freie Wege, Schlafplatz, Empfang),
-  das Fensterlicht, die Nachtklingel, wann Nachbarn von Geburtstagen erzählen und der Abgleich der
-  Dateien bei Updates (498 Tests). Wie die 15 Bauwerke, die
-  82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
-  aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
+  das Fensterlicht, die Nachtklingel, wann Nachbarn von Geburtstagen erzählen, die 3D-Tiere (Modelle im
+  Paket, Lage im Raum und am Stamm, wohin sich jedes Insekt bewegt), das Angeln (Drill, Schwimmweg,
+  Anzeige), die Scheu der Fische im Wasser und der Abgleich der Dateien bei Updates (541 Tests). Wie die
+  15 Bauwerke, die 82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln, die Accessoires und die
+  Tiere in der echten Welt aussehen und wie sich Angeln und Insekten dort anfühlen, hat noch niemand
+  ausprobiert; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein. Bei den Häuschen der Nachbarn
   ist es genauso; dafür leuchten die Fenster so hell, wie drinnen Licht brennt.

@@ -63,8 +63,11 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     wettbewerb/         Riesenkürbis (Wachstum, Form, Rangliste) und Glühwürmchen-Nacht (Stufen,
                         Lichter) als reine Rechnung; Säen, Gießen, Wiegen, Freilassen, Briefe
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
-    natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter, Bäume
-                        fällen (Baumsturz: Kippen und Landen als reine Rechnung, FaellService)
+    natur/              Angeln (Fischweg und Drill als reine Rechnung, Fangschau), Fische im Wasser,
+                        Insekten (Insektenbahn als reine Rechnung), 3D-Tiere mit Bedrock-Ersatz
+                        (Kreaturmodell, Kreaturlage, TierAnzeigen), Fossilien, Verfügbarkeit nach
+                        Monat/Uhrzeit/Wetter, Bäume fällen (Baumsturz: Kippen und Landen als reine
+                        Rechnung, FaellService)
     obst/               Obstbäume: Sorten und Heimatfrucht, Stufen und Kronen (Obstplan, reine
                         Rechnung), Obstgarten je Stadt, Obstwiese, Pflücken, Pflanzen, Früchte am Baum
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
@@ -77,7 +80,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         portraets/ (die Bilder der Porträts), web/muster/ (Leinwand und Prüfliste:
                         HTML, CSS, JavaScript ohne fremde Bibliotheken),
                         Datapack (Jahreszeiten-Biome und das Inselbiom), geyser/pfotenhain_items.json und
-                        pfotenhain_moebel.json, moebel-modelle.json, zug-modelle.json, hud-layout.json,
+                        pfotenhain_moebel.json, moebel-modelle.json, zug-modelle.json,
+                        kreatur-modelle.json, hud-layout.json,
                         klang-manifest.json und inhalte-fassungen.txt (alles ab den Geyser-Dateien
                         generiert)
   src/test/             JUnit-Tests und hud-golden.json (generiert)
@@ -86,8 +90,9 @@ tools/music/            Komponist und Klang-Synthese (Python)
 tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Figuren, bewohner_skins.py:
                         Nachbarn), Möbel (moebel.py: Modelle aus Quadern für Java und Bedrock),
                         der Dampfzug (zug.py, nur Java), Accessoires (accessoires.py), Porträts
-                        (portraets.py), Obst als 3D-Modell (items.py), Laub-Modelle für fallende
-                        Bäume (build.py), Pakete (Python)
+                        (portraets.py), Obst als 3D-Modell (items.py), Fische und Insekten als
+                        3D-Modelle (kreaturen.py), Laub-Modelle für fallende Bäume (build.py),
+                        Pakete (Python)
 tools/lindengasse.py    schreibt die Baupläne der Lindengasse (lindengasse.yml)
 tools/rathaus.py        schreibt den Bauplan des Rathauses (stadt/rathaus.yml, nur im Plugin)
 tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
@@ -198,6 +203,22 @@ der Golden-Test fehl.
   seinen Bedrock-Namen `pfotenhain:moebel_<id>`
 - **Verfügbarkeit**: Zeitfenster über Mitternacht, Südhalbkugel, und zu jeder Stunde jedes Monats
   beißt im Fluss und im Meer etwas an
+- **Tiere in 3D**: Jede Art aus `kreaturen.yml` hat ein Modell in `kreatur-modelle.json`, jede Fassung
+  eine Item-Definition und ein Modell im Paket, dazu das Modell für die Hand. Fische haben ihre echte
+  Länge, fehlende Fassungen fallen auf die erste zurück, kaputte Dateien werden mit Grund abgelehnt, und
+  jeder Fisch außer dem Frosch kann schwimmen oder treiben. `Kreaturlage`: Anker, Blickrichtung zu jeder
+  Gier, Neigen und Rollen, am Stamm auch die Seitenansichten nach außen, gleichmäßige Größe.
+- **Insektenbahn**: Auf einer gedachten Wiese mit Stamm und Teich bleiben Flieger in der Luft und in
+  der Nähe ihres Platzes, Falter und Hummeln landen auf der Blüte, Krabbler bleiben am Boden oder auf
+  der Blüte, Kletterer auf der Rinde, Hüpfer springen im Bogen, Wasserläufer bleiben auf dem Wasser,
+  und Aufgescheuchte sind bald fort, auch unter einem Dach.
+- **Angeln**: Wer in Ruhe einholt und beim Ziehen abwartet, verliert keinen Fisch, bei jeder Stärke.
+  Wer beim Ziehen weiterkurbelt, dem reißt bei kräftigen Fischen immer die Schnur, kleine verzeihen es
+  oft. Vor jedem Zug kommt gleich lang die Warnung, müde Fische ruhen länger und ziehen kürzer, es
+  braucht 7 bis 16 Klicks, Klicks zählen nur mit Abstand, und nach 45 Sekunden reißt er sich los. Der
+  Fischweg beginnt am Start und endet am Ziel, hält vorher inne, kommt nie zurück und biegt zu beiden
+  Seiten aus. Die Zeile über der Schnellleiste zeigt Zustand, Abstand und Schnur; Fische im Wasser
+  erschrecken vor Nähe, Wasser und Rennen, aber nicht vor jemandem, der still am Ufer steht.
 - **Spielstand**: Speichern und Laden ergibt denselben Stand, auch Freundschaften, Wünsche, Geburtstag
   (29. Februar in anderen Jahren am 28.), der Brief des Tages an einen Nachbarn, Erinnerungen,
   der Tag der letzten Wortfrage und welche Geburtstage man kennt (aus 1.0 die von Freunden)
@@ -591,6 +612,34 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   Fische und Insekten), steht deshalb `ItemFactory.wieGezeichnet()` als rechte Drehung in der
   Transformation: Dann liegt ein Modell so in der Welt, wie die Paketwerkzeuge es zeichnen.
   `AnzeigeImClient` (Tests) rechnet wie der Client und prüft das.
+- **Fische und Insekten in 3D**: `tools/pack/kreaturen.py` baut aus einem Steckbrief je Art (Körper,
+  Farben, Flügel oder Flossen) ein Modell aus Quadern, dazu Fassungen für die Bewegung (Flügel oben und
+  unten, Flossen, Schwanzschlag, teils mit animierter Textur), ein Modell für die Hand und
+  `kreatur-modelle.json` (Ansicht, Bewegung, Größe, Vorderseite, Länge, Fassungen). `Kreaturmodell`
+  liest die Datei, `Kreaturlage` dreht ein Tier frei im Raum oder flach an einen Stamm. Beim Start prüft
+  das Plugin, ob das Ressourcenpaket die Modelle hat (`ResourcePackService.ersteFehlende`); sonst
+  bleiben die Tiere flache Bilder, die sich zum Betrachter drehen.
+- **Insekten**: `Insektenbahn` rechnet die Bewegung rein auf einem `Gelaende` (frei, Boden, Rinde):
+  fliegen, landen, sitzen, laufen, springen, fliehen, je nach Bewegungsart. `InsektenService` setzt die
+  Tiere an Blüten, Stämme, Wasser, Boden und Licht und schiebt jede Anzeige jeden Tick weiter: die
+  Stelle per Teleport mit `setTeleportDuration`, Lage und Größe per Interpolation der Transformation.
+- **Tiere auf Bedrock**: Geyser übersetzt keine `ItemDisplay`s. `TierAnzeigen` gibt deshalb jedem Tier
+  einen liegenden Gegenstand mit seinem Bild (`dropItem`: ohne Schwerkraft, nicht aufhebbar, nicht
+  persistent, nur für Bedrock-Spieler sichtbar, eigene UUID im Stapel gegen Verschmelzen), der
+  mitwandert. Gegenstände schickt der Server nur einmal pro Sekunde an die Clients; nach jedem Teleport
+  schaltet `setSilent` deshalb einmal um, damit die neue Stelle sofort ankommt.
+- **Angeln**: Beim Auswerfen setzt `AngelService` die Wartezeit des Hakens auf eine Million Ticks, so
+  beißt in Minecraft selbst nie etwas an. Den Rest steuert eine Runde pro Haken: warten, solange der
+  Schwimmer im Wasser treibt; anschwimmen (`Fischweg`, eine quadratische Bézier-Kurve mit Innehalten);
+  beißen (der Schwimmer bekommt per `setVelocity` einen Stoß nach unten); drillen (`Drill`, reine
+  Rechnung). Wer beim Biss oder im Drill einholt, dessen `PlayerFishEvent` (`REEL_IN`) wird
+  abgebrochen: Der Haken bleibt draußen und folgt dem Fisch über seine Geschwindigkeit. Gelandet wird
+  von Hand (Gegenstand, Erfahrung, Statistik `FISH_CAUGHT`, Haltbarkeit der Angel), dann zeigt die
+  `Fangschau` Sprung und Maßband (ein `TextDisplay`). Liefert Minecraft doch einmal selbst einen Fang
+  (`CAUGHT_FISH`), wird er wie früher durch einen Pfotenhain-Fisch ersetzt.
+- **Fische im Wasser**: `WasserFische` hält um jede Person ein paar Fische auf offenem Wasser (kein
+  fallendes, Wasser ringsum), höchstens 48 auf dem Server, und prüft jeden Weg Punkt für Punkt im
+  Wasser. Über `nahe` und `abgeben` holt sich der Angel-Dienst einen von ihnen an den Köder.
 - **Möbel auf Java**: pro Möbel ein nicht persistentes `ItemDisplay` mit dem Modell am Ankerblock und
   pro Zelle eine `Interaction` zum Anklicken (PDC `pfotenhain:moebel`: `<Besitzer>/<Nummer>`, bei den
   Klickflächen mit `/<Zelle>` dahinter). In
