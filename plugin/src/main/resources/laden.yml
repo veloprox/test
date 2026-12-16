@@ -44,13 +44,15 @@ laeden:
       - {material: TERRACOTTA, menge: 16, preis: 300}
       - {material: BAMBOO, menge: 16, preis: 200}
 
+  # Die Möbel aus dem Set „garten“ gibt es nur hier (moebel.yml, seit 1.1).
   juniper:
     titel: "Junipers Gärtnerei"
     immer:
       - {material: OAK_SAPLING, preis: 200}
       - {material: BIRCH_SAPLING, preis: 200}
       - {material: BONE_MEAL, menge: 8, preis: 250}
-    taeglich: 6
+      - {item: blumenbeet, preis: 1400}
+    taeglich: 8
     auswahl:
       - {material: CHERRY_SAPLING, preis: 320}
       - {material: SPRUCE_SAPLING, preis: 200}
@@ -81,6 +83,18 @@ laeden:
       - {item: pflaume, preis: 450}
       - {item: aprikose, preis: 450}
       - {item: quitte, preis: 450}
+      # Gartenmöbel (seit 1.1)
+      - {item: blumenkasten, preis: 1200}
+      - {item: buchskugel, preis: 1600}
+      - {item: rosenbogen, preis: 4800}
+      - {item: gartenbank, preis: 3200}
+      - {item: bistrotisch, preis: 2200}
+      - {item: bistrostuhl, preis: 1400}
+      - {item: vogeltraenke, preis: 2400}
+      - {item: gartenlaterne, preis: 2600}
+      - {item: hochbeet, preis: 2800}
+      - {item: zinkkanne, preis: 600}
+      - {item: gartenzwerg, preis: 900}
 
   # Lindengasse: Wilmas Imkerei. Die Möbel aus dem Set „imkerei“ gibt es nur hier (moebel.yml).
   wilma:

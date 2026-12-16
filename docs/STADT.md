@@ -59,7 +59,7 @@ Dorfplatz mit dem großen Baum, das eigene Haus (rot), die eingezäunten Grundst
      Ausgraben kannst du sie mit der Schaufel (Rechts- oder Linksklick).
 5. **Verkaufen und einkaufen.** Kiko kauft dir Fische, Insekten, Fossilien, Obst und mehr ab. Bei ihm
    gibt es Werkzeug, Laternen, Baustoffe und Kleinkram, bei Momo nebenan Möbel, bei Juniper
-   Setzlinge, Blumen und Samen. Netz, Angel und Schaufel sind immer im Angebot, der Rest wechselt
+   Setzlinge, Blumen, Samen und Möbel für den Garten. Netz, Angel und Schaufel sind immer im Angebot, der Rest wechselt
    jeden Tag.
 6. **Das Museum füllen.** Dr. Tamsin bestimmt deine Fossilien und nimmt Spenden an. Jede Art wird
    einmal ausgestellt, mit dem Namen der Person, die sie gespendet hat. Das Museum gehört allen auf
@@ -662,14 +662,15 @@ als acht Stück liegen nie herum (`stadtprojekte.treibgut-hoechstens`; 0 schalte
 
 ## Möbel (Version 0.7)
 
-![Die 70 Möbel in 13 Sets](bilder/moebel.png)
+![Die 82 Möbel in 14 Sets](bilder/moebel.png)
 
-*Alle 70 Möbel in ihren 13 Sets, so wie das Ressourcenpaket sie zeigt (Vorschau aus dem Paketbau).
+*Alle 82 Möbel in ihren 14 Sets, so wie das Ressourcenpaket sie zeigt (Vorschau aus dem Paketbau).
 Die Sets Imkerei und Fernweh kamen mit Version 0.9 dazu und gibt es nur in der Lindengasse, das Set
-Wolkeninsel nur bei Greta. Hobbyzimmer und Flohmarkt kamen mit Version 1.0 zu Momo.*
+Wolkeninsel nur bei Greta. Hobbyzimmer und Flohmarkt kamen mit Version 1.0 zu Momo, das Garten-Set
+mit Version 1.1 in Junipers Gärtnerei.*
 
-Eingerichtet wird mit eigenen Möbeln: 70 Stücke in 13 Sets, vom Kirschholzstuhl bis zum
-Kaugummiautomaten, jedes mit eigenem 3D-Modell. Sie stehen auf dem Blockraster, drinnen im Haus und draußen
+Eingerichtet wird mit eigenen Möbeln: 82 Stücke in 14 Sets, vom Kirschholzstuhl bis zum
+Gartenzwerg, jedes mit eigenem 3D-Modell. Sie stehen auf dem Blockraster, drinnen im Haus und draußen
 in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 
 ### Aufstellen, drehen, einpacken
@@ -717,7 +718,7 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 
 - **Momos Möbelecke:** Momo hat in Kikos Laden in der Lindengasse jeden Tag acht Möbel aus zehn Sets im Angebot; die Auswahl
   wechselt um Mitternacht. Die Sets Imkerei und Fernweh gibt es nur in der Lindengasse, das Set
-  Wolkeninsel nur bei Greta. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein
+  Wolkeninsel nur bei Greta, das Garten-Set nur in Junipers Gärtnerei. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein
   Viertel des Preises wieder an.
 - **Der Katalog:** Jedes Möbel, das du kaufst, aufstellst oder einpackst, kommt in deinen
   Möbelkatalog. Möbel aus anderen Städten auch: Ein Rechtsklick auf ein Stück, das du noch nicht
@@ -1278,7 +1279,7 @@ der Grund steht beim Start im Log. Blöcke, die Minecraft nicht kennt, prüft da
 
 ### Möbel (`moebel.yml`)
 
-Unter `sets` stehen die 13 Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
+Unter `sets` stehen die 14 Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
 Möbel mit `nr` (Reihenfolge im Katalog), `name` (bis 20 Zeichen), `genus` (`m`, `f`, `n`), `set`,
 `preis` in Eicheln, einem `text` (bis 60 Zeichen) und optional `aktion` (`uhr`, `globus`, `buch`,
 `bienen`, `walzer`, `trommeln`, `mikroskop`). Ein Set mit `laden: <id>` gibt es nicht bei Momo, sondern nur in diesem Laden aus
@@ -1423,9 +1424,10 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - Stadtmappe, Baukatalog, Spendenkasse und Charta sind Truhen-Menüs. Die Vorschau beim Abstecken
   besteht aus farbigen Funken; ob Geyser sie auf Bedrock genauso zeigt, ist noch nicht ausprobiert.
 - **Möbel:** Bedrock kann die Modelle der Java-Seite (Item-Anzeigen) nicht darstellen. Deshalb schickt
-  das Plugin Bedrock-Spielern an jeder Möbelstelle einen eigenen Notenblock-Zustand, und Geyser zeigt
-  dafür einen eigenen Bedrock-Block mit demselben Modell, derselben Textur und demselben Licht. Die
-  Zuordnung `pfotenhain_moebel.json` kopiert das Plugin wie die Gegenstände nach `custom_mappings/`,
+  das Plugin Bedrock-Spielern an jeder Möbelstelle einen seltenen Zustand eines Notenblocks oder
+  kalibrierten Sculk-Sensors, den es in der Welt so nicht gibt. Geyser zeigt dafür einen eigenen
+  Bedrock-Block mit demselben Modell, derselben Textur und demselben Licht. Die Zuordnung
+  `pfotenhain_moebel.json` kopiert das Plugin wie die Gegenstände nach `custom_mappings/`,
   die Modelle liegen im Bedrock-Paket. Angeklickt wird über dieselben unsichtbaren Klickflächen wie
   auf Java. Dafür muss das Plugin Bedrock-Spieler erkennen, also braucht es **Floodgate**. Ohne
   Floodgate sehen Bedrock-Spieler die Möbel nicht, stoßen aber an die Barrieren. Die Vorschau beim

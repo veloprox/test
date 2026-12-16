@@ -52,10 +52,10 @@ class MoebelKatalogTest {
 
     @Test
     void derKatalogIstVollstaendig() {
-        assertEquals(70, katalog.groesse());
+        assertEquals(82, katalog.groesse());
         List<Integer> nummern = katalog.alle().stream().map(Moebel::nr).toList();
         for (int i = 0; i < nummern.size(); i++) assertEquals(i + 1, nummern.get(i), "Nummern ohne Lücke, sortiert");
-        assertEquals(13, katalog.sets().size());
+        assertEquals(14, katalog.sets().size());
         for (String set : katalog.sets().keySet()) {
             assertTrue(katalog.set(set).size() >= 3, set + ": ein Set hat mindestens drei Teile");
             assertFalse(katalog.sets().get(set).text().isBlank(), set);
@@ -106,15 +106,31 @@ class MoebelKatalogTest {
         assertEquals(List.of(), katalog.alsLieblingsmoebel("teekanne", null), "Kleines darf auch auf dem Boden stehen");
     }
 
+    /** Jedes Möbel ist auch ein Gegenstand: Seine ID darf es in items.yml noch nicht geben (z. B. „giesskanne“). */
+    @Test
+    void moebelIdsSindNochKeineGegenstaende() {
+        List<String> probleme = new ArrayList<>();
+        dev.pfotenhain.item.ItemCatalog items = dev.pfotenhain.item.ItemCatalog.load(
+                YamlConfiguration.loadConfiguration(RES.resolve("items.yml").toFile()),
+                YamlConfiguration.loadConfiguration(RES.resolve("kreaturen.yml").toFile()), probleme);
+        assertEquals(List.of(), probleme);
+        for (Moebel m : katalog.alle()) {
+            items.hinzufuegen(new dev.pfotenhain.item.ItemDef(m.id(), m.name(), m.genus(),
+                    dev.pfotenhain.item.ItemDef.Gruppe.MOEBEL, m.ankauf(), 16, m.text()), probleme);
+        }
+        assertEquals(List.of(), probleme);
+    }
+
     /**
      * Die Imkerei gibt es nur bei Wilma, Fernweh nur in Zaras Schatztruhen, die Wolkeninsel nur als Dank
-     * von Greta, alles andere in Momos Möbelecke.
+     * von Greta, den Garten nur bei Juniper, alles andere in Momos Möbelecke.
      */
     @Test
     void setsAusAnderenLaeden() {
         assertEquals("wilma", katalog.sets().get("imkerei").laden());
         assertEquals("schatz", katalog.sets().get("fernweh").laden());
         assertEquals("insel", katalog.sets().get("wolkeninsel").laden());
+        assertEquals("juniper", katalog.sets().get("garten").laden());
         assertEquals(List.of("haengematte", "bambussessel", "korallenlampe", "topfpalme", "wolkenteppich", "ballonmobile"),
                 katalog.set(dev.pfotenhain.insel.WolkeninselService.SET).stream().map(Moebel::id).toList());
         assertEquals(List.of("kofferstapel", "fernrohr", "weltkarte", "seekiste", "kompassteppich", "lampion"),
@@ -123,7 +139,7 @@ class MoebelKatalogTest {
         Set<String> beiMomo = new HashSet<>();
         ecke.auswahl().forEach(a -> beiMomo.add(a.item()));
         for (Moebel m : katalog.alle()) {
-            assertEquals(!Set.of("imkerei", "fernweh", "wolkeninsel").contains(m.set()), beiMomo.contains(m.id()), m.id());
+            assertEquals(!Set.of("imkerei", "fernweh", "wolkeninsel", "garten").contains(m.set()), beiMomo.contains(m.id()), m.id());
         }
     }
 
@@ -170,15 +186,30 @@ class MoebelKatalogTest {
                 assertNotEquals(licht.traeger(d, true), licht.traeger(d, false), m.id() + " Drehung " + d);
             }
         }
-        assertEquals(11, lampen);
+        assertEquals(12, lampen);
     }
 
     @Test
     void bedrockKenntJedenTraegerblockGenauEinmal() throws Exception {
         JsonObject root = JsonParser.parseString(Files.readString(RES.resolve("geyser/pfotenhain_moebel.json"))).getAsJsonObject();
-        JsonObject block = root.getAsJsonObject("blocks").getAsJsonObject("minecraft:note_block");
-        assertTrue(block.get("only_override_states").getAsBoolean(), "nur die Möbel-Zustände, keine echten Notenblöcke");
-        Set<String> gemappt = block.getAsJsonObject("state_overrides").keySet();
+        // Träger sind seltene Notenblock-Zustände und (seit 1.1) Zustände des kalibrierten Sculk-Sensors,
+        // die es im Spiel nie gibt: Stärke über 0, obwohl er ruht oder abklingt
+        Set<String> gemappt = new HashSet<>();
+        Set<String> namen = new HashSet<>();
+        for (String name : root.getAsJsonObject("blocks").keySet()) {
+            JsonObject block = root.getAsJsonObject("blocks").getAsJsonObject(name);
+            assertTrue(Set.of(NOTENBLOCK, SENSOR).contains(name), name);
+            assertTrue(block.get("only_override_states").getAsBoolean(), "nur die Möbel-Zustände, keine echten Blöcke");
+            assertTrue(namen.add(block.get("name").getAsString()), "jeder Träger wird ein eigener Bedrock-Block");
+            for (String zustand : block.getAsJsonObject("state_overrides").keySet()) {
+                if (name.equals(SENSOR)) {
+                    assertTrue(zustand.matches("facing=(north|east|south|west),power=([1-9]|1[0-5]),"
+                            + "sculk_sensor_phase=(inactive|cooldown),waterlogged=(true|false)"), zustand);
+                }
+                gemappt.add(name + "[" + zustand + "]");
+            }
+        }
+        assertTrue(root.getAsJsonObject("blocks").has(NOTENBLOCK), "die Möbel von 1.0 behalten ihre Notenblöcke");
         // Jeder Zustand gehört genau einer Zelle in einer Drehung (an oder aus)
         Map<String, String> wem = new HashMap<>();
         for (Moebel m : katalog.alle()) {
@@ -188,18 +219,19 @@ class MoebelKatalogTest {
                     boolean schaltet = !z.traeger(d, true).equals(z.traeger(d, false));
                     for (boolean an : new boolean[]{true, false}) {
                         String t = z.traeger(d, an);
-                        assertTrue(t.startsWith("minecraft:note_block[") && t.endsWith("]"), t);
-                        String zustand = t.substring("minecraft:note_block[".length(), t.length() - 1);
-                        assertTrue(gemappt.contains(zustand), m.id() + " " + z.pos() + ": " + zustand + " fehlt in Geyser");
+                        assertTrue(gemappt.contains(t), m.id() + " " + z.pos() + ": " + t + " fehlt in Geyser");
                         String wer = m.id() + " " + z.pos() + " " + d + (schaltet && !an ? " aus" : "");
-                        String vorher = wem.putIfAbsent(zustand, wer);
-                        assertTrue(vorher == null || vorher.equals(wer), zustand + ": " + vorher + " und " + wer);
+                        String vorher = wem.putIfAbsent(t, wer);
+                        assertTrue(vorher == null || vorher.equals(wer), t + ": " + vorher + " und " + wer);
                     }
                 }
             }
         }
         assertEquals(gemappt, wem.keySet(), "Geyser kennt keine Zustände, die kein Möbel benutzt");
     }
+
+    private static final String NOTENBLOCK = "minecraft:note_block";
+    private static final String SENSOR = "minecraft:calibrated_sculk_sensor";
 
     @Test
     void momosMoebeleckeBietetAllesAn() {
@@ -209,7 +241,7 @@ class MoebelKatalogTest {
         // alles außer den Sets, die es nur anderswo gibt (Imkerei bei Wilma, Fernweh in Zaras Truhen,
         // Wolkeninsel als Dank von Greta)
         assertEquals(katalog.groesse() - katalog.set("imkerei").size() - katalog.set("fernweh").size()
-                - katalog.set("wolkeninsel").size(), l.auswahl().size());
+                - katalog.set("wolkeninsel").size() - katalog.set("garten").size(), l.auswahl().size());
         for (Laden.Angebot a : l.auswahl()) {
             Moebel m = katalog.moebel(a.item()).orElseThrow();
             assertEquals(m.preis(), a.preis());

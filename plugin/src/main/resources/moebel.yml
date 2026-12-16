@@ -63,6 +63,11 @@ sets:
   flohmarkt:
     name: Flohmarkt
     text: "Fundstücke mit Geschichte: Rosenholz, Samt und Messing."
+  # seit 1.1: Möbel für draußen, nur in Junipers Gärtnerei
+  garten:
+    name: Garten
+    text: "Beete, Bänke und Rosen für draußen, aus Junipers Gärtnerei."
+    laden: juniper
 
 moebel:
   # ---- Kirschgarten ----------------------------------------------------------------------------
@@ -587,6 +592,91 @@ moebel:
     set: flohmarkt
     preis: 2200
     text: "Eine Eichel rein, eine bunte Kugel raus."
+  # ---- Garten (seit 1.1, bei Juniper) ----------------------------------------------------------
+  blumenbeet:
+    nr: 71
+    name: Blumenbeet
+    genus: n
+    set: garten
+    preis: 1400
+    text: "Tulpen, Lavendel und Gänseblümchen in einem Lärchenrahmen."
+  blumenkasten:
+    nr: 72
+    name: Blumenkasten
+    genus: m
+    set: garten
+    preis: 1200
+    text: "Rote Geranien fürs Fenster. Der Efeu wächst von selbst."
+  buchskugel:
+    nr: 73
+    name: Buchskugel
+    genus: f
+    set: garten
+    preis: 1600
+    text: "Rund geschnitten, in einem Kübel aus Zink."
+  rosenbogen:
+    nr: 74
+    name: Rosenbogen
+    genus: m
+    set: garten
+    preis: 4800
+    text: "Ein Bogen voller Rosen. Wer hindurchgeht, riecht den Sommer."
+  gartenbank:
+    nr: 75
+    name: Gartenbank
+    genus: f
+    set: garten
+    preis: 3200
+    text: "Weiß lackiert, mit Gusseisen. Platz für zwei und eine Katze."
+  bistrotisch:
+    nr: 76
+    name: Bistrotisch
+    genus: m
+    set: garten
+    preis: 2200
+    text: "Salbeigrün mit Mosaikplatte. Für Limonade an warmen Tagen."
+  bistrostuhl:
+    nr: 77
+    name: Bistrostuhl
+    genus: m
+    set: garten
+    preis: 1400
+    text: "Leicht und salbeigrün. Passt zum Bistrotisch."
+  vogeltraenke:
+    nr: 78
+    name: Vogeltränke
+    genus: f
+    set: garten
+    preis: 2400
+    text: "Eine Schale Wasser auf einer Säule. Eine Meise ist schon da."
+  gartenlaterne:
+    nr: 79
+    name: Gartenlaterne
+    genus: f
+    set: garten
+    preis: 2600
+    text: "Eine Laterne auf schlankem Mast, für Wege und Beete."
+  hochbeet:
+    nr: 80
+    name: Hochbeet
+    genus: n
+    set: garten
+    preis: 2800
+    text: "Salat und Möhren auf Hüfthöhe. Der Rücken dankt es dir."
+  zinkkanne:
+    nr: 81
+    name: Zinkgießkanne
+    genus: f
+    set: garten
+    preis: 600
+    text: "Zinkblech mit Brause, für alles, was Durst hat."
+  gartenzwerg:
+    nr: 82
+    name: Gartenzwerg
+    genus: m
+    set: garten
+    preis: 900
+    text: "Bewacht das Beet und verrät nie, was nachts los ist."
 
 # Bücher in Regal und Stapel (aktion: buch): Rechtsklick zieht eins davon heraus.
 buecher:

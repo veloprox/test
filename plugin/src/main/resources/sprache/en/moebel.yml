@@ -53,6 +53,9 @@ sets:
   flohmarkt:
     name: "Flea Market"
     text: "Finds with a story: rosewood, velvet and brass."
+  garten:
+    name: "Garden"
+    text: "Flower beds, benches and roses for outdoors, from Juniper."
 
 moebel:
   kirsch_stuhl:
@@ -265,6 +268,42 @@ moebel:
   kaugummiautomat:
     name: "Gumball machine"
     text: "One acorn in, one colorful ball out."
+  blumenbeet:
+    name: "Flower bed"
+    text: "Tulips, lavender and daisies in a larch frame."
+  blumenkasten:
+    name: "Window box"
+    text: "Red geraniums for the window. The ivy grows all by itself."
+  buchskugel:
+    name: "Boxwood ball"
+    text: "Trimmed nice and round, in a zinc tub."
+  rosenbogen:
+    name: "Rose arch"
+    text: "An arch full of roses. Walk through it and smell summer."
+  gartenbank:
+    name: "Garden bench"
+    text: "White paint and cast iron. Room for two and a cat."
+  bistrotisch:
+    name: "Bistro table"
+    text: "Sage green with a mosaic top. For lemonade on warm days."
+  bistrostuhl:
+    name: "Bistro chair"
+    text: "Light and sage green. Goes with the bistro table."
+  vogeltraenke:
+    name: "Birdbath"
+    text: "A bowl of water on a column. A blue tit already found it."
+  gartenlaterne:
+    name: "Garden lantern"
+    text: "A lantern on a slender post, for paths and flower beds."
+  hochbeet:
+    name: "Raised bed"
+    text: "Lettuce and carrots at hip height. Your back will thank you."
+  zinkkanne:
+    name: "Zinc watering can"
+    text: "Zinc with a rose spout, for everything that's thirsty."
+  gartenzwerg:
+    name: "Garden gnome"
+    text: "Guards the flower bed and never tells what happens at night."
 
 buecher:
   - "The Seagull Who Didn't Want to Fly"

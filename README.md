@@ -417,7 +417,7 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Landung vor der Tür), die ersten Schritte, die Natur neuer Städte (Haine, Wiesen, Pfade, Findlinge,
   Abstand zum Gleis), der Dampfzug (Fahrplan, Modelle im Paket, Schienen und Bahnsteig) und der
   Abgleich der Dateien bei Updates (436 Tests). Wie die 15 Bauwerke, die
-  70 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
+  82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein.

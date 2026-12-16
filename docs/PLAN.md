@@ -519,9 +519,9 @@ resourcepack/src/
 > **Entschieden in Version 0.7:** Java bekommt ein `ItemDisplay` mit dem 3D-Modell, je Block eine
 > `Interaction` zum Klicken, Barrieren für feste Teile und Lichtblöcke für Lampen. Bedrock bekommt
 > denselben Inhalt als eigene Blöcke (Fallback 1): Das Plugin schickt Bedrock-Spielern pro Möbelblock
-> einen seltenen Notenblock-Zustand, und Geyser zeigt dafür einen eigenen Block mit der Geometrie
-> dieses Blocks in dieser Drehung (`only_override_states`, damit echte Notenblöcke bleiben, wie sie
-> sind). Die Welt selbst enthält nur Barrieren und Licht; beide Ansichten entstehen aus der
+> einen seltenen Notenblock-Zustand (seit 1.1 auch Zustände kalibrierter Sculk-Sensoren, die es in
+> der Welt nicht gibt), und Geyser zeigt dafür einen eigenen Block mit der Geometrie dieses Blocks in
+> dieser Drehung (`only_override_states`, damit echte Notenblöcke bleiben, wie sie sind). Die Welt selbst enthält nur Barrieren und Licht; beide Ansichten entstehen aus der
 > gespeicherten Einrichtung der Stadt. Beide Pakete baut `tools/pack/moebel.py` aus derselben
 > Beschreibung.
 

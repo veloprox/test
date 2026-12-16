@@ -16742,6 +16742,3270 @@
           },
           "light_dampening": 0,
           "display_name": "Kaugummiautomat"
+        },
+        "instrument=xylophone,note=12,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.blumenbeet.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_blumenbeet",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Blumenbeet"
+        },
+        "instrument=xylophone,note=13,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.blumenbeet.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_blumenbeet",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Blumenbeet"
+        },
+        "instrument=xylophone,note=14,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.blumenbeet.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_blumenbeet",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Blumenbeet"
+        },
+        "instrument=xylophone,note=15,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.blumenbeet.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_blumenbeet",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Blumenbeet"
+        },
+        "instrument=bell,note=0,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.blumenkasten.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_blumenkasten",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Blumenkasten"
+        },
+        "instrument=bell,note=1,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.blumenkasten.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_blumenkasten",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Blumenkasten"
+        },
+        "instrument=bell,note=2,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.blumenkasten.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_blumenkasten",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Blumenkasten"
+        },
+        "instrument=bell,note=3,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.blumenkasten.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_blumenkasten",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Blumenkasten"
+        },
+        "instrument=bell,note=4,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.buchskugel.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_buchskugel",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Buchskugel"
+        },
+        "instrument=bell,note=5,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.buchskugel.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_buchskugel",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Buchskugel"
+        },
+        "instrument=bell,note=6,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.buchskugel.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_buchskugel",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Buchskugel"
+        },
+        "instrument=bell,note=7,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.buchskugel.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_buchskugel",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Buchskugel"
+        },
+        "instrument=bell,note=8,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=9,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=10,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=11,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=12,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=13,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=14,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=15,powered=true": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=0,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z2.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=1,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z2.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=2,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z2.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=3,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z2.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=4,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z3.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=5,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z3.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=6,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z3.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=7,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z3.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=8,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z4.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=9,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z4.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=10,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z4.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=11,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z4.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=12,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z5.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=13,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z5.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=14,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z5.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        },
+        "instrument=bell,note=15,powered=false": {
+          "geometry": "geometry.pfotenhain.moebel.rosenbogen.z5.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_rosenbogen",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Rosenbogen"
+        }
+      }
+    },
+    "minecraft:calibrated_sculk_sensor": {
+      "name": "pfotenhain_moebel_sensor",
+      "included_in_creative_inventory": false,
+      "only_override_states": true,
+      "geometry": "geometry.pfotenhain.moebel.gartenbank.z0.d0",
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_moebel_gartenbank",
+          "render_method": "opaque"
+        }
+      },
+      "selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          0,
+          0,
+          0
+        ]
+      },
+      "collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "light_dampening": 0,
+      "display_name": "Gartenbank",
+      "state_overrides": {
+        "facing=north,power=1,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=2,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=3,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=4,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=5,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=6,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=7,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=8,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=9,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z2.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=10,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z2.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=11,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z2.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=12,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z2.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=13,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z3.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=14,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z3.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=north,power=15,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z3.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=east,power=1,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenbank.z3.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenbank",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenbank"
+        },
+        "facing=east,power=2,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.bistrotisch.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bistrotisch",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bistrotisch"
+        },
+        "facing=east,power=3,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.bistrotisch.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bistrotisch",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bistrotisch"
+        },
+        "facing=east,power=4,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.bistrotisch.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bistrotisch",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bistrotisch"
+        },
+        "facing=east,power=5,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.bistrotisch.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bistrotisch",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bistrotisch"
+        },
+        "facing=east,power=6,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.bistrostuhl.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bistrostuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bistrostuhl"
+        },
+        "facing=east,power=7,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.bistrostuhl.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bistrostuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bistrostuhl"
+        },
+        "facing=east,power=8,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.bistrostuhl.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bistrostuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bistrostuhl"
+        },
+        "facing=east,power=9,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.bistrostuhl.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_bistrostuhl",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Bistrostuhl"
+        },
+        "facing=east,power=10,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.vogeltraenke.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_vogeltraenke",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Vogeltränke"
+        },
+        "facing=east,power=11,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.vogeltraenke.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_vogeltraenke",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Vogeltränke"
+        },
+        "facing=east,power=12,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.vogeltraenke.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_vogeltraenke",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Vogeltränke"
+        },
+        "facing=east,power=13,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.vogeltraenke.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_vogeltraenke",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Vogeltränke"
+        },
+        "facing=east,power=14,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne"
+        },
+        "facing=east,power=15,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne"
+        },
+        "facing=south,power=1,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne"
+        },
+        "facing=south,power=2,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne"
+        },
+        "facing=south,power=3,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne",
+          "light_emission": 14
+        },
+        "facing=south,power=4,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne"
+        },
+        "facing=south,power=5,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne",
+          "light_emission": 14
+        },
+        "facing=south,power=6,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne"
+        },
+        "facing=south,power=7,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne",
+          "light_emission": 14
+        },
+        "facing=south,power=8,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne"
+        },
+        "facing=south,power=9,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne",
+          "light_emission": 14
+        },
+        "facing=south,power=10,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenlaterne.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenlaterne_aus",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenlaterne"
+        },
+        "facing=south,power=11,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.hochbeet.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hochbeet",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hochbeet"
+        },
+        "facing=south,power=12,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.hochbeet.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hochbeet",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hochbeet"
+        },
+        "facing=south,power=13,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.hochbeet.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hochbeet",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hochbeet"
+        },
+        "facing=south,power=14,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.hochbeet.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hochbeet",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hochbeet"
+        },
+        "facing=south,power=15,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.hochbeet.z1.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hochbeet",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hochbeet"
+        },
+        "facing=west,power=1,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.hochbeet.z1.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hochbeet",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hochbeet"
+        },
+        "facing=west,power=2,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.hochbeet.z1.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hochbeet",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hochbeet"
+        },
+        "facing=west,power=3,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.hochbeet.z1.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_hochbeet",
+              "render_method": "alpha_test"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Hochbeet"
+        },
+        "facing=west,power=4,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.zinkkanne.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_zinkkanne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Zinkgießkanne"
+        },
+        "facing=west,power=5,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.zinkkanne.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_zinkkanne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Zinkgießkanne"
+        },
+        "facing=west,power=6,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.zinkkanne.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_zinkkanne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Zinkgießkanne"
+        },
+        "facing=west,power=7,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.zinkkanne.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_zinkkanne",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Zinkgießkanne"
+        },
+        "facing=west,power=8,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenzwerg.z0.d0",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenzwerg",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenzwerg"
+        },
+        "facing=west,power=9,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenzwerg.z0.d1",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenzwerg",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenzwerg"
+        },
+        "facing=west,power=10,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenzwerg.z0.d2",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenzwerg",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenzwerg"
+        },
+        "facing=west,power=11,sculk_sensor_phase=inactive,waterlogged=false": {
+          "geometry": "geometry.pfotenhain.moebel.gartenzwerg.z0.d3",
+          "material_instances": {
+            "*": {
+              "texture": "pfotenhain_moebel_gartenzwerg",
+              "render_method": "opaque"
+            }
+          },
+          "selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0,
+              0,
+              0
+            ]
+          },
+          "light_dampening": 0,
+          "display_name": "Gartenzwerg"
         }
       }
     }

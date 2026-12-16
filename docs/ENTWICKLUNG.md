@@ -35,7 +35,7 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Stadt-Charta, Miras Stadtbericht und Treibgut
     moebel/             eigene Möbel: Katalog (moebel.yml + moebel-modelle.json), Raster und Drehung,
                         Aufstellregeln, Einrichtung pro Stadt, Belegung der Blöcke, Vorschau,
-                        Darstellung (Java: Item-Display, Bedrock: Notenblock-Träger), Möbelkatalog
+                        Darstellung (Java: Item-Display, Bedrock: Träger-Blöcke), Möbelkatalog
                         zum Nachbestellen und Momos Möbelecke
     gasse/              die Lindengasse: Welt-Generator, Layout, Baupläne der Häuser (lindengasse.yml),
                         Bauen nur bei geändertem Plan, Aushänge auf Schildern, wer wann da ist
@@ -223,13 +223,14 @@ der Golden-Test fehl.
   Treibgut liegt nur auf trockenem Strand und direkt am Fluss, ist am selben Tag für alle gleich, hält
   Abstand und häuft sich nie über die Grenze. Wegweiser-Zeilen passen auf ein Schild, und die
   Blickrichtung beim Abstecken dreht die Vorderseite zur Gründer:in.
-- **Möbelkatalog**: 70 Möbel mit lückenlosen Nummern in 13 Sets, Namen, Texte und Preise in den
+- **Möbelkatalog**: 82 Möbel mit lückenlosen Nummern in 14 Sets, Namen, Texte und Preise in den
   Grenzen der Menüs, Ankauf ein Viertel, Sitze nur auf Bodenmöbeln, jede Art kommt vor. Uhren, Globus,
   Bücher, Grammophon, Schlagzeug und Mikroskop gehören zu den richtigen Möbeln, Buchtitel sind kurz
-  und einmalig, die Funde unter dem Mikroskop kurz und als Satzende geschrieben. Jede der elf Lampen
+  und einmalig, die Funde unter dem Mikroskop kurz und als Satzende geschrieben. Jede der zwölf Lampen
   hat ein Aus-Modell und eine Lichtzelle ohne Barriere, die beim Schalten wechselt. Jeder
-  Notenblock-Träger steht genau einmal in der Geyser-Zuordnung, und dort steht nichts zu viel. Momos
-  Möbelecke zeigt acht Möbel am Tag, für alle gleich. Kaputte Einträge in `moebel.yml` und
+  Träger-Zustand steht genau einmal in der Geyser-Zuordnung, und dort steht nichts zu viel; beim
+  Sculk-Sensor nur Zustände, die es in der Welt nicht gibt. Keine Möbel-ID ist schon ein Gegenstand.
+  Momos Möbelecke zeigt acht Möbel am Tag, für alle gleich, und nichts aus den Sets anderer Läden. Kaputte Einträge in `moebel.yml` und
   `moebel-modelle.json` werden mit Grund gemeldet. Die Lieblingsmöbel der Nachbarn passen in die
   Ecke des Häuschens (ein Block Grundfläche, höchstens zwei hoch, Kleines auf einem Sockel mit
   Ablage), und was nicht passt, wird erkannt.
@@ -511,13 +512,15 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   Möbel dort steht (getrennt nach Teppich- und Raum-Ebene), damit Klicks, Schutz und Aufstellregeln
   nichts in der Welt suchen müssen.
 - **Möbel auf Bedrock**: Geyser übersetzt keine `ItemDisplay`s. Bedrock-Spieler (über Floodgate
-  erkannt) bekommen deshalb pro Möbelzelle per `sendMultiBlockChange` einen Notenblock-Zustand mit
-  Instrument, Note und `powered`, den es in der Welt so kaum gibt. Die Geyser-Zuordnung
-  `pfotenhain_moebel.json` (`only_override_states: true`) macht daraus eigene Bedrock-Blöcke mit der
-  Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 476 Zustände für 70 Möbel
-  in vier Drehungen, Lampenzellen doppelt (an und aus). Platz ist für 512 (16 Instrumente, 16 Noten,
-  `powered` an oder aus); neue Instrumente kommen nur hinten an die Liste in `moebel.py`, damit die
-  Zustände der alten Möbel gleich bleiben. Die Blöcke werden geschickt, wenn ein Chunk beim
+  erkannt) bekommen deshalb pro Möbelzelle per `sendMultiBlockChange` den Zustand eines Träger-Blocks,
+  den es in der Welt so kaum oder gar nicht gibt: zuerst Notenblöcke (Instrument, Note, `powered`,
+  512 Zustände), danach kalibrierte Sculk-Sensoren mit Signalstärke 1 bis 15 im Zustand `inactive`
+  oder `cooldown` (240 Zustände; in der Welt hat ein Sensor dann immer Stärke 0). Die
+  Geyser-Zuordnung `pfotenhain_moebel.json` (`only_override_states: true`) macht daraus eigene
+  Bedrock-Blöcke mit der Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 568
+  von 752 Zuständen für 82 Möbel in vier Drehungen, Lampenzellen doppelt (an und aus). Neue Zustände
+  kommen nur hinten an den Vorrat in `moebel.py` (`traeger_vorrat`), damit die Zustände der alten
+  Möbel gleich bleiben. Die Blöcke werden geschickt, wenn ein Chunk beim
   Spieler ankommt, nach jeder Änderung und alle zehn Sekunden in der Nähe, falls der Server einen
   Block neu geschickt hat. Die `Interaction`s übersetzt Geyser, darüber klicken Bedrock-Spieler.
 - **Lindengasse**: Der `LindengasseGenerator` erzeugt Gelände, Bach, Gasse, Platz, Linden,

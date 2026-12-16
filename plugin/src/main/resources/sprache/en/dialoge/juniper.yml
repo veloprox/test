@@ -1,6 +1,7 @@
 # Juniper, turtle frog and gardener. Speaks very slowly (tempo: 0.5 in npcs.yml),
 # thinks in seeds and seasons. Likes to dig into the cool soil in summer.
-# Sells saplings, flowers and seeds (laden.yml, shop "juniper"), different ones every day.
+# Sells saplings, flowers and seeds (laden.yml, shop "juniper"), different ones every day, and since
+# 1.1 the garden furniture (set "garten" in moebel.yml).
 
 juniper.kennenlernen:
   sprecher: juniper
@@ -136,7 +137,7 @@ juniper.laden:
   sprecher: juniper
   seiten:
     - "Ah … you'd like … to plant something. … That makes me happy. {blume}"
-    - "Look around. … Take your time. … The plants … aren't in a hurry either."
+    - "Look around. … Take your time. … For outdoors … I have flower beds … and benches too. … The plants … aren't in a hurry."
   aktion: laden:kaufen juniper
 
 juniper.tipp.1:

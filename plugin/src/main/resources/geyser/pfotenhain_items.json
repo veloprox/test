@@ -2019,6 +2019,34 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:moebel/bistrostuhl",
+        "bedrock_identifier": "pfotenhain:moebel_bistrostuhl",
+        "display_name": "Bistrostuhl",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_bistrostuhl",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/bistrotisch",
+        "bedrock_identifier": "pfotenhain:moebel_bistrotisch",
+        "display_name": "Bistrotisch",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_bistrotisch",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:moebel/bluetenvase",
         "bedrock_identifier": "pfotenhain:moebel_bluetenvase",
         "display_name": "Blütenvase",
@@ -2047,11 +2075,53 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:moebel/blumenbeet",
+        "bedrock_identifier": "pfotenhain:moebel_blumenbeet",
+        "display_name": "Blumenbeet",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_blumenbeet",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/blumenkasten",
+        "bedrock_identifier": "pfotenhain:moebel_blumenkasten",
+        "display_name": "Blumenkasten",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_blumenkasten",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:moebel/brotkorb",
         "bedrock_identifier": "pfotenhain:moebel_brotkorb",
         "display_name": "Brotkorb",
         "bedrock_options": {
           "icon": "pfotenhain.moebel_brotkorb",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/buchskugel",
+        "bedrock_identifier": "pfotenhain:moebel_buchskugel",
+        "display_name": "Buchskugel",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_buchskugel",
           "allow_offhand": true,
           "display_handheld": false
         },
@@ -2159,6 +2229,48 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:moebel/gartenbank",
+        "bedrock_identifier": "pfotenhain:moebel_gartenbank",
+        "display_name": "Gartenbank",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_gartenbank",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/gartenlaterne",
+        "bedrock_identifier": "pfotenhain:moebel_gartenlaterne",
+        "display_name": "Gartenlaterne",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_gartenlaterne",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/gartenzwerg",
+        "bedrock_identifier": "pfotenhain:moebel_gartenzwerg",
+        "display_name": "Gartenzwerg",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_gartenzwerg",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:moebel/globus",
         "bedrock_identifier": "pfotenhain:moebel_globus",
         "display_name": "Globus",
@@ -2234,6 +2346,20 @@
         "display_name": "Küchenherd",
         "bedrock_options": {
           "icon": "pfotenhain.moebel_herd",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/hochbeet",
+        "bedrock_identifier": "pfotenhain:moebel_hochbeet",
+        "display_name": "Hochbeet",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_hochbeet",
           "allow_offhand": true,
           "display_handheld": false
         },
@@ -2663,6 +2789,20 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:moebel/rosenbogen",
+        "bedrock_identifier": "pfotenhain:moebel_rosenbogen",
+        "display_name": "Rosenbogen",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_rosenbogen",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:moebel/schachtisch",
         "bedrock_identifier": "pfotenhain:moebel_schachtisch",
         "display_name": "Schachtisch",
@@ -2845,6 +2985,20 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:moebel/vogeltraenke",
+        "bedrock_identifier": "pfotenhain:moebel_vogeltraenke",
+        "display_name": "Vogeltränke",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_vogeltraenke",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:moebel/wabenlampe",
         "bedrock_identifier": "pfotenhain:moebel_wabenlampe",
         "display_name": "Wabenlampe",
@@ -2920,6 +3074,20 @@
         "display_name": "Wollkorb",
         "bedrock_options": {
           "icon": "pfotenhain.moebel_wollkorb",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/zinkkanne",
+        "bedrock_identifier": "pfotenhain:moebel_zinkkanne",
+        "display_name": "Zinkgießkanne",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_zinkkanne",
           "allow_offhand": true,
           "display_handheld": false
         },
