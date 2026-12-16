@@ -184,6 +184,7 @@ final class Fangschau {
         Location l = new Location(spieler.getWorld(), ziel.getX(), ziel.getY() - halbeHoehe - 0.32, ziel.getZ());
         return spieler.getWorld().spawn(l, TextDisplay.class, e -> {
             e.setPersistent(false);
+            e.setTeleportDuration(2);   // gleitet mit, wenn man sich bewegt
             e.text(text(0, false));
             e.setBillboard(Display.Billboard.CENTER);
             e.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.55f), new Quaternionf()));

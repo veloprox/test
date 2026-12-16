@@ -314,13 +314,14 @@ public final class AngelService implements Runnable, Listener {
     private boolean schwimmen(Runde r) {
         r.wegTick++;
         Fischweg.Punkt p = r.weg.bei(r.wegTick);
-        r.gier = p.gier();
+        // er dreht sich in seine Richtung, nicht schlagartig (wichtig für einen Fisch aus dem Schwarm)
+        r.gier = drehen(r.gier, p.gier(), 20);
         World w = r.haken.getWorld();
         if (r.wegTick % 2 == 0 || r.wegTick >= r.weg.dauer()) {
             Kreaturmodell m = r.anzeige.modell();
             if (r.waechst && r.wegTick <= AUFTAUCHEN + 1) r.anzeige.naechsteGroesse(r.skala * (float) Math.min(1, 0.05 + 0.95 * r.wegTick / AUFTAUCHEN));
             // beim Innehalten wiegt er sich leicht und schaut
-            float gier = p.ruht() ? p.gier() + (float) Math.sin(r.wegTick * 0.25) * 12 : p.gier();
+            float gier = p.ruht() ? r.gier + (float) Math.sin(r.wegTick * 0.25) * 12 : r.gier;
             r.anzeige.bewegen(p.x(), p.y(), p.z(), Kreaturlage.frei(gier, 0, 0, m != null ? m.vorne() : 0),
                     p.ruht() ? "ruhe" : "schwimmt", 2);
         }
