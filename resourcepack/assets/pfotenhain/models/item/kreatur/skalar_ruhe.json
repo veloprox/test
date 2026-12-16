@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/skalar",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/skalar_ruhe",
+    "particle": "pfotenhain:item/skalar"
+  }
+}

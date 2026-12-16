@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/gottesanbeterin",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/gottesanbeterin_ruhe",
+    "particle": "pfotenhain:item/gottesanbeterin"
+  }
+}

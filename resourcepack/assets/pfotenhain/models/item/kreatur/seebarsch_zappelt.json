@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/seebarsch",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/seebarsch_zappelt",
+    "particle": "pfotenhain:item/seebarsch"
+  }
+}

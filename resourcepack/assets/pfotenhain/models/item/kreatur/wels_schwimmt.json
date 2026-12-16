@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/wels",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/wels_schwimmt",
+    "particle": "pfotenhain:item/wels"
+  }
+}

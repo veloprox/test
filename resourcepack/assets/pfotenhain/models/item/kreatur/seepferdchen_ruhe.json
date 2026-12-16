@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/seepferdchen",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/seepferdchen_ruhe",
+    "particle": "pfotenhain:item/seepferdchen"
+  }
+}

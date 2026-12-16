@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/grille",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/grille_ruhe",
+    "particle": "pfotenhain:item/grille"
+  }
+}

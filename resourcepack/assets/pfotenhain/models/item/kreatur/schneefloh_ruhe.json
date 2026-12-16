@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/schneefloh",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/schneefloh_ruhe",
+    "particle": "pfotenhain:item/schneefloh"
+  }
+}

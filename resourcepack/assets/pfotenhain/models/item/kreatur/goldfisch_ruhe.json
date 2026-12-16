@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/goldfisch",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/goldfisch_ruhe",
+    "particle": "pfotenhain:item/goldfisch"
+  }
+}

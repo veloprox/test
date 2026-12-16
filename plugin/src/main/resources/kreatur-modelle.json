@@ -1,0 +1,932 @@
+{
+  "aal": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "admiral": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.32,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "ameise": {
+    "ansicht": "oben",
+    "bewegung": "krabbeln",
+    "groesse": 0.12,
+    "vorne": 180,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "anemonenfisch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "arowana": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "atlasspinner": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.55,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "bachforelle": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 4.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "bitterling": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 14,
+    "ausdehnung": 14,
+    "hoehe": 4.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "doebel": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "doktorfisch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 6,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "falterfisch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 14,
+    "ausdehnung": 14,
+    "hoehe": 6.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "feuerfisch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 7,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "flussbarsch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "frosch": {
+    "ansicht": "vorn",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 0,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 6.5,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "frostspanner": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.26,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "glasfluegelfalter": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.3,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "gluehwuermchen": {
+    "ansicht": "oben",
+    "bewegung": "glimmen",
+    "groesse": 0.12,
+    "vorne": 180,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 2,
+    "fassungen": [
+      "glimmt"
+    ]
+  },
+  "goldfisch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "goliathkaefer": {
+    "ansicht": "oben",
+    "bewegung": "klettern",
+    "groesse": 0.3,
+    "vorne": 180,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 3,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "gottesanbeterin": {
+    "ansicht": "seite",
+    "bewegung": "lauern",
+    "groesse": 0.28,
+    "vorne": 90,
+    "laenge": 14,
+    "ausdehnung": 15,
+    "hoehe": 15,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "grashuepfer": {
+    "ansicht": "seite",
+    "bewegung": "huepfen",
+    "groesse": 0.2,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 12,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "grille": {
+    "ansicht": "seite",
+    "bewegung": "huepfen",
+    "groesse": 0.18,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 15,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "hecht": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 4.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "helikopterlibelle": {
+    "ansicht": "oben",
+    "bewegung": "schweben",
+    "groesse": 0.5,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "hering": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 4.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "herkuleskaefer": {
+    "ansicht": "oben",
+    "bewegung": "krabbeln",
+    "groesse": 0.38,
+    "vorne": 180,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 3,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "hirschkaefer": {
+    "ansicht": "oben",
+    "bewegung": "klettern",
+    "groesse": 0.26,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 14,
+    "hoehe": 2.5,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "hummel": {
+    "ansicht": "oben",
+    "bewegung": "schwirren",
+    "groesse": 0.16,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 15,
+    "hoehe": 3,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "karpfen": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "kaulquappe": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "kofferfisch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "kohlweissling": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.28,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "koi": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "kreuzspinne": {
+    "ansicht": "oben",
+    "bewegung": "klettern",
+    "groesse": 0.16,
+    "vorne": 180,
+    "laenge": 15,
+    "ausdehnung": 16,
+    "hoehe": 2.5,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "kugelfisch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 7.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "lachs": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "laternentraeger": {
+    "ansicht": "seite",
+    "bewegung": "klettern",
+    "groesse": 0.26,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 11,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "libelle": {
+    "ansicht": "oben",
+    "bewegung": "schweben",
+    "groesse": 0.36,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "maikaefer": {
+    "ansicht": "oben",
+    "bewegung": "klettern",
+    "groesse": 0.16,
+    "vorne": 180,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 2.5,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "makrele": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 4.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "mantarochen": {
+    "ansicht": "oben",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "marienkaefer": {
+    "ansicht": "oben",
+    "bewegung": "krabbeln",
+    "groesse": 0.1,
+    "vorne": 180,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 2.5,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "morphofalter": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.45,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "nachtpfauenauge": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.36,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "nashornkaefer": {
+    "ansicht": "oben",
+    "bewegung": "klettern",
+    "groesse": 0.22,
+    "vorne": 180,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 3,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "neonsalmler": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 11,
+    "ausdehnung": 11,
+    "hoehe": 4,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "orchideenmantis": {
+    "ansicht": "seite",
+    "bewegung": "lauern",
+    "groesse": 0.26,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 14,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "papageifisch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "prachtlibelle": {
+    "ansicht": "oben",
+    "bewegung": "schweben",
+    "groesse": 0.34,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "qualle": {
+    "ansicht": "vorn",
+    "bewegung": "treiben",
+    "groesse": 0.0,
+    "vorne": 0,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 7.5,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "rosenkaefer": {
+    "ansicht": "oben",
+    "bewegung": "krabbeln",
+    "groesse": 0.14,
+    "vorne": 180,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 2.5,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "rotfeder": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "schleie": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "schneefloh": {
+    "ansicht": "seite",
+    "bewegung": "huepfen",
+    "groesse": 0.1,
+    "vorne": 90,
+    "laenge": 12,
+    "ausdehnung": 12,
+    "hoehe": 8,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "scholle": {
+    "ansicht": "oben",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 0.625,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "schwalbenschwanz": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.38,
+    "vorne": 180,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "seebarsch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "seepferdchen": {
+    "ansicht": "seite",
+    "bewegung": "treiben",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 16,
+    "hoehe": 8,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "skalar": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 14,
+    "ausdehnung": 14,
+    "hoehe": 7,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "stichling": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 13,
+    "ausdehnung": 13,
+    "hoehe": 4,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "tagpfauenauge": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.32,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "thunfisch": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 5.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "tintenfisch": {
+    "ansicht": "vorn",
+    "bewegung": "treiben",
+    "groesse": 0.0,
+    "vorne": 0,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 8,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "vogelfalter": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.55,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "wandelndes_blatt": {
+    "ansicht": "oben",
+    "bewegung": "klettern",
+    "groesse": 0.3,
+    "vorne": 180,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 1,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "wasserlaeufer": {
+    "ansicht": "oben",
+    "bewegung": "flitzen",
+    "groesse": 0.18,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.25,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "weinbergschnecke": {
+    "ansicht": "seite",
+    "bewegung": "schleichen",
+    "groesse": 0.2,
+    "vorne": 90,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 11,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "wels": {
+    "ansicht": "seite",
+    "bewegung": "schwimmen",
+    "groesse": 0.0,
+    "vorne": 90,
+    "laenge": 16,
+    "ausdehnung": 16,
+    "hoehe": 4.5,
+    "fassungen": [
+      "schwimmt",
+      "ruhe",
+      "zappelt"
+    ]
+  },
+  "wintermuecke": {
+    "ansicht": "oben",
+    "bewegung": "schwirren",
+    "groesse": 0.13,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 15,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  },
+  "zikade": {
+    "ansicht": "oben",
+    "bewegung": "klettern",
+    "groesse": 0.18,
+    "vorne": 180,
+    "laenge": 15,
+    "ausdehnung": 15,
+    "hoehe": 2,
+    "fassungen": [
+      "ruhe"
+    ]
+  },
+  "zitronenfalter": {
+    "ansicht": "oben",
+    "bewegung": "flattern",
+    "groesse": 0.3,
+    "vorne": 180,
+    "laenge": 14,
+    "ausdehnung": 16,
+    "hoehe": 1.5,
+    "fassungen": [
+      "flug",
+      "rast"
+    ]
+  }
+}

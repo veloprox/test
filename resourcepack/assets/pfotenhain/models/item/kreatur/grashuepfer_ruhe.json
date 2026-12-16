@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/grashuepfer",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/grashuepfer_ruhe",
+    "particle": "pfotenhain:item/grashuepfer"
+  }
+}

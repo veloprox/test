@@ -14,6 +14,7 @@ Ausgabe:
     dist/geyser/pfotenhain_moebel.json Geyser-Zuordnung der Möbelblöcke für Bedrock (custom_mappings/-Ordner)
     plugin/src/main/resources/moebel-modelle.json  Zellen, Sitze, Licht und Bedrock-Träger der Möbel
     plugin/src/main/resources/zug-modelle.json     Teile, Achsen und Fahrt des Dampfzugs (tools/pack/zug.py)
+    plugin/src/main/resources/kreatur-modelle.json Maße, Blickrichtung und Fassungen der 3D-Tiere (tools/pack/kreaturen.py)
     plugin/src/main/resources/datapack Datapack (wird vom Plugin beim Start registriert)
     plugin/src/main/resources/hud-layout.json
     plugin/src/main/resources/portraets/  Porträts der Nachbarn für Sashas Atelier (Kartenbilder)
@@ -438,6 +439,7 @@ def main(argv=None):
           f"{n_bloecke} Texturen, Zuordnung: dist/geyser/pfotenhain_moebel.json")
     print(f"Accessoires: {len(acc.daten)} Modelle (Java: auf dem Kopf und im Inventar, Bedrock: Attachables)")
     print(f"Zug: {len(zugteile)} Modelle (nur Java, Lage: plugin/src/main/resources/zug-modelle.json)")
+    print("Tiere: 3D-Modelle mit Flügelschlag und Flossen (nur Java, Maße: plugin/src/main/resources/kreatur-modelle.json)")
     print(f"Laub: {n_laub} Modelle für fallende Bäume (nur Java)")
     print(f"Porträts: {len(bilder)} Bilder für Sashas Atelier (plugin/src/main/resources/portraets/)")
 

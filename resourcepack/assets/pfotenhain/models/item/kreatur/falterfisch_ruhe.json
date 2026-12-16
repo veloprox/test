@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/falterfisch",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/falterfisch_ruhe",
+    "particle": "pfotenhain:item/falterfisch"
+  }
+}

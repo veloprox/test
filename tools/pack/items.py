@@ -2303,6 +2303,8 @@ def build(assets: Path, bedrock_out: Path | None, dist: Path, extra_geyser: list
         raise SystemExit(f"Bild ohne Eintrag in kreaturen.yml/items.yml: {', '.join(extra)}")
     write_java(assets, imgs, cat)
     write_obst_3d(assets, cat)
+    from . import kreaturen  # Fische und Insekten in 3D (ersetzt deren Item-Definitionen)
+    kreaturen.build(assets, imgs, cat)
     if bedrock_out is not None:
         write_bedrock(bedrock_out, imgs)
     write_geyser(dist, cat, extra_geyser)

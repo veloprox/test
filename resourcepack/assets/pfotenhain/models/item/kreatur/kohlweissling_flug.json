@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/kohlweissling",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/kohlweissling_flug",
+    "particle": "pfotenhain:item/kohlweissling"
+  }
+}

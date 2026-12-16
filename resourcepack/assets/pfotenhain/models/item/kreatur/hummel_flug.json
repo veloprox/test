@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/hummel",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/hummel_flug",
+    "particle": "pfotenhain:item/hummel"
+  }
+}

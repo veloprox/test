@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/goliathkaefer",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/goliathkaefer_ruhe",
+    "particle": "pfotenhain:item/goliathkaefer"
+  }
+}

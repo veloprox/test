@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/laternentraeger",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/laternentraeger_ruhe",
+    "particle": "pfotenhain:item/laternentraeger"
+  }
+}

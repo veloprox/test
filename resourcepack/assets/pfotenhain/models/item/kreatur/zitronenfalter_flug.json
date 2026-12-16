@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/zitronenfalter",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/zitronenfalter_flug",
+    "particle": "pfotenhain:item/zitronenfalter"
+  }
+}

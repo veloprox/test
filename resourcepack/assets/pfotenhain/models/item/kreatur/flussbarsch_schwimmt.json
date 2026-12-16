@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/flussbarsch",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/flussbarsch_schwimmt",
+    "particle": "pfotenhain:item/flussbarsch"
+  }
+}

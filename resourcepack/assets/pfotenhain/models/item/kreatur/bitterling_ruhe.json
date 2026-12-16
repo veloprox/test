@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/bitterling",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/bitterling_ruhe",
+    "particle": "pfotenhain:item/bitterling"
+  }
+}

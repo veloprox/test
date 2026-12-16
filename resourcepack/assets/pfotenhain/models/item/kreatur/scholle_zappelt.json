@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/scholle",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/scholle_zappelt",
+    "particle": "pfotenhain:item/scholle"
+  }
+}

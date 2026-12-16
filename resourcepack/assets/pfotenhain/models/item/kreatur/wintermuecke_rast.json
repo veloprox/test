@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/wintermuecke",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/wintermuecke_rast",
+    "particle": "pfotenhain:item/wintermuecke"
+  }
+}

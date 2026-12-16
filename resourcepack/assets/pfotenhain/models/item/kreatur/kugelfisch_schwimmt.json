@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/kugelfisch",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/kugelfisch_schwimmt",
+    "particle": "pfotenhain:item/kugelfisch"
+  }
+}

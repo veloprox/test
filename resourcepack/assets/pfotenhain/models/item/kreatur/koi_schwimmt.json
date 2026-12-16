@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/koi",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/koi_schwimmt",
+    "particle": "pfotenhain:item/koi"
+  }
+}

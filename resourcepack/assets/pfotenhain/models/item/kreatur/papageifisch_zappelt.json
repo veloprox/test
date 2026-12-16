@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/papageifisch",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/papageifisch_zappelt",
+    "particle": "pfotenhain:item/papageifisch"
+  }
+}

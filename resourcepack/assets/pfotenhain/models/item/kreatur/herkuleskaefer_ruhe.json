@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/herkuleskaefer",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/herkuleskaefer_ruhe",
+    "particle": "pfotenhain:item/herkuleskaefer"
+  }
+}

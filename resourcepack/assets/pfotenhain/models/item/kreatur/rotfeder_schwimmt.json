@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/rotfeder",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/rotfeder_schwimmt",
+    "particle": "pfotenhain:item/rotfeder"
+  }
+}

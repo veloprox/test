@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/neonsalmler",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/neonsalmler_zappelt",
+    "particle": "pfotenhain:item/neonsalmler"
+  }
+}

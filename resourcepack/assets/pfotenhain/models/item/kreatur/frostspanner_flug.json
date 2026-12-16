@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/frostspanner",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/frostspanner_flug",
+    "particle": "pfotenhain:item/frostspanner"
+  }
+}

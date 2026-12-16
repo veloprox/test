@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/hering",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/hering_zappelt",
+    "particle": "pfotenhain:item/hering"
+  }
+}

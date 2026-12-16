@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/anemonenfisch",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/anemonenfisch_schwimmt",
+    "particle": "pfotenhain:item/anemonenfisch"
+  }
+}

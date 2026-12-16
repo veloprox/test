@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/mantarochen",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/mantarochen_ruhe",
+    "particle": "pfotenhain:item/mantarochen"
+  }
+}

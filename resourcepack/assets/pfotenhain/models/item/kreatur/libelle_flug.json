@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/libelle",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/libelle_flug",
+    "particle": "pfotenhain:item/libelle"
+  }
+}

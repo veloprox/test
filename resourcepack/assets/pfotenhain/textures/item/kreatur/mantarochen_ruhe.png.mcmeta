@@ -1,0 +1,24 @@
+{
+  "animation": {
+    "interpolate": false,
+    "frametime": 1,
+    "frames": [
+      {
+        "index": 1,
+        "time": 12
+      },
+      {
+        "index": 2,
+        "time": 12
+      },
+      {
+        "index": 1,
+        "time": 12
+      },
+      {
+        "index": 0,
+        "time": 12
+      }
+    ]
+  }
+}

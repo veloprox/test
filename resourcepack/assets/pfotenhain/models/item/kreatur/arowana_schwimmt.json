@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/arowana",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/arowana_schwimmt",
+    "particle": "pfotenhain:item/arowana"
+  }
+}

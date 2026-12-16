@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/makrele",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/makrele_schwimmt",
+    "particle": "pfotenhain:item/makrele"
+  }
+}

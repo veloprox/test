@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/maikaefer",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/maikaefer_ruhe",
+    "particle": "pfotenhain:item/maikaefer"
+  }
+}

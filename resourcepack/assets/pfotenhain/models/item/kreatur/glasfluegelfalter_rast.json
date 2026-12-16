@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/glasfluegelfalter",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/glasfluegelfalter_rast",
+    "particle": "pfotenhain:item/glasfluegelfalter"
+  }
+}

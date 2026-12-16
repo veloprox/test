@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/atlasspinner",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/atlasspinner_flug",
+    "particle": "pfotenhain:item/atlasspinner"
+  }
+}

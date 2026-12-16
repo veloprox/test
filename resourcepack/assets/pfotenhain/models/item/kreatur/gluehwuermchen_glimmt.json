@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/gluehwuermchen",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/gluehwuermchen_glimmt",
+    "particle": "pfotenhain:item/gluehwuermchen"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/vogelfalter",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/vogelfalter_rast",
+    "particle": "pfotenhain:item/vogelfalter"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/lachs",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/lachs_zappelt",
+    "particle": "pfotenhain:item/lachs"
+  }
+}

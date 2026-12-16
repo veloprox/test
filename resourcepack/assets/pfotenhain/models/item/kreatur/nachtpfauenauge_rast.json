@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/nachtpfauenauge",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/nachtpfauenauge_rast",
+    "particle": "pfotenhain:item/nachtpfauenauge"
+  }
+}

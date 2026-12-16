@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/qualle",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/qualle_ruhe",
+    "particle": "pfotenhain:item/qualle"
+  }
+}

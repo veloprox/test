@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/helikopterlibelle",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/helikopterlibelle_rast",
+    "particle": "pfotenhain:item/helikopterlibelle"
+  }
+}

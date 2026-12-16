@@ -1,0 +1,7 @@
+{
+  "parent": "pfotenhain:item/kreatur/bachforelle",
+  "textures": {
+    "0": "pfotenhain:item/kreatur/bachforelle_ruhe",
+    "particle": "pfotenhain:item/bachforelle"
+  }
+}
