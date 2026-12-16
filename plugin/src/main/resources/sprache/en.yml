@@ -51,6 +51,9 @@
 "Im Ressourcenpaket fehlen die Laub-Modelle: Fallende Bäume zeigen ihr Laub im Standard-Grün, bis dist/Pfotenhain-Java.zip neu im Plugin-Ordner liegt.": "The resource pack has no leaf models yet: falling trees show their leaves in plain green until dist/Pfotenhain-Java.zip is in the plugin folder again."
 "Zug: {0}": "Train: {0}"
 "Tafel in {0}: {1}": "Town board in {0}: {1}"
+"kreatur-modelle.json fehlt im Plugin: Fische und Insekten bleiben flach.": "kreatur-modelle.json is missing from the plugin: fish and insects stay flat."
+"Im Ressourcenpaket fehlen die 3D-Tiere ({0}). Bitte dist/Pfotenhain-Java.zip neu in den Plugin-Ordner kopieren; bis dahin bleiben Fische und Insekten flach.": "The resource pack lacks the 3D animals ({0}). Please copy dist/Pfotenhain-Java.zip into the plugin folder again; until then fish and insects stay flat."
+"Tiermodelle: {0}": "Animal models: {0}"
 # ---- atelier/AtelierService.java
 "Atelier: {0} Porträts aufgehängt.": "Studio: hung up {0} portraits."
 "Dialog-Aktion atelier: unbekannt: {0}": "Dialog action atelier: unknown: {0}"
@@ -1646,6 +1649,10 @@
 "Lagune": "Lagoon"
 "Quellteich": "Spring pond"
 "Bach": "Stream"
+# ---- natur/Kreaturmodell.java
+"kreatur-modelle.json: {0} hat kein ganzes Modell": "kreatur-modelle.json: {0} has no complete model"
+"kreatur-modelle.json ist leer": "kreatur-modelle.json is empty"
+"kreatur-modelle.json ist nicht lesbar: {0}": "kreatur-modelle.json cannot be read: {0}"
 # ---- natur/Verfuegbarkeit.java
 "Jan": "Jan"
 "Feb": "Feb"

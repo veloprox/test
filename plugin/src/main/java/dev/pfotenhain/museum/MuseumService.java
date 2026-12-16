@@ -35,6 +35,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.io.File;
@@ -460,8 +461,9 @@ public final class MuseumService implements Runnable {
             ItemDisplay id = l.getWorld().spawn(l, ItemDisplay.class, e -> {
                 e.setItemStack(bild);
                 e.setBillboard(Display.Billboard.VERTICAL);
-                e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(groesse),
-                        new AxisAngle4f()));
+                // wieGezeichnet: sonst zeigt der Client die Rückseite, also das Bild gespiegelt
+                e.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(groesse),
+                        ItemFactory.wieGezeichnet()));
                 e.setPersistent(false);
                 e.setBrightness(new Display.Brightness(13, 13));
             });

@@ -3,7 +3,6 @@ package dev.pfotenhain.natur;
 import dev.pfotenhain.cafe.Wirkung;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemFactory;
-import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.zeit.Moment;
 import dev.pfotenhain.zeit.TimeService;
 import org.bukkit.Bukkit;
@@ -19,25 +18,24 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.util.Transformation;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
-import org.joml.AxisAngle4f;
-import org.joml.Vector3f;
+import org.joml.Quaternionf;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -45,108 +43,146 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
+import java.util.random.RandomGenerator;
 
 /**
- * Insekten erscheinen in der Nähe der Spieler: Falter an Blumen, Käfer an Baumstämmen, Libellen
- * über dem Wasser, Nachtfalter an Laternen. Sie sind kleine schwebende Bilder (ItemDisplay) und
- * werden mit dem Kescher gefangen: anvisieren und klicken. Wer rennt, verscheucht sie.
- * Bedrock zeigt keine ItemDisplays, deshalb glitzert es dort, wo ein Insekt sitzt.
+ * Insekten erscheinen in der Nähe der Spieler: Falter gaukeln um Blumen und setzen sich darauf, Hummeln
+ * brummen um die Blüten, Käfer klettern an Baumstämmen, Ameisen und Schnecken krabbeln über den Boden,
+ * Grashüpfer springen, Libellen stehen über dem Wasser, Wasserläufer flitzen darauf, Nachtfalter umkreisen
+ * Laternen. Auf Java sind sie 3D-Modelle aus dem Ressourcenpaket in ihrer echten Größe (mit Flügelschlag),
+ * auf Bedrock schwebende Bilder ({@link TierAnzeigen}); wie sie sich bewegen, rechnet {@link Insektenbahn}.
+ * Gefangen werden sie mit dem Kescher: anvisieren und klicken. Wer rennt, verscheucht sie.
  */
 public final class InsektenService implements Runnable, Listener {
 
     private static final int MAX_IN_DER_NAEHE = 4;
     private static final double REICHWEITE = 4.5;
     private static final double WINKEL = Math.toRadians(24);
+    /** Ohne 3D-Modelle im Ressourcenpaket: Kantenlänge des flachen Bilds in Blöcken. */
+    private static final float FLACH = 0.32f;
+    /** Von der Seite gezeichnete Tiere am Stamm stehen so weit (mal ihrer Skalierung) von der Rinde ab. */
+    private static final float SEITE_ABSTAND = 0.11f;
+    /** So weit sieht man ein Insekt (mal 64 Blöcke). */
+    private static final float SICHTWEITE = 0.4f;
+    /** Oberfläche einer Wasserquelle über der Unterkante ihres Blocks. */
+    static final double WASSER_HOEHE = 0.89;
+    /** So hoch darf Bewuchs sein, über den ein Käfer noch läuft (Schnee, Blütenteppich, Laub). */
+    static final double DECKE = 0.2;
     private static final Set<Material> LICHTER = EnumSet.of(Material.LANTERN, Material.SOUL_LANTERN, Material.TORCH,
             Material.WALL_TORCH, Material.CAMPFIRE, Material.SOUL_CAMPFIRE, Material.GLOWSTONE, Material.SEA_LANTERN,
             Material.SHROOMLIGHT, Material.REDSTONE_LAMP, Material.OCHRE_FROGLIGHT, Material.PEARLESCENT_FROGLIGHT,
             Material.VERDANT_FROGLIGHT, Material.JACK_O_LANTERN);
+    private static final List<BlockFace> SEITEN = List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST);
 
     private static final class Insekt {
-        final UUID entity;
         final Kreatur art;
+        final TierAnzeige anzeige;
+        final Insektenbahn bahn;
+        final Insektenbahn.Gelaende gelaende;
         final Location anker;
+        final double nx, nz;
+        final int vorne;
+        final boolean seite;
+        final float skala;
         final long bis;
+        long naechster;
+        boolean erster = true;
+        boolean flucht;
+        int fluchtSchritte;
 
-        Insekt(UUID entity, Kreatur art, Location anker, long bis) {
-            this.entity = entity;
+        Insekt(Kreatur art, TierAnzeige anzeige, Insektenbahn bahn, Insektenbahn.Gelaende gelaende, Location anker,
+               double nx, double nz, int vorne, boolean seite, float skala, long bis) {
             this.art = art;
+            this.anzeige = anzeige;
+            this.bahn = bahn;
+            this.gelaende = gelaende;
             this.anker = anker;
+            this.nx = nx;
+            this.nz = nz;
+            this.vorne = vorne;
+            this.seite = seite;
+            this.skala = skala;
             this.bis = bis;
         }
     }
 
-    private record Platz(Kreatur.Ort ort, Location ort2) {
+    /** Der Platz eines Insekts; am Stamm ist (nx, nz) die Außenseite der Rinde. */
+    private record Platz(Kreatur.Ort ort, World welt, double x, double y, double z, double nx, double nz) {
     }
 
     private final Plugin plugin;
     private final ItemCatalog catalog;
     private final ItemFactory items;
+    private final TierAnzeigen anzeigen;
     private final TimeService time;
     private final Fang fang;
-    private final Platform platform;
     private final Predicate<World> pfotenhainWelt;
     /** Die Welt der Wolkeninsel: Dort leben nur ihre eigenen Insekten (und anderswo nie). */
     private Predicate<World> inselWelt = w -> false;
     private final Predicate<Player> imDialog;
     private final boolean sued;
     private final NamespacedKey tag;
-    private final Map<UUID, Insekt> aktiv = new HashMap<>();
+    private final List<Insekt> aktiv = new ArrayList<>();
+    /** Gerade gefangen: fliegen noch in den Kescher. */
+    private final Set<TierAnzeige> imNetz = new HashSet<>();
     private final Map<UUID, Long> letzterSchwung = new HashMap<>();
     /** Wer gerade Insekten anlockt (Honigmilch aus dem Café): mehr und öfter. */
     private Predicate<Player> lockt = p -> false;
     private long tick;
 
-    public InsektenService(Plugin plugin, ItemCatalog catalog, ItemFactory items, TimeService time, Fang fang,
-                           Platform platform, Predicate<World> pfotenhainWelt, Predicate<Player> imDialog, boolean sued) {
+    public InsektenService(Plugin plugin, ItemCatalog catalog, ItemFactory items, TierAnzeigen anzeigen, TimeService time,
+                           Fang fang, Predicate<World> pfotenhainWelt, Predicate<Player> imDialog, boolean sued) {
         this.plugin = plugin;
         this.catalog = catalog;
         this.items = items;
+        this.anzeigen = anzeigen;
         this.time = time;
         this.fang = fang;
-        this.platform = platform;
         this.pfotenhainWelt = pfotenhainWelt;
         this.imDialog = imDialog;
         this.sued = sued;
         this.tag = new NamespacedKey(plugin, "insekt");
     }
 
-    /** Läuft alle 5 Ticks. */
-    /** Wer gerade Insekten anlockt, z. B. nach einer Honigmilch aus dem Café. */
     /** Welche Welt die Wolkeninsel ist (dort gibt es nur deren Insekten). */
     public void wolkeninsel(Predicate<World> insel) {
         this.inselWelt = insel == null ? w -> false : insel;
     }
 
+    /** Wer gerade Insekten anlockt, z. B. nach einer Honigmilch aus dem Café. */
     public void lockt(Predicate<Player> lockt) {
         this.lockt = lockt == null ? p -> false : lockt;
     }
 
+    /** Läuft jeden Tick: Jedes Insekt zieht weiter, sobald sein letzter Wegpunkt erreicht ist. */
     @Override
     public void run() {
         tick++;
         long now = Bukkit.getCurrentTick();
         var r = ThreadLocalRandom.current();
-        for (Iterator<Insekt> it = aktiv.values().iterator(); it.hasNext(); ) {
+        boolean umsehen = tick % 20 == 0;
+        boolean scheuchen = tick % 4 == 0;
+        for (Iterator<Insekt> it = aktiv.iterator(); it.hasNext(); ) {
             Insekt i = it.next();
-            Entity e = Bukkit.getEntity(i.entity);
-            if (e == null || !e.isValid() || now > i.bis || !spielerInDerNaehe(e.getLocation(), 40)) {
-                if (e != null) e.remove();
+            boolean fort = i.bahn.fertig() && now >= i.naechster;   // davongeflogen, das letzte Stück ist geschafft
+            if (fort || !i.anzeige.gueltig() || (umsehen && !spielerInDerNaehe(i.anzeige.ort(), 40))) {
+                i.anzeige.entfernen();
                 it.remove();
                 continue;
             }
-            if (verscheucht(e.getLocation())) {
-                wegfliegen(e);
-                it.remove();
-                continue;
+            if (umsehen) anzeigen.ersatzPruefen(i.anzeige);
+            if (!i.flucht) {
+                Player renner = scheuchen ? verscheucht(i.anzeige.ort()) : null;
+                if (renner != null) {
+                    aufscheuchen(i, renner.getLocation().getX(), renner.getLocation().getZ(), true);
+                } else if (now > i.bis) {
+                    // Zeit zu gehen: still davon, in irgendeine Richtung
+                    aufscheuchen(i, i.anker.getX() + r.nextDouble(-1, 1), i.anker.getZ() + r.nextDouble(-1, 1), false);
+                }
             }
-            if (i.art.fliegt() && tick % 3 == 0) {
-                Location ziel = i.anker.clone().add(r.nextDouble(-1.4, 1.4), r.nextDouble(-0.4, 0.7), r.nextDouble(-1.4, 1.4));
-                if (ziel.getBlock().isPassable()) e.teleport(ziel);
-            }
+            if (now >= i.naechster) schritt(i, now, r);
         }
-        if (tick % 2 == 0) bedrockGlitzer();
-        if (tick % 8 == 0) {
+        if (tick % 40 == 0) {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (!pfotenhainWelt.test(p.getWorld()) || imDialog.test(p) || p.isFlying()) continue;
                 boolean duft = lockt.test(p);
@@ -157,6 +193,43 @@ public final class InsektenService implements Runnable, Listener {
         }
     }
 
+    private void schritt(Insekt i, long now, RandomGenerator r) {
+        Insektenbahn.Schritt s = i.bahn.weiter(i.gelaende, r);
+        if (i.flucht) {
+            // beim Davonfliegen oder Verkriechen kleiner werden, bis es weg ist
+            i.fluchtSchritte++;
+            double schritte = i.bahn.fliegt() ? 5.0 : 3.0;
+            i.anzeige.naechsteGroesse(i.skala * (float) Math.max(0.05, 1 - i.fluchtSchritte / schritte));
+        } else if (i.erster) {
+            // es erscheint winzig und wächst auf dem ersten Stück Weg zu seiner Größe
+            i.anzeige.naechsteGroesse(i.skala);
+            i.erster = false;
+        }
+        double ab = abstand(i);
+        i.anzeige.bewegen(s.x() + i.nx * ab, s.y(), s.z() + i.nz * ab, lage(i, s), s.fassung(), s.ticks());
+        i.naechster = now + s.ticks();
+    }
+
+    private static Quaternionf lage(Insekt i, Insektenbahn.Schritt s) {
+        if (i.bahn.halt() == Insektenbahn.Halt.STAMM) return Kreaturlage.stamm(i.nx, i.nz, s.kopf(), i.vorne, i.seite);
+        return Kreaturlage.frei(s.gier(), s.nick(), s.roll(), i.vorne);
+    }
+
+    /** Von der Seite gezeichnete Tiere stehen am Stamm um ihre halbe Dicke von der Rinde ab. */
+    private static double abstand(Insekt i) {
+        return i.seite && i.bahn.halt() == Insektenbahn.Halt.STAMM ? i.skala * SEITE_ABSTAND : 0;
+    }
+
+    private void aufscheuchen(Insekt i, double vonX, double vonZ, boolean laut) {
+        i.flucht = true;
+        i.bahn.aufscheuchen(vonX, vonZ);
+        i.naechster = 0;
+        if (laut && i.bahn.fliegt()) {
+            Location l = i.anzeige.ort();
+            l.getWorld().playSound(l, Sound.ENTITY_BAT_TAKEOFF, SoundCategory.NEUTRAL, 0.2f, 1.9f);
+        }
+    }
+
     private boolean spielerInDerNaehe(Location l, double radius) {
         for (Player p : l.getWorld().getPlayers()) {
             if (p.getLocation().distanceSquared(l) < radius * radius) return true;
@@ -164,31 +237,20 @@ public final class InsektenService implements Runnable, Listener {
         return false;
     }
 
-    private boolean verscheucht(Location l) {
+    /** Wer in der Nähe rennt, verscheucht die Insekten. */
+    private Player verscheucht(Location l) {
         for (Player p : l.getWorld().getPlayers()) {
-            if (p.isSprinting() && p.getLocation().distanceSquared(l) < 25) return true;
+            if (p.isSprinting() && p.getLocation().distanceSquared(l) < 25) return p;
         }
-        return false;
+        return null;
     }
 
     private int inDerNaehe(Location l, double radius) {
         int n = 0;
-        for (Insekt i : aktiv.values()) {
+        for (Insekt i : aktiv) {
             if (i.anker.getWorld() == l.getWorld() && i.anker.distanceSquared(l) < radius * radius) n++;
         }
         return n;
-    }
-
-    private void bedrockGlitzer() {
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            if (!platform.isBedrock(p)) continue;
-            for (Insekt i : aktiv.values()) {
-                Entity e = Bukkit.getEntity(i.entity);
-                if (e != null && e.getWorld() == p.getWorld() && e.getLocation().distanceSquared(p.getLocation()) < 24 * 24) {
-                    p.spawnParticle(Particle.HAPPY_VILLAGER, e.getLocation(), 2, 0.12, 0.12, 0.12, 0);
-                }
-            }
-        }
     }
 
     // ---- Erscheinen ---------------------------------------------------------------------------
@@ -217,94 +279,219 @@ public final class InsektenService implements Runnable, Listener {
             if (platz == null) continue;
             List<Kreatur> hier = jetzt.stream().filter(k -> k.ort() == platz.ort()).toList();
             Kreatur k = Verfuegbarkeit.gewichtet(hier, Kreatur::seltenheit, r);
-            if (k != null) {
-                erscheinen(k, platz.ort2());
-                return;
-            }
+            if (k != null && erscheinen(k, platz, r)) return;
         }
     }
 
     private Platz platz(Block oben, Set<Kreatur.Ort> orte, ThreadLocalRandom r) {
         Block luft = oben.getRelative(BlockFace.UP);
         Material t = oben.getType();
-        if (orte.contains(Kreatur.Ort.LICHT)) {
-            Location licht = lichtInDerNaehe(oben);
-            if (licht != null) return new Platz(Kreatur.Ort.LICHT, licht);
+        World w = oben.getWorld();
+        // Nachtfalter an Lampen, aber nicht immer: Nachts sind auch andere unterwegs
+        if (orte.contains(Kreatur.Ort.LICHT) && (orte.size() == 1 || r.nextBoolean())) {
+            Block licht = lichtInDerNaehe(oben);
+            if (licht != null) {
+                return new Platz(Kreatur.Ort.LICHT, w, licht.getX() + 0.5, licht.getY() + 0.5, licht.getZ() + 0.5, 0, 0);
+            }
         }
         if (Tag.FLOWERS.isTagged(luft.getType()) && orte.contains(Kreatur.Ort.BLUMEN)) {
-            return new Platz(Kreatur.Ort.BLUMEN, luft.getLocation().add(0.5, 0.75, 0.5));
+            return bluete(luft);
         }
         if (Tag.LEAVES.isTagged(t) && orte.contains(Kreatur.Ort.BAUM)) {
-            Location stamm = stammUnter(oben);
-            if (stamm != null) return new Platz(Kreatur.Ort.BAUM, stamm);
+            Platz stamm = stammUnter(oben, r);
+            if (stamm != null) return stamm;
         }
         if (t == Material.WATER && luft.getType().isAir()) {
-            if (orte.contains(Kreatur.Ort.WASSER)) return new Platz(Kreatur.Ort.WASSER, oben.getLocation().add(0.5, 1.25, 0.5));
-            return null;
+            if (!orte.contains(Kreatur.Ort.WASSER)) return null;
+            return new Platz(Kreatur.Ort.WASSER, w, oben.getX() + 0.5, oben.getY() + WASSER_HOEHE, oben.getZ() + 0.5, 0, 0);
         }
-        if (!t.isSolid() || !luft.isPassable()) return null;
-        boolean boden = Tag.DIRT.isTagged(t) || Tag.SAND.isTagged(t) || t == Material.SNOW_BLOCK || t == Material.GRAVEL;
+        if (!t.isSolid() || !luft.isPassable() || luft.isLiquid()) return null;
+        boolean boden = Tag.DIRT.isTagged(t) || Tag.SAND.isTagged(t) || t == Material.SNOW_BLOCK || t == Material.GRAVEL
+                || t == Material.DIRT_PATH;
         if (!boden) return null;
-        if (orte.contains(Kreatur.Ort.BODEN) && (!orte.contains(Kreatur.Ort.LUFT) || r.nextBoolean())) {
-            return new Platz(Kreatur.Ort.BODEN, luft.getLocation().add(0.5, 0.2, 0.5));
+        double decke = decke(luft);
+        if (orte.contains(Kreatur.Ort.BODEN) && !Double.isNaN(decke) && (!orte.contains(Kreatur.Ort.LUFT) || r.nextBoolean())) {
+            double oberkante = decke > 0 ? decke : oben.getBoundingBox().getMaxY();
+            return new Platz(Kreatur.Ort.BODEN, w, oben.getX() + r.nextDouble(0.25, 0.75), oberkante,
+                    oben.getZ() + r.nextDouble(0.25, 0.75), 0, 0);
         }
         if (orte.contains(Kreatur.Ort.LUFT)) {
-            return new Platz(Kreatur.Ort.LUFT, luft.getLocation().add(0.5, 1.2 + r.nextDouble(1.4), 0.5));
+            return new Platz(Kreatur.Ort.LUFT, w, luft.getX() + 0.5, luft.getY() + 1.2 + r.nextDouble(1.4), luft.getZ() + 0.5, 0, 0);
         }
         return null;
     }
 
-    private Location lichtInDerNaehe(Block b) {
+    /**
+     * Über dem Boden: 0 bei Luft, die Oberkante eines niedrigen Bewuchses (Schnee, Blütenteppich, Laub), NaN bei
+     * allem, das ein Käfer nicht überquert (Gras, Blumen, Wasser, Festes).
+     */
+    static double decke(Block b) {
+        if (b.isEmpty()) return 0;
+        if (!b.isPassable() || b.isLiquid()) return Double.NaN;
+        BoundingBox bb = b.getBoundingBox();
+        double hoch = bb.getMaxY() - b.getY();
+        return hoch > 0 && hoch <= DECKE ? bb.getMaxY() : Double.NaN;
+    }
+
+    /** Auf der Blüte: genau auf dem Blütenkopf, bei hohen Blumen oben auf der oberen Hälfte. */
+    private Platz bluete(Block b) {
+        Block kopf = b.getRelative(BlockFace.UP).getType() == b.getType() ? b.getRelative(BlockFace.UP) : b;
+        BoundingBox bb = kopf.getBoundingBox();
+        if (bb.getVolume() <= 0) {
+            return new Platz(Kreatur.Ort.BLUMEN, b.getWorld(), kopf.getX() + 0.5, kopf.getY() + 0.62, kopf.getZ() + 0.5, 0, 0);
+        }
+        return new Platz(Kreatur.Ort.BLUMEN, b.getWorld(), bb.getCenterX(), bb.getMaxY() + 0.01, bb.getCenterZ(), 0, 0);
+    }
+
+    private Block lichtInDerNaehe(Block b) {
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
                 for (int dy = -1; dy <= 4; dy++) {
                     Block l = b.getRelative(dx, dy, dz);
-                    if (LICHTER.contains(l.getType())) return l.getLocation().add(0.5, 0.9, 0.5);
+                    if (LICHTER.contains(l.getType())) return l;
                 }
             }
         }
         return null;
     }
 
-    private Location stammUnter(Block blatt) {
+    /** Ein Stamm unter dem Laub: eine freie Seite in Augenhöhe, knapp über dem Stammfuß. */
+    private Platz stammUnter(Block blatt, ThreadLocalRandom r) {
         for (int dy = 1; dy <= 8; dy++) {
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     Block b = blatt.getRelative(dx, -dy, dz);
                     if (!Tag.LOGS.isTagged(b.getType())) continue;
-                    for (BlockFace f : List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST)) {
-                        if (b.getRelative(f).getType().isAir()) {
-                            return b.getLocation().add(0.5 + f.getModX() * 0.62, 0.4, 0.5 + f.getModZ() * 0.62);
+                    Block fuss = b;
+                    for (int i = 0; i < 16 && Tag.LOGS.isTagged(fuss.getRelative(BlockFace.DOWN).getType()); i++) {
+                        fuss = fuss.getRelative(BlockFace.DOWN);
+                    }
+                    Block hoehe = fuss.getRelative(0, r.nextInt(0, 3), 0);
+                    for (Block stamm : List.of(hoehe, fuss, b)) {
+                        if (!Tag.LOGS.isTagged(stamm.getType())) continue;
+                        List<BlockFace> seiten = new ArrayList<>(SEITEN);
+                        Collections.shuffle(seiten, r);
+                        for (BlockFace f : seiten) {
+                            if (!stamm.getRelative(f).isEmpty()) continue;
+                            return new Platz(Kreatur.Ort.BAUM, stamm.getWorld(), stamm.getX() + 0.5 + f.getModX() * 0.52,
+                                    stamm.getY() + 0.5, stamm.getZ() + 0.5 + f.getModZ() * 0.52, f.getModX(), f.getModZ());
                         }
                     }
+                    return null;
                 }
             }
         }
         return null;
     }
 
-    private void erscheinen(Kreatur k, Location l) {
-        ItemStack bild = items.create(k.id(), 1);
-        boolean leuchtet = k.ort() == Kreatur.Ort.LICHT || k.id().equals("gluehwuermchen");
-        ItemDisplay d = l.getWorld().spawn(l, ItemDisplay.class, e -> {
-            e.setItemStack(bild);
-            e.setBillboard(Display.Billboard.CENTER);
-            e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(0.5f, 0.5f, 0.5f),
-                    new AxisAngle4f()));
-            e.setPersistent(false);
-            e.setTeleportDuration(14);
-            e.setViewRange(0.5f);
-            if (leuchtet) e.setBrightness(new Display.Brightness(15, 15));
-            e.getPersistentDataContainer().set(tag, PersistentDataType.STRING, k.id());
-        });
-        long dauer = 20L * ThreadLocalRandom.current().nextInt(60, 120);
-        aktiv.put(d.getUniqueId(), new Insekt(d.getUniqueId(), k, l.clone(), Bukkit.getCurrentTick() + dauer));
+    /** Wo das Insekt mit dieser Bewegung lebt. */
+    static Insektenbahn.Halt halt(Kreatur.Ort ort, String bewegung) {
+        return switch (ort) {
+            case BAUM -> "klettern".equals(bewegung) ? Insektenbahn.Halt.STAMM : Insektenbahn.Halt.LUFT;
+            case BLUMEN -> Insektenbahn.Halt.BLUETE;
+            case BODEN -> Insektenbahn.Halt.BODEN;
+            case WASSER -> "flitzen".equals(bewegung) ? Insektenbahn.Halt.WASSER : Insektenbahn.Halt.LUFT;
+            default -> Insektenbahn.Halt.LUFT;
+        };
     }
 
-    private void wegfliegen(Entity e) {
-        e.getWorld().spawnParticle(Particle.POOF, e.getLocation(), 4, 0.1, 0.1, 0.1, 0.01);
-        e.getWorld().playSound(e.getLocation(), Sound.ENTITY_BAT_TAKEOFF, SoundCategory.NEUTRAL, 0.25f, 1.8f);
-        e.remove();
+    /** Ohne 3D-Modell: eine Bewegung, die zum Ort passt. */
+    static String ersatzBewegung(Kreatur k) {
+        if (k.fliegt()) return "flattern";
+        return switch (k.ort()) {
+            case BAUM -> "klettern";
+            case WASSER -> "flitzen";
+            case BLUMEN -> "lauern";
+            default -> "krabbeln";
+        };
+    }
+
+    private boolean erscheinen(Kreatur k, Platz platz, RandomGenerator r) {
+        Kreaturmodell m = anzeigen.modell(k.id());
+        String bewegung = m != null ? m.bewegung() : ersatzBewegung(k);
+        Insektenbahn.Halt halt = halt(platz.ort(), bewegung);
+        double ay = platz.y();
+        // Libellen stehen ein Stück über dem Wasser
+        if (platz.ort() == Kreatur.Ort.WASSER && halt == Insektenbahn.Halt.LUFT) ay += 0.6;
+        Welt gelaende = new Welt(platz.welt(), halt == Insektenbahn.Halt.WASSER);
+        Insektenbahn bahn = null;
+        for (int versuch = 0; versuch < 3 && bahn == null; versuch++) {
+            Insektenbahn b = new Insektenbahn(bewegung, halt, platz.x(), ay, platz.z(), platz.nx(), platz.nz(),
+                    platz.ort() == Kreatur.Ort.LICHT, m != null ? m.groesse() : 0.2, r);
+            if (!b.fliegt() || gelaende.frei(b.x(), b.y(), b.z())) bahn = b;
+        }
+        if (bahn == null) return false;
+        float skala = m != null ? m.skalierung() : FLACH;
+        boolean seite = m != null && "seite".equals(m.ansicht());
+        int vorne = m != null ? m.vorne() : 0;
+        boolean leuchtet = platz.ort() == Kreatur.Ort.LICHT || "glimmen".equals(bewegung);
+        long bis = Bukkit.getCurrentTick() + 20L * r.nextInt(60, 120);
+        Insektenbahn.Schritt s = bahn.jetzt();
+        Quaternionf lage = halt == Insektenbahn.Halt.STAMM ? Kreaturlage.stamm(platz.nx(), platz.nz(), s.kopf(), vorne, seite)
+                : Kreaturlage.frei(s.gier(), s.nick(), s.roll(), vorne);
+        double ab = seite && halt == Insektenbahn.Halt.STAMM ? skala * SEITE_ABSTAND : 0;
+        TierAnzeige a = anzeigen.zeigen(k.id(), platz.welt(), s.x() + platz.nx() * ab, s.y(), s.z() + platz.nz() * ab,
+                lage, skala * 0.05f, s.fassung(), e -> {
+                    e.setViewRange(SICHTWEITE);
+                    if (leuchtet) e.setBrightness(new Display.Brightness(15, 15));
+                    e.getPersistentDataContainer().set(tag, PersistentDataType.STRING, k.id());
+                });
+        aktiv.add(new Insekt(k, a, bahn, gelaende, new Location(platz.welt(), platz.x(), ay, platz.z()), platz.nx(),
+                platz.nz(), vorne, seite, skala, bis));
+        return true;
+    }
+
+    /** Was die Welt einem Insekt erlaubt (für {@link Insektenbahn}). */
+    static final class Welt implements Insektenbahn.Gelaende {
+        private final World w;
+        private final boolean wasser;
+
+        /** @param wasser es läuft auf dem Wasser (Wasserläufer), nicht an Land */
+        Welt(World w, boolean wasser) {
+            this.w = w;
+            this.wasser = wasser;
+        }
+
+        private Block block(double x, double y, double z) {
+            int bx = (int) Math.floor(x), by = (int) Math.floor(y), bz = (int) Math.floor(z);
+            if (by < w.getMinHeight() || by >= w.getMaxHeight() || !w.isChunkLoaded(bx >> 4, bz >> 4)) return null;
+            return w.getBlockAt(bx, by, bz);
+        }
+
+        @Override
+        public boolean frei(double x, double y, double z) {
+            Block b = block(x, y, z);
+            return b != null && b.isPassable() && !b.isLiquid();
+        }
+
+        @Override
+        public double boden(double x, double y, double z) {
+            int von = (int) Math.floor(y + 0.5), bis = (int) Math.floor(y - 1);
+            for (int by = von; by >= bis; by--) {
+                Block b = block(x, by, z);
+                if (b == null) return Double.NaN;
+                if (b.isLiquid()) {
+                    Block ueber = b.getRelative(BlockFace.UP);
+                    return wasser && b.getType() == Material.WATER && ueber.isEmpty() ? by + WASSER_HOEHE : Double.NaN;
+                }
+                if (wasser) {
+                    if (!b.isEmpty()) return Double.NaN;
+                    continue;
+                }
+                if (b.isEmpty()) continue;
+                if (b.isPassable()) return decke(b);   // Schnee oder Blütenteppich: darauf; Gras, Blumen: nicht hindurch
+                double oben = decke(b.getRelative(BlockFace.UP));
+                if (Double.isNaN(oben)) return Double.NaN;
+                return oben > 0 ? oben : b.getBoundingBox().getMaxY();
+            }
+            return Double.NaN;
+        }
+
+        @Override
+        public boolean rinde(double x, double y, double z) {
+            Block b = block(x, y, z);
+            return b != null && Tag.LOGS.isTagged(b.getType());
+        }
     }
 
     // ---- Fangen -------------------------------------------------------------------------------
@@ -332,10 +519,9 @@ public final class InsektenService implements Runnable, Listener {
         Vector blick = auge.getDirection();
         Insekt bestes = null;
         double wertung = Double.MAX_VALUE;
-        for (Insekt i : aktiv.values()) {
-            Entity e = Bukkit.getEntity(i.entity);
-            if (e == null || e.getWorld() != p.getWorld()) continue;
-            Vector zu = e.getLocation().toVector().subtract(auge.toVector());
+        for (Insekt i : aktiv) {
+            if (i.anzeige.welt() != p.getWorld() || !i.anzeige.gueltig()) continue;
+            Vector zu = i.anzeige.ort().toVector().subtract(auge.toVector());
             double abstand = zu.length();
             if (abstand > REICHWEITE || abstand < 0.01) continue;
             double winkel = zu.angle(blick);
@@ -347,26 +533,35 @@ public final class InsektenService implements Runnable, Listener {
             }
         }
         if (bestes == null) return;
-        Entity e = Bukkit.getEntity(bestes.entity);
-        aktiv.remove(bestes.entity);
-        if (e != null) {
-            e.getWorld().spawnParticle(Particle.POOF, e.getLocation(), 3, 0.05, 0.05, 0.05, 0.005);
-            e.remove();
-        }
+        aktiv.remove(bestes);
+        insNetz(bestes, auge, blick);
         var rest = p.getInventory().addItem(items.create(bestes.art.id(), 1));
         rest.values().forEach(st -> p.getWorld().dropItemNaturally(p.getLocation(), st));
         fang.gefangen(p, bestes.art, 0);
     }
 
-    public void entfernenAlle() {
-        for (Insekt i : aktiv.values()) {
-            Entity e = Bukkit.getEntity(i.entity);
-            if (e != null) e.remove();
-        }
-        aktiv.clear();
+    /** Das gefangene Insekt fliegt in den Kescher und wird dabei kleiner, dann ist es weg. */
+    private void insNetz(Insekt i, Location auge, Vector blick) {
+        TierAnzeige a = i.anzeige;
+        Location l = a.ort();
+        l.getWorld().spawnParticle(Particle.POOF, l, 2, 0.04, 0.04, 0.04, 0.004);
+        Vector netz = auge.toVector().add(blick.clone().multiply(0.9)).add(new Vector(0, -0.3, 0));
+        a.naechsteGroesse(i.skala * 0.3f);
+        a.bewegen(netz.getX(), netz.getY(), netz.getZ(), null, null, 3);
+        imNetz.add(a);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (imNetz.remove(a)) a.entfernen();
+        }, 4L);
     }
 
-    /** Nach einem Neustart: übrig gebliebene Insekten-Bilder aufräumen. */
+    public void entfernenAlle() {
+        aktiv.forEach(i -> i.anzeige.entfernen());
+        aktiv.clear();
+        imNetz.forEach(TierAnzeige::entfernen);
+        imNetz.clear();
+    }
+
+    /** Ein Insekt (die Anzeige; den Bedrock-Ersatz erkennt {@link TierAnzeigen#istErsatz}). */
     public boolean istInsekt(Entity e) {
         return e.getPersistentDataContainer().has(tag, PersistentDataType.STRING);
     }

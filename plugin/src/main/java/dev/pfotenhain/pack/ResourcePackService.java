@@ -145,6 +145,23 @@ public final class ResourcePackService {
         }
     }
 
+    /**
+     * Die erste dieser Dateien, die im Paket fehlt (alle in einem Durchgang geprüft), oder null, wenn alle da
+     * sind. Ohne Paket fehlt die erste.
+     */
+    public String ersteFehlende(java.util.Collection<String> eintraege) {
+        String erste = eintraege.isEmpty() ? null : eintraege.iterator().next();
+        if (sha1 == null || !Files.isRegularFile(file)) return erste;
+        try (ZipFile zip = new ZipFile(file.toFile())) {
+            for (String e : eintraege) {
+                if (zip.getEntry(e) == null) return e;
+            }
+            return null;
+        } catch (IOException e) {
+            return erste;
+        }
+    }
+
     public void onStatus(PlayerResourcePackStatusEvent e) {
         if (!PACK_ID.equals(e.getID())) {
             return;

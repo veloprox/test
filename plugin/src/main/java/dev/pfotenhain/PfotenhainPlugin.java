@@ -51,6 +51,8 @@ import dev.pfotenhain.natur.FaellService;
 import dev.pfotenhain.natur.Fang;
 import dev.pfotenhain.natur.FossilService;
 import dev.pfotenhain.natur.InsektenService;
+import dev.pfotenhain.natur.Kreaturmodell;
+import dev.pfotenhain.natur.TierAnzeigen;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.npc.NpcRegistry;
 import dev.pfotenhain.npc.NpcService;
@@ -191,6 +193,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private StadtService staedte;
     private LindengasseService gasse;
     private InsektenService insekten;
+    private TierAnzeigen tiere;
     private FossilService fossilien;
     private MuseumService museum;
     private BewohnerService bewohner;
@@ -332,7 +335,9 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 p -> staedte.stadtBei(p.getLocation())
                         .map(s -> s.gemeinde().regel(spieltag()) == Charta.ANGLERGLUECK ? Charta.ANGEL_ZEIT : 1.0).orElse(1.0)
                         * (wirkt(p, Wirkung.GEDULD) ? Wirkung.GEDULD_ZEIT : 1.0));
-        insekten = new InsektenService(this, catalog, items, time, fang, platform, pfotenhainWelt, dialogs::inDialog, sued);
+        // Fische und Insekten als 3D-Modelle (Bedrock: schwebende Bilder), wo sie in der Welt auftauchen
+        tiere = new TierAnzeigen(this, items, platform, ladeKreaturen());
+        insekten = new InsektenService(this, catalog, items, tiere, time, fang, pfotenhainWelt, dialogs::inDialog, sued);
         int proTag = Math.max(0, Math.min(8, getConfig().getInt("staedte.fossilien-pro-tag", 4)));
         // Stadt-Charta „Fundgrube“: zwei Erdhügel mehr am Tag
         fossilien = new FossilService(this, staedte, catalog, items, fang, platform, this::heute,
@@ -543,7 +548,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 new Meldungen(new java.io.File(getDataFolder(), "meldungen.yml"), getLogger()), items, geldbeutel, post,
                 muster, config.zone());
 
-        registrieren(seasons, items, angel, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
+        registrieren(seasons, items, angel, tiere, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
                 berichte, moebel, obst, faellen, kelle, nachbarhaus,
                 new StadtSchutz(staedte, gesetzt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b) || nachbarhaus.oeffentlich(b),
@@ -558,7 +563,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, dialogs, 1L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, npcs, 20L, 2L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, seasons, 40L, 1L));
-        tasks.add(Bukkit.getScheduler().runTaskTimer(this, insekten, 80L, 5L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, insekten, 80L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, fossilien, 60L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, stadtwahl, 20L, 20L));
@@ -841,6 +846,35 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         } catch (IOException | IllegalArgumentException e) {
             getLogger().warning(T.t("Zug: {0}", e.getMessage()));
             return null;
+        }
+    }
+
+    /**
+     * Die 3D-Modelle der Fische und Insekten aus kreatur-modelle.json. Fehlt die Datei oder liegt noch ein
+     * Ressourcenpaket ohne sie im Ordner, bleiben Fische und Insekten flache Bilder.
+     */
+    private Map<String, Kreaturmodell> ladeKreaturen() {
+        try (InputStream in = getResource("kreatur-modelle.json")) {
+            if (in == null) {
+                getLogger().warning(T.t("kreatur-modelle.json fehlt im Plugin: Fische und Insekten bleiben flach."));
+                return Map.of();
+            }
+            Map<String, Kreaturmodell> m = Kreaturmodell.laden(new InputStreamReader(in, StandardCharsets.UTF_8));
+            if (packs.active()) {
+                List<String> pfade = new ArrayList<>();
+                for (Kreaturmodell k : m.values()) {
+                    for (String f : k.fassungen()) pfade.add(Kreaturmodell.paketPfad(k.modell(f)));
+                }
+                String fehlt = packs.ersteFehlende(pfade);
+                if (fehlt != null) {
+                    getLogger().warning(T.t("Im Ressourcenpaket fehlen die 3D-Tiere ({0}). Bitte dist/Pfotenhain-Java.zip neu in den Plugin-Ordner kopieren; bis dahin bleiben Fische und Insekten flach.", fehlt));
+                    return Map.of();
+                }
+            }
+            return m;
+        } catch (IOException | IllegalArgumentException e) {
+            getLogger().warning(T.t("Tiermodelle: {0}", e.getMessage()));
+            return Map.of();
         }
     }
 
@@ -1236,7 +1270,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     private boolean eigeneFigur(Entity e) {
-        return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || fossilien.istGrabstelle(e) || bewohner.istBewohner(e)
+        return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || tiere.istErsatz(e) || fossilien.istGrabstelle(e)
+                || bewohner.istBewohner(e)
                 || berichte.istTreibgut(e) || (moebel != null && moebel.istMoebel(e)) || (obst != null && obst.istFrucht(e));
     }
 
