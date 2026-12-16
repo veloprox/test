@@ -9,6 +9,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /**
  * Die Beläge der Pflasterkelle. Jeder Belag mischt ein paar Blöcke mit festem Gewicht; welcher an
@@ -137,6 +138,25 @@ public enum Belag {
     /** Liegt hier Boden, auf den ein Weg darf? Natur und alles, was schon ein Belag ist. */
     public static boolean untergrund(Material m) {
         return NATUR.contains(m) || ALLE.contains(m);
+    }
+
+    /** Natürlicher Boden: Gras, Erde, Sand, Kies, Lehm, Moos. */
+    public static boolean natur(Material m) {
+        return NATUR.contains(m);
+    }
+
+    /**
+     * Darf aus diesem Boden ein Weg werden? Nie, wenn er geschützt ist (Bauwerk, Tafel, Rathaus,
+     * Gründungsbaum) oder gar kein Boden für Wege ist. Natürlicher Boden geht immer, anderer nur mit
+     * einer der {@code ausnahmen}: noch der Boden, mit dem die Stadt entstanden ist, selbst gesetzt,
+     * schon ein Weg der Kelle oder freies Bauen. Sonst könnte die Kelle Brücken, Dächer und Treppen
+     * der Stadt überpflastern. Die Ausnahmen werden der Reihe nach und nur bei Bedarf gefragt.
+     */
+    public static boolean ersetzbar(Material boden, boolean geschuetzt, BooleanSupplier... ausnahmen) {
+        if (geschuetzt || !untergrund(boden)) return false;
+        if (NATUR.contains(boden)) return true;
+        for (BooleanSupplier a : ausnahmen) if (a.getAsBoolean()) return true;
+        return false;
     }
 
     /** Gehört der Block zu irgendeinem Belag? */

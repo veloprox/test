@@ -388,9 +388,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         }
         faellen = new FaellService(this, staedte, gesetzt, obst, items, gruendungsbaum::istBaum, packs::geladen,
                 platform::isBedrock, laubImPaket);
-        // Wege legen mit der Pflasterkelle aus Kikos Laden; was darunter lag, merkt sich der Chunk
+        // Wege legen mit der Pflasterkelle aus Kikos Laden; was darunter lag, merkt sich der Chunk.
+        // Bauwerke, Tafel, Rathaus und Gründungsbaum überpflastert sie nie.
         dev.pfotenhain.stadt.Pflasterkelle kelle = new dev.pfotenhain.stadt.Pflasterkelle(this, staedte, items, geldbeutel,
-                new dev.pfotenhain.stadt.Wegboden(this), gruendungsbaum::istBaum);
+                new dev.pfotenhain.stadt.Wegboden(this), gesetzt::enthaelt, gruendungsbaum::istBaum, projekte::geschuetzt);
 
         staedte.nachAnkunft((p, s) -> {
             gruendungsbaum.nachAnkunft(p, s);

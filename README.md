@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur und Dampfzug
+### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume und Wege
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
@@ -23,11 +23,16 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Gründungsbaum** | Mitten auf dem Dorfplatz pflanzt Mira einen Ableger der alten Linde. Wer ihn jeden Tag mit der Gießkanne gießt, sieht ihn in sechs Stufen zur prächtigen Linde wachsen. |
 | **Natur in neuen Städten** | Neue Städte wachsen mit Hainen aus Eichen, Birken, Kirschen oder Dunkeleichen statt verstreuter Einzelbäume, mit Wiesen voller Gras, Farn, Wildblumen und Flieder, Erdflecken, Findlingen und Totholz, Glühwürmchenbüschen am Wasser und Seegras im Meer. Trampelpfade führen vom Dorfplatz zum Haus, zu den Nachbarn, über die Brücken und zum Bahnhof. Das Gras ist in jeder Jahreszeit satter grün. Städte aus Version 1.0 bleiben Block für Block, wie sie sind. |
 | **Mit dem Dampfzug reisen** | Wer verreist, sitzt im Wagen eines kleinen Dampfzugs: Er rollt mit Dampfstößen und Schienenstoß am Bahnsteig ein, bremst, man steigt aus, und er pfeift und dampft wieder davon. So geht es nach Hause, zu Besuch, in die Lindengasse und beim Umzug in die neue Stadt; Schleichen springt gleich zum Halt. Lok, Wagen und Räder sind eigene 3D-Modelle, die Klänge eigene Geräusche. Bedrock-Spieler und alle ohne Ressourcenpaket reisen wie bisher direkt. |
-| **Rundflüge und erste Schritte** | Beim ersten Besuch der Lindengasse und nach der Gründung fliegt die Kamera einmal über alles, weich, mit Untertiteln und immer über Dächern und Bäumen; Schleichen überspringt den Flug. Danach führt eine kleine Liste durch die ersten Schritte (Baum gießen, Nachbarn begrüßen, Fisch und Insekt fangen, einen Fund bestimmen lassen, das Rathaus besuchen), mit Eicheln für jeden Schritt und einer eigenen Seite im Tagebuch. |
+| **Rundflüge und erste Schritte** | Beim ersten Besuch der Lindengasse und nach der Gründung fliegt die Kamera einmal über alles, weich, mit Untertiteln und immer über Dächern und Bäumen; Schleichen überspringt den Flug. Danach führt eine kleine Liste durch die ersten Schritte (Baum gießen, Obst pflücken, Nachbarn begrüßen, Fisch und Insekt fangen, einen Fund bestimmen lassen, das Rathaus besuchen), mit Eicheln für jeden Schritt und einer eigenen Seite im Tagebuch. |
+| **Obstbäume** | Jede Stadt hat eine Heimatfrucht (Apfel, Birne, Pflaume, Aprikose oder Quitte) und bei der Gründung eine kleine Obstwiese mit sechs Bäumen; ältere Städte bekommen sie bei der nächsten Ankunft. Die Früchte hängen als 3D-Modelle unter dem Laub, ein Klick pflückt, in zwei Tagen wachsen sie nach. Aus einer gepflanzten Frucht wird in fünf Tagen ein neuer Obstbaum. Andere Sorten gibt es bei Freunden und an manchen Tagen bei Juniper. |
+| **Bäume fällen** | Mit einer Axt (bei Kiko) fällt ein Schlag auf den Stamm den ganzen Baum, in der eigenen Stadt und bei Freunden. Er knarrt, kippt vom Spieler weg, schlägt auf, federt nach und zerfällt in Holz, Setzlinge und Stöcke; das Laub fällt in der Farbe der Jahreszeit. Der Stumpf bleibt stehen. Obstbäume fallen erst beim zweiten Schlag und lassen eine Frucht zum Neupflanzen liegen. |
+| **Wege legen** | Die Pflasterkelle aus Kikos Laden legt Wege mit Rechtsklick und nimmt sie mit Linksklick wieder auf, darunter liegt dann wieder das Gras. Gedrückt halten und loslaufen zieht einen ganzen Weg. 14 Beläge vom Trampelpfad über Kopfsteinpflaster bis zu Holzbohlen, ein bis drei Blöcke breit, gewählt im Menü der Kelle. Bauwerke, Rathaus, Haus und Bahnhof überpflastert sie nicht. |
+| **Garten-Set und mehr Möbel** | Juniper hat jetzt ein ganzes Garten-Set für draußen: Zum Blumenbeet kommen Blumenkasten, Buchskugel, Rosenbogen, Gartenbank, Bistrotisch und -stuhl, Vogeltränke, Gartenlaterne, Hochbeet, Zinkgießkanne und Gartenzwerg (zusammen 82 Möbel in 14 Sets). Für Bedrock trägt ein zweiter Träger-Block, damit noch viele Möbel dazukommen können. |
+| **Geisterbild beim Abstecken** | Wer ein Bauschild hält, sieht auf Java das ganze Bauwerk dort, wo Bruno es bauen würde, grün umrandet, wenn es passt, sonst rot. Nur man selbst sieht es, und es gleitet mit. |
 | **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
 | **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
 | **Weniger Befehle** | Name, Tor und Freunde gibt es nur noch bei Mira im Rathaus statt über `/pfote stadt name`, `freund` und `tor`. |
-| **Schutz** | Draußen in der Stadt baut man nur ab, was man selbst gesetzt hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen`). Auch Admins verändern Nachbarhäuser, Rathaus und Lindengasse nur im `/pfote baumodus`. Wasser friert nicht mehr zu, das Tagebuch lässt sich nicht fallen lassen, und Fische und Insekten stapeln sich nicht. |
+| **Schutz** | Draußen in der Stadt baut man nur ab, was man selbst gesetzt hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen`); Bäume fällt man mit der Axt, Wege legt man mit der Pflasterkelle. Auch Admins verändern Nachbarhäuser, Rathaus und Lindengasse nur im `/pfote baumodus`. Wasser friert nicht mehr zu, das Tagebuch lässt sich nicht fallen lassen, und Fische und Insekten stapeln sich nicht. |
 | **Kleinigkeiten** | Der Kamin knistert nur, wenn ein Kaminofen brennt, und bei Regen prasselt es leise aufs Dach. Alle Schilder des Plugins leuchten mit hellem Rand. Die Weltgrenze um die Städte ist unsichtbar. |
 
 ![Vier Gegenden auf Miras Stadtplan, jede mit Namensvorschlag](docs/bilder/stadtwahl.png)
@@ -415,8 +420,10 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Schutzregeln), das Melden (Gründe, Grenzen, Speicher), das Rathaus (Platz am Dorfplatz, Bäume
   fällen), die Stadtwahl, der Gründungsbaum, die Rundflüge der Kamera (Abstand zu Dächern und Bäumen,
   Landung vor der Tür), die ersten Schritte, die Natur neuer Städte (Haine, Wiesen, Pfade, Findlinge,
-  Abstand zum Gleis), der Dampfzug (Fahrplan, Modelle im Paket, Schienen und Bahnsteig) und der
-  Abgleich der Dateien bei Updates (436 Tests). Wie die 15 Bauwerke, die
+  Abstand zum Gleis), der Dampfzug (Fahrplan, Modelle im Paket, Schienen und Bahnsteig), die Obstbäume
+  (Wuchs, Früchte, Plätze der Obstwiese, Speichern), das Fällen (Kippen, Landen an Wänden und Hängen,
+  welches Holz und Laub mitfällt, Laubfarben), die Beläge der Pflasterkelle und wo sie Wege legen darf,
+  das Geisterbild der Bauprojekte und der Abgleich der Dateien bei Updates (479 Tests). Wie die 15 Bauwerke, die
   82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln und die Accessoires in der echten Welt
   aussehen, hat noch niemand angeschaut; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
@@ -479,6 +486,16 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Gleis ragen; der Zug fährt dann durch die Blätter. Am Ende des Gleises verschwindet er in einer
   Dampfwolke statt in einem Tunnel. Mit echten Spielern ist die Fahrt noch nicht ausprobiert, auch
   nicht, wie weich sie bei hohem Ping wirkt.
+- Obstbäume: Die Früchte sind Item-Anzeigen mit Klickflächen, deshalb passen höchstens 48 Obstbäume
+  in eine Stadt. Auf Bedrock fehlen die Früchte am Baum; gepflückt wird dort über das Laub. Pflücken,
+  Pflanzen und Wachsen sind mit echten Spielern noch nicht ausprobiert.
+- Bäume fällen: Ein fallender Baum besteht aus höchstens 400 Anzeigen. Bei sehr großen Bäumen fällt
+  alles Holz und so viel Laub, wie noch hineinpasst; das übrige Laub verschwindet einfach. Wie der
+  Fall bei hohem Ping aussieht, ist noch nicht ausprobiert.
+- Wege: Was unter einem Weg lag, merkt sich die Kelle im Chunk. Baut jemand im Baumodus darüber oder
+  baut Bruno dort ein Bauwerk, gilt der alte Boden nicht mehr, und die Kelle nimmt dort nichts mehr
+  auf. Mit echten Spielern ist die Kelle noch nicht ausprobiert, auf Bedrock auch nicht.
+- Geisterbild: Es gibt es nur auf Java. Bedrock-Spieler sehen beim Abstecken weiter die Funken.
 - Natur: Die neue Natur gibt es nur in Städten, die ab Version 1.1 gegründet werden. Alte Städte
   behalten ihre Landschaft, damit neue Chunks zu den schon gebauten passen; nur das grünere Gras
   sehen alle.

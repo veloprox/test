@@ -18,7 +18,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     stadt/              eigene Städte: Parzellen, Layout-Generator mit Fassungen und Varianten,
                         Chunk-Generator, Baupläne, Stadtwahl (Stadtplan, Namensvorschläge),
                         Gründungsbaum, Schutz, Reisen, gemütliche Regeln, Wege (A*-Wegesuche für die
-                        Nachbarn)
+                        Nachbarn), welche Bäume fallen (Baumfaeller), die Pflasterkelle mit ihren
+                        Belägen und dem Boden unter den Wegen (Wegboden)
     bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
                         Wünsche, Freundschaft, Erinnerungen, Lieblingswörter und Umzüge
                         (Nachbarschaft), Lieblingsmöbel im Häuschen
@@ -31,8 +32,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     fest/               Festkalender (feste.yml), Ankündigungen, Blüten, Laternen, Neujahrsfeuerwerk
                         und Geburtstage
     gemeinde/           Stadtprojekte (projekte.yml): Bauplatz-Prüfung, Bauschild, Spendenkasse,
-                        Bruno baut über Nacht, Stiftertafel und Wegweiser; Stadttafel und Stadtmappe,
-                        Stadt-Charta, Miras Stadtbericht und Treibgut
+                        Bruno baut über Nacht, Stiftertafel und Wegweiser, Geisterbild beim Abstecken;
+                        Stadttafel und Stadtmappe, Stadt-Charta, Miras Stadtbericht und Treibgut
     moebel/             eigene Möbel: Katalog (moebel.yml + moebel-modelle.json), Raster und Drehung,
                         Aufstellregeln, Einrichtung pro Stadt, Belegung der Blöcke, Vorschau,
                         Darstellung (Java: Item-Display, Bedrock: Träger-Blöcke), Möbelkatalog
@@ -59,7 +60,10 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     wettbewerb/         Riesenkürbis (Wachstum, Form, Rangliste) und Glühwürmchen-Nacht (Stufen,
                         Lichter) als reine Rechnung; Säen, Gießen, Wiegen, Freilassen, Briefe
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
-    natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter
+    natur/              Angeln, Insekten, Fossilien, Verfügbarkeit nach Monat/Uhrzeit/Wetter, Bäume
+                        fällen (Baumsturz: Kippen und Landen als reine Rechnung, FaellService)
+    obst/               Obstbäume: Sorten und Heimatfrucht, Stufen und Kronen (Obstplan, reine
+                        Rechnung), Obstgarten je Stadt, Obstwiese, Pflücken, Pflanzen, Früchte am Baum
     item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
     wirtschaft/         Eicheln, Geldbeutel, Läden (laden.yml)
     museum/             Spenden, Fossilien bestimmen, Ausstellungswände, Sammelbuch
@@ -79,7 +83,8 @@ tools/music/            Komponist und Klang-Synthese (Python)
 tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Figuren, bewohner_skins.py:
                         Nachbarn), Möbel (moebel.py: Modelle aus Quadern für Java und Bedrock),
                         der Dampfzug (zug.py, nur Java), Accessoires (accessoires.py), Porträts
-                        (portraets.py), Pakete (Python)
+                        (portraets.py), Obst als 3D-Modell (items.py), Laub-Modelle für fallende
+                        Bäume (build.py), Pakete (Python)
 tools/lindengasse.py    schreibt die Baupläne der Lindengasse (lindengasse.yml)
 tools/rathaus.py        schreibt den Bauplan des Rathauses (stadt/rathaus.yml, nur im Plugin)
 tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
@@ -212,7 +217,9 @@ der Golden-Test fehl.
   findet jedes der 15 Projekte einen Platz: Brücken mit beiden Enden an Land über dem Fluss, der
   Leuchtturm am Strand, nichts außer Brücken im Wasser. Haus, Grundstücke, Bahnhof, Rampen und die
   Platzmitte sind tabu, und wo schon etwas steht, geht nichts mehr hin. Die Stadttafel findet in 120
-  Städten einen Platz und schaut immer zur Platzmitte.
+  Städten einen Platz und schaut immer zur Platzmitte. Das Geisterbild beim Abstecken zeigt jedes
+  Bauwerk in allen vier Drehungen mit höchstens 400 Teilen: nur Blöcke, die man von außen sieht, und
+  weder Luft noch Wasser (Treppen und Kessel mit Wasser zählen mit).
 - **Spenden und Gemeinde**: Spenden zählen bis zum Preis, wer mehrmals gibt, steht einmal auf der
   Stiftertafel, Bruno baut erst am nächsten Spieltag, Nummern werden nicht wiederverwendet. Eine neue
   Charta-Regel gilt ab dem nächsten Spieltag, gewählt wird einmal am Tag. Bauwerke, Charta, Bericht,
@@ -260,7 +267,29 @@ der Golden-Test fehl.
   allein und am Platz von vier Städten nach `plugin/build/stadt/`.
 - **Bäume fällen**: Ein ganzer Baum fällt mit Ästen (auch über Ecken verbunden) und dem Laub, das
   danach keinen Halt mehr hat. Laub, das ein Nachbarbaum noch erreicht, bleibt, ebenso gesetztes Laub
-  und Holz einer anderen Sorte oder eines anderen Stamms.
+  und Holz einer anderen Sorte oder eines anderen Stamms (`BaumfaellerTest`). `BaumsturzTest` rechnet
+  wie der Client, der die Anzeigen zeichnet: Vor dem Sturz steht jeder Block genau an seinem Platz,
+  der Baum kippt vom Spieler weg oder zur Seite, nie auf ihn zu, erst knarzt er, dann kracht er. Auf
+  ebenem Boden legt er sich flach und rutscht vom Stumpf, eine Wand fängt ihn auf; flach liegen geht
+  vor Anlehnen und freier Platz vor Hindernissen. Verdeckte Blöcke brauchen keine Anzeige.
+  `FaellServiceTest`: Jede Jahreszeit hat ihre Laubfarbe, das Ressourcenpaket malt das Laub in diesen
+  Farben, Laub gibt den passenden Setzling, Holz gehört zum nächsten Stamm, die Späne verteilen sich
+  gleichmäßig, und nach dem Aufprall bleibt der Baum einen Moment liegen.
+- **Obstbäume** (`ObstplanTest`, `ObstgartenTest`, `ObstwieseTest`): In fünf Tagen wird aus dem
+  Setzling ein Obstbaum, jede Stufe bleibt in ihrem Rahmen, jeder Baum franst ein wenig anders aus,
+  aber immer gleich, und die Früchte hängen frei unter dem Laub. Die Heimatfrucht hängt nur an der
+  Gegend, und jede Sorte kommt vor. Pflücken, Nachwachsen nach zwei Tagen, aus der Frucht wird ein
+  Baum, höchstens 48 Bäume, ein Block Luft zwischen Krone und Rathaus, Tafel oder Bauwerk, Speichern
+  und Laden (kaputte Einträge werden gemeldet). In 24 Städten beider Fassungen hat die Obstwiese
+  Platz für sechs Bäume: auf Wiese, 10 bis 48 Blöcke vom Haus, mit Abstand zu Bäumen, Grundstücken
+  und reserviertem Grund, und Rathaus und Tafel finden trotzdem ihren Platz. `ItemCatalogTest`
+  prüft die 3D-Früchte, `StadtLayoutTest`, dass die Obstwiese am Plan alter Städte nichts ändert.
+- **Wege legen** (`BelagTest`): höchstens 14 Beläge mit eindeutigen IDs, kurzen Namen und höchstens
+  drei Blöcken, die sich alle wieder legen lassen. Jede Stelle behält ihren Stein, die Mischung folgt
+  den Gewichten. Wege kommen immer auf natürlichen Boden, sonst nur mit einer Ausnahme (der Boden, mit
+  dem die Stadt entstand, Selbstgesetztes, ein Weg, der schon liegt) und nie auf Geschütztes. Blumen
+  bleiben stehen, die Breite geht quer zur Blickrichtung. `Wegboden` merkt sich, was vorher lag und
+  was gelegt wurde, und vergisst Stellen, an denen inzwischen etwas anderes liegt.
 - **Stadtwahl und Fassungen**: Variante 0 ist der alte Seed einer Zelle, jede andere Variante sieht
   anders aus. Städte der Fassung 1 bleiben Block für Block, wie sie waren: `version1TownsNeverChange`
   vergleicht einen Fingerabdruck über alles, was der Generator baut. **Dieser Wert darf sich nie
@@ -354,7 +383,9 @@ Minute). Muster-Karten malen ihr Bild einmal und dann erst wieder nach einer Än
 trotzdem regelmäßig, wenn jemand in der Nähe ist, wie bei allen Karten mit eigenem Bild. Die meisten
 Kosten machen Möbel (ein Item-Display und eine Klickfläche pro Block), deshalb gibt es
 `moebel.hoechstens`. Ein Dampfzug besteht aus neun Displays und fährt nur, solange jemand mitreist;
-nach der Abfahrt ist er wieder weg.
+nach der Abfahrt ist er wieder weg. Ein fallender Baum hat höchstens 400 Displays und ist nach ein paar
+Sekunden fort, das Geisterbild beim Abstecken ebenfalls höchstens 400, und das nur für die Person, die
+absteckt. Früchte entstehen nur in geladenen Chunks: höchstens drei je Obstbaum und 48 Bäume je Stadt.
 
 ## Mitgelieferte Dateien und Updates
 
@@ -466,6 +497,37 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   dieselbe Sorte hat und nicht näher an einem anderen Stamm aus dem Stadtplan steht. Laub fällt mit,
   wenn es danach wie im Spiel keinen Stamm mehr in sechs Schritten durchs Laub erreicht. Entfernt wird
   ohne Drops und ohne Blockupdates, Schnee obendrauf gleich mit.
+- **Fallender Baum**: Mit der Axt (`natur/FaellService`) wird jeder Block des Baums eine Anzeige, und
+  alle stehen am selben Ort: am Drehpunkt, der Vorderkante des Stumpfs. Wo ein Block im Baum sitzt,
+  steckt in seiner Transformation, wie weit der Baum gekippt ist, in der Neigung (pitch) der Anzeige;
+  so dreht der Client alle Blöcke gemeinsam um die Kante. `Baumsturz` rechnet das rein aus (wohin,
+  Winkel je Schritt, Aufprall, Anlehnen). Alle drei Ticks kommt ein Schritt, zwölf bis zum Aufprall,
+  und die Teleport-Dauer lässt den Client dazwischen weich gleiten. Verdeckte Blöcke bekommen keine
+  Anzeige, und ein Sturz hat höchstens 400: alles Holz, dazu Laub, solange es reicht. Laub, dessen
+  Farbe vom Biom kommt, zeigt eine Block-Anzeige immer im Standard-Grün. Wer das Ressourcenpaket hat,
+  sieht es deshalb als Item-Anzeige mit dem Modell `pfotenhain:laub/<typ>`, gefärbt mit der
+  `foliage_color` des Jahreszeiten-Bioms aus dem Datenpaket. Bedrock sieht keine Anzeigen, nur Späne
+  und Blätter als Partikel. Der Stumpf wird als gesetzt gemerkt, damit man ihn abbauen kann.
+- **Obstbäume**: `Obstplan` rechnet rein aus, wie ein Baum in jeder Stufe aussieht und wo seine
+  Früchte hängen; `StadtLayout.obstwiese()` sucht die Plätze, auf denen Mira bei der Gründung pflanzt
+  (alte Städte bekommen ihre Obstwiese bei der nächsten Ankunft). Die Bäume einer Stadt (Lage, Sorte,
+  Pflanztag, Stufe und wann gepflückte Früchte nachwachsen) stehen in `staedte.yml` im Abschnitt
+  `obst`, die Blöcke in der Welt baut `ObstService` beim Wachsen Stufe für Stufe neu. Früchte sind nicht
+  persistente `ItemDisplay`s mit einer kleinen `Interaction` zum Anklicken, die beim Laden eines
+  Chunks (`EntitiesLoadEvent`) entstehen. Bedrock kennt die Klickfläche nicht: Dort pflückt ein
+  Klick aufs Laub.
+- **Wege**: Die Pflasterkelle legt echte Blöcke. Was vorher dort lag, merkt sich `Wegboden` im
+  Chunk-PDC (Bereich `pfotenhain:wegboden`, ein Eintrag je Block, Schlüssel wie bei `Gesetzt`), und
+  der Eintrag gilt nur, solange dort noch der gelegte Block liegt. Natürlicher Boden lässt sich immer
+  überpflastern, anderer nur mit einer Ausnahme (`Belag.ersetzbar`): der Boden, mit dem die Stadt
+  entstand (Höhe und Block wie in `StadtLayout.hoehe`/`oben`), Selbstgesetztes oder ein Weg, der
+  schon liegt. Bauwerke, Tafel, Rathaus und Gründungsbaum fragt die Kelle bei `ProjektService` und
+  `Gruendungsbaum` ab und lässt sie immer in Ruhe.
+- **Geisterbild**: Beim Abstecken eines Bauprojekts zeigt `Geisterbild` den Bau als leuchtende
+  `BlockDisplay`s, unsichtbar für alle außer der Person, die absteckt (`setVisibleByDefault(false)`,
+  `showEntity`). Alle Teile reiten auf einer Wurzel-Anzeige; wandert der Blick, wird nur die Wurzel
+  teleportiert. Grün heißt „passt“, Rot „passt nicht“; die Teile sind ein wenig größer als ein Block,
+  damit sie nicht mit der Welt flackern. Nur Java: Geyser zeigt keine Displays.
 - **Grenzen pro Spieler**: Jeder Spieler bekommt eine eigene `WorldBorder` um die Stadt, in der er
   gerade steht (`Player#setWorldBorder`).
 - **Fossilien**: flache `ItemDisplay`s auf dem Gras, nur in Sichtweite und nicht gespeichert. Für

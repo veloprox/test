@@ -33,11 +33,13 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -46,9 +48,11 @@ import java.util.function.Predicate;
  * Linksklick nimmt ihn wieder auf, und darunter liegt wieder, was vorher da war ({@link Wegboden}).
  * Schleichen und Rechtsklick öffnet ein Menü für Belag und Breite; beides steht im Gegenstand selbst.
  *
- * <p>Gelegt wird auf Gras, Erde, Sand, Kies und alles, was schon ein Belag ist (auch die Wege, mit
- * denen die Stadt entstanden ist). Gras und Farn weichen dem Weg, Blumen bleiben stehen. Von Hand
- * abbauen lässt sich ein Weg nicht, sonst gäbe es Steine umsonst.
+ * <p>Gelegt wird auf natürlichen Boden (Gras, Erde, Sand, Kies …), auf den Boden, mit dem die Stadt
+ * entstanden ist (Dorfplatz, Bahnsteig, Pfade), auf Selbstgesetztes und auf Wege der Kelle. Bauwerke,
+ * Tafel, Rathaus und Gründungsbaum bleiben, wie sie sind, ebenso Haus, Bahnhof, Brücken und alles, was
+ * die Stadt sonst gebaut hat ({@link Belag#ersetzbar}). Gras und Farn weichen dem Weg, Blumen bleiben
+ * stehen. Von Hand abbauen lässt sich ein Weg nicht, sonst gäbe es Steine umsonst.
  */
 public final class Pflasterkelle implements Listener {
 
@@ -58,26 +62,43 @@ public final class Pflasterkelle implements Listener {
     private static final TextColor GRUEN = TextColor.color(0x6FB04A);
     private static final TextColor GOLD = TextColor.color(0xE0A84A);
     private static final long HINWEIS_MS = 2500;
+    /** Die Materialien des Stadtplans, einmal nachgeschlagen. */
+    private static final Map<StadtLayout.Boden, Material> PLAN = new EnumMap<>(StadtLayout.Boden.class);
+
+    static {
+        for (StadtLayout.Boden b : StadtLayout.Boden.values()) {
+            Material m = Material.matchMaterial(b.id);
+            if (m != null) PLAN.put(b, m);
+        }
+    }
 
     private final Plugin plugin;
     private final StadtService staedte;
     private final ItemFactory items;
     private final Geldbeutel beutel;
     private final Wegboden wegboden;
-    private final Predicate<Block> unantastbar;
+    private final Predicate<Block> selbstGesetzt;
+    private final Predicate<Block> gruendungsbaum;
+    private final Function<Block, String> bauwerk;
     private final NamespacedKey belagKey;
     private final NamespacedKey breiteKey;
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
 
-    /** @param unantastbar Blöcke, die niemand verändert (der Gründungsbaum) */
+    /**
+     * @param selbstGesetzt  Blöcke, die Spieler gesetzt haben ({@link Gesetzt})
+     * @param gruendungsbaum Blöcke des Gründungsbaums
+     * @param bauwerk        wozu ein Block gehört (Bauwerk, Tafel, Spendenkasse, Rathaus), sonst null
+     */
     public Pflasterkelle(Plugin plugin, StadtService staedte, ItemFactory items, Geldbeutel beutel, Wegboden wegboden,
-                         Predicate<Block> unantastbar) {
+                         Predicate<Block> selbstGesetzt, Predicate<Block> gruendungsbaum, Function<Block, String> bauwerk) {
         this.plugin = plugin;
         this.staedte = staedte;
         this.items = items;
         this.beutel = beutel;
         this.wegboden = wegboden;
-        this.unantastbar = unantastbar;
+        this.selbstGesetzt = selbstGesetzt;
+        this.gruendungsbaum = gruendungsbaum;
+        this.bauwerk = bauwerk;
         this.belagKey = new NamespacedKey(plugin, "kelle_belag");
         this.breiteKey = new NamespacedKey(plugin, "kelle_breite");
     }
@@ -158,7 +179,7 @@ public final class Pflasterkelle implements Listener {
             hinweis(p, T.t("Im Haus braucht es keine Wege. Dafür gibt es Teppiche!"));
             return false;
         }
-        if (!staedte.darfBauen(p, l) || unantastbar.test(b)) {
+        if (!staedte.darfBauen(p, l)) {
             hinweis(p, T.t("Hier legst du keine Wege. Das geht in deiner Stadt und bei Freunden, die dich eingetragen haben."));
             return false;
         }
@@ -171,25 +192,56 @@ public final class Pflasterkelle implements Listener {
             Block s = mitte.getRelative(dx, dy, dz);
             if (!passt.test(s)) continue;
             Location l = s.getLocation();
-            if (staedte.darfBauen(p, l) && !staedte.imInnenraum(l) && !unantastbar.test(s)) return s;
+            if (staedte.darfBauen(p, l) && !staedte.imInnenraum(l)) return s;
             return null;
         }
         return null;
+    }
+
+    /** Wozu ein Block gehört, der immer bleibt, wie er ist (Bauwerk, Tafel, Rathaus, Gründungsbaum), sonst null. */
+    private String geschuetzt(Block b) {
+        if (gruendungsbaum.test(b)) return T.t("Der Gründungsbaum");
+        return bauwerk.apply(b);
+    }
+
+    /** Darf hier ein Weg hin (siehe {@link Belag#ersetzbar})? */
+    private boolean ersetzbar(Block b) {
+        return Belag.ersetzbar(b.getType(), geschuetzt(b) != null, staedte::freiesBauen, () -> stadtBoden(b),
+                () -> selbstGesetzt.test(b), () -> wegboden.eintrag(b).isPresent());
+    }
+
+    /** Liegt hier noch der Boden, mit dem die Stadt entstanden ist (Dorfplatz, Bahnsteig, Pfade)? */
+    private boolean stadtBoden(Block b) {
+        Optional<StadtService.Lage> g = staedte.lage(b.getLocation());
+        if (g.isEmpty() || !g.get().imBereich()) return false;
+        StadtLayout l = g.get().layout();
+        int x = g.get().x();
+        int z = g.get().z();
+        return l.hoehe(x, z) == b.getY() && PLAN.get(l.oben(x, z)) == b.getType();
     }
 
     // ---- Legen ----------------------------------------------------------------------------------------
 
     private void legen(Player p, Block mitte, ItemStack kelle) {
         if (!darf(p, mitte)) return;
+        String was = geschuetzt(mitte);
+        if (was != null) {
+            hinweis(p, T.t("{0} lässt sich nicht überpflastern.", was));
+            return;
+        }
         if (!Belag.frei(mitte.getRelative(BlockFace.UP).getType())) {
             hinweis(p, T.t("Da steht noch etwas. Räum es weg, dann kommt der Weg."));
+            return;
+        }
+        if (!ersetzbar(mitte)) {
+            hinweis(p, T.t("Das bleibt, wie es ist. Wege legst du auf Wiese, Erde, Sand und Kies."));
             return;
         }
         Belag belag = belag(kelle);
         List<Block> stellen = new ArrayList<>();
         for (int[] d : Belag.quer(p.getFacing(), breite(kelle))) {
             Block s = d[0] == 0 && d[1] == 0 ? mitte : nebenan(p, mitte, d[0], d[1],
-                    x -> Belag.untergrund(x.getType()) && Belag.frei(x.getRelative(BlockFace.UP).getType()));
+                    x -> ersetzbar(x) && Belag.frei(x.getRelative(BlockFace.UP).getType()));
             if (s != null) stellen.add(s);
         }
         BlockData klang = null;
@@ -230,6 +282,11 @@ public final class Pflasterkelle implements Listener {
 
     /** @return ob der Klick der Kelle galt (dann wird nicht gegraben) */
     private boolean aufnehmen(Player p, Block mitte, ItemStack kelle) {
+        if (staedte.istStadtwelt(mitte.getWorld()) && geschuetzt(mitte) != null) {
+            // hier hat Bruno inzwischen gebaut: Was die Kelle sich gemerkt hat, gilt nicht mehr
+            wegboden.vergessen(mitte);
+            return false;
+        }
         Optional<Wegboden.Eintrag> eintrag = staedte.istStadtwelt(mitte.getWorld()) ? wegboden.eintrag(mitte) : Optional.empty();
         if (eintrag.isEmpty()) {
             // sonst gräbt die Kelle wie eine Hand, und der Stadtschutz sagt, warum das nicht geht
@@ -241,7 +298,8 @@ public final class Pflasterkelle implements Listener {
         if (!darf(p, mitte)) return true;
         List<Block> stellen = new ArrayList<>();
         for (int[] d : Belag.quer(p.getFacing(), breite(kelle))) {
-            Block s = d[0] == 0 && d[1] == 0 ? mitte : nebenan(p, mitte, d[0], d[1], x -> wegboden.eintrag(x).isPresent());
+            Block s = d[0] == 0 && d[1] == 0 ? mitte : nebenan(p, mitte, d[0], d[1],
+                    x -> wegboden.eintrag(x).isPresent() && geschuetzt(x) == null);
             if (s != null) stellen.add(s);
         }
         BlockData klang = null;
@@ -292,7 +350,7 @@ public final class Pflasterkelle implements Listener {
         Player p = e.getPlayer();
         if (!staedte.istStadtwelt(b.getWorld()) || staedte.baumodus(p) || staedte.freiesBauen()) return;
         if (!Belag.untergrund(b.getType())) return;   // auch Erde: ein Trampelpfad, auf dem etwas steht
-        if (!staedte.darfBauen(p, b.getLocation()) || wegboden.eintrag(b).isEmpty()) return;
+        if (!staedte.darfBauen(p, b.getLocation()) || wegboden.eintrag(b).isEmpty() || geschuetzt(b) != null) return;
         e.setCancelled(true);
         hinweis(p, T.t("Wege nimmst du mit der Pflasterkelle wieder auf: Linksklick."));
     }

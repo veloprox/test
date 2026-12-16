@@ -10,10 +10,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Die Beläge der Pflasterkelle und was sich die Kelle unter einem Weg merkt. */
@@ -91,7 +93,7 @@ class BelagTest {
                 Material.SNOW, Material.LEAF_LITTER)) {
             assertTrue(Belag.frei(m), m.name());
         }
-        // Blumen bleiben stehen: Der Weg macht einen Bogen
+        // Blumen bleiben stehen: Der Weg lässt ihre Stelle aus
         for (Material m : List.of(Material.POPPY, Material.ROSE_BUSH, Material.OXEYE_DAISY, Material.OAK_SAPLING,
                 Material.STONE, Material.TORCH, Material.WATER)) {
             assertFalse(Belag.frei(m), m.name());
@@ -100,6 +102,43 @@ class BelagTest {
         assertFalse(Belag.faellt(Material.COBBLESTONE));
         assertTrue(Belag.belagBlock(Material.MOSSY_COBBLESTONE));
         assertFalse(Belag.belagBlock(Material.DIRT));
+    }
+
+    /** Wege kommen auf Natur, auf den Boden, mit dem die Stadt entstand, und auf Selbstgesetztes; nie auf Geschütztes. */
+    @Test
+    void wegeKommenNurAufDenRichtigenBoden() {
+        BooleanSupplier ja = () -> true;
+        BooleanSupplier nein = () -> false;
+        BooleanSupplier nieFragen = () -> {
+            throw new AssertionError("natürlicher Boden braucht keine Ausnahme");
+        };
+        for (Material m : List.of(Material.GRASS_BLOCK, Material.DIRT, Material.SAND, Material.GRAVEL, Material.DIRT_PATH,
+                Material.PACKED_MUD, Material.MOSS_BLOCK)) {
+            assertTrue(Belag.natur(m), m.name());
+            assertTrue(Belag.ersetzbar(m, false, nieFragen), m.name());
+            assertFalse(Belag.ersetzbar(m, true, ja), m + ": Bauwerk, Tafel, Rathaus und Gründungsbaum bleiben");
+        }
+        // Pflaster, Ziegel und Bretter nur mit einer Ausnahme (Boden der Stadt, selbst gesetzt, schon ein Weg)
+        for (Material m : List.of(Material.COBBLESTONE, Material.MUD_BRICKS, Material.BRICKS, Material.POLISHED_ANDESITE,
+                Material.SPRUCE_PLANKS, Material.STONE_BRICKS)) {
+            assertFalse(Belag.natur(m), m.name());
+            assertFalse(Belag.ersetzbar(m, false), m + ": Brücken, Dächer und Treppen der Stadt bleiben");
+            assertFalse(Belag.ersetzbar(m, false, nein, nein, nein), m.name());
+            assertTrue(Belag.ersetzbar(m, false, nein, ja), m.name());
+            assertFalse(Belag.ersetzbar(m, true, ja, ja), m.name());
+        }
+        // Was gar kein Boden für Wege ist, wird es auch mit Ausnahme nicht
+        for (Material m : List.of(Material.OAK_PLANKS, Material.STONE, Material.GLASS, Material.WATER)) {
+            assertFalse(Belag.ersetzbar(m, false, ja), m.name());
+        }
+        // Den Boden des Stadtplans kennt Minecraft, und Dorfplatz, Bahnsteig und Pfade lassen sich umpflastern
+        for (StadtLayout.Boden b : StadtLayout.Boden.values()) {
+            assertNotNull(Material.matchMaterial(b.id), b.id);
+        }
+        for (StadtLayout.Boden b : List.of(StadtLayout.Boden.LEHMZIEGEL, StadtLayout.Boden.STAMPFLEHM,
+                StadtLayout.Boden.ZIEGEL, StadtLayout.Boden.PFAD, StadtLayout.Boden.ANDESIT, StadtLayout.Boden.KOPFSTEIN)) {
+            assertTrue(Belag.untergrund(Material.matchMaterial(b.id)), b.id);
+        }
     }
 
     @Test

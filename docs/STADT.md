@@ -47,9 +47,12 @@ Dorfplatz mit dem großen Baum, das eigene Haus (rot), die eingezäunten Grundst
    den Rest. In der Truhe in deinem Haus liegt ein Umzugsgeschenk: Angel, Netz, Schaufel, etwas Brot
    und die ersten Möbel, ein Baumstammhocker und eine Sturmlaterne. Dazu kommen 1.000 Eicheln
    Startgeld. Beides lässt sich in der `config.yml` einstellen. Auf dem Dorfplatz hat Mira einen
-   [Gründungsbaum](#der-gründungsbaum-version-11) gepflanzt, die Gießkanne dafür hast du dabei, und im
-   Tagebuch stehen deine ersten Schritte.
+   [Gründungsbaum](#der-gründungsbaum-version-11) gepflanzt, die Gießkanne dafür hast du dabei. Nicht
+   weit vom Haus wartet eine kleine [Obstwiese](#obstbäume-version-11) mit der Heimatfrucht deiner
+   Stadt, und im Tagebuch stehen deine ersten Schritte.
 4. **Sammeln.**
+   - **Obst** hängt an den Bäumen der Obstwiese. Ein Rechtsklick auf einen Baum pflückt eine Frucht,
+     und nach zwei Tagen ist sie nachgewachsen. Aus einer Frucht wird in fünf Tagen ein neuer Baum.
    - **Angeln** mit der Angel in Fluss, Teich oder Meer. Was anbeißt, hängt vom Gewässer, vom Monat,
      von der Uhrzeit und vom Wetter ab. Manchmal hängt auch nur ein alter Stiefel am Haken.
    - **Insekten** krabbeln und flattern in deiner Nähe herum, an Blumen, Bäumen, am Wasser und nachts
@@ -59,8 +62,8 @@ Dorfplatz mit dem großen Baum, das eigene Haus (rot), die eingezäunten Grundst
      Ausgraben kannst du sie mit der Schaufel (Rechts- oder Linksklick).
 5. **Verkaufen und einkaufen.** Kiko kauft dir Fische, Insekten, Fossilien, Obst und mehr ab. Bei ihm
    gibt es Werkzeug, Laternen, Baustoffe und Kleinkram, bei Momo nebenan Möbel, bei Juniper
-   Setzlinge, Blumen, Samen und Möbel für den Garten. Netz, Angel und Schaufel sind immer im Angebot, der Rest wechselt
-   jeden Tag.
+   Setzlinge, Blumen, Samen, Obst aus anderen Gegenden und Möbel für den Garten. Netz, Angel,
+   Schaufel, Axt und Pflasterkelle sind immer im Angebot, der Rest wechselt jeden Tag.
 6. **Das Museum füllen.** Dr. Tamsin bestimmt deine Fossilien und nimmt Spenden an. Jede Art wird
    einmal ausgestellt, mit dem Namen der Person, die sie gespendet hat. Das Museum gehört allen auf
    dem Server.
@@ -76,7 +79,9 @@ Dorfplatz mit dem großen Baum, das eigene Haus (rot), die eingezäunten Grundst
 10. **Die Stadt gestalten.** An der Stadttafel am Dorfplatz suchst du ein Bauwerk aus und steckst die
     Baustelle ab. Spenden können alle, auch Freunde und Gäste. Miras Stadtbericht zeigt jeden Morgen,
     wo es noch fehlt, und mehr Pfoten bringen größere Bauprojekte. Im Rathaus am selben Platz stempelt
-    Mira dir einen neuen Stadtnamen, stellt das Stadttor und trägt deine Freunde ein.
+    Mira dir einen neuen Stadtnamen, stellt das Stadttor und trägt deine Freunde ein. Dazwischen
+    legst du mit der [Pflasterkelle](#wege-legen-version-11) Wege, [fällst mit der
+    Axt](#bäume-fällen-version-11) Bäume, die im Weg stehen, und stellst Junipers Gartenmöbel auf.
 11. **In der Lindengasse bummeln.** Über den Fahrplan oder mit `/pfote lindengasse` bringt dich der Zug
     in die Einkaufsstraße. Dort holst du dir einen Bienenkasten, eine Schatzkarte, einen neuen Hut oder
     einen Becher Tee, und am Schwarzen Brett steht, was diese Woche los ist.
@@ -104,8 +109,10 @@ man sich unter mehreren Gegenden eine aus.
   offen für alle, nur für Freunde oder zu. Gäste können sich umsehen, angeln, Insekten fangen, Türen
   öffnen und die Bahnhofsglocke läuten. Graben und bauen dürfen nur die Bewohner.
 - **Landschaft:** Draußen bleibt die Stadt, wie sie ist. Abbauen kann man nur, was man selbst gesetzt
-  hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen: true` erlaubt wieder alles). Wasser
-  friert in den Pfotenhain-Welten nicht zu.
+  hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen: true` erlaubt wieder alles). Bäume
+  [fällt man mit der Axt](#bäume-fällen-version-11), und Wege legt man mit der
+  [Pflasterkelle](#wege-legen-version-11), die sie auch wieder aufnimmt. Wasser friert in den
+  Pfotenhain-Welten nicht zu.
 - **Name:** Den Namen gibst du deiner Stadt bei der Gründung (vorgeschlagen ist der Name auf dem
   Stadtplan). Einen neuen stempelt Mira im Rathaus (3 bis 20 Buchstaben, Leerzeichen und
   Bindestriche). Städte aus der Zeit vor Version 1.1 heißen zuerst nach der Gründer:in (aus
@@ -214,13 +221,14 @@ Bäumen, Dächern und dem Rathaus.*
   einer eigenen Seite im Tagebuch:
 
   1. den Gründungsbaum gießen,
-  2. jemandem aus der Nachbarschaft Hallo sagen,
-  3. einen Fisch fangen,
-  4. ein Insekt fangen,
-  5. einen Fund ausgraben und von Dr. Tamsin bestimmen lassen,
-  6. bei Mira im Rathaus vorbeischauen.
+  2. eine Frucht auf der Obstwiese pflücken,
+  3. jemandem aus der Nachbarschaft Hallo sagen,
+  4. einen Fisch fangen,
+  5. ein Insekt fangen,
+  6. einen Fund ausgraben und von Dr. Tamsin bestimmen lassen,
+  7. bei Mira im Rathaus vorbeischauen.
 
-  Die Reihenfolge ist egal. Jeder geschaffte Schritt wird abgehakt und bringt 100 Eicheln, alle sechs
+  Die Reihenfolge ist egal. Jeder geschaffte Schritt wird abgehakt und bringt 100 Eicheln, alle sieben
   zusammen noch einmal 300 obendrauf, einen Titel und einen Tagebucheintrag. Was man schon vorher
   geschafft hat, zählt gleich mit. Die Liste gibt es nur in Städten mit Gründungsbaum, und nur einmal
   je Spieler:in.
@@ -295,6 +303,76 @@ arbeitet dort hinter dem Tresen. Ein Gespräch mit ihr oder ein Rechtsklick auf 
 - **Ältere Städte** bekommen ihr Rathaus bei der nächsten Ankunft, noch vor der Stadttafel. Findet
   sich wirklich kein Platz, gibt es Name, Tor, Freunde und Nachbarn in der Stadtmappe unter
   „Stadtverwaltung“.
+
+### Obstbäume (Version 1.1)
+
+Jede Stadt hat eine Heimatfrucht: Apfel, Birne, Pflaume, Aprikose oder Quitte. Welche, hängt an der
+Gegend; bei der [Stadtwahl](#die-stadtwahl-version-11) steht sie schon über der Schnellleiste.
+
+- **Die Obstwiese:** Bei der Gründung pflanzt Mira nicht weit vom Haus sechs Obstbäume der
+  Heimatfrucht, voller Früchte. Auf Miras Stadtplan ist die Wiese schon eingezeichnet. Städte aus der
+  Zeit vor Version 1.1 bekommen ihre Obstwiese bei der nächsten Ankunft der Gründer:in, nach Rathaus
+  und Stadttafel.
+- **Pflücken:** An jedem Obstbaum hängen drei Früchte als kleine 3D-Modelle unter dem Laub. Ein
+  Klick auf eine Frucht pflückt genau diese, ein Rechtsklick auf den Baum die nächste. Eine gepflückte
+  Frucht wächst in zwei Tagen nach. Gründer:in und Freunde pflücken, so viel sie mögen, Gäste eine
+  Frucht am Tag als Andenken.
+- **Pflanzen:** Mit einer Frucht in der Hand pflanzt ein Rechtsklick auf Gras, Erde, Podsol oder
+  Moos einen neuen Obstbaum, in der eigenen Stadt und bei Freunden, die einen eingetragen haben.
+  Gießen muss man ihn nicht, und Knochenmehl hilft nicht: Am nächsten Tag
+  ist er ein Bäumchen, nach drei Tagen ein junger Baum, und nach fünf Tagen trägt er. Er braucht
+  ringsum zwei Blöcke Luft, vier Blöcke Abstand zum nächsten Obstbaum, und seine Krone darf nicht
+  über ein Grundstück der Nachbarn wachsen. In eine Stadt passen 48 Obstbäume. Einen frischen
+  Setzling kann man wieder ausgraben, dann gibt es die Frucht zurück.
+- **Andere Sorten** bringen Freunde mit, oder Juniper hat sie an manchen Tagen in ihrer Gärtnerei
+  (450 Eicheln). Kiko kauft jede Frucht für 100 Eicheln, ob aus der eigenen Stadt oder nicht.
+- **Fällen:** Wer einen Obstbaum loswerden will, braucht zwei Schläge mit der Axt (siehe unten). Die
+  reifen Früchte und eine Frucht zum Neupflanzen bleiben liegen.
+
+### Bäume fällen (Version 1.1)
+
+Draußen bleibt die Landschaft, wie sie ist, nur Bäume darf man fällen: in der eigenen Stadt und bei
+Freunden, die einen eingetragen haben. Mit einer Axt in der Hand (Kiko hat immer eine Steinaxt für
+400 Eicheln) fällt ein Schlag auf den Stamm den ganzen Baum:
+
+1. Der Baum knarrt und kippt vom Spieler weg, oder etwas zur Seite, wenn dort mehr Platz ist.
+2. Er schlägt auf, federt nach und bleibt einen Moment liegen. Lehnt er an einer Wand oder einem
+   Hang, bleibt er dort angelehnt liegen.
+3. Dann zerfällt er in Splitter und Blätter. Entlang des Stamms liegen Holz, ein paar Setzlinge
+   seiner Art und ein, zwei Stöcke.
+
+Der Stumpf bleibt stehen und lässt sich danach wie alles Selbstgesetzte abbauen. Mit fällt das Laub,
+das danach keinen Halt mehr hat; Laub, das ein Nachbarbaum noch erreicht, bleibt. Mit dem
+Ressourcenpaket fällt das Laub in der Farbe der Jahreszeit, ohne Paket im Standard-Grün.
+Bedrock-Spieler sehen statt des Falls Splitter und Blätter stieben. Ein Obstbaum fällt erst nach
+einem zweiten Schlag innerhalb von zehn Sekunden. Der Gründungsbaum und die Bäume auf den
+Grundstücken der Nachbarn bleiben stehen. Gebautes Holz ist kein Baum: Es fällt nicht um, sondern
+lässt sich wie gewohnt Block für Block abbauen, wenn man es selbst gesetzt hat. Bäume aus selbst
+gepflanzten Setzlingen fallen dagegen wie alle anderen.
+Ohne Axt gibt es nur den Hinweis, dass Kiko eine hat.
+
+### Wege legen (Version 1.1)
+
+Mit der Pflasterkelle aus Kikos Laden (1.200 Eicheln) legt man Wege, in der eigenen Stadt und bei
+Freunden, die einen eingetragen haben:
+
+- **Legen:** Rechtsklick auf den Boden legt ein Stück Weg. Wer die Taste gedrückt hält und losläuft,
+  zieht einen ganzen Weg hinter sich her. Gras, Farn, Laubstreu und Schnee weichen dem Weg, Blumen
+  bleiben stehen.
+- **Aufnehmen:** Linksklick nimmt den Weg wieder auf, und darunter liegt, was vorher da war, auch
+  das Gras. Von Hand lässt sich ein Weg nicht abbauen, sonst gäbe es die Steine umsonst.
+- **Belag und Breite:** Schleichen und Rechtsklick öffnet das Menü der Kelle. Es gibt 14 Beläge:
+  Trampelpfad, Kiesweg, Erdweg, Waldweg, Kopfsteinpflaster, Steinplatten, Andesitplatten, Klinker,
+  Lehmziegel, Sandsteinplatten, Schieferplatten, Holzbohlen, Moospolster und Rasen. Die meisten
+  mischen zwei oder drei Steine, etwa Kopfstein mit ein paar bemoosten, und jede Stelle behält ihren
+  Stein, auch wenn man noch einmal darüberlegt. Breit
+  ist der Weg ein, zwei oder drei Blöcke, quer zur Blickrichtung, an Hängen auch eine Stufe höher
+  oder tiefer. Belag und Breite stehen in der Kelle selbst; mit zwei Kellen hat man zwei Wege zur Hand.
+- **Wohin:** Wege kommen auf Wiese, Erde, Sand, Kies und Moos, auf den Dorfplatz, den Bahnsteig und
+  die Pfade, mit denen die Stadt entstanden ist, auf Pflaster, Ziegel und Platten, die man selbst
+  gesetzt hat, und auf Wege, die schon liegen. Bauwerke, Stadttafel, Rathaus und Gründungsbaum
+  überpflastert die Kelle nie, ebenso Haus, Bahnhofsgebäude, Brücken und die Grundstücke der
+  Nachbarn. Im Haus gibt es dafür Teppiche.
 
 ## Nachbarn (Version 0.3, 0.8 und 1.0)
 
@@ -601,7 +679,9 @@ Besuch, und zwar so, dass sie dem Rathaus Platz lässt.
 2. **Abstecken.** Ein Klick auf ein Bauwerk, und Bruno gibt dir ein Bauschild. Nimm es in die Hand
    und zeig auf den Boden: Grüne Funken zeigen, wo das Bauwerk stehen würde, rote, dass es dort
    nicht passt. Über der Schnellleiste steht dann, warum (Wasser, Hang, Grundstück eines Nachbarn,
-   Bahnhof, schon belegt …). Die Vorderseite zeigt immer zu dir. Ein Rechtsklick steckt die
+   Bahnhof, schon belegt …). Seit Version 1.1 steht auf Java dazu das ganze Bauwerk als Geisterbild an
+   der Stelle, grün umrandet, wenn es passt, sonst rot. Nur du siehst es, und es gleitet mit, wenn du
+   auf eine andere Stelle zeigst. Die Vorderseite zeigt immer zu dir. Ein Rechtsklick steckt die
    Baustelle ab, und Bruno stellt einen Bauzaun und eine Spendenkasse auf. Brücken steckst du vom
    Ufer aus ab, quer über den Fluss. Der Leuchtturm steht nur am Strand. Wer das Bauschild
    wegwirft, gibt es Bruno zurück.
@@ -1163,7 +1243,7 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
 | `staedte.fossilien-pro-tag` | `4` | Erdhügel pro Stadt und Tag (0 bis 8) |
 | `staedte.vorlage-versatz` | `0` | Höhenversatz für ein eigenes Haus (siehe unten) |
 | `staedte.umzugsgeschenk` | Angel, Netz, Schaufel, 8 Brot, Baumstammhocker, Sturmlaterne, 1.000 Eicheln | Inhalt der Truhe im neuen Haus und Startgeld |
-| `staedte.freies-bauen` | `false` | `true`: Besitzer und Freunde bauen draußen alles ab wie in Minecraft (sonst nur Selbstgesetztes, Blumen, Gras, Setzlinge) |
+| `staedte.freies-bauen` | `false` | `true`: Besitzer und Freunde bauen draußen alles ab wie in Minecraft (sonst nur Selbstgesetztes, Blumen, Gras, Setzlinge, Bäume mit der Axt); die Pflasterkelle legt dann auf jeden Boden, und Wege lassen sich auch von Hand abbauen |
 | `staedte.zug` | `true` | Reisen mit dem Dampfzug (`false`: alle reisen direkt an den Bahnhof; ohne Ressourcenpaket und auf Bedrock geht es immer direkt) |
 | `tutorial.kamerafahrt` | `true` | Rundflüge beim ersten Besuch der Lindengasse und nach der Gründung (`false`: nur der Titel; Bedrock sieht immer nur den Titel) |
 | `bewohner.aktiv` | `true` | Nachbarn an oder aus |
@@ -1423,6 +1503,7 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
   auf Bedrock aus wie ein vertrockneter Busch.
 - Stadtmappe, Baukatalog, Spendenkasse und Charta sind Truhen-Menüs. Die Vorschau beim Abstecken
   besteht aus farbigen Funken; ob Geyser sie auf Bedrock genauso zeigt, ist noch nicht ausprobiert.
+  Das Geisterbild des Bauwerks besteht aus Block-Anzeigen und fehlt deshalb auf Bedrock.
 - **Möbel:** Bedrock kann die Modelle der Java-Seite (Item-Anzeigen) nicht darstellen. Deshalb schickt
   das Plugin Bedrock-Spielern an jeder Möbelstelle einen seltenen Zustand eines Notenblocks oder
   kalibrierten Sculk-Sensors, den es in der Welt so nicht gibt. Geyser zeigt dafür einen eigenen
@@ -1438,6 +1519,14 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
   Truhen-Menüs.
 - **Dampfzug:** Geyser übersetzt keine Item-Displays, deshalb gibt es auf Bedrock keinen Zug.
   Bedrock-Spieler reisen direkt an den Bahnsteig, nach der Gründung vor die Haustür.
+- **Obstbäume:** Die Früchte am Baum sind Item-Anzeigen, die Bedrock nicht zeigt. Gepflückt wird dort
+  mit einem Klick auf Laub oder Stamm, und über der Schnellleiste steht, wie viele noch hängen.
+  Gepflückte Früchte haben eigene Bilder im Bedrock-Paket.
+- **Bäume fällen:** Den kippenden Baum aus Block-Anzeigen sieht Bedrock nicht. Bedrock-Spieler sehen
+  Splitter und Blätter stieben; Holz, Setzlinge und Stöcke liegen genauso da.
+- **Pflasterkelle:** Legen und Aufnehmen sind gewöhnliche Klicks, das Menü für Belag und Breite ist
+  ein Truhen-Menü. Mit echten Bedrock-Spielern ausprobiert ist das noch nicht, auch nicht, ob
+  Gedrückthalten dort einen ganzen Weg zieht.
 - **Rathaus:** Miras Menüs sind Truhen-Menüs. Das Eingabefeld für einen neuen Stadtnamen oder einen
   Freund ist ein Dialog von Paper; Geyser zeigt solche Dialoge auf Bedrock als Formular
   ([GeyserMC/Geyser#5603](https://github.com/GeyserMC/Geyser/pull/5603)). Mit echten Bedrock-Spielern
