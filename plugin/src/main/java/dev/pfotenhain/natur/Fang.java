@@ -43,6 +43,11 @@ public final class Fang {
         danach.accept(p, k);
     }
 
+    /** Der bisherige Rekord dieses Spielers für diese Art in cm (0: noch keiner). */
+    public int rekord(Player p, Kreatur k) {
+        return staende.get(p).rekord(k.id());
+    }
+
     /** Wird nach jedem Fisch und Insekt gerufen (z. B. für die Aufgabe auf der Wolkeninsel). */
     public void danach(BiConsumer<Player, Kreatur> danach) {
         this.danach = danach == null ? (p, k) -> { } : danach;

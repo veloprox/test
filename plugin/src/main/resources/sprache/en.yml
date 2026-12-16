@@ -1615,6 +1615,16 @@
 "Die Anfrage ist unlesbar.": "The request can't be read."
 "Welches Muster?": "Which pattern?"
 "zu viele Felder": "too many fields"
+# ---- natur/AngelService.java
+"Zu früh – der Fisch hat sich erschreckt.": "Too soon – the fish got spooked."
+"Zu spät – er ist weitergeschwommen.": "Too late – it swam on."
+"Die Schnur ist gerissen – der Fisch ist auf und davon.": "The line snapped – the fish is long gone."
+"Er hat sich losgerissen. Beim nächsten Mal!": "It broke free. Next time!"
+"Der Fisch ist entwischt.": "The fish got away."
+"Ruhig – jetzt einholen!": "It's calm – reel in now!"
+"Achtung, gleich zieht er!": "Careful, it's about to pull!"
+"Er zieht – locker lassen!": "It's pulling – ease off!"
+"Schnur": "Line"
 # ---- natur/FaellService.java
 "Noch ein Schlag, und der {0} fällt. Eine Frucht zum Neupflanzen bekommst du zurück.": "One more swing and the {0} comes down. You'll get a fruit back to plant again."
 "Der {0} fällt! Pflanz die Frucht dort, wo er neu wachsen soll.": "The {0} is coming down! Plant the fruit wherever it should grow again."
@@ -1633,6 +1643,9 @@
 "Hm …": "Hm …"
 "Ich hab ein Fossil ausgegraben! {stern} Mal sehen, was Dr. Tamsin im Museum dazu sagt.": "I dug up a fossil! {stern} Let's see what Dr. Tamsin at the museum has to say about it."
 "Gefunden!": "Found it!"
+# ---- natur/Fangschau.java
+"{0} cm": "{0} cm"
+"Neuer Rekord!": "New record!"
 # ---- natur/FossilService.java
 "Hier dürfen nur {0} und Freunde graben.": "Only {0} and friends may dig here."
 # ---- natur/Kreatur.java

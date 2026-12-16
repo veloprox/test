@@ -212,6 +212,11 @@ sitzen:
   # antippen). Aufstehen mit Schleichen.
   aktiv: true
 
+angeln:
+  # Hat ein Fisch angebissen, wird er gedrillt: einholen, solange er ruht, locker lassen, wenn er zieht
+  # (sonst reißt die Schnur). false = wer beim Biss einholt, hat ihn sofort.
+  drill: true
+
 moebel:
   # Eigene Möbel aus moebel.yml, drinnen und draußen in der eigenen Stadt: Rechtsklick stellt auf,
   # Linksklick packt ein, Schleichen + Rechtsklick dreht. Höchstens so viele Möbel pro Stadt.

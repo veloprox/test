@@ -194,6 +194,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private LindengasseService gasse;
     private InsektenService insekten;
     private TierAnzeigen tiere;
+    private AngelService angel;
     private FossilService fossilien;
     private MuseumService museum;
     private BewohnerService bewohner;
@@ -329,14 +330,16 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
         // Natur und Museum
         java.util.function.Predicate<World> pfotenhainWelt = w -> config.isTownWorld(w.getName());
+        // Fische und Insekten als 3D-Modelle (Bedrock: schwebende Bilder), wo sie in der Welt auftauchen
+        tiere = new TierAnzeigen(this, items, platform, ladeKreaturen());
+        // Angeln: Der Fisch schwimmt sichtbar heran, beißt, wird gedrillt und zeigt sich mit Maßband.
         // Stadt-Charta „Anglerglück“ (in der Stadt) und Elios Geduldstee (überall): Die Fische beißen schneller an
-        AngelService angel = new AngelService(catalog, items, time, fang, pfotenhainWelt,
+        angel = new AngelService(this, catalog, items, tiere, time, fang, pfotenhainWelt,
                 l -> insel != null && insel.istInsel(l.getWorld()) ? insel.gewaesser(l) : staedte.gewaesser(l), sued,
                 p -> staedte.stadtBei(p.getLocation())
                         .map(s -> s.gemeinde().regel(spieltag()) == Charta.ANGLERGLUECK ? Charta.ANGEL_ZEIT : 1.0).orElse(1.0)
-                        * (wirkt(p, Wirkung.GEDULD) ? Wirkung.GEDULD_ZEIT : 1.0));
-        // Fische und Insekten als 3D-Modelle (Bedrock: schwebende Bilder), wo sie in der Welt auftauchen
-        tiere = new TierAnzeigen(this, items, platform, ladeKreaturen());
+                        * (wirkt(p, Wirkung.GEDULD) ? Wirkung.GEDULD_ZEIT : 1.0),
+                () -> getConfig().getBoolean("angeln.drill", true), dialogs::inDialog, platform::isBedrock);
         insekten = new InsektenService(this, catalog, items, tiere, time, fang, pfotenhainWelt, dialogs::inDialog, sued);
         int proTag = Math.max(0, Math.min(8, getConfig().getInt("staedte.fossilien-pro-tag", 4)));
         // Stadt-Charta „Fundgrube“: zwei Erdhügel mehr am Tag
@@ -564,6 +567,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, npcs, 20L, 2L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, seasons, 40L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, insekten, 80L, 1L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, angel, 20L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, fossilien, 60L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, stadtwahl, 20L, 20L));
@@ -627,6 +631,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (packs != null) packs.stop();
         if (seasons != null) seasons.stop();
         if (insekten != null) insekten.entfernenAlle();
+        if (angel != null) angel.entfernenAlle();
         if (fossilien != null) fossilien.entfernenAlle();
         if (berichte != null) berichte.entfernenAlle();
         if (museum != null) museum.entfernenAlle();
@@ -1270,7 +1275,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     private boolean eigeneFigur(Entity e) {
-        return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || tiere.istErsatz(e) || fossilien.istGrabstelle(e)
+        return npcs.npcOf(e).isPresent() || insekten.istInsekt(e) || tiere.istErsatz(e) || angel.istAngelbild(e)
+                || fossilien.istGrabstelle(e)
                 || bewohner.istBewohner(e)
                 || berichte.istTreibgut(e) || (moebel != null && moebel.istMoebel(e)) || (obst != null && obst.istFrucht(e));
     }
