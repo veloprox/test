@@ -5,6 +5,8 @@ import dev.pfotenhain.reise.Strecke;
 import dev.pfotenhain.reise.Zugfahrt;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.haus.Fassade;
+import dev.pfotenhain.haus.Fensterlicht;
+import dev.pfotenhain.haus.Hausrundgang;
 import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.haus.Innenausbau;
 import dev.pfotenhain.haus.Raumplan;
@@ -77,6 +79,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -1062,6 +1065,7 @@ public final class StadtService implements Listener, Runnable {
      */
     public void fassadeUmbauen(Stadt s, Hausstufe von, Hausstufe nach, List<ItemStack> fund) {
         int[] m = hausMitte(s);
+        hauslichtAus(s, von, s.altesHaus());
         List<FassadenBlock> alt = fassadenBloecke(s, von, s.altesHaus(), m[0], m[1]);
         List<FassadenBlock> neu = fassadenBloecke(s, nach, false, m[0], m[1]);
         Map<Long, Material> erwartet = new HashMap<>();
@@ -1072,8 +1076,8 @@ public final class StadtService implements Listener, Runnable {
                 if (!gesehen.add(blockKey(f.x(), f.y(), f.z()))) continue;
                 Block b = welt.getBlockAt(f.x(), f.y(), f.z());
                 if (b.getType().isAir()) continue;
-                if (b.getType() == Material.SCAFFOLDING) {
-                    b.setType(Material.AIR, false); // Brunos Gerüst, kein Fundstück
+                if (b.getType() == Material.SCAFFOLDING || b.getType() == Material.LIGHT) {
+                    b.setType(Material.AIR, false); // Brunos Gerüst oder Fensterlicht, kein Fundstück
                     continue;
                 }
                 Material soll = erwartet.get(blockKey(f.x(), f.y(), f.z()));
@@ -1134,6 +1138,84 @@ public final class StadtService implements Listener, Runnable {
 
     private static long blockKey(int x, int y, int z) {
         return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFF);
+    }
+
+    // ---- Fensterlicht am eigenen Haus -------------------------------------------------------------
+
+    /** Die Lichtstärken der Lampen, die im Haus gerade brennen (kommt von den Möbeln). */
+    private Function<Stadt, List<Integer>> hauslampen = s -> List.of();
+    /** Was zuletzt vor den Fenstern des eigenen Hauses gesetzt wurde, je Stadt (Besitzer). */
+    private final Map<UUID, Fensterstand> fensterstand = new HashMap<>();
+    /** Lichtquellen aus Minecraft in den Zimmern, je Stadt (alle 20 Sekunden neu gezählt). */
+    private final Map<UUID, List<Integer>> minecraftLichter = new HashMap<>();
+
+    private record Fensterstand(Hausstufe stufe, boolean altesHaus, List<int[]> stellen, int licht) {
+    }
+
+    public void hauslampen(Function<Stadt, List<Integer>> lampen) {
+        this.hauslampen = lampen;
+    }
+
+    /**
+     * Das Licht vor den Fenstern des eigenen Hauses: so hell, wie drinnen die Lampen brennen (siehe
+     * {@link Fensterlicht}). Nach dem Schalten einer Lampe und regelmäßig, solange jemand in der Stadt
+     * ist. Nur, wenn alle Chunks geladen sind (sonst beim nächsten Mal).
+     */
+    public void hauslichtPruefen(Stadt s) {
+        if (welt == null || !s.gebaut()) return;
+        Hausstufe stufe = s.hausStufe();
+        boolean alt = s.altesHaus();
+        List<Integer> lampen = new ArrayList<>(hauslampen.apply(s));
+        lampen.addAll(minecraftLichter.getOrDefault(s.besitzer(), List.of()));
+        int licht = Fensterlicht.stufe(lampen);
+        Fensterstand vorher = fensterstand.get(s.besitzer());
+        boolean gleicheFassade = vorher != null && vorher.stufe() == stufe && vorher.altesHaus() == alt;
+        if (gleicheFassade && vorher.licht() == licht) return;
+        List<int[]> stellen = gleicheFassade ? vorher.stellen() : fensterStellen(s, stufe, alt);
+        for (int[] p : stellen) {
+            if (!welt.isChunkLoaded(p[0] >> 4, p[2] >> 4)) return;
+        }
+        for (int[] p : stellen) licht(welt.getBlockAt(p[0], p[1], p[2]), licht);
+        fensterstand.put(s.besitzer(), new Fensterstand(stufe, alt, stellen, licht));
+    }
+
+    /** Zählt Laternen, Kerzen und andere Lichter aus Minecraft in den Zimmern (nur mit geladenen Chunks). */
+    private void minecraftLichterZaehlen(Stadt s) {
+        Hausstufe innen = s.innenStufe();
+        if (innen == null) {
+            minecraftLichter.remove(s.besitzer());
+            return;
+        }
+        int[] m = hausMitte(s);
+        Raumplan.Box b = Raumplan.BEREICH;
+        for (int cx = (m[0] + b.x1()) >> 4; cx <= (m[0] + b.x2()) >> 4; cx++) {
+            for (int cz = (m[1] + b.z1()) >> 4; cz <= (m[1] + b.z2()) >> 4; cz++) {
+                if (!welt.isChunkLoaded(cx, cz)) return;
+            }
+        }
+        minecraftLichter.put(s.besitzer(), Hausrundgang.minecraftLichter(welt, m, Raumplan.fuer(innen)));
+    }
+
+    /** Vor dem Umbau der Fassade: kein Licht mehr vor den alten Fenstern. */
+    private void hauslichtAus(Stadt s, Hausstufe stufe, boolean alt) {
+        fensterstand.remove(s.besitzer());
+        for (int[] p : fensterStellen(s, stufe, alt)) {
+            Block b = welt.getBlockAt(p[0], p[1], p[2]);
+            if (b.getType() == Material.LIGHT) b.setType(Material.AIR, false);
+        }
+    }
+
+    /** Die Stellen vor den Fenstern einer Fassade (eingebauter Plan oder Vorlage), in der Welt. */
+    private List<int[]> fensterStellen(Stadt s, Hausstufe stufe, boolean altesHaus) {
+        int[] m = hausMitte(s);
+        List<int[]> glas = new ArrayList<>();
+        Set<Long> belegt = new HashSet<>();
+        for (FassadenBlock b : fassadenBloecke(s, stufe, altesHaus, m[0], m[1])) {
+            if (b.material().isAir()) continue;
+            belegt.add(blockKey(b.x(), b.y(), b.z()));
+            if (b.material().name().contains("GLASS")) glas.add(new int[]{b.x(), b.y(), b.z()});
+        }
+        return Fensterlicht.vorDenFenstern(glas, (x, y, z) -> belegt.contains(blockKey(x, y, z)), m[0], m[1]);
     }
 
     private void bahnhofBauen(Stadt s) {
@@ -1364,11 +1446,13 @@ public final class StadtService implements Listener, Runnable {
     public void run() {
         World w = welt;
         if (w == null || generator == null) return;
+        Set<Stadt> besucht = ++laeufe % LICHT_ALLE == 0 ? new HashSet<>() : null;
         for (Player p : w.getPlayers()) {
             Location l = p.getLocation();
             Parzellen.Zelle z = Parzellen.zelleBei(l.getBlockX(), l.getBlockZ());
             Long gesetzt = grenze.get(p.getUniqueId());
             if (gesetzt == null || gesetzt != z.key()) grenzeSetzen(p, z);
+            if (besucht != null && nachZelle.get(z.key()) != null) besucht.add(nachZelle.get(z.key()));
             if (p.hasPermission(ADMIN) || imBau.contains(p.getUniqueId())) continue;
             Stadt s = nachZelle.get(z.key());
             if (s == null || !s.darfBesuchen(p.getUniqueId())) {
@@ -1382,7 +1466,18 @@ public final class StadtService implements Listener, Runnable {
                 p.teleportAsync(bahnhof(s));
             }
         }
+        if (besucht != null) {
+            boolean zaehlen = laeufe % (2L * LICHT_ALLE) == 0;
+            for (Stadt s : besucht) {
+                if (zaehlen || !minecraftLichter.containsKey(s.besitzer())) minecraftLichterZaehlen(s);
+                hauslichtPruefen(s);
+            }
+        }
     }
+
+    /** Wie oft {@link #run()} lief; alle {@link #LICHT_ALLE} Läufe (zehn Sekunden) wird das Fensterlicht abgeglichen. */
+    private long laeufe;
+    private static final int LICHT_ALLE = 20;
 
     private void rauswerfen(Player p) {
         Stadt eigene = staedte.get(p.getUniqueId());

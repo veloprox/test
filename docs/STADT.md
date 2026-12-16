@@ -457,6 +457,9 @@ Neben dem Kopfende des Betts steht das Lieblingsmöbel.
 - **Daheim:** Drinnen geht man ein paar Schritte hin und her und schaut nach, wer zu Besuch ist. Zur
   Schlafenszeit geht es ins Bett, und dort wird wirklich geschlafen („Zzz …“), bei ausgeschalteten
   Lampen. Ein Klick aufs Bett, und es wird im Traum gemurmelt. Zur Wachzeit wird aufgestanden.
+- **Licht:** Solange ein Nachbar wach ist, brennen die Lampen im Zimmer, und die Fenster des Häuschens
+  leuchten draußen so hell wie die Lampen drinnen: abends sind die Häuschen erleuchtet, und eins nach
+  dem anderen wird dunkel, wenn die Nachbarn ins Bett gehen. Nachteulen haben am längsten Licht.
 - **Durch die Tür:** Wer aus dem Haus geht, geht zur Zimmertür; draußen geht die Haustür auf, und man
   tritt heraus. Wer heimkommt, bleibt kurz vor der Tür stehen, die Tür geht auf, und hinein geht es.
 - **Besuch hält daheim:** Solange du im Zimmer bist, geht niemand aus dem Haus. Schlafen gegangen
@@ -594,6 +597,12 @@ oben (Stufe 8) die Luke in den Keller.*
   Pfotenhain-Welten, auch auf den Bänken der Lindengasse.
 - **Drinnen ist es ruhig:** Im Haus knistert nur der Kamin, Vögel, Wind und Regen bleiben draußen.
   Die Musik läuft weiter.
+- **Licht in den Fenstern (Version 1.1):** Die Fenster leuchten draußen so hell, wie drinnen die
+  Lampen aus dem Möbelkatalog brennen: Ein Aquarium gibt einen Schimmer, eine Leselampe ein warmes
+  Licht, drei helle Lampen ein ganz erleuchtetes Haus. Ohne Lampe (oder mit allen ausgeschaltet)
+  bleibt es draußen dunkel. Laternen, Kerzen, Fackeln und andere Lichter aus Minecraft zählen mit,
+  Lampen im Garten nicht. Nach dem Schalten einer Lampe ist das Licht gleich da; Lichter aus
+  Minecraft werden alle 20 Sekunden gezählt, solange jemand in der Stadt ist.
 - **Städte aus 0.2 und 0.3:** Beim ersten Betreten bekommt das alte Häuschen seine neue Fassade, und
   die Innenräume entstehen. Möbel und Truheninhalt aus dem alten Häuschen räumt Bruno in die
   Lagerfässer drinnen. Was dort nicht mehr hineinpasst, liegt drinnen vor der Tür.

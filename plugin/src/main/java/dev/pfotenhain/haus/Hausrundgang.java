@@ -170,6 +170,32 @@ public final class Hausrundgang {
         return new int[]{pflanzen, lichter};
     }
 
+    /**
+     * Die Lichtstärken aller Lichtquellen aus Minecraft in den Zimmern eines Hauses (Laternen, Kerzen,
+     * Fackeln, Leuchtstein …), fürs {@link Fensterlicht}. Möbel zählen hier nicht: Ihre Lichtblöcke und
+     * Träger leuchten nicht selbst. Nur mit geladenen Chunks.
+     *
+     * @param m die Hausmitte
+     */
+    public static List<Integer> minecraftLichter(World w, int[] m, Raumplan plan) {
+        List<Integer> out = new ArrayList<>();
+        for (Raumplan.Box b : plan.raeume().values()) {
+            for (int x = b.x1(); x <= b.x2(); x++) {
+                for (int y = b.y1(); y <= b.y2(); y++) {
+                    for (int z = b.z1(); z <= b.z2(); z++) {
+                        Block bl = w.getBlockAt(m[0] + x, Raumplan.Y + y, m[1] + z);
+                        Material t = bl.getType();
+                        if (t.isAir() || t == Material.LIGHT || t == Material.BARRIER) continue;
+                        if (bl.getBlockData() instanceof Bisected bi && bi.getHalf() == Bisected.Half.TOP) continue;
+                        int licht = bl.getBlockData().getLightEmission();
+                        if (licht > 0) out.add(licht);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
     static boolean pflanze(Material t) {
         return t.name().startsWith("POTTED_") || Tag.FLOWERS.isTagged(t) || Tag.SAPLINGS.isTagged(t) || PFLANZEN.contains(t.name());
     }

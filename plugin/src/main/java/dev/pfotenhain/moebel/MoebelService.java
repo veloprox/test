@@ -85,6 +85,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
@@ -733,6 +734,7 @@ public final class MoebelService implements Listener, Runnable {
         zeigen(s, st);
         bedrockAktualisieren(zellen(m, st));
         geaendert();
+        if (nachbar == null && m.lampe()) hauslicht.accept(s);
         return st;
     }
 
@@ -907,6 +909,7 @@ public final class MoebelService implements Listener, Runnable {
         s.einrichtung().wegnehmen(st.nr());
         bedrockAktualisieren(zellen(m, st));
         geaendert();
+        if (!st.vonNachbar() && m.lampe()) hauslicht.accept(s);
         return Optional.of(items.create(m.id(), 1));
     }
 
@@ -1008,6 +1011,7 @@ public final class MoebelService implements Listener, Runnable {
         welt.playSound(new Location(welt, neu.x() + 0.5, neu.y() + 0.5, neu.z() + 0.5), Sound.BLOCK_LEVER_CLICK,
                 SoundCategory.BLOCKS, 0.5f, neu.an() ? 1.4f : 0.9f);
         geaendert();
+        if (!neu.vonNachbar()) hauslicht.accept(s);
     }
 
     private void sitzen(Player p, Treffer tr) {
@@ -1436,6 +1440,37 @@ public final class MoebelService implements Listener, Runnable {
     }
 
     /** Steht an dieser Stelle (Weltblock) ein Möbel, an dem man nicht vorbeikommt? Teppiche zählen nicht. */
+    /** Wird gerufen, wenn im Haus eine Lampe an- oder ausgeht, dazukommt oder wegkommt (fürs Fensterlicht). */
+    private Consumer<Stadt> hauslicht = s -> { };
+
+    public void hauslicht(Consumer<Stadt> wennLichtWechselt) {
+        this.hauslicht = wennLichtWechselt;
+    }
+
+    /** Die Lichtstärken der Lampen, die in den Innenräumen des Hauses gerade brennen (ohne Garten, ohne Nachbarn). */
+    public List<Integer> hauslampen(Stadt s) {
+        Hausstufe innen = s.innenStufe();
+        if (innen == null) return List.of();
+        Raumplan plan = Raumplan.fuer(innen);
+        int[] m = staedte.hausMitte(s);
+        List<Integer> out = new ArrayList<>();
+        for (Einrichtung.Stueck st : s.einrichtung().alle()) {
+            if (st.vonNachbar() || !st.an()) continue;
+            Optional<Moebel> om = moebel(st);
+            if (om.isEmpty() || !om.get().lampe()) continue;
+            if (!plan.imHaus(st.x() - m[0], st.y() - Raumplan.Y, st.z() - m[1])) continue;
+            out.add(om.get().licht());
+        }
+        return out;
+    }
+
+    /** Die Lichtstärken aller Lampen in einer Liste von Möbeln (z. B. im Zimmer eines Nachbarn). */
+    public List<Integer> lampen(List<String> moebelIds) {
+        List<Integer> out = new ArrayList<>();
+        for (String id : moebelIds) katalog.moebel(id).filter(Moebel::lampe).ifPresent(m -> out.add(m.licht()));
+        return out;
+    }
+
     public boolean imWeg(int x, int y, int z) {
         return belegung.platz(Belegung.Ebene.RAUM, new Raster.Pos(x, y, z)).isPresent();
     }

@@ -186,6 +186,11 @@ public final class BewohnerService implements Runnable {
         }
 
         @Override
+        public int fensterlicht(Bewohner b) {
+            return 0;
+        }
+
+        @Override
         public boolean imWeg(int x, int y, int z) {
             return false;
         }
@@ -219,6 +224,9 @@ public final class BewohnerService implements Runnable {
 
         /** Lampen an oder aus. @return false, wenn es später noch einmal versucht werden soll */
         boolean licht(Stadt s, Bewohner b, boolean an);
+
+        /** Wie hell die Fenster draußen leuchten, wenn im Zimmer alle Lampen brennen (siehe Fensterlicht). */
+        int fensterlicht(Bewohner b);
 
         /** Steht an dieser Stelle (Weltblock) ein Möbel, an dem man nicht vorbeikommt? Teppiche zählen nicht. */
         boolean imWeg(int x, int y, int z);
@@ -420,6 +428,8 @@ public final class BewohnerService implements Runnable {
             l.figur(n.id()).ifPresent(f -> {
                 f.licht = null;
                 f.schild = null;
+                f.fensterStufe = -1;
+                f.zimmerStufe = -1;
                 if (f.zustand == Zustand.DAHEIM) f.nachHause();
             });
         });
@@ -1302,6 +1312,9 @@ public final class BewohnerService implements Runnable {
         final Nachtklingel nachtklingel = new Nachtklingel();
         /** Nachts geweckt: Bis dann brennt das Licht. */
         long kurzWachBis;
+        /** Zuletzt gesetztes Licht hinter den Fenstern und unter der Decke (-1: noch nicht gesetzt). */
+        int fensterStufe = -1;
+        int zimmerStufe = -1;
 
         Figur(Leben leben, Bewohner b, int grundstueck) {
             this.leben = leben;
@@ -1414,11 +1427,22 @@ public final class BewohnerService implements Runnable {
             if (gruss && e != null) denken(e, zufall.nextBoolean() ? T.t("Oh, Besuch!") : T.t("Schön, dass du da bist!"));
         }
 
-        /** Die Lampen im Zimmer sind aus, solange der Nachbar schläft (oder schlafen geht). */
+        /**
+         * Die Lampen im Zimmer sind aus, solange der Nachbar schläft (oder schlafen geht), und die Fenster
+         * draußen leuchten so hell wie die Lampen drinnen: Abends sind die Häuschen erleuchtet, und eins
+         * nach dem anderen wird dunkel, wenn die Nachbarn ins Bett gehen.
+         */
         private void licht() {
             boolean an = !liegt && (zustand != Zustand.DAHEIM || b.charakter().wach(leben.moment().hour())) || tick < kurzWachBis;
-            if (licht != null && licht == an) return;
-            if (zimmermoebel.licht(leben.stadt, b, an)) licht = an;
+            if ((licht == null || licht != an) && zimmermoebel.licht(leben.stadt, b, an)) licht = an;
+            if (!hatZimmer()) return;
+            int fenster = an ? zimmermoebel.fensterlicht(b) : 0;
+            int zimmer = an ? Nachbarzimmer.LICHT_WACH : Nachbarzimmer.LICHT_NACHT;
+            if (fenster == fensterStufe && zimmer == zimmerStufe) return;
+            if (staedte.nachbarLicht(leben.stadt, grundstueck, zimmer, fenster)) {
+                fensterStufe = fenster;
+                zimmerStufe = zimmer;
+            }
         }
 
         private void laterne(LivingEntity le) {

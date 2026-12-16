@@ -26,7 +26,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Tür und Klingel am Häuschen (Nachbarhaus, nachts: Nachtklingel)
     haus/               eigenes Haus: Hausstufen, Fassaden, Raumplan der Innenräume, Ausbau,
                         Tapezieren, Pennys Bank (Konto, Zinsen, Kredit), Sitzen, Haus-Bewertung
-                        (reine Rechnung), Rundgang und Wege der Gäste durch die Zimmer
+                        (reine Rechnung), Rundgang und Wege der Gäste durch die Zimmer,
+                        Licht in den Fenstern (Fensterlicht, auch für die Nachbarn)
     post/               Post: Briefkasten vor dem Haus, Postfach pro Spieler
                         (plugins/Pfotenhain/post/<uuid>.yml), Ottos Runden, Briefvorlagen (briefe.yml),
                         Schreiben und Abholen bei Otto
@@ -212,6 +213,9 @@ der Golden-Test fehl.
   stehen, Tapezieren trifft die richtigen Blöcke, die Ausstattung hat Standardwerte und lehnt Unsinn
   ab, die Tür des größten Hauses ist erreichbar. Schreibt die Vorschau `plugin/build/haus/haeuser.png`
   (Fassaden und Grundrisse).
+- **Fensterlicht**: Ohne Lampe bleibt es dunkel, eine kleine Lampe gibt einen Schimmer, mehr Lampen
+  geben mehr Licht bis zu einer Grenze. Vor jeder Scheibe jeder Fassade (auch des alten Häuschens)
+  gibt es draußen genau eine freie Stelle für Licht.
 - **Bank**: im ersten Monat keine Zinsen, danach Monat für Monat mit Zinseszins, höchstens zwölf
   Monate nachgeholt und eine Obergrenze pro Monat, Tilgung nie mehr als Kredit, Guthaben und Wunsch,
   kaputte Monatsangaben werden sicher gelesen

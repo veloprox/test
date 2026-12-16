@@ -12,6 +12,7 @@ import dev.pfotenhain.bewohner.Bewohner;
 import dev.pfotenhain.bewohner.BewohnerKatalog;
 import dev.pfotenhain.bewohner.BewohnerService;
 import dev.pfotenhain.bewohner.Nachbarhaus;
+import dev.pfotenhain.bewohner.Zimmerstueck;
 import dev.pfotenhain.dialog.Dialog;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.dialog.DialogListener;
@@ -28,6 +29,7 @@ import dev.pfotenhain.gemeinde.Stadtbericht;
 import dev.pfotenhain.gemeinde.TafelService;
 import dev.pfotenhain.gui.MenueListener;
 import dev.pfotenhain.haus.BankService;
+import dev.pfotenhain.haus.Fensterlicht;
 import dev.pfotenhain.haus.HausService;
 import dev.pfotenhain.haus.Hausbewertung;
 import dev.pfotenhain.haus.Hausrundgang;
@@ -446,10 +448,18 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             }
 
             @Override
+            public int fensterlicht(Bewohner b) {
+                return Fensterlicht.stufe(moebel.lampen(b.einrichtung().stream().map(Zimmerstueck::moebel).toList()));
+            }
+
+            @Override
             public boolean imWeg(int x, int y, int z) {
                 return moebel.imWeg(x, y, z);
             }
         });
+        // Fensterlicht am eigenen Haus: so hell, wie drinnen die Lampen brennen
+        staedte.hauslampen(moebel::hauslampen);
+        moebel.hauslicht(staedte::hauslichtPruefen);
         // Hausbesuche: Mit einer Einladungskarte kommen befreundete Nachbarn vorbei und bewerten das Haus
         hausrundgang = new Hausrundgang(staedte, () -> moebelKatalog);
         bewohner.gastgeber(new BewohnerService.Gastgeber() {
