@@ -41,6 +41,7 @@ class LindengasseVorschauTest {
         Iso iso = new Iso(4);
         fuellen(iso, l, -100, 97, -34, 34);
         for (Gassenplan.Haus h : plaene.alle()) {
+            if (Gassenplan.platz(h).keller()) continue; // unter der Erde: nur einzeln (haus-keller.png)
             setzen(h, (x, y, z, b) -> {
                 iso.add(x, y, z, b);
                 long k = ((long) x << 32) | (z & 0xFFFFFFFFL);
@@ -127,6 +128,7 @@ class LindengasseVorschauTest {
                 rgb = Blockfarben.dunkler(rgb, Math.min(1.25, 0.82 + (y - LindengasseLayout.BODEN) * 0.025));
                 if (!LindengasseLayout.drinnen(x, z)) rgb = Blockfarben.dunkler(rgb, 0.5);
                 for (LindengasseLayout.Bauplatz p : LindengasseLayout.PLAETZE) {
+                    if (p.keller()) continue;
                     int[] f = p.flaeche();
                     boolean kante = (x == f[0] || x == f[2]) && z >= f[1] && z <= f[3]
                             || (z == f[1] || z == f[3]) && x >= f[0] && x <= f[2];

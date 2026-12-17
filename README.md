@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege, Nachbarzimmer, Tiere in 3D, Angeln mit Drill, Brettchen, Tapeten, Laternen und weiche Musik
+### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege, Nachbarzimmer, Tiere in 3D, Angeln mit Drill, Brettchen, Tapeten, Laternen, weiche Musik, Naturtage und der Sternenkeller
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
@@ -27,7 +27,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Obstbäume** | Jede Stadt hat eine Heimatfrucht (Apfel, Birne, Pflaume, Aprikose oder Quitte) und bei der Gründung eine kleine Obstwiese mit sechs Bäumen; ältere Städte bekommen sie bei der nächsten Ankunft. Die Früchte hängen als 3D-Modelle unter dem Laub, ein Klick pflückt, in zwei Tagen wachsen sie nach. Aus einer gepflanzten Frucht wird in fünf Tagen ein neuer Obstbaum. Andere Sorten gibt es bei Freunden und an manchen Tagen bei Juniper. |
 | **Bäume fällen** | Mit einer Axt (bei Kiko) fällt ein Schlag auf den Stamm den ganzen Baum, in der eigenen Stadt und bei Freunden. Er knarrt, kippt vom Spieler weg, schlägt auf, federt nach und zerfällt in Holz, Setzlinge und Stöcke; das Laub fällt in der Farbe der Jahreszeit. Der Stumpf bleibt stehen. Obstbäume fallen erst beim zweiten Schlag und lassen eine Frucht zum Neupflanzen liegen. |
 | **Wege legen** | Die Pflasterkelle aus Kikos Laden legt Wege mit Rechtsklick und nimmt sie mit Linksklick wieder auf, darunter liegt dann wieder das Gras. Gedrückt halten und loslaufen zieht einen ganzen Weg. 14 Beläge vom Trampelpfad über Kopfsteinpflaster bis zu Holzbohlen, ein bis drei Blöcke breit, gewählt im Menü der Kelle. Bauwerke, Rathaus, Haus und Bahnhof überpflastert sie nicht. |
-| **Garten-Set und mehr Möbel** | Juniper hat jetzt ein ganzes Garten-Set für draußen: Zum Blumenbeet kommen Blumenkasten, Buchskugel, Rosenbogen, Gartenbank, Bistrotisch und -stuhl, Vogeltränke, Gartenlaterne, Hochbeet, Zinkgießkanne und Gartenzwerg (zusammen 82 Möbel in 14 Sets). Für Bedrock trägt ein zweiter Träger-Block, damit noch viele Möbel dazukommen können. |
+| **Garten-Set und mehr Möbel** | Juniper hat jetzt ein ganzes Garten-Set für draußen: Zum Blumenbeet kommen Blumenkasten, Buchskugel, Rosenbogen, Gartenbank, Bistrotisch und -stuhl, Vogeltränke, Gartenlaterne, Hochbeet, Zinkgießkanne und Gartenzwerg (mit den Pokalen der Naturtage zusammen 85 Möbel in 15 Sets). Für Bedrock trägt ein zweiter Träger-Block, damit noch viele Möbel dazukommen können. |
 | **Geisterbild beim Abstecken** | Wer ein Bauschild hält, sieht auf Java das ganze Bauwerk dort, wo Bruno es bauen würde, grün umrandet, wenn es passt, sonst rot. Nur man selbst sieht es, und es gleitet mit. |
 | **Zu Besuch bei den Nachbarn** | Hinter jeder Nachbartür liegt jetzt ein ganzes Zimmer, eingerichtet nach Charakter: eine Küchenecke mit Kaminofen bei den Gemütlichen, Staffelei, Schach und Weltkarte bei den Neugierigen, Hängematte und Palme bei den Fröhlichen, dazu das Lieblingsmöbel am Bett. Wer daheim und wach ist, lässt dich herein und kommt dir zur Begrüßung entgegen. Drinnen laufen die Nachbarn umher, abends gehen sie ins Bett und schlafen dort wirklich; ein Klick aufs Bett, und es wird im Traum gemurmelt. Wer ausgeht, öffnet die Tür und tritt heraus. |
 | **Klingel und Türschild** | Neben jeder Tür hängen eine Klingel und ein Schild, das zeigt, ob jemand daheim ist, schläft oder unterwegs ist. Nachts bleibt es beim ersten Klingeln still; wer gleich noch mal klingelt, sieht drinnen ein Licht angehen und bekommt eine verschlafene Antwort durch die Tür. |
@@ -43,6 +43,8 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Weiche Musikwechsel** | Die Musik bricht nicht mehr mitten im Satz ab: Stundenstücke, Regen- und Schneemusik spielen zu Ende, erst dann klingt zur neuen Stunde die Glocke. Wer einen Laden, das Museum oder einen anderen Ort mit eigener Musik betritt oder verlässt, hört das Stück bis zum nächsten Takt; dort verklingt sein Schlussakkord, und das neue Stück beginnt. Wer vorher umkehrt, hört gar keinen Wechsel. Umgebungsgeräusche blenden über drei Sekunden ein und aus. |
 | **Meer und Fluss aus Richtung des Wassers** | Auf Java kommt das Rauschen von dort, wo das Wasser ist: Es wird lauter, je näher man kommt, kommt von der Seite, wenn man sich wegdreht, und wandert mit, wenn man am Ufer entlanggeht. Von Land zu Wasser geht es leise und weich über, und unter Wasser klingt es gedämpft statt laut. |
 | **Disco** | Drei eigene Disco-Stücke, „Glitzerkugel“, „Mondscheintanz“ und „Sternenfunk“, mit Kick auf jedem Schlag, Klatschen, Funkbass, Streichern und Saxofon. Als Reihe `club` spielen sie eins nach dem anderen, als Musik eines Orts oder mit `/pfote musik spiele club`. |
+| **Naturtage** | Jede Woche ist ein Naturtag für alle Städte, Standard samstags (`naturtage.wochentag`), im Wechsel Angeltag und Krabbeltag; im Winter wird auch am Krabbeltag geangelt. Es zählt jeder Fang an dem Tag, ganz ohne Anmeldung: am Angeltag Größe und Seltenheit der drei besten Fischarten, am Krabbeltag jede Insektenart einmal, also Vielfalt statt Masse. Die Siegertafel am Lindenplatz zeigt den Stand und danach das Treppchen, Dr. Tamsin steht den Tag über davor und erklärt alles. Hinterher schreibt sie allen, die mitgemacht haben: Gold-, Silber- und Bronzepokal für die ersten drei, Lindenblütentee für alle anderen. Die Pokale gibt es nur so: Momo baut sie nicht nach, und abgucken lassen sie sich auch nicht. |
+| **Der Sternenkeller** | In der Lindengasse, gegenüber vom Haus am Bach, führt eine Tür hinunter in einen Club für alle. Freitags und samstags von 20 bis 2 Uhr (`club` in `config.yml`) legt DJ Lux auf, ein Luchs mit Kopfhörern, und spielt die Disco-Stücke. Die Tanzfläche leuchtet im Takt der Musik, die jede:r gerade hört, in fünf Mustern, die alle vier Takte wechseln; die Discokugel dreht sich und wirft bunte Lichtpunkte an Wände und Decke. Wer auf der Fläche im Takt springt oder sich duckt, lässt sie funkeln, und alle sechzehn Schritte im Takt gibt es einen Tanzstern. Bei Lux darf man sich ein Lied wünschen (eins pro Minute, für alle im Keller). Dazu gibt es eine Saftbar, eine Lounge mit Sofa und die Bühne. Öffnet der Club, sagt der Server allen Bescheid, fünf Minuten vor Schluss sagt es Lux; dann geht es hinaus. Schild an der Tür und Schwarzes Brett zeigen, wann offen ist. |
 | **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
 | **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
 | **Weniger Befehle** | Name, Tor und Freunde gibt es nur noch bei Mira im Rathaus statt über `/pfote stadt name`, `freund` und `tor`. |
@@ -62,6 +64,14 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 ![Die Tapeten und Böden aus Brunos Tapetenregal](docs/bilder/tapeten.png)
 
 ![Die Laternen vom Laternenfest in fünf Farben, darunter das Bild im Inventar](docs/bilder/laternen.png)
+
+![Der Sternenkeller: der Eingang in der Lindengasse und der Club darunter, aufgeschnitten (Saftbar, Tanzfläche, Bühne, Lounge)](docs/bilder/sternenkeller.png)
+
+Die neue Figur:
+
+| | Figur | Rolle |
+|---|---|---|
+| ![](docs/bilder/lux.png) | **Lux**, Luchs | DJ im Sternenkeller: legt freitags und samstags abends auf und spielt Lieder auf Wunsch |
 
 ### Version 1.0: Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch, Wettbewerbe, Muster und Melden
 
@@ -347,7 +357,8 @@ eine eigene Stadt an.
 | `/pfote geburtstag TT.MM.` | alle | Deinen Geburtstag eintragen (einmal; ohne Datum: zeigt ihn) |
 | `/pfote katalog` | alle | Dein Möbelkatalog: alles nachbestellen, was du schon kennst |
 | `/pfote tagebuch` | alle | Dein Tagebuch aufschlagen (ist es weg, gibt es ein neues) |
-| `/pfote wettbewerb` | alle | Riesenkürbis und Glühwürmchen-Nacht: Termine, dein Kürbis und wer vorn liegt |
+| `/pfote wettbewerb` | alle | Riesenkürbis, Glühwürmchen-Nacht und Naturtag: Termine, dein Kürbis, deine Punkte und wer vorn liegt |
+| `/pfote club` | alle | Der Sternenkeller: wann er offen hat, und wenn er offen ist, bis wann und wer gerade tanzt |
 | `/pfote melden` · `melden <Name> [was los ist]` | alle | Dem Team Bescheid sagen, über eine Person oder ein Muster (Menü oder direkt mit eigenen Worten) |
 | `/pfote muster` | alle | Dein Musterheft: neue Muster, drucken, bearbeiten, teilen, löschen; von dort ins Musterbuch |
 | `/pfote stadt mappe` · `projekte` · `charta` · `bericht` · `bauwerke` | alle | Stadtmappe, Baukatalog, Stadt-Charta, Stadtbericht oder die fertigen Bauwerke der Stadt, in der du stehst (sonst deiner) |
@@ -362,6 +373,8 @@ eine eigene Stadt an.
 | `/pfote post zustellen` · `briefkasten` | Admin | Alle Briefe, die unterwegs sind, sofort zustellen; den eigenen Briefkasten von überall öffnen |
 | `/pfote fest test <id>` | Admin | Ein Fest zehn Minuten lang ausprobieren (Briefe dazu einmal im Jahr) |
 | `/pfote wettbewerb probe` · `wachsen <tage>` · `auswerten` | Admin | Probelauf: ein Samen, der auch außerhalb der Saat aufgeht; den eigenen Kürbis um so viele gegossene Tage wachsen lassen; Wettbewerbe und Probeläufe gleich auswerten (mit Briefen). Wiegen und Freilassen gehen in der Probe mit `/pfote fest test kuerbiswiegen` bzw. `gluehwuermchennacht`; nichts davon zählt für den echten Wettbewerb |
+| `/pfote wettbewerb naturtag [angeln\|krabbeln]` | Admin | Einen Naturtag 20 Minuten lang zur Probe laufen lassen (ohne Art ein Angeltag): Fänge zählen, die Siegertafel zeigt den Stand. `/pfote wettbewerb auswerten` beendet ihn gleich; die Briefe mit den Pokalen kommen wie echt |
+| `/pfote club probe` · `zu` | Admin | Den Sternenkeller 30 Minuten zur Probe öffnen; ihn jetzt zumachen (ein regulärer Abend ist dann für heute vorbei) |
 | `/pfote geburtstag TT.MM. <Spieler>` | Admin | Den Geburtstag von jemandem setzen oder ändern |
 | `/pfote haus stufe <1–8>` · `fertig` · `rein` | Admin | Das Haus der Stadt, in der du stehst, sofort auf eine Stufe bringen; Brunos Baustelle fertig bauen; hineingehen |
 | `/pfote stadt bauen` · `zaehlen` · `treibgut` · `tafel` · `regel <id>` | Admin | In der Stadt, in der du stehst: Baustelle sofort fertig bauen; Mira nachzählen lassen; Treibgut anspülen; Stadttafel aufstellen; eine Charta-Regel sofort gelten lassen |
@@ -453,11 +466,13 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   auf Deutsch und Englisch, Eicheln hochzählen), die Tapeten (eigener Block, Paket, Brunos Regal), die
   Laternen (Farben, Modelle, Licht, das mitwandert), die weichen Musikwechsel (Taktgrenze, Ausklang,
   Glocke nach dem Stückende, die Reihe `club`), das Ambiente (Ein- und Ausblenden, Wasser-Erkennung,
-  Klanganker, Unterwasser-Klänge im Paket) und der Abgleich der Dateien bei Updates (599 Tests).
-  Wie die 15 Bauwerke, die 82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln, die
-  Accessoires, die Tiere, das Brettchen, die Menüs, die Tapeten und die Laternen in der echten Welt
-  aussehen, wie sich Angeln und Insekten dort anfühlen und wie Meer und Fluss aus ihrer Richtung
-  klingen, hat noch niemand ausprobiert; die Bilder oben stammen aus dem Paketbau und aus den Tests.
+  Klanganker, Unterwasser-Klänge im Paket), die Naturtage (Punkte, Rangliste, Termine, Tafel auf Deutsch
+  und Englisch), der Sternenkeller (Öffnungszeiten über Mitternacht, Schilder, Takt und Muster der
+  Tanzfläche, Raum und Wege im Keller, Discokugel im Paket) und der Abgleich der Dateien bei Updates
+  (615 Tests). Wie die 15 Bauwerke, die 85 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln, die
+  Accessoires, die Tiere, das Brettchen, die Menüs, die Tapeten, die Laternen und der Sternenkeller in
+  der echten Welt aussehen, wie sich Angeln, Insekten und Tanzen dort anfühlen und wie Meer und Fluss
+  aus ihrer Richtung klingen, hat noch niemand ausprobiert; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Meer und Fluss aus der Richtung des Wassers gibt es nur auf Java; Bedrock hört das Rauschen in
   Stereo. Einen laufenden Klang kann der Server nicht leiser drehen, nur stoppen. Die Musik wechselt
   deshalb auf einer Taktgrenze mit Ausklang statt mit einer Überblendung.
@@ -505,6 +520,15 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Riesenkürbis, der nicht gewogen wurde, bleibt als Deko stehen. Die Lichter der Glühwürmchen-Nacht
   sind Partikel, die Glühwürmchen fliegen nicht als Tiere herum. Säen, Gießen, Wiegen und Freilassen
   sind mit echten Spielern noch nicht ausprobiert.
+- Naturtage: Der Tag gilt nach der Uhr des Servers von 5 Uhr früh bis 5 Uhr am nächsten Morgen, für
+  alle gleich. Es zählt jeder Fang in dieser Zeit, ganz gleich, in welcher Stadt oder auf der
+  Wolkeninsel. Wer beim Auswerten nicht online ist, findet Brief und Tagebucheintrag beim nächsten
+  Besuch.
+- Sternenkeller: Die Öffnungszeiten richten sich nach der Uhr des Servers. Das Licht folgt dem Stück,
+  das der Server jedem Gast gestartet hat; wie genau es bei hoher Latenz und auf Bedrock im Takt
+  bleibt, ist noch nicht ausprobiert. Die Discokugel ist ein ItemDisplay und nur auf Java zu sehen,
+  Tanzfläche und Lichtpunkte gibt es auch auf Bedrock. Wer bei Schluss noch drin ist, steht wieder in
+  der Gasse (außer im Baumodus).
 - Muster: Die Leinwand braucht den offenen Port des Webservers und die öffentliche Adresse in
   `config.yml`. Sie spricht nur HTTP; für HTTPS gehört ein Reverse-Proxy davor. Wer auf Bedrock spielt,
   tippt Adresse und Code im Browser ab, und ob Bedrock den Rahmen dann auch unsichtbar zeigt, ist offen.

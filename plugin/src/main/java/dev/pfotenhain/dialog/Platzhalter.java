@@ -104,7 +104,10 @@ public final class Platzhalter {
             Map.entry("naturtag_punkte", "1.234"),
             Map.entry("naturtag_platz", "123"),
             Map.entry("naturtag_teilnehmer", "123"),
-            Map.entry("naturtag_vorn", "Wwwwwwwwwwwwwwww"));
+            Map.entry("naturtag_vorn", "Wwwwwwwwwwwwwwww"),
+            Map.entry("club_zeiten", T.k("donnerstags, freitags und samstags von 20 bis 2 Uhr")),
+            Map.entry("club_schluss", T.k("23:30 Uhr")),
+            Map.entry("club_naechster", T.k("am Donnerstag ab 20 Uhr")));
 
     /** Die Beispiele in der eingestellten Sprache (für die Tests der englischen Dialoge). */
     public static Map<String, String> beispiele() {

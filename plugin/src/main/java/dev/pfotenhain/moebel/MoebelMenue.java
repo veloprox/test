@@ -127,8 +127,10 @@ public final class MoebelMenue {
             int reihe = i / 7;
             int slot = (obenReihe + reihe) * 9 + spalte(i % 7, Math.min(7, anzeigen - reihe * 7));
             Moebel mo = liste.get(i);
-            if (sp.kenntMoebel(mo.id())) {
-                m.set(slot, stueck(mo, daheim.getOrDefault(mo.id(), 0L)), e -> bestellen(p, mo));
+            if (sp.kenntMoebel(mo.id()) && !katalog.nachbestellbar(mo)) {
+                m.set(slot, stueck(mo, daheim.getOrDefault(mo.id(), 0L), false)); // ein Preis: nur zu gewinnen
+            } else if (sp.kenntMoebel(mo.id())) {
+                m.set(slot, stueck(mo, daheim.getOrDefault(mo.id(), 0L), true), e -> bestellen(p, mo));
             } else {
                 m.set(slot, items.icon("unbekannt", Component.text("???", GRAU), List.of(
                         Component.text(T.t("Noch nicht in deinem Katalog."), GRAU),
@@ -177,11 +179,15 @@ public final class MoebelMenue {
                 Component.text(perPost() ? T.t("Otto bringt es mit der nächsten Runde.") : T.t("Du bekommst es sofort."), GRAU)));
     }
 
-    private ItemStack stueck(Moebel mo, long daheim) {
+    private ItemStack stueck(Moebel mo, long daheim, boolean bestellbar) {
         List<Component> lore = new ArrayList<>();
         lore.add(Component.text(mo.text(), GRAU));
         lore.add(Component.text(MoebelService.typHinweis(mo), GRAU));
         if (daheim > 0) lore.add(Component.text(T.t("In deiner Stadt: {0}", daheim), SANFT));
+        if (!bestellbar) {
+            lore.add(Component.text(T.t("Nur zu gewinnen, nicht zum Nachbestellen."), SANFT));
+            return items.icon(modell(mo), Component.text(mo.name(), NamedTextColor.WHITE), lore);
+        }
         lore.add(Component.text(T.t("Preis: {0}{1}", Eicheln.text(mo.preis()), (porto() > 0 ? T.t(" + Porto") : "")), Geldbeutel.FARBE));
         lore.add(Component.text(T.t("Klick: bestellen"), NamedTextColor.WHITE));
         return items.icon(modell(mo), Component.text(mo.name(), NamedTextColor.WHITE), lore);

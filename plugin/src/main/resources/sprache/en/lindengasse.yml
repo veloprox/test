@@ -115,7 +115,15 @@ haeuser:
     schilder:
       "T": ["Rowan's", "Campfire", "Sat. evenings", ""]
 
-  haus_sw:
-    name: "House with the Blue Shutters"
+  sternenkeller:
+    name: "Star Cellar"
     schilder:
-      "P": ["House with", "the Blue", "Shutters", ""]
+      "L": ["", "Star Cellar", "", ""]
+      "1": ["", "", "", ""]
+
+  keller:
+    name: "Inside the Star Cellar"
+    schilder:
+      "N": ["", "Star Cellar", "", ""]
+      "X": ["Juice Bar", "cocoa, lemonade", "& star punch", ""]
+      "n": ["", "Up to", "Linden Lane", ""]

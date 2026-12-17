@@ -261,6 +261,10 @@ Blick von jemandem mit Ahnung.)*
 
 - **Wettbewerbe** (eigene Formate): „Großer Angelpokal“, „Glühwürmchen-Nacht“, „Kürbis-Wettrennen“.
 
+> **Umgesetzt in Version 1.1:** Aus dem Angelpokal wurden die **Naturtage**: jede Woche ein Tag für
+> alle Städte, im Wechsel Angeltag und Krabbeltag, mit Rangliste an der Siegertafel am Lindenplatz
+> und Gold-, Silber- und Bronzepokal von Dr. Tamsin. Die Pokale gibt es nur zu gewinnen.
+
 ### 3.11 Wolkeninsel (Endgame-Ausflüge)
 - Mit Greta im Heißluftballon zu einer kleinen Insel mit tropischen Fischen und Insekten,
   Minispielen und Koop-Aufgaben für 1–4 Spieler.
@@ -287,6 +291,11 @@ Blick von jemandem mit Ahnung.)*
   seiner Stadt veröffentlichen. Andere können sie offline besuchen, ohne dass etwas verändert
   wird. Technisch ist das einfach eine schreibgeschützte Kopie der Welt.
 - **Hub-Events**: gemeinsame Feiertage in der Lindengasse.
+
+> **Umgesetzt in Version 1.1:** Neben den Naturtagen öffnet freitags und samstags abends der
+> **Sternenkeller** unter der Lindengasse: ein Club für alle mit DJ Lux, einer Tanzfläche, die im
+> Takt der Musik leuchtet, Discokugel und Musikwünschen. Hinein geht es zu Fuß durch die Tür.
+
 - Chat-Filter und Report-System (wichtig bei einer Furry-Community mit jungen Spielern).
 
 ### 3.14 Spieler-Charakter
@@ -747,8 +756,8 @@ So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
      täglich gießt, bleibt deutlich kleiner. Ausgewertet wird zwölf Stunden nach dem Fest, damit andere
      Zeitzonen mitfeiern können. Die Glühwürmchen-Nacht leuchtet in vier Stufen von der Krone bis über
      die ganze Gasse. Für Admins gibt es einen Probelauf, der nie für den echten Wettbewerb zählt (siehe
-     [STADT.md](STADT.md#wettbewerbe-version-10)). Der „Große Angelpokal“ aus Abschnitt 3.10 bleibt
-     eine Idee für später.
+     [STADT.md](STADT.md#wettbewerbe-version-10)). Aus dem „Großen Angelpokal“ aus Abschnitt 3.10
+     wurden in Version 1.1 die wöchentlichen Naturtage (siehe [STADT.md](STADT.md#naturtage-version-11)).
 5. **Muster-Designer** bei Sasha: Einmal-Code, Editor im Browser (eingebauter Webserver), Muster als
    Kartenbild für Rahmen; geteilte Muster erst nach Freigabe durch Admins im Musterbuch.
    - **Stand:** Umgesetzt. Sasha gibt einen Code aus sechs Zeichen und schickt den Link in den Chat.

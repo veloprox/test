@@ -260,7 +260,7 @@ public final class Gassenplan {
         LindengasseLayout.Bauplatz p = platz(h);
         Bauplan plan = h.plan();
         int[] anker = Bauplan.drehen(plan.breite() / 2, plan.tiefe() - 1, plan.breite(), plan.tiefe(), p.drehung());
-        return new Stelle(p.x() - anker[0], LindengasseLayout.BODEN, p.z() - anker[1]);
+        return new Stelle(p.x() - anker[0], p.y(), p.z() - anker[1]);
     }
 
     /** Wo eine Stelle [x, y, z] des ungedrehten Plans in der Welt liegt. */
@@ -295,6 +295,31 @@ public final class Gassenplan {
             case 3 -> -90f;
             default -> 0f;
         };
+    }
+
+    /** Ein Schritt nach vorn, zur Gasse, in der Welt: {dx, dz} (passt zu {@link #blick}). */
+    public static int[] vorn(Haus h) {
+        return switch (platz(h).drehung()) {
+            case 1 -> new int[]{-1, 0};
+            case 2 -> new int[]{0, -1};
+            case 3 -> new int[]{1, 0};
+            default -> new int[]{0, 1};
+        };
+    }
+
+    /** Die untere Hälfte der vordersten Tür eines Hauses in der Welt: Durch sie geht es hinein (oder im Keller hinaus). */
+    public static Optional<Stelle> tuer(Haus h) {
+        int[] v = vorn(h);
+        Stelle beste = null;
+        for (Map.Entry<Character, String> e : h.plan().palette().entrySet()) {
+            String b = e.getValue();
+            int k = b.indexOf('[');
+            if (!(k < 0 ? b : b.substring(0, k)).endsWith("_door") || !b.contains("half=lower")) continue;
+            for (Stelle s : finde(h, e.getKey())) {
+                if (beste == null || s.x() * v[0] + s.z() * v[1] > beste.x() * v[0] + beste.z() * v[1]) beste = s;
+            }
+        }
+        return Optional.ofNullable(beste);
     }
 
     /**

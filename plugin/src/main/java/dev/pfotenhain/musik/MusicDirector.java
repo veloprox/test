@@ -86,7 +86,7 @@ public final class MusicDirector implements Runnable {
     }
 
     /** Echte Zeit in Millisekunden (monoton), unabhängig davon, wie flüssig der Server tickt. */
-    static long jetzt() {
+    public static long jetzt() {
         return System.nanoTime() / 1_000_000L;
     }
 
@@ -211,6 +211,24 @@ public final class MusicDirector implements Runnable {
     public void weltwechsel(Player p) {
         Musikablauf a = ablaeufe.get(p.getUniqueId());
         if (a != null) ausfuehren(p, a.weltwechsel(jetzt()));
+    }
+
+    /**
+     * Wo ein Spieler gerade in seiner Musik ist.
+     *
+     * @param stueck  das Stück (ohne "musik.")
+     * @param beginn  wann es begann, monotone Millisekunden wie {@link #jetzt()}
+     * @param takteMs Anfang jedes Takts im Stück (leer, wenn das Manifest keine Takte kennt)
+     */
+    public record Takt(String stueck, long beginn, int[] takteMs) {
+    }
+
+    /** Das laufende Stück eines Spielers mit seinen Takten; leer ohne Musik oder während der Stundenglocke. */
+    public Optional<Takt> takt(Player p) {
+        Musikablauf a = ablaeufe.get(p.getUniqueId());
+        if (a == null || a.laeuft() == null || a.gestartet() < 0) return Optional.empty();
+        String s = a.laeuft();
+        return Optional.of(new Takt(s, a.gestartet(), katalog.takteMs("musik." + s)));
     }
 
     public Optional<String> playing(Player p) {

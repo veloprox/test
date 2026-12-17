@@ -151,6 +151,8 @@ public final class AmbienceDirector implements Runnable {
     }
 
     private static final String DRINNEN = "_drinnen";
+    /** Ambiente eines Orts, an dem nichts von draußen zu hören ist, nur seine Musik (der Club). */
+    public static final String STILL = "still";
 
     private float volume(String layer) {
         float base = config.ambienceVolume();
@@ -184,6 +186,10 @@ public final class AmbienceDirector implements Runnable {
         }
         Location l = p.getLocation();
         Optional<Place> place = places.at(p.getWorld().getName(), l.getX(), l.getY(), l.getZ(), m.dayOfWeek(), m.hour());
+        if (place.isPresent() && place.get().ambience().equals(STILL)) {
+            keinWasser(z);
+            return out;
+        }
         if (place.isPresent() && !place.get().ambience().isBlank()) {
             add(out, place.get().ambience());
             if (!place.get().music().isBlank()) {

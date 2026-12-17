@@ -80,6 +80,7 @@ Steht bei einer Figur `dialog: mira.gruss`, sucht das Plugin in dieser Reihenfol
 |---|---|---|
 | `mira.gruss.fest.<fest>` | 50 | solange ein Fest aus `feste.yml` läuft, z. B. `mira.gruss.fest.laternenfest` |
 | `mira.gruss.geburtstag` | 50 | am Geburtstag des Spielers (`/pfote geburtstag`) |
+| `tamsin.gruss.naturtag` | 50 | am Naturtag; Tamsin steht dann an der Siegertafel am Lindenplatz |
 | `mira.gruss.regen`, `.schnee` | 3 | bei Regen oder Schnee |
 | `mira.gruss.kirschbluete` | 3 | 1. bis 10. April |
 | `mira.gruss.morgen`, `.tag`, `.abend`, `.nacht` | 2 | 5–10, 10–17, 17–21 und 21–5 Uhr |
@@ -129,6 +130,9 @@ ohnehin kommt.
 | `{wiegetag}`, `{samen_ab}` | „25. Oktober“, „1. September“ (das nächste oder heutige Kürbiswiegen und ab wann es Samen dafür gibt) |
 | `{nacht_tag}`, `{nacht_gesamt}` | „24. Juni“, „37“ (die nächste oder laufende Glühwürmchen-Nacht; wie viele Glühwürmchen schon in der alten Linde sind, außerhalb der Nacht 0) |
 | `{muster_preis}`, `{muster_hoechstens}`, `{muster_minuten}` | „100“, „12“, „60“ (Sashas Muster, aus `config.yml`: `muster`: Preis einer gedruckten Karte, eigene Muster pro Person, wie lange ein Code nach dem letzten Speichern gilt) |
+| `{naturtag_art}`, `{naturtag_tag}` | „Angeltag“ oder „Krabbeltag“, „Samstag, 19. Dezember“ (der heutige oder nächste Naturtag) |
+| `{naturtag_punkte}`, `{naturtag_platz}`, `{naturtag_teilnehmer}`, `{naturtag_vorn}` | „1.234“, „2“, „17“, „Lena“ (am Naturtag: eigene Punkte, eigener Platz oder „–“, wie viele schon Punkte haben, wer vorn liegt oder „niemand“) |
+| `{club_zeiten}`, `{club_schluss}`, `{club_naechster}` | „freitags und samstags von 20 bis 2 Uhr“, „2 Uhr“, „morgen ab 20 Uhr“ (der Sternenkeller, aus `config.yml`: `club`: wann er offen hat, wann der laufende oder nächste Abend endet, wann er das nächste Mal öffnet) |
 
 Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 
@@ -227,6 +231,9 @@ Nur in bestimmten Gesprächen, die das Plugin selbst startet oder ansteuert:
 | `wettbewerb:samen` | Gibt Riesenkürbis-Samen und, falls nötig, eine Gießkanne; gilt das Gespräch als fertig, steht `weiter` auf `wilma.kuerbis.samen`. Sonst weiter zu `wilma.kuerbis.spaeter` (keine Saatzeit), `.keinfest` (kein Kürbiswiegen in `feste.yml`), `.keinestadt`, `.schon` (Samen oder Kürbis schon da), `.kanne` (neue Gießkanne) oder am Wiegetag zu `wilma.gruss.fest.kuerbiswiegen` |
 | `wettbewerb:wiegen` | Am Wiegetag: wiegt den eigenen Kürbis, holt ihn ab und gibt Kuchen; weiter zu `wilma.kuerbis.gewogen` (`.klein` unter 50 kg, `.riesig` ab 400 kg), `.gewogen.schon`, `.keiner`, `.zuspaet` (schon ausgewertet) oder `.spaeter` |
 | `wettbewerb:stand` | Weiter zu `wilma.kuerbis.stand` (`{kuerbis_erster}`, `{kuerbis_bestwert}`) oder `.stand.leer` |
+| `naturtag:stand` | Weiter zu `tamsin.naturtag.heute` (`.neu` ohne Punkte, `.vorn` auf Platz 1), sonst `.bald` (der nächste Naturtag) oder `.pause` (Naturtage ausgeschaltet) |
+| `naturtag:regeln` | Weiter zu `tamsin.naturtag.regeln.angeln` oder `.krabbeln`, je nachdem, was heute oder als Nächstes dran ist |
+| `club:wunsch <stück>` | Im Sternenkeller: Lux spielt allen im Keller ein Stück aus der Reihe `club` (oder `club:wunsch zufall`). Höchstens eins pro Minute, sonst weiter zu `lux.wunsch.warte` |
 | `item:<id> [anzahl]` | Gibt einen Pfotenhain-Gegenstand, z. B. `item:netz` (auch Möbel: `item:kirsch_stuhl`) |
 | `eicheln:<anzahl>` | Gibt Eicheln |
 
@@ -305,7 +312,10 @@ Lieblingsmöbel liegt bei), und findet sich ein neues Zuhause in einer anderen S
 Lieblingsgetränk, kommt der Brief `figuren.elio.stammgast`; `{getraenk}` steht dort für den Namen
 („Lindenblütentee“), und einen Becher davon legt das Plugin selbst bei. Nach dem ersten geschafften
 Ausflug zur Wolkeninsel schreibt Greta `figuren.greta.ausflug`; `{insel}` steht dort für den Namen der
-Insel („Federleicht“). Zu geteilten Mustern schreibt Sasha `figuren.sasha.muster.frei` (steht jetzt im
+Insel („Federleicht“). Zu den Naturtagen lädt Tamsin einmal mit `figuren.tamsin.wettbewerb.naturtag.einladung`
+ein und schreibt nach jedem Naturtag `….naturtag.1`, `.2` und `.3` (mit Gold-, Silber- und
+Bronzepokal) oder `.dabei` für alle anderen mit Punkten; `{naturtag_bester}` steht dort für den Fang
+mit den meisten Punkten („Hecht (84 cm)“, beim Krabbeltag nur der Name). Zu geteilten Mustern schreibt Sasha `figuren.sasha.muster.frei` (steht jetzt im
 Musterbuch), `.abgelehnt` (kommt nicht hinein) oder `.entfernt` (von Admins ganz entfernt, die Karten
 sind leer); `{muster_name}` steht dort für den Namen des Musters. Hat das Team eine Meldung erledigt
 (`/pfote melden`), bedankt sich Mira mit `figuren.mira.meldung.danke`. Wie bei den Dialogen gilt:

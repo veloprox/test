@@ -684,8 +684,58 @@ def elio() -> Skin:
     return sk
 
 
+def lux() -> Skin:
+    """Lux, ein Luchs, legt im Sternenkeller auf: Ohrpinsel, Backenbart, Kopfhörer und eine Bomberjacke mit Stern."""
+    sk = Skin("lux", slim=True)
+    fur, dark, light, black = "#c3a27c", "#7a6048", "#efe4d2", "#1f1a17"
+    pal = P(F=fur, D=dark, L=light, T=black, I="#d8b440", N="#a86a5a")
+    head(sk, [
+        "F F D F F D F F",
+        "F F F F F F F F",
+        "F L F F F F L F",
+        "F I E F F E I F",
+        "F I I L L I I F",
+        "L L L N N L L L",
+        "D L L L L L L D",
+        "L D L L L L D L",
+    ], pal, fur, top=["F D F F F F D F", "F F F D D F F F", "D F F F F F F D", "F F D F F D F F"] * 2,
+        sides={"right": ["F F F F F D T T", "F F F F F F D T", ". . . . . . . .", ". . . . . . . .",
+                         "F D F F F F L L", "F F F F F L T L", "F F D F L T L L", "F F F F L L L L"],
+               "left": ["T T D F F F F F", "T D F F F F F F", ". . . . . . . .", ". . . . . . . .",
+                        "L L F F F F D F", "L T L F F F F F", "L L T L F D F F", "L L L L F F F F"]})
+    for x, y in ((1, 1), (6, 1), (3, 4), (5, 6), (1, 6)):
+        sk.px("head", "back", x, y, dark)
+    # Ohren mit schwarzen Pinseln
+    sk.grid("hat", "front", ["T . . . . . . T", "D . . . . . . D"], pal)
+    sk.grid("hat", "top", [".", ".", ".", ".", ". . . . . . . .", "D . . . . . . D", "T D . . . . D T",
+                           "T T . . . . T T"], pal)
+    # Kopfhörer: Bügel über den Kopf, Muscheln mit lila Rand an den Seiten
+    band, rand = "#2a2733", "#9b7be0"
+    sk.fill("hat", "top", band, rows=[3])
+    for face in ("left", "right"):
+        sk.fill("hat", face, band, rows=[0, 1], cols=[3, 4])
+        sk.fill("hat", face, rand, rows=[2, 3, 4, 5], cols=[2, 3, 4, 5])
+        sk.fill("hat", face, band, rows=[3, 4], cols=[3, 4])
+    jacket, hell, shirt, star = "#5b3f92", "#8a6cc8", "#2b2638", "#f2d36b"
+    torso(sk, jacket, "#2a2633", waist=9, inner=shirt, neck="v")
+    for y in range(2, 9):
+        sk.px("body", "front", 4, y, hell)  # Reißverschluss
+    for face in ("front", "back", "left", "right"):
+        sk.fill("body", face, hell, rows=[8])  # Bund
+    sk.px("body", "front", 2, 3, star)  # Sternenkeller-Anstecker
+    for x, y in ((3, 2), (2, 3), (3, 3), (4, 3), (3, 4), (2, 5), (4, 5)):
+        sk.px("body", "back", x + 1, y + 1, star)  # großer Stern auf dem Rücken
+    arms(sk, jacket, fur, light, sleeve_rows=10, cuff=hell)
+    legs(sk, "#2a2633", fur, "#ecebf2", pants_rows=10, shoe_rows=2)
+    for part in ("rleg", "lleg"):
+        sk.px(part, "front", 1, 10, rand)
+        sk.px(part, "front", 2, 10, rand)
+    tail(sk, [fur, fur, black], start=9, length=2)
+    return sk
+
+
 FIGUREN = {f.__name__: f for f in (mira, kiko, momo, otto, rowan, juniper, bruno, tamsin, sasha, penny, wilma, greta, zara,
-                                   elio)}
+                                   elio, lux)}
 
 
 # ---- Vorschau ------------------------------------------------------------------------------------

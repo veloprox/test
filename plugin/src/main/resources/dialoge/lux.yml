@@ -1,0 +1,139 @@
+# Lux, Luchs und DJ im Sternenkeller, dem Club unter der Lindengasse. Nachtschwärmer mit Pinselohren,
+# mag Sterne, Glitzer und Bässe. Lux ist nur da, solange der Club offen hat (club in config.yml).
+# Aktion club:wunsch <stück> (oder zufall) spielt allen im Keller ein Stück aus der Reihe club, höchstens
+# eins pro Minute (sonst geht es mit lux.wunsch.warte weiter).
+# Platzhalter: {club_zeiten} {club_schluss} {club_naechster}
+
+lux.kennenlernen:
+  sprecher: lux
+  seiten:
+    - "Hey, ein neues Gesicht! Willkommen im Sternenkeller. Ich bin Lux, und das da sind meine Plattenteller. {stern}"
+    - "Ich lege {club_zeiten} auf. Tanzen, an der Saftbar sitzen, in der Lounge quatschen: Alles ist erlaubt, Hauptsache, du hast Spaß."
+    - text: "Und fehlt dir ein Lied, sag Bescheid. Dann spiel ich es für alle hier unten."
+      auswahl:
+        - text: "Ich hab einen Wunsch!"
+          weiter: lux.wunsch
+        - text: "Wie tanzt man hier?"
+          weiter: lux.tanzen
+        - text: "Erst mal umschauen."
+          weiter: lux.tschuess
+
+lux.gruss:
+  sprecher: lux
+  seiten:
+    - "{gruss}, {spieler}! Schön, dass du da bist. Die Fläche ist warm, und die Kugel dreht sich schon. {note}"
+  danach: lux.fragen
+
+lux.gruss.2:
+  sprecher: lux
+  seiten:
+    - "Hörst du den Bass? Den hab ich heute Nachmittag aus einem Gewitter gebaut. Na gut, aus einem Kochtopf. Klingt aber wie Gewitter!"
+  danach: lux.fragen
+
+lux.gruss.3:
+  sprecher: lux
+  seiten:
+    - "Weißt du, wozu Luchse Pinselohren haben? Damit hören wir jeden Schritt, der aus dem Takt fällt. Deine waren übrigens ziemlich gut."
+  danach: lux.fragen
+
+lux.gruss.abend:
+  sprecher: lux
+  seiten:
+    - "Der Abend ist noch jung, und ich hab die Taschen voller Lieder. Mach's dir gemütlich, {spieler}! {stern}"
+  danach: lux.fragen
+
+lux.gruss.nacht:
+  sprecher: lux
+  seiten:
+    - "Mitten in der Nacht und noch auf den Pfoten? Respekt. Die besten Lieder spiel ich sowieso nach Mitternacht. {mond}"
+  danach: lux.fragen
+
+lux.gruss.regen:
+  sprecher: lux
+  seiten:
+    - "Draußen regnet es? Hier unten merkt man nichts davon. Höchstens der Bass tropft ein bisschen. {regen}"
+  danach: lux.fragen
+
+lux.gruss.schnee:
+  sprecher: lux
+  seiten:
+    - "Draußen Schnee, hier drinnen Glitzer. Ich sag ja immer: Der Winter ist eigentlich eine einzige große Discokugel. {schnee}"
+  danach: lux.fragen
+
+lux.gruss.geburtstag:
+  sprecher: lux
+  seiten:
+    - "Moment, heute ist dein Geburtstag? Dann ist das nächste Lied nur für dich! Alle anderen dürfen natürlich mittanzen. {stern}"
+  danach: lux.fragen
+
+lux.gruss.fest.laternenfest:
+  sprecher: lux
+  seiten:
+    - "Laternenfest! Draußen wandern die Lichter, hier unten tanzen sie. Bring deine Laterne ruhig mit auf die Fläche. {stern}"
+  danach: lux.fragen
+
+lux.gruss.fest.neujahr:
+  sprecher: lux
+  seiten:
+    - "Die letzte Nacht im Jahr! Wenn oben das Feuerwerk losgeht, dreh ich hier unten den Glitzer ganz auf. {stern}"
+  danach: lux.fragen
+
+lux.fragen:
+  sprecher: lux
+  seiten:
+    - text: "Was darf's sein?"
+      auswahl:
+        - text: "Ein Lied wünschen"
+          weiter: lux.wunsch
+        - text: "Wie tanzt man hier?"
+          weiter: lux.tanzen
+        - text: "Wie lange habt ihr auf?"
+          weiter: lux.zeiten
+        - text: "Bis gleich!"
+          weiter: lux.tschuess
+
+lux.wunsch:
+  sprecher: lux
+  seiten:
+    - text: "Klar! Was soll laufen?"
+      auswahl:
+        - text: "Glitzerkugel"
+          aktion: ["club:wunsch club_glitzerkugel"]
+          weiter: lux.wunsch.los
+        - text: "Mondscheintanz"
+          aktion: ["club:wunsch club_mondscheintanz"]
+          weiter: lux.wunsch.los
+        - text: "Sternenfunk"
+          aktion: ["club:wunsch club_sternenfunk"]
+          weiter: lux.wunsch.los
+        - text: "Überrasch mich!"
+          aktion: ["club:wunsch zufall"]
+          weiter: lux.wunsch.los
+
+lux.wunsch.los:
+  sprecher: lux
+  seiten:
+    - "Kommt sofort! Ich blende es auf dem nächsten Takt ein, dann hören es alle hier unten. Ab auf die Fläche! {note}"
+
+lux.wunsch.warte:
+  sprecher: lux
+  seiten:
+    - "Gerade lief schon ein Wunsch. Lass das Lied erst mal wirken, in einer Minute spiel ich gern deins!"
+
+lux.tanzen:
+  sprecher: lux
+  seiten:
+    - "Ganz einfach: Stell dich auf die bunte Fläche und spring oder duck dich im Takt. Triffst du den Schlag, funkelt es unter deinen Pfoten. {stern}"
+    - "Schaffst du sechzehn hintereinander, bist du ein Tanzstern. Die Fläche leuchtet auch, wenn deine Musik aus ist. Mit Musik ist es aber schöner!"
+  danach: lux.fragen
+
+lux.zeiten:
+  sprecher: lux
+  seiten:
+    - "Heute geht's bis {club_schluss}. Sonst bin ich {club_zeiten} hier. Komm wieder, sonst vermisst dich die Kugel! {stern}"
+  danach: lux.fragen
+
+lux.tschuess:
+  sprecher: lux
+  seiten:
+    - "{abschied}, {spieler}! Und lass die Pfoten nicht stillstehen. {note}"

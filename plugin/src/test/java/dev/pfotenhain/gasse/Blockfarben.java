@@ -60,6 +60,11 @@ final class Blockfarben {
                 {"fire_coral", 0xD23C45}, {"horn_coral", 0xE3CF4A}, {"tube_coral_fan", 0x3A66E0},
                 {"brain_coral_fan", 0xDB72AE}, {"bubble_coral_fan", 0xB430B4}, {"fire_coral_fan", 0xD23C45},
                 {"horn_coral_fan", 0xE3CF4A},
+                // Sternenkeller und Club
+                {"polished_blackstone", 0x35303A}, {"chiseled_polished_blackstone", 0x3A3440},
+                {"crying_obsidian", 0x3A1466}, {"amethyst_cluster", 0xA97FD8}, {"end_rod", 0xEFE8DC},
+                {"daylight_detector", 0x8C7A5C}, {"shroomlight", 0xF0A050}, {"pearlescent_froglight", 0xEBD6E4},
+                {"ochre_froglight", 0xF2E0A0}, {"verdant_froglight", 0xDCEFCF}, {"chiseled_deepslate", 0x3E3E44},
                 // Wasser und Wiese der Wolkeninsel in den Farben ihres Bioms
                 {"pfotenhain:inselwasser", 0x3FD8CF}, {"pfotenhain:inselwiese", 0x78C850}};
         for (Object[] e : t) GENAU.put((String) e[0], (Integer) e[1]);
@@ -96,6 +101,8 @@ final class Blockfarben {
                 return h;
             }
         }
+        if (b.contains("blackstone")) return b.contains("brick") ? 0x302B33 : 0x35303A;
+        if (b.contains("deepslate")) return b.contains("brick") ? 0x46464C : 0x45454B;
         if (b.contains("stone_brick")) return 0x8E8D88;
         if (b.contains("cobblestone")) return 0x7A7A7A;
         if (b.contains("andesite")) return 0x9A9C9A;
@@ -105,7 +112,6 @@ final class Blockfarben {
         if (b.contains("oxidized")) return 0x52A384;
         if (b.contains("weathered")) return 0x6A9A6E;
         if (b.contains("copper")) return 0xC0704A;
-        if (b.contains("deepslate")) return 0x45454B;
         if (b.contains("tuff")) return 0x6A6A60;
         if (b.contains("mud")) return 0x8D6B50;
         return 0xFF00FF; // unbekannt: grell, damit es auffällt

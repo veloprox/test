@@ -1,0 +1,139 @@
+# Lux, lynx and DJ at the Star Cellar, the club beneath Linden Lane. A night owl with tufted ears who
+# loves stars, glitter and bass. Lux is only around while the club is open (club in config.yml).
+# Action club:wunsch <track> (or zufall) plays a track from the club series for everyone in the cellar,
+# at most one per minute (otherwise it continues with lux.wunsch.warte).
+# Placeholders: {club_zeiten} {club_schluss} {club_naechster}
+
+lux.kennenlernen:
+  sprecher: lux
+  seiten:
+    - "Hey, a new face! Welcome to the Star Cellar. I'm Lux, and those over there are my turntables. {stern}"
+    - "I play {club_zeiten}. Dance, sit at the juice bar, chat in the lounge: anything goes, as long as you're having fun."
+    - text: "And if you're missing a song, just say so. Then I'll play it for everyone down here."
+      auswahl:
+        - text: "I have a request!"
+          weiter: lux.wunsch
+        - text: "How do I dance?"
+          weiter: lux.tanzen
+        - text: "Just looking around."
+          weiter: lux.tschuess
+
+lux.gruss:
+  sprecher: lux
+  seiten:
+    - "{gruss}, {spieler}! Glad you're here. The floor is warm, and the ball is already spinning. {note}"
+  danach: lux.fragen
+
+lux.gruss.2:
+  sprecher: lux
+  seiten:
+    - "Hear that bass? I built it this afternoon out of a thunderstorm. Okay, out of a cooking pot. But it sounds like thunder!"
+  danach: lux.fragen
+
+lux.gruss.3:
+  sprecher: lux
+  seiten:
+    - "Know why lynxes have tufted ears? So we can hear every step that falls out of time. Yours were pretty good, by the way."
+  danach: lux.fragen
+
+lux.gruss.abend:
+  sprecher: lux
+  seiten:
+    - "The night is young, and my pockets are full of songs. Make yourself comfy, {spieler}! {stern}"
+  danach: lux.fragen
+
+lux.gruss.nacht:
+  sprecher: lux
+  seiten:
+    - "The middle of the night and still on your paws? Respect. I save the best songs for after midnight anyway. {mond}"
+  danach: lux.fragen
+
+lux.gruss.regen:
+  sprecher: lux
+  seiten:
+    - "Raining outside? You can't tell down here. Only the bass drips a little. {regen}"
+  danach: lux.fragen
+
+lux.gruss.schnee:
+  sprecher: lux
+  seiten:
+    - "Snow outside, glitter inside. I always say winter is really just one big disco ball. {schnee}"
+  danach: lux.fragen
+
+lux.gruss.geburtstag:
+  sprecher: lux
+  seiten:
+    - "Wait, it's your birthday today? Then the next song is just for you! Everyone else may dance along, of course. {stern}"
+  danach: lux.fragen
+
+lux.gruss.fest.laternenfest:
+  sprecher: lux
+  seiten:
+    - "Lantern Festival! Outside the lights wander, down here they dance. Feel free to bring your lantern onto the floor. {stern}"
+  danach: lux.fragen
+
+lux.gruss.fest.neujahr:
+  sprecher: lux
+  seiten:
+    - "The last night of the year! When the fireworks start up there, I'll turn the glitter all the way up down here. {stern}"
+  danach: lux.fragen
+
+lux.fragen:
+  sprecher: lux
+  seiten:
+    - text: "What'll it be?"
+      auswahl:
+        - text: "Request a song"
+          weiter: lux.wunsch
+        - text: "How do I dance?"
+          weiter: lux.tanzen
+        - text: "How long are you open?"
+          weiter: lux.zeiten
+        - text: "See you in a bit!"
+          weiter: lux.tschuess
+
+lux.wunsch:
+  sprecher: lux
+  seiten:
+    - text: "Sure! What should play?"
+      auswahl:
+        - text: "Glitzerkugel"
+          aktion: ["club:wunsch club_glitzerkugel"]
+          weiter: lux.wunsch.los
+        - text: "Mondscheintanz"
+          aktion: ["club:wunsch club_mondscheintanz"]
+          weiter: lux.wunsch.los
+        - text: "Sternenfunk"
+          aktion: ["club:wunsch club_sternenfunk"]
+          weiter: lux.wunsch.los
+        - text: "Surprise me!"
+          aktion: ["club:wunsch zufall"]
+          weiter: lux.wunsch.los
+
+lux.wunsch.los:
+  sprecher: lux
+  seiten:
+    - "Coming right up! I'll fade it in on the next beat, then everyone down here will hear it. Onto the floor with you! {note}"
+
+lux.wunsch.warte:
+  sprecher: lux
+  seiten:
+    - "A request just played. Let that song sink in first, and in a minute I'll happily play yours!"
+
+lux.tanzen:
+  sprecher: lux
+  seiten:
+    - "Easy: stand on the colorful floor and jump or crouch to the beat. Hit the beat, and it sparkles under your paws. {stern}"
+    - "Manage sixteen in a row and you're a dance star. The floor lights up even when your music is off. It's nicer with music, though!"
+  danach: lux.fragen
+
+lux.zeiten:
+  sprecher: lux
+  seiten:
+    - "Tonight we go until {club_schluss}. Otherwise I'm here {club_zeiten}. Come back, or the ball will miss you! {stern}"
+  danach: lux.fragen
+
+lux.tschuess:
+  sprecher: lux
+  seiten:
+    - "{abschied}, {spieler}! And keep those paws moving. {note}"

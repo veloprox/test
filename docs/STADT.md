@@ -1,4 +1,4 @@
-# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, die Lindengasse, die Wolkeninsel und Wettbewerbe (Version 0.2 bis 1.0)
+# Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, die Lindengasse, die Wolkeninsel, Wettbewerbe und der Sternenkeller (Version 0.2 bis 1.1)
 
 Mit Version 0.2 wird Pfotenhain zum Spiel: Jeder bekommt seine eigene kleine Stadt, sammelt Fische,
 Insekten und Fossilien, verdient damit Eicheln und füllt gemeinsam mit den anderen das Museum.
@@ -25,6 +25,9 @@ die es nur über den Wolken gibt. Dazu ziehen 16 neue Nachbarn herum, fünf gibt
 Charakter, und Momo verkauft die Möbelsets Hobbyzimmer und Flohmarkt, aus denen ihre Lieblingsmöbel
 stammen. Wer mag, macht bei zwei Wettbewerben mit: Im Herbst zieht man für Wilmas Kürbiswiegen einen
 Riesenkürbis groß, und in der Glühwürmchen-Nacht bringen alle zusammen die Lindengasse zum Leuchten.
+Mit Version 1.1 ist jede Woche Naturtag, abwechselnd zum Angeln und zum Insektenfangen, mit einer
+Siegertafel am Lindenplatz und Pokalen von Dr. Tamsin, und freitags und samstags abends öffnet unter
+der Lindengasse der Sternenkeller, in dem DJ Lux auflegt.
 
 ![Drei Städte aus verschiedenen Seeds](bilder/staedte.png)
 
@@ -922,14 +925,14 @@ als acht Stück liegen nie herum (`stadtprojekte.treibgut-hoechstens`; 0 schalte
 
 ## Möbel (Version 0.7)
 
-![Die 82 Möbel in 14 Sets](bilder/moebel.png)
+![Die 85 Möbel in 15 Sets](bilder/moebel.png)
 
-*Alle 82 Möbel in ihren 14 Sets, so wie das Ressourcenpaket sie zeigt (Vorschau aus dem Paketbau).
+*Alle 85 Möbel in ihren 15 Sets, so wie das Ressourcenpaket sie zeigt (Vorschau aus dem Paketbau).
 Die Sets Imkerei und Fernweh kamen mit Version 0.9 dazu und gibt es nur in der Lindengasse, das Set
-Wolkeninsel nur bei Greta. Hobbyzimmer und Flohmarkt kamen mit Version 1.0 zu Momo, das Garten-Set
-mit Version 1.1 in Junipers Gärtnerei.*
+Wolkeninsel nur bei Greta. Hobbyzimmer und Flohmarkt kamen mit Version 1.0 zu Momo, mit Version 1.1
+das Garten-Set in Junipers Gärtnerei und die drei Pokale der Naturtage, die es nur als Preis gibt.*
 
-Eingerichtet wird mit eigenen Möbeln: 82 Stücke in 14 Sets, vom Kirschholzstuhl bis zum
+Eingerichtet wird mit eigenen Möbeln: 85 Stücke in 15 Sets, vom Kirschholzstuhl bis zum
 Gartenzwerg, jedes mit eigenem 3D-Modell. Sie stehen auf dem Blockraster, drinnen im Haus und draußen
 in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 
@@ -978,16 +981,18 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 
 - **Momos Möbelecke:** Momo hat in Kikos Laden in der Lindengasse jeden Tag acht Möbel aus zehn Sets im Angebot; die Auswahl
   wechselt um Mitternacht. Die Sets Imkerei und Fernweh gibt es nur in der Lindengasse, das Set
-  Wolkeninsel nur bei Greta, das Garten-Set nur in Junipers Gärtnerei. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein
-  Viertel des Preises wieder an.
+  Wolkeninsel nur bei Greta, das Garten-Set nur in Junipers Gärtnerei, die Pokale nur als Preis am
+  Naturtag. Ansprechen und „Zeig mir die Möbel!“ wählen. Kiko kauft Möbel für ein Viertel des Preises
+  wieder an.
 - **Der Katalog:** Jedes Möbel, das du kaufst, aufstellst oder einpackst, kommt in deinen
   Möbelkatalog. Möbel aus anderen Städten auch: Ein Rechtsklick auf ein Stück, das du noch nicht
-  kennst, und schon hast du es dir „abgeguckt“. Im Chat steht dann, wie viele der 70 du schon hast.
+  kennst, und schon hast du es dir „abgeguckt“. Im Chat steht dann, wie viele der 85 du schon hast.
+  Nur die Pokale der Naturtage lassen sich nicht abgucken: Die muss man gewinnen.
 - **Nachbestellen:** `/pfote katalog` oder bei Momo „Mein Möbelkatalog“. Jedes Set hat eine Seite,
   unbekannte Möbel sind Fragezeichen. Ein Klick auf ein Möbel bestellt 1, 2 oder 4 Stück zum
   Ladenpreis, dazu kommt einmal Porto. Momo baut es nach, und Otto bringt das Paket mit der nächsten
   Postrunde in den Briefkasten, zusammen mit einem Brief von Momo. Ist die Post ausgeschaltet, reicht
-  Momo es dir sofort.
+  Momo es dir sofort. Gewonnene Pokale stehen im Katalog, aber Momo baut sie nicht nach.
 
 ## Die Lindengasse (Version 0.9)
 
@@ -996,8 +1001,8 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
 *Die Lindengasse von Süden (Vorschau aus den Tests): links der Bahnhof am Bach, in der Mitte der
 Lindenplatz mit der alten Linde, rechts Gretas Ballonwiese. Rund um die Gasse liegen Kikos Laden,
 Junipers Gärtnerei mit dem Gewächshaus, das Museum mit dem grünen Kupferdach, die Post, Bank und
-Bauamt, Rowans Laube, Sashas Atelier, das Café Gemächlich, Wilmas Imkerei, Zaras Wagen und das
-Schwarze Brett.*
+Bauamt, Rowans Laube, Sashas Atelier, das Café Gemächlich, Wilmas Imkerei, Zaras Wagen, das
+Schwarze Brett, die Siegertafel der Naturtage und, dunkel am Bach, der Eingang zum Sternenkeller.*
 
 Die Lindengasse ist die Einkaufsstraße für alle auf dem Server. Sie liegt in einer eigenen Welt
 (`pfotenhain_lindengasse`), die das Plugin selbst anlegt und bebaut: eine gepflasterte Gasse mit
@@ -1018,9 +1023,10 @@ Linden, Laternen, Blumenkästen und Bänken, ringsum Wald und ein Bach.
   Woche, nie an zwei Tagen hintereinander; welche das sind, wechselt jede Woche und ist für alle
   gleich. Elio hält jeden Tag von 13 bis halb drei Mittagsschlaf und döst dann hinter der Theke. Beides
   richtet sich nach der Uhr des Servers.
-- **Schilder:** Am Schwarzen Brett hängen Wilmas Wochenbestellung und Zaras Tage. Am Wagen steht, ob
-  Zara heute da ist oder wann sie wiederkommt, und auf der Tafel vor dem Café das Getränk der
-  Jahreszeit (mittags: „Pssst! Mittagsschlaf“).
+- **Schilder:** Am Schwarzen Brett hängen Wilmas Wochenbestellung, Zaras Tage und die Zeiten des
+  Sternenkellers. Am Wagen steht, ob Zara heute da ist oder wann sie wiederkommt, auf der Tafel vor dem
+  Café das Getränk der Jahreszeit (mittags: „Pssst! Mittagsschlaf“) und an der Siegertafel der Stand
+  des Naturtags.
 - **Greta** wartet mit dem Heißluftballon auf der Wiese im Osten und fliegt zur
   [Wolkeninsel](#die-wolkeninsel-version-10).
 
@@ -1106,6 +1112,45 @@ das alte ab. `/pfote zeit` zeigt die Restzeit auch.
 - **Mittagsschlaf:** Von 13 bis halb drei döst Elio, dann gibt es nichts. Wer während der Zubereitung
   geht, bekommt den Becher beim nächsten Betreten des Servers.
 - **Verschenken:** Nachbarn freuen sich über Getränke und Honig wie über eine Leckerei.
+
+### Der Sternenkeller (Version 1.1)
+
+![Der Sternenkeller: der Eingang in der Lindengasse und der Club darunter](bilder/sternenkeller.png)
+
+*Links der Eingang in der Gasse mit Vordach, Laternen und dem Schild mit den Öffnungszeiten, rechts der
+Club darunter, aufgeschnitten: Saftbar, Tanzfläche, Bühne mit Pult und Boxen, Lounge mit Sofa
+(Vorschau aus den Tests).*
+
+Gegenüber vom Haus am Bach steht ein kleines dunkles Haus mit lila Vordach. Seine Tür führt tief
+hinunter in den **Sternenkeller**, einen Club für alle auf dem Server. Dort legt **Lux** auf, ein Luchs
+mit Kopfhörern und Bomberjacke.
+
+- **Wann:** Standard ist freitags und samstags von 20 bis 2 Uhr nach der Uhr des Servers (`club` in
+  `config.yml`). Öffnet der Club, sagt der Server allen Bescheid, egal wo sie gerade sind. Fünf Minuten
+  vor Schluss sagt es Lux im Keller an, dann geht es für alle hinaus in die Gasse. Ist zu, bleibt die
+  Tür zu, und es kommt eine Meldung mit den Zeiten und dem nächsten Abend. Das Schild neben der Tür und
+  der Aushang am Schwarzen Brett zeigen, wann offen ist; `/pfote club` sagt es auch, und wenn offen ist,
+  wie viele gerade da sind.
+- **Hinein und hinaus:** Die Tür in der Gasse bringt einen hinunter, die Tür im Keller wieder hinauf.
+  Einen Befehl dafür gibt es nicht, man geht hin.
+- **Musik:** Im Keller laufen die drei Disco-Stücke „Glitzerkugel“, „Mondscheintanz“ und
+  „Sternenfunk“ (die Reihe `club`), ohne Umgebungsgeräusche.
+- **Licht im Takt:** Die Tanzfläche aus 7 × 7 Glasplatten leuchtet bunt im Takt genau der Musik, die
+  man selbst hört: Weil jedes Stück bei jedem zu einer anderen Zeit beginnt, rechnet das Plugin für jeden
+  Gast aus dessen Stück und den Taktanfängen den Schlag und färbt die Fläche nur für ihn. Alle vier
+  Takte wechselt das Muster: Schachbrett, Ringe von der Mitte nach außen, eine schräge Welle, ein
+  laufendes Kreuz und Funkeln. Unter der Decke dreht sich die Discokugel und wirft auf jedem Schlag
+  bunte Lichtpunkte an Wände und Decke; über den Plattenspielern tanzen Noten, und Lux schwingt die
+  Pfoten im Takt.
+- **Tanzen:** Wer auf der Fläche im Takt springt oder sich duckt, lässt sie unter den Füßen funkeln,
+  für alle zu sehen. Die Leiste über dem Inventar zählt mit („♪ Im Takt! ×5“), und alle sechzehn
+  Schritte im Takt gibt es einen Tanzstern mit Glitzern und Klang. Wer aus dem Takt kommt, fängt
+  einfach neu an.
+- **Lieder wünschen:** Lux spielt auf Wunsch eins der drei Stücke oder ein zufälliges, für alle im
+  Keller. Danach ist eine Minute Pause, bis der nächste Wunsch geht.
+- **Und sonst:** Eine Saftbar mit Hockern (Kakao, Limo und Sternenpunsch stehen auf der Tafel), eine
+  Lounge mit Sofa und Tischchen und eine Bühne mit Pult, Boxen und Amethyst. Lux ist nur da, solange
+  der Club offen hat.
 
 ## Die Wolkeninsel (Version 1.0)
 
@@ -1290,6 +1335,35 @@ Bechern Lindenblütentee, bei 50 oder mehr mit zwei Glühwürmchenbüschen.
 Ausgewertet wird jeweils zwölf Stunden nach dem Ende (Serverzeit), damit auch Spieler mit einer
 anderen Zeitzone ihr Fest ganz haben. Der Stand liegt in `plugins/Pfotenhain/wettbewerbe.yml`.
 
+### Naturtage (Version 1.1)
+
+Jede Woche ist Naturtag, für alle auf dem Server zusammen: Standard ist samstags
+(`naturtage.wochentag`), von 5 Uhr früh bis 5 Uhr am nächsten Morgen nach der Uhr des Servers. Im
+Wechsel ist Angeltag und Krabbeltag. In Monaten, in denen kaum Insekten unterwegs sind (im Winter),
+wird auch am Krabbeltag geangelt.
+
+- **Mitmachen:** Anmelden muss sich niemand. Jeder Fisch bzw. jedes Insekt, das man an dem Tag fängt,
+  zählt, ganz gleich, in welcher Stadt oder auf der Wolkeninsel. Nach jedem Fang, der Punkte bringt,
+  steht im Chat, wie viele es sind und auf welchem Platz man liegt; wer neu vorn liegt, erfahren alle
+  (höchstens alle anderthalb Minuten).
+- **Angeltag:** Ein Fisch bringt 50 bis 100 Punkte, je nachdem, wo seine Größe zwischen dem kleinsten
+  und dem größten Maß seiner Art liegt, mal seine Seltenheit (1 bis knapp 2). Es zählen die drei
+  besten verschiedenen Arten, jede mit dem besten Fang.
+- **Krabbeltag:** Jede verschiedene Insektenart bringt einmal 10 Punkte mal Seltenheit. Vielfalt
+  gewinnt, nicht Masse.
+- **Gleichstand:** Vorn liegt, wer die Punkte zuerst hatte.
+- **Siegertafel:** Am Lindenplatz steht die Siegertafel mit einem kleinen Treppchen. Am Naturtag zeigt
+  sie den Stand, danach die ersten drei bis zum nächsten Mal. Dr. Tamsin steht den Tag über dort statt
+  im Museum, erklärt die Regeln und sagt, wer vorn liegt.
+- **Preise:** Nach dem Tag schreibt Dr. Tamsin allen, die mitgemacht haben: Gold-, Silber- und
+  Bronzepokal (Möbel aus dem Set „Naturtag“) für die ersten drei, ein Becher Lindenblütentee für alle
+  anderen, mit Punkten, Platz und dem besten Fang. Dazu kommt ein Eintrag ins Tagebuch.
+- **Einladung:** Wer eine eigene Stadt hat, bekommt einmal einen Brief von Dr. Tamsin, was es mit den
+  Naturtagen auf sich hat und wann der nächste ist. `/pfote wettbewerb` zeigt den nächsten Naturtag,
+  am Tag selbst auch die eigenen Punkte und den Platz.
+
+Der Stand liegt in `plugins/Pfotenhain/naturtage.yml`.
+
 ## Der Muster-Designer (Version 1.0)
 
 ![Sashas Muster-Leinwand im Browser mit einem Kirschblütenzweig](bilder/muster.png)
@@ -1455,6 +1529,11 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
 | `moebel.hoechstens` | `400` | Höchstens so viele Möbel pro Stadt (Display-Entities kosten Leistung) |
 | `lindengasse.aktiv` | `true` | Die Lindengasse an oder aus |
 | `lindengasse.automatisch-bauen` | `true` | Häuser beim Start neu bauen, wenn sich ihr Plan in `lindengasse.yml` geändert hat |
+| `naturtage.aktiv` | `true` | Die Naturtage an oder aus |
+| `naturtage.wochentag` | `samstag` | An diesem Wochentag ist Naturtag (`montag` … `sonntag`, auch englisch) |
+| `club.aktiv` | `true` | Der Sternenkeller hat zu seinen Zeiten offen (`false`: „macht gerade Pause“, Proben gehen trotzdem) |
+| `club.tage` | `[freitag, samstag]` | An diesen Tagen beginnt abends ein Clubabend |
+| `club.von` · `club.bis` | `20` · `2` | Von wann bis wann (volle Stunden, Serverzeit); ist `bis` kleiner als `von`, geht der Abend über Mitternacht |
 | `wolkeninsel.aktiv` | `true` | Gretas Ausflüge zur Wolkeninsel an oder aus (braucht die Lindengasse) |
 | `wolkeninsel.preis` | `800` | Preis einer Fahrt in Eicheln, pro Person |
 | `wolkeninsel.minuten` | `25` | So lange dauert ein Ausflug (3 bis 120); heim geht es jederzeit über Greta |
@@ -1542,12 +1621,14 @@ der Grund steht beim Start im Log. Blöcke, die Minecraft nicht kennt, prüft da
 
 ### Möbel (`moebel.yml`)
 
-Unter `sets` stehen die 14 Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
+Unter `sets` stehen die 15 Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
 Möbel mit `nr` (Reihenfolge im Katalog), `name` (bis 20 Zeichen), `genus` (`m`, `f`, `n`), `set`,
 `preis` in Eicheln, einem `text` (bis 60 Zeichen) und optional `aktion` (`uhr`, `globus`, `buch`,
 `bienen`, `walzer`, `trommeln`, `mikroskop`). Ein Set mit `laden: <id>` gibt es nicht bei Momo, sondern nur in diesem Laden aus
 `laden.yml` (`laden: schatz` heißt: nur aus Zaras Schatztruhen, `laden: insel` nur als Gretas Dank
-auf der Wolkeninsel). Was man einmal hatte, lässt sich trotzdem bei Momo nachbestellen.
+auf der Wolkeninsel, `laden: naturtag` nur als Pokal von Dr. Tamsin). Was man einmal hatte, lässt
+sich trotzdem bei Momo nachbestellen, außer bei einem Set mit `nachbestellen: false` wie den Pokalen:
+Das gibt es nur zu gewinnen, und in anderen Städten lässt es sich auch nicht abgucken.
 Unter `buecher` stehen die Buchtitel, in denen man im Regal blättert, unter `mikroskop` die Funde
 unter dem Mikroskop (bis 45 Zeichen, klein begonnen, mit Satzzeichen am Ende). Name, Preis, Text,
 Bücher und Funde lassen sich hier ändern. Neue Möbel dagegen brauchen ein Modell: Form, Sitze, Ablagen und Licht
@@ -1583,7 +1664,10 @@ Die Häuser der Gasse sind Baupläne im selben Format wie die Stadtprojekte: `na
 `schilder` (Text der Schilder, je höchstens 15 Zeichen pro Zeile) und `wie` (übernimmt den Plan eines
 anderen Hauses, mit eigenen `werte`). Jedes Haus hat einen festen Bauplatz mit Höchstmaßen; die stehen
 oben in der Datei. Das Plugin dreht jedes Haus zur Gasse. Schilder mit den Zeichen `1` bis `5`
-beschreibt es selbst (Aushänge, Tageskarte, Zaras Wagen). Wer einen Plan ändert, baut mit
+beschreibt es selbst (Aushänge, Siegertafel, Tageskarte, Zaras Wagen, Zeiten des Sternenkellers). Der
+Bauplatz `keller` liegt 24 Blöcke unter der Gasse, unter dem Sternenkeller; dort sind Leerzeichen im Plan
+Stein, und alles, was Raum sein soll, steht als Punkt. Die Tür des Sternenkellers führt in den Keller,
+dessen Tür wieder hinaus, und die Tanzfläche sind die Blöcke aus schwarzem Glas. Wer einen Plan ändert, baut mit
 `/pfote lindengasse bauen [haus]` neu. Beim Start baut das Plugin nur Häuser, deren Plan sich geändert
 hat; was es zuletzt gebaut hat, steht in `lindengasse-stand.yml`. Von Hand Gebautes an einem Haus geht
 beim Neubau verloren. Die mitgelieferten Pläne entstehen aus `tools/lindengasse.py`, eine Vorschau
@@ -1607,6 +1691,7 @@ sich als „das Übliche“ merkt). Laufende Wirkungen, Stempel und Bestellungen
 | `schatzkarten.yml` | Jede Schatzkarte mit Stadt, Kreuz, Fund und ob sie schon gehoben ist |
 | `portraets.yml` | Welche Karte welchen Nachbarn zeigt (die Bilder selbst sind im Plugin) |
 | `lindengasse-stand.yml` | Mit welchem Plan jedes Haus der Gasse zuletzt gebaut wurde |
+| `naturtage.yml` | Der laufende Naturtag mit allen Fängen und Punkten, das letzte Treppchen |
 
 Die Karten der Schatzsuche und die Porträts bekommen ihr Bild beim Start zurück, auch die in
 Bilderrahmen. Wilmas Bienenkästen zählen die Blüten, wenn jemand sie anklickt und jeden Morgen, falls
@@ -1644,6 +1729,9 @@ ihr Chunk gerade geladen ist; sonst gilt die letzte Zählung.
 | `/pfote moebel pruefen` | Möbel, die nicht mehr richtig stehen, in die Lagerfässer räumen |
 | `/pfote lindengasse liste` | Die Häuser der Lindengasse mit ihrem Stand |
 | `/pfote lindengasse bauen [haus]` | Ein Haus der Gasse (oder alle) nach `lindengasse.yml` neu bauen |
+| `/pfote wettbewerb naturtag [angeln\|krabbeln]` | Einen Naturtag 20 Minuten lang zur Probe (ohne Art ein Angeltag); `/pfote wettbewerb auswerten` beendet ihn gleich, die Briefe kommen wie echt |
+| `/pfote club probe` | Den Sternenkeller 30 Minuten lang öffnen, auch außerhalb der Zeiten und bei `club.aktiv: false` |
+| `/pfote club zu` | Den Sternenkeller jetzt zumachen; ein regulärer Abend ist damit für heute vorbei |
 | `/pfote wolkeninsel` | Wer gerade auf welcher Insel ist, mit Aufgabe, Stand und Restzeit |
 | `/pfote wolkeninsel probeflug` | Sofort allein zur Wolkeninsel fliegen, ohne Preis und Tagesgrenze |
 | `/pfote wettbewerb probe` | Ein Probe-Samen, der auch außerhalb der Saat aufgeht; der Kürbis zählt nur für den Probelauf |

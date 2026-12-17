@@ -50,7 +50,17 @@ class LindengasseTest {
         for (LindengasseLayout.Bauplatz p : alle) {
             int[] f = p.flaeche();
             assertTrue(LindengasseLayout.drinnen(f[0], f[1]) && LindengasseLayout.drinnen(f[2], f[3]), p.id() + " in der Grenze");
-            for (int x = f[0]; x <= f[2]; x++) {
+            if (p.keller()) {
+                // tief unter der Erde: Über der Decke bleiben überall mindestens vier Blöcke Stein, auch unter dem Bach
+                int decke = p.y() + PLAENE.haus(p.id()).orElseThrow().plan().hoehe();
+                for (int x = f[0]; x <= f[2]; x++) {
+                    for (int z = f[1]; z <= f[3]; z++) {
+                        int boden = LindengasseLayout.get().hoehe(x, z);
+                        assertTrue(decke + 4 <= boden, p.id() + " zu nah unter der Oberfläche bei " + x + ", " + z);
+                    }
+                }
+            }
+            for (int x = f[0]; x <= f[2] && !p.keller(); x++) {
                 for (int z = f[1]; z <= f[3]; z++) {
                     assertFalse(LindengasseLayout.gasse(x, z), p.id() + " liegt auf dem Pflaster bei " + x + ", " + z);
                     assertFalse(LindengasseLayout.platz(x, z), p.id() + " liegt auf dem Lindenplatz bei " + x + ", " + z);
@@ -59,7 +69,7 @@ class LindengasseTest {
                 }
             }
             for (LindengasseLayout.Bauplatz q : alle) {
-                if (q == p) continue;
+                if (q == p || q.keller() != p.keller()) continue;
                 int[] g = q.flaeche();
                 boolean getrennt = f[2] < g[0] || g[2] < f[0] || f[3] < g[1] || g[3] < f[1];
                 assertTrue(getrennt, p.id() + " und " + q.id() + " überschneiden sich");
@@ -138,6 +148,10 @@ class LindengasseTest {
                 } else if (!Zustaende.erde(Zustaende.name(WELT.block(p[0], p[1] - 1, p[2])))) {
                     fehler.add(wo + ": Pflanze ohne Erde");
                 }
+            } else if (n.equals("amethyst_cluster") || n.endsWith("_amethyst_bud")) {
+                // Amethyst wächst aus dem Block hinter sich (facing zeigt von ihm weg)
+                int[] d = Zustaende.richtung6(z.getOrDefault("facing", "up"));
+                if (!WELT.traegt(p[0] - d[0], p[1] - d[1], p[2] - d[2])) fehler.add(wo + ": Amethyst ohne Halt");
             } else if (n.equals("lily_pad")) {
                 if (!Zustaende.name(WELT.block(p[0], p[1] - 1, p[2])).equals("water")) fehler.add(wo + ": Seerose ohne Wasser");
             }
@@ -312,15 +326,15 @@ class LindengasseTest {
 
     @Test
     void fingerprintChangesWithThePlanButNotWithTheSigns() {
-        Gassenplan.Haus h = PLAENE.haus("haus_sw").orElseThrow();
+        Gassenplan.Haus h = PLAENE.haus("haus_nw").orElseThrow();
         String a = LindengasseService.fingerabdruck(h);
         assertEquals(a, LindengasseService.fingerabdruck(h));
         Map<String, String> werte = new LinkedHashMap<>(h.werte());
         werte.put("wand", "blue_terracotta");
         Gassenplan.Haus anders = new Gassenplan.Haus(h.id(), h.name(), h.figur(), h.figuren(), h.plan(), werte, h.schilder(), h.waende());
         assertNotEquals(a, LindengasseService.fingerabdruck(anders));
-        Gassenplan.Haus gleich = PLAENE.haus("haus_nw").orElseThrow();
-        assertNotEquals(a, LindengasseService.fingerabdruck(gleich), "gleicher Plan, anderer Platz");
+        Gassenplan.Haus woanders = new Gassenplan.Haus("sternenkeller", h.name(), h.figur(), h.figuren(), h.plan(), h.werte(), h.schilder(), h.waende());
+        assertNotEquals(a, LindengasseService.fingerabdruck(woanders), "gleicher Plan, anderer Platz");
         // andere Schilder (etwa nach dem Sprachwechsel): gleicher Bau, nur die Schilder werden neu beschriftet
         Map<Character, List<String>> englisch = new LinkedHashMap<>();
         h.schilder().forEach((k, v) -> englisch.put(k, List.of("House", "", "", "")));
@@ -333,7 +347,7 @@ class LindengasseTest {
     void streetHasItsMusicAndTheCafeItsFireplace() throws Exception {
         String manifest = Files.readString(Path.of("src/main/resources/klang-manifest.json"));
         List<Place> orte = LindengasseService.orte();
-        assertEquals(5, orte.size());
+        assertEquals(6, orte.size());
         Place gasse = orte.getFirst();
         assertEquals("lindengasse", gasse.music());
         assertTrue(manifest.contains("\"musik.lindengasse\""));
@@ -361,6 +375,14 @@ class LindengasseTest {
             NpcStelle f = figur(t[2]);
             assertTrue(o.contains(LindengasseService.WELT, f.x() + 0.5, f.y(), f.z() + 0.5), t[2] + " steht in " + t[0]);
         }
+        // der Club spielt seine Disco-Reihe, ohne Ambiente, und liegt ganz unter der Gasse
+        Place club = nachId.get("lindengasse_club");
+        assertEquals("club", club.music());
+        assertTrue(manifest.contains("\"musik.club_"));
+        assertEquals(dev.pfotenhain.musik.AmbienceDirector.STILL, club.ambience());
+        assertTrue(club.maxY() < gasse.minY(), "der Club liegt unter der Gasse");
+        NpcStelle lux = figur("lux");
+        assertTrue(club.contains(LindengasseService.WELT, lux.x() + 0.5, lux.y(), lux.z() + 0.5), "Lux steht im Club");
         Place feuer = nachId.get("lindengasse_lagerfeuer");
         assertEquals(java.time.DayOfWeek.SATURDAY, feuer.day());
         assertTrue(feuer.activeAt(java.time.DayOfWeek.SATURDAY, 20) && !feuer.activeAt(java.time.DayOfWeek.SATURDAY, 15)
@@ -450,11 +472,17 @@ class LindengasseTest {
 
         /**
          * Sucht von der Gasse vor dem Haus einen Weg bis auf drei Blöcke an die Figur heran (Schritte
-         * auf gleicher Höhe, einen Block hinauf oder hinunter; Türen und Tore gehen auf).
+         * auf gleicher Höhe, einen Block hinauf oder hinunter; Türen und Tore gehen auf). Im Keller
+         * beginnt der Weg dort, wo man durch die Tür hereinkommt.
          */
         boolean erreichbar(Gassenplan.Haus h, Gassenplan.Stelle ziel) {
             Bauplan p = h.plan();
             Gassenplan.Stelle start = Gassenplan.inWelt(h, new int[]{p.breite() / 2, 1, p.tiefe() + 1});
+            if (Gassenplan.platz(h).keller()) {
+                Gassenplan.Stelle t = Gassenplan.tuer(h).orElseThrow();
+                int[] v = Gassenplan.vorn(h);
+                start = new Gassenplan.Stelle(t.x() - v[0], t.y(), t.z() - v[1]);
+            }
             int[] f = Gassenplan.platz(h).flaeche();
             ArrayDeque<int[]> offen = new ArrayDeque<>();
             Set<Long> gesehen = new HashSet<>();
@@ -518,6 +546,18 @@ class LindengasseTest {
                 case "east" -> new int[]{1, 0};
                 case "west" -> new int[]{-1, 0};
                 default -> new int[]{0, 0};
+            };
+        }
+
+        /** Wie {@link #richtung}, aber mit oben und unten: {dx, dy, dz}. */
+        static int[] richtung6(String facing) {
+            return switch (facing) {
+                case "up" -> new int[]{0, 1, 0};
+                case "down" -> new int[]{0, -1, 0};
+                default -> {
+                    int[] d = richtung(facing);
+                    yield new int[]{d[0], 0, d[1]};
+                }
             };
         }
 
@@ -698,12 +738,16 @@ class LindengasseTest {
                     default -> null;
                 };
                 case "chiseled_bookshelf" -> k.equals("facing") ? RICHTUNG : k.matches("slot_[0-5]_occupied") ? JA_NEIN : null;
-                case "candle" -> switch (k) {
+                case "end_rod", "amethyst_cluster", "large_amethyst_bud", "medium_amethyst_bud", "small_amethyst_bud" -> switch (k) {
+                    case "facing" -> RICHTUNG6;
+                    case "waterlogged" -> JA_NEIN;
+                    default -> null;
+                };
+                default -> n.equals("candle") || n.endsWith("_candle") ? switch (k) {
                     case "candles" -> zahlen(1, 4);
                     case "lit" -> JA_NEIN;
                     default -> null;
-                };
-                default -> null;
+                } : null;
             };
         }
     }

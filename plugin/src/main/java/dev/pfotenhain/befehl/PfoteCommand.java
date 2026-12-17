@@ -10,6 +10,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.pfotenhain.PfotenhainPlugin;
+import dev.pfotenhain.club.ClubService;
 import dev.pfotenhain.gemeinde.Charta;
 import dev.pfotenhain.haus.Hausstufe;
 import dev.pfotenhain.item.ItemDef;
@@ -741,6 +742,27 @@ public final class PfoteCommand {
                     return 1;
                 })));
 
+        root.then(w("club", "club")
+                .executes(ctx -> {
+                    plugin.club().info().forEach(ctx.getSource().getSender()::sendMessage);
+                    return 1;
+                })
+                .then(w("probe", "test").requires(PfoteCommand::admin).executes(ctx -> {
+                    boolean ok = plugin.club().probe();
+                    ctx.getSource().getSender().sendMessage(ok
+                            ? Component.text(T.t("✦ Der Sternenkeller hat zur Probe {0} Minuten offen. /pfote club zu macht ihn früher zu.",
+                            ClubService.PROBE.toMinutes()), ACCENT)
+                            : Component.text(T.t("Der Sternenkeller hat schon offen."), NamedTextColor.RED));
+                    return ok ? 1 : 0;
+                }))
+                .then(w("zu", "close").requires(PfoteCommand::admin).executes(ctx -> {
+                    boolean ok = plugin.club().zumachen();
+                    ctx.getSource().getSender().sendMessage(ok
+                            ? Component.text(T.t("✦ Der Sternenkeller ist zu, für heute Abend."), ACCENT)
+                            : Component.text(T.t("Der Sternenkeller hat gerade gar nicht offen."), NamedTextColor.RED));
+                    return ok ? 1 : 0;
+                })));
+
         root.then(w("muster", "patterns")
                 .executes(ctx -> player(ctx).map(p -> {
                     plugin.muster().meine(p);
@@ -945,6 +967,7 @@ public final class PfoteCommand {
                 T.t("/pfote geburtstag TT.MM. – deinen Geburtstag eintragen"),
                 T.t("/pfote heim · /pfote lindengasse · /pfote besuchen <Spieler>"),
                 T.t("/pfote geldbeutel – deine Eicheln"), T.t("/pfote sammlung – dein Sammlungsbuch"),
+                T.t("/pfote wettbewerb – Naturtag und Wettbewerbe · /pfote club – der Sternenkeller"),
                 T.t("/pfote katalog – dein Möbelkatalog: bei Momo nachbestellen"),
                 T.t("/pfote zeit – Uhrzeit, Jahreszeit, Wetter"),
                 T.t("/pfote musik [an|aus] – Musik"), T.t("/pfote ambiente an|aus – Naturgeräusche"),

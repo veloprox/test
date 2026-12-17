@@ -68,7 +68,12 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     melden/             Melden: Meldungen mit Gründen und Grenzen (meldungen.yml, reine Rechnung), Menüs
                         für Spieler und die Übersicht für Admins, Miras Dankesbrief
     wettbewerb/         Riesenkürbis (Wachstum, Form, Rangliste) und Glühwürmchen-Nacht (Stufen,
-                        Lichter) als reine Rechnung; Säen, Gießen, Wiegen, Freilassen, Briefe
+                        Lichter) als reine Rechnung; Säen, Gießen, Wiegen, Freilassen, Briefe. Die
+                        Naturtage: Termin, Art, Punkte und Rangliste (Naturtag, reine Rechnung), die
+                        Siegertafel am Lindenplatz, Ansagen, Auswertung und Pokale (NaturtagService)
+    club/               der Sternenkeller: Öffnungszeiten und Schildtexte (Clubzeiten, reine Rechnung),
+                        Schläge aus dem Takt der Musik und die Muster der Tanzfläche (Discolicht, reine
+                        Rechnung), Türen, Lux, Licht, Discokugel, Tanzen und Musikwünsche (ClubService)
     inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
     natur/              Angeln (Fischweg und Drill als reine Rechnung, Fangschau), Fische im Wasser,
                         Insekten (Insektenbahn als reine Rechnung), 3D-Tiere mit Bedrock-Ersatz
@@ -101,8 +106,8 @@ tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Figuren, bew
                         (portraets.py), Obst als 3D-Modell (items.py), Fische und Insekten als
                         3D-Modelle (kreaturen.py), Laub-Modelle für fallende Bäume (build.py), das
                         Brettchen (brett.py), Menüs, Truhen und Fässer (menues.py), Tapeten und Böden
-                        (tapeten.py), Laternen in 3D (laterne.py), das Paket-Icon als Pixelbild
-                        (packbild.py), Pakete (Python)
+                        (tapeten.py), Laternen in 3D (laterne.py), die Discokugel (discokugel.py, nur
+                        Java), das Paket-Icon als Pixelbild (packbild.py), Pakete (Python)
 tools/lindengasse.py    schreibt die Baupläne der Lindengasse (lindengasse.yml)
 tools/rathaus.py        schreibt den Bauplan des Rathauses (stadt/rathaus.yml, nur im Plugin)
 tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
@@ -304,7 +309,7 @@ der Golden-Test fehl.
   Treibgut liegt nur auf trockenem Strand und direkt am Fluss, ist am selben Tag für alle gleich, hält
   Abstand und häuft sich nie über die Grenze. Wegweiser-Zeilen passen auf ein Schild, und die
   Blickrichtung beim Abstecken dreht die Vorderseite zur Gründer:in.
-- **Möbelkatalog**: 82 Möbel mit lückenlosen Nummern in 14 Sets, Namen, Texte und Preise in den
+- **Möbelkatalog**: 85 Möbel mit lückenlosen Nummern in 15 Sets, Namen, Texte und Preise in den
   Grenzen der Menüs, Ankauf ein Viertel, Sitze nur auf Bodenmöbeln, jede Art kommt vor. Uhren, Globus,
   Bücher, Grammophon, Schlagzeug und Mikroskop gehören zu den richtigen Möbeln, Buchtitel sind kurz
   und einmalig, die Funde unter dem Mikroskop kurz und als Satzende geschrieben. Jede der zwölf Lampen
@@ -418,6 +423,21 @@ der Golden-Test fehl.
   jedem zweiten Tag; jede Stufe enthält die kleinere, passt aufs 3 × 3-Beet und hat den Stiel oben
   drauf. Rangliste bei Gleichstand nach Uhrzeit, Saat und Wiegetag über den Jahreswechsel, Auswertung
   erst nach dem Nachlauf, die Lichter der Glühwürmchen-Nacht bleiben in Krone, Platz und Gasse.
+- **Naturtage** (`NaturtagTest`): Der nächste Naturtag ist heute oder der nächste passende Wochentag,
+  Angeltag und Krabbeltag wechseln sich an jedem Wochentag ab, und in Monaten mit zu wenigen Insekten
+  wird geangelt (auf der Südhalbkugel im Juli; Insekten der Wolkeninsel zählen nicht). Punkte nach
+  Größe und Seltenheit, gewertet werden die drei besten Fischarten und jede Insektenart einmal, der
+  beste Fang je Art bleibt. Rangliste nach Punkten, bei Gleichstand zählt, wer zuerst so weit war.
+  Die Arten heißen auf Deutsch und Englisch richtig, und jede Zeile der Siegertafel passt aufs Schild,
+  in beiden Sprachen und auch mit 16 Zeichen langen Namen.
+- **Sternenkeller** (`ClubTest`): Ein Abend über Mitternacht gehört zum Tag, an dem er beginnt, ein
+  Abend ohne Mitternacht und ohne Tage geht auch. Tage und Uhrzeiten aus `config.yml` (auch auf
+  Englisch, falsche Werte mit Meldung). Die Texte für Dialoge, Türschild und Aushang stimmen auf
+  Deutsch und Englisch, und für alle 127 Kombinationen von Wochentagen und mehrere Uhrzeiten passt
+  jede Schildzeile auf ein Schild. Die Schläge folgen den Takten im Klang-Manifest (auch vor dem
+  ersten Takt und bei wechselnder Taktlänge), ohne Takte gibt es 118 Schläge pro Minute. Die
+  Tanzfläche leuchtet auf jedem Schlag, zeigt alle acht Farben, wechselt jeden Schlag ihr Bild und
+  wiederholt sich selten. Die Discokugel steht mit Modell und Textur im Paket.
 - **Anwesenheit**: Zara kommt an genau zwei Tagen pro Woche, nie an zwei Tagen hintereinander, die
   Tage wechseln, und die Schilder sagen, wann sie wiederkommt. Elio döst von 13 bis halb drei.
 - **Imkerei**: Blüten nach Farbe, die Sorte nach der Hauptfarbe, mehr Blüten mehr Kraft, Ertrag nach
@@ -730,8 +750,8 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   512 Zustände), danach kalibrierte Sculk-Sensoren mit Signalstärke 1 bis 15 im Zustand `inactive`
   oder `cooldown` (240 Zustände; in der Welt hat ein Sensor dann immer Stärke 0). Die
   Geyser-Zuordnung `pfotenhain_moebel.json` (`only_override_states: true`) macht daraus eigene
-  Bedrock-Blöcke mit der Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 568
-  von 752 Zuständen für 82 Möbel in vier Drehungen, Lampenzellen doppelt (an und aus). Neue Zustände
+  Bedrock-Blöcke mit der Geometrie dieser Zelle in dieser Drehung, Licht und Kollision. Das sind 580
+  von 752 Zuständen für 85 Möbel in vier Drehungen, Lampenzellen doppelt (an und aus). Neue Zustände
   kommen nur hinten an den Vorrat in `moebel.py` (`traeger_vorrat`), damit die Zustände der alten
   Möbel gleich bleiben. Die Blöcke werden geschickt, wenn ein Chunk beim
   Spieler ankommt, nach jeder Änderung und alle zehn Sekunden in der Nähe, falls der Server einen
@@ -744,6 +764,22 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   gebaut, eins nach dem anderen, sobald ihre Chunks geladen sind. Schilder mit den Zeichen `1` bis `5` sind Aushänge, deren Text
   andere Dienste liefern (`aushang(haus, zeichen, text)`); sie werden alle fünf Sekunden in geladenen
   Chunks aufgefrischt. Die Figuren der Gasse haben einen festen Platz aus dem Plan (`@`).
+  Bauplätze mit `unten` liegen unter der Erde (der Sternenkeller 24 Blöcke unter dem Eingang): Sie
+  zählen nicht als Bauplatz der Gasse, und beim Räumen bleibt das Erdreich darüber, wie es ist.
+- **Sternenkeller**: Die Türen von Eingang und Keller bringen hinein und hinaus (`Gassenplan.vorn`
+  und `tuer`), offen nur zu den `Clubzeiten`; zum Schluss kommen alle wieder nach oben, außer im
+  Baumodus. Lux ist eine Figur aus `npcs.yml`, die nur da ist, solange offen ist. Der Takt kommt aus
+  `MusicDirector.takt(p)`: wann das Stück bei dieser Person begonnen hat und seine Taktanfänge aus
+  dem Klang-Manifest. Daraus rechnet `Discolicht` Schläge und Muster, und der `ClubService` schickt
+  jeder Person ihre eigene Tanzfläche per `sendMultiBlockChange` (in der Welt bleibt schwarzes Glas).
+  Die Discokugel ist ein `ItemDisplay` mit dem Modell `pfotenhain:club/discokugel`, nicht persistent,
+  hell und langsam drehend; auf Bedrock fehlt sie. Die Lichtreflexe sind Partikel, die jede Person
+  im eigenen Takt sieht; Lux und die Noten über den Plattenspielern gehen im Takt des ersten Gasts.
+- **Naturtage**: Der `NaturtagService` hängt sich wie die Wolkeninsel an `Fang.danach`, deshalb zählt
+  jeder Fang aus Angeln und Insektenfang, egal wo. Teilnahme, Rangliste, die letzte Auswertung und
+  offene Briefe stehen in `plugins/Pfotenhain/naturtage.yml`. Tamsin an der Siegertafel ist eine
+  Zweitbesetzung der Figur (`naturtag/tamsin`) wie Greta auf der Insel; im Museum fehlt sie am
+  Naturtag.
 - **Wolkeninsel**: `Inselplan` berechnet jede der 32 Inseln allein aus ihrem Platz (eigenes Rauschen,
   ohne Server): Form, Säulen, Gestein, Bewuchs, Gebautes (Ballon, Steg, Pfad, Laternen, Blütenbaum,
   Palmen, Bambus) und die Stellen für Federn, Greta und die Ankunft. Der `WolkeninselGenerator`

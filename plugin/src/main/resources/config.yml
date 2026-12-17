@@ -222,6 +222,17 @@ naturtage:
   # nächsten Morgen
   wochentag: samstag
 
+club:
+  # Der Sternenkeller in der Lindengasse (gegenüber vom Haus am Bach): ein Club für alle mit DJ Lux,
+  # Tanzfläche und Disco-Musik. Zu den Öffnungszeiten führt seine Tür hinunter in den Keller; durch die
+  # Tür im Keller geht es wieder hinaus. Zum Ausprobieren: /pfote club probe
+  aktiv: true
+  # An diesen Tagen (montag … sonntag) hat er abends offen, Zeiten nach zeit.zeitzone
+  tage: [freitag, samstag]
+  # von 20 bis 2 Uhr (ist "bis" kleiner als "von", geht der Abend über Mitternacht)
+  von: 20
+  bis: 2
+
 sitzen:
   # In den Pfotenhain-Welten mit leerer Hand auf Treppen und Stufen setzen (Rechtsklick, auf Bedrock
   # antippen). Aufstehen mit Schleichen.

@@ -1375,9 +1375,124 @@ def laube() -> Plan:
     return p
 
 
+# ---- Sternenkeller (Club) ----------------------------------------------------------------------------
+def sternenkeller() -> Plan:
+    """Der Eingang zum Club: ein dunkles Backsteinhaus mit Vordach, Sternen an der Fassade und lila
+    Fenstern. Die Tür führt hinunter in den Keller (das Plugin bringt alle hin, solange geöffnet ist).
+    Schild 1 neben der Tür nennt die Öffnungszeiten und ob gerade offen ist."""
+    p = Plan("sternenkeller", "Sternenkeller", 9, 11, name_en="Star Cellar")
+    wand, saeule = "deepslate_bricks", "polished_deepslate"
+    # das Haus: x 1..7, z 3..9, Wände bis Schicht 5, flaches Dach mit Brüstung
+    p.f(1, 0, 3, 7, 0, 9, "polished_deepslate")
+    p.ring(1, 3, 7, 9, 1, 5, wand)
+    for x in (1, 7):
+        for z in (3, 9):
+            p.f(x, 1, z, x, 6, z, saeule)
+    p.f(2, 1, 4, 6, 5, 8, ".")
+    p.f(1, 6, 3, 7, 6, 9, "deepslate_tiles")
+    p.ring(1, 3, 7, 9, 7, 7, "deepslate_brick_wall")
+    p.s(4, 5, 6, "shroomlight")
+    # lila Fenster an den Seiten, drinnen glimmt es
+    for x in (1, 7):
+        p.f(x, 2, 5, x, 3, 7, "purple_stained_glass_pane")
+    # Tür mit Bogen, Vordach mit Teppich, darüber das Namensschild; Sterne an der Fassade
+    tuer(p, 4, 1, 9, "dark_oak", "north")
+    p.s(4, 3, 9, "chiseled_deepslate")
+    for x in (3, 4, 5):
+        p.s(x, 3, 10, "dark_oak_trapdoor[facing=south,half=top,open=false]")
+        p.s(x, 4, 10, "purple_carpet")
+    p.schild(4, 5, 10, "dark_oak_wall_sign[facing=south]", ["", "Sternenkeller", "", ""], en=["", "Star Cellar", "", ""])
+    for x, y in ((2, 4), (6, 4), (3, 5), (5, 5)):
+        p.s(x, y, 9, "pearlescent_froglight")
+    p.s(2, 2, 10, "amethyst_cluster[facing=south]")
+    p.schild(6, 2, 10, "dark_oak_wall_sign[facing=south]", ["", "", "", ""], ch=DYNAMISCH[0])
+    # Weg zur Tür, Laternen auf Pfosten
+    p.f(3, 0, 10, 5, 0, 10, "deepslate_tiles")
+    for x in (1, 7):
+        p.s(x, 1, 10, "deepslate_brick_wall")
+        laterne(p, x, 2, 10, haengend=False)
+    return p
+
+
+def keller() -> Plan:
+    """Der Club unter dem Sternenkeller, 17 × 17 Blöcke tief unter der Gasse. In der Mitte die Tanzfläche
+    aus dunklem Glas über Seelaternen (das Plugin lässt sie im Takt der Musik in Farben leuchten), hinten
+    das DJ-Pult mit Lux, links die Saftbar, rechts die Lounge. Über der Tanzfläche hängt an einer Kette die
+    Discokugel, an der Decke funkeln Sterne. Durch die Tür vorn geht es wieder hinauf in die Gasse."""
+    p = Plan("keller", "Im Sternenkeller", 17, 17, figur="lux", name_en="Inside the Star Cellar")
+    w = 16
+    wand = "polished_blackstone_bricks"
+    p.f(0, 0, 0, w, 0, w, "polished_blackstone")
+    p.ring(0, 0, w, w, 1, 7, wand)
+    p.f(1, 1, 1, w - 1, 1, w - 1, "dark_oak_planks")
+    p.f(1, 2, 1, w - 1, 7, w - 1, ".")
+    p.f(0, 8, 0, w, 8, w, "deepslate_tiles")
+    # lila glimmende Säulen in den Wänden
+    for x, z in ((0, 4), (0, 12), (w, 4), (w, 12), (4, 0), (12, 0), (4, w), (12, w)):
+        p.f(x, 2, z, x, 7, z, "crying_obsidian")
+    # Tanzfläche 7 × 7: dunkles Glas über Seelaternen
+    p.f(5, 0, 5, 11, 0, 11, "sea_lantern")
+    p.f(5, 1, 5, 11, 1, 11, "black_stained_glass")
+    # Discokugel an der Kette über der Mitte
+    p.f(8, 6, 8, 8, 7, 8, "iron_chain[axis=y]")
+    # DJ-Pult hinten auf einer Bühne: Plattenspieler, Mischpult, Boxen; Lux dahinter
+    p.f(5, 2, 1, 11, 2, 3, wand)
+    p.figur(8, 3, 2, "lux")
+    for x in (6, 10):
+        p.s(x, 3, 3, "jukebox")
+    for x in (7, 8, 9):
+        p.s(x, 3, 3, "polished_blackstone")
+    p.s(8, 4, 3, "daylight_detector")
+    for x in (5, 11):
+        p.f(x, 3, 1, x, 4, 1, "note_block")
+        p.s(x, 5, 1, "polished_blackstone_slab[type=bottom]")
+        p.s(x, 3, 3, "amethyst_cluster[facing=up]")
+    p.schild(8, 6, 1, "crimson_wall_sign[facing=south]", ["", "Sternenkeller", "", ""], en=["", "Star Cellar", "", ""])
+    for x, y in ((2, 5), (6, 6), (10, 6), (14, 5)):
+        p.s(x, y, 0, "pearlescent_froglight")
+    # Saftbar links: Tresen, Regal mit Flaschen und Kerzen, Hocker, Laternen darüber
+    for z in range(5, 12):
+        p.s(3, 2, z, "stripped_dark_oak_wood[axis=y]")
+        p.s(3, 3, z, "dark_oak_slab[type=bottom]")
+        p.s(1, 2, z, "barrel[facing=east]")
+    regal = ["brewing_stand[has_bottle_0=true,has_bottle_1=true,has_bottle_2=true]", "pink_candle[candles=3,lit=true]",
+             "potted_fern", "decorated_pot[facing=east]"]
+    for i, z in enumerate(range(5, 12)):
+        p.s(1, 3, z, regal[i % len(regal)])
+    p.f(1, 4, 5, 1, 4, 11, "dark_oak_slab[type=top]")
+    p.schild(1, 5, 8, "dark_oak_wall_sign[facing=east]", ["Saftbar", "Kakao, Limo", "& Sternenpunsch", ""],
+             en=["Juice Bar", "cocoa, lemonade", "& star punch", ""])
+    for z in (6, 8, 10):
+        p.s(4, 2, z, "dark_oak_fence[east=false,north=false,south=false,west=false]")
+        p.s(4, 3, z, "purple_carpet")
+    for z in (6, 10):
+        laterne(p, 3, 7, z)
+    # Lounge rechts: Sofa aus Karmesinholz mit Armlehnen, kleine Tische mit Kerzen
+    for z in range(5, 12):
+        p.s(15, 2, z, "crimson_stairs[facing=east,half=bottom]")
+    p.s(15, 2, 4, "crimson_trapdoor[facing=north,half=bottom,open=true]")
+    p.s(15, 2, 12, "crimson_trapdoor[facing=south,half=bottom,open=true]")
+    for z, oben in ((6, "magenta_candle[candles=2,lit=true]"), (8, "potted_azalea_bush"), (10, "magenta_candle[candles=3,lit=true]")):
+        p.s(13, 2, z, "polished_blackstone_slab[type=top]")
+        p.s(13, 3, z, oben)
+    # Sterne an der Decke: Endstäbe und Amethyst
+    for x, z in ((3, 3), (13, 3), (3, 14), (13, 14), (8, 13), (1, 13), (15, 13)):
+        p.s(x, 7, z, "end_rod[facing=down]")
+    for x, z in ((5, 4), (11, 4), (5, 12), (11, 12), (14, 8)):
+        p.s(x, 7, z, "amethyst_cluster[facing=down]")
+    # vorn: Tür hinauf, daneben ein Schild, Pflanzen in den Ecken
+    tuer(p, 8, 2, w, "crimson", "north")
+    p.s(8, 4, w, "chiseled_polished_blackstone")
+    p.schild(9, 3, w - 1, "crimson_wall_sign[facing=north]", ["", "Hinauf zur", "Lindengasse", ""],
+             en=["", "Up to", "Linden Lane", ""])
+    for x in (1, w - 1):
+        p.s(x, 2, w - 1, "potted_flowering_azalea_bush")
+    return p
+
+
 def alle() -> list[Plan]:
     plaene = [bahnhof(), atelier(), cafe(), imkerei(), wagen(), ballon(), brett(), tafel(), brunnen(), wohnhaus(),
-              museum(), kaufladen(), gaertnerei(), post(), bank(), laube()]
+              museum(), kaufladen(), gaertnerei(), post(), bank(), laube(), sternenkeller(), keller()]
     for p in plaene:
         p.verbinden()
     return plaene
@@ -1387,19 +1502,15 @@ def alle() -> list[Plan]:
 PLAETZE = {"bahnhof": (15, 9), "atelier": (15, 13), "cafe": (17, 16), "imkerei": (17, 16), "wagen": (13, 12),
            "ballon": (15, 15), "brett": (7, 3), "tafel": (7, 5), "brunnen": (7, 7), "museum": (29, 16), "laden": (13, 12),
            "gaertnerei": (13, 13), "post": (11, 11), "bank": (13, 12), "laube": (11, 11),
-           "haus_nw": (9, 11), "haus_sw": (9, 11)}
+           "haus_nw": (9, 11), "sternenkeller": (9, 11), "keller": (17, 17)}
 
 WERTE = {
     "haus_nw": {"wand": "light_blue_terracotta", "holz": "spruce", "laden": "spruce", "dach": "deepslate_tile",
                 "farbe": "light_blue"},
 }
 # Häuser nach dem Plan eines anderen: Name, Vorlage, Werte, Namensschild, englischer Name und Namensschild
-KOPIEN = {
-    "haus_sw": ("Haus mit den blauen Läden", "haus_nw",
-                {"wand": "white_terracotta", "holz": "oak", "laden": "warped", "dach": "mud_brick", "farbe": "cyan"},
-                ["Haus mit", "den blauen", "Läden", ""],
-                "House with the Blue Shutters", ["House with", "the Blue", "Shutters", ""]),
-}
+# (Das „Haus mit den blauen Läden“ war bis 1.0 eine solche Kopie; an seiner Stelle steht seit 1.1 der Sternenkeller.)
+KOPIEN: dict[str, tuple] = {}
 
 
 def platzliste() -> str:
@@ -1431,7 +1542,9 @@ KOPF = """# ──────────────────────�
 # Jedes Haus steht auf einem festen Bauplatz (sein Name ist der Schlüssel) und darf höchstens so groß
 # sein (Breite × Tiefe, vorne = Süden), höchstens 32 Schichten hoch:
 {plaetze}
-# Das Plugin dreht jedes Haus so, dass seine Vorderseite zur Gasse (oder zum Platz) zeigt.
+# Das Plugin dreht jedes Haus so, dass seine Vorderseite zur Gasse (oder zum Platz) zeigt. Der Bauplatz
+# "keller" liegt 24 Blöcke unter der Gasse, unter dem Sternenkeller: Dort ist der Club. Leerzeichen sind
+# dort Stein, alles, was Raum sein soll, steht also als Punkt im Plan.
 #
 #   name      Anzeigename
 #   figur     wer hier arbeitet; steht auf dem Zeichen "@" im Plan und schaut nach vorn
@@ -1452,9 +1565,9 @@ KOPF = """# ──────────────────────�
 #
 # Die Glocke am Bahnhof öffnet den Fahrplan. Schilder mit den Zeichen 1 bis 5 beschreibt das Plugin
 # selbst: am Schwarzen Brett die Aushänge des Tages, an der Siegertafel die Besten des Naturtags, am
-# Café die Tageskarte (das Getränk der Jahreszeit, mittags der Mittagsschlaf) und an Zaras Wagen, ob
-# Zara gerade da ist. Wasser im Brunnen fließt nach dem Bauen los. Englische Namen und Schilder:
-# sprache/en/lindengasse.yml.
+# Café die Tageskarte (das Getränk der Jahreszeit, mittags der Mittagsschlaf), an Zaras Wagen, ob
+# Zara gerade da ist, und am Sternenkeller, wann der Club offen hat. Wasser im Brunnen fließt nach dem
+# Bauen los. Englische Namen und Schilder: sprache/en/lindengasse.yml.
 #
 # Erzeugt von tools/lindengasse.py.
 

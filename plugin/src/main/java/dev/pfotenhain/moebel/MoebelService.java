@@ -770,10 +770,15 @@ public final class MoebelService implements Listener, Runnable {
 
     /**
      * Trägt ein Möbel in den Katalog ein, falls es neu ist, und sagt es mit einem Link zum Katalog.
+     * Preise wie die Pokale vom Naturtag lassen sich nicht abgucken, nur gewinnen.
      *
      * @param bei bei wem es abgeguckt wurde (null = selbst gehabt)
      */
     public void entdecken(Player p, Moebel m, String bei) {
+        if (bei != null && !katalog.nachbestellbar(m)) {
+            hinweis(p, T.t("{0}: nur zu gewinnen, nicht zum Nachbestellen.", m.name()));
+            return;
+        }
         var stand = staende.get(p);
         if (!stand.moebelEntdecken(m.id())) return;
         long n = katalog.alle().stream().filter(x -> stand.kenntMoebel(x.id())).count();

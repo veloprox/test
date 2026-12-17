@@ -4,6 +4,7 @@ import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.sprache.Uebersetzung;
 import dev.pfotenhain.PfotenhainConfig;
 import dev.pfotenhain.npc.NpcDefinition;
+import dev.pfotenhain.musik.AmbienceDirector;
 import dev.pfotenhain.ort.Place;
 import dev.pfotenhain.stadt.Bauplan;
 import dev.pfotenhain.stadt.StadtBiome;
@@ -253,6 +254,12 @@ public final class LindengasseService implements Listener, Runnable {
             out.add(new Place("lindengasse_lagerfeuer", WELT, f[0] - 2, boden, f[1] - 2, f[2] + 2, boden + 12, f[3] + 2,
                     "lagerfeuer", "kamin", DayOfWeek.SATURDAY, 18, 24));
         });
+        // der Club unter dem Sternenkeller: nur Disco, kein Vogelgezwitscher und kein Regen von draußen
+        LindengasseLayout.platz("keller").ifPresent(p -> {
+            int[] f = p.flaeche();
+            out.add(new Place("lindengasse_club", WELT, f[0], p.y(), f[1], f[2], p.y() + 12, f[3],
+                    "club", AmbienceDirector.STILL, null, 0, 24));
+        });
         return out;
     }
 
@@ -389,7 +396,9 @@ public final class LindengasseService implements Listener, Runnable {
         return chunksLaden(w, f).thenAccept(geladen -> {
             try {
                 // Immer räumen: Auf dem Platz kann noch ein anderes Haus stehen (aus einer älteren Fassung)
-                raeumen(w, f);
+                LindengasseLayout.Bauplatz platz = Gassenplan.platz(h);
+                if (platz.keller()) raeumenUnten(w, f, platz.y());
+                else raeumen(w, f);
                 setzen(w, h);
                 schilder(w, h);
                 stand.set("haeuser." + h.id(), fingerabdruck(h));
@@ -454,6 +463,24 @@ public final class LindengasseService implements Listener, Runnable {
                 int wasser = l.wasser(x, z);
                 for (int y = h + 1; y <= wasser; y++) w.getBlockAt(x, y, z).setBlockData(daten("minecraft:water"), true);
                 for (LindengasseLayout.Stueck s : l.stuecke(x, z)) w.getBlockAt(x, s.y(), z).setBlockData(daten(s.block()), false);
+            }
+        }
+    }
+
+    /**
+     * Räumt einen Keller-Platz: Vom Boden des Kellers bis kurz unter die Erde der Gasse wird alles wieder
+     * Stein, so wie es der Generator angelegt hat. Der Plan höhlt den Raum danach aus.
+     */
+    private void raeumenUnten(World w, int[] f, int y0) {
+        LindengasseLayout l = LindengasseLayout.get();
+        BlockData stein = Material.STONE.createBlockData();
+        for (int x = f[0]; x <= f[2]; x++) {
+            for (int z = f[1]; z <= f[3]; z++) {
+                int bis = Math.min(y0 + Gassenplan.MAX_HOEHE, l.hoehe(x, z) - 4);
+                for (int y = y0 - 1; y <= bis; y++) {
+                    Block b = w.getBlockAt(x, y, z);
+                    if (b.getType() != Material.STONE) b.setBlockData(stein, false);
+                }
             }
         }
     }
@@ -638,6 +665,23 @@ public final class LindengasseService implements Listener, Runnable {
                 Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
     }
 
+    /** Das Haus auf einem Keller-Platz, in dem dieser Ort liegt (der Club unter dem Sternenkeller). */
+    public Optional<Gassenplan.Haus> keller(Location l) {
+        if (l == null || !istGasse(l.getWorld())) return Optional.empty();
+        for (Gassenplan.Haus h : plan.alle()) {
+            if (!Gassenplan.platz(h).keller()) continue;
+            int[] f = Gassenplan.flaeche(h);
+            int y = Gassenplan.ecke(h).y();
+            if (l.getBlockX() >= f[0] && l.getBlockX() <= f[2] && l.getBlockZ() >= f[1] && l.getBlockZ() <= f[3]
+                    && l.getBlockY() >= y && l.getBlockY() < y + h.plan().hoehe()) return Optional.of(h);
+        }
+        return Optional.empty();
+    }
+
+    public boolean imKeller(Location l) {
+        return keller(l).isPresent();
+    }
+
     /** Ist das die Abfahrtsglocke am Bahnhof der Lindengasse? */
     public boolean istGlocke(Location l) {
         if (l == null || !istGasse(l.getWorld())) return false;
@@ -659,7 +703,7 @@ public final class LindengasseService implements Listener, Runnable {
         for (Player p : w.getPlayers()) {
             Location l = p.getLocation();
             boolean weg = Math.abs(l.getX() - 0.5) > LindengasseLayout.GRENZE + 4 || Math.abs(l.getZ() - 0.5) > LindengasseLayout.GRENZE + 4;
-            if (l.getY() < LindengasseLayout.BODEN - 24 || weg) p.teleportAsync(ankunft());
+            if ((l.getY() < LindengasseLayout.BODEN - 24 && !imKeller(l)) || weg) p.teleportAsync(ankunft());
         }
         if (++takt % 5 != 0 || !bau.isDone()) return;
         for (Map.Entry<String, Supplier<List<String>>> a : aushaenge.entrySet()) {

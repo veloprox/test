@@ -36,6 +36,8 @@ public final class LindengasseLayout {
     public static final int GEHWEG = 8;
     /** Vorderkante der Häuser auf beiden Seiten der Gasse. */
     public static final int FRONT = 9;
+    /** So tief unter der Bodenhöhe liegt die unterste Schicht eines Kellers (der Club unter dem Sternenkeller). */
+    public static final int KELLER_TIEFE = 24;
     /** Westende des Pflasters (vor dem Bahnhof) und Ostende (Weg zur Ballonwiese). */
     public static final int WEST = -79;
     public static final int OST = 57;
@@ -77,8 +79,32 @@ public final class LindengasseLayout {
      * Ein Bauplatz an der Gasse. (x, z) ist die Mitte der Vorderkante, die Vorderseite zeigt nach
      * {@code drehung} (0 Süden, 1 Westen, 2 Norden, 3 Osten; wie bei den Stadtprojekten). Ein Haus
      * darf höchstens {@code breite} × {@code tiefe} Blöcke groß sein (ungedreht gemessen).
+     *
+     * @param unten 0 für einen Platz auf der Erde; sonst ein Keller, dessen unterste Schicht so viele
+     *              Blöcke unter der Bodenhöhe liegt (rundum Stein, oben bleibt die Gasse, wie sie ist)
      */
-    public record Bauplatz(String id, int x, int z, int drehung, int breite, int tiefe) {
+    public record Bauplatz(String id, int x, int z, int drehung, int breite, int tiefe, int unten) {
+
+        public Bauplatz(String id, int x, int z, int drehung, int breite, int tiefe) {
+            this(id, x, z, drehung, breite, tiefe, 0);
+        }
+
+        /** Liegt der Platz unter der Erde? */
+        public boolean keller() {
+            return unten > 0;
+        }
+
+        /** Höhe der untersten Schicht eines Hauses auf diesem Platz. */
+        public int y() {
+            return BODEN - unten;
+        }
+
+        /** Wie bisher (ohne „unten“ bei Plätzen auf der Erde), damit sich die Fingerabdrücke nicht ändern. */
+        @Override
+        public String toString() {
+            return "Bauplatz[id=" + id + ", x=" + x + ", z=" + z + ", drehung=" + drehung + ", breite=" + breite
+                    + ", tiefe=" + tiefe + (unten > 0 ? ", unten=" + unten : "") + "]";
+        }
 
         /** Grundfläche bei voller Größe: [x1, z1, x2, z2] (einschließlich). */
         public int[] flaeche() {
@@ -104,7 +130,7 @@ public final class LindengasseLayout {
 
     /**
      * Die Plätze für die Häuser aus lindengasse.yml: Nordseite von West nach Ost, das Museum am Kopf des
-     * Lindenplatzes, dann die Südseite; der Bahnhof steht zuerst, die Ballonwiese zuletzt.
+     * Lindenplatzes, dann die Südseite (mit dem Club im Keller); der Bahnhof steht zuerst, die Ballonwiese zuletzt.
      */
     public static final List<Bauplatz> PLAETZE = List.of(
             new Bauplatz("bahnhof", WEST - 1, 0, 3, 15, 9),
@@ -116,7 +142,9 @@ public final class LindengasseLayout {
             new Bauplatz("tafel", -14, -FRONT, 0, 7, 5),
             new Bauplatz("cafe", 26, -FRONT, 0, 17, 16),
             new Bauplatz("laube", 46, -FRONT, 0, 11, 11),
-            new Bauplatz("haus_sw", -55, FRONT, 2, 9, 11),
+            new Bauplatz("sternenkeller", -55, FRONT, 2, 9, 11),
+            // der Club unter dem Sternenkeller: Seine Tür (und die des Eingangs oben) führt per Teleport hin und her
+            new Bauplatz("keller", -55, FRONT + 14, 0, 17, 17, KELLER_TIEFE),
             new Bauplatz("imkerei", -38, FRONT, 2, 17, 16),
             new Bauplatz("gaertnerei", -21, FRONT, 2, 13, 13),
             new Bauplatz("brunnen", 0, PLATZ_R + 2, 2, 7, 7),
@@ -381,9 +409,10 @@ public final class LindengasseLayout {
         stueck(GLEIS + 6, 15, BODEN + 1, "minecraft:spruce_trapdoor[facing=south,open=true]");
     }
 
-    /** Die Bauplätze werden eben, mit Wiese, und bleiben frei von Bäumen und Deko. */
+    /** Die Bauplätze werden eben, mit Wiese, und bleiben frei von Bäumen und Deko (Keller nicht: die liegen unten). */
     private void bauplaetze() {
         for (Bauplatz p : PLAETZE) {
+            if (p.keller()) continue;
             int[] f = p.flaeche();
             for (int z = f[1] - 1; z <= f[3] + 1; z++) {
                 for (int x = f[0] - 1; x <= f[2] + 1; x++) {
@@ -580,7 +609,7 @@ public final class LindengasseLayout {
 
     private boolean imBauplatz(int x, int z) {
         for (Bauplatz p : PLAETZE) {
-            if (p.enthaelt(x, z, 0)) return true;
+            if (!p.keller() && p.enthaelt(x, z, 0)) return true;
         }
         return false;
     }

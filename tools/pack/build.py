@@ -34,8 +34,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import (accessoires, bewohner_skins, hud, items, laterne, menues, moebel, packbild, portraets, skins,
-               tapeten, zug)
+from . import (accessoires, bewohner_skins, discokugel, hud, items, laterne, menues, moebel, packbild, portraets,
+               skins, tapeten, zug)
 
 ROOT = Path(__file__).resolve().parents[2]
 RP = ROOT / "resourcepack"
@@ -359,8 +359,8 @@ CREDITS = """Pfotenhain - Ressourcenpaket
 ===========================
 
 Musik, Jingles, Geräusche, Brabbelstimmen, Icons, Dialogbox, HUD-Brettchen, Menüs und Truhen,
-Tapeten, Laternen, Paket-Icon und Figuren-Skins sind eigene Werke des Pfotenhain-Projekts. Sie
-werden mit den Werkzeugen in tools/music und tools/pack erzeugt.
+Tapeten, Laternen, Discokugel, Paket-Icon und Figuren-Skins sind eigene Werke des Pfotenhain-
+Projekts. Sie werden mit den Werkzeugen in tools/music und tools/pack erzeugt.
 
 Fremdmaterial
 -------------
@@ -432,6 +432,7 @@ def main(argv=None):
     moebel_erg = moebel.build(ASSETS, DIST)
     acc = accessoires.build(ASSETS)
     zugteile = zug.build(ASSETS)
+    n_kugel = discokugel.build(ASSETS)
     gegenstaende = items.build(ASSETS, None, DIST, moebel_erg.geyser_items + acc.geyser_items)
     dump(RP / "pack.mcmeta", {"pack": {"description": DESCRIPTION, **RESOURCE_FORMAT}})
     pack_icon(128).save(RP / "pack.png")
@@ -468,6 +469,7 @@ def main(argv=None):
     print(f"Laternen: {len(laterne.FARBEN)} Farben in 3D mit leuchtendem Papier (Bedrock: flach), "
           f"Vorschau: docs/bilder/laternen.png")
     print(f"Porträts: {len(bilder)} Bilder für Sashas Atelier (plugin/src/main/resources/portraets/)")
+    print(f"Discokugel: {n_kugel} Quader mit Spiegeln (nur Java), Vorschau: dist/vorschau/discokugel.png")
 
 
 if __name__ == "__main__":

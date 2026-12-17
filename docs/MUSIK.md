@@ -98,6 +98,19 @@ Als **Reihe `club`** laufen sie nacheinander, ohne dazwischen zu wechseln: als M
 (`musik: club` unter `orte` in `config.yml`), mit `/pfote musik spiele club` oder in Dialogen mit
 `musik:club dauerhaft`.
 
+**Im Sternenkeller** (Version 1.1, der Club unter der Lindengasse, siehe
+[STADT.md](STADT.md#der-sternenkeller-version-11)) ist die Reihe `club` die Musik des Orts
+`lindengasse_club`. Das Ambiente schweigt dort ganz: kein Wind, keine Grillen, kein Kamin. Lux
+spielt auf Wunsch ein bestimmtes Stück für alle im Keller (`club:wunsch`, höchstens eins pro Minute).
+
+Das **Licht geht im Takt der Musik.** Das Plugin weiß, wann bei jeder Person das laufende Stück
+begonnen hat, und kennt aus `klang-manifest.json` die Taktanfänge (`takte_ms`, die auch die weichen
+Wechsel nutzen). Daraus rechnet es die Schläge, vier je Takt. Die Tanzfläche färbt sich deshalb für
+jede Person im Takt ihrer eigenen Musik, auch wenn jemand später hereinkommt. Das Licht kommt 120 ms
+nach dem Schlag, ungefähr so lange braucht der Klang bis ins Ohr. Fürs Tanzen zählt ein Sprung oder
+ein Ducken bis 140 ms vor oder nach einem Schlag. Ohne Musik (Musik aus oder gerade kein Clubstück)
+blinkt es mit 118 Schlägen pro Minute.
+
 ## Jingles, Geräusche und Stimmen
 
 - **Jingles**: Stundenglocke, Ein neuer Tag, Willkommen daheim, Gefangen!, Etwas gefunden,

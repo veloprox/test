@@ -2,8 +2,8 @@ Pfotenhain - Ressourcenpaket
 ===========================
 
 Musik, Jingles, Geräusche, Brabbelstimmen, Icons, Dialogbox, HUD-Brettchen, Menüs und Truhen,
-Tapeten, Laternen, Paket-Icon und Figuren-Skins sind eigene Werke des Pfotenhain-Projekts. Sie
-werden mit den Werkzeugen in tools/music und tools/pack erzeugt.
+Tapeten, Laternen, Discokugel, Paket-Icon und Figuren-Skins sind eigene Werke des Pfotenhain-
+Projekts. Sie werden mit den Werkzeugen in tools/music und tools/pack erzeugt.
 
 Fremdmaterial
 -------------

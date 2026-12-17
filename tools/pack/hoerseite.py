@@ -102,6 +102,8 @@ ROLLE = {
     "wilma": "Honighandel am Sonntag",
     "greta": "Heißluftballon zur Wolkeninsel",
     "zara": "reisende Händlerin für fast echte Schätze",
+    "elio": "Café Gemächlich, hat nie Eile",
+    "lux": "legt im Sternenkeller auf, freitags und samstags",
 }
 def ton(spec) -> str:
     key = TON.get(spec.key, spec.key)

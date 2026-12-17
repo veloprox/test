@@ -96,6 +96,11 @@ public final class Formate {
         return d.getDisplayName(TextStyle.FULL, locale());
     }
 
+    /** "Fr" / "Fri" */
+    public static String wochentagKurz(DayOfWeek d) {
+        return d.getDisplayName(TextStyle.SHORT, locale()).replace(".", "");
+    }
+
     /** "März" / "March" */
     public static String monat(Month m) {
         return m.getDisplayName(TextStyle.FULL, locale());

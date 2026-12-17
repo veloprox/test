@@ -183,6 +183,7 @@ public final class Kamerawege {
             h.baum(b.x(), b.z(), m[1], l.hoehe(b.x(), b.z()) + m[0]);
         }
         for (Gassenplan.Haus haus : plaene.alle()) {
+            if (Gassenplan.platz(haus).keller()) continue; // liegt unter der Erde
             int[] f = Gassenplan.flaeche(haus);
             h.kasten(f[0], f[1], f[2], f[3], LindengasseLayout.BODEN + haus.plan().hoehe());
         }

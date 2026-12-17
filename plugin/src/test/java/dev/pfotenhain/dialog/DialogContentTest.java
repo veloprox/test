@@ -427,6 +427,11 @@ class DialogContentTest {
             case "insel" -> INSEL.contains(arg);
             case "wettbewerb" -> WETTBEWERB.contains(arg);
             case "naturtag" -> NATURTAG.contains(arg);
+            case "club" -> {
+                String[] a = arg.split("\\s+");
+                yield a.length == 2 && a[0].equals("wunsch") && (a[1].equals("zufall")
+                        || dev.pfotenhain.musik.MusicDirector.reihe("club", sounds.musicIds()).contains(a[1]));
+            }
             case "muster" -> MUSTER.contains(arg);
             case "rathaus" -> RATHAUS.contains(arg);
             case "item" -> {

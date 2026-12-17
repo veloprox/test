@@ -7,6 +7,7 @@ import dev.pfotenhain.atelier.AtelierService;
 import dev.pfotenhain.cafe.CafeService;
 import dev.pfotenhain.cafe.Karte;
 import dev.pfotenhain.cafe.Wirkung;
+import dev.pfotenhain.club.ClubService;
 import dev.pfotenhain.befehl.PfoteCommand;
 import dev.pfotenhain.bewohner.Bewohner;
 import dev.pfotenhain.bewohner.BewohnerKatalog;
@@ -148,7 +149,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             "dialoge/tamsin.yml", "dialoge/bewohner/gemuetlich.yml", "dialoge/bewohner/sportlich.yml",
             "dialoge/bewohner/grummelig.yml", "dialoge/bewohner/schick.yml", "dialoge/bewohner/froehlich.yml",
             "dialoge/bewohner/fuersorglich.yml", "dialoge/bewohner/vertraeumt.yml", "dialoge/bewohner/neugierig.yml",
-            "dialoge/lindengasse.yml");
+            "dialoge/lindengasse.yml", "dialoge/lux.yml");
     /** Weitere Dateien für den Datenordner (auch in FESTE von tools/inhalte_fassungen.py). */
     static final List<String> INHALTE = List.of("kreaturen.yml", "items.yml", "laden.yml", "bewohner.yml",
             "briefe.yml", "feste.yml", "projekte.yml", "moebel.yml", "lindengasse.yml", "cafe.yml");
@@ -236,6 +237,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private TagebuchService tagebuch;
     private WettbewerbService wettbewerbe;
     private NaturtagService naturtage;
+    private ClubService club;
     private MusterService muster;
     private MeldeService melden;
     /** In welcher Sprache die Befehle gebaut wurden (sie wechseln erst nach einem Neustart). */
@@ -293,8 +295,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         gasse.figuren().forEach(registry::festerPlatz);
         gasse.uhr(() -> time.clock().now());
         npcs = new NpcService(this, registry, getLogger());
-        // Zara kommt an zwei Tagen pro Woche, Elio hält Mittagsschlaf, Tamsin steht am Naturtag an der Siegertafel
-        npcs.anwesenheit(id -> gasse.da(id) && (naturtage == null || naturtage.daheim(id)), gasse::doest);
+        // Zara kommt an zwei Tagen pro Woche, Elio hält Mittagsschlaf, Tamsin steht am Naturtag an der Siegertafel,
+        // Lux legt nur auf, solange der Sternenkeller offen hat
+        npcs.anwesenheit(id -> gasse.da(id) && (naturtage == null || naturtage.daheim(id)) && (club == null || club.da(id)),
+                gasse::doest);
         dialogs = new DialogEngine(this, hud, sounds, platform, registry, npcs, prefs, time, config);
         dialogs.setActionHandler(this::extraAction);
         loadDialogs();
@@ -570,6 +574,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         naturtage = new NaturtagService(this, catalog, post, staende, staedte, gasse, npcs, dialogs, () -> time.clock().now(), sued);
         naturtage.tagebuch(tagebuch);
         fang.danach(naturtage::gefangen);
+        // Der Sternenkeller: Club unter der Lindengasse, freitags und samstags abends, mit DJ Lux
+        club = new ClubService(this, gasse, music, npcs, dialogs, () -> time.clock().now(), staedte::baumodus);
         // Sashas Muster-Designer: zeichnen im Browser (Einmal-Code), drucken als Karte, Musterbuch nach Prüfung
         muster = new MusterService(this, new MusterService.Einstellungen(getConfig().getBoolean("muster.aktiv", true),
                 getConfig().getInt("muster.hoechstens", 12), getConfig().getInt("muster.code-minuten", 60),
@@ -587,7 +593,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 new StadtSchutz(staedte, gesetzt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b) || nachbarhaus.oeffentlich(b),
                         gruendungsbaum::istBaum),
-                gasse, schatz, cafe, insel, tagebuch, ersteSchritte, wettbewerbe, naturtage, new MusterRahmen(this), melden,
+                gasse, schatz, cafe, insel, tagebuch, ersteSchritte, wettbewerbe, naturtage, club, new MusterRahmen(this), melden,
                 new Gemuetlich(pfotenhainWelt, getConfig().getBoolean("gemuetlich.kein-hunger", true),
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 
@@ -623,6 +629,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, ersteSchritte, 100L, 40L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, wettbewerbe, 120L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, naturtage, 130L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, club, 140L, 1L)); // jeden Tick: Licht auf dem Takt
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, muster, 1200L, 1200L));
         moebel.start();
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, moebel, 20L, 2L));
@@ -692,6 +699,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (laternenschein != null) laternenschein.stop();
         if (wettbewerbe != null) wettbewerbe.stop();
         if (naturtage != null) naturtage.stop();
+        if (club != null) club.stop();
         if (melden != null) melden.stop();
         if (muster != null) muster.stop();
         if (web != null) web.stop();
@@ -1081,6 +1089,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (insel != null) v.putAll(insel.platzhalter(p));
         if (wettbewerbe != null) v.putAll(wettbewerbe.platzhalter(p));
         if (naturtage != null) v.putAll(naturtage.platzhalter(p));
+        if (club != null) v.putAll(club.platzhalter(p));
         if (muster != null) v.putAll(muster.platzhalter(p));
         if (rathaus != null) v.putAll(rathaus.platzhalter(p));
         return v;
@@ -1299,6 +1308,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             case "insel" -> insel.aktion(p, arg);
             case "wettbewerb" -> wettbewerbe.aktion(p, arg);
             case "naturtag" -> naturtage.aktion(p, arg);
+            case "club" -> club.aktion(p, arg);
             case "muster" -> muster.aktion(p, arg);
             case "bank" -> bank.aktion(p, arg);
             case "post" -> post.aktion(p, arg);
@@ -1519,6 +1529,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     public NaturtagService naturtage() {
         return naturtage;
+    }
+
+    public ClubService club() {
+        return club;
     }
 
     public MusterService muster() {

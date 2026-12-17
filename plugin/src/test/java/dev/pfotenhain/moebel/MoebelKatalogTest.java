@@ -145,6 +145,8 @@ class MoebelKatalogTest {
         for (Moebel m : katalog.alle()) {
             assertEquals(!Set.of("imkerei", "fernweh", "wolkeninsel", "garten", "naturtag").contains(m.set()),
                     beiMomo.contains(m.id()), m.id());
+            // Pokale sind Preise: Momo baut sie nicht nach, alles andere schon, sobald man es kennt
+            assertEquals(!m.set().equals("naturtag"), katalog.nachbestellbar(m), m.id());
         }
     }
 

@@ -172,3 +172,15 @@ elio:
   skin: pfotenhain:entity/npc/elio
   dialog: elio.gruss
   erstes-treffen: elio.kennenlernen
+
+lux:
+  name: Lux
+  art: Luchs
+  farbe: "#9b7be0"
+  stimme: hell
+  tonhoehe: 1.1
+  tempo: 1.2
+  skin: pfotenhain:entity/npc/lux
+  schmal: true
+  dialog: lux.gruss
+  erstes-treffen: lux.kennenlernen

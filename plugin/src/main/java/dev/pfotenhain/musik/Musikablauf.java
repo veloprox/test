@@ -141,6 +141,15 @@ public final class Musikablauf {
         return glockeBis >= 0 ? "jingle" : laeuft;
     }
 
+    /**
+     * Seit wann das laufende Stück spielt (monotone Millisekunden wie {@link MusicDirector#jetzt()}); -1
+     * ohne Stück und solange die Stundenglocke läuft. Mit den Taktanfängen aus dem Manifest weiß man so,
+     * auf welchem Schlag der Spieler gerade ist (das Licht im Sternenkeller tanzt danach).
+     */
+    public long gestartet() {
+        return laeuft == null || glockeBis >= 0 ? -1 : gestartet;
+    }
+
     public String erzwungen() {
         return erzwungen;
     }

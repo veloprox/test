@@ -29,9 +29,11 @@ public final class MoebelKatalog {
     /**
      * Ein Set aus moebel.yml (Kirschgarten, Waldhütte …).
      *
-     * @param laden ID des Ladens, in dem es das Set gibt (z. B. "wilma"), leer = Momos Möbelecke
+     * @param laden          ID des Ladens, in dem es das Set gibt (z. B. "wilma"), leer = Momos Möbelecke
+     * @param nachbestellbar baut Momo es nach, wenn man es kennt? Nein bei Preisen wie den Pokalen
+     *                       (die kommen dann auch nicht durch Abgucken in den Katalog)
      */
-    public record Moebelset(String id, String name, String text, String laden) {
+    public record Moebelset(String id, String name, String text, String laden, boolean nachbestellbar) {
         public Moebelset {
             laden = laden == null ? "" : laden.trim();
         }
@@ -75,7 +77,7 @@ public final class MoebelKatalog {
         if (s != null) {
             for (String id : s.getKeys(false)) {
                 k.sets.put(id, new Moebelset(id, s.getString(id + ".name", id), s.getString(id + ".text", ""),
-                        s.getString(id + ".laden", "")));
+                        s.getString(id + ".laden", ""), s.getBoolean(id + ".nachbestellen", true)));
             }
         }
         ConfigurationSection m = yml.getConfigurationSection("moebel");
@@ -237,6 +239,12 @@ public final class MoebelKatalog {
     public boolean beiMomo(Moebel m) {
         Moebelset s = sets.get(m.set());
         return s == null || s.beiMomo();
+    }
+
+    /** Baut Momo dieses Möbel nach, wenn es im Katalog steht? Preise wie die Pokale nicht. */
+    public boolean nachbestellbar(Moebel m) {
+        Moebelset s = sets.get(m.set());
+        return s == null || s.nachbestellbar();
     }
 
     public List<Moebel> set(String id) {

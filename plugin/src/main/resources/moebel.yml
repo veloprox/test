@@ -17,6 +17,8 @@
 # „laden: schatz“ heißt: nur aus Zaras Schatztruhen (Schatzkarten, siehe docs/STADT.md),
 # „laden: insel“: nur als Dank von Greta für eine geschaffte Aufgabe auf der Wolkeninsel,
 # „laden: naturtag“: nur als Preis von Dr. Tamsin für einen Platz auf dem Treppchen am Naturtag.
+# „nachbestellen: false“ macht ein Set zum Preis: Es steht zwar im Katalog, wenn man es gewonnen
+# hat, aber Momo baut es nicht nach, und in anderen Städten lässt es sich nicht abgucken.
 #
 # Größe, Sitzplätze, Licht, Ablageflächen und die Bedrock-Darstellung stehen im Modell und kommen
 # beim Bauen der Pakete nach moebel-modelle.json (python -m tools.pack.build).
@@ -74,6 +76,7 @@ sets:
     name: Naturtag
     text: "Dr. Tamsins Pokale für die Besten am Naturtag."
     laden: naturtag
+    nachbestellen: false
 
 moebel:
   # ---- Kirschgarten ----------------------------------------------------------------------------
