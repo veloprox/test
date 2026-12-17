@@ -590,5 +590,163 @@
   "choice_selected": "#b4532a",
   "name": "#ffffff",
   "hint": "#9c7a5b"
+ },
+ "brett": {
+  "fonts": {
+   "brett": "pfotenhain:hud/brett",
+   "gross": "pfotenhain:hud/brett_gross",
+   "z1": "pfotenhain:hud/brett_z1",
+   "z2": "pfotenhain:hud/brett_z2",
+   "ampm": "pfotenhain:hud/brett_ampm"
+  },
+  "glyphs": {
+   "brett.l": {
+    "char": "\ue400",
+    "adv": 13,
+    "width": 12
+   },
+   "brett.r": {
+    "char": "\ue401",
+    "adv": 13,
+    "width": 12
+   },
+   "brett.m1": {
+    "char": "\ue402",
+    "adv": 2,
+    "width": 1
+   },
+   "brett.m2": {
+    "char": "\ue403",
+    "adv": 3,
+    "width": 2
+   },
+   "brett.m4": {
+    "char": "\ue404",
+    "adv": 5,
+    "width": 4
+   },
+   "brett.m8": {
+    "char": "\ue405",
+    "adv": 9,
+    "width": 8
+   },
+   "brett.m16": {
+    "char": "\ue406",
+    "adv": 17,
+    "width": 16
+   },
+   "brett.m32": {
+    "char": "\ue407",
+    "adv": 33,
+    "width": 32
+   },
+   "brett.m64": {
+    "char": "\ue408",
+    "adv": 65,
+    "width": 64
+   },
+   "zweig": {
+    "char": "\ue409",
+    "adv": 12,
+    "width": 11
+   },
+   "trenner": {
+    "char": "\ue40a",
+    "adv": 3,
+    "width": 2
+   },
+   "stern.0": {
+    "char": "\ue40b",
+    "adv": 9,
+    "width": 9
+   },
+   "stern.1": {
+    "char": "\ue40c",
+    "adv": 10,
+    "width": 9
+   },
+   "stern.n0": {
+    "char": "\ue40d",
+    "adv": 10,
+    "width": 9
+   },
+   "stern.n1": {
+    "char": "\ue40e",
+    "adv": 10,
+    "width": 9
+   },
+   "wetter.sonne": {
+    "char": "\ue40f",
+    "adv": 15,
+    "width": 14
+   },
+   "wetter.mond": {
+    "char": "\ue410",
+    "adv": 14,
+    "width": 14
+   },
+   "wetter.regen": {
+    "char": "\ue411",
+    "adv": 15,
+    "width": 14
+   },
+   "wetter.schnee": {
+    "char": "\ue412",
+    "adv": 15,
+    "width": 14
+   },
+   "wetter.wolke": {
+    "char": "\ue413",
+    "adv": 15,
+    "width": 14
+   }
+  },
+  "gross": {
+   "0": 12,
+   "1": 12,
+   "2": 12,
+   "3": 12,
+   "4": 12,
+   "5": 12,
+   "6": 12,
+   "7": 12,
+   "8": 12,
+   "9": 12,
+   ":": 6
+  },
+  "strips": [
+   1,
+   2,
+   4,
+   8,
+   16,
+   32,
+   64
+  ],
+  "cap": 12,
+  "abstand": {
+   "links": 7,
+   "icon": 3,
+   "teil": 5,
+   "ampm": 2,
+   "rechts": 8
+  },
+  "icon": 14,
+  "raster": 4,
+  "min": 96,
+  "stern": {
+   "x": [
+    9,
+    -19
+   ],
+   "breite": 9
+  },
+  "zweig": -14,
+  "farben": {
+   "zeit": "#4b3621",
+   "tag": "#8a6446",
+   "eicheln": "#7a4a1e",
+   "ampm": "#8a6446"
+  }
  }
 }

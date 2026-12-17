@@ -2,6 +2,7 @@
 
     python -m tools.pack.build                 # Java- und Bedrock-Pack, Datapack, Dialog-HUD
     python -m tools.pack.build --vanilla-hud   # Herzen/Hunger/Rüstung nicht ausblenden
+    python -m tools.pack.build --vanilla-menues  # Truhen- und Inventarmenü von Minecraft behalten
 
 Voraussetzung: die Klänge wurden mit `python -m tools.music.build` erzeugt
 (resourcepack/klang-manifest.json).
@@ -12,6 +13,7 @@ Ausgabe:
     dist/Pfotenhain-Bedrock.mcpack     Bedrock-Pack für Geyser (packs/-Ordner)
     dist/geyser/pfotenhain_items.json  Geyser-Zuordnung der Gegenstände, Möbel und Accessoires (custom_mappings/-Ordner)
     dist/geyser/pfotenhain_moebel.json Geyser-Zuordnung der Möbelblöcke für Bedrock (custom_mappings/-Ordner)
+    dist/geyser/pfotenhain_tapeten.json Geyser-Zuordnung der Tapeten und Böden (custom_mappings/-Ordner)
     plugin/src/main/resources/moebel-modelle.json  Zellen, Sitze, Licht und Bedrock-Träger der Möbel
     plugin/src/main/resources/zug-modelle.json     Teile, Achsen und Fahrt des Dampfzugs (tools/pack/zug.py)
     plugin/src/main/resources/kreatur-modelle.json Maße, Blickrichtung und Fassungen der 3D-Tiere (tools/pack/kreaturen.py)
@@ -30,9 +32,10 @@ import uuid
 import zipfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
-from . import accessoires, bewohner_skins, hud, icons, items, moebel, portraets, skins, zug
+from . import (accessoires, bewohner_skins, hud, items, laterne, menues, moebel, packbild, portraets, skins,
+               tapeten, zug)
 
 ROOT = Path(__file__).resolve().parents[2]
 RP = ROOT / "resourcepack"
@@ -182,36 +185,19 @@ def unsichtbare_grenze():
     Image.new("RGBA", (16, 16), (0, 0, 0, 0)).save(p)
 
 
+def durchsichtige_bossbar():
+    """Weiße Bossbars ohne Leiste: Das HUD-Brettchen (der Titel einer weißen Bossbar) steht für sich."""
+    base = ASSETS / "minecraft" / "textures" / "gui" / "sprites" / "boss_bar"
+    base.mkdir(parents=True, exist_ok=True)
+    leer = Image.new("RGBA", (182, 5), (0, 0, 0, 0))
+    for name in ("white_background", "white_progress"):
+        leer.save(base / f"{name}.png")
+
+
 # ---- Icons -----------------------------------------------------------------------------------
 def pack_icon(size: int) -> Image.Image:
-    k = 4
-    S = size * k
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    pad = S * 0.04
-    d.rounded_rectangle((pad, pad, S - pad, S - pad), radius=S * 0.2, fill=(110, 74, 47, 255))
-    d.rounded_rectangle((pad + S * 0.04, pad + S * 0.04, S - pad - S * 0.04, S - pad - S * 0.04),
-                        radius=S * 0.17, fill=(252, 245, 228, 255))
-    # sanfter Hügel, auf die Papierfläche zugeschnitten
-    inner = (pad + S * 0.04, pad + S * 0.04, S - pad - S * 0.04, S - pad - S * 0.04)
-    mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(inner, radius=S * 0.17, fill=255)
-    hill = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ImageDraw.Draw(hill).ellipse((-S * 0.2, S * 0.62, S * 1.2, S * 1.4), fill=(150, 200, 110, 255))
-    hill.putalpha(Image.composite(hill.getchannel("A"), Image.new("L", (S, S), 0), mask))
-    img.alpha_composite(hill)
-    d.rounded_rectangle(inner, radius=S * 0.17, outline=(110, 74, 47, 255), width=int(S * 0.012))
-    # große Pfote
-    c = icons.Canvas(9.0, 1)
-    c.k = S * 0.62 / 9.0
-    c.n = S
-    c.img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    c.d = ImageDraw.Draw(c.img)
-    icons._pfote(c, col=(224, 123, 57, 255), dark=(122, 66, 30, 255))
-    paw = c.img
-    img.alpha_composite(paw, (int(S * 0.19), int(S * 0.15)))
-    img = img.resize((size, size), Image.Resampling.LANCZOS)
-    return img
+    """Das Packbild: Haus und Baum auf dem Hügel in Pixel-Art (tools/pack/packbild.py)."""
+    return packbild.bild(size)
 
 
 # ---- Bedrock ---------------------------------------------------------------------------------
@@ -342,15 +328,15 @@ def files_under(base: Path, prefix: str = "") -> list[tuple[Path, str]]:
 CREDITS = """Pfotenhain - Ressourcenpaket
 ===========================
 
-Musik, Jingles, Geräusche, Brabbelstimmen, Icons, Dialogbox, Paket-Icon und Figuren-Skins sind
-eigene Werke des Pfotenhain-Projekts. Sie werden mit den Werkzeugen in tools/music und tools/pack
-erzeugt.
+Musik, Jingles, Geräusche, Brabbelstimmen, Icons, Dialogbox, HUD-Brettchen, Menüs und Truhen,
+Tapeten, Laternen, Paket-Icon und Figuren-Skins sind eigene Werke des Pfotenhain-Projekts. Sie
+werden mit den Werkzeugen in tools/music und tools/pack erzeugt.
 
 Fremdmaterial
 -------------
-1. Schrift der Dialogbox
-   Die Bitmap-Glyphen (assets/pfotenhain/textures/font/text*.png) sind aus der Schrift
-   "Varela Round" gerendert: Copyright 2023 The Varela Round Project Authors
+1. Schrift der Dialogbox und des HUD-Brettchens
+   Die Bitmap-Glyphen (assets/pfotenhain/textures/font/text*.png und font/brett/ziffern.png) sind
+   aus der Schrift "Varela Round" gerendert: Copyright 2023 The Varela Round Project Authors
    (https://github.com/alefalefalef/Varela-Round-Hebrew/). Sie stehen wie das Original unter der
    SIL Open Font License 1.1 (siehe OFL-VarelaRound.txt). Die Schrift im Paket heißt
    "pfotenhain:dialog" und trägt keinen der reservierten Namen "Varela" oder "Varela Round".
@@ -397,6 +383,7 @@ def licenses(dst: Path) -> list[Path]:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--vanilla-hud", action="store_true", help="Herzen/Hunger/Rüstung sichtbar lassen")
+    ap.add_argument("--vanilla-menues", action="store_true", help="Truhen- und Inventarmenü von Minecraft behalten")
     a = ap.parse_args(argv)
 
     manifest = load_manifest()
@@ -406,6 +393,9 @@ def main(argv=None):
     layout = hud.build(ASSETS, PLUGIN_RES)
     n_hud = cozy_hud(not a.vanilla_hud)
     unsichtbare_grenze()
+    durchsichtige_bossbar()
+    bilder_menues = menues.build(ASSETS, menues=not a.vanilla_menues)
+    muster = tapeten.build(ASSETS, DIST)
     n_laub = laub_modelle()
     figuren = skins.build() + bewohner_skins.build()
     bilder = portraets.build()
@@ -424,8 +414,9 @@ def main(argv=None):
     sha_java = deterministic_zip(java_files, DIST / "Pfotenhain-Java.zip")
     bedrock_dir = bedrock_pack(manifest, silenced)
     items.write_bedrock(bedrock_dir, {**gegenstaende, **moebel_erg.symbole, **acc.symbole})
-    n_bloecke = moebel.write_bedrock(bedrock_dir, moebel_erg.daten)
+    n_bloecke = moebel.write_bedrock(bedrock_dir, moebel_erg.daten, tapeten.write_bedrock(bedrock_dir))
     accessoires.write_bedrock(bedrock_dir, acc.daten)
+    menues.write_bedrock(bedrock_dir)
     licenses(bedrock_dir / "LIZENZEN")
     sha_bedrock = deterministic_zip(files_under(bedrock_dir), DIST / "Pfotenhain-Bedrock.mcpack")
 
@@ -441,6 +432,11 @@ def main(argv=None):
     print(f"Zug: {len(zugteile)} Modelle (nur Java, Lage: plugin/src/main/resources/zug-modelle.json)")
     print("Tiere: 3D-Modelle mit Flügelschlag und Flossen (nur Java, Maße: plugin/src/main/resources/kreatur-modelle.json)")
     print(f"Laub: {n_laub} Modelle für fallende Bäume (nur Java)")
+    print(f"Menüs, Fass und Truhe: {len(bilder_menues)} Bilder (Fass auch auf Bedrock), HUD-Brettchen in der Bossbar")
+    print(f"Tapeten und Böden: {len(muster)} Muster auf gewachstem Kupfer, "
+          f"Zuordnung: dist/geyser/pfotenhain_tapeten.json, Vorschau: docs/bilder/tapeten.png")
+    print(f"Laternen: {len(laterne.FARBEN)} Farben in 3D mit leuchtendem Papier (Bedrock: flach), "
+          f"Vorschau: docs/bilder/laternen.png")
     print(f"Porträts: {len(bilder)} Bilder für Sashas Atelier (plugin/src/main/resources/portraets/)")
 
 

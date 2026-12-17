@@ -3981,7 +3981,9 @@ def anzahl_zustaende(geyser: dict) -> int:
     return sum(len(b["state_overrides"]) for b in geyser["blocks"].values())
 
 
-def write_bedrock(out: Path, daten: dict[str, list[Stueck]]) -> int:
+def write_bedrock(out: Path, daten: dict[str, list[Stueck]], weitere: dict[str, dict] | None = None) -> int:
+    """Geometrien und Texturen der Möbel. weitere: zusätzliche Einträge für terrain_texture.json
+    (die Tapeten aus tools/pack/tapeten.py), denn die Datei gibt es nur einmal."""
     geo_dir = out / "models" / "blocks" / NS / "moebel"
     tex_dir = out / "textures" / "blocks" / NS / "moebel"
     leeren(geo_dir)
@@ -3995,10 +3997,12 @@ def write_bedrock(out: Path, daten: dict[str, list[Stueck]]) -> int:
             name = mid if an else f"{mid}_aus"
             atlas.bild(an).save(tex_dir / f"{name}.png")
             terrain[f"{NS}_moebel_{name}"] = {"textures": f"textures/blocks/{NS}/moebel/{name}"}
+    anzahl = len(terrain)
+    terrain.update(weitere or {})
     schreibe_json(out / "textures" / "terrain_texture.json", {
         "resource_pack_name": NS, "texture_name": "atlas.terrain", "padding": 8, "num_mip_levels": 4,
         "texture_data": terrain})
-    return len(terrain)
+    return anzahl
 
 
 # So viele Möbel passen auf einen Stapel (wie in PfotenhainPlugin.ladeMoebel); der Feuerstein darunter hat 64

@@ -1548,10 +1548,7 @@ public final class BewohnerService implements Runnable {
         }
 
         private void laterne(LivingEntity le) {
-            boolean soll = laternen.getAsBoolean();
-            Material hand = le.getEquipment().getItemInMainHand().getType();
-            if (soll && hand != Material.LANTERN) le.getEquipment().setItemInMainHand(new ItemStack(Material.LANTERN));
-            else if (!soll && hand == Material.LANTERN) le.getEquipment().setItemInMainHand(null);
+            dev.pfotenhain.fest.Laternen.tragen(le, b.id(), laternen.getAsBoolean());
         }
 
         private void daheim(Entity e) {

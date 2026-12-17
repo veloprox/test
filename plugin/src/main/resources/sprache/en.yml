@@ -54,6 +54,7 @@
 "kreatur-modelle.json fehlt im Plugin: Fische und Insekten bleiben flach.": "kreatur-modelle.json is missing from the plugin: fish and insects stay flat."
 "Im Ressourcenpaket fehlen die 3D-Tiere ({0}). Bitte dist/Pfotenhain-Java.zip neu in den Plugin-Ordner kopieren; bis dahin bleiben Fische und Insekten flach.": "The resource pack lacks the 3D animals ({0}). Please copy dist/Pfotenhain-Java.zip into the plugin folder again; until then fish and insects stay flat."
 "Tiermodelle: {0}": "Animal models: {0}"
+"Im Ressourcenpaket fehlt das Brettchen: Alle sehen Uhrzeit und Eicheln als Text, bis dist/Pfotenhain-Java.zip neu im Plugin-Ordner liegt.": "The resource pack has no HUD board yet: everyone sees time and acorns as text until dist/Pfotenhain-Java.zip is in the plugin folder again."
 # ---- atelier/AtelierService.java
 "Atelier: {0} Porträts aufgehängt.": "Studio: hung up {0} portraits."
 "Dialog-Aktion atelier: unbekannt: {0}": "Dialog action atelier: unknown: {0}"
@@ -242,12 +243,15 @@
 "/pfote zeit – Uhrzeit, Jahreszeit, Wetter": "/paw time – time, season, weather"
 "/pfote musik [an|aus] – Musik": "/paw music [on|off] – music"
 "/pfote ambiente an|aus – Naturgeräusche": "/paw ambience on|off – nature sounds"
+"/pfote hud an|aus – Brettchen mit Uhrzeit und Eicheln": "/paw hud on|off – little board with time and acorns"
 "/pfote zeitzone <Zone> – eigene Zeitzone": "/paw timezone <zone> – your own time zone"
 "/pfote pack – Ressourcenpaket neu laden": "/paw pack – reload the resource pack"
 "♪ Musik an": "♪ Music on"
 "♪ Musik aus": "♪ Music off"
 "Naturgeräusche an": "Nature sounds on"
 "Naturgeräusche aus": "Nature sounds off"
+"✿ Brettchen mit Uhrzeit und Eicheln an": "✿ Little board with time and acorns on"
+"✿ Brettchen mit Uhrzeit und Eicheln aus": "✿ Little board with time and acorns off"
 "Nur für Spieler.": "Players only."
 "Muster #{0} {1}": "Pattern #{0} {1}"
 "✿ Gespeichert. Solange die Lindengasse an ist, hängt die Wand \"{0}\" aber fest im Museum dort.": "✿ Saved. But while Linden Lane is on, the \"{0}\" wall hangs fixed in the museum there."
@@ -573,11 +577,14 @@
 # ---- dialog/TextTokens.java
 "Eicheln": "acorns"
 "Pfotenstempel": "paw stamps"
+# ---- dialog/hud/BrettComposer.java
+"hud-layout.json enthält kein Brettchen": "hud-layout.json has no HUD board"
 # ---- dialog/hud/FrameComposer.java
 "Abstand nicht darstellbar: {0}": "Spacing can't be displayed: {0}"
 # ---- dialog/hud/HudLayout.java
 "hud-layout.json fehlt im Plugin": "hud-layout.json is missing from the plugin"
 "HUD-Glyphe fehlt: {0}": "HUD glyph missing: {0}"
+"Zeichen fehlt in der großen Schrift: {0}": "Character missing from the large font: {0}"
 # ---- fest/FestService.java
 "„{0}“ mitgefeiert.": "Celebrated “{0}”."
 "Alles Gute zum Geburtstag!": "Happy birthday!"
@@ -589,6 +596,8 @@
 "feste.{0}: erwartet name, von, bis": "feste.{0}: expected name, von, bis"
 "feste.{0}: unbekannter effekt \"{1}\" ({2})": "feste.{0}: unknown effect \"{1}\" ({2})"
 "feste.{0}: von/bis bitte als \"MM-TT HH:MM\", z. B. \"12-31 18:00\"": "feste.{0}: please write von/bis as \"MM-DD HH:MM\", e.g. \"12-31 18:00\""
+# ---- fest/Laternen.java
+"Laterne": "Lantern"
 # ---- gasse/Anwesenheit.java
 "Zaras": "Zara's"
 "Schätze": "treasures"
@@ -1005,7 +1014,7 @@
 "Innenräume von {0} ließen sich nicht bauen": "{0}'s interior could not be built"
 "Wände, Boden und Decke gehören zum Haus. Neu gestalten: Schleichen + Rechtsklick mit einem Block.": "Walls, floor and ceiling belong to the house. To redecorate: sneak + right-click with a block."
 "Hier dürfen nur {0} und Freunde etwas verändern.": "Only {0} and friends may change things here."
-"Damit geht es nicht. Nimm einen ganzen, festen Block (Holz, Stein, Wolle, Ziegel …).": "That won't work. Use a full, solid block (wood, stone, wool, bricks …)."
+"Damit geht es nicht. Nimm eine Tapete von Bruno oder einen ganzen, festen Block (Holz, Stein, Wolle, Ziegel …).": "That won't work. Use a wallpaper from Bruno or a full, solid block (wood, stone, wool, bricks …)."
 "Das ist schon so.": "It's already like that."
 "Neue Tapete": "New wallpaper"
 "Neuer Boden": "New floor"
@@ -1226,6 +1235,8 @@
 "{0}: zeit braucht [von, bis]": "{0}: zeit needs [from, to]"
 "{0}: Stunde außerhalb 0..24": "{0}: hour outside 0..24"
 "doppelte ID {0}": "duplicate ID {0}"
+"{0}: block muss einer dieser Blöcke sein: {1}": "{0}: block must be one of these blocks: {1}"
+"{0}: Auf {1} liegt schon eine andere Tapete": "{0}: {1} already carries another wallpaper"
 # ---- item/ItemDef.java
 "Fisch": "Fish"
 "Insekt": "Insect"
@@ -1238,6 +1249,7 @@
 "Accessoire": "Accessory"
 "Symbol": "Symbol"
 "Obst": "Fruit"
+"Tapete oder Boden": "Wallpaper or floor"
 # ---- item/ItemFactory.java
 "Unbekannter Gegenstand {0}": "Unknown item {0}"
 "Fossil · bestimmt von Dr. Tamsin": "Fossil · identified by Dr. Tamsin"
@@ -1247,6 +1259,7 @@
 "Aus dem Café Gemächlich · Rechtsklick halten zum Trinken": "From the Unhurried Café · hold right-click to drink"
 "Wert: {0} Eicheln": "Value: {0} acorns"
 "Obst · Rechtsklick auf die Wiese pflanzt einen Baum": "Fruit · Right-click on a meadow to plant a tree"
+"Im Haus: schleichen und Rechtsklick auf Wand, Boden oder Decke": "At home: sneak and right-click a wall, floor or ceiling"
 # ---- klang/SoundCatalog.java
 "klang-manifest.json fehlt im Plugin": "klang-manifest.json is missing from the plugin"
 "Unbekannter Klang: {0}": "Unknown sound: {0}"

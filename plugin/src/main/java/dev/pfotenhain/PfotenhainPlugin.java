@@ -19,6 +19,7 @@ import dev.pfotenhain.dialog.DialogListener;
 import dev.pfotenhain.dialog.DialogLoader;
 import dev.pfotenhain.dialog.hud.HudLayout;
 import dev.pfotenhain.fest.FestService;
+import dev.pfotenhain.fest.Laternenschein;
 import dev.pfotenhain.fest.Festkalender;
 import dev.pfotenhain.gemeinde.BerichtService;
 import dev.pfotenhain.gemeinde.Charta;
@@ -159,7 +160,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             INHALTE.stream().filter(d -> !d.equals("cafe.yml")), java.util.stream.Stream.of("npcs.yml"))
             .map(d -> Uebersetzung.ORDNER + d).toList();
     /** Geyser-Zuordnungen im Plugin (Gegenstände und Möbel-Blöcke für Bedrock). */
-    private static final List<String> GEYSER = List.of("pfotenhain_items.json", "pfotenhain_moebel.json");
+    private static final List<String> GEYSER = List.of("pfotenhain_items.json", "pfotenhain_moebel.json",
+            "pfotenhain_tapeten.json");
     /** Miras Kommentar zum Stadtbericht, je nach Pfoten (1 bis 5). */
     private static final List<String> BERICHT = List.of("mira.bericht.1", "mira.bericht.2", "mira.bericht.3",
             "mira.bericht.4", "mira.bericht.5");
@@ -206,6 +208,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private SitzService sitze;
     private PostService post;
     private FestService feste;
+    private Laternenschein laternenschein;
     private ProjektService projekte;
     private TafelService tafel;
     private RathausService rathaus;
@@ -225,6 +228,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private SchatzService schatz;
     private AtelierService atelier;
     private CafeService cafe;
+    private dev.pfotenhain.anzeige.Brettchen brettchen;
     private MoebelMenue moebelMenue;
     private TagebuchService tagebuch;
     private WettbewerbService wettbewerbe;
@@ -364,6 +368,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
         // Zuhause: Innenräume, Ausbau bei Bruno, Bank bei Penny
         haus = new HausService(this, staedte, staende, geldbeutel, dialogs, this::spieltag);
+        haus.tapeten(st -> items.def(st).flatMap(d -> catalog.tapete(d.id())));
         bank = new BankService(this, staende, geldbeutel, items, dialogs, () -> YearMonth.from(time.clock().now()));
         ambience.drinnen(this::drinnen, p -> moebel != null && moebel.feuerNah(p, 12));
 
@@ -377,6 +382,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 this::drinnen, dialogs::inDialog);
         dialogs.setAnlassProvider(feste::anlaesse);
         bewohner.laternen(feste::laternen);
+        // Um jede Laterne (Figuren am Laternenfest, Laternenstäbe von Gründer:innen) wird es hell
+        laternenschein = new Laternenschein(pfotenhainWelt, feste::laternen);
 
         // Stadtprojekte, Stadttafel und Miras Stadtbericht
         projekte = new ProjektService(this, staedte, items, geldbeutel, staende, this::spieltag, ladeProjekte(),
@@ -557,7 +564,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 new Meldungen(new java.io.File(getDataFolder(), "meldungen.yml"), getLogger()), items, geldbeutel, post,
                 muster, config.zone());
 
-        registrieren(seasons, items, angel, tiere, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
+        // Das Brettchen oben in der Mitte: Uhrzeit, Tag und Eicheln (Holzschild aus dem Paket, sonst Text)
+        brettchen = ladeBrettchen();
+
+        registrieren(brettchen, seasons, items, angel, tiere, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
                 berichte, moebel, obst, faellen, kelle, nachbarhaus,
                 new StadtSchutz(staedte, gesetzt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b) || nachbarhaus.oeffentlich(b),
@@ -579,6 +589,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, staedte, 40L, 10L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, stadtwahl, 20L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, kamerafahrt, 1L, 1L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, brettchen, 40L, dev.pfotenhain.anzeige.Brettchen.TAKT));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, zug, 1L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, gasse, 60L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, imkerei, 80L, 20L));
@@ -590,6 +601,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, haus, 200L, 200L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, post, 200L, 400L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, feste, 100L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, laternenschein, 100L, Laternenschein.TAKT));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, projekte, 80L, 4L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, berichte, 100L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, tagebuch, 100L, 20L));
@@ -657,9 +669,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (imkerei != null) imkerei.stop();
         if (schatz != null) schatz.stop();
         if (atelier != null) atelier.stop();
+        if (brettchen != null) brettchen.stop();
         if (cafe != null) cafe.stop();
         if (post != null) post.stop();
         if (feste != null) feste.stop();
+        if (laternenschein != null) laternenschein.stop();
         if (wettbewerbe != null) wettbewerbe.stop();
         if (melden != null) melden.stop();
         if (muster != null) muster.stop();
@@ -838,6 +852,32 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     /**
+     * Das Brettchen: Holzschild für Java-Spieler mit geladenem Paket, schlichter Text auf Bedrock und auf
+     * Servern ohne Paket. Liegt noch ein Paket ohne Brettchen im Ordner, sehen alle den Text.
+     */
+    private dev.pfotenhain.anzeige.Brettchen ladeBrettchen() {
+        boolean imPaket = hud.hatBrett() && packs.active() && packs.enthaelt(BRETT_IM_PAKET);
+        if (hud.hatBrett() && packs.active() && !imPaket) {
+            getLogger().info(T.t("Im Ressourcenpaket fehlt das Brettchen: Alle sehen Uhrzeit und Eicheln als Text, bis dist/Pfotenhain-Java.zip neu im Plugin-Ordner liegt."));
+        }
+        dev.pfotenhain.dialog.hud.BrettComposer setzer = hud.hatBrett() ? new dev.pfotenhain.dialog.hud.BrettComposer(hud) : null;
+        return new dev.pfotenhain.anzeige.Brettchen(setzer, time::moment, geldbeutel::stand, p -> {
+            if (platform.isBedrock(p) || !packs.active()) return dev.pfotenhain.anzeige.Brettchen.Art.TEXT;
+            if (!packs.geladen(p)) return dev.pfotenhain.anzeige.Brettchen.Art.KEINE;
+            return imPaket ? dev.pfotenhain.anzeige.Brettchen.Art.BILD : dev.pfotenhain.anzeige.Brettchen.Art.TEXT;
+        }, p -> prefs.flag(p, HUD_AUS) || kamerafahrt.faehrt(p),
+                () -> getConfig().getBoolean("anzeige.brettchen", true), hud.icon("eichel"));
+    }
+
+    /** Merker am Spieler: Brettchen ausgeblendet (/pfote hud aus). */
+    public static final String HUD_AUS = "hud_aus";
+    private static final String BRETT_IM_PAKET = "assets/pfotenhain/font/hud/brett.json";
+
+    public dev.pfotenhain.anzeige.Brettchen brettchen() {
+        return brettchen;
+    }
+
+    /**
      * Der Zug aus zug-modelle.json. Fehlt die Datei oder liegt noch ein Ressourcenpaket ohne Zug im Ordner,
      * fährt keiner: Dann reisen alle wie früher direkt ans Ziel.
      */
@@ -974,7 +1014,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     /**
-     * Legt die Geyser-Zuordnungen (Gegenstände und Möbel-Blöcke) in Geysers Ordner custom_mappings,
+     * Legt die Geyser-Zuordnungen (Gegenstände, Möbel-Blöcke und Tapeten) in Geysers Ordner custom_mappings,
      * falls Geyser da ist.
      */
     private void geyserZuordnung() {

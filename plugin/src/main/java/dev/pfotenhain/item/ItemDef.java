@@ -9,8 +9,8 @@ import dev.pfotenhain.sprache.T;
  * @param name   Anzeigename
  * @param genus  für Artikel in Texten
  * @param gruppe Fisch, Insekt, Fossil, Kram, Werkzeug, Möbel, Leckerei (Honig), Getränk (aus dem Café,
- *               zum Trinken), Fundstück, Accessoire (für den Kopf), Menü-Symbol oder Obst (von den
- *               Obstbäumen, zum Pflanzen)
+ *               zum Trinken), Fundstück, Accessoire (für den Kopf), Menü-Symbol, Obst (von den
+ *               Obstbäumen, zum Pflanzen) oder Tapete (auch Böden, aus Brunos Tapetenregal)
  * @param preis  Ankaufspreis bei Kiko in Eicheln (0 = unverkäuflich)
  * @param stapel Stapelgröße
  * @param text   Beschreibung (bei Fossilien: Tamsins Erklärung)
@@ -20,7 +20,7 @@ public record ItemDef(String id, String name, Genus genus, Gruppe gruppe, int pr
     public enum Gruppe {
         FISCH(T.k("Fisch")), INSEKT(T.k("Insekt")), FOSSIL(T.k("Fossil")), KRAM(T.k("Kram")), WERKZEUG(T.k("Werkzeug")), MOEBEL(T.k("Möbel")),
         ESSEN(T.k("Leckerei")), GETRAENK(T.k("Getränk")), KURIOS(T.k("Fundstück")), ACCESSOIRE(T.k("Accessoire")), GUI(T.k("Symbol")),
-        OBST(T.k("Obst"));
+        OBST(T.k("Obst")), TAPETE(T.k("Tapete oder Boden"));
 
         private final String anzeige;
 

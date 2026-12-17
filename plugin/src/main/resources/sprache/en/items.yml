@@ -77,6 +77,9 @@ werkzeug:
   pflasterkelle:
     name: "Paving trowel"
     text: "For paths in your town: right-click lays, left-click picks up again. Sneak and right-click: surface and width."
+  laternenstab:
+    name: "Lantern stick"
+    text: "A paper lantern with a sun, a moon and stars. It glows in your hand and lights up everything around you."
 
 essen:
   wiesenhonig:
@@ -204,6 +207,42 @@ accessoires:
   hasenohren:
     name: "Bunny ear headband"
     text: "Long bunny ears. One always flops over, all on its own."
+
+# Wallpapers and floors from Bruno's wallpaper shelf (since 1.1)
+tapeten:
+  tapete_wiesenblumen:
+    name: "Flower wallpaper"
+    text: "Pink and blue flowers on cream. Turns any room into a summer meadow."
+  tapete_salbeistreifen:
+    name: "Sage stripe wallpaper"
+    text: "Wide stripes in sage green with a fine dotted line in between. Calm and tidy."
+  tapete_tupfen:
+    name: "Polka dot wallpaper"
+    text: "Cream dots on apricot. Looks like a good mood."
+  tapete_wolken:
+    name: "Cloud wallpaper"
+    text: "Little fluffy clouds on sky blue. Indoors, the weather is always nice."
+  tapete_rauten:
+    name: "Diamond wallpaper"
+    text: "Dusky pink diamonds with a golden dot in the middle. A little fancy, a little playful."
+  tapete_sternennacht:
+    name: "Starry night wallpaper"
+    text: "Golden stars and crescent moons on midnight blue. For the bedroom, for dreaming."
+  tapete_ranken:
+    name: "Vine wallpaper"
+    text: "A vine with leaves and berries that grows diagonally across the wall."
+  tapete_pilze:
+    name: "Mushroom wallpaper"
+    text: "Little toadstools and clover leaves. Not for eating, just for looking."
+  boden_fischgraet:
+    name: "Herringbone parquet"
+    text: "Honey-colored wooden boards in a zigzag. For floors, walls or ceilings."
+  boden_terrakotta:
+    name: "Terracotta floor"
+    text: "Warm tiles of fired clay with light grout. Feels like summer in the south."
+  boden_schachbrett:
+    name: "Checkerboard floor"
+    text: "Cream and sage green in turns. Made for a kitchen."
 
 gui:
   eichelbeutel:

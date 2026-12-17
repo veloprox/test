@@ -164,13 +164,19 @@ bruno.haus.stand.fertig:
     - "Your {haus_name} is finished, stage {haus_stufe} of {haus_stufen}. Completely finished! Now it just needs a bench out front. {herz}"
   danach: bruno.fragen.noch
 
+# Since 1.1 with Bruno's wallpaper shelf: wallpapers and floors (laden.yml, bruno; items.yml, tapeten)
 bruno.einrichten:
   sprecher: bruno
   seiten:
     - "Inside, you can put whatever you like. Only the walls, floor and ceiling belong to the house. They hold up the roof."
-    - "New wallpaper? Hold sneak and click the wall with a block: wood, wool, bricks … Then the whole room gets a new look."
+    - "New wallpaper? Hold sneak and click the wall with a roll from my wallpaper shelf. A whole block works too: wood, wool, bricks … Then the whole room gets a new look."
     - "The floor and the ceiling work the same way. And the barrels next to the door are your storage. Everything stays in there, even during an extension."
-  danach: bruno.fragen.noch
+    - text: "Want to have a look at my wallpaper shelf? Every day I cut a few new rolls."
+      auswahl:
+        - text: "Show me!"
+          aktion: laden:kaufen bruno
+        - text: "Another time."
+          weiter: bruno.fragen.noch
 
 bruno.plausch.1:
   sprecher: bruno

@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege, Nachbarzimmer, Tiere in 3D und Angeln mit Drill
+### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege, Nachbarzimmer, Tiere in 3D, Angeln mit Drill, Brettchen, Tapeten und Laternen
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
@@ -36,11 +36,15 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Fische und Insekten in 3D** | Alle 71 Tiere sind kleine 3D-Modelle: Falter schlagen mit den Flügeln, Fische bewegen Flossen und Schwanz, und Fische haben ihre echte Länge. Jedes Insekt bewegt sich auf seine Art: Falter gaukeln umher und setzen sich auf Blüten, Hummeln brummen von Blüte zu Blüte, Käfer krabbeln oder klettern am Stamm, Grashüpfer springen im Bogen, Wasserläufer flitzen übers Wasser, Libellen stehen in der Luft. Ein gefangenes Insekt fliegt sichtbar ins Netz. Bedrock sieht schwebende Bilder, ohne neues Ressourcenpaket gibt es die flachen Bilder wie bisher. |
 | **Angeln mit Drill** | Man sieht den Fisch kommen: Er schwimmt im Bogen heran, hält kurz inne und beißt, der Schwimmer taucht weg. Wer jetzt einholt, hat ihn am Haken und drillt ihn: einholen, solange er ruht, locker lassen, wenn er zieht (vorher zuckt er und dreht sich weg), sonst reißt die Schnur. Zum Schluss springt er aus dem Wasser, ein Maßband misst ihn aus, und ein neuer Rekord leuchtet in Gold. `angeln.drill: false` lässt den Drill weg. |
 | **Fische im Wasser** | Um jede Gründer:in schwimmen ein paar Fische, genau die Arten, die dort gerade anbeißen könnten; Quallen und Seepferdchen treiben. Sie sind scheu und flitzen davon, wer zu nah kommt, ins Wasser steigt oder rennt. Wer still am Ufer angelt, an dessen Köder kommt oft einer von ihnen. |
+| **Brettchen** | Oben in der Mitte hängt ein kleines Holzschild mit Uhrzeit, Tag und Eicheln, tagsüber mit Sonne, nachts mit Mond, darunter funkeln zwei Sternchen. Neue Eicheln zählen sichtbar hoch. `/pfote hud aus` blendet es aus; Bedrock sieht dieselben Angaben als Text. |
+| **Menüs, Truhen und Fässer** | Truhen-, Fass- und Inventarmenü im Pfotenhain-Stil: Holzrahmen mit Messingecken, Papier und leicht vertiefte Felder. Fässer und Truhen in der Welt sind aus warmem Holz mit Messing. Wer die Menüs von Minecraft lieber mag, baut das Paket mit `--vanilla-menues`. |
+| **Tapeten und Böden** | In Brunos Tapetenregal gibt es acht Tapeten und drei Böden mit eigenen Mustern, von Blümchen und Sternennacht bis Fischgrätparkett; jeden Tag schneidet er ein paar andere Rollen zu. Tapeziert wird wie bisher: schleichen, rechtsklicken, und die ganze Wand ist neu. |
+| **Leuchtende Laternen** | Am Laternenfest tragen Figuren und Nachbarn runde Papierlaternen auf einem Stab, in 3D, in fünf Farben und mit Sonne, Mond und Sternen. Das Papier leuchtet, und ringsum wird es hell. Mira schickt einen Laternenstab, der das ganze Jahr in der Hand leuchtet; manchmal hat Kiko ihn auch. |
 | **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
 | **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
 | **Weniger Befehle** | Name, Tor und Freunde gibt es nur noch bei Mira im Rathaus statt über `/pfote stadt name`, `freund` und `tor`. |
 | **Schutz** | Draußen in der Stadt baut man nur ab, was man selbst gesetzt hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen`); Bäume fällt man mit der Axt, Wege legt man mit der Pflasterkelle. Auch Admins verändern Nachbarhäuser, Rathaus und Lindengasse nur im `/pfote baumodus`. Wasser friert nicht mehr zu, das Tagebuch lässt sich nicht fallen lassen, und Fische und Insekten stapeln sich nicht. |
-| **Kleinigkeiten** | Der Kamin knistert nur, wenn ein Kaminofen brennt, und bei Regen prasselt es leise aufs Dach. Alle Schilder des Plugins leuchten mit hellem Rand. Die Weltgrenze um die Städte ist unsichtbar. |
+| **Kleinigkeiten** | Der Kamin knistert nur, wenn ein Kaminofen brennt, und bei Regen prasselt es leise aufs Dach. Alle Schilder des Plugins leuchten mit hellem Rand. Die Weltgrenze um die Städte ist unsichtbar. Das Packbild ist jetzt ein kleines Haus mit Baum am Abend, in Pixel-Art. |
 
 ![Vier Gegenden auf Miras Stadtplan, jede mit Namensvorschlag](docs/bilder/stadtwahl.png)
 
@@ -49,6 +53,12 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 ![Der kleine Dampfzug mit Lok und offenem Wagen](docs/bilder/zug.png)
 
 ![Alle 35 Fische und 36 Insekten als 3D-Modelle](docs/bilder/kreaturen.png)
+
+![Das Brettchen am Tag und in der Nacht](docs/bilder/brettchen.png)
+
+![Die Tapeten und Böden aus Brunos Tapetenregal](docs/bilder/tapeten.png)
+
+![Die Laternen vom Laternenfest in fünf Farben, darunter das Bild im Inventar](docs/bilder/laternen.png)
 
 ### Version 1.0: Wolkeninsel, neue Nachbarn, Hausbesuche, Tagebuch, Wettbewerbe, Muster und Melden
 
@@ -321,6 +331,7 @@ eine eigene Stadt an.
 | `/pfote zeit` | alle | Uhrzeit, Wochentag, Jahreszeit, Wetter, nächste Wetteränderung und was aus Elios Café gerade wirkt |
 | `/pfote musik` · `an` · `aus` | alle | Zeigt, was gerade läuft; Musik an- oder ausschalten |
 | `/pfote ambiente an` · `aus` | alle | Umgebungsgeräusche an- oder ausschalten |
+| `/pfote hud an` · `aus` | alle | Das Brettchen mit Uhrzeit, Tag und Eicheln oben in der Mitte ein- oder ausblenden |
 | `/pfote zeitzone <Zone>` · `zuruecksetzen` | alle | Eigene Zeitzone, z. B. `Europe/Vienna` |
 | `/pfote pack` | alle | Ressourcenpaket erneut senden |
 | `/pfote stadt` · `gruenden` | alle | Infos zur eigenen Stadt; Stadt gründen |
@@ -374,8 +385,8 @@ Feder beschreiben (bis zu fünf Seiten), in die Hand nehmen und mit Otto reden.
 „Bauprojekte“ gibt Bruno dir ein Bauschild; damit in der Hand auf den Boden zeigen und
 rechtsklicken. Gespendet wird mit Rechtsklick auf die Spendenkasse an der Baustelle.
 
-**Im Haus:** Mit einem Block in der Hand schleichen und auf Wand, Boden oder Decke rechtsklicken,
-schon ist neu tapeziert. Mit leerer Hand auf eine Treppe oder Stufe rechtsklicken, um dich zu setzen.
+**Im Haus:** Mit einem Block oder einer Tapete aus Brunos Tapetenregal in der Hand schleichen und auf
+Wand, Boden oder Decke rechtsklicken, schon ist neu tapeziert. Mit leerer Hand auf eine Treppe oder Stufe rechtsklicken, um dich zu setzen.
 
 **Möbel:** Ein Möbel in die Hand nehmen und hinschauen: Der Umriss zeigt, wo es hinkommt (grün heißt,
 es passt). Rechtsklick stellt es auf, Schleichen und Rechtsklick dreht es, ein Linksklick packt es
@@ -435,10 +446,13 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   das Geisterbild der Bauprojekte, die Zimmer der Nachbarn (Einrichtung, freie Wege, Schlafplatz, Empfang),
   das Fensterlicht, die Nachtklingel, wann Nachbarn von Geburtstagen erzählen, die 3D-Tiere (Modelle im
   Paket, Lage im Raum und am Stamm, wohin sich jedes Insekt bewegt), das Angeln (Drill, Schwimmweg,
-  Anzeige), die Scheu der Fische im Wasser und der Abgleich der Dateien bei Updates (541 Tests). Wie die
-  15 Bauwerke, die 82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln, die Accessoires und die
-  Tiere in der echten Welt aussehen und wie sich Angeln und Insekten dort anfühlen, hat noch niemand
-  ausprobiert; die Bilder oben stammen aus dem Paketbau und aus den Tests.
+  Anzeige), die Scheu der Fische im Wasser, das Brettchen (gleich gesetzt wie in der Vorschau, Uhrzeit
+  auf Deutsch und Englisch, Eicheln hochzählen), die Tapeten (eigener Block, Paket, Brunos Regal), die
+  Laternen (Farben, Modelle, Licht, das mitwandert) und der Abgleich der Dateien bei Updates (562
+  Tests). Wie die 15 Bauwerke, die 82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln, die
+  Accessoires, die Tiere, das Brettchen, die Menüs, die Tapeten und die Laternen in der echten Welt
+  aussehen und wie sich Angeln und Insekten dort anfühlen, hat noch niemand ausprobiert; die Bilder
+  oben stammen aus dem Paketbau und aus den Tests.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein. Bei den Häuschen der Nachbarn
   ist es genauso; dafür leuchten die Fenster so hell, wie drinnen Licht brennt.
@@ -513,6 +527,16 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Natur: Die neue Natur gibt es nur in Städten, die ab Version 1.1 gegründet werden. Alte Städte
   behalten ihre Landschaft, damit neue Chunks zu den schon gebauten passen; nur das grünere Gras
   sehen alle.
+- Brettchen: Es ist der Titel einer Bossbar, andere Bossbars stehen darunter. Wer das Ressourcenpaket
+  abgelehnt hat, sieht es nicht; Bedrock sieht Text statt Holzschild. Mit echten Spielern ist es noch
+  nicht ausprobiert, auch nicht, wie es neben den Bossbars anderer Plugins aussieht.
+- Tapeten: Jedes Muster bemalt einen der elf gewachsten Kupferblöcke für das ganze Paket. Wer auf
+  demselben Server auch normale Welten spielt, sieht dort an gewachstem Kupfer (etwa in den
+  Prüfungskammern) die Muster. Für Bedrock gibt es eine eigene Geyser-Zuordnung; ausprobiert ist sie
+  noch nicht, ebenso wenig das Tapezieren mit echten Spielern.
+- Laternen: Das Licht ringsum ist ein Lichtblock nur zum Schein, der alle Viertelsekunde mitwandert;
+  in Wasser und in Blöcken leuchtet nur das Papier. Mit echten Spielern ist das noch nicht
+  ausprobiert, auf Bedrock auch nicht.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

@@ -1,0 +1,76 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\uf800": -1,
+    "\uf801": -2,
+    "\uf802": -4,
+    "\uf803": -8,
+    "\uf804": -16,
+    "\uf805": -32,
+    "\uf806": -64,
+    "\uf807": -128,
+    "\uf808": -256,
+    "\uf809": -512,
+    "\uf80a": -1024,
+    "\uf820": 1,
+    "\uf821": 2,
+    "\uf822": 4,
+    "\uf823": 8,
+    "\uf824": 16,
+    "\uf825": 32,
+    "\uf826": 64,
+    "\uf827": 128,
+    "\uf828": 256,
+    "\uf829": 512,
+    "\uf82a": 1024
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/brett/brett.png",
+   "height": 34,
+   "ascent": 10,
+   "chars": [
+    "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407\ue408"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/brett/zweig.png",
+   "height": 9,
+   "ascent": 9,
+   "chars": [
+    "\ue409"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/brett/trenner.png",
+   "height": 17,
+   "ascent": 1,
+   "chars": [
+    "\ue40a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/brett/stern.png",
+   "height": 13,
+   "ascent": -21,
+   "chars": [
+    "\ue40b\ue40c\ue40d\ue40e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/brett/wetter.png",
+   "height": 14,
+   "ascent": -1,
+   "chars": [
+    "\ue40f\ue410\ue411\ue412\ue413"
+   ]
+  }
+ ]
+}

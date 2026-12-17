@@ -50,7 +50,7 @@ figuren:
       - titel: "Lantern Festival!"
         seiten:
           - "Hi {spieler}!\n\nToday is the Lantern Festival! As soon as it gets dark, everyone walks to the village square with lanterns. Your neighbors in {meine_stadt} gather too."
-          - "So you won't be left in the dark, I've included a lantern. Rowan taught me a lantern song. Sadly, I only know the first line.\n\nYours,\nMira"
+          - "So you won't be left in the dark, I've included a lantern stick. Hold it in your hand and it glows. Rowan taught me a lantern song. Sadly, I only know the first line.\n\nYours,\nMira"
     meldung.danke:
       - titel: "Thanks for letting us know"
         seiten:

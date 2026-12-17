@@ -127,6 +127,9 @@ Blick von jemandem mit Ahnung.)*
 > nächsten Postrunde samt Brief. Kleidung, Tapeten als Gegenstände, Werkzeug-Modelle und weitere
 > Sets kommen später (Muster-Designer, Lindengasse).
 
+> **Umgesetzt in Version 1.1:** Tapeten und Böden gibt es als Gegenstände in Brunos Tapetenregal
+> (elf eigene Muster). Sie liegen auf gewachstem Kupfer, das das Ressourcenpaket umbemalt.
+
 ### 3.4 Sammeln und Museum
 - **Fische** (~60), **Insekten** (~60), **Meerestiere** (~25), **Fossilien** (~50 Teile),
   **Kunst** (~30, mit echten und gefälschten Werken).
@@ -252,6 +255,10 @@ Blick von jemandem mit Ahnung.)*
 - **Feiertage und Events** (eigene!): Neujahrsfeuerwerk, Frühlingsfest (Blütenblätter),
   Sommer-Sternschnuppen, Herbst-Erntefest, Laternenfest, Winter-Geschenketag, Geburtstage von
   Spieler und Bewohnern.
+
+> **Umgesetzt in Version 1.1:** Beim Laternenfest tragen Figuren und Nachbarn bunte Papierlaternen
+> in 3D, die leuchten und ihren Schein mitnehmen. Mira schickt allen einen Laternenstab.
+
 - **Wettbewerbe** (eigene Formate): „Großer Angelpokal“, „Glühwürmchen-Nacht“, „Kürbis-Wettrennen“.
 
 ### 3.11 Wolkeninsel (Endgame-Ausflüge)
@@ -480,6 +487,10 @@ Das Vanilla-Inventar ist für dieses Spiel ungeeignet (Stacks, Crafting, Rüstun
   ein Chest-Menü, das funktioniert über Geyser.
 - Crafting, Rüstungsslots und Offhand werden gesperrt. Kein Hunger, kein Schaden, kein Abbauen von
   Vanilla-Blöcken (alles läuft über eigene Logik).
+
+> **Entschieden in Version 1.1:** Das Vanilla-Inventar bleibt, bekommt aber wie alle Truhenmenüs
+> einen eigenen Hintergrund aus Papier und Holz; Truhen und Fässer sehen ebenfalls anders aus. Oben in
+> der Mitte zeigt ein Holzbrettchen in der Bossbar Uhrzeit, Tag, Eicheln und Wetter.
 
 ### 5.6 Vanilla deaktivieren
 - Gamerules: kein Mob-Spawning, kein Feuer, kein Mob-Griefing, kein Tageslichtzyklus

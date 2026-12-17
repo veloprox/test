@@ -1,5 +1,6 @@
 """Pixel-Bilder (16×16) für alle Gegenstände von Pfotenhain: Fische, Insekten, Fossilien, Kram,
-Werkzeug, Leckereien, Obst, Getränke, Fundstücke und Menü-Symbole. Alles wird hier prozedural gezeichnet, es gibt keine fremden Grafiken.
+Werkzeug, Leckereien, Obst, Getränke, Fundstücke, Tapeten (Bilder aus tools/pack/tapeten.py) und Menü-Symbole.
+Alles wird hier prozedural gezeichnet, es gibt keine fremden Grafiken.
 
     python -m tools.pack.items            # nur Bilder + Vorschau (docs/bilder/gegenstaende.png)
 
@@ -9,6 +10,7 @@ Normalerweise ruft `python -m tools.pack.build` das hier mit auf. Erzeugt werden
     resourcepack/assets/pfotenhain/items/<id>.json          (Item-Definition, seit 1.21.4)
     resourcepack/assets/pfotenhain/models/item/obst/<id>.json + textures/item/obst/<id>.png
                                                             (Früchte am Baum und am Boden in 3D)
+    resourcepack/assets/pfotenhain/{models,textures,items}/.../laterne/<farbe>  (Laternen in 3D, tools/pack/laterne.py)
     <bedrock>/textures/items/pfotenhain/<id>.png + textures/item_texture.json
     dist/geyser/pfotenhain_items.json                       (Geyser: Custom Items, Format 2)
     plugin/src/main/resources/geyser/pfotenhain_items.json  (das Plugin legt sie bei Geyser ab)
@@ -2151,7 +2153,7 @@ def catalog() -> dict[str, dict]:
     for group in ("fische", "insekten"):
         for k, v in kre[group].items():
             out[k] = {"name": v["name"], "gruppe": group}
-    for group in ("fossilien", "kram", "werkzeug", "essen", "obst", "getraenke", "kurios", "gui"):
+    for group in ("fossilien", "kram", "werkzeug", "essen", "obst", "getraenke", "kurios", "tapeten", "gui"):
         for k, v in (items.get(group) or {}).items():
             out[k] = {"name": v["name"], "gruppe": group, "stapel": int(v.get("stapel", 16))}
     for group in ("fische", "insekten"):
@@ -2160,10 +2162,22 @@ def catalog() -> dict[str, dict]:
     return out
 
 
+def draw_tapeten() -> dict[str, Image.Image]:
+    """Tapetenrollen und Bodenplatten mit dem echten Muster (gezeichnet in tools/pack/tapeten.py)."""
+    from . import tapeten
+    return tapeten.symbole()
+
+
+def draw_laterne() -> dict[str, Image.Image]:
+    """Der Laternenstab: flach im Inventar, in der Hand eine 3D-Laterne (tools/pack/laterne.py)."""
+    from . import laterne
+    return {"laternenstab": laterne.symbol()}
+
+
 def draw_all() -> dict[str, Image.Image]:
     imgs = {}
-    for fn in (draw_fish, draw_bugs, draw_inseltiere, draw_fossils, draw_misc, draw_essen, draw_obst, draw_getraenke,
-               draw_kurios, draw_gui):
+    for fn in (draw_fish, draw_bugs, draw_inseltiere, draw_fossils, draw_misc, draw_laterne, draw_essen, draw_obst,
+               draw_getraenke, draw_kurios, draw_tapeten, draw_gui):
         imgs.update(fn())
     return imgs
 
@@ -2250,11 +2264,13 @@ def preview(imgs: dict[str, Image.Image], cat: dict[str, dict], out: Path, scale
     from .hud import FONT_FILE  # Varela Round aus dem Projekt
     font = ImageFont.truetype(str(FONT_FILE), 13)
     head = ImageFont.truetype(str(FONT_FILE), 18)
-    groups = ["fische", "insekten", "fossilien", "kram", "werkzeug", "essen", "obst", "getraenke", "kurios", "gui"]
+    groups = ["fische", "insekten", "fossilien", "kram", "werkzeug", "essen", "obst", "getraenke", "kurios", "tapeten",
+              "gui"]
     titles = {"fische": "Fische", "insekten": "Insekten", "fossilien": "Fossilien", "kram": "Kram",
               "werkzeug": "Werkzeug", "essen": "Leckereien", "obst": "Obst von der Obstwiese",
               "getraenke": "Getränke aus Elios Café",
               "kurios": "Fundstücke aus Zaras Truhen",
+              "tapeten": "Tapeten und Böden aus Brunos Tapetenregal",
               "gui": "Menü-Symbole"}
     cols, cell_w, cell_h = 9, 112, 112
     rows = []
@@ -2305,9 +2321,11 @@ def build(assets: Path, bedrock_out: Path | None, dist: Path, extra_geyser: list
     write_obst_3d(assets, cat)
     from . import kreaturen  # Fische und Insekten in 3D (ersetzt deren Item-Definitionen)
     kreaturen.build(assets, imgs, cat)
+    from . import laterne  # Laternen in 3D (ersetzt die Item-Definition des Laternenstabs)
+    laterne.build(assets)
     if bedrock_out is not None:
-        write_bedrock(bedrock_out, imgs)
-    write_geyser(dist, cat, extra_geyser)
+        write_bedrock(bedrock_out, {**imgs, **laterne.symbole()})
+    write_geyser(dist, cat, laterne.geyser_items() + list(extra_geyser))
     preview(imgs, cat, ROOT / "docs" / "bilder" / "gegenstaende.png")
     return imgs
 

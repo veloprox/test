@@ -64,6 +64,12 @@ dialog:
   # Spieler während eines Gesprächs festhalten
   festhalten: true
 
+anzeige:
+  # Das Brettchen oben in der Mitte: Uhrzeit, Tag und Eicheln auf einem kleinen Holzschild (eine Bossbar,
+  # deren Leiste das Ressourcenpaket durchsichtig macht). Jede Gründer:in kann es mit /pfote hud aus
+  # ausblenden. Bedrock-Spieler sehen dieselben Angaben als Text. false = für alle aus.
+  brettchen: true
+
 willkommen:
   # Wird beim allerersten Besuch automatisch gestartet (leer = aus)
   dialog: "mira.willkommen"

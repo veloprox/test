@@ -1,15 +1,15 @@
 Pfotenhain - Ressourcenpaket
 ===========================
 
-Musik, Jingles, Geräusche, Brabbelstimmen, Icons, Dialogbox, Paket-Icon und Figuren-Skins sind
-eigene Werke des Pfotenhain-Projekts. Sie werden mit den Werkzeugen in tools/music und tools/pack
-erzeugt.
+Musik, Jingles, Geräusche, Brabbelstimmen, Icons, Dialogbox, HUD-Brettchen, Menüs und Truhen,
+Tapeten, Laternen, Paket-Icon und Figuren-Skins sind eigene Werke des Pfotenhain-Projekts. Sie
+werden mit den Werkzeugen in tools/music und tools/pack erzeugt.
 
 Fremdmaterial
 -------------
-1. Schrift der Dialogbox
-   Die Bitmap-Glyphen (assets/pfotenhain/textures/font/text*.png) sind aus der Schrift
-   "Varela Round" gerendert: Copyright 2023 The Varela Round Project Authors
+1. Schrift der Dialogbox und des HUD-Brettchens
+   Die Bitmap-Glyphen (assets/pfotenhain/textures/font/text*.png und font/brett/ziffern.png) sind
+   aus der Schrift "Varela Round" gerendert: Copyright 2023 The Varela Round Project Authors
    (https://github.com/alefalefalef/Varela-Round-Hebrew/). Sie stehen wie das Original unter der
    SIL Open Font License 1.1 (siehe OFL-VarelaRound.txt). Die Schrift im Paket heißt
    "pfotenhain:dialog" und trägt keinen der reservierten Namen "Varela" oder "Varela Round".

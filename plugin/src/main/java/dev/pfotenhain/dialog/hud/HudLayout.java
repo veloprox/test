@@ -54,6 +54,70 @@ public final class HudLayout {
     final String cursor;
     final int cursorGap;
     final Map<String, String> colors = new HashMap<>();
+    /** Das Brettchen oben in der Mitte (Abschnitt "brett"); null, wenn das Layout älter ist. */
+    final Brett brett;
+
+    /**
+     * Maße und Glyphen des HUD-Brettchens (tools/pack/brett.py): Schriften, Endstücke und Streifen des
+     * Bretts, Vorschübe der großen Ziffern, Abstände, Raster der Breite, Lage der Sternchen und Farben.
+     */
+    record Brett(String font, String grossFont, String z1, String z2, String ampm, Map<String, Glyph> glyphs,
+                 Map<Integer, Integer> gross, List<Integer> strips, int cap, int links, int iconAbstand, int teil,
+                 int ampmAbstand, int rechts, int icon, int raster, int min, List<Integer> sternX,
+                 Map<String, String> farben) {
+
+        static Brett aus(JsonObject b) {
+            JsonObject f = b.getAsJsonObject("fonts");
+            Map<String, Glyph> glyphs = new HashMap<>();
+            for (Map.Entry<String, JsonElement> e : b.getAsJsonObject("glyphs").entrySet()) {
+                JsonObject g = e.getValue().getAsJsonObject();
+                glyphs.put(e.getKey(), new Glyph(g.get("char").getAsString(), g.get("adv").getAsInt(), g.get("width").getAsInt()));
+            }
+            Map<Integer, Integer> gross = new HashMap<>();
+            for (Map.Entry<String, JsonElement> e : b.getAsJsonObject("gross").entrySet()) {
+                gross.put(e.getKey().codePointAt(0), e.getValue().getAsInt());
+            }
+            List<Integer> strips = new ArrayList<>();
+            b.getAsJsonArray("strips").forEach(e -> strips.add(e.getAsInt()));
+            strips.sort((x, y) -> y - x);
+            JsonObject a = b.getAsJsonObject("abstand");
+            List<Integer> sterne = new ArrayList<>();
+            b.getAsJsonObject("stern").getAsJsonArray("x").forEach(e -> sterne.add(e.getAsInt()));
+            Map<String, String> farben = new HashMap<>();
+            for (Map.Entry<String, JsonElement> e : b.getAsJsonObject("farben").entrySet()) {
+                farben.put(e.getKey(), e.getValue().getAsString());
+            }
+            return new Brett(f.get("brett").getAsString(), f.get("gross").getAsString(), f.get("z1").getAsString(),
+                    f.get("z2").getAsString(), f.get("ampm").getAsString(), Map.copyOf(glyphs), Map.copyOf(gross),
+                    List.copyOf(strips), b.get("cap").getAsInt(), a.get("links").getAsInt(), a.get("icon").getAsInt(),
+                    a.get("teil").getAsInt(), a.get("ampm").getAsInt(), a.get("rechts").getAsInt(),
+                    b.get("icon").getAsInt(), b.get("raster").getAsInt(), b.get("min").getAsInt(), List.copyOf(sterne),
+                    Map.copyOf(farben));
+        }
+
+        Glyph glyph(String key) {
+            Glyph g = glyphs.get(key);
+            if (g == null) {
+                throw new IllegalStateException(T.t("HUD-Glyphe fehlt: {0}", key));
+            }
+            return g;
+        }
+
+        /** Breite in der großen Schrift; nur Ziffern und Doppelpunkt gibt es dort. */
+        int grossBreite(String s) {
+            int w = 0;
+            for (int i = 0; i < s.length(); ) {
+                int cp = s.codePointAt(i);
+                Integer a = gross.get(cp);
+                if (a == null) {
+                    throw new IllegalArgumentException(T.t("Zeichen fehlt in der großen Schrift: {0}", Character.toString(cp)));
+                }
+                w += a;
+                i += Character.charCount(cp);
+            }
+            return w;
+        }
+    }
 
     private HudLayout(JsonObject o) {
         JsonObject fonts = o.getAsJsonObject("fonts");
@@ -104,6 +168,12 @@ public final class HudLayout {
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("colors").entrySet()) {
             colors.put(e.getKey(), e.getValue().getAsString());
         }
+        brett = o.has("brett") ? Brett.aus(o.getAsJsonObject("brett")) : null;
+    }
+
+    /** Gibt es das Brettchen in diesem Layout (also im Paket, aus dem es stammt)? */
+    public boolean hatBrett() {
+        return brett != null;
     }
 
     public static HudLayout load(InputStream in) throws IOException {

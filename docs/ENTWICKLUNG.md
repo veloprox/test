@@ -8,7 +8,10 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     zeit/               Echtzeit, Spieltag, Jahreszeiten, Wettervorhersage
     musik/              Musik-Director (Stundenstücke, Glocke, Wetter, Orte) und Ambiente
     dialog/             Dialog-Engine, Loader, Brabbelstimmen, Platzhalter
-    dialog/hud/         Dialogbox als Actionbar-Bild (gleicher Algorithmus wie tools/pack/vorschau.py)
+    dialog/hud/         Dialogbox als Actionbar-Bild (gleicher Algorithmus wie tools/pack/vorschau.py) und
+                        das Brettchen als Bossbar-Titel (BrettComposer, wie tools/pack/brett.py)
+    anzeige/            das Brettchen oben am Bildschirm: Uhrzeit, Tag, Eicheln und Wetter, die Eicheln
+                        zählen zum neuen Stand hin; auf Bedrock schlichter Text (Brettchen)
     npc/                Figuren (Mannequin-Entities mit Skin aus dem Ressourcenpaket)
     ort/                Orte mit eigener Musik/Ambiente
     pack/               Ressourcenpaket: Prüfsumme, Auslieferung über den Webserver, Senden an Spieler
@@ -26,14 +29,16 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Tür und Klingel am Häuschen (Nachbarhaus, nachts: Nachtklingel),
                         wann sie von Geburtstagen erzählen (Geburtstage)
     haus/               eigenes Haus: Hausstufen, Fassaden, Raumplan der Innenräume, Ausbau,
-                        Tapezieren, Pennys Bank (Konto, Zinsen, Kredit), Sitzen, Haus-Bewertung
+                        Tapezieren (auch mit Brunos Tapeten und Böden, die keine Axt abschabt), Pennys
+                        Bank (Konto, Zinsen, Kredit), Sitzen, Haus-Bewertung
                         (reine Rechnung), Rundgang und Wege der Gäste durch die Zimmer,
                         Licht in den Fenstern (Fensterlicht, auch für die Nachbarn)
     post/               Post: Briefkasten vor dem Haus, Postfach pro Spieler
                         (plugins/Pfotenhain/post/<uuid>.yml), Ottos Runden, Briefvorlagen (briefe.yml),
                         Schreiben und Abholen bei Otto
-    fest/               Festkalender (feste.yml), Ankündigungen, Blüten, Laternen, Neujahrsfeuerwerk
-                        und Geburtstage
+    fest/               Festkalender (feste.yml), Ankündigungen, Blüten, Laternen (bunte 3D-Laternen
+                        in der Hand: Laternen; Licht, das mit ihnen wandert: Laternenschein),
+                        Neujahrsfeuerwerk und Geburtstage
     gemeinde/           Stadtprojekte (projekte.yml): Bauplatz-Prüfung, Bauschild, Spendenkasse,
                         Bruno baut über Nacht, Stiftertafel und Wegweiser, Geisterbild beim Abstecken;
                         Stadttafel und Stadtmappe, Stadt-Charta, Miras Stadtbericht und Treibgut
@@ -74,25 +79,28 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     wirtschaft/         Eicheln, Geldbeutel, Läden (laden.yml)
     museum/             Spenden, Fossilien bestimmen, Ausstellungswände, Sammelbuch
     spieler/            Spielstand pro Spieler (plugins/Pfotenhain/spieler/<uuid>.yml)
-    gui/                Truhen-Menüs (gehen auch auf Bedrock)
+    gui/                Truhen-Menüs (gehen auch auf Bedrock; ihr Bild malt tools/pack/menues.py)
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
                         briefe.yml, feste.yml, projekte.yml, moebel.yml, lindengasse.yml, cafe.yml,
                         portraets/ (die Bilder der Porträts), web/muster/ (Leinwand und Prüfliste:
                         HTML, CSS, JavaScript ohne fremde Bibliotheken),
-                        Datapack (Jahreszeiten-Biome und das Inselbiom), geyser/pfotenhain_items.json und
-                        pfotenhain_moebel.json, moebel-modelle.json, zug-modelle.json,
+                        Datapack (Jahreszeiten-Biome und das Inselbiom), geyser/pfotenhain_items.json,
+                        pfotenhain_moebel.json und pfotenhain_tapeten.json, moebel-modelle.json, zug-modelle.json,
                         kreatur-modelle.json, hud-layout.json,
                         klang-manifest.json und inhalte-fassungen.txt (alles ab den Geyser-Dateien
                         generiert)
-  src/test/             JUnit-Tests und hud-golden.json (generiert)
-resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skins, HUD, Gegenstände)
+  src/test/             JUnit-Tests, hud-golden.json und brett-golden.json (generiert)
+resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skins, HUD und Brettchen,
+                        Gegenstände, Menüs, Truhen und Fässer, Tapeten)
 tools/music/            Komponist und Klang-Synthese (Python)
 tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Figuren, bewohner_skins.py:
                         Nachbarn), Möbel (moebel.py: Modelle aus Quadern für Java und Bedrock),
                         der Dampfzug (zug.py, nur Java), Accessoires (accessoires.py), Porträts
                         (portraets.py), Obst als 3D-Modell (items.py), Fische und Insekten als
-                        3D-Modelle (kreaturen.py), Laub-Modelle für fallende Bäume (build.py),
-                        Pakete (Python)
+                        3D-Modelle (kreaturen.py), Laub-Modelle für fallende Bäume (build.py), das
+                        Brettchen (brett.py), Menüs, Truhen und Fässer (menues.py), Tapeten und Böden
+                        (tapeten.py), Laternen in 3D (laterne.py), das Paket-Icon als Pixelbild
+                        (packbild.py), Pakete (Python)
 tools/lindengasse.py    schreibt die Baupläne der Lindengasse (lindengasse.yml)
 tools/rathaus.py        schreibt den Bauplan des Rathauses (stadt/rathaus.yml, nur im Plugin)
 tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
@@ -116,11 +124,12 @@ pip install -r tools/requirements.txt
 | Schritt | Befehl | Ergebnis |
 |---|---|---|
 | Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json` |
-| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Skins, Gegenstandsbilder, Möbel-, Accessoire- und Zug-Modelle, Porträts, `moebel-modelle.json`, `zug-modelle.json`, Datapack, Geyser-Zuordnungen, die Bilder in `docs/bilder/` (Möbel, Gegenstände, Accessoires, Porträts, Nachbarn, Zug), `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack` |
+| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Brettchen, Menüs, Tapeten, Laternen, Paket-Icon, Skins, Gegenstandsbilder, Möbel-, Accessoire- und Zug-Modelle, Porträts, `moebel-modelle.json`, `zug-modelle.json`, Datapack, Geyser-Zuordnungen, die Bilder in `docs/bilder/` (Möbel, Gegenstände, Accessoires, Porträts, Nachbarn, Zug, Menüs, Tapeten, Laternen), `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack`. Mit `--vanilla-menues` bleiben Truhen- und Inventarmenü von Minecraft, mit `--vanilla-hud` Herzen, Hunger und Rüstung |
 | Zug-Vorschau | `python -m tools.pack.zug` | nur `docs/bilder/zug.png`, ohne die Pakete neu zu bauen |
+| Weitere Vorschauen | `python -m tools.pack.tapeten`, `python -m tools.pack.laterne`, `python -m tools.pack.packbild` | nur `docs/bilder/tapeten.png`, `laternen.png` oder `packbild.png` |
 | Lindengasse | `python tools/lindengasse.py` | `plugin/src/main/resources/lindengasse.yml` (überschreibt Änderungen von Hand) |
 | Rathaus | `python tools/rathaus.py` | `plugin/src/main/resources/stadt/rathaus.yml` (überschreibt Änderungen von Hand) |
-| Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox in `dist/vorschau/`, `hud-golden.json` |
+| Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox und des Brettchens in `dist/vorschau/`, `hud-golden.json`, `brett-golden.json`, `docs/bilder/brettchen.png` |
 | Hörseite | `python -m tools.pack.hoerseite` | Webseite mit allen Stücken, Jingles, Ambiente und der Dialogbox zum Ausprobieren in `dist/hoerseite/` |
 | Frühere Fassungen | `python tools/inhalte_fassungen.py` | `plugin/src/main/resources/inhalte-fassungen.txt` (vor jedem Release, siehe unten) |
 | Plugin | `./gradlew build` | `plugin/build/libs/Pfotenhain-<version>.jar`, Tests |
@@ -142,6 +151,12 @@ der Golden-Test fehl.
 - Klang-Katalog: alle 24 Stunden, Jingles, Oberfläche und alle 80 Stimmsilben vorhanden
 - **Golden-Test der Dialogbox**: Der Java-Composer muss Zeichen für Zeichen dasselbe bauen wie die
   Python-Vorschau. Das gilt auch für den Zeilenumbruch.
+- **Brettchen** (`BrettComposerGoldenTest`, `BrettchenTest`): Auch das Brettchen setzt Java Zeichen
+  für Zeichen wie `tools/pack/brett.py` (`brett-golden.json`), die Breite immer auf vier Pixel gerundet.
+  Die Uhr zappelt nicht, weil alle Ziffern gleich breit sind, und ein Zeichen ohne Glyphe fällt auf.
+  Deutsch mit 24 Stunden, Englisch mit AM und PM, das Wetterbild nach Wetter und Tageszeit (nachts
+  der Mond), tausend neue Eicheln sind in einer Sekunde hochgezählt, und die schlichte Fassung für
+  Bedrock samt Tagesleiste stimmt.
 - Zeilenumbruch, Seiten und Schreibmaschinen-Effekt
 - Brabbelsilben: identisch mit `tools/music/sfx.py`, Vokale klingen nach ihrem Vokal
 - Begrüßungsauswahl: Gewichtung und keine direkte Wiederholung, Feste und Geburtstage haben Vorrang
@@ -200,7 +215,18 @@ der Golden-Test fehl.
 - **Läden**: alle Angebote bekannt, Tagesauswahl gleich für alle und abwechslungsreich, kein
   Gegenstand wird teurer angekauft als verkauft
 - **Gegenstände**: jedes Item hat Bild, Modell, Item-Definition und einen Geyser-Eintrag, jedes Möbel
-  seinen Bedrock-Namen `pfotenhain:moebel_<id>`
+  seinen Bedrock-Namen `pfotenhain:moebel_<id>`, jede Laternenfarbe `pfotenhain:laterne_<farbe>`
+- **Tapeten** (`TapetenTest`): Jede Tapete und jeder Boden hat einen eigenen gewachsten Kupferblock,
+  das Kupferdach (`waxed_oxidized_cut_copper`) bleibt Kupfer. Das Paket malt jeden dieser Blöcke ohne
+  Löcher um, Bedrock bekommt jede Tapete als eigenen Block, und kein Bauplan und keine andere
+  mitgelieferte Datei benutzt einen Tapetenblock (sonst stünde das Muster plötzlich an einem Dach). Bruno hat
+  jede Tapete im Regal zum Vierfachen des Ankaufs und nichts anderes, kaputte Einträge meldet der
+  Katalog, und die Nachbarn zählen Tapeten zur Einrichtung.
+- **Laternen** (`LaternenTest`): Jede Farbe ist eine 3D-Laterne mit leuchtendem Papier, der
+  Laternenstab ist im Inventar und im Rahmen flach und sonst in 3D. Unter den Figuren und den
+  Nachbarn kommt jede Farbe vor, Laternen erkennt man am Item-Modell, Mira legt dem Brief zum
+  Laternenfest einen Laternenstab bei (Kiko hat ihn auch), und der Schein wandert mit: Wer weitergeht,
+  bekommt das alte Licht zurückgesetzt und das neue gesetzt, nur in Sichtweite.
 - **Verfügbarkeit**: Zeitfenster über Mitternacht, Südhalbkugel, und zu jeder Stunde jedes Monats
   beißt im Fluss und im Meer etwas an
 - **Tiere in 3D**: Jede Art aus `kreaturen.yml` hat ein Modell in `kreatur-modelle.json`, jede Fassung
@@ -471,6 +497,17 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   `ascent`-Werten verschieben Glyphen nach oben, Leerzeichen-Glyphen (±2ⁿ Pixel) setzen den Stift.
   So entstehen Rahmen, Namensschild, drei Textzeilen und das Auswahlschild. Alle Breiten stehen
   in `hud-layout.json`, damit Plugin und Vorschau exakt gleich rechnen.
+- **Brettchen**: der Titel einer weißen Bossbar. Das Paket macht deren Leiste (`white_background`,
+  `white_progress`) durchsichtig, sodass nur das Holzschild aus derselben Art Bitmap-Schrift bleibt
+  (`BrettComposer`, Maße im Abschnitt `brett` von `hud-layout.json`). Eine zweite, leere Bossbar hält
+  den Platz darunter frei. Andere Leisten des Plugins nehmen deshalb andere Farben als Weiß. Das
+  Brettchen wird alle zwei Ticks nur neu gesetzt, wenn sich etwas geändert hat (Minute, Eicheln,
+  Funkeln der Sternchen).
+- **Menüs, Truhen und Fässer**: Das Paket ersetzt `gui/container/generic_54.png` (alle Truhenmenüs
+  von einer bis sechs Reihen) und `inventory.png`, die Truhen als Block (`entity/chest/normal*`, auch
+  die Weihnachtsfassung) und die Fässer (`block/barrel_*`). Die Plätze der Felder bleiben, wo
+  Minecraft sie erwartet; nur das Bild darum ist neu. Bedrock bekommt die Fässer, Truhen und Menüs
+  bleiben dort, wie sie sind.
 - **Musik**: Der Client wiederholt Server-Klänge nicht. Der Director kennt deshalb die Länge jedes
   Stücks aus dem Manifest und startet es selbst neu.
 - **Figuren**: Paper-`Mannequin` mit `ResolvableProfile.skinPatch(...)`. Der Skin kommt aus dem
@@ -579,6 +616,14 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   `Innenausbau` nur die neue Hülle; was einer neuen Wand im Weg steht, wandert samt Inhalt in die
   Lagerfässer. Unsichtbare Lichtblöcke unter der Decke sorgen für Licht. Die Ausstattung (Tapete,
   Boden, Decke je Zimmer) steht in `staedte.yml`.
+- **Tapeten und Böden**: Jedes Muster liegt auf einem eigenen gewachsten Kupferblock
+  (`ItemCatalog.TAPETEN_TRAEGER`), dem das Paket über `assets/minecraft/blockstates` ein eigenes
+  Modell gibt. Gewachst, damit nichts oxidiert; `HausService` lässt keine Axt das Wachs abschaben
+  (`EntityChangeBlockEvent` an der Hülle) und keinen Kupfergolem im Haus entstehen. Das oxidierte
+  geschnittene Kupfer bleibt außen vor, weil Dächer es benutzen. Weil das Paket die Blöcke überall
+  umbemalt, zeigen auch Vanilla-Welten und Prüfungskammern die Muster. Für Bedrock schreibt das Paket
+  die Texturen, und `geyser/pfotenhain_tapeten.json` macht jeden Träger zu einem eigenen Block. Dieses
+  Format ist ungeprüft, weil die Geyser-Dokumentation beim Bau nicht erreichbar war.
 - **Fassaden**: `Fassade.plan(stufe)` erzeugt einen `Bauplan` (7, 9 oder 11 Blöcke breit plus
   Dachüberstand, ab dem Dachboden zwei Stockwerke). Beim Ausbau rettet `StadtService.fassadeUmbauen`
   Behälterinhalte aus alten Zellen in die Lagerfässer und räumt das Gerüst ab.
@@ -696,3 +741,11 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   Spielstand; andere Dienste fragen `wirkt(Spieler, Wirkung)` ab. Laufen, Springen und Sehen im
   Dunkeln sind Minecraft-Effekte, als `ambient` markiert, damit der Dienst nur seine eigenen
   wegnimmt. Die Restzeit zeigt eine Boss-Leiste, jede Sekunde aufgefrischt.
+- **Laternen**: Die Laterne ist ein Gegenstand mit dem Item-Modell `pfotenhain:laterne/<farbe>`;
+  ihre Quader haben `light_emission: 15` und leuchten so auch im Dunkeln. Der Laternenstab nimmt mit
+  `minecraft:select` auf `display_context` im Inventar und im Rahmen das flache Bild. Die Farbe einer
+  Figur kommt aus einer gemischten Prüfsumme ihrer ID (`Laternen.farbe`). Das Licht drumherum ist
+  nur ausgeliehen: `Laternenschein` schickt alle fünf Ticks jedem Spieler in 48 Blöcken einen
+  Lichtblock (Stufe 13) auf Augenhöhe des Trägers (sonst an den Füßen), nur wo Luft ist, und gibt
+  den echten Block zurück, sobald die Laterne weiterzieht. Die Welt selbst ändert sich nicht, und
+  beim Abschalten bekommt jeder die echten Blöcke zurück. Bedrock zeigt die Laterne flach.

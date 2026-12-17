@@ -15,8 +15,20 @@ import java.util.Optional;
 /** Alle Gegenstände und Kreaturen aus items.yml und kreaturen.yml. */
 public final class ItemCatalog {
 
+    /**
+     * Blöcke, die eine Tapete tragen dürfen: gewachstes Kupfer, das das Ressourcenpaket umfärbt
+     * (tools/pack/tapeten.py). waxed_oxidized_cut_copper fehlt mit Absicht, daraus sind die
+     * Kupferdächer von Rathaus und Lindengasse.
+     */
+    public static final List<String> TAPETEN_TRAEGER = List.of("waxed_copper_block", "waxed_exposed_copper",
+            "waxed_weathered_copper", "waxed_oxidized_copper", "waxed_cut_copper", "waxed_exposed_cut_copper",
+            "waxed_weathered_cut_copper", "waxed_chiseled_copper", "waxed_exposed_chiseled_copper",
+            "waxed_weathered_chiseled_copper", "waxed_oxidized_chiseled_copper");
+
     private final Map<String, ItemDef> items = new LinkedHashMap<>();
     private final Map<String, Kreatur> kreaturen = new LinkedHashMap<>();
+    /** Tapete → Block, der sie trägt ("minecraft:waxed_copper_block") */
+    private final Map<String, String> tapeten = new LinkedHashMap<>();
 
     public static ItemCatalog load(YamlConfiguration itemsYml, YamlConfiguration kreaturenYml, List<String> problems) {
         ItemCatalog c = new ItemCatalog();
@@ -30,6 +42,7 @@ public final class ItemCatalog {
         c.readItems(itemsYml.getConfigurationSection("getraenke"), ItemDef.Gruppe.GETRAENK, problems);
         c.readItems(itemsYml.getConfigurationSection("kurios"), ItemDef.Gruppe.KURIOS, problems);
         c.readItems(itemsYml.getConfigurationSection("accessoires"), ItemDef.Gruppe.ACCESSOIRE, problems);
+        c.readItems(itemsYml.getConfigurationSection("tapeten"), ItemDef.Gruppe.TAPETE, problems);
         c.readItems(itemsYml.getConfigurationSection("gui"), ItemDef.Gruppe.GUI, problems);
         return c;
     }
@@ -106,9 +119,24 @@ public final class ItemCatalog {
             if (items.containsKey(id)) problems.add(T.t("doppelte ID {0}", id));
             // Was man aufsetzt, stapelt sich nicht (Bedrock kann keine stapelbaren Kleidungsstücke)
             int stapel = gruppe == ItemDef.Gruppe.ACCESSOIRE ? 1 : Math.max(1, Math.min(99, s.getInt("stapel", 16)));
+            if (gruppe == ItemDef.Gruppe.TAPETE && !traeger(id, s.getString("block", ""), problems)) continue;
             items.put(id, new ItemDef(id, s.getString("name", id), Genus.of(s.getString("genus")), gruppe,
                     s.getInt("preis", 0), stapel, s.getString("text", "")));
         }
+    }
+
+    /** Merkt sich den Block einer Tapete. Ohne gültigen Block gibt es die Tapete nicht. */
+    private boolean traeger(String id, String block, List<String> problems) {
+        if (!TAPETEN_TRAEGER.contains(block)) {
+            problems.add(T.t("{0}: block muss einer dieser Blöcke sein: {1}", id, String.join(", ", TAPETEN_TRAEGER)));
+            return false;
+        }
+        if (tapeten.containsValue("minecraft:" + block)) {
+            problems.add(T.t("{0}: Auf {1} liegt schon eine andere Tapete", id, block));
+            return false;
+        }
+        tapeten.put(id, "minecraft:" + block);
+        return true;
     }
 
     /**
@@ -127,6 +155,11 @@ public final class ItemCatalog {
 
     public Optional<ItemDef> item(String id) {
         return Optional.ofNullable(items.get(id));
+    }
+
+    /** Der Block, der diese Tapete trägt ("minecraft:waxed_copper_block"), falls es eine Tapete ist. */
+    public Optional<String> tapete(String id) {
+        return Optional.ofNullable(tapeten.get(id));
     }
 
     public Optional<Kreatur> kreatur(String id) {

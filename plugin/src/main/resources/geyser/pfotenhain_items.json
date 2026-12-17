@@ -222,6 +222,48 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:boden_fischgraet",
+        "bedrock_identifier": "pfotenhain:boden_fischgraet",
+        "display_name": "Fischgrätparkett",
+        "bedrock_options": {
+          "icon": "pfotenhain.boden_fischgraet",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:boden_schachbrett",
+        "bedrock_identifier": "pfotenhain:boden_schachbrett",
+        "display_name": "Schachbrettboden",
+        "bedrock_options": {
+          "icon": "pfotenhain.boden_schachbrett",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:boden_terrakotta",
+        "bedrock_identifier": "pfotenhain:boden_terrakotta",
+        "display_name": "Terrakottaboden",
+        "bedrock_options": {
+          "icon": "pfotenhain.boden_terrakotta",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:brief",
         "bedrock_identifier": "pfotenhain:brief",
         "display_name": "Brief",
@@ -1019,6 +1061,20 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:laternenstab",
+        "bedrock_identifier": "pfotenhain:laternenstab",
+        "display_name": "Laternenstab",
+        "bedrock_options": {
+          "icon": "pfotenhain.laternenstab",
+          "allow_offhand": true,
+          "display_handheld": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:laternentraeger",
         "bedrock_identifier": "pfotenhain:laternentraeger",
         "display_name": "Laternenträger",
@@ -1728,6 +1784,118 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:tapete_pilze",
+        "bedrock_identifier": "pfotenhain:tapete_pilze",
+        "display_name": "Pilztapete",
+        "bedrock_options": {
+          "icon": "pfotenhain.tapete_pilze",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:tapete_ranken",
+        "bedrock_identifier": "pfotenhain:tapete_ranken",
+        "display_name": "Rankentapete",
+        "bedrock_options": {
+          "icon": "pfotenhain.tapete_ranken",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:tapete_rauten",
+        "bedrock_identifier": "pfotenhain:tapete_rauten",
+        "display_name": "Rautentapete",
+        "bedrock_options": {
+          "icon": "pfotenhain.tapete_rauten",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:tapete_salbeistreifen",
+        "bedrock_identifier": "pfotenhain:tapete_salbeistreifen",
+        "display_name": "Salbeistreifen-Tapete",
+        "bedrock_options": {
+          "icon": "pfotenhain.tapete_salbeistreifen",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:tapete_sternennacht",
+        "bedrock_identifier": "pfotenhain:tapete_sternennacht",
+        "display_name": "Sternennacht-Tapete",
+        "bedrock_options": {
+          "icon": "pfotenhain.tapete_sternennacht",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:tapete_tupfen",
+        "bedrock_identifier": "pfotenhain:tapete_tupfen",
+        "display_name": "Tupfentapete",
+        "bedrock_options": {
+          "icon": "pfotenhain.tapete_tupfen",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:tapete_wiesenblumen",
+        "bedrock_identifier": "pfotenhain:tapete_wiesenblumen",
+        "display_name": "Blümchentapete",
+        "bedrock_options": {
+          "icon": "pfotenhain.tapete_wiesenblumen",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:tapete_wolken",
+        "bedrock_identifier": "pfotenhain:tapete_wolken",
+        "display_name": "Wolkentapete",
+        "bedrock_options": {
+          "icon": "pfotenhain.tapete_wolken",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:thunfisch",
         "bedrock_identifier": "pfotenhain:thunfisch",
         "display_name": "Thunfisch",
@@ -1954,6 +2122,76 @@
         "display_name": "Zitronenfalter",
         "bedrock_options": {
           "icon": "pfotenhain.zitronenfalter",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:laterne/orange",
+        "bedrock_identifier": "pfotenhain:laterne_orange",
+        "display_name": "Laterne",
+        "bedrock_options": {
+          "icon": "pfotenhain.laterne_orange",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:laterne/rot",
+        "bedrock_identifier": "pfotenhain:laterne_rot",
+        "display_name": "Laterne",
+        "bedrock_options": {
+          "icon": "pfotenhain.laterne_rot",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:laterne/gelb",
+        "bedrock_identifier": "pfotenhain:laterne_gelb",
+        "display_name": "Laterne",
+        "bedrock_options": {
+          "icon": "pfotenhain.laterne_gelb",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:laterne/blau",
+        "bedrock_identifier": "pfotenhain:laterne_blau",
+        "display_name": "Laterne",
+        "bedrock_options": {
+          "icon": "pfotenhain.laterne_blau",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 1
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:laterne/gruen",
+        "bedrock_identifier": "pfotenhain:laterne_gruen",
+        "display_name": "Laterne",
+        "bedrock_options": {
+          "icon": "pfotenhain.laterne_gruen",
           "allow_offhand": true,
           "display_handheld": false
         },

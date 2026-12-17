@@ -18,7 +18,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
@@ -26,7 +25,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.plugin.Plugin;
 
@@ -282,14 +280,11 @@ public final class FestService implements Runnable {
         });
     }
 
-    /** Am Laternenfest tragen die Figuren in der Lindengasse eine Laterne. */
+    /** Am Laternenfest tragen die Figuren in der Lindengasse ihre Laterne (3D, leuchtend, siehe {@link Laternen}). */
     private void npcLaternen(boolean an) {
         for (NpcDefinition d : npcs.registry().all()) {
             Entity e = npcs.entity(d.id());
-            if (!(e instanceof LivingEntity le) || le.getEquipment() == null) continue;
-            Material hand = le.getEquipment().getItemInMainHand().getType();
-            if (an && hand != Material.LANTERN) le.getEquipment().setItemInMainHand(new ItemStack(Material.LANTERN));
-            else if (!an && hand == Material.LANTERN) le.getEquipment().setItemInMainHand(null);
+            if (e instanceof LivingEntity le) Laternen.tragen(le, d.id(), an);
         }
     }
 

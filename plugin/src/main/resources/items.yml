@@ -119,6 +119,13 @@ werkzeug:
     preis: 300
     stapel: 1
     text: "Für Wege in deiner Stadt: Rechtsklick legt, Linksklick nimmt wieder auf. Schleichen und Rechtsklick: Belag und Breite."
+  # seit 1.1: leuchtet in der Hand, auch um dich herum (fest/Laternenschein). Mira schickt ihn zum Laternenfest.
+  laternenstab:
+    name: Laternenstab
+    genus: m
+    preis: 200
+    stapel: 1
+    text: "Eine Papierlaterne mit Sonne, Mond und Sternen. In der Hand leuchtet sie, und um dich herum wird es hell."
 
 # Leckereien aus der Lindengasse. Nachbarn freuen sich darüber immer ein bisschen mehr.
 essen:
@@ -342,6 +349,80 @@ accessoires:
     genus: m
     preis: 300
     text: "Lange Hasenohren. Eins knickt immer um, ganz von selbst."
+
+# Tapeten und Böden aus Brunos Tapetenregal (seit 1.1). Im eigenen Haus schleichen und mit Rechtsklick
+# auf Wand, Boden oder Decke: Dann bekommt dieser Teil des Zimmers das Muster, eine Rolle reicht.
+# preis = Ankauf bei Kiko (ein Viertel von Brunos Preis).
+#   block  Der Block, der das Muster trägt: Das Ressourcenpaket malt ihn um (tools/pack/tapeten.py).
+#          Nur gewachstes Kupfer, jeder Block höchstens einmal. waxed_oxidized_cut_copper bleibt frei,
+#          daraus sind die Kupferdächer von Rathaus und Lindengasse.
+tapeten:
+  tapete_wiesenblumen:
+    name: Blümchentapete
+    genus: f
+    preis: 350
+    block: waxed_copper_block
+    text: "Rosa und blaue Blümchen auf Creme. Macht jedes Zimmer zur Sommerwiese."
+  tapete_salbeistreifen:
+    name: Salbeistreifen-Tapete
+    genus: f
+    preis: 350
+    block: waxed_exposed_copper
+    text: "Breite Streifen in Salbeigrün, dazwischen eine feine Pünktchenlinie. Ruhig und ordentlich."
+  tapete_tupfen:
+    name: Tupfentapete
+    genus: f
+    preis: 350
+    block: waxed_weathered_copper
+    text: "Cremefarbene Tupfen auf Aprikose. Sieht aus wie gute Laune."
+  tapete_wolken:
+    name: Wolkentapete
+    genus: f
+    preis: 350
+    block: waxed_oxidized_copper
+    text: "Kleine Schäfchenwolken auf Himmelblau. Drinnen ist immer schönes Wetter."
+  tapete_rauten:
+    name: Rautentapete
+    genus: f
+    preis: 350
+    block: waxed_cut_copper
+    text: "Altrosa Rauten mit einem Goldpunkt in der Mitte. Ein bisschen fein, ein bisschen verspielt."
+  tapete_sternennacht:
+    name: Sternennacht-Tapete
+    genus: f
+    preis: 400
+    block: waxed_exposed_cut_copper
+    text: "Goldene Sterne und Mondsicheln auf Nachtblau. Fürs Schlafzimmer, zum Träumen."
+  tapete_ranken:
+    name: Rankentapete
+    genus: f
+    preis: 350
+    block: waxed_weathered_cut_copper
+    text: "Eine Ranke mit Blättern und Beeren, die schräg über die Wand wächst."
+  tapete_pilze:
+    name: Pilztapete
+    genus: f
+    preis: 350
+    block: waxed_oxidized_chiseled_copper
+    text: "Kleine Fliegenpilze und Kleeblätter. Nicht zum Essen, nur zum Anschauen."
+  boden_fischgraet:
+    name: Fischgrätparkett
+    genus: n
+    preis: 450
+    block: waxed_chiseled_copper
+    text: "Honigfarbene Holzbrettchen im Zickzack. Für Boden, Wand oder Decke."
+  boden_terrakotta:
+    name: Terrakottaboden
+    genus: m
+    preis: 450
+    block: waxed_exposed_chiseled_copper
+    text: "Warme Fliesen aus gebranntem Ton mit hellen Fugen. Fühlt sich nach Sommer im Süden an."
+  boden_schachbrett:
+    name: Schachbrettboden
+    genus: m
+    preis: 450
+    block: waxed_weathered_chiseled_copper
+    text: "Creme und Salbeigrün im Wechsel. Wie gemacht für eine Küche."
 
 # Bilder für Menüs und Markierungen in der Welt (nicht zum Verkaufen)
 gui:

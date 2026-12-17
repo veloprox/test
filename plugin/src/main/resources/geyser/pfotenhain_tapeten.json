@@ -1,0 +1,137 @@
+{
+  "format_version": 1,
+  "blocks": {
+    "minecraft:waxed_chiseled_copper": {
+      "name": "pfotenhain_boden_fischgraet",
+      "display_name": "Fischgrätparkett",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_boden_fischgraet",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_weathered_chiseled_copper": {
+      "name": "pfotenhain_boden_schachbrett",
+      "display_name": "Schachbrettboden",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_boden_schachbrett",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_exposed_chiseled_copper": {
+      "name": "pfotenhain_boden_terrakotta",
+      "display_name": "Terrakottaboden",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_boden_terrakotta",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_oxidized_chiseled_copper": {
+      "name": "pfotenhain_tapete_pilze",
+      "display_name": "Pilztapete",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_tapete_pilze",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_weathered_cut_copper": {
+      "name": "pfotenhain_tapete_ranken",
+      "display_name": "Rankentapete",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_tapete_ranken",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_cut_copper": {
+      "name": "pfotenhain_tapete_rauten",
+      "display_name": "Rautentapete",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_tapete_rauten",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_exposed_copper": {
+      "name": "pfotenhain_tapete_salbeistreifen",
+      "display_name": "Salbeistreifen-Tapete",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_tapete_salbeistreifen",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_exposed_cut_copper": {
+      "name": "pfotenhain_tapete_sternennacht",
+      "display_name": "Sternennacht-Tapete",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_tapete_sternennacht",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_weathered_copper": {
+      "name": "pfotenhain_tapete_tupfen",
+      "display_name": "Tupfentapete",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_tapete_tupfen",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_copper_block": {
+      "name": "pfotenhain_tapete_wiesenblumen",
+      "display_name": "Blümchentapete",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_tapete_wiesenblumen",
+          "render_method": "opaque"
+        }
+      }
+    },
+    "minecraft:waxed_oxidized_copper": {
+      "name": "pfotenhain_tapete_wolken",
+      "display_name": "Wolkentapete",
+      "included_in_creative_inventory": false,
+      "only_override_states": false,
+      "material_instances": {
+        "*": {
+          "texture": "pfotenhain_tapete_wolken",
+          "render_method": "opaque"
+        }
+      }
+    }
+  }
+}

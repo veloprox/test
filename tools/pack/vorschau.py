@@ -1,6 +1,7 @@
 """Rendert die Dialogbox so, wie der Java-Client sie zeichnen würde (zum Prüfen ohne Spiel).
 
-    python -m tools.pack.vorschau            # schreibt dist/vorschau/dialog_*.png
+    python -m tools.pack.vorschau            # schreibt dist/vorschau/dialog_*.png und brett_*.png
+                                             # sowie docs/bilder/brettchen.png
 
 Liest die erzeugten Font-JSONs und PNGs wie Minecraft (Bitmap- und Space-Provider) und
 benutzt denselben Aufbau-Algorithmus wie das Plugin (DialogFrameComposer).
@@ -191,7 +192,8 @@ def _rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def render(segs, fonts: FontSet, gui_w=427, gui_h=240, scale=3, bg=None) -> Image.Image:
+def render(segs, fonts: FontSet, gui_w=427, gui_h=240, scale=3, bg=None, line_top=None) -> Image.Image:
+    """line_top: Oberkante der Textzeile in GUI-Pixeln (Standard: Actionbar, 72 über dem unteren Rand)."""
     W, H = gui_w * scale, gui_h * scale
     img = bg.resize((W, H)) if bg is not None else _background(W, H)
     total = 0.0
@@ -200,7 +202,8 @@ def render(segs, fonts: FontSet, gui_w=427, gui_h=240, scale=3, bg=None) -> Imag
         total += sum(f[ch].advance for ch in text)
     k = math.ceil(total)
     x = gui_w // 2 + int(-k / 2)
-    line_top = gui_h - 72
+    if line_top is None:
+        line_top = gui_h - 72
     for font, text, color in segs:
         f = fonts.font(font)
         tint = _rgb(color)
@@ -287,6 +290,16 @@ def main():
     GOLDEN.parent.mkdir(parents=True, exist_ok=True)
     GOLDEN.write_text(json.dumps({"frames": golden}, ensure_ascii=True, indent=1) + "\n", "utf-8")
     print("Golden-Datei geschrieben:", GOLDEN)
+    from . import brett
+    brett.vorschau(ROOT, ASSETS, LAYOUT, GOLDEN.parent / "brett-golden.json")
+    # Fürs Handbuch: das Brettchen am Tag und in der Nacht (GUI-Größe 3), ohne den Himmel drumherum
+    tag, nacht = (Image.open(out / f"brett_{k}_gui3.png") for k in ("tag", "nacht"))
+    mitte = tag.width // 2
+    doku = Image.new("RGB", (2 * 500 + 24, 150), (46, 40, 52))
+    for i, b in enumerate((tag, nacht)):
+        doku.paste(b.crop((mitte - 250, 0, mitte + 250, 140)), (8 + i * 508, 5))
+    doku.save(ROOT / "docs" / "bilder" / "brettchen.png")
+    print("Brettchen: dist/vorschau/brett_*.png, docs/bilder/brettchen.png, Golden-Datei brett-golden.json")
     print("Vorschau geschrieben:", out)
 
 

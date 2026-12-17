@@ -24,7 +24,7 @@ public enum Wirkung {
     LEICHT("leicht", T.k("Frühlingshüpfer"), T.k("Du hüpfst höher."), BossBar.Color.PINK),
     /** Grabstellen und Treibgut funkeln, Zaras Schatzkarten zählen die Schritte. */
     SPUERNASE("spuernase", T.k("Spürnase"), T.k("Grabstellen und Treibgut funkeln, Schatzkarten zählen die Schritte."),
-            BossBar.Color.WHITE),
+            BossBar.Color.GREEN),
     /** Kiko zahlt beim Ankauf mehr. */
     ZIMT("zimt", T.k("Zimtduft"), T.k("Kiko zahlt beim Ankauf 10 % mehr."), BossBar.Color.RED),
     /** Im Dunkeln gut sehen (Nachtsicht aus Minecraft). */

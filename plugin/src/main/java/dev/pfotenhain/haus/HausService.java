@@ -32,6 +32,8 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -52,13 +54,15 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * Das eigene Haus: Die Haustür führt in die Innenräume, Wände, Boden und Decke gehören zum Haus
- * (umgestalten mit Schleichen + Rechtsklick und einem Block), und Bruno baut über Nacht aus.
+ * (umgestalten mit Schleichen + Rechtsklick und einem Block oder einer Tapete aus Brunos Tapetenregal),
+ * und Bruno baut über Nacht aus.
  * Bezahlt wird der Ausbau mit einem Kredit, den man bei Penny abzahlt.
  */
 public final class HausService implements Listener, Runnable {
@@ -77,6 +81,8 @@ public final class HausService implements Listener, Runnable {
     private final Set<UUID> imBau = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
     private Consumer<Stadt> nachUmbau = s -> { };
+    /** Tapete von Bruno → Block, der sie trägt (kommt vom Gegenstandskatalog) */
+    private Function<ItemStack, Optional<String>> tapeten = st -> Optional.empty();
 
     public HausService(Plugin plugin, StadtService staedte, SpielstandService staende, Geldbeutel beutel,
                        DialogEngine dialogs, Supplier<LocalDate> spieltag) {
@@ -88,6 +94,11 @@ public final class HausService implements Listener, Runnable {
         this.dialogs = dialogs;
         this.spieltag = spieltag;
         this.preise = Hausstufe.preise(plugin.getConfig().getLongList("haus.preise"));
+    }
+
+    /** Erkennt Tapeten und Böden aus Brunos Tapetenregal und nennt den Block, der das Muster trägt. */
+    public void tapeten(Function<ItemStack, Optional<String>> tapeten) {
+        this.tapeten = tapeten == null ? st -> Optional.empty() : tapeten;
     }
 
     /** Wird nach jedem Umbau der Innenräume aufgerufen (z. B. damit Möbel, die im Weg sind, ins Lager kommen). */
@@ -257,6 +268,23 @@ public final class HausService implements Listener, Runnable {
         if (huelle(e.getBlockPlaced())) e.setCancelled(true);
     }
 
+    /**
+     * Wände, Boden und Decke bleiben, wie sie sind: Eine Axt schabt sonst das Wachs vom Kupfer ab, auf
+     * dem die Tapeten liegen, und eine Wabe wachst es neu.
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onVeraendern(EntityChangeBlockEvent e) {
+        if (huelle(e.getBlock())) e.setCancelled(true);
+    }
+
+    /** Ein geschnitzter Kürbis auf einem Tapetenboden baut keinen Kupfergolem (der nähme den Boden mit). */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onGolem(CreatureSpawnEvent e) {
+        if (e.getSpawnReason() == CreatureSpawnEvent.SpawnReason.BUILD_COPPERGOLEM && innen(e.getLocation()).isPresent()) {
+            e.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPiston(BlockPistonExtendEvent e) {
         if (e.getBlocks().stream().anyMatch(this::huelle)) e.setCancelled(true);
@@ -293,8 +321,9 @@ public final class HausService implements Listener, Runnable {
             hinweis(p, T.t("Hier dürfen nur {0} und Freunde etwas verändern.", in.stadt().besitzerName()));
             return;
         }
-        if (!tapete(st.getType())) {
-            hinweis(p, T.t("Damit geht es nicht. Nimm einen ganzen, festen Block (Holz, Stein, Wolle, Ziegel …)."));
+        Optional<String> muster = tapeten.apply(st);
+        if (muster.isEmpty() && !tapete(st.getType())) {
+            hinweis(p, T.t("Damit geht es nicht. Nimm eine Tapete von Bruno oder einen ganzen, festen Block (Holz, Stein, Wolle, Ziegel …)."));
             return;
         }
         Location fuesse = p.getLocation();
@@ -308,7 +337,7 @@ public final class HausService implements Listener, Runnable {
             teil = in.plan().gestaltbarerTeil(r, in.x(), in.y(), in.z());
         }
         if (teil.isEmpty()) return;
-        String block = st.getType().getKey().toString();
+        String block = muster.orElseGet(() -> st.getType().getKey().toString());
         Stadt s = in.stadt();
         if (block.equals(s.ausstattung().block(r, teil.get(), s.wand()))) {
             hinweis(p, T.t("Das ist schon so."));
@@ -318,7 +347,13 @@ public final class HausService implements Listener, Runnable {
         int n = Innenausbau.gestalten(b.getWorld(), m[0], m[1], s.innenStufe(), r, teil.get(), block);
         staedte.speichern();
         if (p.getGameMode() != GameMode.CREATIVE) st.subtract(1);
-        p.playSound(b.getLocation(), b.getBlockData().getSoundGroup().getPlaceSound(), 1f, 0.9f);
+        if (muster.isPresent()) {
+            // Papier rascheln, Kleister andrücken
+            p.playSound(b.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1f, 0.8f);
+            p.playSound(b.getLocation(), Sound.BLOCK_WOOL_PLACE, 0.7f, 1.2f);
+        } else {
+            p.playSound(b.getLocation(), b.getBlockData().getSoundGroup().getPlaceSound(), 1f, 0.9f);
+        }
         String was = switch (teil.get()) {
             case WAND -> T.t("Neue Tapete");
             case BODEN -> T.t("Neuer Boden");

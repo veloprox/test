@@ -164,13 +164,19 @@ bruno.haus.stand.fertig:
     - "Dein {haus_name} ist fertig, Stufe {haus_stufe} von {haus_stufen}. Ganz fertig! Jetzt fehlt nur noch eine Bank davor. {herz}"
   danach: bruno.fragen.noch
 
+# Seit 1.1 mit Brunos Tapetenregal: Tapeten und Böden (laden.yml, bruno; items.yml, tapeten)
 bruno.einrichten:
   sprecher: bruno
   seiten:
     - "Drinnen darfst du alles hinstellen, was du magst. Nur Wände, Boden und Decke gehören zum Haus. Die halten das Dach."
-    - "Neue Tapete? Halt Schleichen gedrückt und klick die Wand mit einem Block an: Holz, Wolle, Ziegel … Dann wird das ganze Zimmer neu."
+    - "Neue Tapete? Halt Schleichen gedrückt und klick die Wand mit einer Rolle aus meinem Tapetenregal an. Ein ganzer Block geht auch: Holz, Wolle, Ziegel … Dann wird das ganze Zimmer neu."
     - "Mit dem Boden und der Decke geht das genauso. Und die Fässer neben der Tür sind dein Lager. Da bleibt alles drin, auch beim Anbauen."
-  danach: bruno.fragen.noch
+    - text: "Magst du mal an mein Tapetenregal schauen? Jeden Tag schneide ich ein paar neue Rollen zu."
+      auswahl:
+        - text: "Zeig mal her!"
+          aktion: laden:kaufen bruno
+        - text: "Ein andermal."
+          weiter: bruno.fragen.noch
 
 bruno.plausch.1:
   sprecher: bruno

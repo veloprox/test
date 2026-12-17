@@ -491,6 +491,8 @@ def build(assets: Path, plugin_resources: Path) -> dict:
                     "cursor_gap": CHOICE_CURSOR_GAP, "cap": CAP_W},
         "colors": COLORS,
     }
+    from . import brett  # erst hier: brett.py benutzt Teile dieses Moduls
+    layout["brett"] = brett.build(assets, grid, space_hud, space_text, advances)
     plugin_resources.mkdir(parents=True, exist_ok=True)
     _dump(plugin_resources / "hud-layout.json", layout)
     return layout

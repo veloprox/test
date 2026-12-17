@@ -92,6 +92,32 @@ Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote
 Stand von Haus, Konto und Kredit mit `/pfote haus`, den Möbelkatalog mit `/pfote katalog` und dein
 Tagebuch, das alles Schöne von selbst mitschreibt, mit `/pfote tagebuch`.
 
+## Brettchen, Menüs und Packbild (Version 1.1)
+
+![Das Brettchen am Tag und in der Nacht](bilder/brettchen.png)
+
+*Das Brettchen oben in der Mitte, am Tag und in der Nacht (Vorschau aus `python -m tools.pack.vorschau`,
+GUI-Größe 3).*
+
+- **Das Brettchen:** Oben in der Mitte hängt an zwei Schnüren ein kleines Holzschild mit Uhrzeit, Tag
+  und deinen Eicheln. Tagsüber steht eine Sonne neben der Uhr, nachts ein Mond, und die zwei Sternchen
+  darunter funkeln abwechselnd. Bekommst oder zahlst du Eicheln, zählt die Zahl zum neuen Stand hin.
+  Mit `/pfote hud aus` blendest du es aus, mit `/pfote hud an` wieder ein. Das Brettchen ist der Titel
+  einer Bossbar, deren Leiste das Ressourcenpaket durchsichtig macht. Andere Leisten (Elios Getränke,
+  die Wolkeninsel) erscheinen darunter. Auf Bedrock und ohne Ressourcenpaket stehen dieselben Angaben
+  als schlichter Text in der Bossbar. Für alle ausschalten lässt es sich mit `anzeige.brettchen: false`.
+- **Menüs, Truhen und Fässer:** Truhen-, Fass- und Inventarmenü haben einen Holzrahmen mit
+  Messingecken und eine Papierfläche, die Felder sind leicht vertieft. Fässer und Truhen in der Welt
+  sind aus warmem Holz mit Messing. Wer lieber die Menüs von Minecraft behält, baut das Paket mit
+  `python -m tools.pack.build --vanilla-menues` (Fass und Truhe sehen trotzdem neu aus). Bedrock
+  zeichnet seine Menüs selbst und bekommt nur das neue Fass.
+- **Packbild:** In der Paketliste zeigt Pfotenhain jetzt ein kleines Haus mit Baum auf dem Hügel am
+  Abend, in Pixel-Art (`tools/pack/packbild.py`).
+
+![Truhenmenü und Inventar im Pfotenhain-Stil](bilder/menues.png)
+
+*Links eine Truhe, wie Minecraft sie aus `generic_54.png` zusammensetzt, rechts das eigene Inventar.*
+
 ## Die eigene Stadt
 
 Alle Städte liegen nebeneinander in der Welt `pfotenhain_staedte`, jede in einem eigenen Feld von
@@ -648,6 +674,17 @@ oben (Stufe 8) die Luke in den Keller.*
   ganze Wand, der ganze Boden oder die ganze Decke dieses Zimmers den neuen Block, und das kostet nur
   einen einzigen Block. Nicht geht alles, was herunterfällt, sich öffnen lässt oder etwas aufbewahrt
   (Sand, Truhen, Öfen …). Bruno erklärt das auch im Gespräch („Tipps zum Einrichten“).
+- **Tapeten und Böden (Version 1.1):** In Brunos Tapetenregal (im Gespräch mit Bruno: „Tipps zum
+  Einrichten“) gibt es acht Tapeten und drei Böden mit eigenen Mustern: Blümchen, Salbeistreifen,
+  Tupfen, Wolken, Rauten, Sternennacht, Ranken und Pilze an die Wand, Fischgrätparkett,
+  Terrakotta und Schachbrett auf den Boden. Jeden Tag schneidet er ein paar andere Rollen zu, Blümchen,
+  Salbeistreifen und Fischgrät hat er immer. Tapeziert wird wie mit einem Block: Rolle in die Hand,
+  schleichen und auf Wand, Boden oder Decke rechtsklicken. Jedes Muster ist ein umgemalter Block aus
+  gewachstem Kupfer (`waxed_copper_block` und zehn weitere, siehe `tapeten` in `items.yml`). Wer solche
+  Blöcke früher selbst verbaut hat, sieht dort jetzt ein Muster. Damit das Muster bleibt, lässt sich
+  Tapete drinnen nicht mit der Axt abschaben, und im Haus entstehen keine Kupfergolems.
+
+![Die Tapeten und Böden aus Brunos Tapetenregal](bilder/tapeten.png)
 - **Lagerfässer:** Links und rechts neben der Tür stehen zwei Fässer. Was beim Ausbau einer neuen
   Wand, Leiter oder Luke im Weg steht, packt Bruno dort hinein (samt Truheninhalt). Das gilt auch für
   Möbel, die danach nicht mehr stehen können, etwa ein Bild an einer Wand, die es nicht mehr gibt.
@@ -756,7 +793,7 @@ als Beilage.
 | Kirschblütenfest | 1. bis 10. April | Rosa Blüten wehen durch die Luft, Juniper schickt einen Kirschbaum |
 | Glühwürmchen-Nacht | 24. Juni, 21 bis 3 Uhr | Alle lassen Glühwürmchen an der alten Linde frei, die Lindengasse leuchtet (siehe [Wettbewerbe](#wettbewerbe-version-10)) |
 | Kürbiswiegen | 25. Oktober, 9 bis 20 Uhr | Wilma wiegt die Riesenkürbisse (siehe [Wettbewerbe](#wettbewerbe-version-10)) |
-| Laternenfest | 11. November ab 16 Uhr | Figuren und Nachbarn tragen Laternen, die Nachbarn treffen sich auf dem Platz, Mira schickt eine Laterne |
+| Laternenfest | 11. November ab 16 Uhr | Figuren und Nachbarn tragen leuchtende Laternen, die Nachbarn treffen sich auf dem Platz, Mira schickt einen Laternenstab |
 | Winter-Geschenketag | 24. Dezember | Päckchen von allen Nachbarn ab „Bekannte“ und Kekse von Mira |
 | Neujahrsfeuerwerk | 31. Dezember ab 18 Uhr | Raketen am Himmel, Countdown um Mitternacht, acht Raketen von Mira zum Selberzünden |
 
@@ -764,6 +801,16 @@ Zum Beginn eines Festes gibt es einen Titel mit kurzer Ankündigung. Die Briefe 
 nur einmal pro Fest und Jahr. Figuren und Nachbarn begrüßen dich am Festtag mit eigenen Sätzen.
 Feste richten sich nach der eigenen Zeitzone (`/pfote zeitzone`), die Laternen der Figuren nach
 der Serverzeit, weil alle sie gleichzeitig sehen.
+
+**Laternen (Version 1.1):** Am Laternenfest tragen Figuren und Nachbarn runde Papierlaternen auf
+einem Stab, in 3D und in fünf Farben (jede Figur immer dieselbe). Auf den Seiten sind Sonne, Mond und
+Sterne ausgeschnitten, das Papier leuchtet auch nachts, und ringsum wird es hell. Gründer:innen
+bekommen von Mira einen Laternenstab, an manchen Tagen gibt es ihn auch bei Kiko. In der Hand (oder in
+der zweiten Hand) leuchtet er das ganze Jahr. Das Licht ist ein Lichtblock nur zum Schein: Das Plugin
+schickt ihn an alle in der Nähe (bis 48 Blöcke), in der Welt bleibt dort Luft. Bedrock zeigt die
+Laternen flach, das Licht ringsum gibt es dort auch.
+
+![Die Laternen in fünf Farben von beiden Seiten, darunter das Bild im Inventar](bilder/laternen.png)
 
 ### Geburtstage
 
@@ -1423,6 +1470,7 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
 | `ressourcenpaket.webserver.oeffentliche-adresse` | leer | Wie Spieler den Webserver erreichen, z. B. `http://mein-server.de:8163`; daraus entstehen die Links |
 | `gemuetlich.kein-hunger` | `true` | Kein Hunger in den Pfotenhain-Welten |
 | `gemuetlich.kein-schaden` | `true` | Kein Schaden (außer durch die Leere) |
+| `anzeige.brettchen` | `true` | Das Brettchen mit Uhrzeit, Tag und Eicheln oben in der Mitte (`false`: für alle aus; jede:r kann es mit `/pfote hud aus` für sich ausblenden) |
 
 **Eigenes Haus:** Wer andere Häuser möchte, baut sie im Spiel, speichert sie mit einem
 Strukturblock und legt die Dateien nach `plugins/Pfotenhain/vorlagen/`: `haus.nbt` für das
@@ -1523,7 +1571,8 @@ aus `items.yml` bzw. `kreaturen.yml`. Ein Test stellt sicher, dass nichts teurer
 es im Laden kostet.
 
 Geöffnet wird ein Laden aus einem Dialog mit der Aktion `laden:kaufen <id>`, verkauft wird mit
-`laden:verkaufen` (siehe [DIALOGE.md](DIALOGE.md)). Momos Möbelecke (`moebelecke`) stellt das Plugin
+`laden:verkaufen` (siehe [DIALOGE.md](DIALOGE.md)). Brunos Tapetenregal (`bruno`, seit 1.1) öffnet
+Bruno in „Tipps zum Einrichten“. Momos Möbelecke (`moebelecke`) stellt das Plugin
 selbst aus dem Möbelkatalog zusammen: acht Möbel am Tag zum Preis aus `moebel.yml`. Wer sie anders
 haben möchte, legt in `laden.yml` einen eigenen Laden `moebelecke` an; der hat dann Vorrang.
 
@@ -1693,3 +1742,15 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - **Karten:** Schatzkarten und Porträts sind Minecraft-Karten mit eigenem Bild. Ob Geyser sie auf
   Bedrock genauso zeigt, ist noch nicht ausprobiert, ebenso Accessoires und Getränke mit echten
   Bedrock-Spielern.
+- **Brettchen:** Bedrock bekommt das Holzschild nicht (die Schrift aus dem Java-Paket fehlt dort).
+  Stattdessen stehen Uhrzeit, Tag und Eicheln als Text in der Bossbar, und die Leiste füllt sich über
+  den Tag.
+- **Menüs und Truhen:** Bedrock zeichnet seine Menüs selbst; die Bilder aus dem Java-Paket gelten dort
+  nicht. Das neue Fass gibt es auch im Bedrock-Paket, die neue Truhe noch nicht.
+- **Tapeten:** Für Bedrock gibt es eine eigene Zuordnung `pfotenhain_tapeten.json` (Geyser: eigene
+  Blöcke, Format 1), die jeden der elf Kupferblöcke mit seinem Muster als ganzen Block zeigt. Das
+  Plugin kopiert sie wie die anderen nach `custom_mappings/`. Mit echten Bedrock-Spielern ausprobiert
+  ist das noch nicht, und die Geyser-Seite zu eigenen Blöcken war beim Schreiben nicht erreichbar:
+  Aufgebaut ist die Zuordnung wie die der Möbel.
+- **Laternen:** Bedrock zeigt die Laternen in der Hand flach, mit eigenem Bild. Das Licht ringsum ist
+  ein Lichtblock, den Geyser übersetzt. Mit echten Bedrock-Spielern ausprobiert ist das noch nicht.

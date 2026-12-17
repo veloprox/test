@@ -21,6 +21,8 @@ laeden:
     taeglich: 6
     auswahl:
       - {material: LANTERN, preis: 350}
+      # seit 1.1: leuchtet in der Hand (fest/Laternenschein)
+      - {item: laternenstab, preis: 800}
       - {material: CAMPFIRE, preis: 600}
       - {material: BARREL, preis: 400}
       - {material: CHEST, preis: 300}
@@ -135,6 +137,25 @@ laeden:
       - {item: katzenohren, preis: 1200}
       - {item: fuchsohren, preis: 1200}
       - {item: hasenohren, preis: 1200}
+
+  # Brunos Tapetenregal (seit 1.1): Die Tapeten und Böden (items.yml, tapeten) gibt es nur hier.
+  # Geöffnet wird es in Brunos Tipps zum Einrichten.
+  bruno:
+    titel: "Brunos Tapetenregal"
+    immer:
+      - {item: tapete_wiesenblumen, preis: 1400}
+      - {item: tapete_salbeistreifen, preis: 1400}
+      - {item: boden_fischgraet, preis: 1800}
+    taeglich: 4
+    auswahl:
+      - {item: tapete_tupfen, preis: 1400}
+      - {item: tapete_wolken, preis: 1400}
+      - {item: tapete_rauten, preis: 1400}
+      - {item: tapete_sternennacht, preis: 1600}
+      - {item: tapete_ranken, preis: 1400}
+      - {item: tapete_pilze, preis: 1400}
+      - {item: boden_terrakotta, preis: 1800}
+      - {item: boden_schachbrett, preis: 1800}
 
 # Was Kiko außer Pfotenhain-Gegenständen ankauft (Preis pro Stück)
 ankauf:

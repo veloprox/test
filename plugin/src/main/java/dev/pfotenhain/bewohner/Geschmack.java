@@ -83,6 +83,7 @@ public final class Geschmack {
             case KURIOS -> Art.KURIOS; // Zaras „fast echte“ Fundstücke
             case ACCESSOIRE -> Art.ACCESSOIRE; // Hüte, Brillen und Ohrenreifen aus Sashas Atelier
             case KRAM -> def.id().startsWith("fossil") ? Art.FOSSIL : Art.MUELL;
+            case TAPETE -> Art.MOEBEL; // Tapeten und Böden von Bruno gehören zur Einrichtung
             case GUI -> Art.SONSTIGES;
         };
     }

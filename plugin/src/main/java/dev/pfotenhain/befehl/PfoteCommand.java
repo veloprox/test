@@ -114,6 +114,10 @@ public final class PfoteCommand {
                 .then(w("an", "on").executes(ctx -> toggleAmbience(plugin, ctx, true)))
                 .then(w("aus", "off").executes(ctx -> toggleAmbience(plugin, ctx, false))));
 
+        root.then(w("hud", "hud")
+                .then(w("an", "on").executes(ctx -> toggleBrettchen(plugin, ctx, true)))
+                .then(w("aus", "off").executes(ctx -> toggleBrettchen(plugin, ctx, false))));
+
         root.then(w("zeitzone", "timezone")
                 .then(w("zuruecksetzen", "reset").executes(ctx -> player(ctx).map(p -> {
                     plugin.prefs().zone(p, null);
@@ -929,6 +933,7 @@ public final class PfoteCommand {
                 T.t("/pfote katalog – dein Möbelkatalog: bei Momo nachbestellen"),
                 T.t("/pfote zeit – Uhrzeit, Jahreszeit, Wetter"),
                 T.t("/pfote musik [an|aus] – Musik"), T.t("/pfote ambiente an|aus – Naturgeräusche"),
+                T.t("/pfote hud an|aus – Brettchen mit Uhrzeit und Eicheln"),
                 T.t("/pfote zeitzone <Zone> – eigene Zeitzone"), T.t("/pfote pack – Ressourcenpaket neu laden"))) {
             src.getSender().sendMessage(Component.text("  " + line, SOFT));
         }
@@ -940,6 +945,15 @@ public final class PfoteCommand {
             plugin.prefs().music(p, on);
             if (!on) plugin.music().restart(p);
             p.sendMessage(Component.text(on ? T.t("♪ Musik an") : T.t("♪ Musik aus"), ACCENT));
+            return 1;
+        }).orElse(0);
+    }
+
+    private static int toggleBrettchen(PfotenhainPlugin plugin, CommandContext<CommandSourceStack> ctx, boolean on) {
+        return player(ctx).map(p -> {
+            plugin.prefs().flag(p, PfotenhainPlugin.HUD_AUS, !on);
+            if (plugin.brettchen() != null) plugin.brettchen().aktualisieren(p);
+            p.sendMessage(Component.text(on ? T.t("✿ Brettchen mit Uhrzeit und Eicheln an") : T.t("✿ Brettchen mit Uhrzeit und Eicheln aus"), ACCENT));
             return 1;
         }).orElse(0);
     }
