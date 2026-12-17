@@ -56,6 +56,9 @@ sets:
   garten:
     name: "Garden"
     text: "Flower beds, benches and roses for outdoors, from Juniper."
+  naturtag:
+    name: "Nature Day"
+    text: "Dr. Tamsin's trophies for the best on Nature Day."
 
 moebel:
   kirsch_stuhl:
@@ -304,6 +307,15 @@ moebel:
   gartenzwerg:
     name: "Garden gnome"
     text: "Guards the flower bed and never tells what happens at night."
+  pokal_gold:
+    name: "Gold trophy"
+    text: "First place on Nature Day. Polished by Dr. Tamsin."
+  pokal_silber:
+    name: "Silver trophy"
+    text: "Second place on Nature Day. Almost as shiny as gold."
+  pokal_bronze:
+    name: "Bronze trophy"
+    text: "Third place on Nature Day. A podium is a podium!"
 
 buecher:
   - "The Seagull Who Didn't Want to Fly"

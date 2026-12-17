@@ -20,6 +20,8 @@ import dev.pfotenhain.museum.MuseumService;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.wettbewerb.Naturtag;
+import dev.pfotenhain.wettbewerb.NaturtagService;
 import dev.pfotenhain.wirtschaft.Eicheln;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import dev.pfotenhain.zeit.Moment;
@@ -703,8 +705,18 @@ public final class PfoteCommand {
         root.then(w("wettbewerb", "contest")
                 .executes(ctx -> player(ctx).map(p -> {
                     plugin.wettbewerbe().stand(p).forEach(p::sendMessage);
+                    plugin.naturtage().stand(p).forEach(p::sendMessage);
                     return 1;
                 }).orElse(0))
+                .then(w("naturtag", "natureday").requires(PfoteCommand::admin)
+                        .executes(ctx -> naturtagProbe(plugin, ctx.getSource().getSender(), null))
+                        .then(Commands.argument("art", StringArgumentType.word())
+                                .suggests((c, b) -> {
+                                    for (Naturtag.Art a : Naturtag.Art.values()) b.suggest(a.wort());
+                                    return b.buildFuture();
+                                })
+                                .executes(ctx -> naturtagProbe(plugin, ctx.getSource().getSender(),
+                                        StringArgumentType.getString(ctx, "art")))))
                 .then(w("wachsen", "grow").requires(PfoteCommand::admin)
                         .then(Commands.argument("tage", IntegerArgumentType.integer(1, 60)).executes(ctx -> player(ctx).map(p -> {
                             int tage = IntegerArgumentType.getInteger(ctx, "tage");
@@ -721,7 +733,8 @@ public final class PfoteCommand {
                     return 1;
                 }).orElse(0)))
                 .then(w("auswerten", "evaluate").requires(PfoteCommand::admin).executes(ctx -> {
-                    List<String> erledigt = plugin.wettbewerbe().auswertenSofort();
+                    List<String> erledigt = new ArrayList<>(plugin.wettbewerbe().auswertenSofort());
+                    plugin.naturtage().probeAuswerten().ifPresent(erledigt::add);
                     ctx.getSource().getSender().sendMessage(Component.text(erledigt.isEmpty()
                             ? T.t("Nichts auszuwerten: Die Wettbewerbe sind schon ausgewertet oder noch nicht dran, und es läuft keine Probe.")
                             : T.t("Ausgewertet: {0}. Die Briefe kommen mit der nächsten Post.", String.join(", ", erledigt)), ACCENT));
@@ -985,6 +998,20 @@ public final class PfoteCommand {
                     s.sendMessage(Component.text(T.t("Muster #{0} {1}", id, (ok ? gut : schlecht)), ok ? ACCENT : NamedTextColor.RED));
                     return ok ? 1 : 0;
                 }));
+    }
+
+    /** Für Admins: ein Naturtag zur Probe (20 Minuten, Briefe wie echt), Angeln oder Krabbeln. */
+    private static int naturtagProbe(PfotenhainPlugin plugin, CommandSender s, String art) {
+        Naturtag.Art a = art == null ? Naturtag.Art.ANGELN : Naturtag.Art.von(art);
+        if (a == null) {
+            s.sendMessage(Component.text(T.t("Unbekannt: {0}. Möglich: angeln, krabbeln.", art), NamedTextColor.RED));
+            return 0;
+        }
+        boolean ok = plugin.naturtage().probe(a);
+        s.sendMessage(ok ? Component.text(T.t("✿ Probe-{0} für {1} Minuten: Fangen zählt, die Siegertafel am Lindenplatz zeigt den Stand. /pfote wettbewerb auswerten beendet ihn gleich, sonst endet er von selbst; die Briefe kommen wie echt.",
+                a.anzeige(), NaturtagService.PROBE.toMinutes()), ACCENT)
+                : Component.text(T.t("Es läuft schon ein Naturtag."), NamedTextColor.RED));
+        return ok ? 1 : 0;
     }
 
     /**

@@ -113,6 +113,7 @@ public final class LindengasseLayout {
             new Bauplatz("laden", -24, -FRONT, 0, 13, 12),
             new Bauplatz("museum", 0, -PLATZ_R - 2, 0, 29, 16),
             new Bauplatz("brett", 14, -FRONT, 0, 7, 3),
+            new Bauplatz("tafel", -14, -FRONT, 0, 7, 5),
             new Bauplatz("cafe", 26, -FRONT, 0, 17, 16),
             new Bauplatz("laube", 46, -FRONT, 0, 11, 11),
             new Bauplatz("haus_sw", -55, FRONT, 2, 9, 11),

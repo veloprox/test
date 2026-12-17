@@ -3403,6 +3403,43 @@ def _(m):
     m.q(7.5, 15.25, 7.25, 8.75, 16, 8.5, "lack_rot")
 
 
+# ---- Naturtag: Dr. Tamsins Pokale für die ersten drei (seit 1.1) ------------------------------------
+def pokal(m: Moebel, metall: str, h: float, deckel: bool):
+    """Ein Pokal mit zwei Henkeln auf einem Holzsockel mit Messingschildchen; h ist die Oberkante des
+    Kelchs in Pixeln, mit Deckel kommt noch eine Kugel obendrauf."""
+    m.q(4.5, 0, 4.5, 11.5, 1.5, 11.5, "ahorn_dunkel")                    # Sockel in zwei Stufen
+    m.q(5.25, 1.5, 5.25, 10.75, 3, 10.75, "ahorn_dunkel")
+    m.q(6.25, 1.75, 10.75, 9.75, 2.75, 10.9, "messing")                  # Schildchen vorn
+    kreis(m, 8, 8, 2, 3, 3.75, metall)                                   # Fuß
+    m.q(7.4, 3.75, 7.4, 8.6, h - 6.5, 8.6, metall)                       # Stiel
+    kreis(m, 8, 8, 1.5, h - 6.5, h - 5.75, metall)                       # Knoten
+    kreis(m, 8, 8, 2, h - 5.75, h - 4.5, metall)                         # Kelch, unten schmal
+    kreis(m, 8, 8, 3, h - 4.5, h - 0.75, metall)
+    kreis(m, 8, 8, 3.25, h - 0.75, h, metall)                            # Rand
+    for x1, x2, xi1, xi2 in ((3.75, 4.5, 4.5, 5), (11.5, 12.25, 11, 11.5)):  # Henkel
+        m.q(x1, h - 4, 7.5, x2, h - 1.5, 8.5, metall)
+        m.q(xi1, h - 2, 7.5, xi2, h - 1.25, 8.5, metall)
+        m.q(xi1, h - 4, 7.5, xi2, h - 3.25, 8.5, metall)
+    if deckel:
+        kreis(m, 8, 8, 2.5, h, h + 0.75, metall)
+        kugel(m, 8, h + 1.75, 8, 1, metall, schritt=0.5)
+
+
+@moebel("pokal_gold", "klein")
+def _(m):
+    pokal(m, "gold", 13.5, True)
+
+
+@moebel("pokal_silber", "klein")
+def _(m):
+    pokal(m, "silber", 12.5, False)
+
+
+@moebel("pokal_bronze", "klein")
+def _(m):
+    pokal(m, "bronze", 11, False)
+
+
 # ---- Zerlegen, Verdecken, Texturkoordinaten ----------------------------------------------------
 ACHSE = {"east": (0, 1), "west": (0, -1), "up": (1, 1), "down": (1, -1), "south": (2, 1), "north": (2, -1)}
 EPS = 1e-6

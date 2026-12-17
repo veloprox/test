@@ -13,14 +13,13 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
 
 /** Was nach einem Fang passiert: Sammlung, Rekord und der kleine Jubel in der Dialogbox. */
 public final class Fang {
 
     private final SpielstandService staende;
     private final DialogEngine dialogs;
-    private BiConsumer<Player, Kreatur> danach = (p, k) -> { };
+    private final List<Zuhoerer> danach = new ArrayList<>();
     private Notiz tagebuch = Notiz.KEINE;
 
     public Fang(SpielstandService staende, DialogEngine dialogs) {
@@ -40,7 +39,14 @@ public final class Fang {
         } else if (rekord) {
             tagebuch.erlebt(p, Erlebnis.REKORD, T.t("Neuer Rekord: {0} mit {1} cm.", k.name(), cm));
         }
-        danach.accept(p, k);
+        for (Zuhoerer z : danach) z.gefangen(p, k, cm);
+    }
+
+    /** Wer von jedem Fang erfahren will (Aufgabe auf der Wolkeninsel, Naturtage). */
+    @FunctionalInterface
+    public interface Zuhoerer {
+        /** cm = 0 bei Insekten. */
+        void gefangen(Player p, Kreatur k, int cm);
     }
 
     /** Der bisherige Rekord dieses Spielers für diese Art in cm (0: noch keiner). */
@@ -48,9 +54,9 @@ public final class Fang {
         return staende.get(p).rekord(k.id());
     }
 
-    /** Wird nach jedem Fisch und Insekt gerufen (z. B. für die Aufgabe auf der Wolkeninsel). */
-    public void danach(BiConsumer<Player, Kreatur> danach) {
-        this.danach = danach == null ? (p, k) -> { } : danach;
+    /** Wird nach jedem Fisch und Insekt gerufen (z. B. für die Aufgabe auf der Wolkeninsel und die Naturtage). */
+    public void danach(Zuhoerer zuhoerer) {
+        if (zuhoerer != null) danach.add(zuhoerer);
     }
 
     /** Neue Arten und Rekorde kommen ins Tagebuch. */

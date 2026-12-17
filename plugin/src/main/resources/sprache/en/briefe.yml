@@ -169,6 +169,32 @@ figuren:
         seiten:
           - "Hi {spieler}.\n\nAll weighed. Your pumpkin: {kuerbis_gewicht}. Place {kuerbis_platz} of {kuerbis_teilnehmer}. You took part, and that counts."
           - "Two slices of pumpkin pie are enclosed. Next year: water every day. Sundays too. Pumpkins don't know about weekends.\n\nWilma"
+  tamsin:
+    wettbewerb.naturtag.einladung:
+      - titel: "Invitation to Nature Day"
+        seiten:
+          - "Good day, {spieler}!\n\nFrom now on there is a Nature Day in Linden Lane every week: Fishing Day and Bug Day in turn. The next one is a {naturtag_art}, on {naturtag_tag}."
+          - "Everything you catch on that day counts. No signing up! The best stand on the Winners' Board on Linden Square, and the top three receive a trophy.\n\nRespectfully yours,\nDr. Tamsin"
+    wettbewerb.naturtag.1:
+      - titel: "First place!"
+        seiten:
+          - "Good day, {spieler}!\n\nThe {naturtag_art} has been evaluated, and you have won! {naturtag_punkte} points, place 1 of {naturtag_teilnehmer}. Your best catch: {naturtag_bester}."
+          - "Enclosed is a gold trophy. I polished it myself. Twice. Put it where everyone can see it!\n\nRespectfully yours,\nDr. Tamsin"
+    wettbewerb.naturtag.2:
+      - titel: "Second place!"
+        seiten:
+          - "Good day, {spieler}!\n\nThe {naturtag_art} has been evaluated: {naturtag_punkte} points, place 2 of {naturtag_teilnehmer}. Your best catch: {naturtag_bester}. Very close, I saw it."
+          - "Enclosed is a silver trophy. Silver is an excellent material, by the way. It shines almost as nicely as a freshly polished plaque.\n\nRespectfully yours,\nDr. Tamsin"
+    wettbewerb.naturtag.3:
+      - titel: "Third place!"
+        seiten:
+          - "Good day, {spieler}!\n\nThe {naturtag_art} has been evaluated: {naturtag_punkte} points, place 3 of {naturtag_teilnehmer}. Your best catch: {naturtag_bester}. On the podium!"
+          - "Enclosed is a bronze trophy. The Bronze Age was a significant era, you know. The museum would love a piece of it. But this one is yours.\n\nRespectfully yours,\nDr. Tamsin"
+    wettbewerb.naturtag.dabei:
+      - titel: "Thank you for taking part"
+        seiten:
+          - "Good day, {spieler}!\n\nThe {naturtag_art} has been evaluated: {naturtag_punkte} points, place {naturtag_platz} of {naturtag_teilnehmer}. Your best catch: {naturtag_bester}. I have noted it down. On a little plaque."
+          - "Enclosed is a linden blossom tea from the café, to keep your strength up. Next week is Nature Day again!\n\nRespectfully yours,\nDr. Tamsin"
   greta:
     ausflug:
       - titel: "Greetings from way up high!"

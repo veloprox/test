@@ -31,6 +31,12 @@
 #   figuren.elio.wettbewerb.nacht            nach der Nacht an alle, die mitgemacht haben, und
 #   figuren.elio.wettbewerb.nacht.hell       … wenn es zusammen 50 oder mehr Glühwürmchen waren
 #                                            ({nacht_anzahl}: eigene, {nacht_gesamt}: alle zusammen)
+#   figuren.tamsin.wettbewerb.naturtag.einladung  einmal an alle mit eigener Stadt: was die Naturtage
+#                                            sind ({naturtag_art}, {naturtag_tag}: der nächste)
+#   figuren.tamsin.wettbewerb.naturtag.1/2/3 nach dem Naturtag für die ersten drei Plätze (mit Pokal),
+#   figuren.tamsin.wettbewerb.naturtag.dabei … und für alle anderen mit Punkten ({naturtag_art},
+#                                            {naturtag_punkte}, {naturtag_platz}, {naturtag_teilnehmer},
+#                                            {naturtag_bester}: der Fang mit den meisten Punkten)
 #   bewohner.<c>.dank            manchmal nach einem tollen oder guten Geschenk
 #   bewohner.<c>.antwort         Antwort auf einen Brief des Spielers
 #   bewohner.<c>.geburtstag      am Geburtstag des Spielers (ab „Bekannte“)
@@ -44,7 +50,9 @@
 #              {runden} {runden_sonntag} (wann Otto kommt, aus config.yml: post)
 #              {moebel} (nur in figuren.momo.bestellung), {neue_stadt} (nur in bewohner.<c>.postkarte)
 #              Wettbewerbe: {wiegetag} {kuerbis_gewicht} {kuerbis_platz} {kuerbis_teilnehmer}
-#              {nacht_tag} {nacht_anzahl} {nacht_gesamt} (nur in den Briefen dazu, siehe oben)
+#              {nacht_tag} {nacht_anzahl} {nacht_gesamt}
+#              Naturtage: {naturtag_art} {naturtag_tag} {naturtag_punkte} {naturtag_platz}
+#              {naturtag_teilnehmer} {naturtag_bester} (nur in den Briefen dazu, siehe oben)
 # Die Icons der Dialogschrift ({eichel}, {herz} …) gehen in Büchern nicht.
 
 figuren:
@@ -225,6 +233,39 @@ figuren:
         seiten:
           - "Hallo {spieler}.\n\nAbgerechnet. Dein Kürbis: {kuerbis_gewicht}. Platz {kuerbis_platz} von {kuerbis_teilnehmer}. Mitgemacht ist mitgemacht. Das zählt."
           - "Zwei Stück Kürbiskuchen liegen bei. Nächstes Jahr: jeden Tag gießen. Auch sonntags. Kürbisse kennen kein Wochenende.\n\nWilma"
+  # Dr. Tamsin lädt einmal zu den Naturtagen ein und schreibt nach jedem Naturtag allen, die mitgemacht
+  # haben ({naturtag_art}, {naturtag_tag}, {naturtag_punkte}, {naturtag_platz}, {naturtag_teilnehmer},
+  # {naturtag_bester}). Sie siezt alle.
+  tamsin:
+    wettbewerb.naturtag.einladung:
+      - titel: "Einladung zum Naturtag"
+        seiten:
+          - "Guten Tag, {spieler}!\n\nAb sofort ist jede Woche Naturtag in der Lindengasse: einmal Angeltag, einmal Krabbeltag. Der nächste ist ein {naturtag_art}, am {naturtag_tag}."
+          - "Alles, was Sie an dem Tag fangen, zählt. Ganz ohne Anmeldung! Die Besten stehen an der Siegertafel am Lindenplatz, die ersten drei bekommen einen Pokal.\n\nHochachtungsvoll,\nDr. Tamsin"
+    wettbewerb.naturtag.1:
+      - titel: "Erster Platz!"
+        geschenk: "pokal_gold"
+        seiten:
+          - "Guten Tag, {spieler}!\n\nDer {naturtag_art} ist ausgewertet, und Sie haben gewonnen! {naturtag_punkte} Punkte, Platz 1 von {naturtag_teilnehmer}. Ihr bester Fang: {naturtag_bester}."
+          - "Anbei ein Pokal in Gold. Ich habe ihn eigenhändig poliert. Zweimal. Stellen Sie ihn auf, wo alle ihn sehen!\n\nHochachtungsvoll,\nDr. Tamsin"
+    wettbewerb.naturtag.2:
+      - titel: "Zweiter Platz!"
+        geschenk: "pokal_silber"
+        seiten:
+          - "Guten Tag, {spieler}!\n\nDer {naturtag_art} ist ausgewertet: {naturtag_punkte} Punkte, Platz 2 von {naturtag_teilnehmer}. Ihr bester Fang: {naturtag_bester}. Sehr knapp, ich habe es gesehen."
+          - "Anbei ein Pokal in Silber. Silber ist übrigens ein ganz hervorragendes Material. Es glänzt fast so schön wie ein frisch geputztes Schildchen.\n\nHochachtungsvoll,\nDr. Tamsin"
+    wettbewerb.naturtag.3:
+      - titel: "Dritter Platz!"
+        geschenk: "pokal_bronze"
+        seiten:
+          - "Guten Tag, {spieler}!\n\nDer {naturtag_art} ist ausgewertet: {naturtag_punkte} Punkte, Platz 3 von {naturtag_teilnehmer}. Ihr bester Fang: {naturtag_bester}. Auf dem Treppchen!"
+          - "Anbei ein Pokal in Bronze. Die Bronzezeit war eine bedeutende Epoche, wissen Sie. Das Museum hätte gern ein Stück davon. Aber dieser hier gehört Ihnen.\n\nHochachtungsvoll,\nDr. Tamsin"
+    wettbewerb.naturtag.dabei:
+      - titel: "Danke fürs Mitmachen"
+        geschenk: "lindenbluetentee"
+        seiten:
+          - "Guten Tag, {spieler}!\n\nDer {naturtag_art} ist ausgewertet: {naturtag_punkte} Punkte, Platz {naturtag_platz} von {naturtag_teilnehmer}. Ihr bester Fang: {naturtag_bester}. Ich habe ihn notiert. Mit Schildchen."
+          - "Anbei ein Lindenblütentee aus dem Café, zur Stärkung. Nächste Woche ist wieder Naturtag!\n\nHochachtungsvoll,\nDr. Tamsin"
   # Greta schreibt nach der ersten geschafften Aufgabe auf der Wolkeninsel ({insel}: ihr Name)
   greta:
     ausflug:

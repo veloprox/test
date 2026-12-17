@@ -4688,6 +4688,123 @@
       "sitze": [],
       "ablage": [],
       "licht": 0
+    },
+    "pokal_gold": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/pokal_gold",
+      "modell_aus": "pfotenhain:moebel/pokal_gold",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            3.75,
+            0,
+            4.5,
+            12.25,
+            15.75,
+            11.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:calibrated_sculk_sensor[facing=west,power=12,sculk_sensor_phase=inactive,waterlogged=false]",
+            "minecraft:calibrated_sculk_sensor[facing=west,power=13,sculk_sensor_phase=inactive,waterlogged=false]",
+            "minecraft:calibrated_sculk_sensor[facing=west,power=14,sculk_sensor_phase=inactive,waterlogged=false]",
+            "minecraft:calibrated_sculk_sensor[facing=west,power=15,sculk_sensor_phase=inactive,waterlogged=false]"
+          ],
+          "traeger_aus": [
+            "minecraft:calibrated_sculk_sensor[facing=west,power=12,sculk_sensor_phase=inactive,waterlogged=false]",
+            "minecraft:calibrated_sculk_sensor[facing=west,power=13,sculk_sensor_phase=inactive,waterlogged=false]",
+            "minecraft:calibrated_sculk_sensor[facing=west,power=14,sculk_sensor_phase=inactive,waterlogged=false]",
+            "minecraft:calibrated_sculk_sensor[facing=west,power=15,sculk_sensor_phase=inactive,waterlogged=false]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "pokal_silber": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/pokal_silber",
+      "modell_aus": "pfotenhain:moebel/pokal_silber",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            3.75,
+            0,
+            4.5,
+            12.25,
+            12.5,
+            11.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:calibrated_sculk_sensor[facing=north,power=1,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=2,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=3,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=4,sculk_sensor_phase=inactive,waterlogged=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:calibrated_sculk_sensor[facing=north,power=1,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=2,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=3,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=4,sculk_sensor_phase=inactive,waterlogged=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
+    },
+    "pokal_bronze": {
+      "typ": "klein",
+      "modell": "pfotenhain:moebel/pokal_bronze",
+      "modell_aus": "pfotenhain:moebel/pokal_bronze",
+      "zellen": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "fest": false,
+          "box": [
+            3.75,
+            0,
+            4.5,
+            12.25,
+            11,
+            11.5
+          ],
+          "licht": 0,
+          "traeger": [
+            "minecraft:calibrated_sculk_sensor[facing=north,power=5,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=6,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=7,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=8,sculk_sensor_phase=inactive,waterlogged=true]"
+          ],
+          "traeger_aus": [
+            "minecraft:calibrated_sculk_sensor[facing=north,power=5,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=6,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=7,sculk_sensor_phase=inactive,waterlogged=true]",
+            "minecraft:calibrated_sculk_sensor[facing=north,power=8,sculk_sensor_phase=inactive,waterlogged=true]"
+          ]
+        }
+      ],
+      "sitze": [],
+      "ablage": [],
+      "licht": 0
     }
   }
 }

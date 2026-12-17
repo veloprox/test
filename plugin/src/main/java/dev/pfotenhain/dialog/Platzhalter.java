@@ -97,7 +97,14 @@ public final class Platzhalter {
             Map.entry("muster_code", "WWWWWW"),
             Map.entry("muster_minuten", "1440"),
             Map.entry("muster_preis", "12.345"),
-            Map.entry("muster_hoechstens", "28"));
+            Map.entry("muster_hoechstens", "28"),
+            // Naturtage bei Dr. Tamsin
+            Map.entry("naturtag_art", T.k("Krabbeltag")),
+            Map.entry("naturtag_tag", T.k("Donnerstag, 30. September")),
+            Map.entry("naturtag_punkte", "1.234"),
+            Map.entry("naturtag_platz", "123"),
+            Map.entry("naturtag_teilnehmer", "123"),
+            Map.entry("naturtag_vorn", "Wwwwwwwwwwwwwwww"));
 
     /** Die Beispiele in der eingestellten Sprache (für die Tests der englischen Dialoge). */
     public static Map<String, String> beispiele() {

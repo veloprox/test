@@ -15,7 +15,8 @@
 # Ein Set mit „laden: <id>“ gibt es nicht in Momos Möbelecke, sondern nur in diesem Laden aus
 # laden.yml (oder als Geschenk). Wer ein Stück einmal hatte, kann es trotzdem bei Momo nachbestellen.
 # „laden: schatz“ heißt: nur aus Zaras Schatztruhen (Schatzkarten, siehe docs/STADT.md),
-# „laden: insel“: nur als Dank von Greta für eine geschaffte Aufgabe auf der Wolkeninsel.
+# „laden: insel“: nur als Dank von Greta für eine geschaffte Aufgabe auf der Wolkeninsel,
+# „laden: naturtag“: nur als Preis von Dr. Tamsin für einen Platz auf dem Treppchen am Naturtag.
 #
 # Größe, Sitzplätze, Licht, Ablageflächen und die Bedrock-Darstellung stehen im Modell und kommen
 # beim Bauen der Pakete nach moebel-modelle.json (python -m tools.pack.build).
@@ -68,6 +69,11 @@ sets:
     name: Garten
     text: "Beete, Bänke und Rosen für draußen, aus Junipers Gärtnerei."
     laden: juniper
+  # seit 1.1: die Pokale vom Naturtag, nur als Preis von Dr. Tamsin
+  naturtag:
+    name: Naturtag
+    text: "Dr. Tamsins Pokale für die Besten am Naturtag."
+    laden: naturtag
 
 moebel:
   # ---- Kirschgarten ----------------------------------------------------------------------------
@@ -677,6 +683,27 @@ moebel:
     set: garten
     preis: 900
     text: "Bewacht das Beet und verrät nie, was nachts los ist."
+  pokal_gold:
+    nr: 83
+    name: Goldpokal
+    genus: m
+    set: naturtag
+    preis: 6000
+    text: "Erster Platz am Naturtag. Von Dr. Tamsin selbst poliert."
+  pokal_silber:
+    nr: 84
+    name: Silberpokal
+    genus: m
+    set: naturtag
+    preis: 4000
+    text: "Zweiter Platz am Naturtag. Glänzt fast so schön wie Gold."
+  pokal_bronze:
+    nr: 85
+    name: Bronzepokal
+    genus: m
+    set: naturtag
+    preis: 2500
+    text: "Dritter Platz am Naturtag. Treppchen ist Treppchen!"
 
 # Bücher in Regal und Stapel (aktion: buch): Rechtsklick zieht eins davon heraus.
 buecher:

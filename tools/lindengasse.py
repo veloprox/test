@@ -835,6 +835,37 @@ def brett() -> Plan:
     return p
 
 
+def tafel() -> Plan:
+    """Die Siegertafel am Lindenplatz, gegenüber dem Schwarzen Brett: Am Naturtag stehen hier die Besten.
+    Schild 1 sagt, welcher Tag heute ist (oder der nächste), Schild 2 nennt die Plätze 4 und 5 (sonst den
+    letzten Naturtag), 3 bis 5 stehen am Treppchen davor: in der Mitte der erste Platz, links der zweite,
+    rechts der dritte. Rechts neben dem Treppchen steht am Naturtag Dr. Tamsin."""
+    p = Plan("tafel", "Siegertafel", 7, 5, name_en="Winners' Board")
+    p.f(0, 1, 1, 0, 6, 1, "spruce_log[axis=y]")
+    p.f(6, 1, 1, 6, 6, 1, "spruce_log[axis=y]")
+    p.f(1, 2, 1, 5, 5, 1, "dark_oak_planks")
+    p.s(3, 6, 1, "dark_oak_planks")
+    p.schild(3, 6, 2, "spruce_wall_sign[facing=south]", ["", "Siegertafel", "", ""], en=["", "Winners' Board", "", ""])
+    p.schild(1, 4, 2, "birch_wall_sign[facing=south]", ["", "", "", ""], ch=DYNAMISCH[1])
+    p.schild(3, 4, 2, "birch_wall_sign[facing=south]", ["", "", "", ""], ch=DYNAMISCH[0])
+    p.schild(5, 4, 2, "birch_wall_sign[facing=south]", ["Preise:", "Pokal in Gold,", "Silber, Bronze", "von Dr. Tamsin"],
+             en=["Prizes:", "gold, silver,", "bronze trophies", "from Dr. Tamsin"])
+    dach_x(p, 0, 6, 0, 2, 7, "spruce")
+    laterne(p, 0, 6, 2)
+    laterne(p, 6, 6, 2)
+    # Treppchen: Mitte erster Platz (zwei hoch), links zweiter, rechts dritter; die Schilder vorn dran
+    p.f(3, 1, 3, 3, 2, 3, "gold_block")
+    p.s(2, 1, 3, "iron_block")
+    p.s(4, 1, 3, "raw_copper_block")
+    p.schild(3, 2, 4, "birch_wall_sign[facing=south]", ["", "", "", ""], ch=DYNAMISCH[2])
+    p.schild(2, 1, 4, "birch_wall_sign[facing=south]", ["", "", "", ""], ch=DYNAMISCH[3])
+    p.schild(4, 1, 4, "birch_wall_sign[facing=south]", ["", "", "", ""], ch=DYNAMISCH[4])
+    p.s(1, 1, 3, "potted_azure_bluet")
+    p.s(0, 1, 4, "potted_red_tulip")
+    p.s(6, 1, 4, "potted_cornflower")
+    return p
+
+
 def brunnen() -> Plan:
     """Der Lindenbrunnen: Becken mit Wasser, aus der Säule plätschert es (das Plugin lässt es fließen)."""
     p = Plan("brunnen", "Lindenbrunnen", 7, 7, name_en="Linden Fountain")
@@ -1345,7 +1376,7 @@ def laube() -> Plan:
 
 
 def alle() -> list[Plan]:
-    plaene = [bahnhof(), atelier(), cafe(), imkerei(), wagen(), ballon(), brett(), brunnen(), wohnhaus(),
+    plaene = [bahnhof(), atelier(), cafe(), imkerei(), wagen(), ballon(), brett(), tafel(), brunnen(), wohnhaus(),
               museum(), kaufladen(), gaertnerei(), post(), bank(), laube()]
     for p in plaene:
         p.verbinden()
@@ -1354,7 +1385,7 @@ def alle() -> list[Plan]:
 
 # Größe der Bauplätze (Breite × Tiefe, ungedreht) wie in LindengasseLayout.PLAETZE
 PLAETZE = {"bahnhof": (15, 9), "atelier": (15, 13), "cafe": (17, 16), "imkerei": (17, 16), "wagen": (13, 12),
-           "ballon": (15, 15), "brett": (7, 3), "brunnen": (7, 7), "museum": (29, 16), "laden": (13, 12),
+           "ballon": (15, 15), "brett": (7, 3), "tafel": (7, 5), "brunnen": (7, 7), "museum": (29, 16), "laden": (13, 12),
            "gaertnerei": (13, 13), "post": (11, 11), "bank": (13, 12), "laube": (11, 11),
            "haus_nw": (9, 11), "haus_sw": (9, 11)}
 
@@ -1420,9 +1451,10 @@ KOPF = """# ──────────────────────�
 #             Leerzeichen = Lageplan; Punkt = Luft; @ (und die Zeichen unter figuren) = Platz einer Figur.
 #
 # Die Glocke am Bahnhof öffnet den Fahrplan. Schilder mit den Zeichen 1 bis 5 beschreibt das Plugin
-# selbst: am Schwarzen Brett die Aushänge des Tages, am Café die Tageskarte (das Getränk der
-# Jahreszeit, mittags der Mittagsschlaf) und an Zaras Wagen, ob Zara gerade da ist. Wasser im Brunnen
-# fließt nach dem Bauen los. Englische Namen und Schilder: sprache/en/lindengasse.yml.
+# selbst: am Schwarzen Brett die Aushänge des Tages, an der Siegertafel die Besten des Naturtags, am
+# Café die Tageskarte (das Getränk der Jahreszeit, mittags der Mittagsschlaf) und an Zaras Wagen, ob
+# Zara gerade da ist. Wasser im Brunnen fließt nach dem Bauen los. Englische Namen und Schilder:
+# sprache/en/lindengasse.yml.
 #
 # Erzeugt von tools/lindengasse.py.
 

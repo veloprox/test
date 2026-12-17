@@ -3013,6 +3013,48 @@
       },
       {
         "type": "definition",
+        "model": "pfotenhain:moebel/pokal_bronze",
+        "bedrock_identifier": "pfotenhain:moebel_pokal_bronze",
+        "display_name": "Bronzepokal",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_pokal_bronze",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/pokal_gold",
+        "bedrock_identifier": "pfotenhain:moebel_pokal_gold",
+        "display_name": "Goldpokal",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_pokal_gold",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
+        "model": "pfotenhain:moebel/pokal_silber",
+        "bedrock_identifier": "pfotenhain:moebel_pokal_silber",
+        "display_name": "Silberpokal",
+        "bedrock_options": {
+          "icon": "pfotenhain.moebel_pokal_silber",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "components": {
+          "minecraft:max_stack_size": 16
+        }
+      },
+      {
+        "type": "definition",
         "model": "pfotenhain:moebel/pokalvitrine",
         "bedrock_identifier": "pfotenhain:moebel_pokalvitrine",
         "display_name": "Pokalvitrine",

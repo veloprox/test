@@ -154,6 +154,12 @@ class PostTest {
         laengste.put("nacht_anzahl", "1234");
         laengste.put("nacht_gesamt", "12345");
         laengste.put("muster_name", "Wwwwwwwwwwwwwwwwwwwwwwww"); // höchstens 24 Zeichen
+        laengste.put("naturtag_art", "Krabbeltag");
+        laengste.put("naturtag_tag", "Donnerstag, 30. September");
+        laengste.put("naturtag_punkte", "1.234");
+        laengste.put("naturtag_platz", "123");
+        laengste.put("naturtag_teilnehmer", "123");
+        laengste.put("naturtag_bester", "Helikopterlibelle (123 cm)");
         for (Map.Entry<String, List<BriefVorlagen.Vorlage>> e : v.alle().entrySet()) {
             for (BriefVorlagen.Vorlage f : e.getValue()) {
                 assertFalse(f.seiten().isEmpty(), e.getKey());

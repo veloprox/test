@@ -195,7 +195,7 @@ bank:
 post:
   # Briefkasten vor jedem Haus, Ottos Post in der Lindengasse, Briefe von Spielern, Figuren und Nachbarn
   aktiv: true
-  # Wann Otto die Post bringt (Stunden in der Zeitzone von zeit.zone); sonntags nur diese Runden.
+  # Wann Otto die Post bringt (Stunden in der Zeitzone von zeit.zeitzone); sonntags nur diese Runden.
   # Leere Liste [] bei runden und runden-sonntag: Briefe kommen sofort an.
   runden: [9, 13, 18]
   runden-sonntag: [13]
@@ -212,6 +212,15 @@ feste:
   aktiv: true
   # Neujahrsfeuerwerk: Raketen über allen, die unter freiem Himmel stehen (der Countdown kommt immer)
   feuerwerk: true
+
+naturtage:
+  # Jede Woche ein Naturtag für alle, im Wechsel Angeltag und Krabbeltag (im Winter wird auch am
+  # Krabbeltag geangelt). Alles, was man an dem Tag fängt, zählt; die Besten stehen an der Siegertafel
+  # in der Lindengasse, und die ersten drei bekommen von Dr. Tamsin einen Pokal.
+  aktiv: true
+  # An diesem Wochentag (montag … sonntag, Zeitzone von zeit.zeitzone), von 5 Uhr früh bis 5 Uhr am
+  # nächsten Morgen
+  wochentag: samstag
 
 sitzen:
   # In den Pfotenhain-Welten mit leerer Hand auf Treppen und Stufen setzen (Rechtsklick, auf Bedrock

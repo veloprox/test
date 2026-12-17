@@ -61,6 +61,17 @@ haeuser:
       "4": ["", "", "", ""]
       "5": ["", "", "", ""]
 
+  tafel:
+    name: "Winners' Board"
+    schilder:
+      "C": ["", "Winners' Board", "", ""]
+      "2": ["", "", "", ""]
+      "1": ["", "", "", ""]
+      "D": ["Prizes:", "gold, silver,", "bronze trophies", "from Dr. Tamsin"]
+      "3": ["", "", "", ""]
+      "4": ["", "", "", ""]
+      "5": ["", "", "", ""]
+
   brunnen:
     name: "Linden Fountain"
 

@@ -97,10 +97,24 @@ tamsin.fragen:
           aktion: museum:spenden
         - text: "Funde bestimmen"
           aktion: museum:bestimmen
-        - text: "Wie weit sind wir?"
-          aktion: museum:stand
+        - text: "Museum & Naturtag"
+          weiter: tamsin.fragen.mehr
         - text: "Nur schauen."
           weiter: tamsin.tschuess
+
+tamsin.fragen.mehr:
+  sprecher: tamsin
+  seiten:
+    - text: "Sehr gern! Worüber möchten Sie etwas wissen?"
+      auswahl:
+        - text: "Wie weit sind wir?"
+          aktion: museum:stand
+        - text: "Wann ist Naturtag?"
+          aktion: naturtag:stand
+        - text: "Wie geht er?"
+          aktion: naturtag:regeln
+        - text: "Ach, nichts."
+          weiter: tamsin.fragen
 
 tamsin.tschuess:
   sprecher: tamsin
@@ -182,3 +196,89 @@ tamsin.stand.komplett:
           aktion: museum:sammlung
         - text: "Gern geschehen!"
           weiter: tamsin.tschuess
+
+# ---- Naturtag ------------------------------------------------------------------------------------
+# Jede Woche ist Naturtag (config.yml: naturtage), im Wechsel Angeltag und Krabbeltag. An dem Tag steht
+# Tamsin an der Siegertafel am Lindenplatz und grüßt mit tamsin.gruss.naturtag. Die Aktion naturtag:stand
+# springt zu tamsin.naturtag.heute (.neu, .vorn), .bald oder .pause, naturtag:regeln zu
+# tamsin.naturtag.regeln.angeln oder .krabbeln. Platzhalter: {naturtag_art}, {naturtag_tag},
+# {naturtag_punkte}, {naturtag_platz}, {naturtag_teilnehmer}, {naturtag_vorn}.
+
+tamsin.gruss.naturtag:
+  sprecher: tamsin
+  seiten:
+    - "{gruss}, {spieler}! Heute ist {naturtag_art}! Ich stehe extra hier draußen an der Siegertafel. Mit Klemmbrett. {stern}"
+  danach: tamsin.naturtag
+
+tamsin.gruss.naturtag.2:
+  sprecher: tamsin
+  seiten:
+    - "Ein wunderbarer {naturtag_art}, nicht wahr? {naturtag_teilnehmer} sind schon dabei. Ich zähle mit. Sehr genau."
+  danach: tamsin.naturtag
+
+tamsin.naturtag:
+  sprecher: tamsin
+  seiten:
+    - text: "Möchten Sie Ihren Stand wissen? Oder die Regeln? Für das Museum bin ich heute natürlich auch hier."
+      auswahl:
+        - text: "Wie stehe ich?"
+          aktion: naturtag:stand
+        - text: "Wie geht das?"
+          aktion: naturtag:regeln
+        - text: "Zum Museum"
+          weiter: tamsin.fragen
+        - text: "Bis später!"
+          weiter: tamsin.naturtag.tschuess
+
+tamsin.naturtag.tschuess:
+  sprecher: tamsin
+  seiten:
+    - "Viel Erfolg beim {naturtag_art}, {spieler}! Ich bleibe hier stehen und schreibe alles auf. Ordentlich!"
+
+tamsin.naturtag.heute.neu:
+  sprecher: tamsin
+  seiten:
+    - "Für Sie steht noch nichts auf meiner Liste. Aber der Tag ist ja noch jung! Fangen Sie einfach etwas, das zählt sofort."
+    - "{naturtag_teilnehmer} sind schon dabei. Vorn liegt im Moment {naturtag_vorn}."
+  danach: tamsin.naturtag
+
+tamsin.naturtag.heute:
+  sprecher: tamsin
+  seiten:
+    - "Einen Moment … Liste … Lupe … Hier! Sie haben {naturtag_punkte} Punkte. Platz {naturtag_platz} von {naturtag_teilnehmer}."
+    - "Vorn liegt im Moment {naturtag_vorn}. Aber der Tag ist noch nicht vorbei! {stern}"
+  danach: tamsin.naturtag
+
+tamsin.naturtag.heute.vorn:
+  sprecher: tamsin
+  seiten:
+    - "Sie liegen vorn! {naturtag_punkte} Punkte, Platz 1 von {naturtag_teilnehmer}. Ich habe dreimal nachgezählt. Und dann noch einmal, zur Sicherheit."
+    - "Bis morgen früh kann noch viel passieren. Aber das Schildchen für den Pokal habe ich schon einmal angefangen. {stern}"
+  danach: tamsin.naturtag
+
+tamsin.naturtag.bald:
+  sprecher: tamsin
+  seiten:
+    - "Jede Woche ist Naturtag! Der nächste ist ein {naturtag_art}: am {naturtag_tag}."
+    - "Alles, was Sie an dem Tag fangen, zählt. Ganz ohne Anmeldung! Die Besten stehen an der Siegertafel am Lindenplatz, und die ersten drei bekommen einen Pokal von mir."
+  danach: tamsin.fragen
+
+tamsin.naturtag.pause:
+  sprecher: tamsin
+  seiten:
+    - "Die Naturtage machen gerade Pause. Die Fische und Insekten freuen sich bestimmt. Ich poliere solange die Pokale."
+  danach: tamsin.fragen
+
+tamsin.naturtag.regeln.angeln:
+  sprecher: tamsin
+  seiten:
+    - "Am Angeltag zählt jeder Fisch. Je größer er für seine Art ist und je seltener die Art, desto mehr Punkte."
+    - "Gewertet werden Ihre drei besten Arten, von jeder der beste Fang. Drei Barsche zählen also nur einmal. Abwechslung lohnt sich!"
+    - "Der Tag geht von 5 Uhr früh bis 5 Uhr am nächsten Morgen. Die ersten drei bekommen einen Pokal, alle anderen einen Brief und eine kleine Stärkung. {stern}"
+
+tamsin.naturtag.regeln.krabbeln:
+  sprecher: tamsin
+  seiten:
+    - "Am Krabbeltag zählt jede Insektenart genau einmal, seltene mehr. Zehn gleiche Käfer? Ein Eintrag. Zehn verschiedene? Zehn!"
+    - "Ich rolle mich dazwischen vielleicht kurz ein. Aber ich zähle trotzdem mit. Versprochen. {kaefer}"
+    - "Der Tag geht von 5 Uhr früh bis 5 Uhr am nächsten Morgen. Die ersten drei bekommen einen Pokal, alle anderen einen Brief und eine kleine Stärkung. {stern}"

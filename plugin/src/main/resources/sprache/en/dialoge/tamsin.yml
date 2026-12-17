@@ -97,10 +97,24 @@ tamsin.fragen:
           aktion: museum:spenden
         - text: "Identify finds"
           aktion: museum:bestimmen
-        - text: "How far along are we?"
-          aktion: museum:stand
+        - text: "Museum & Nature Day"
+          weiter: tamsin.fragen.mehr
         - text: "Just looking."
           weiter: tamsin.tschuess
+
+tamsin.fragen.mehr:
+  sprecher: tamsin
+  seiten:
+    - text: "With pleasure! What would you like to know about?"
+      auswahl:
+        - text: "How far along are we?"
+          aktion: museum:stand
+        - text: "When is Nature Day?"
+          aktion: naturtag:stand
+        - text: "How does it work?"
+          aktion: naturtag:regeln
+        - text: "Oh, nothing."
+          weiter: tamsin.fragen
 
 tamsin.tschuess:
   sprecher: tamsin
@@ -182,3 +196,89 @@ tamsin.stand.komplett:
           aktion: museum:sammlung
         - text: "You're welcome!"
           weiter: tamsin.tschuess
+
+# ---- Nature Day ----------------------------------------------------------------------------------
+# Every week there is a Nature Day (config.yml: naturtage), Fishing Day and Bug Day in turn. On that day
+# Tamsin stands at the Winners' Board on Linden Square and greets with tamsin.gruss.naturtag. The action
+# naturtag:stand jumps to tamsin.naturtag.heute (.neu, .vorn), .bald or .pause, naturtag:regeln to
+# tamsin.naturtag.regeln.angeln or .krabbeln. Placeholders: {naturtag_art}, {naturtag_tag},
+# {naturtag_punkte}, {naturtag_platz}, {naturtag_teilnehmer}, {naturtag_vorn}.
+
+tamsin.gruss.naturtag:
+  sprecher: tamsin
+  seiten:
+    - "{gruss}, {spieler}! Today is {naturtag_art}! I am standing out here at the Winners' Board on purpose. With a clipboard. {stern}"
+  danach: tamsin.naturtag
+
+tamsin.gruss.naturtag.2:
+  sprecher: tamsin
+  seiten:
+    - "A wonderful {naturtag_art}, isn't it? {naturtag_teilnehmer} are taking part already. I am keeping count. Very precisely."
+  danach: tamsin.naturtag
+
+tamsin.naturtag:
+  sprecher: tamsin
+  seiten:
+    - text: "Would you like to know where you stand? Or the rules? I am here for the museum today as well, of course."
+      auswahl:
+        - text: "Where do I stand?"
+          aktion: naturtag:stand
+        - text: "How does it work?"
+          aktion: naturtag:regeln
+        - text: "To the museum"
+          weiter: tamsin.fragen
+        - text: "See you later!"
+          weiter: tamsin.naturtag.tschuess
+
+tamsin.naturtag.tschuess:
+  sprecher: tamsin
+  seiten:
+    - "Good luck on {naturtag_art}, {spieler}! I shall stay right here and write everything down. Neatly!"
+
+tamsin.naturtag.heute.neu:
+  sprecher: tamsin
+  seiten:
+    - "There is nothing on my list for you yet. But the day is still young! Just catch something, it counts right away."
+    - "{naturtag_teilnehmer} are taking part already. At the moment, {naturtag_vorn} is in the lead."
+  danach: tamsin.naturtag
+
+tamsin.naturtag.heute:
+  sprecher: tamsin
+  seiten:
+    - "One moment … list … magnifying glass … Here! You have {naturtag_punkte} points. Place {naturtag_platz} of {naturtag_teilnehmer}."
+    - "At the moment, {naturtag_vorn} is in the lead. But the day is not over yet! {stern}"
+  danach: tamsin.naturtag
+
+tamsin.naturtag.heute.vorn:
+  sprecher: tamsin
+  seiten:
+    - "You are in the lead! {naturtag_punkte} points, place 1 of {naturtag_teilnehmer}. I counted three times. And then once more, to be safe."
+    - "A lot can still happen before tomorrow morning. But I have already started on the little plaque for the trophy. {stern}"
+  danach: tamsin.naturtag
+
+tamsin.naturtag.bald:
+  sprecher: tamsin
+  seiten:
+    - "Every week there is a Nature Day! The next one is a {naturtag_art}: on {naturtag_tag}."
+    - "Everything you catch on that day counts. No signing up! The best stand on the Winners' Board on Linden Square, and the top three receive a trophy from me."
+  danach: tamsin.fragen
+
+tamsin.naturtag.pause:
+  sprecher: tamsin
+  seiten:
+    - "The Nature Days are taking a break at the moment. The fish and bugs are surely pleased. I am polishing the trophies in the meantime."
+  danach: tamsin.fragen
+
+tamsin.naturtag.regeln.angeln:
+  sprecher: tamsin
+  seiten:
+    - "On Fishing Day, every fish counts. The bigger it is for its species and the rarer the species, the more points."
+    - "Your three best species count, each with its best catch. So three perch only count once. Variety pays off!"
+    - "The day runs from 5 AM until 5 AM the next morning. The top three receive a trophy, everyone else a letter and a little refreshment. {stern}"
+
+tamsin.naturtag.regeln.krabbeln:
+  sprecher: tamsin
+  seiten:
+    - "On Bug Day, each bug species counts exactly once, rare ones more. Ten of the same beetle? One entry. Ten different ones? Ten!"
+    - "I might curl up briefly in between. But I shall keep count all the same. I promise. {kaefer}"
+    - "The day runs from 5 AM until 5 AM the next morning. The top three receive a trophy, everyone else a letter and a little refreshment. {stern}"

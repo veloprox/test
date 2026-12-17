@@ -11,7 +11,7 @@
 # Jedes Haus steht auf einem festen Bauplatz (sein Name ist der Schlüssel) und darf höchstens so groß
 # sein (Breite × Tiefe, vorne = Süden), höchstens 32 Schichten hoch:
 #   bahnhof 15 × 9   atelier 15 × 13   cafe, imkerei 17 × 16   wagen, laden, bank 13 × 12
-#   ballon 15 × 15   brett 7 × 3   brunnen 7 × 7   museum 29 × 16   gaertnerei 13 × 13
+#   ballon 15 × 15   brett 7 × 3   tafel 7 × 5   brunnen 7 × 7   museum 29 × 16   gaertnerei 13 × 13
 #   post, laube 11 × 11   haus_nw, haus_sw 9 × 11
 # Das Plugin dreht jedes Haus so, dass seine Vorderseite zur Gasse (oder zum Platz) zeigt.
 #
@@ -33,9 +33,10 @@
 #             Leerzeichen = Lageplan; Punkt = Luft; @ (und die Zeichen unter figuren) = Platz einer Figur.
 #
 # Die Glocke am Bahnhof öffnet den Fahrplan. Schilder mit den Zeichen 1 bis 5 beschreibt das Plugin
-# selbst: am Schwarzen Brett die Aushänge des Tages, am Café die Tageskarte (das Getränk der
-# Jahreszeit, mittags der Mittagsschlaf) und an Zaras Wagen, ob Zara gerade da ist. Wasser im Brunnen
-# fließt nach dem Bauen los. Englische Namen und Schilder: sprache/en/lindengasse.yml.
+# selbst: am Schwarzen Brett die Aushänge des Tages, an der Siegertafel die Besten des Naturtags, am
+# Café die Tageskarte (das Getränk der Jahreszeit, mittags der Mittagsschlaf) und an Zaras Wagen, ob
+# Zara gerade da ist. Wasser im Brunnen fließt nach dem Bauen los. Englische Namen und Schilder:
+# sprache/en/lindengasse.yml.
 #
 # Erzeugt von tools/lindengasse.py.
 
@@ -1669,6 +1670,92 @@ haeuser:
       - # Schicht 7
         - "       "
         - "FFFFFFF"
+        - "       "
+
+  tafel:
+    name: "Siegertafel"
+    schilder:
+      "C": ["", "Siegertafel", "", ""]
+      "2": ["", "", "", ""]
+      "1": ["", "", "", ""]
+      "D": ["Preise:", "Pokal in Gold,", "Silber, Bronze", "von Dr. Tamsin"]
+      "3": ["", "", "", ""]
+      "4": ["", "", "", ""]
+      "5": ["", "", "", ""]
+    zeichen:
+      "1": "minecraft:birch_wall_sign[facing=south]"
+      "2": "minecraft:birch_wall_sign[facing=south]"
+      "3": "minecraft:birch_wall_sign[facing=south]"
+      "4": "minecraft:birch_wall_sign[facing=south]"
+      "5": "minecraft:birch_wall_sign[facing=south]"
+      "A": "minecraft:spruce_log[axis=y]"
+      "B": "minecraft:dark_oak_planks"
+      "C": "minecraft:spruce_wall_sign[facing=south]"
+      "D": "minecraft:birch_wall_sign[facing=south]"
+      "E": "minecraft:spruce_stairs[facing=south,half=bottom]"
+      "F": "minecraft:spruce_stairs[facing=north,half=bottom]"
+      "G": "minecraft:spruce_slab[type=bottom]"
+      "H": "minecraft:lantern[hanging=true]"
+      "I": "minecraft:gold_block"
+      "J": "minecraft:iron_block"
+      "K": "minecraft:raw_copper_block"
+      "L": "minecraft:potted_azure_bluet"
+      "M": "minecraft:potted_red_tulip"
+      "N": "minecraft:potted_cornflower"
+    schichten:
+      - # Schicht 0
+        - "       "
+        - "       "
+        - "       "
+        - "       "
+        - "       "
+      - # Schicht 1
+        - "       "
+        - "A     A"
+        - "       "
+        - " LJIK  "
+        - "M 4 5 N"
+      - # Schicht 2
+        - "       "
+        - "ABBBBBA"
+        - "       "
+        - "   I   "
+        - "   3   "
+      - # Schicht 3
+        - "       "
+        - "ABBBBBA"
+        - "       "
+        - "       "
+        - "       "
+      - # Schicht 4
+        - "       "
+        - "ABBBBBA"
+        - " 2 1 D "
+        - "       "
+        - "       "
+      - # Schicht 5
+        - "       "
+        - "ABBBBBA"
+        - "       "
+        - "       "
+        - "       "
+      - # Schicht 6
+        - "       "
+        - "A  B  A"
+        - "H  C  H"
+        - "       "
+        - "       "
+      - # Schicht 7
+        - "EEEEEEE"
+        - "       "
+        - "FFFFFFF"
+        - "       "
+        - "       "
+      - # Schicht 8
+        - "       "
+        - "GGGGGGG"
+        - "       "
+        - "       "
         - "       "
 
   brunnen:

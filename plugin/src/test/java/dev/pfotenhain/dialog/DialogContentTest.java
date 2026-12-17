@@ -67,6 +67,8 @@ class DialogContentTest {
     private static final Set<String> CAFE = Set.of("fragen", "karte", "ueblich", "empfehlung");
     private static final Set<String> INSEL = Set.of("start", "aufgabe", "heim");
     private static final Set<String> WETTBEWERB = Set.of("samen", "wiegen", "stand");
+    /** Unterbefehle von naturtag: (siehe NaturtagService#aktion). */
+    private static final Set<String> NATURTAG = Set.of("stand", "regeln");
     private static final Set<String> MUSTER = Set.of("neu", "meine", "buch");
     /** Unterbefehle von rathaus: (siehe RathausService#aktion). */
     private static final Set<String> RATHAUS = Set.of("pruefen", "menue", "mappe", "nachbarn");
@@ -424,6 +426,7 @@ class DialogContentTest {
             case "cafe" -> CAFE.contains(arg);
             case "insel" -> INSEL.contains(arg);
             case "wettbewerb" -> WETTBEWERB.contains(arg);
+            case "naturtag" -> NATURTAG.contains(arg);
             case "muster" -> MUSTER.contains(arg);
             case "rathaus" -> RATHAUS.contains(arg);
             case "item" -> {
