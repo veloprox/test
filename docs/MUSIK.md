@@ -16,9 +16,29 @@ Der Musik-Director wählt das Stück pro Spieler in dieser Reihenfolge:
 4. **Schnee**, dann **Regen** (tagsüber und nachts verschieden)
 5. sonst das **Stundenstück** der aktuellen Uhrzeit des Spielers
 
-Zur vollen Stunde spielt eine kleine Glocke, danach beginnt das neue Stundenstück.
 Die Vanilla-Musik ist im Paket stumm geschaltet. Mit `/pfote musik aus` schaltet jeder Spieler die
 Musik für sich ab.
+
+## Weiche Wechsel
+
+Seit Version 1.1 bricht die Musik nicht mehr mitten im Satz ab:
+
+- **Hintergrundmusik** (Stundenstück, Regen, Schnee, Ankunft) spielt immer bis zu ihrem Ende. Nach
+  der Pause (`musik.pause`) beginnt, was jetzt passt. Ist inzwischen eine neue Stunde angebrochen,
+  klingt davor die kleine Stundenglocke (`musik.stundenglocke`).
+- **Orte**: Wer einen Ort mit eigener Musik betritt oder verlässt, hört das laufende Stück bis zur
+  nächsten Taktgrenze. Dort endet es mit seinem **Ausklang**, dem Schlussakkord des Stücks, der von
+  selbst verklingt. Ist er um 20 dB leiser geworden, beginnt das neue Stück. Wer vor der Taktgrenze
+  umkehrt, hört gar keinen Wechsel.
+- **Auf Wunsch** (Rowans Lieder, die Dialog-Aktion `musik:`, `/pfote musik spiele`) wechselt die
+  Musik sofort, aber ebenfalls mit Ausklang.
+- Nach einem Weltwechsel oder einer Wiederbelebung hat Minecraft die Musik angehalten. Eine Sekunde
+  später beginnt sie neu.
+
+Der Director rechnet in echten Millisekunden statt in Server-Ticks, damit ein ruckelnder Server den
+Takt nicht verschiebt, und schneidet im letzten Tick vor der Taktgrenze. Die Taktanfänge jedes
+Stücks (`takte_ms`) und für jeden Ausklang die Stelle, an der er leise genug ist (`weiter_ms`),
+stehen im Klang-Manifest.
 
 ## Die 24 Stundenstücke
 
@@ -54,15 +74,37 @@ Die Nachtstücke (21–4 Uhr) sind langsamer und leiser: Spieluhr, Celesta, E-Pi
 | `lindengasse` | Lindengasse (Einkaufsstraße) | 1:53 | Ort |
 | `lagerfeuer` | Rowans Lagerfeuer | 1:40 | Ort, Rowans Konzert |
 | `wolkeninsel` | Wolkeninsel | 2:02 | Inselwelten |
+| `club_glitzerkugel` | Glitzerkugel | 1:47 | Club (Reihe `club`) |
+| `club_mondscheintanz` | Mondscheintanz | 1:51 | Club (Reihe `club`) |
+| `club_sternenfunk` | Sternenfunk | 1:44 | Club (Reihe `club`) |
 
-Insgesamt 35 Stücke mit gut 62 Minuten Musik.
+Insgesamt 38 Stücke mit gut 68 Minuten Musik.
+
+## Disco für den Club
+
+Die drei Disco-Stücke (Version 1.1) haben eigene Muster im Komponisten: die Kick auf jedem Schlag,
+Snare und Klatschen auf 2 und 4, offene Hi-Hats auf den Offbeats, Shaker und Tamburin, dazu ein
+Oktav- oder Funkbass und kurze Akkorde auf den Offbeats. Sie sind schneller als der Rest
+(114 bis 122 BPM), werden zum Schluss nicht langsamer und enden ohne Schlagzeug, damit der
+Ausklang weich bleibt.
+
+| Titel | Tonart | Tempo | Vorne |
+|---|---|---|---|
+| Glitzerkugel | G-Dur | 118 | Streicher, Altsaxofon, Vibraphon |
+| Mondscheintanz | A dorisch | 114 | Flöte, Streicher, gedämpfte Trompete |
+| Sternenfunk | D-Dur | 122 | Altsaxofon, Synthie-Streicher, Glockenspiel |
+
+Als **Reihe `club`** laufen sie nacheinander, ohne dazwischen zu wechseln: als Musik eines Orts
+(`musik: club` unter `orte` in `config.yml`), mit `/pfote musik spiele club` oder in Dialogen mit
+`musik:club dauerhaft`.
 
 ## Jingles, Geräusche und Stimmen
 
 - **Jingles**: Stundenglocke, Ein neuer Tag, Willkommen daheim, Gefangen!, Etwas gefunden,
   Spende ans Museum, Post ist da, Geschafft!, Entwischt …, Alles Gute!, Das Haus wächst!
 - **Oberfläche**: Dialog öffnen, schließen und weiter, Auswahl, Bestätigen, Fehler, Münze, Kaufen, Seite
-- **Ambiente**: Vögel am Morgen und am Tag, Abend, Grillen, Regen, Wind, Meer, Fluss, Kamin
+- **Ambiente**: Vögel am Morgen und am Tag, Abend, Grillen, Regen, Wind, Meer, Fluss, Kamin (mehr
+  im nächsten Abschnitt)
 - **Dampfzug** (Version 1.1): Pfiff, Dampfstoß, Schienenstoß, Bremse und Zischen. Sie sind mono, damit
   sie in Minecraft aus der Richtung des Zugs kommen. Das Plugin spielt sie nach dem Weg, den der Zug
   fährt: Dampfstöße im Takt der Räder, alle paar Blöcke ein Schienenstoß, die Bremse kurz vor dem
@@ -70,6 +112,27 @@ Insgesamt 35 Stücke mit gut 62 Minuten Musik.
   Abfahrt.
 - **Brabbelstimmen**: fünf Stimmlagen (piepsig, hell, mittel, tief, rau) mit je 16 Silben.
   Vokale klingen nach ihrem Vokal, damit Sätze „sprechend“ wirken.
+
+## Ambiente
+
+Die Geräusche liegen als Schleifen übereinander, je nach Tageszeit, Wetter und Ort. Seit
+Version 1.1 setzt keine Schicht hart ein oder aus: Sie beginnt mit `…_ein`, den letzten Sekunden
+ihrer Schleife, die über drei Sekunden lauter werden und nahtlos in die Schleife übergehen, und
+endet mit `…_aus`, ihrem Anfang, der über drei Sekunden verklingt.
+
+**Meer und Fluss** kommen auf Java aus der Richtung des Wassers. Das Plugin tastet jede Sekunde die
+Oberfläche ringsum ab, bis 32 Blöcke weit. Wasser zählt nur, wenn es höchstens 24 Blöcke tiefer und
+8 Blöcke höher liegt als man selbst. Ist gut ein Drittel ringsum Wasser, rauscht das Meer, sonst
+plätschert schon ein schmaler Bach in der Nähe. Zwei unsichtbare Klanganker stehen links und rechts des nächsten
+Wasserpunkts und tragen die beiden Kanäle des Rauschens als Mono-Klänge, aus denen Minecraft
+Richtung und Entfernung macht (`attenuation_distance` 40 für das Meer, 24 für den Fluss). Wer zum
+Wasser geht, hört es lauter, wer sich wegdreht, hört es von der Seite. Die Anker gleiten mit, wenn
+man am Ufer entlanggeht; kommt Wasser in Hörweite, gleiten sie von weit her heran, und geht man
+weg, gleiten sie davon. Bedrock hört das Rauschen wie bisher in Stereo, mit Ein- und Ausblenden.
+
+**Unter Wasser** ersetzt das Java-Paket die lauten Unterwasser-Klänge von Minecraft
+(`ambient.underwater.enter`, `.exit`, `.loop` und die Blubberer) durch eigene, leise: ein dumpfes
+Rauschen, gedämpftes Ein- und Auftauchen und ab und zu ein paar Bläschen.
 
 ## Stücke ändern oder neu bauen
 
@@ -85,8 +148,13 @@ python -m tools.music.build
 ```
 
 Der erste Befehl baut nur zwei Stücke und legt MP3-Vorschauen nach `dist/vorschau/`. Der zweite baut
-alles neu: 149 Klänge, das dauert einige Minuten. Danach `python -m tools.pack.build` für die Pakete.
+alles neu: 219 Klänge, das dauert einige Minuten. Danach `python -m tools.pack.build` für die Pakete.
 `--only zug` baut nur die Klänge des Dampfzugs; die Geräusche stehen in `tools/music/sfx.py`.
+
+Zu jedem neu gebauten Stück rechnet `tools/music/ausklang.py` gleich Taktraster und Ausklang mit.
+`--only ausklang` macht nur das, aus den fertigen Stücken und ohne neu zu rendern. `--only ambiente`
+baut aus den vorhandenen Schleifen das Ein- und Ausblenden, die Mono-Kanäle für Meer und Fluss und
+die Unterwasser-Klänge.
 
 ## Hörseite
 

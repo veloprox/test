@@ -98,6 +98,10 @@ COMP_PATTERNS = {
         "offbeat_soft": [(0.5, 0.5, "chord"), (1.5, 0.5, "chord"), (2.5, 0.5, "chord"),
                          (3.5, 0.5, "chord")],
         "quarters": [(0, 1, "chord"), (1, 1, "chord"), (2, 1, "chord"), (3, 1, "chord")],
+        # Disco: kurze Gitarren-Anschläge vor allem auf den Achtel-Nachschlägen
+        "disco_stabs": [(0.5, 0.2, "top3", "U"), (1.25, 0.15, "top3", "D"), (1.5, 0.2, "top3", "U"),
+                        (2.5, 0.2, "top3", "U"), (3.25, 0.15, "top3", "D"), (3.5, 0.2, "top3", "U")],
+        "disco_ep": [(0, 0.75, "chord"), (1.5, 0.5, "chord"), (2.5, 0.75, "chord"), (3.5, 0.5, "chord")],
     },
     3: {
         "ballad": [(0, 3, "chord")],
@@ -128,6 +132,10 @@ BASS_PATTERNS = {
         "bossa": [(0, 1.5, "root"), (1.5, 0.5, "fifth"), (2, 1.5, "fifth"), (3.5, 0.5, "approach")],
         "lofi": [(0, 1.5, "root"), (1.5, 0.5, "octave"), (2.5, 1, "fifth"), (3.5, 0.5, "approach")],
         "pulse": [(0, 1, "root"), (1, 1, "root"), (2, 1, "fifth"), (3, 1, "root")],
+        # Disco: Oktav-Bass in Achteln und eine funkigere Variante
+        "disco_octave": [(i * 0.5, 0.45, "root" if i % 2 == 0 else "octave") for i in range(8)],
+        "disco_funk": [(0, 0.7, "root"), (0.75, 0.25, "octave"), (1.5, 0.45, "root"), (2, 0.45, "fifth"),
+                       (2.5, 0.45, "octave"), (3, 0.45, "root"), (3.5, 0.45, "approach")],
         "walking": "walking",
     },
     3: {
@@ -146,6 +154,7 @@ TAMBOURINE, COWBELL, BONGO_HI, BONGO_LO = 54, 56, 60, 61
 CONGA_MUTE, CONGA_OPEN, CONGA_LO, CABASA, MARACAS = 62, 63, 64, 69, 70
 CLAVES, WOODBLOCK_HI, WOODBLOCK_LO, TRIANGLE_MUTE, TRIANGLE = 75, 76, 77, 80, 81
 SHAKER, JINGLE_BELL, BELL_TREE = 82, 83, 84
+CLAP = 39  # im Standard-Set ein Händeklatschen (im Besen-Set ein Schlag mit dem Besen)
 
 DRUM_PATTERNS = {
     4: {
@@ -199,6 +208,16 @@ DRUM_PATTERNS = {
         "woodblock_trot": [
             (0, WOODBLOCK_LO, 34), (1, WOODBLOCK_HI, 28), (2, WOODBLOCK_LO, 32), (3, WOODBLOCK_HI, 28),
             (0, KICK, 30), (2, KICK, 26), (3.5, TRIANGLE_MUTE, 22),
+        ],
+        # Disco: Bassdrum auf jedem Schlag, Klatschen auf 2 und 4, offene Hi-Hat auf den Nachschlägen
+        "disco": [
+            (0, KICK, 72), (1, KICK, 68), (2, KICK, 72), (3, KICK, 68),
+            (1, SNARE, 44), (3, SNARE, 48), (1, CLAP, 50), (3, CLAP, 54),
+            (0.5, HH_OPEN, 40), (1.5, HH_OPEN, 36), (2.5, HH_OPEN, 40), (3.5, HH_OPEN, 36),
+            (0, HH_CLOSED, 32), (1, HH_CLOSED, 28), (2, HH_CLOSED, 32), (3, HH_CLOSED, 28),
+            (0.25, SHAKER, 20), (0.75, SHAKER, 16), (1.25, SHAKER, 20), (1.75, SHAKER, 16),
+            (2.25, SHAKER, 20), (2.75, SHAKER, 16), (3.25, SHAKER, 20), (3.75, SHAKER, 16),
+            (1, TAMBOURINE, 24), (3, TAMBOURINE, 26),
         ],
         "winter_bells": [
             (0, KICK, 30), (2, KICK, 26),

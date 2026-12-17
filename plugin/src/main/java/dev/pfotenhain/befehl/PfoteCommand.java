@@ -41,6 +41,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -98,15 +99,16 @@ public final class PfoteCommand {
                 }).orElse(0)))
                 .then(w("spiele", "play").requires(PfoteCommand::admin)
                         .then(Commands.argument("stueck", StringArgumentType.word())
-                                .suggests((c, b) -> suggest(b, plugin.sounds().musicIds()))
+                                .suggests((c, b) -> suggest(b, plugin.music().stueckeUndReihen()))
                                 .executes(ctx -> player(ctx).map(p -> {
                                     String id = StringArgumentType.getString(ctx, "stueck");
-                                    if (!plugin.sounds().has("musik." + id)) {
+                                    Optional<String> titel = plugin.music().titel(id);
+                                    if (titel.isEmpty()) {
                                         p.sendMessage(Component.text(T.t("Unbekanntes Stück: {0}", id), NamedTextColor.RED));
                                         return 0;
                                     }
                                     plugin.music().force(p, id);
-                                    p.sendMessage(Component.text(T.t("♪ {0} (zurück mit /pfote musik auto)", plugin.sounds().get("musik." + id).title()), ACCENT));
+                                    p.sendMessage(Component.text(T.t("♪ {0} (zurück mit /pfote musik auto)", titel.get()), ACCENT));
                                     return 1;
                                 }).orElse(0)))));
 
@@ -187,7 +189,7 @@ public final class PfoteCommand {
                 .then(w("setzen", "set").then(Commands.argument("id", StringArgumentType.word())
                         .then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
                                 .then(Commands.argument("musik", StringArgumentType.word())
-                                        .suggests((c, b) -> suggest(b, plugin.sounds().musicIds()))
+                                        .suggests((c, b) -> suggest(b, plugin.music().stueckeUndReihen()))
                                         .executes(ctx -> player(ctx).map(p -> {
                                             plugin.savePlace(StringArgumentType.getString(ctx, "id"), p.getLocation(),
                                                     IntegerArgumentType.getInteger(ctx, "radius"),

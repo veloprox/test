@@ -40,10 +40,24 @@ public final class SoundCatalog {
                         o.has("category") ? o.get("category").getAsString() : "master",
                         o.has("stream") && o.get("stream").getAsBoolean(),
                         o.has("duration_ms") ? o.get("duration_ms").getAsLong() : 1000L,
-                        o.has("title") ? o.get("title").getAsString() : e.getKey()));
+                        o.has("title") ? o.get("title").getAsString() : e.getKey(),
+                        takte(o),
+                        o.has("weiter_ms") ? Math.max(0L, o.get("weiter_ms").getAsLong()) : 0L));
             }
             return new SoundCatalog(map);
         }
+    }
+
+    /** Taktanfänge in Millisekunden (aufsteigend); fehlen sie, ein leeres Feld. */
+    private static int[] takte(JsonObject o) {
+        if (!o.has("takte_ms") || !o.get("takte_ms").isJsonArray()) return new int[0];
+        var a = o.getAsJsonArray("takte_ms");
+        int[] out = new int[a.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = a.get(i).getAsInt();
+            if (i > 0 && out[i] <= out[i - 1]) return new int[0]; // kaputt: lieber ohne Takt wechseln
+        }
+        return out;
     }
 
     public Optional<Klang> find(String id) {

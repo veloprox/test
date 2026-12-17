@@ -109,6 +109,8 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.Inventory;
@@ -281,6 +283,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         packs.start();
         music = new MusicDirector(sounds, places, prefs, time, config, packs::ready);
         ambience = new AmbienceDirector(sounds, places, prefs, time, config, packs::ready);
+        ambience.anker(this, platform::isBedrock); // Meer und Fluss aus Richtung des Wassers (Java)
         NpcRegistry registry = new NpcRegistry(new File(getDataFolder(), "npcs.yml"), y -> Uebersetzung.anwenden(this, "npcs.yml", y));
         registry.load();
         // Die Figuren der Lindengasse stehen fest in ihren Häusern
@@ -577,8 +580,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                         getConfig().getBoolean("gemuetlich.kein-schaden", true)));
 
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, clockService, 20L, 20L));
-        tasks.add(Bukkit.getScheduler().runTaskTimer(this, music, 40L, 10L));
-        tasks.add(Bukkit.getScheduler().runTaskTimer(this, ambience, 60L, 20L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, music, 40L, 1L)); // jeden Tick: Wechsel auf dem Takt
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, ambience, 60L, 2L)); // Klanganker gleiten
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, dialogs, 1L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, npcs, 20L, 2L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, seasons, 40L, 1L));
@@ -1308,7 +1311,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         String id = arg.length == 0 ? "" : arg[0];
         if (id.isEmpty() || id.equals("auto")) {
             music.force(p, null);
-        } else if (!sounds.has("musik." + id)) {
+        } else if (music.titel(id).isEmpty()) { // ein Stück oder eine Reihe wie "club"
             getLogger().warning(T.t("Dialog-Aktion: unbekanntes Musikstück {0}", id));
         } else if (arg.length > 1 && arg[1].equals("dauerhaft")) {
             music.force(p, id);
@@ -1375,6 +1378,24 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         if (e.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
             scheduleWelcome(e.getPlayer());
         }
+    }
+
+    /** Beim Weltwechsel stoppt der Client alle Klänge: Musik und Ambiente beginnen kurz darauf neu. */
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent e) {
+        music.weltwechsel(e.getPlayer());
+        ambience.weltwechsel(e.getPlayer());
+    }
+
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent e) {
+        Player p = e.getPlayer();
+        // erst nach der Wiederbelebung (dann gibt es die neue Spielfigur auf dem Client)
+        Bukkit.getScheduler().runTask(this, () -> {
+            if (!p.isOnline()) return;
+            music.weltwechsel(p);
+            ambience.weltwechsel(p);
+        });
     }
 
     @EventHandler

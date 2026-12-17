@@ -6,7 +6,9 @@
 plugin/                 Paper-Plugin (Java 25, Gradle)
   src/main/java/dev/pfotenhain/
     zeit/               Echtzeit, Spieltag, Jahreszeiten, Wettervorhersage
-    musik/              Musik-Director (Stundenstücke, Glocke, Wetter, Orte) und Ambiente
+    musik/              Musik-Director (Stundenstücke, Glocke, Wetter, Orte) mit weichen Wechseln
+                        (Musikablauf, rein), Ambiente mit Ein- und Ausblenden (Ambienteablauf), Meer
+                        und Fluss aus Richtung des Wassers (Wasserlage, rein; Klanganker)
     dialog/             Dialog-Engine, Loader, Brabbelstimmen, Platzhalter
     dialog/hud/         Dialogbox als Actionbar-Bild (gleicher Algorithmus wie tools/pack/vorschau.py) und
                         das Brettchen als Bossbar-Titel (BrettComposer, wie tools/pack/brett.py)
@@ -123,7 +125,7 @@ pip install -r tools/requirements.txt
 
 | Schritt | Befehl | Ergebnis |
 |---|---|---|
-| Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json` |
+| Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json`. Mit `--only ausklang` nur Taktraster und Ausklänge aus den fertigen Stücken, mit `--only ambiente` nur Ein- und Ausblenden, Mono-Kanäle für Meer und Fluss und die Unterwasser-Klänge |
 | Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Brettchen, Menüs, Tapeten, Laternen, Paket-Icon, Skins, Gegenstandsbilder, Möbel-, Accessoire- und Zug-Modelle, Porträts, `moebel-modelle.json`, `zug-modelle.json`, Datapack, Geyser-Zuordnungen, die Bilder in `docs/bilder/` (Möbel, Gegenstände, Accessoires, Porträts, Nachbarn, Zug, Menüs, Tapeten, Laternen), `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack`. Mit `--vanilla-menues` bleiben Truhen- und Inventarmenü von Minecraft, mit `--vanilla-hud` Herzen, Hunger und Rüstung |
 | Zug-Vorschau | `python -m tools.pack.zug` | nur `docs/bilder/zug.png`, ohne die Pakete neu zu bauen |
 | Weitere Vorschauen | `python -m tools.pack.tapeten`, `python -m tools.pack.laterne`, `python -m tools.pack.packbild` | nur `docs/bilder/tapeten.png`, `laternen.png` oder `packbild.png` |
@@ -148,6 +150,18 @@ der Golden-Test fehl.
 - Jahreszeiten, Südhalbkugel und Kirschblüte; Bereich der Jahreszeiten-Farben
 - Wetter: gleich für alle, plausibler Regenanteil, Schnee im Winter, nächste Änderung
 - Musikauswahl: Reihenfolge Ort → Insel → Ankunft → Schnee → Regen → Stunde
+- **Weiche Musikwechsel** (`MusikablaufTest`): Hintergrundmusik spielt zu Ende, die Glocke klingt
+  erst danach und nur beim Stundenwechsel; an Orten wird im letzten Tick vor der Taktgrenze
+  geschnitten (nie auf dem Schlusstakt, nie ohne Vorlauf), wer umkehrt, hört keinen Wechsel; der
+  Ausklang hält das nächste Stück bis `weiter_ms` auf, ein zweiter stoppt den ersten; erzwungene
+  Stücke, einmal oder dauerhaft, Weltwechsel und die Reihe `club`. Jedes Stück im Paket hat ein
+  Taktraster und einen Ausklang mit Datei.
+- **Ambiente** (`AmbienteTest`): Eine Schicht blendet ein, geht nahtlos in die Schleife über, wird
+  mit Überlappung wiederholt und blendet aus; wer sie früh wieder stoppt, hört kein Ausblenden.
+  Die Wasser-Erkennung findet Küste und Bach, mit Hysterese und Höhengrenzen, und setzt die
+  Klanganker links und rechts des nächsten Wasserpunkts. Im Paket hat jede Schleife ihr `_ein` und
+  `_aus`, die Mono-Kanäle sind so lang wie die Schleife, `attenuation_distance` stimmt mit der
+  Reichweite der Anker überein, und die Unterwasser-Klänge von Minecraft sind durch eigene ersetzt.
 - Klang-Katalog: alle 24 Stunden, Jingles, Oberfläche und alle 80 Stimmsilben vorhanden
 - **Golden-Test der Dialogbox**: Der Java-Composer muss Zeichen für Zeichen dasselbe bauen wie die
   Python-Vorschau. Das gilt auch für den Zeilenumbruch.
@@ -509,7 +523,24 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   Minecraft sie erwartet; nur das Bild darum ist neu. Bedrock bekommt die Fässer, Truhen und Menüs
   bleiben dort, wie sie sind.
 - **Musik**: Der Client wiederholt Server-Klänge nicht. Der Director kennt deshalb die Länge jedes
-  Stücks aus dem Manifest und startet es selbst neu.
+  Stücks aus dem Manifest und startet es selbst neu. Die Lautstärke eines laufenden Klangs kann der
+  Server nicht ändern, nur den Klang stoppen. Weich wird ein Wechsel deshalb im Klang selbst: Der
+  Ausklang ist der Schlussakkord als eigene Datei, die Ambiente-Schichten haben ihre Blenden
+  eingebaut (`…_ein`, `…_aus`). `Musikablauf` und `Ambienteablauf` rechnen mit `System.nanoTime()`
+  und kennen keinen Server. Der Musik-Director fragt jeden Tick nach, wenn etwas fällig ist, und
+  schaut sonst alle zehn Ticks je Person, was passt; das Ambiente läuft alle zwei Ticks und schaut
+  jede Sekunde neu. Bei einem Weltwechsel und nach dem Wiederbeleben stoppt der Client die
+  Klänge der alten Spielfigur, darum beginnen beide Abläufe dann von vorn.
+- **Wasser aus Richtung**: Stereo-Klänge spielt Minecraft ohne Richtung und Entfernung, nur
+  Mono-Klänge sind räumlich (die Lautstärke fällt linear bis `attenuation_distance`). Meer und Fluss
+  liegen deshalb auch als zwei Mono-Kanäle im Paket (`ambiente.meer_l`/`_r`, `fluss_l`/`_r`). Sie
+  hängen an unsichtbaren `ItemDisplay`-Ankern (`playSound(sound, entity)`): Der Client spielt sie,
+  wo der Anker gerade ist, auch während er gleitet (`teleportDuration` 2), und hört auf, wenn der
+  Anker verschwindet. Jeder Anker ist nur für seine Person sichtbar (`setVisibleByDefault(false)`
+  und `showEntity`), wird nicht gespeichert und wartet nach dem Erscheinen kurz, bis der Client ihn
+  kennt. Die Höhe des Wassers liest `Wasserlage` aus der Heightmap `MOTION_BLOCKING_NO_LEAVES`
+  (Seegras, Tang und Wasser in Blöcken zählen mit), nur in geladenen Chunks. Bedrock bekommt die
+  Stereo-Fassung; Mono-Kanäle und Unterwasser-Klänge fehlen im Bedrock-Paket.
 - **Figuren**: Paper-`Mannequin` mit `ResolvableProfile.skinPatch(...)`. Der Skin kommt aus dem
   Ressourcenpaket, das klappt nur auf Java.
 - **Bedrock**: Geyser zeigt die Java-Bitmapschrift nicht. Dialoge laufen dort über

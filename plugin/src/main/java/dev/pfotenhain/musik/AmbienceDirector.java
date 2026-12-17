@@ -13,14 +13,18 @@ import dev.pfotenhain.zeit.WeatherForecast;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.sound.SoundStop;
 import org.bukkit.Bukkit;
+import org.bukkit.HeightMap;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Waterlogged;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -30,12 +34,30 @@ import java.util.function.Predicate;
 /**
  * Natur-Ambiente unter der Musik: Vögel am Morgen und Tag, Abendstimmung, Grillen und Frösche in der
  * Nacht, Regen, Winterwind, Meer- und Flussrauschen in Wassernähe, Kaminknistern an Orten.
- * Jede Schicht ist eine nahtlose Schleife und wird kurz vor ihrem Ende neu gestartet.
+ * Jede Schicht ist eine nahtlose Schleife; sie blendet sich weich ein und aus ({@link Ambienteablauf}).
+ * Meer und Fluss kommen auf Java aus der Richtung des Wassers und werden zum Ufer hin lauter
+ * ({@link Klanganker}); Bedrock hört sie als weiche Schicht. Läuft alle zwei Ticks.
  */
 public final class AmbienceDirector implements Runnable {
 
-    /** Wie viele Ticks vor dem Ende die nächste Schleife startet (verhindert hörbare Lücken). */
-    private static final int OVERLAP_TICKS = 3;
+    /** So oft (in Durchläufen zu zwei Ticks) schaut der Director, welche Schichten passen: jede Sekunde. */
+    private static final int UMSCHAUEN = 10;
+
+    private static final class Zustand {
+        final Ambienteablauf ablauf;
+        final boolean bedrock;
+        Map<String, Float> soll = Map.of();
+        boolean gemessen;
+        /** "meer", "fluss" oder null, mit Hysterese. */
+        String wasser;
+        /** Nur Java: Wasserart → Ziele der beiden Klanganker. */
+        Map<String, double[][]> wasserZiele = Map.of();
+
+        Zustand(Ambienteablauf ablauf, boolean bedrock) {
+            this.ablauf = ablauf;
+            this.bedrock = bedrock;
+        }
+    }
 
     private final SoundCatalog sounds;
     private final PlaceRegistry places;
@@ -43,12 +65,14 @@ public final class AmbienceDirector implements Runnable {
     private final TimeService time;
     private final PfotenhainConfig config;
     private final Predicate<Player> ready;
-    private final Map<UUID, Map<String, Long>> layers = new HashMap<>();
-    private final Map<UUID, String> water = new HashMap<>();
+    private final Ambienteablauf.Katalog katalog;
+    private final Map<UUID, Zustand> zustaende = new HashMap<>();
     private Predicate<Player> drinnen = p -> false;
     /** Brennt drinnen in der Nähe ein Feuer (Kaminofen an, Lagerfeuer)? */
     private Predicate<Player> feuer = p -> false;
-    private long tick;
+    private Predicate<Player> bedrock = p -> true;
+    private Klanganker anker;
+    private long runde;
 
     public AmbienceDirector(SoundCatalog sounds, PlaceRegistry places, PlayerPrefs prefs, TimeService time,
                             PfotenhainConfig config, Predicate<Player> ready) {
@@ -58,35 +82,65 @@ public final class AmbienceDirector implements Runnable {
         this.time = time;
         this.config = config;
         this.ready = ready;
+        this.katalog = new Ambienteablauf.Katalog() {
+            @Override
+            public long dauerMs(String klang) {
+                return sounds.find(klang).map(Klang::durationMs).orElse(0L);
+            }
+
+            @Override
+            public boolean gibt(String klang) {
+                return sounds.has(klang);
+            }
+        };
+    }
+
+    /** Meer und Fluss aus Richtung des Wassers für Java (Bedrock behält die weiche Stereo-Schicht). */
+    public void anker(Plugin plugin, Predicate<Player> bedrock) {
+        this.anker = new Klanganker(plugin, sounds);
+        this.bedrock = bedrock;
     }
 
     @Override
     public void run() {
-        tick++;
-        long now = Bukkit.getCurrentTick();
+        runde++;
+        long jetzt = MusicDirector.jetzt();
         for (Player p : Bukkit.getOnlinePlayers()) {
-            update(p, now);
+            update(p, jetzt, Math.floorMod(runde + p.getEntityId(), UMSCHAUEN) == 0);
         }
     }
 
-    private void update(Player p, long now) {
-        Map<String, Long> active = layers.computeIfAbsent(p.getUniqueId(), u -> new HashMap<>());
-        Set<String> want = (config.ambienceEnabled() && prefs.ambience(p) && ready.test(p)
-                && config.isTownWorld(p.getWorld().getName())) ? desired(p) : Set.of();
-        // nicht mehr gewünschte Schichten stoppen
-        active.entrySet().removeIf(e -> {
-            if (!want.contains(e.getKey())) {
-                p.stopSound(SoundStop.named(sounds.get("ambiente." + klang(e.getKey())).key()));
-                return true;
-            }
-            return false;
-        });
-        for (String layer : want) {
-            Long endsAt = active.get(layer);
-            if (endsAt == null || now >= endsAt - OVERLAP_TICKS) {
-                Klang k = sounds.get("ambiente." + klang(layer));
-                p.playSound(k.sound(Sound.Source.AMBIENT, volume(layer), 1f), Sound.Emitter.self());
-                active.put(layer, now + k.durationTicks());
+    private void update(Player p, long jetzt, boolean umschauen) {
+        Zustand z = zustaende.computeIfAbsent(p.getUniqueId(),
+                u -> new Zustand(new Ambienteablauf(katalog, AmbienceDirector::klang), anker == null || bedrock.test(p)));
+        if (!(config.ambienceEnabled() && prefs.ambience(p) && ready.test(p)
+                && config.isTownWorld(p.getWorld().getName()))) {
+            ausfuehren(p, z.ablauf.anhalten());
+            if (anker != null) anker.entfernen(p);
+            z.soll = Map.of();
+            z.gemessen = false;
+            z.wasser = null;
+            z.wasserZiele = Map.of();
+            return;
+        }
+        if (umschauen || !z.gemessen) {
+            Map<String, Float> soll = new LinkedHashMap<>();
+            for (String layer : desired(p, z)) soll.put(layer, volume(layer));
+            z.soll = soll;
+            z.gemessen = true;
+        }
+        ausfuehren(p, z.ablauf.weiter(jetzt, z.soll));
+        if (anker != null && !z.bedrock) anker.weiter(p, jetzt, z.wasserZiele, this::volume);
+    }
+
+    private void ausfuehren(Player p, List<Ambienteablauf.Schritt> schritte) {
+        for (Ambienteablauf.Schritt s : schritte) {
+            Optional<Klang> k = sounds.find(s.klang());
+            if (k.isEmpty()) continue;
+            if (s.spielen()) {
+                p.playSound(k.get().sound(Sound.Source.AMBIENT, s.lautstaerke(), 1f), Sound.Emitter.self());
+            } else {
+                p.stopSound(SoundStop.named(k.get().key()));
             }
         }
     }
@@ -118,11 +172,12 @@ public final class AmbienceDirector implements Runnable {
         this.feuer = feuer;
     }
 
-    /** Gewünschte Schichten für den Spieler (höchstens drei). */
-    public Set<String> desired(Player p) {
+    /** Gewünschte Schichten für den Spieler (höchstens drei); misst nebenbei das Wasser. */
+    private Set<String> desired(Player p, Zustand z) {
         Set<String> out = new LinkedHashSet<>();
         Moment m = time.moment(p);
         if (drinnen.test(p)) {
+            keinWasser(z);
             if (feuer.test(p)) add(out, "kamin");
             if (m.weather() == WeatherForecast.Weather.REGEN && sounds.has("ambiente.regen")) out.add("regen_drinnen");
             return out;
@@ -132,6 +187,7 @@ public final class AmbienceDirector implements Runnable {
         if (place.isPresent() && !place.get().ambience().isBlank()) {
             add(out, place.get().ambience());
             if (!place.get().music().isBlank()) {
+                keinWasser(z);
                 return out; // Innenräume: nur das Orts-Ambiente
             }
         }
@@ -156,14 +212,49 @@ public final class AmbienceDirector implements Runnable {
                 add(out, "grillen");
             }
         }
-        if (config.waterDetection()) {
-            if (tick % 4 == 0 || !water.containsKey(p.getUniqueId())) {
-                water.put(p.getUniqueId(), detectWater(l));
-            }
-            String wl = water.get(p.getUniqueId());
-            if (wl != null) add(out, wl);
-        }
+        wasser(p, z, out);
         return out;
+    }
+
+    private void wasser(Player p, Zustand z, Set<String> out) {
+        if (!config.waterDetection()) {
+            keinWasser(z);
+            return;
+        }
+        Location l = p.getLocation();
+        World w = p.getWorld();
+        Wasserlage.Messung m = Wasserlage.messen(l.getX(), l.getY(), l.getZ(), (x, zz) -> wasserOben(w, x, zz));
+        z.wasser = Wasserlage.art(m, z.wasser);
+        if (z.wasser == null) {
+            z.wasserZiele = Map.of();
+        } else if (z.bedrock) {
+            add(out, z.wasser); // Stereo-Schicht, weich ein und aus
+            z.wasserZiele = Map.of();
+        } else {
+            double[][] ziele = Wasserlage.ankerZiele(Klanganker.ohr(p), m, Klanganker.BREITE.getOrDefault(z.wasser, 2.0),
+                    Klanganker.MINDESTENS);
+            z.wasserZiele = ziele == null ? Map.of() : Map.of(z.wasser, ziele);
+        }
+    }
+
+    private static void keinWasser(Zustand z) {
+        z.wasser = null;
+        z.wasserZiele = Map.of();
+    }
+
+    /** Höhe der Wasseroberfläche einer Spalte, oder null (trocken oder nicht geladen; lädt nichts nach). */
+    static Integer wasserOben(World w, int x, int z) {
+        if (!w.isChunkLoaded(x >> 4, z >> 4)) return null;
+        int y = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+        return nass(w.getBlockAt(x, y, z)) ? y : null;
+    }
+
+    /** Wasser, Seegras, Tang oder ein Block im Wasser. */
+    static boolean nass(Block b) {
+        return switch (b.getType()) {
+            case WATER, BUBBLE_COLUMN, KELP, KELP_PLANT, SEAGRASS, TALL_SEAGRASS -> true;
+            default -> b.getBlockData() instanceof Waterlogged wl && wl.isWaterlogged();
+        };
     }
 
     private void add(Set<String> out, String layer) {
@@ -172,46 +263,28 @@ public final class AmbienceDirector implements Runnable {
         }
     }
 
-    /** Grobe Wassererkennung: viel Wasser rundherum = Meer, etwas Wasser = Fluss/Teich. */
-    static String detectWater(Location l) {
-        World w = l.getWorld();
-        int bx = l.getBlockX(), by = l.getBlockY(), bz = l.getBlockZ();
-        int samples = 0, wet = 0;
-        for (int dx = -16; dx <= 16; dx += 4) {
-            for (int dz = -16; dz <= 16; dz += 4) {
-                samples++;
-                for (int dy = 1; dy >= -6; dy--) {
-                    int y = by + dy;
-                    if (y < w.getMinHeight() || y >= w.getMaxHeight()) continue;
-                    if (!w.isChunkLoaded((bx + dx) >> 4, (bz + dz) >> 4)) break;
-                    Block b = w.getBlockAt(bx + dx, y, bz + dz);
-                    if (b.getType() == Material.WATER) {
-                        wet++;
-                        break;
-                    }
-                    if (b.getType().isSolid()) break;
-                }
-            }
+    /** Nach einem Weltwechsel hat der Client alles gestoppt: Die Schichten blenden sich neu ein. */
+    public void weltwechsel(Player p) {
+        Zustand z = zustaende.get(p.getUniqueId());
+        if (z != null) {
+            ausfuehren(p, z.ablauf.anhalten());
+            z.gemessen = false;
+            keinWasser(z);
         }
-        double share = samples == 0 ? 0 : (double) wet / samples;
-        if (share >= 0.45) return "meer";
-        if (share >= 0.06) return "fluss";
-        return null;
+        if (anker != null) anker.entfernen(p);
     }
 
     public void forget(Player p) {
-        layers.remove(p.getUniqueId());
-        water.remove(p.getUniqueId());
+        zustaende.remove(p.getUniqueId());
+        if (anker != null) anker.vergessen(p.getUniqueId());
     }
 
     public void stopAll() {
         for (Player p : Bukkit.getOnlinePlayers()) {
-            Map<String, Long> active = layers.get(p.getUniqueId());
-            if (active == null) continue;
-            for (String layer : active.keySet()) {
-                p.stopSound(SoundStop.named(sounds.get("ambiente." + layer).key()));
-            }
+            Zustand z = zustaende.get(p.getUniqueId());
+            if (z != null) ausfuehren(p, z.ablauf.anhalten());
         }
-        layers.clear();
+        if (anker != null) anker.alleEntfernen();
+        zustaende.clear();
     }
 }

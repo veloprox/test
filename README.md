@@ -12,7 +12,7 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
-### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege, Nachbarzimmer, Tiere in 3D, Angeln mit Drill, Brettchen, Tapeten und Laternen
+### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege, Nachbarzimmer, Tiere in 3D, Angeln mit Drill, Brettchen, Tapeten, Laternen und weiche Musik
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
@@ -40,6 +40,9 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Menüs, Truhen und Fässer** | Truhen-, Fass- und Inventarmenü im Pfotenhain-Stil: Holzrahmen mit Messingecken, Papier und leicht vertiefte Felder. Fässer und Truhen in der Welt sind aus warmem Holz mit Messing. Wer die Menüs von Minecraft lieber mag, baut das Paket mit `--vanilla-menues`. |
 | **Tapeten und Böden** | In Brunos Tapetenregal gibt es acht Tapeten und drei Böden mit eigenen Mustern, von Blümchen und Sternennacht bis Fischgrätparkett; jeden Tag schneidet er ein paar andere Rollen zu. Tapeziert wird wie bisher: schleichen, rechtsklicken, und die ganze Wand ist neu. |
 | **Leuchtende Laternen** | Am Laternenfest tragen Figuren und Nachbarn runde Papierlaternen auf einem Stab, in 3D, in fünf Farben und mit Sonne, Mond und Sternen. Das Papier leuchtet, und ringsum wird es hell. Mira schickt einen Laternenstab, der das ganze Jahr in der Hand leuchtet; manchmal hat Kiko ihn auch. |
+| **Weiche Musikwechsel** | Die Musik bricht nicht mehr mitten im Satz ab: Stundenstücke, Regen- und Schneemusik spielen zu Ende, erst dann klingt zur neuen Stunde die Glocke. Wer einen Laden, das Museum oder einen anderen Ort mit eigener Musik betritt oder verlässt, hört das Stück bis zum nächsten Takt; dort verklingt sein Schlussakkord, und das neue Stück beginnt. Wer vorher umkehrt, hört gar keinen Wechsel. Umgebungsgeräusche blenden über drei Sekunden ein und aus. |
+| **Meer und Fluss aus Richtung des Wassers** | Auf Java kommt das Rauschen von dort, wo das Wasser ist: Es wird lauter, je näher man kommt, kommt von der Seite, wenn man sich wegdreht, und wandert mit, wenn man am Ufer entlanggeht. Von Land zu Wasser geht es leise und weich über, und unter Wasser klingt es gedämpft statt laut. |
+| **Disco** | Drei eigene Disco-Stücke, „Glitzerkugel“, „Mondscheintanz“ und „Sternenfunk“, mit Kick auf jedem Schlag, Klatschen, Funkbass, Streichern und Saxofon. Als Reihe `club` spielen sie eins nach dem anderen, als Musik eines Orts oder mit `/pfote musik spiele club`. |
 | **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
 | **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
 | **Weniger Befehle** | Name, Tor und Freunde gibt es nur noch bei Mira im Rathaus statt über `/pfote stadt name`, `freund` und `tor`. |
@@ -348,11 +351,11 @@ eine eigene Stadt an.
 | `/pfote melden` · `melden <Name> [was los ist]` | alle | Dem Team Bescheid sagen, über eine Person oder ein Muster (Menü oder direkt mit eigenen Worten) |
 | `/pfote muster` | alle | Dein Musterheft: neue Muster, drucken, bearbeiten, teilen, löschen; von dort ins Musterbuch |
 | `/pfote stadt mappe` · `projekte` · `charta` · `bericht` · `bauwerke` | alle | Stadtmappe, Baukatalog, Stadt-Charta, Stadtbericht oder die fertigen Bauwerke der Stadt, in der du stehst (sonst deiner) |
-| `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören, zurück zur Automatik |
+| `/pfote musik liste` · `spiele <stück>` · `auto` | Admin | Stücke anhören (`spiele club` spielt die Disco-Reihe), zurück zur Automatik |
 | `/pfote dialog <id>` | Admin | Dialog zum Testen starten |
 | `/pfote npc liste` · `setzen <id>` | Admin | Figuren anzeigen und platzieren (nur ohne Lindengasse nötig) |
 | `/pfote baumodus` | Admin | Schutz für dich aus und wieder an: Im Baumodus veränderst du alles, auch Nachbarhäuser, Rathaus und Lindengasse |
-| `/pfote ort setzen <id> <radius> <musik>` | Admin | Ort mit eigener Musik anlegen |
+| `/pfote ort setzen <id> <radius> <musik>` | Admin | Ort mit eigener Musik anlegen (ein Stück oder die Reihe `club`) |
 | `/pfote jahreszeiten` · `bereich <radius>` | Admin | Stand der Jahreszeiten-Farben; Bereich um dich herum festlegen |
 | `/pfote museum wand <art>` | Admin | Ausstellungswand fürs Museum einrichten (nur ohne Lindengasse) |
 | `/pfote bewohner liste` · `einziehen [id]` · `ausziehen <id>` · `umzug <id>` | Admin | Alle Nachbarn; jemanden (bestimmten) in die Stadt ziehen lassen, in der du stehst; ausziehen lassen (das Häuschen wird abgerissen, ohne Abschiedsbrief); jemanden die Gründer:in gleich nach einem Umzug fragen lassen (ohne ihr Ja zieht niemand aus) |
@@ -448,11 +451,16 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Paket, Lage im Raum und am Stamm, wohin sich jedes Insekt bewegt), das Angeln (Drill, Schwimmweg,
   Anzeige), die Scheu der Fische im Wasser, das Brettchen (gleich gesetzt wie in der Vorschau, Uhrzeit
   auf Deutsch und Englisch, Eicheln hochzählen), die Tapeten (eigener Block, Paket, Brunos Regal), die
-  Laternen (Farben, Modelle, Licht, das mitwandert) und der Abgleich der Dateien bei Updates (562
-  Tests). Wie die 15 Bauwerke, die 82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln, die
+  Laternen (Farben, Modelle, Licht, das mitwandert), die weichen Musikwechsel (Taktgrenze, Ausklang,
+  Glocke nach dem Stückende, die Reihe `club`), das Ambiente (Ein- und Ausblenden, Wasser-Erkennung,
+  Klanganker, Unterwasser-Klänge im Paket) und der Abgleich der Dateien bei Updates (599 Tests).
+  Wie die 15 Bauwerke, die 82 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln, die
   Accessoires, die Tiere, das Brettchen, die Menüs, die Tapeten und die Laternen in der echten Welt
-  aussehen und wie sich Angeln und Insekten dort anfühlen, hat noch niemand ausprobiert; die Bilder
-  oben stammen aus dem Paketbau und aus den Tests.
+  aussehen, wie sich Angeln und Insekten dort anfühlen und wie Meer und Fluss aus ihrer Richtung
+  klingen, hat noch niemand ausprobiert; die Bilder oben stammen aus dem Paketbau und aus den Tests.
+- Meer und Fluss aus der Richtung des Wassers gibt es nur auf Java; Bedrock hört das Rauschen in
+  Stereo. Einen laufenden Klang kann der Server nicht leiser drehen, nur stoppen. Die Musik wechselt
+  deshalb auf einer Taktgrenze mit Ausklang statt mit einer Überblendung.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein. Bei den Häuschen der Nachbarn
   ist es genauso; dafür leuchten die Fenster so hell, wie drinnen Licht brennt.

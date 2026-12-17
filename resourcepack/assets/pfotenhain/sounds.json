@@ -7,6 +7,22 @@
       }
     ]
   },
+  "ambiente.abend_aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/abend_aus",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.abend_ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/abend_ein",
+        "stream": true
+      }
+    ]
+  },
   "ambiente.fluss": {
     "sounds": [
       {
@@ -15,10 +31,60 @@
       }
     ]
   },
+  "ambiente.fluss_aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/fluss_aus",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.fluss_ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/fluss_ein",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.fluss_l": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/fluss_l",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ambiente.fluss_r": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/fluss_r",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "ambiente.grillen": {
     "sounds": [
       {
         "name": "pfotenhain:ambiente/grillen",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.grillen_aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/grillen_aus",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.grillen_ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/grillen_ein",
         "stream": true
       }
     ]
@@ -31,6 +97,22 @@
       }
     ]
   },
+  "ambiente.kamin_aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/kamin_aus",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.kamin_ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/kamin_ein",
+        "stream": true
+      }
+    ]
+  },
   "ambiente.meer": {
     "sounds": [
       {
@@ -39,10 +121,60 @@
       }
     ]
   },
+  "ambiente.meer_aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/meer_aus",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.meer_ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/meer_ein",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.meer_l": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/meer_l",
+        "stream": true,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ambiente.meer_r": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/meer_r",
+        "stream": true,
+        "attenuation_distance": 40
+      }
+    ]
+  },
   "ambiente.regen": {
     "sounds": [
       {
         "name": "pfotenhain:ambiente/regen",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.regen_aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/regen_aus",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.regen_ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/regen_ein",
         "stream": true
       }
     ]
@@ -55,10 +187,42 @@
       }
     ]
   },
+  "ambiente.voegel_morgen_aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/voegel_morgen_aus",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.voegel_morgen_ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/voegel_morgen_ein",
+        "stream": true
+      }
+    ]
+  },
   "ambiente.voegel_tag": {
     "sounds": [
       {
         "name": "pfotenhain:ambiente/voegel_tag",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.voegel_tag_aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/voegel_tag_aus",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.voegel_tag_ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/voegel_tag_ein",
         "stream": true
       }
     ]
@@ -68,6 +232,326 @@
       {
         "name": "pfotenhain:ambiente/wind",
         "stream": true
+      }
+    ]
+  },
+  "ambiente.wind_aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/wind_aus",
+        "stream": true
+      }
+    ]
+  },
+  "ambiente.wind_ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ambiente/wind_ein",
+        "stream": true
+      }
+    ]
+  },
+  "ausklang.ankunft": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/ankunft",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.club_glitzerkugel": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/club_glitzerkugel",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.club_mondscheintanz": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/club_mondscheintanz",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.club_sternenfunk": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/club_sternenfunk",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.laden": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/laden",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.lagerfeuer": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/lagerfeuer",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.lindengasse": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/lindengasse",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.museum": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/museum",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.rathaus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/rathaus",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.regen_nacht": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/regen_nacht",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.regen_tag": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/regen_tag",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.schnee": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/schnee",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_00": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_00",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_01": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_01",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_02": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_02",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_03": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_03",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_04": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_04",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_05": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_05",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_06": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_06",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_07": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_07",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_08": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_08",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_09": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_09",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_10": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_10",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_11": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_11",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_12": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_12",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_13": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_13",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_14": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_14",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_15": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_15",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_16": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_16",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_17": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_17",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_18": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_18",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_19": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_19",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_20": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_20",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_21": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_21",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_22": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_22",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.stunde_23": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/stunde_23",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.titel": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/titel",
+        "stream": false
+      }
+    ]
+  },
+  "ausklang.wolkeninsel": {
+    "sounds": [
+      {
+        "name": "pfotenhain:ausklang/wolkeninsel",
+        "stream": false
       }
     ]
   },
@@ -163,6 +647,30 @@
     "sounds": [
       {
         "name": "pfotenhain:musik/ankunft",
+        "stream": true
+      }
+    ]
+  },
+  "musik.club_glitzerkugel": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/club_glitzerkugel",
+        "stream": true
+      }
+    ]
+  },
+  "musik.club_mondscheintanz": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/club_mondscheintanz",
+        "stream": true
+      }
+    ]
+  },
+  "musik.club_sternenfunk": {
+    "sounds": [
+      {
+        "name": "pfotenhain:musik/club_sternenfunk",
         "stream": true
       }
     ]
@@ -1581,6 +2089,62 @@
       {
         "name": "pfotenhain:ui/seite",
         "stream": false
+      }
+    ]
+  },
+  "unterwasser.aus": {
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/aus",
+        "stream": false
+      }
+    ]
+  },
+  "unterwasser.blubb_0": {
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/blubb_0",
+        "stream": false
+      }
+    ]
+  },
+  "unterwasser.blubb_1": {
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/blubb_1",
+        "stream": false
+      }
+    ]
+  },
+  "unterwasser.blubb_2": {
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/blubb_2",
+        "stream": false
+      }
+    ]
+  },
+  "unterwasser.blubb_3": {
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/blubb_3",
+        "stream": false
+      }
+    ]
+  },
+  "unterwasser.ein": {
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/ein",
+        "stream": false
+      }
+    ]
+  },
+  "unterwasser.schleife": {
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/schleife",
+        "stream": true
       }
     ]
   },

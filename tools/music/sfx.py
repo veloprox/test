@@ -531,6 +531,145 @@ def build_all(sounds_dir, preview_dir=None) -> dict:
     return info
 
 
+# ---------------------------------------------------------------------------
+# Weiche Übergänge, Wasser aus einer Richtung, sanftes Unterwasser
+# ---------------------------------------------------------------------------
+
+EIN_S = 3.5        # Einblenden: die letzten Sekunden der Schleife, danach geht sie nahtlos weiter
+EIN_BLENDE = 3.0
+AUS_S = 3.0        # Ausblenden: der Anfang der Schleife, wenn die Schicht endet
+# So weit (Blöcke) hört man Meer und Fluss auf Java; der Klang kommt aus Richtung des Wassers
+WASSER_REICHWEITE = {"meer": 40, "fluss": 24}
+
+
+def _blende(n, ein=True):
+    w = np.sin(np.linspace(0, np.pi / 2, n)) ** 2
+    return w if ein else w[::-1]
+
+
+def ambiente_ein(loop: np.ndarray) -> np.ndarray:
+    """Die letzten Sekunden der Schleife, eingeblendet: An ihr Ende passt der Anfang der Schleife."""
+    x = loop[-int(EIN_S * SR):].copy()
+    b = int(EIN_BLENDE * SR)
+    x[:b] *= _blende(b)[:, None]
+    return x
+
+
+def ambiente_aus(loop: np.ndarray) -> np.ndarray:
+    """Der Anfang der Schleife, ausgeblendet: ersetzt die gestoppte Schleife, bis es still ist."""
+    x = loop[:int(AUS_S * SR)].copy()
+    x *= _blende(len(x), ein=False)[:, None]
+    return x
+
+
+def _blase(rng, f0=None):
+    d = rng.uniform(0.015, 0.035)
+    f0 = f0 or rng.uniform(300, 900)
+    tt = _t(d)
+    f = np.linspace(f0, f0 * rng.uniform(1.4, 2.0), len(tt))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * np.linspace(0, 1, len(tt))) ** 2
+
+
+def unterwasser_schleife(seed=41, length=12):
+    """Gedämpftes, langsam atmendes Rauschen mit seltenen fernen Bläschen."""
+    rng = np.random.default_rng(seed)
+    total = length + 3
+    n = int(total * SR)
+    t = np.arange(n) / SR
+    out = np.zeros((n, 2))
+    for ch in range(2):
+        tief = fx.lowpass(fx.lowpass(rng.standard_normal(n), 260), 180)
+        atem = 0.75 + 0.25 * np.sin(2 * np.pi * 0.07 * t + rng.uniform(0, 2 * np.pi))
+        out[:, ch] = tief * atem * 0.5
+    for _ in range(int(total * 1.2)):
+        b = _blase(rng, rng.uniform(250, 600)) * rng.uniform(0.01, 0.025)
+        _place(out, _pan(fx.lowpass(b, 1200), rng.uniform(-0.7, 0.7)), rng.integers(0, n - SR))
+    out = _space(out, rt60=1.8, mix=0.35, seed=seed)
+    return _loopify(out, length, 3.0)
+
+
+def unterwasser_ein(seed=42):
+    """Sanftes Eintauchen: ein weiches, tiefes Wusch und aufsteigende Bläschen."""
+    rng = np.random.default_rng(seed)
+    n = int(1.3 * SR)
+    tt = np.linspace(0, 1, n)
+    env = np.minimum(tt / 0.06, 1) * np.exp(-tt * 4.5)
+    out = np.stack([fx.lowpass(rng.standard_normal(n), 380) * env * 0.5 for _ in range(2)], axis=1)
+    for _ in range(7):
+        _place(out, _pan(_blase(rng) * rng.uniform(0.04, 0.09), rng.uniform(-0.6, 0.6)),
+               rng.uniform(0.05, 0.7) * SR)
+    out = _space(out, rt60=1.0, mix=0.3, seed=seed)
+    return out * _env(n, 0.005, 0.25)[:, None]
+
+
+def unterwasser_aus(seed=43):
+    """Auftauchen: ein leises Plätschern und ein paar Tropfen."""
+    rng = np.random.default_rng(seed)
+    n = int(1.0 * SR)
+    tt = np.arange(n) / SR
+    env = np.exp(-tt / 0.07) * np.minimum(tt / 0.01, 1)
+    out = np.stack([fx.bandpass(rng.standard_normal(n), 700, 3500) * env * 0.35 for _ in range(2)], axis=1)
+    for _ in range(3):
+        d = int(0.06 * SR)
+        f = rng.uniform(1100, 1900)
+        tropfen = np.sin(2 * np.pi * np.cumsum(np.linspace(f, f * 1.3, d)) / SR) * np.exp(-np.arange(d) / (d / 5))
+        _place(out, _pan(tropfen * rng.uniform(0.08, 0.15), rng.uniform(-0.5, 0.5)), rng.uniform(0.15, 0.7) * SR)
+    out = _space(out, rt60=0.6, mix=0.2, seed=seed)
+    return out * _env(n, 0.003, 0.2)[:, None]
+
+
+def unterwasser_blubb(seed):
+    """Ein paar Bläschen (ersetzt die zufälligen Unterwasser-Geräusche)."""
+    rng = np.random.default_rng(seed)
+    n = int(0.6 * SR)
+    out = np.zeros((n, 2))
+    for _ in range(rng.integers(3, 7)):
+        _place(out, _pan(_blase(rng), rng.uniform(-0.5, 0.5)), rng.uniform(0.0, 0.45) * SR)
+    out = _space(fx.lowpass(out, 2500), rt60=0.8, mix=0.3, seed=seed)
+    return out * _env(n, 0.003, 0.1)[:, None]
+
+
+UNTERWASSER_BLUBB = 4
+
+
+def build_ambiente_extras(sounds_dir, preview_dir=None) -> dict:
+    """Aus den fertigen Ambiente-Schleifen: Ein- und Ausblenden je Schicht, Meer und Fluss als zwei
+    Mono-Kanäle zum Orten (Java), dazu eigene, leise Unterwasser-Klänge."""
+    import soundfile as sf
+    sounds_dir = str(sounds_dir)
+    info = {}
+
+    def schreiben(key, y, datei, stream, mono=False, laut=None, extra=None):
+        path = os.path.join(sounds_dir, f"{datei}.ogg")
+        mp3 = os.path.join(str(preview_dir), f"{datei}.mp3") if preview_dir else None
+        encode(y, path, quality=1.0, mono=mono, mp3_path=mp3)
+        info[key] = {"file": datei, "category": "ambient", "stream": stream,
+                     "duration_ms": int(round(y.shape[0] / SR * 1000)), "title": laut or key, **(extra or {})}
+
+    for name in AMBIENCE:
+        loop, sr = sf.read(os.path.join(sounds_dir, "ambiente", f"{name}.ogg"), dtype="float64", always_2d=True)
+        if sr != SR:
+            raise ValueError(f"ambiente/{name}.ogg: {sr} Hz statt {SR} Hz")
+        schreiben(f"ambiente.{name}_ein", ambiente_ein(loop), f"ambiente/{name}_ein", True, laut=f"{name} (ein)")
+        schreiben(f"ambiente.{name}_aus", ambiente_aus(loop), f"ambiente/{name}_aus", True, laut=f"{name} (aus)")
+        if name in WASSER_REICHWEITE:
+            for i, seite in enumerate(("l", "r")):
+                kanal = np.repeat(loop[:, i:i + 1], 2, axis=1)
+                schreiben(f"ambiente.{name}_{seite}", kanal, f"ambiente/{name}_{seite}", True, mono=True,
+                          laut=f"{name} ({seite})", extra={"attenuation": WASSER_REICHWEITE[name]})
+
+    y = fx.fast_limiter(fx.normalize_loudness(unterwasser_schleife(), -34.0), ceiling_db=-12.0)
+    schreiben("unterwasser.schleife", y, "unterwasser/schleife", True, laut="unterwasser")
+    schreiben("unterwasser.ein", _normalize_peak(unterwasser_ein(), -18.0), "unterwasser/ein", False,
+              laut="unterwasser (ein)")
+    schreiben("unterwasser.aus", _normalize_peak(unterwasser_aus(), -20.0), "unterwasser/aus", False,
+              laut="unterwasser (aus)")
+    for i in range(UNTERWASSER_BLUBB):
+        schreiben(f"unterwasser.blubb_{i}", _normalize_peak(unterwasser_blubb(44 + i), -22.0),
+                  f"unterwasser/blubb_{i}", False, laut="unterwasser (blubb)")
+    return info
+
+
 def hash_seed(*parts) -> int:
     import zlib
     return zlib.crc32("|".join(parts).encode())

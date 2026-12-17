@@ -106,6 +106,8 @@ def java_sounds(manifest: dict):
     voices: dict[str, list[str]] = {}
     for key, info in manifest.items():
         entry = {"sounds": [{"name": f"{NS}:{info['file']}", "stream": bool(info.get("stream"))}]}
+        if info.get("attenuation"):  # Mono-Klang zum Orten: so weit (Blöcke) ist er zu hören
+            entry["sounds"][0]["attenuation_distance"] = int(info["attenuation"])
         if key.startswith("stimme."):
             entry["subtitle"] = f"subtitles.{NS}.stimme"
             voices.setdefault(key.split(".")[1], []).append(f"{NS}:{info['file']}")
@@ -119,13 +121,31 @@ def java_sounds(manifest: dict):
     return events
 
 
+# Eigene, leise Unterwasser-Klänge statt der lauten aus dem Spiel (nur Java; Dateien aus tools/music/sfx.py)
+UNTERWASSER = {
+    "ambient.underwater.enter": ["unterwasser/ein"],
+    "ambient.underwater.exit": ["unterwasser/aus"],
+    "ambient.underwater.loop": ["unterwasser/schleife"],
+    "ambient.underwater.loop.additions": [f"unterwasser/blubb_{i}" for i in range(4)],
+    "ambient.underwater.loop.additions.rare": ["stille"],
+    "ambient.underwater.loop.additions.ultra_rare": ["stille"],
+}
+
+
 def silence_vanilla_music() -> list[str]:
-    """Ersetzt die Vanilla-Hintergrundmusik durch Stille (Menü- und Abspannmusik bleiben)."""
+    """Ersetzt die Vanilla-Hintergrundmusik durch Stille (Menü- und Abspannmusik bleiben) und die
+    Unterwasser-Geräusche durch eigene, leise."""
     vanilla = json.loads(VANILLA_MUSIC.read_text("utf-8"))  # Liste der music.*-Events aus 26.3
     keep = {"music.menu", "music.credits"}
     silenced = sorted(k for k in vanilla if k not in keep)
     events = {k: {"replace": True, "sounds": [{"name": f"{NS}:stille", "stream": False}]} for k in silenced}
-    dump(ASSETS / "minecraft" / "sounds.json", events)
+    for k, dateien in UNTERWASSER.items():
+        for d in dateien:
+            if not (ASSETS / NS / "sounds" / f"{d}.ogg").exists():
+                raise SystemExit(f"{d}.ogg fehlt – zuerst `python -m tools.music.build --only ambiente`.")
+        events[k] = {"replace": True, "sounds": [{"name": f"{NS}:{d}", "stream": d == "unterwasser/schleife"}
+                                                  for d in dateien]}
+    dump(ASSETS / "minecraft" / "sounds.json", dict(sorted(events.items())))
     return silenced
 
 
@@ -209,6 +229,12 @@ BEDROCK_MUSIC_KEYS = ["game", "creative", "nether", "end", "endboss", "credits",
                       "mangrove_swamp", "badlands", "pale_garden", "sulfur_caves"]
 
 
+def nur_java(key: str, info: dict) -> bool:
+    """Klänge, die Bedrock nie hört: Wasser zum Orten (Klanganker gibt es nur auf Java) und der
+    Ersatz für die Unterwasser-Geräusche."""
+    return bool(info.get("attenuation")) or key.startswith("unterwasser.")
+
+
 def bedrock_pack(manifest: dict, silenced_java: list[str]) -> Path:
     out = DIST / "bedrock"
     if out.exists():
@@ -216,6 +242,8 @@ def bedrock_pack(manifest: dict, silenced_java: list[str]) -> Path:
     (out / "sounds" / NS).mkdir(parents=True)
     defs = {}
     for key, info in manifest.items():
+        if nur_java(key, info):
+            continue
         src = ASSETS / NS / "sounds" / f"{info['file']}.ogg"
         dst = out / "sounds" / NS / f"{info['file']}.ogg"
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -226,6 +254,8 @@ def bedrock_pack(manifest: dict, silenced_java: list[str]) -> Path:
                                               "load_on_low_memory": True}]}
         if key.startswith("stimme."):
             entry["max_distance"] = 24.0
+        elif info.get("attenuation"):
+            entry["max_distance"] = float(info["attenuation"])
         else:
             entry["min_distance"] = 512.0
             entry["max_distance"] = 1024.0

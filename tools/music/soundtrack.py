@@ -328,6 +328,56 @@ TRACKS = [
        melody_style="busy", penta=True, lofi=0.05, reverb=0.35, loudness=-18),
 ]
 
+# ------------------------------------------------------------------ Club (am Wochenende)
+# Disco zum Tanzen: Bassdrum auf jedem Schlag, Oktav-Bass, Gitarren-Anschläge, Streicher. Ohne
+# Ritardando, damit das Stück im Takt endet; der Schluss ist ein gehaltener Akkord ohne Schlagzeug.
+CLUB_ARRANGEMENT = {
+    "intro": {"drums", "bass", "comp", "pad"},
+    "A1": {"melody", "comp", "comp2", "pad", "bass", "drums"},
+    "outro": {"melody", "comp", "comp2", "pad", "bass"},
+}
+
+TRACKS += [
+    _t(id="club_glitzerkugel", title="Glitzerkugel", key="G", bpm=118, mood="club",
+       prog={"A": ["Imaj7", "vi7", "ii7", "V7sus4 V7", "Imaj7", "vi7", "IVmaj7", "V7sus4"],
+             "A_end": ["ii7 V7", "Imaj7"],
+             "B": ["IVmaj7", "V7", "iii7", "vi7", "IVmaj7", "V7", "Imaj7", "V7sus4"]},
+       melody=I("strings", lo=67, hi=86, vel=76), melody_alt=I("alto_sax", lo=62, hi=81, vel=70),
+       counter=I("vibraphone", lo=72, hi=88, vel=38, style="fills"),
+       comp=I("clean_guitar", "disco_stabs", lo=60, hi=76, vel=58),
+       comp2=I("tine_ep", "disco_ep", lo=52, hi=72, vel=46),
+       pad=I("strings_slow", lo=55, hi=79, vel=32),
+       bass=I("fingered_bass", "disco_octave", lo=28, hi=43, vel=68), drums=I("kit_standard", "disco", vel=64),
+       melody_style="busy", penta=True, jazz=0.25, reverb=0.26, loudness=-17, ritard=1.0,
+       arrangement=CLUB_ARRANGEMENT),
+
+    _t(id="club_mondscheintanz", title="Mondscheintanz", key="A", mode="dorian", bpm=114, mood="club",
+       prog={"A": ["i7", "IV7", "i7", "IV7", "bIIImaj7", "IV7", "v7", "i7"],
+             "A_end": ["bVIImaj7 IV7", "i9"],
+             "B": ["bVImaj7", "bVIImaj7", "i7", "i7", "bVImaj7", "bVIImaj7", "IV7", "V7sus4"]},
+       melody=I("flute", lo=72, hi=91, vel=70), melody_alt=I("strings", lo=67, hi=86, vel=72),
+       counter=I("trumpet_mute", lo=64, hi=82, vel=44, style="fills"),
+       comp=I("clean_guitar", "disco_stabs", lo=60, hi=76, vel=56),
+       comp2=I("fm_ep", "offbeat_soft", lo=55, hi=74, vel=42),
+       pad=I("synth_strings", lo=55, hi=76, vel=30),
+       bass=I("picked_bass", "disco_funk", lo=28, hi=45, vel=68), drums=I("kit_room", "disco", vel=62),
+       melody_style="busy", penta=True, jazz=0.35, reverb=0.28, loudness=-17, ritard=1.0,
+       arrangement=CLUB_ARRANGEMENT),
+
+    _t(id="club_sternenfunk", title="Sternenfunk", key="D", bpm=122, mood="club",
+       prog={"A": ["Imaj9", "IVmaj7", "iii7", "vi7", "ii7", "V7", "Imaj9", "V7sus4"],
+             "A_end": ["IV V7", "I6"],
+             "B": ["vi7", "iii7", "IVmaj7", "Imaj7/3", "ii7", "iii7", "IVmaj7", "V7sus4"]},
+       melody=I("alto_sax", lo=62, hi=82, vel=72), melody_alt=I("synth_strings", lo=67, hi=86, vel=66),
+       counter=I("glockenspiel", lo=79, hi=96, vel=32, style="guide"),
+       comp=I("clean_guitar", "disco_stabs", lo=62, hi=78, vel=56),
+       comp2=I("bright_grand", "disco_ep", lo=55, hi=76, vel=44),
+       pad=I("strings", lo=60, hi=81, vel=28),
+       bass=I("fingered_bass", "disco_octave", lo=28, hi=43, vel=68), drums=I("kit_standard", "disco", vel=66),
+       melody_style="busy", penta=True, jazz=0.3, reverb=0.25, loudness=-17, ritard=1.0,
+       arrangement=CLUB_ARRANGEMENT),
+]
+
 TRACKS_BY_ID = {t.id: t for t in TRACKS}
 
 

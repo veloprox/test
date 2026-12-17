@@ -54,7 +54,8 @@ INSTRUMENT = {
     "bassoon": "Fagott", "cello": "Cello", "french_horn": "Horn", "glockenspiel": "Glockenspiel",
     "mandolin": "Mandoline", "strings_slow": "Streicher", "strings": "Streicher",
     "trumpet_mute": "gedämpfte Trompete", "xylophone": "Xylophon", "harp": "Harfe", "pizzicato": "Pizzicato",
-    "steel_guitar": "Gitarre", "ukulele": "Ukulele",
+    "steel_guitar": "Gitarre", "ukulele": "Ukulele", "alto_sax": "Altsaxofon", "clean_guitar": "E-Gitarre",
+    "synth_strings": "Synthie-Streicher", "fm_ep": "E-Piano",
 }
 
 # Stücke außerhalb der Stundenuhr: (id, wann es im Spiel läuft, Icon)
@@ -70,6 +71,9 @@ EXTRA = [
     ("lindengasse", "draußen vor den Läden, unter den Linden", "blatt"),
     ("lagerfeuer", "am Lagerfeuer, samstagabends bei Rowans Konzert", "note"),
     ("wolkeninsel", "auf den Inselwelten, nach Gretas Ballonfahrt", "wolke"),
+    ("club_glitzerkugel", "Disco für den Club, im Wechsel mit den anderen beiden", "stern"),
+    ("club_mondscheintanz", "Disco für den Club, im Wechsel mit den anderen beiden", "mond"),
+    ("club_sternenfunk", "Disco für den Club, im Wechsel mit den anderen beiden", "note"),
 ]
 JINGLES = [
     ("stunde", "Stundenglocke", "uhr"), ("neuer_tag", "Ein neuer Tag", "sonne"),

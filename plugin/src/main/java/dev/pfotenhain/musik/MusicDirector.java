@@ -15,6 +15,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,21 +23,18 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
- * Spielt jedem Spieler seine Musik: Stundenstücke mit Glockenspiel zur vollen Stunde, Wetter- und
- * Ortsvarianten. Der Client wiederholt Server-Sounds nicht selbst, deshalb startet der Director
- * jedes Stück nach seinem Ende neu (Länge aus dem Klang-Manifest).
+ * Spielt jedem Spieler seine Musik: Stundenstücke, Wetter- und Ortsvarianten. Der Client wiederholt
+ * Server-Sounds nicht selbst, deshalb startet der Director jedes Stück nach seinem Ende neu (Länge
+ * aus dem Klang-Manifest). Wann gewechselt wird, entscheidet der {@link Musikablauf}: Hintergrundmusik
+ * spielt zu Ende, an Orten mit eigener Musik endet das Stück auf einer Taktgrenze mit seinem Ausklang.
+ * Läuft jeden Tick, damit ein Schnitt auf dem Takt liegt.
  */
 public final class MusicDirector implements Runnable {
 
-    private static final class State {
-        String playing;
-        long endsAt;
-        String pending;
-        long pendingAt;
-        String forced;
-        /** Erzwungenes Stück nur einmal spielen, danach wieder automatisch. */
-        boolean once;
-    }
+    /** So oft (in Ticks) schaut der Director nach, ob ein anderes Stück passt, wenn nichts fällig ist. */
+    private static final int UMSCHAUEN = 10;
+    /** Reihen von Stücken, die nacheinander laufen: ID → Präfix ihrer Stücke. */
+    static final Map<String, String> REIHEN = Map.of("club", "club_");
 
     private final SoundCatalog sounds;
     private final PlaceRegistry places;
@@ -44,9 +42,12 @@ public final class MusicDirector implements Runnable {
     private final TimeService time;
     private final PfotenhainConfig config;
     private final Predicate<Player> ready;
+    private final Musikablauf.Katalog katalog;
     /** Orte, die nicht in places stehen, weil es sie in jeder Stadt gibt (z. B. das Rathaus). */
     private Function<Player, Optional<String>> ortMusik = p -> Optional.empty();
-    private final Map<UUID, State> states = new HashMap<>();
+    private final Map<UUID, Musikablauf> ablaeufe = new HashMap<>();
+    private final Map<String, List<String>> reihen = new HashMap<>();
+    private long runde;
 
     public MusicDirector(SoundCatalog sounds, PlaceRegistry places, PlayerPrefs prefs, TimeService time,
                          PfotenhainConfig config, Predicate<Player> ready) {
@@ -56,65 +57,98 @@ public final class MusicDirector implements Runnable {
         this.time = time;
         this.config = config;
         this.ready = ready;
+        this.katalog = katalog(sounds);
+    }
+
+    /** Die Sicht des Ablaufs auf den Klang-Katalog. */
+    public static Musikablauf.Katalog katalog(SoundCatalog sounds) {
+        return new Musikablauf.Katalog() {
+            @Override
+            public long dauerMs(String klang) {
+                return sounds.find(klang).map(Klang::durationMs).orElse(0L);
+            }
+
+            @Override
+            public int[] takteMs(String klang) {
+                return sounds.find(klang).map(Klang::takteMs).orElse(new int[0]);
+            }
+
+            @Override
+            public long weiterMs(String klang) {
+                return sounds.find(klang).map(Klang::weiterMs).orElse(0L);
+            }
+
+            @Override
+            public boolean gibt(String klang) {
+                return sounds.has(klang);
+            }
+        };
+    }
+
+    /** Echte Zeit in Millisekunden (monoton), unabhängig davon, wie flüssig der Server tickt. */
+    static long jetzt() {
+        return System.nanoTime() / 1_000_000L;
     }
 
     @Override
     public void run() {
-        long now = Bukkit.getCurrentTick();
+        runde++;
+        long jetzt = jetzt();
         for (Player p : Bukkit.getOnlinePlayers()) {
-            update(p, now);
+            // nicht alle in derselben Runde umschauen lassen
+            update(p, jetzt, Math.floorMod(runde + p.getEntityId(), UMSCHAUEN) == 0);
         }
     }
 
-    public void update(Player p, long now) {
-        State s = states.computeIfAbsent(p.getUniqueId(), u -> new State());
-        if (!config.musicEnabled() || !prefs.music(p) || !ready.test(p)
-                || !(config.isTownWorld(p.getWorld().getName()) || config.isIslandWorld(p.getWorld().getName()))) {
-            stop(p, s);
+    private void update(Player p, long jetzt, boolean umschauen) {
+        Musikablauf a = ablauf(p);
+        if (!aktiv(p)) {
+            ausfuehren(p, a.anhalten());
             return;
         }
-        String desired = s.forced != null ? s.forced : desired(p);
-        if (!sounds.has("musik." + desired)) {
-            desired = MusicSelector.hourly(time.moment(p).hour());
-        }
-        if (s.pending != null) {
-            if (!s.pending.equals(desired) && !"jingle".equals(s.playing)) {
-                s.pending = desired;
-            }
-            if (now >= s.pendingAt) {
-                start(p, s, s.pending, now);
-                s.pending = null;
-            }
-            return;
-        }
-        if (s.playing == null) {
-            start(p, s, desired, now);
-            return;
-        }
-        if (!s.playing.equals(desired)) {
-            boolean chime = config.hourChime() && MusicSelector.isHourly(s.playing) && MusicSelector.isHourly(desired);
-            p.stopSound(SoundStop.named(sounds.get("musik." + s.playing).key()));
-            if (chime && sounds.has("jingle.stunde")) {
-                Klang jingle = sounds.get("jingle.stunde");
-                p.playSound(jingle.sound(Sound.Source.MUSIC, 1f, 1f), Sound.Emitter.self());
-                s.playing = "jingle";
-                s.pending = desired;
-                s.pendingAt = now + jingle.durationTicks() + 10;
+        if (!umschauen && !a.faellig(jetzt)) return;
+        a.einstellen(Math.round(config.musicGapSeconds() * 1000), config.hourChime());
+        ausfuehren(p, a.weiter(jetzt, soll(p)));
+    }
+
+    private boolean aktiv(Player p) {
+        String welt = p.getWorld().getName();
+        return config.musicEnabled() && prefs.music(p) && ready.test(p)
+                && (config.isTownWorld(welt) || config.isIslandWorld(welt));
+    }
+
+    private Musikablauf ablauf(Player p) {
+        return ablaeufe.computeIfAbsent(p.getUniqueId(), u -> new Musikablauf(katalog, this::reihe));
+    }
+
+    /** Das Stück (oder die Reihe) der Automatik; fehlt es im Paket, das Stundenstück. */
+    private String soll(Player p) {
+        String s = desired(p);
+        return bekannt(s) != null ? s : MusicSelector.hourly(time.moment(p).hour());
+    }
+
+    /** Die Stücke einer Reihe aus dem Paket, z. B. "club" → alle "club_…"; sonst leer. */
+    public List<String> reihe(String id) {
+        if (id == null || !REIHEN.containsKey(id)) return List.of();
+        return reihen.computeIfAbsent(id, r -> reihe(r, sounds.musicIds()));
+    }
+
+    /** Die Stücke einer Reihe unter den gegebenen Stücken, sonst leer (auch für Tests ohne Server). */
+    public static List<String> reihe(String id, java.util.Collection<String> musikIds) {
+        String praefix = id == null ? null : REIHEN.get(id);
+        if (praefix == null) return List.of();
+        return musikIds.stream().filter(m -> m.startsWith(praefix)).sorted().toList();
+    }
+
+    private void ausfuehren(Player p, List<Musikablauf.Schritt> schritte) {
+        for (Musikablauf.Schritt s : schritte) {
+            Optional<Klang> k = sounds.find(s.klang());
+            if (k.isEmpty()) continue;
+            if (s.spielen()) {
+                p.playSound(k.get().sound(Sound.Source.MUSIC, 1f, 1f), Sound.Emitter.self());
             } else {
-                s.playing = null;
-                s.pending = desired;
-                s.pendingAt = now + 10;
+                p.stopSound(SoundStop.named(k.get().key()));
             }
-            return;
-        }
-        long gap = Math.round(config.musicGapSeconds() * 20);
-        if (now >= s.endsAt + gap) {
-            if (s.once && s.playing.equals(s.forced)) {
-                s.forced = null;
-                s.once = false;
-                return; // nächster Durchlauf wechselt zurück zur Automatik
-            }
-            start(p, s, s.playing, now);
         }
     }
 
@@ -134,61 +168,65 @@ public final class MusicDirector implements Runnable {
         return MusicSelector.select(new MusicSelector.Context(m, hier, config.isIslandWorld(p.getWorld().getName()), newcomer));
     }
 
-    private void start(Player p, State s, String track, long now) {
-        Klang k = sounds.get("musik." + track);
-        p.playSound(k.sound(Sound.Source.MUSIC, 1f, 1f), Sound.Emitter.self());
-        s.playing = track;
-        s.endsAt = now + k.durationTicks();
-    }
-
-    private void stop(Player p, State s) {
-        if (s.playing != null) {
-            if (!"jingle".equals(s.playing)) {
-                p.stopSound(SoundStop.named(sounds.get("musik." + s.playing).key()));
-            }
-            s.playing = null;
-            s.pending = null;
-        }
-    }
-
-    /** Stück erzwingen (Admin) oder mit null wieder der Automatik überlassen. */
+    /** Stück erzwingen (Admin) oder mit null wieder der Automatik überlassen; wechselt mit Ausklang. */
     public void force(Player p, String track) {
-        State s = states.computeIfAbsent(p.getUniqueId(), u -> new State());
-        s.forced = track;
-        s.once = false;
-        restart(p);
+        ablauf(p).erzwingen(bekannt(track), false, jetzt());
     }
 
     /** Spielt ein Stück einmal ganz (z. B. ein Lied am Lagerfeuer), danach geht es automatisch weiter. */
     public void playOnce(Player p, String track) {
-        State s = states.computeIfAbsent(p.getUniqueId(), u -> new State());
-        s.forced = track;
-        s.once = true;
-        restart(p);
+        ablauf(p).erzwingen(bekannt(track), true, jetzt());
     }
 
-    /** Stoppt das aktuelle Stück; beim nächsten Durchlauf startet die passende Musik neu. */
+    private String bekannt(String track) {
+        return track != null && (sounds.has("musik." + track) || !reihe(track).isEmpty()) ? track : null;
+    }
+
+    /** Alle Stücke und die Reihen, die Stücke haben (für Befehle und Orte). */
+    public List<String> stueckeUndReihen() {
+        List<String> alle = new java.util.ArrayList<>(sounds.musicIds());
+        REIHEN.keySet().stream().filter(r -> !reihe(r).isEmpty()).sorted().forEach(alle::add);
+        return alle;
+    }
+
+    /** Titel eines Stücks, bei einer Reihe die Titel ihrer Stücke; leer, wenn es beides nicht gibt. */
+    public Optional<String> titel(String id) {
+        if (id == null) return Optional.empty();
+        if (sounds.has("musik." + id)) return Optional.of(sounds.get("musik." + id).title());
+        List<String> r = reihe(id);
+        if (r.isEmpty()) return Optional.empty();
+        return Optional.of(String.join(", ", r.stream().map(s -> sounds.get("musik." + s).title()).toList()));
+    }
+
+    /** Stoppt sofort alles; beim nächsten Durchlauf startet die passende Musik neu. */
     public void restart(Player p) {
-        State s = states.get(p.getUniqueId());
-        if (s != null) {
-            stop(p, s);
-        }
+        Musikablauf a = ablaeufe.get(p.getUniqueId());
+        if (a != null) ausfuehren(p, a.anhalten());
+    }
+
+    /**
+     * Nach einem Wechsel der Welt oder einer Wiederbelebung: Der Client hat die Musik gestoppt (sie hing
+     * an der alten Spielfigur). Kurz darauf beginnt sie neu.
+     */
+    public void weltwechsel(Player p) {
+        Musikablauf a = ablaeufe.get(p.getUniqueId());
+        if (a != null) ausfuehren(p, a.weltwechsel(jetzt()));
     }
 
     public Optional<String> playing(Player p) {
-        State s = states.get(p.getUniqueId());
-        return s == null ? Optional.empty() : Optional.ofNullable(s.playing);
+        Musikablauf a = ablaeufe.get(p.getUniqueId());
+        return a == null ? Optional.empty() : Optional.ofNullable(a.laeuft());
     }
 
     public void forget(Player p) {
-        states.remove(p.getUniqueId());
+        ablaeufe.remove(p.getUniqueId());
     }
 
     public void stopAll() {
         for (Player p : Bukkit.getOnlinePlayers()) {
-            State s = states.get(p.getUniqueId());
-            if (s != null) stop(p, s);
+            Musikablauf a = ablaeufe.get(p.getUniqueId());
+            if (a != null) ausfuehren(p, a.anhalten());
         }
-        states.clear();
+        ablaeufe.clear();
     }
 }

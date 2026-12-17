@@ -1,4 +1,70 @@
 {
+  "ambient.underwater.enter": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/ein",
+        "stream": false
+      }
+    ]
+  },
+  "ambient.underwater.exit": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/aus",
+        "stream": false
+      }
+    ]
+  },
+  "ambient.underwater.loop": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/schleife",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.underwater.loop.additions": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "pfotenhain:unterwasser/blubb_0",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:unterwasser/blubb_1",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:unterwasser/blubb_2",
+        "stream": false
+      },
+      {
+        "name": "pfotenhain:unterwasser/blubb_3",
+        "stream": false
+      }
+    ]
+  },
+  "ambient.underwater.loop.additions.rare": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "pfotenhain:stille",
+        "stream": false
+      }
+    ]
+  },
+  "ambient.underwater.loop.additions.ultra_rare": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "pfotenhain:stille",
+        "stream": false
+      }
+    ]
+  },
   "music.creative": {
     "replace": true,
     "sounds": [

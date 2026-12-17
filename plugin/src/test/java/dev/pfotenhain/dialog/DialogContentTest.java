@@ -400,7 +400,8 @@ class DialogContentTest {
             case "klang", "sound" -> sounds.has(arg);
             case "musik" -> {
                 String[] a = arg.split("\\s+");
-                yield (a[0].equals("auto") || sounds.has("musik." + a[0]))
+                yield (a[0].equals("auto") || sounds.has("musik." + a[0])
+                        || !dev.pfotenhain.musik.MusicDirector.reihe(a[0], sounds.musicIds()).isEmpty())
                         && (a.length == 1 || (a.length == 2 && a[1].equals("dauerhaft")));
             }
             case "flag" -> !arg.isBlank() && !arg.equals("-");

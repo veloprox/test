@@ -4,6 +4,8 @@
     python -m tools.music.build --only stunde_08,titel --preview
     python -m tools.music.build --skip-music  # nur Jingles/UI/Stimmen/Ambiente/Zug
     python -m tools.music.build --only zug    # nur die Klänge des Dampfzugs
+    python -m tools.music.build --only ausklang  # nur Taktraster und Ausklänge (ohne neu zu rendern)
+    python -m tools.music.build --only ambiente  # Ein-/Ausblenden, Wasser zum Orten, Unterwasser
 
 Ausgabe:
     resourcepack/assets/pfotenhain/sounds/**.ogg
@@ -19,7 +21,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from . import composer, sfx
+from . import ausklang, composer, sfx
 from .composer import Inst, Note, Part, Song, TrackSpec
 from .render import render_song
 from .soundtrack import JINGLES, TRACKS, TRACKS_BY_ID, UI_SOUNDS
@@ -88,7 +90,7 @@ def _render_ui(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="", help="Komma-getrennte IDs (Musik/Jingles/UI, sfx, zug)")
+    ap.add_argument("--only", default="", help="Komma-getrennte IDs (Musik/Jingles/UI, sfx, ambiente, zug, ausklang)")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     ap.add_argument("--preview", action="store_true", help="zusätzlich MP3-Vorschau in dist/vorschau")
     ap.add_argument("--skip-music", action="store_true")
@@ -117,8 +119,18 @@ def main(argv=None):
             sounds[f"ui.{uid}"] = {"file": f"ui/{uid}", "category": "master", "stream": False, **info}
             print(f"  ui.{uid:<17} {info['duration_ms']/1000:6.2f}s", flush=True)
 
+    # Taktraster und Ausklang für die weichen Wechsel im Spiel (aus den eben geschriebenen OGGs)
+    if music_ids or "ausklang" in only:
+        ausklang.erzeugen(music_ids or [t.id for t in TRACKS], sounds)
+
     if not a.skip_sfx and (not only or "sfx" in only):
         for key, info in sfx.build_all(SOUNDS, PREVIEW if a.preview else None).items():
+            sounds[key] = info
+            print(f"  {key:<24} {info['duration_ms']/1000:6.2f}s", flush=True)
+
+    # Ein-/Ausblenden, Wasser zum Orten und Unterwasser (aus den fertigen Ambiente-Schleifen)
+    if not a.skip_sfx and (not only or "sfx" in only or "ambiente" in only):
+        for key, info in sfx.build_ambiente_extras(SOUNDS, PREVIEW if a.preview else None).items():
             sounds[key] = info
             print(f"  {key:<24} {info['duration_ms']/1000:6.2f}s", flush=True)
 
