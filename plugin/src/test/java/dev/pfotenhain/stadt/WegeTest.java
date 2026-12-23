@@ -92,6 +92,46 @@ class WegeTest {
         }
     }
 
+    /** Zwei Nachbarn sollen nie auf demselben Fleck stehen, auch nicht auf dem schmalen Bahnsteig. */
+    @Test
+    void neighboursKeepADistance() {
+        for (long seed : SEEDS) {
+            StadtLayout l = StadtLayout.erzeugen(seed);
+            Wege w = new Wege(l);
+            SplittableRandom r = new SplittableRandom(seed);
+            Punkt von = l.grundstueckTuer(0);
+            for (Wege.Ort ort : Wege.Ort.values()) {
+                Punkt erster = w.zufallsOrt(ort, von, r).orElseThrow();
+                assertEquals(erster, w.mitAbstand(erster, List.of(), Wege.Hindernis.KEINS));
+                List<Punkt> da = new ArrayList<>(List.of(erster));
+                for (int i = 0; i < 4; i++) {
+                    Punkt p = w.mitAbstand(erster, da, Wege.Hindernis.KEINS);
+                    String s = "Seed " + seed + ", " + ort + ": " + p + " neben " + da;
+                    assertTrue(w.erreichbar(von, p), s);
+                    for (Punkt b : da) assertTrue(Math.max(Math.abs(b.x() - p.x()), Math.abs(b.z() - p.z())) >= 2, s);
+                    assertTrue(erster.abstand(p.x(), p.z()) <= 9, s + " ist zu weit weg");
+                    da.add(p);
+                }
+            }
+            // ein Ziel im Haus: gemeint ist das Feld davor, auf dem man wirklich ankommt
+            Punkt haus = l.grundstuecke().getFirst();
+            Punkt davor = w.naechstesFeld(haus, Wege.Hindernis.KEINS, 6);
+            Punkt p = w.mitAbstand(haus, List.of(davor), Wege.Hindernis.KEINS);
+            assertTrue(l.begehbar(p.x(), p.z()) && !p.equals(davor), "Seed " + seed + ": " + p);
+        }
+    }
+
+    /** Ist rundherum alles voll, bleibt es beim gewünschten Ziel. */
+    @Test
+    void aFullPlaceStaysTheTarget() {
+        StadtLayout l = StadtLayout.erzeugen(42);
+        Wege w = new Wege(l);
+        Punkt p = w.orte(Wege.Ort.PLATZ).getFirst();
+        List<Punkt> alle = new ArrayList<>();
+        for (int dz = -8; dz <= 8; dz++) for (int dx = -8; dx <= 8; dx++) alle.add(new Punkt(p.x() + dx, p.z() + dz));
+        assertEquals(p, w.mitAbstand(p, alle, Wege.Hindernis.KEINS));
+    }
+
     @Test
     void obstaclesAreWalkedAround() {
         StadtLayout l = StadtLayout.erzeugen(42);

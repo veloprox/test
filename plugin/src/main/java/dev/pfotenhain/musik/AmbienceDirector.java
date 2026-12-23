@@ -200,7 +200,8 @@ public final class AmbienceDirector implements Runnable {
                 return out; // Innenräume: nur das Orts-Ambiente
             }
         }
-        boolean outdoors = z.freiluft.messen(l.getBlock().getLightFromSky(), jetzt);
+        // auf Augenhöhe: Die Füße stecken beim Sitzen schnell im Block darunter, und dort ist es immer dunkel
+        boolean outdoors = z.freiluft.messen(p.getEyeLocation().getBlock().getLightFromSky(), jetzt);
         WeatherForecast.Weather w = m.weather();
         if (w == WeatherForecast.Weather.REGEN) {
             add(out, "regen");

@@ -498,7 +498,7 @@ public final class BerichtService implements Runnable, Listener {
         staedte.speichern();
         neu.accept(s);
         Player besitzer = Bukkit.getPlayer(s.besitzer());
-        if (besitzer != null) {
+        if (besitzer != null && !staedte.heuteGegruendet(s)) {
             besitzer.sendMessage(Component.text(T.t("✿ Mira war heute früh in {0} und hat nachgezählt: {1} ({2} von {3} Pfoten).", s.name(), Stadtbericht.pfotenText(b.pfoten()), b.pfoten(), Stadtbericht.MAX_PFOTEN),
                     ProjektService.AKZENT));
             List<String> neueProjekte = projekte.katalog().alle().stream()

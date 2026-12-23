@@ -1,5 +1,6 @@
 package dev.pfotenhain.tutorial;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.gasse.Gassenplan;
 import dev.pfotenhain.gasse.LindengasseLayout;
 import dev.pfotenhain.gasse.LindengasseService;
@@ -10,12 +11,14 @@ import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
@@ -57,15 +60,17 @@ public final class Rundfluege {
             return;
         }
         Location ende = staedte.tuer(s);
+        Component titel = Component.text(s.name(), AKZENT);
+        Component untertitel = Component.text(T.t("Willkommen in deiner neuen Stadt!"), HELL);
         if (!kamera.an()) {
+            Titel.zeigen(p, Title.title(titel, untertitel,
+                    Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(3), Duration.ofMillis(800))));
             hin(p, ende, danach);
             return;
         }
         int mx = s.zelle().mitteX();
         int mz = s.zelle().mitteZ();
         int[] rathaus = s.gemeinde().rathaus();
-        Component titel = Component.text(s.name(), AKZENT);
-        Component untertitel = Component.text(T.t("Willkommen in deiner neuen Stadt!"), HELL);
         CompletableFuture.supplyAsync(() -> {
             StadtLayout l = staedte.layout(s);
             Kamerawege.Hoehen h = Kamerawege.hoehen(l);

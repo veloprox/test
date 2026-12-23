@@ -1471,7 +1471,7 @@ public final class BewohnerService implements Runnable {
                 // Die Stadt wacht auf: alle sind schon irgendwo unterwegs
                 Punkt start = leben.layout.grundstueckTuer(grundstueck);
                 Punkt wo = leben.wege.zufallsOrt(Wege.Ort.WIESE, start, zufall).orElse(start);
-                setzen(wo);
+                setzen(leben.wege.mitAbstand(wo, besetzt(), leben.hindernis));
                 warten(40, 300);
             } else {
                 nachHause();
@@ -1903,7 +1903,15 @@ public final class BewohnerService implements Runnable {
                 warten(60, 140);
                 return;
             }
-            losgehen(nach, Ziel.ORT);
+            losgehen(leben.wege.mitAbstand(nach, besetzt(), leben.hindernis), Ziel.ORT);
+        }
+
+        /** Wo die anderen draußen gerade stehen oder hinwollen: Dort stellt sich niemand dazu. */
+        private List<Punkt> besetzt() {
+            return leben.figuren.stream()
+                    .filter(o -> o != this && (o.zustand == Zustand.STEHT || o.zustand == Zustand.GEHT))
+                    .map(o -> o.zustand == Zustand.GEHT && o.zielFeld != null ? o.zielFeld : o.feld())
+                    .toList();
         }
 
         private String gewichtet(Map<String, Integer> gewichte) {

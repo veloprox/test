@@ -114,7 +114,7 @@ public final class RathausService implements Listener {
         if (s.gemeinde().rathaus() == null) {
             return aufstellen(s).thenApply(gefaellt -> {
                 if (gefaellt < 0) return false;
-                if (p.isOnline()) {
+                if (p.isOnline() && !staedte.heuteGegruendet(s)) {
                     p.sendMessage(Component.text(T.t("✿ Neu am Dorfplatz: das Rathaus! Bei Mira gibt es dort Name, Tor, Freunde und Nachbarn."), AKZENT));
                     if (gefaellt == 1) p.sendMessage(Component.text(T.t("Bruno hat dafür einen Baum gefällt."), SANFT));
                     if (gefaellt > 1) p.sendMessage(Component.text(T.t("Bruno hat dafür {0} Bäume gefällt.", gefaellt), SANFT));

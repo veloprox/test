@@ -952,7 +952,9 @@ public final class StadtService implements Listener, Runnable {
      */
     private void einziehen(Player p, Stadt s, Runnable empfang) {
         Runnable da = () -> {
-            ankommen(p, s);
+            // der Titel gehört zum Empfang: Er steht über dem Rundflug
+            grenzeSetzen(p, s.zelle());
+            angekommen(p, s);
             empfang.run();
         };
         Zugfahrt z = zug;
@@ -1440,6 +1442,11 @@ public final class StadtService implements Listener, Runnable {
         java.util.function.Consumer<Player> gasse = zurGasse;
         if (gasse != null) gasse.accept(p);
         else p.teleportAsync(Bukkit.getWorlds().getFirst().getSpawnLocation());
+    }
+
+    /** Gibt es diese Stadt erst seit heute? Dann ist alles darin neu und keine eigene Nachricht wert. */
+    public boolean heuteGegruendet(Stadt s) {
+        return s.gegruendet().equals(heute.get());
     }
 
     /** Ist die Spielerin oder der Spieler gerade in dieser Stadt? */

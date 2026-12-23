@@ -7,6 +7,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -94,6 +95,24 @@ public final class Wege {
             if (bester != null) return bester;
         }
         return null;
+    }
+
+    /**
+     * Ein Ziel, an dem man niemandem auf den Füßen steht: das nächste Feld zu {@code p}, auf dem und direkt neben
+     * dem keiner aus {@code besetzt} ist. Ist rundherum alles voll (oder {@code p} schon frei), bleibt es bei {@code p}.
+     */
+    public Punkt mitAbstand(Punkt p, Collection<Punkt> besetzt, Hindernis h) {
+        Punkt feld = naechstesFeld(p, h, 6);
+        if (feld == null || besetzt.stream().noneMatch(b -> daneben(b, feld.x(), feld.z()))) return p;
+        int g = gebiet(feld.x(), feld.z());
+        Punkt frei = naechstesFeld(feld, (x, z) -> h.da(x, z) || gebiet(x, z) != g
+                || besetzt.stream().anyMatch(b -> daneben(b, x, z)), 6);
+        return frei == null ? p : frei;
+    }
+
+    /** Dasselbe Feld oder eines der acht drumherum. */
+    private static boolean daneben(Punkt b, int x, int z) {
+        return Math.max(Math.abs(b.x() - x), Math.abs(b.z() - z)) <= 1;
     }
 
     /**
