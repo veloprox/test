@@ -1,5 +1,6 @@
 package dev.pfotenhain.schatz;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
@@ -68,7 +69,6 @@ import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -696,8 +696,7 @@ public final class SchatzService implements Listener, Runnable {
     // ---- Speichern --------------------------------------------------------------------------------------
 
     private void laden() {
-        if (!datei.exists()) return;
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(datei);
+        YamlConfiguration y = Standdatei.lesen(datei, log);
         ConfigurationSection ks = y.getConfigurationSection("karten");
         if (ks == null) return;
         int kaputt = 0;
@@ -714,7 +713,10 @@ public final class SchatzService implements Listener, Runnable {
                 kaputt++;
             }
         }
-        if (kaputt > 0) log.warning(T.t("{0}: {1} Karten konnten nicht gelesen werden.", DATEI, kaputt));
+        if (kaputt > 0) {
+            log.warning(T.t("{0}: {1} Karten konnten nicht gelesen werden.", DATEI, kaputt));
+            Standdatei.aufheben(datei, log);
+        }
     }
 
     private void speichern() {
@@ -734,7 +736,7 @@ public final class SchatzService implements Listener, Runnable {
             }
         }
         try {
-            y.save(datei);
+            Standdatei.schreiben(datei, y);
             ungespeichert = false;
         } catch (IOException e) {
             log.warning(T.t("{0} nicht gespeichert: {1}", DATEI, e.getMessage()));

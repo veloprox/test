@@ -1,5 +1,6 @@
 package dev.pfotenhain.gasse;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.sprache.Uebersetzung;
 import dev.pfotenhain.PfotenhainConfig;
@@ -121,11 +122,9 @@ public final class LindengasseService implements Listener, Runnable {
 
     /** Liest die Pläne (aus dem Datenordner, sonst die mitgelieferten). */
     private void laden() {
-        YamlConfiguration y;
-        if (plaene.isFile()) {
-            y = Inhalte.laden(plaene);
-        } else {
-            y = new YamlConfiguration();
+        YamlConfiguration y = plaene.isFile() ? Inhalte.laden(plaene) : new YamlConfiguration();
+        if (y.getKeys(false).isEmpty()) {
+            if (plaene.isFile()) log.warning(T.t("{0} ist leer oder kaputt, nehme die eingebaute Fassung.", plaene.getName()));
             try (InputStream in = plugin.getResource("lindengasse.yml")) {
                 if (in != null) y = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
             } catch (IOException e) {
@@ -135,7 +134,7 @@ public final class LindengasseService implements Listener, Runnable {
         List<String> probleme = new ArrayList<>();
         plan = Gassenplan.laden(Uebersetzung.anwenden(plugin, "lindengasse.yml", y), probleme);
         for (String p : probleme) log.warning(T.t("lindengasse.yml: {0}", p));
-        stand = YamlConfiguration.loadConfiguration(standDatei);
+        stand = Standdatei.lesen(standDatei, log);
         wanderFigur = plan.haus(Anwesenheit.WAGEN).map(Gassenplan.Haus::figur).orElse("");
         schlafFigur = plan.haus(Anwesenheit.CAFE).map(Gassenplan.Haus::figur).orElse("");
         aushang(Anwesenheit.WAGEN, '1', () -> Anwesenheit.wagenSchild(spieltag()));
@@ -716,7 +715,7 @@ public final class LindengasseService implements Listener, Runnable {
         try {
             stand.options().setHeader(List.of(T.t("Welches Haus der Lindengasse mit welchem Plan gebaut ist (vom Plugin verwaltet)."),
                     T.t("Einen Eintrag löschen = das Haus beim nächsten Start neu bauen.")));
-            stand.save(standDatei);
+            Standdatei.schreiben(standDatei, stand);
         } catch (IOException e) {
             log.warning(T.t("Lindengasse: {0} nicht gespeichert: {1}", standDatei.getName(), e.getMessage()));
         }

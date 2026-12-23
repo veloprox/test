@@ -3,6 +3,7 @@ package dev.pfotenhain.wettbewerb;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gasse.Gassenplan;
 import dev.pfotenhain.gasse.LindengasseService;
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.natur.Kreatur;
 import dev.pfotenhain.npc.NpcService;
@@ -509,8 +510,7 @@ public final class NaturtagService implements Listener, Runnable {
     // ---- Speichern --------------------------------------------------------------------------------
 
     private void laden() {
-        if (!datei.exists()) return;
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(datei);
+        YamlConfiguration y = Standdatei.lesen(datei, log);
         tag = datum(y.getString("tag"));
         art = Naturtag.Art.von(y.getString("art"));
         probeBis = y.getLong("probe-bis");
@@ -535,6 +535,7 @@ public final class NaturtagService implements Listener, Runnable {
                     teilnahme.put(UUID.fromString(id), t);
                 } catch (IllegalArgumentException e) {
                     log.warning(T.t("naturtage.yml: {0} übersprungen: {1}", id, e.getMessage()));
+                    Standdatei.aufheben(datei, log);
                 }
             }
         }
@@ -599,7 +600,7 @@ public final class NaturtagService implements Listener, Runnable {
         }
         offen.forEach((id, text) -> y.set("tagebuch." + id, text));
         try {
-            y.save(datei);
+            Standdatei.schreiben(datei, y);
             dirty = false;
         } catch (IOException e) {
             log.warning(T.t("naturtage.yml ließ sich nicht speichern: {0}", e.getMessage()));

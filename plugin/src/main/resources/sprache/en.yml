@@ -1203,6 +1203,11 @@
 "Konnte {0} nicht speichern: {1}": "Could not save {0}: {1}"
 # ---- inhalt/Inhalte.java
 "# Pfotenhain merkt sich hier, welche Fassung der mitgelieferten Dateien\n# zuletzt mitkam. So erkennt es bei Updates, ob du eine Datei geändert hast. Bitte nicht ändern.\n": "# Pfotenhain keeps track here of which version of the bundled files\n# came with it last. That way it can tell on updates whether you changed a file. Please don't edit.\n"
+# ---- inhalt/Standdatei.java
+"Sie ist leer.": "It is empty."
+"{0} lässt sich nicht lesen: {1}": "{0} cannot be read: {1}"
+"Damit nichts verloren geht, liegt eine Kopie als {0} daneben.": "So that nothing gets lost, a copy is kept next to it as {0}."
+"Konnte keine Kopie von {0} anlegen: {1}": "Could not make a copy of {0}: {1}"
 # ---- insel/Aufgabe.java
 "Gretas Federn": "Greta's feathers"
 "Fische fürs Logbuch": "Fish for the logbook"
@@ -1956,7 +1961,6 @@
 # ---- spieler/Spielstand.java
 "Spielstand von {0} (Pfotenhain)": "Save data of {0} (Pfotenhain)"
 # ---- spieler/SpielstandService.java
-"Spielstand {0} ist beschädigt: {1}": "Save data {0} is damaged: {1}"
 "Konnte Spielstand von {0} nicht speichern: {1}": "Could not save {0}'s save data: {1}"
 # ---- stadt/Bauplan.java
 "{0}: Schicht {1} hat {2} Reihen statt {3}": "{0}: layer {1} has {2} rows instead of {3}"
@@ -2032,13 +2036,17 @@
 "Eigene Städte sind ausgeschaltet (staedte.aktiv: false).": "Own towns are switched off (staedte.aktiv: false)."
 "Die Stadtwelt {0} konnte nicht angelegt werden.": "The town world {0} could not be created."
 "Diese Blöcke in den Bauplänen kennt Minecraft nicht: {0}": "Minecraft doesn't know these blocks in the building plans: {0}"
+"Die Welt {0} ist nicht die, in der die Städte entstanden sind: Häuser und Bauwerke passen nicht in diese Landschaft. Bitte bei gestopptem Server die alte Welt aus einer Sicherung zurückholen. Gibt es keine, den Ordner dieser Welt entfernen: Dann entsteht die alte Landschaft neu, und die Häuser stehen wieder an ihrem Platz.": "The world {0} is not the one the towns were founded in: houses and buildings don't fit this landscape. Please stop the server and restore the old world from a backup. If there is none, remove this world's folder: the old landscape is then created again, and the houses are back in their places."
 "Stadtwelt bereit: {0} Städte.": "Town world ready: {0} towns."
+"Die eigenen Städte bleiben aus, damit nichts überschrieben wird. Bitte staedte.yml berichtigen oder aus einer Sicherung holen, dann /pfote neuladen.": "The players' towns stay off so that nothing gets overwritten. Please fix staedte.yml or restore it from a backup, then run /paw reload."
 "staedte.yml: {0}: {1}": "staedte.yml: {0}: {1}"
 "staedte.yml: Eintrag {0} ist kaputt: {1}": "staedte.yml: entry {0} is broken: {1}"
+"Diese Stadt bleibt aus, ihr Eintrag bleibt in der Datei stehen. Bitte bei gestopptem Server berichtigen.": "This town stays off, its entry stays in the file. Please fix it while the server is stopped."
 "Pfotenhain – die Städte der Spieler.": "Pfotenhain – the players' towns."
 "Nur bei gestopptem Server von Hand bearbeiten.": "Only edit by hand while the server is stopped."
 "Konnte staedte.yml nicht speichern: {0}": "Could not save staedte.yml: {0}"
 "wohnt hier": "lives here"
+"Die Städte lassen sich gerade nicht laden. Sag bitte dem Team Bescheid.": "The towns can't be loaded right now. Please tell the team."
 "Eigene Städte sind auf diesem Server ausgeschaltet.": "Own towns are switched off on this server."
 "Deine Stadt wird vorbereitet …": "Your town is being prepared …"
 "Die Stadt von {0} konnte nicht gebaut werden": "{0}'s town could not be built"

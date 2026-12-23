@@ -1,9 +1,8 @@
 package dev.pfotenhain.spieler;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -52,29 +51,13 @@ public final class SpielstandService implements Listener, Runnable {
     private Spielstand load(UUID id, String name) {
         Path f = file(id);
         if (!Files.exists(f)) return new Spielstand(id, name);
-        YamlConfiguration y = new YamlConfiguration();
-        try {
-            y.load(f.toFile());
-            return Spielstand.from(id, y);
-        } catch (IOException | InvalidConfigurationException e) {
-            log.severe(T.t("Spielstand {0} ist beschädigt: {1}", f.getFileName(), e.getMessage()));
-            try {
-                Files.copy(f, f.resolveSibling(f.getFileName() + ".kaputt"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException ignored) {
-                // nur eine Sicherung
-            }
-            return new Spielstand(id, name);
-        }
+        return Standdatei.versuchen(f.toFile(), log).map(y -> Spielstand.from(id, y)).orElseGet(() -> new Spielstand(id, name));
     }
 
     public void save(Spielstand s) {
         if (!s.dirty()) return;
         try {
-            Files.createDirectories(dir);
-            Path tmp = dir.resolve(s.uuid() + ".yml.tmp");
-            s.toYaml().save(tmp.toFile());
-            Files.move(tmp, file(s.uuid()), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                    java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            Standdatei.schreiben(file(s.uuid()).toFile(), s.toYaml());
             s.saved();
         } catch (IOException e) {
             log.severe(T.t("Konnte Spielstand von {0} nicht speichern: {1}", s.name(), e.getMessage()));

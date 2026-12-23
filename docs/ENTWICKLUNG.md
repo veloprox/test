@@ -80,7 +80,9 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     club/               der Sternenkeller: Öffnungszeiten und Schildtexte (Clubzeiten, reine Rechnung),
                         Schläge aus dem Takt der Musik und die Muster der Tanzfläche (Discolicht, reine
                         Rechnung), Türen, Lux, Licht, Discokugel, Tanzen und Musikwünsche (ClubService)
-    inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt)
+    inhalt/             Abgleich der mitgelieferten Dateien bei Updates (inhalte-stand.txt); Lesen und
+                        Schreiben der eigenen Stände, ohne dass eine beschädigte Datei verloren geht
+                        (Standdatei)
     natur/              Angeln (Fischweg und Drill als reine Rechnung, Fangschau), Fische im Wasser,
                         Insekten (Insektenbahn als reine Rechnung), 3D-Tiere mit Bedrock-Ersatz
                         (Kreaturmodell, Kreaturlage, TierAnzeigen), Fossilien, Verfügbarkeit nach
@@ -478,6 +480,9 @@ der Golden-Test fehl.
 - **Wiederaufbau** (`WiederaufbauTest`): Was als verloren gilt (in einem Chunk ist nichts mehr von einem
   Bau da), was nicht (umgebaut, ein einzelner Block über die Chunkgrenze), Holz und Laub eines Baums
   getrennt, und jeder eingebaute Bauplan hat Blöcke, an denen man ihn erkennt.
+- **Beschädigte Dateien** (`StanddateiTest`, `NpcRegistryTest`): Ein Tippfehler, eine leere Datei oder eine
+  voller Nullen lassen eine Kopie liegen, jede nur einmal, und ältere Kopien bleiben. Ein kaputtes
+  `npcs.yml` überschreibt auch `/pfote npc setzen` nicht.
 - **Zwei Sprachen** (`SpracheTest`, `EnglischeDialogeTest`, `EnglischeInhalteTest`): Jeder Text im Code
   hat eine englische Fassung mit denselben Platzhaltern, auch wenn ein deutsches Wort als Wert in einen
   anderen Text kommt. Jeder deutsche Dialog hat einen englischen mit
@@ -637,7 +642,12 @@ Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein 
   Zell-Seed vorab aus (rein, ohne Bukkit, testbar). `StadtGenerator` füllt daraus nur die Chunks,
   `StadtPopulator` pflanzt die Bäume. Haus und Bahnhof setzt erst das Gründen über die Welt-API,
   damit Truhen, Schilder und Betten echte Block-Entities werden. Alle `BlockData` entstehen beim
-  Start im Hauptthread, weil der Generator auf Worker-Threads läuft.
+  Start im Hauptthread, weil der Generator auf Worker-Threads läuft. Jeder Zell-Seed kommt aus dem Seed
+  der Welt, deshalb steht der in `staedte.yml` und geht an den `WorldCreator`: Fehlt der Weltordner,
+  entsteht dieselbe Landschaft, und der `Wiederaufbau` trifft die alten Plätze.
+- **Eigene Stände** liest und schreibt immer `inhalt/Standdatei`, nie `YamlConfiguration` direkt:
+  `loadConfiguration` liefert bei einem Fehler einfach eine leere Datei, und das nächste Speichern
+  überschriebe alles. Wer aufräumt, was zu keiner Stadt gehört, fragt vorher `StadtService.vollstaendig()`.
 - **Welt und Dateien im Gleichschritt**: Den Datenordner schreibt das Plugin sofort, Blöcke stehen aber
   erst nach dem nächsten Speichern der Welt auf der Platte. Nach jedem Bau ruft der Dienst deshalb
   `StadtService.weltSichern()` (sammelt zwei Sekunden lang, dann speichert Paper die Stadtwelt), und die

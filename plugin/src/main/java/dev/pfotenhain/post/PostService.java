@@ -1,5 +1,6 @@
 package dev.pfotenhain.post;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.bewohner.Bewohner;
@@ -64,13 +65,10 @@ import org.bukkit.plugin.Plugin;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Comparator;
@@ -221,7 +219,7 @@ public final class PostService implements Listener, Runnable {
         Postfach f = new Postfach();
         Path d = datei(id);
         if (!Files.isRegularFile(d)) return f;
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(d.toFile());
+        YamlConfiguration y = Standdatei.lesen(d.toFile(), log);
         String g = y.getString("gemeldet");
         if (g != null) {
             try {
@@ -236,6 +234,7 @@ public final class PostService implements Listener, Runnable {
                 if (!f.einwerfen(Brief.ausMap(m))) log.warning(T.t("post/{0}.yml: mehr als {1} Briefe", id, Postfach.GROESSE));
             } catch (IllegalArgumentException e) {
                 log.warning(T.t("post/{0}.yml: {1}", id, e.getMessage()));
+                Standdatei.aufheben(d.toFile(), log);
             }
         }
         f.gespeichert();
@@ -254,9 +253,7 @@ public final class PostService implements Listener, Runnable {
                 if (f.gemeldet() != null) y.set("gemeldet", f.gemeldet().toString());
                 y.set("erledigt", List.copyOf(f.erledigte()));
                 y.set("briefe", f.alle().stream().map(Brief::alsMap).toList());
-                Path tmp = ordner.resolve(id + ".yml.tmp");
-                y.save(tmp.toFile());
-                Files.move(tmp, d, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                Standdatei.schreiben(d.toFile(), y);
             }
             f.gespeichert();
         } catch (IOException e) {

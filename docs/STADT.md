@@ -1505,6 +1505,24 @@ Serverstart, sobald jemand in die Stadt kommt.
 
 Fehlt die Welt der Lindengasse, entstehen beim nächsten Start alle ihre Häuser neu.
 
+Damit alles wieder an seinem alten Platz steht, merkt sich `staedte.yml` den Seed der Stadtwelt: Ohne den
+Weltordner entsteht dieselbe Landschaft noch einmal. Liegt dort eine andere Welt, als zu den Städten
+gehört, steht das beim Start im Log. Welten und `plugins/Pfotenhain/` gehören also zusammen: immer beide
+sichern und beide zurückspielen.
+
+### Wenn eine Datei beschädigt ist
+
+Ein Absturz mitten im Speichern schadet nicht: Das Plugin schreibt seine Stände erst daneben und tauscht
+sie dann aus. Lässt sich eine Datei trotzdem nicht lesen, etwa nach einem Tippfehler von Hand, steht das im
+Log, und eine Kopie bleibt als `<datei>.kaputt` daneben liegen.
+
+- **`staedte.yml`:** Alle Städte bleiben aus, niemand gründet eine neue, und die Datei bleibt, wie sie ist.
+  Berichtigen oder aus einer Sicherung holen, dann `/pfote neuladen`. Ist nur der Eintrag einer Stadt
+  kaputt, bleibt nur diese aus. Ihr Eintrag bleibt in der Datei, bis ihn jemand bei gestopptem Server
+  berichtigt.
+- **Spielstände, Post, Museum, Wettbewerbe und die anderen:** Das Plugin fängt mit dieser Datei neu an.
+  Zum Zurückholen den Server stoppen, die Kopie berichtigen und wieder ohne `.kaputt` benennen.
+
 ### Einstellungen (`config.yml`)
 
 | Schlüssel | Standard | Bedeutung |

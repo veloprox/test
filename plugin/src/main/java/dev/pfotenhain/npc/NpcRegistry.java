@@ -1,6 +1,9 @@
 package dev.pfotenhain.npc;
 
+import dev.pfotenhain.inhalt.Standdatei;
+import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -74,14 +77,20 @@ public final class NpcRegistry {
 
     /** Speichert eine neue Position (Rest der Datei bleibt erhalten). */
     public void savePosition(String id, NpcDefinition.NpcPosition pos) throws IOException {
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration y = new YamlConfiguration();
+        try {
+            y.load(file);
+        } catch (InvalidConfigurationException e) {
+            // sonst bliebe von der Datei nur diese eine Position
+            throw new IOException(T.t("{0} lässt sich nicht lesen: {1}", file.getName(), e.getMessage()), e);
+        }
         String base = id + ".position.";
         y.set(base + "welt", pos.world());
         y.set(base + "x", round(pos.x()));
         y.set(base + "y", round(pos.y()));
         y.set(base + "z", round(pos.z()));
         y.set(base + "yaw", round(pos.yaw()));
-        y.save(file);
+        Standdatei.schreiben(file, y);
         npcs.computeIfPresent(id, (k, d) -> d.withPosition(pos));
     }
 

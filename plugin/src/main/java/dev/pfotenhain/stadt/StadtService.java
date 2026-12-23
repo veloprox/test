@@ -1,5 +1,6 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.reise.Strecke;
 import dev.pfotenhain.reise.Zugfahrt;
@@ -17,7 +18,6 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -33,8 +33,6 @@ import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
 import org.bukkit.block.Sign;
-import org.bukkit.block.sign.Side;
-import org.bukkit.block.sign.SignSide;
 import org.bukkit.block.structure.Mirror;
 import org.bukkit.block.structure.StructureRotation;
 import org.bukkit.configuration.ConfigurationSection;
@@ -58,8 +56,6 @@ import org.bukkit.util.BlockVector;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -112,6 +108,15 @@ public final class StadtService implements Listener, Runnable {
     /** Admins, die gerade im Baumodus sind: Nur sie dürfen überall alles verändern. */
     private final Set<UUID> baumodus = ConcurrentHashMap.newKeySet();
     private int naechste = 1;
+    /**
+     * Seed der Stadtwelt (null, solange es keine gab). Aus ihm entsteht jede Landschaft: Geht der Weltordner
+     * verloren, sieht die neue Welt damit aus wie die alte, und der {@link Wiederaufbau} trifft die alten Plätze.
+     */
+    private Long weltSeed;
+    /** staedte.yml ließ sich nicht lesen: Dann bleiben die Städte aus, und nichts überschreibt die Datei. */
+    private boolean unlesbar;
+    /** Einzelne Einträge aus staedte.yml, die sich nicht lesen ließen: Sie bleiben beim Speichern, wie sie sind. */
+    private final Map<String, Object> unlesbare = new java.util.LinkedHashMap<>();
     private volatile World welt;
     private StadtGenerator generator;
     private StadtBiome biome;
@@ -153,7 +158,7 @@ public final class StadtService implements Listener, Runnable {
     /** Legt die Stadtwelt an oder lädt sie. Generator und Biome überstehen /pfote neuladen. */
     public void start(String biomHeute) {
         if (!aktiv) {
-            log.info(T.t("Eigene Städte sind ausgeschaltet (staedte.aktiv: false)."));
+            if (!unlesbar) log.info(T.t("Eigene Städte sind ausgeschaltet (staedte.aktiv: false)."));
             return;
         }
         World w = Bukkit.getWorld(WELT);
@@ -166,8 +171,10 @@ public final class StadtService implements Listener, Runnable {
             // vor dem Anlegen der Welt: Schon die ersten Chunks müssen zur gewählten Gegend passen
             for (Stadt s : staedte.values()) generator.eintragen(s.zelle(), s.variante(), s.fassung());
             if (w == null) {
-                w = new WorldCreator(WELT).environment(World.Environment.NORMAL).generator(generator).biomeProvider(biome)
-                        .generateStructures(false).createWorld();
+                WorldCreator neu = new WorldCreator(WELT).environment(World.Environment.NORMAL).generator(generator).biomeProvider(biome)
+                        .generateStructures(false);
+                if (weltSeed != null) neu.seed(weltSeed); // zählt nur, wenn der Weltordner fehlt
+                w = neu.createWorld();
             } else {
                 log.warning(T.t("Die Welt {0} wurde ohne den Pfotenhain-Generator geladen (z. B. von Multiverse). Neue Chunks entstehen dann falsch. Bitte die Welt nur vom Plugin laden lassen.", WELT));
             }
@@ -178,6 +185,15 @@ public final class StadtService implements Listener, Runnable {
             return;
         }
         for (Stadt s : staedte.values()) generator.eintragen(s.zelle(), s.variante(), s.fassung());
+        if (weltSeed == null || staedte.isEmpty() && unlesbare.isEmpty()) {
+            if (weltSeed == null || weltSeed != w.getSeed()) {
+                weltSeed = w.getSeed();
+                speichern();
+            }
+        } else if (weltSeed != w.getSeed()) {
+            // Der gemerkte Seed bleibt: Nur mit ihm entsteht die Landschaft noch einmal, zu der die Städte gehören
+            log.warning(T.t("Die Welt {0} ist nicht die, in der die Städte entstanden sind: Häuser und Bauwerke passen nicht in diese Landschaft. Bitte bei gestopptem Server die alte Welt aus einer Sicherung zurückholen. Gibt es keine, den Ordner dieser Welt entfernen: Dann entsteht die alte Landschaft neu, und die Häuser stehen wieder an ihrem Platz.", WELT));
+        }
         biome.setzen(biom(biomHeute));
         regeln(w);
         List<String> kaputt = new ArrayList<>(Bauplan.vorbereiten());
@@ -238,6 +254,19 @@ public final class StadtService implements Listener, Runnable {
         return aktiv && welt != null;
     }
 
+    /** Ließ sich jede Stadt aus staedte.yml lesen? Wenn nicht, darf niemand aufräumen, was zu keiner bekannten gehört. */
+    public boolean vollstaendig() {
+        return !unlesbar && unlesbare.isEmpty();
+    }
+
+    /** Warum jemand gerade keine eigene Stadt gründen oder bereisen kann (leer: nichts steht im Weg). */
+    public Optional<String> hindernis(Player p) {
+        if (unlesbar || unlesbare.containsKey(p.getUniqueId().toString())) {
+            return Optional.of(T.t("Die Städte lassen sich gerade nicht laden. Sag bitte dem Team Bescheid."));
+        }
+        return aktiv() ? Optional.empty() : Optional.of(T.t("Eigene Städte sind auf diesem Server ausgeschaltet."));
+    }
+
     public World welt() {
         return welt;
     }
@@ -250,7 +279,15 @@ public final class StadtService implements Listener, Runnable {
     // ---- Speichern ----------------------------------------------------------------------------------
 
     private void laden() {
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(datei);
+        YamlConfiguration y = Standdatei.versuchen(datei, log).orElse(null);
+        if (y == null) {
+            // Ohne die alten Städte entstünden neue auf denselben Plätzen
+            log.severe(T.t("Die eigenen Städte bleiben aus, damit nichts überschrieben wird. Bitte staedte.yml berichtigen oder aus einer Sicherung holen, dann /pfote neuladen."));
+            unlesbar = true;
+            aktiv = false;
+            return;
+        }
+        if (y.get("seed") instanceof Number n) weltSeed = n.longValue();
         naechste = Math.max(1, y.getInt("naechste", 1));
         ConfigurationSection s = y.getConfigurationSection("staedte");
         if (s == null) return;
@@ -279,10 +316,13 @@ public final class StadtService implements Listener, Runnable {
                 st.einrichtung().laden(c.getMapList("einrichtung"), probleme);
                 st.obstgarten().laden(alsMap(c.getConfigurationSection("obst")), probleme);
                 for (String pr : probleme) log.warning(T.t("staedte.yml: {0}: {1}", key, pr));
+                if (!probleme.isEmpty()) Standdatei.aufheben(datei, log);
                 staedte.put(id, st);
                 nachZelle.put(st.zelle().key(), st);
             } catch (RuntimeException e) {
                 log.warning(T.t("staedte.yml: Eintrag {0} ist kaputt: {1}", key, e.getMessage()));
+                log.warning(T.t("Diese Stadt bleibt aus, ihr Eintrag bleibt in der Datei stehen. Bitte bei gestopptem Server berichtigen."));
+                unlesbare.put(key, s.isConfigurationSection(key) ? alsMap(s.getConfigurationSection(key)) : s.get(key));
             }
         }
     }
@@ -311,9 +351,10 @@ public final class StadtService implements Listener, Runnable {
     }
 
     public synchronized void speichern() {
-        if (gestoppt) return;
+        if (gestoppt || unlesbar) return;
         YamlConfiguration y = new YamlConfiguration();
         y.options().setHeader(List.of(T.t("Pfotenhain – die Städte der Spieler."), T.t("Nur bei gestopptem Server von Hand bearbeiten.")));
+        if (weltSeed != null) y.set("seed", weltSeed);
         y.set("naechste", naechste);
         for (Stadt s : staedte.values()) {
             String b = "staedte." + s.besitzer() + ".";
@@ -353,10 +394,9 @@ public final class StadtService implements Listener, Runnable {
             Map<String, Object> obst = s.obstgarten().alsMap();
             if (!obst.isEmpty()) y.createSection(b + "obst", obst);
         }
+        unlesbare.forEach((id, eintrag) -> y.set("staedte." + id, eintrag));
         try {
-            File tmp = new File(datei.getParentFile(), "staedte.yml.tmp");
-            y.save(tmp);
-            Files.move(tmp.toPath(), datei.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Standdatei.schreiben(datei, y);
         } catch (IOException e) {
             log.severe(T.t("Konnte staedte.yml nicht speichern: {0}", e.getMessage()));
         }
@@ -857,8 +897,9 @@ public final class StadtService implements Listener, Runnable {
      * schon gibt). Die Stadtwahl sucht Zelle, Gegend und Namen aus.
      */
     public void gruenden(Player p, Parzellen.Zelle z, int variante, String name) {
-        if (!aktiv()) {
-            fehler(p, T.t("Eigene Städte sind auf diesem Server ausgeschaltet."));
+        Optional<String> hindernis = hindernis(p);
+        if (hindernis.isPresent()) {
+            fehler(p, hindernis.get());
             return;
         }
         Stadt vorhanden = staedte.get(p.getUniqueId());
@@ -1374,7 +1415,7 @@ public final class StadtService implements Listener, Runnable {
     public void heim(Player p) {
         Stadt s = staedte.get(p.getUniqueId());
         if (s == null) {
-            fehler(p, T.t("Du hast noch keine eigene Stadt. Mira am Bahnhof der Lindengasse hilft dir dabei!"));
+            fehler(p, hindernis(p).orElseGet(() -> T.t("Du hast noch keine eigene Stadt. Mira am Bahnhof der Lindengasse hilft dir dabei!")));
             return;
         }
         // mit dem Zug an den eigenen Bahnhof (vor die Haustür geht es nur beim Beitreten und Hinauswerfen)
@@ -1437,12 +1478,11 @@ public final class StadtService implements Listener, Runnable {
         boolean daheim = hatStadt && istDort(p, eigene);
         java.util.function.Consumer<Player> gasse = zurGasse;
         // oben zwei Ziele: nach Hause und in die Lindengasse; darunter die Städte der anderen
-        String heimText = !hatStadt ? T.t("Mira am Bahnhof der Lindengasse hilft dir, eine Stadt zu gründen")
+        String heimText = !hatStadt ? hindernis(p).orElseGet(() -> T.t("Mira am Bahnhof der Lindengasse hilft dir, eine Stadt zu gründen"))
                 : daheim ? T.t("Du bist schon da.") : T.t("Mit dem Zug zu deinem Bahnhof");
         m.set(gasse == null ? 4 : 3, items.icon("haus", Component.text(T.t("Nach Hause"), AKZENT), List.of(Component.text(heimText, SANFT))), e -> {
             p.closeInventory();
-            if (!hatStadt) fehler(p, T.t("Du hast noch keine eigene Stadt. Mira am Bahnhof der Lindengasse hilft dir dabei!"));
-            else if (!daheim) heim(p);
+            if (!daheim) heim(p); // ohne Stadt sagt heim, woran es liegt
         });
         m.set(13, items.icon("fahrkarte", Component.text(T.t("Reiseziele"), AKZENT), List.of(
                 Component.text(T.t("Darunter alle Städte,"), SANFT),

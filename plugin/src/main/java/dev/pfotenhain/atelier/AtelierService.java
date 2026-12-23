@@ -1,5 +1,6 @@
 package dev.pfotenhain.atelier;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.bewohner.Bewohner;
@@ -39,7 +40,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -355,8 +355,7 @@ public final class AtelierService {
     // ---- Speichern -------------------------------------------------------------------------------
 
     private void laden() {
-        if (!datei.exists()) return;
-        ConfigurationSection bs = YamlConfiguration.loadConfiguration(datei).getConfigurationSection("bilder");
+        ConfigurationSection bs = Standdatei.lesen(datei, log).getConfigurationSection("bilder");
         if (bs == null) return;
         int kaputt = 0;
         for (String k : bs.getKeys(false)) {
@@ -370,7 +369,10 @@ public final class AtelierService {
                 kaputt++;
             }
         }
-        if (kaputt > 0) log.warning(T.t("{0}: {1} Porträts konnten nicht gelesen werden.", DATEI, kaputt));
+        if (kaputt > 0) {
+            log.warning(T.t("{0}: {1} Porträts konnten nicht gelesen werden.", DATEI, kaputt));
+            Standdatei.aufheben(datei, log);
+        }
     }
 
     private void speichern() {
@@ -384,7 +386,7 @@ public final class AtelierService {
             y.set(p + "gemalt", b.gemalt().toString());
         }
         try {
-            y.save(datei);
+            Standdatei.schreiben(datei, y);
         } catch (IOException e) {
             log.warning(T.t("{0} nicht gespeichert: {1}", DATEI, e.getMessage()));
         }

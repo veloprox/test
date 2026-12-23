@@ -37,6 +37,7 @@ import dev.pfotenhain.haus.Hausbewertung;
 import dev.pfotenhain.haus.Hausrundgang;
 import dev.pfotenhain.haus.SitzService;
 import dev.pfotenhain.inhalt.Inhalte;
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.item.Auffrischer;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
@@ -292,7 +293,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         music = new MusicDirector(sounds, places, prefs, time, config, packs::ready);
         ambience = new AmbienceDirector(sounds, places, prefs, time, config, packs::ready);
         ambience.anker(this, platform::isBedrock); // Meer und Fluss aus Richtung des Wassers (Java)
-        NpcRegistry registry = new NpcRegistry(new File(getDataFolder(), "npcs.yml"), y -> Uebersetzung.anwenden(this, "npcs.yml", y));
+        NpcRegistry registry = new NpcRegistry(new File(getDataFolder(), "npcs.yml"), y -> fertig("npcs.yml", y));
         registry.load();
         // Die Figuren der Lindengasse stehen fest in ihren Häusern
         gasse = new LindengasseService(this);
@@ -928,7 +929,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     private YamlConfiguration yaml(String datei) {
-        YamlConfiguration y = Inhalte.laden(new File(getDataFolder(), datei));
+        return fertig(datei, Inhalte.laden(new File(getDataFolder(), datei)));
+    }
+
+    /** Der gelesene Inhalt in der eingestellten Sprache; steht nichts Lesbares darin, die Fassung aus dem Plugin. */
+    private YamlConfiguration fertig(String datei, YamlConfiguration y) {
         if (y.getKeys(false).isEmpty() && getResource(datei) != null) {
             getLogger().warning(T.t("{0} ist leer oder kaputt, nehme die eingebaute Fassung.", datei));
             y = eingebaut(datei);
@@ -1328,10 +1333,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             }
             case "stadt" -> {
                 switch (teile.length == 0 ? "" : teile[0]) {
-                    case "pruefen" -> dialogs.redirect(p, !staedte.aktiv() ? "mira.stadt.aus"
+                    case "pruefen" -> dialogs.redirect(p, staedte.hindernis(p).isPresent() ? "mira.stadt.aus"
                             : staedte.stadt(p.getUniqueId()).isPresent() ? "mira.stadt.da" : "mira.stadt.keine");
                     case "angebot" -> {
-                        if (staedte.aktiv() && staedte.stadt(p.getUniqueId()).isEmpty()) dialogs.redirect(p, "mira.stadt.angebot");
+                        if (staedte.hindernis(p).isEmpty() && staedte.stadt(p.getUniqueId()).isEmpty()) dialogs.redirect(p, "mira.stadt.angebot");
                     }
                     case "gruenden" -> nachDialog(p, () -> stadtwahl.starten(p));
                     case "heim" -> nachDialog(p, () -> staedte.heim(p));
@@ -1457,7 +1462,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     public void saveSeasonArea(String world, List<Integer> area) {
         getConfig().set("jahreszeiten.welt", world);
         getConfig().set("jahreszeiten.bereich", area);
-        saveConfig();
+        einstellungenSpeichern();
         neuLaden(() -> { });
     }
 
@@ -1468,8 +1473,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         getConfig().set(base + "min", List.of(center.getBlockX() - radius, center.getBlockY() - radius, center.getBlockZ() - radius));
         getConfig().set(base + "max", List.of(center.getBlockX() + radius, center.getBlockY() + radius, center.getBlockZ() + radius));
         getConfig().set(base + "musik", musicId);
-        saveConfig();
+        einstellungenSpeichern();
         neuLaden(() -> { });
+    }
+
+    /** Steckt ein Tippfehler in config.yml, gelten gerade die Standardwerte: Dann bleibt die Datei vorher als Kopie liegen. */
+    private void einstellungenSpeichern() {
+        Standdatei.versuchen(new File(getDataFolder(), "config.yml"), getLogger());
+        saveConfig();
     }
 
     // ---- Spieler-Ereignisse -------------------------------------------------------------------------

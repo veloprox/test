@@ -215,6 +215,7 @@ Die neuen Nachbarn:
 | **Hinsetzen** | Mit leerer Hand auf Treppen und Stufen rechtsklicken; Schleichen zum Aufstehen. |
 | **Drinnen** | Im Haus knistert der Kamin statt Vogelgezwitscher und Regen. |
 | **Updates** | Neue Dialoge, Figuren und Inhalte kommen bei einem Plugin-Update von selbst dazu. Selbst geänderte Dateien bleiben, wie sie sind, die neue Fassung liegt als `.neu` daneben. Neue Einstellungen werden in `config.yml` ergänzt. |
+| **Nach einem Absturz** | Fehlt in der Welt ein Haus, ein Bauwerk oder ein Obstbaum, baut das Plugin es wieder auf. Eine beschädigte Datei überschreibt es nie, ohne vorher eine Kopie aufzuheben. Details: [docs/STADT.md](docs/STADT.md#wenn-in-der-welt-etwas-fehlt). |
 
 Städte aus 0.2 und 0.3 ziehen beim ersten Betreten des Hauses um: Das Häuschen bekommt seine neue
 Fassade, und Möbel und Truheninhalt kommen in die Lagerfässer drinnen.
@@ -344,8 +345,8 @@ eine eigene Stadt an.
 
 ### Update von 1.0 auf 1.1
 
-1. **Sichern.** Server stoppen und die Welten samt `plugins/Pfotenhain/` kopieren. Zurück auf 1.0 geht
-   es nur mit dieser Sicherung.
+1. **Sichern.** Server stoppen und den ganzen Serverordner kopieren, mindestens die Welten samt
+   `plugins/Pfotenhain/`. Zurück auf 1.0 geht es nur mit dieser Sicherung.
 2. **Dateien tauschen.** `Pfotenhain-1.0.0.jar` löschen und `Pfotenhain-1.1.0.jar` einlegen. Dazu gehören
    die neuen Pakete: `Pfotenhain-Java.zip` nach `plugins/Pfotenhain/`, `Pfotenhain-Bedrock.mcpack` nach
    `plugins/Geyser-Spigot/packs/`. Mit dem alten Java-Paket fehlen Dampfzug, 3D-Tiere, Brettchen,
@@ -365,7 +366,9 @@ Das ändert sich in der Welt:
 - **Eure Städte behalten ihre Landschaft** und alles, was ihr gebaut habt. Bei der nächsten Ankunft kommt
   das Rathaus dazu, die Häuschen der Nachbarn werden neu gebaut (mit Zimmer, Klingel und Schild), und
   sobald die Gründer:in selbst da ist, auch die Obstwiese. Haine, Wiesen, Trampelpfade und der
-  Gründungsbaum gehören zu neuen Städten; nur das grünere Gras sehen alle.
+  Gründungsbaum gehören zu neuen Städten; nur das grünere Gras sehen alle. Auch die Stadtwahl mit Karte
+  und die ersten Schritte erlebt nur, wer noch keine Stadt hat. Alles von Anfang an sehen alle auf einem
+  neuen, leeren Server: Paper, die drei Dateien und eure `config.yml` genügen.
 - **Draußen baut man nur noch Eigenes ab**, auch alles, was ihr in 1.0 gebaut habt. Den Boden und die
   Landschaft gräbt niemand mehr um (`staedte.freies-bauen: true` erlaubt es wieder).
 - **Gegenstände und Schilder** ziehen in der eingestellten Sprache nach: Gegenstände beim Betreten des
@@ -512,11 +515,11 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Deutsch und Englisch), der Sternenkeller (Öffnungszeiten über Mitternacht, Schilder, Takt und Muster
   der Tanzfläche, Raum und Wege im Keller, Discokugel im Paket), der Abgleich der Dateien bei Updates,
   alte Gegenstände, die Namen und Sprache nachziehen, was in Städten aus 1.0 abbaubar bleibt und wann
-  ein Bau in der Welt als verloren gilt (641 Tests). Wie das Neue in der echten Welt aussieht
-  (Lindengasse, Rathaus, Zimmer der Nachbarn, Tiere, Brettchen, Menüs, Tapeten, Laternen, Dampfzug,
-  Sternenkeller), wie sich Angeln, Insekten und Tanzen dort anfühlen und wie Meer und Fluss aus ihrer
-  Richtung klingen, muss sich erst noch zeigen; die Bilder oben stammen aus dem Paketbau und aus den
-  Tests.
+  ein Bau in der Welt als verloren gilt, und dass von beschädigten Dateien eine Kopie bleibt (647 Tests).
+  Wie das Neue in der echten Welt aussieht (Lindengasse, Rathaus, Zimmer der Nachbarn, Tiere, Brettchen,
+  Menüs, Tapeten, Laternen, Dampfzug, Sternenkeller), wie sich Angeln, Insekten und Tanzen dort anfühlen
+  und wie Meer und Fluss aus ihrer Richtung klingen, muss sich erst noch zeigen; die Bilder oben stammen
+  aus dem Paketbau und aus den Tests.
 - Meer und Fluss aus der Richtung des Wassers gibt es nur auf Java; Bedrock hört das Rauschen in
   Stereo. Einen laufenden Klang kann der Server nicht leiser drehen, nur stoppen. Die Musik wechselt
   deshalb auf einer Taktgrenze mit Ausklang statt mit einer Überblendung.

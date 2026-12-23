@@ -1,5 +1,6 @@
 package dev.pfotenhain.wettbewerb;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
@@ -54,7 +55,6 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -930,8 +930,7 @@ public final class WettbewerbService implements Listener, Runnable {
     // ---- Speichern ----------------------------------------------------------------------------------
 
     private void laden() {
-        if (!datei.exists()) return;
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(datei);
+        YamlConfiguration y = Standdatei.lesen(datei, log);
         ConfigurationSection ks = y.getConfigurationSection("kuerbis");
         if (ks != null) {
             for (String id : ks.getKeys(false)) {
@@ -956,6 +955,7 @@ public final class WettbewerbService implements Listener, Runnable {
                     kuerbisse.put(k.spieler, k);
                 } catch (IllegalArgumentException e) {
                     log.warning(T.t("wettbewerbe.yml: Kürbis {0} übersprungen: {1}", id, e.getMessage()));
+                    Standdatei.aufheben(datei, log);
                 }
             }
         }
@@ -1018,7 +1018,7 @@ public final class WettbewerbService implements Listener, Runnable {
             y.set("nacht.namen." + id, nachtNamen.getOrDefault(id, "?"));
         });
         try {
-            y.save(datei);
+            Standdatei.schreiben(datei, y);
             dirty = false;
         } catch (IOException e) {
             log.warning(T.t("wettbewerbe.yml ließ sich nicht speichern: {0}", e.getMessage()));

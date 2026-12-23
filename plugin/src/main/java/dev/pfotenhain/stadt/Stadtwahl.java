@@ -120,8 +120,9 @@ public final class Stadtwahl implements Listener, Runnable {
 
     /** Mira zückt den Stadtplan (oder schickt nach Hause, wer schon eine Stadt hat). */
     public void starten(Player p) {
-        if (!staedte.aktiv()) {
-            p.sendMessage(Component.text(T.t("Eigene Städte sind auf diesem Server ausgeschaltet."), FEHLER));
+        var hindernis = staedte.hindernis(p);
+        if (hindernis.isPresent()) {
+            p.sendMessage(Component.text(hindernis.get(), FEHLER));
             return;
         }
         var vorhanden = staedte.stadt(p.getUniqueId());

@@ -1,5 +1,6 @@
 package dev.pfotenhain.muster;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -94,8 +95,7 @@ public final class MusterAblage {
 
     private void schreiben(YamlConfiguration y, File f) {
         try {
-            if (!ordner.isDirectory()) Files.createDirectories(ordner.toPath());
-            y.save(f);
+            Standdatei.schreiben(f, y);
         } catch (IOException e) {
             log.warning(T.t("Muster: {0} nicht gespeichert: {1}", f.getName(), e.getMessage()));
         }

@@ -1,12 +1,12 @@
 package dev.pfotenhain.melden;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -117,8 +117,7 @@ public final class Meldungen {
 
     public void laden() {
         alle.clear();
-        if (!datei.isFile()) return;
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(datei);
+        YamlConfiguration y = Standdatei.lesen(datei, log);
         ConfigurationSection liste = y.getConfigurationSection("meldungen");
         int kaputt = 0;
         int groesste = 0;
@@ -134,7 +133,10 @@ public final class Meldungen {
             }
         }
         naechste = Math.max(Math.max(1, y.getInt("naechste", 1)), groesste + 1);
-        if (kaputt > 0) log.warning(T.t("meldungen.yml: {0} Meldungen sind nicht lesbar.", kaputt));
+        if (kaputt > 0) {
+            log.warning(T.t("meldungen.yml: {0} Meldungen sind nicht lesbar.", kaputt));
+            Standdatei.aufheben(datei, log);
+        }
     }
 
     public void speichern() {
@@ -164,8 +166,7 @@ public final class Meldungen {
             }
         }
         try {
-            Files.createDirectories(datei.toPath().toAbsolutePath().getParent());
-            y.save(datei);
+            Standdatei.schreiben(datei, y);
         } catch (IOException e) {
             log.warning(T.t("meldungen.yml nicht gespeichert: {0}", e.getMessage()));
         }

@@ -1,5 +1,6 @@
 package dev.pfotenhain.museum;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gasse.Gassenplan;
@@ -109,7 +110,7 @@ public final class MuseumService implements Runnable {
     // ---- Speichern ----------------------------------------------------------------------------
 
     private void laden() {
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(datei);
+        YamlConfiguration y = Standdatei.lesen(datei, plugin.getLogger());
         ConfigurationSection s = y.getConfigurationSection("spenden");
         if (s != null) {
             for (String id : s.getKeys(false)) {
@@ -118,6 +119,7 @@ public final class MuseumService implements Runnable {
                             s.getString(id + ".name", "?"), LocalDate.parse(s.getString(id + ".datum", "2026-01-01"))));
                 } catch (RuntimeException e) {
                     plugin.getLogger().warning(T.t("museum.yml: Eintrag {0} ist kaputt: {1}", id, e.getMessage()));
+                    Standdatei.aufheben(datei, plugin.getLogger());
                 }
             }
         }
@@ -146,7 +148,7 @@ public final class MuseumService implements Runnable {
             y.set("waende." + art + ".yaw", w.yaw());
         });
         try {
-            y.save(datei);
+            Standdatei.schreiben(datei, y);
         } catch (IOException e) {
             plugin.getLogger().severe(T.t("Konnte museum.yml nicht speichern: {0}", e.getMessage()));
         }

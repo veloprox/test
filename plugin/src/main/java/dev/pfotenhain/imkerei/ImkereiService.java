@@ -1,5 +1,6 @@
 package dev.pfotenhain.imkerei;
 
+import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.item.ItemDef;
@@ -33,8 +34,6 @@ import org.bukkit.plugin.Plugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
@@ -274,7 +273,7 @@ public final class ImkereiService implements Runnable {
             da.add(schluessel(e.getKey(), e.getValue()));
             aktualisieren(e.getKey(), e.getValue(), true);
         }
-        if (kaesten.keySet().retainAll(da) | umgebungen.keySet().retainAll(da)) ungespeichert = true;
+        if (staedte.vollstaendig() && (kaesten.keySet().retainAll(da) | umgebungen.keySet().retainAll(da))) ungespeichert = true;
         speichern();
     }
 
@@ -424,8 +423,7 @@ public final class ImkereiService implements Runnable {
     // ---- Speichern ----------------------------------------------------------------------------------
 
     private void laden() {
-        if (!datei.exists()) return;
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(datei);
+        YamlConfiguration y = Standdatei.lesen(datei, log);
         ConfigurationSection ks = y.getConfigurationSection("kaesten");
         if (ks == null) return;
         int kaputt = 0;
@@ -451,7 +449,10 @@ public final class ImkereiService implements Runnable {
                 }
             }
         }
-        if (kaputt > 0) log.warning(T.t("{0}: {1} kaputte Einträge übersprungen", DATEI, kaputt));
+        if (kaputt > 0) {
+            log.warning(T.t("{0}: {1} kaputte Einträge übersprungen", DATEI, kaputt));
+            Standdatei.aufheben(datei, log);
+        }
     }
 
     public void speichern() {
@@ -474,9 +475,7 @@ public final class ImkereiService implements Runnable {
             }
         });
         try {
-            File tmp = new File(datei.getParentFile(), DATEI + ".tmp");
-            y.save(tmp);
-            Files.move(tmp.toPath(), datei.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Standdatei.schreiben(datei, y);
             ungespeichert = false;
         } catch (IOException e) {
             log.severe(T.t("Konnte {0} nicht speichern: {1}", DATEI, e.getMessage()));

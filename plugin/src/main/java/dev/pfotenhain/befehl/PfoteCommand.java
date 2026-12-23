@@ -627,9 +627,17 @@ public final class PfoteCommand {
         return hier.isPresent() ? hier : plugin.staedte().stadt(p.getUniqueId());
     }
 
+    /** Sind die Städte aus oder gerade nicht zu laden? Dann erfährt der Spieler das statt „noch keine Stadt“. */
+    private static boolean hindernis(PfotenhainPlugin plugin, Player p) {
+        var grund = plugin.staedte().hindernis(p);
+        grund.ifPresent(g -> p.sendMessage(Component.text(g, NamedTextColor.RED)));
+        return grund.isPresent();
+    }
+
     private static int stadtInfo(PfotenhainPlugin plugin, Player p) {
         var s = plugin.staedte().stadt(p.getUniqueId());
         if (s.isEmpty()) {
+            if (hindernis(plugin, p)) return 0;
             p.sendMessage(Component.text(T.t("✿ Du hast noch keine eigene Stadt."), ACCENT));
             p.sendMessage(Component.text(T.t("  Sprich mit Mira am Bahnhof der Lindengasse oder nutze /pfote stadt gruenden"), SOFT));
             return 1;
@@ -673,6 +681,7 @@ public final class PfoteCommand {
     private static int mitStadt(PfotenhainPlugin plugin, Player p, java.util.function.Consumer<Stadt> was) {
         var s = hierOderEigene(plugin, p);
         if (s.isEmpty()) {
+            if (hindernis(plugin, p)) return 0;
             p.sendMessage(Component.text(T.t("✿ Du hast noch keine eigene Stadt. Gründe eine mit /pfote stadt gruenden"), ACCENT));
             return 0;
         }
