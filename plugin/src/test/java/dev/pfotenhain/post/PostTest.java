@@ -113,9 +113,11 @@ class PostTest {
 
     @Test
     void ottoNamesTheRounds() {
-        assertEquals("um 9, um 13 und um 18 Uhr", PostService.stunden(List.of(9, 13, 18)));
-        assertEquals("um 13 Uhr", PostService.stunden(List.of(13)));
-        assertEquals("sofort", PostService.stunden(List.of()));
+        assertEquals("um 9, um 13 und um 18 Uhr", PostService.stunden(List.of(9, 13, 18), 0));
+        assertEquals("um 13 Uhr", PostService.stunden(List.of(13), 0));
+        assertEquals("sofort", PostService.stunden(List.of(), 0));
+        assertEquals("um 0, um 4 und um 9 Uhr", PostService.stunden(List.of(9, 13, 18), -9 * 60), "auf der Uhr in Los Angeles");
+        assertEquals("um 2, um 17 und um 21 Uhr", PostService.stunden(List.of(9, 13, 18), 8 * 60), "auf der Uhr in Tokio");
     }
 
     @Test

@@ -203,7 +203,7 @@ public final class MuseumService implements Runnable {
         }
         int unten = m.getInventory().getSize() - 9;
         m.set(unten + 8, items.icon("knopf_nein", Component.text(T.t("Fertig")), List.of()), e -> p.closeInventory());
-        m.set(unten + 4, items.icon("unbekannt", Component.text(T.t("Museum: {0} Ausstellungsstücke", spenden.size())),
+        m.set(unten + 4, items.icon("unbekannt", Component.text(T.t("Ausstellungsstücke im Museum: {0}", spenden.size())),
                 List.of(Component.text(T.t("Jede Art wird nur einmal ausgestellt."), GRAU))));
         m.beimSchliessen(() -> {
             if (anzahl[0] > 0) {

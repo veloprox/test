@@ -98,7 +98,7 @@ class ClubTest {
     @Test
     void texteAufDeutsch() {
         Clubzeiten z = Clubzeiten.STANDARD;
-        assertEquals("freitags und samstags von 20 bis 2 Uhr", z.text());
+        assertEquals("freitags und samstags von 20 bis 2 Uhr", z.text(0));
         assertEquals("Fr und Sa", z.tageKurz());
         assertEquals("Mi bis Sa", new Clubzeiten(EnumSet.range(WEDNESDAY, SATURDAY), 20, 2).tageKurz());
         assertEquals("jeden Abend", new Clubzeiten(EnumSet.allOf(DayOfWeek.class), 20, 2).tageKurz());
@@ -116,6 +116,19 @@ class ClubTest {
         assertEquals(List.of("Sternenkeller", "heute Abend", "ab 20 Uhr", ""), z.aushang(fr(0, 9, 0), false, null, true));
     }
 
+    /** Wer woanders wohnt, liest die Zeiten so, wie sie auf der eigenen Uhr stehen. */
+    @Test
+    void zeitenAufDerEigenenUhr() {
+        Clubzeiten z = Clubzeiten.STANDARD;
+        assertEquals("freitags und samstags von 11 bis 17 Uhr", z.text(-9 * 60), "Los Angeles");
+        assertEquals("samstags und sonntags von 4 bis 10 Uhr", z.text(8 * 60), "Tokio");
+        assertEquals("samstags und sonntags von 0:30 bis 6:30 Uhr", z.text(4 * 60 + 30), "Kalkutta");
+        Clubzeiten immer = new Clubzeiten(EnumSet.allOf(DayOfWeek.class), 20, 2);
+        assertEquals("jeden Abend von 20 bis 2 Uhr", immer.text(0));
+        assertEquals("jeden Tag von 11 bis 17 Uhr", immer.text(-9 * 60));
+        assertEquals("gerade gar nicht", new Clubzeiten(Set.of(), 20, 2).text(60));
+    }
+
     /** Jede Zeile auf Schild und Aushang passt aufs Schild (15 Zeichen), auf Deutsch und auf Englisch. */
     @Test
     void schilderPassenAufDeutschUndEnglisch() throws Exception {
@@ -125,7 +138,7 @@ class ClubTest {
         }
         try {
             Clubzeiten z = Clubzeiten.STANDARD;
-            assertEquals("Fridays and Saturdays from 8 PM to 2 AM", z.text());
+            assertEquals("Fridays and Saturdays from 8 PM to 2 AM", z.text(0));
             assertEquals("Fri and Sat", z.tageKurz());
             assertEquals("tomorrow from 8 PM", Clubzeiten.wann(fr(0, 21, 0), fr(1, 20, 0)));
             assertEquals(List.of("Open!", "until 2 AM", "Lux is playing", ""),

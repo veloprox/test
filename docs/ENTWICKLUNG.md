@@ -671,7 +671,12 @@ Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein 
   (`Innenausbau.flicken`), damit Truhen nebenan ihren Inhalt behalten.
 - **Neuladen**: `/pfote neuladen` tauscht alle Dienste aus. Was gerade gebaut, geladen oder gezählt wird,
   gehört noch den alten. Darum wartet `PfotenhainPlugin.neuLaden`, bis kein Dienst mehr `arbeitet()`
-  meldet, höchstens 30 Sekunden.
+  meldet, höchstens 30 Sekunden. Das Ressourcenpaket geht dabei nur an Spieler, die genau diese Fassung
+  (SHA-1) noch nicht geladen haben (`ResourcePackService.uebernehmen`), sonst sähen alle einen
+  Ladebildschirm.
+- **Uhrzeiten in Texten**: Otto und der Sternenkeller richten sich nach der Uhr des Servers. Wer Spielern
+  eine solche Zeit sagt, rechnet sie mit `GameClock.versatz(jetzt, zone)` auf deren eigene Uhr um; Schilder
+  und Aushänge, die alle sehen, bleiben bei der Serverzeit.
 - **Nachbarn**: Jede Stadt bekommt im Layout fünf oder sechs Grundstücke (13 × 13, eingezäunt,
   eben). `Wege` sucht mit A* auf dem Stadtplan (8 Richtungen, keine Ecken abschneiden, höchstens
   ein Block Höhenunterschied, Treppen und Brücken eingerechnet) und glättet den Weg mit

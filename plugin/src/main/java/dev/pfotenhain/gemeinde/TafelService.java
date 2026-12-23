@@ -318,15 +318,15 @@ public final class TafelService implements Listener {
             else kopf.add(Component.text(T.t("Mira ist begeistert!"), GRUEN));
             m.set(4, items.icon("stadtbericht", Component.text(T.t("Stadtbericht {0}", Stadtbericht.pfotenText(b.pfoten())), AKZENT), kopf));
             m.set(10, items.symbol(Material.OAK_SAPLING, titel(b, Stadtbericht.Kategorie.BAEUME),
-                    zeilen(b, Stadtbericht.Kategorie.BAEUME, T.t("{0} Bäume gezählt", b.baeume()), T.t("Baum"), T.t("Bäume"))));
+                    zeilen(b, Stadtbericht.Kategorie.BAEUME, T.t("Gezählt: {0}", b.baeume()), T.t("Baum"), T.t("Bäume"))));
             m.set(12, items.symbol(Material.PINK_TULIP, titel(b, Stadtbericht.Kategorie.BLUMEN),
-                    zeilen(b, Stadtbericht.Kategorie.BLUMEN, T.t("{0} Blumen gezählt", b.blumen()), T.t("Blume"), T.t("Blumen"))));
+                    zeilen(b, Stadtbericht.Kategorie.BLUMEN, T.t("Gezählt: {0}", b.blumen()), T.t("Blume"), T.t("Blumen"))));
             m.set(14, items.icon("seetang", titel(b, Stadtbericht.Kategorie.ORDNUNG), List.of(
                     Component.text(b.treibgut() == 0 ? T.t("Kein Treibgut liegen geblieben") : b.treibgut() == 1
                             ? T.t("1 Stück Treibgut liegt seit gestern") : T.t("{0} Stück Treibgut liegen seit gestern", b.treibgut()), SANFT),
                     Component.text(T.t("Strand und Ufer sauber halten!"), SANFT))));
             m.set(16, items.icon("bauwerke", titel(b, Stadtbericht.Kategorie.BAUWERKE),
-                    zeilen(b, Stadtbericht.Kategorie.BAUWERKE, T.t("{0} Bauwerke fertig", b.bauwerke()), T.t("Bauwerk"), T.t("Bauwerke"))));
+                    zeilen(b, Stadtbericht.Kategorie.BAUWERKE, T.t("Fertig: {0}", b.bauwerke()), T.t("Bauwerk"), T.t("Bauwerke"))));
         }
         m.set(18, items.icon("pfeil_links", Component.text(T.t("Zur Stadtmappe"), SANFT), List.of()), k -> mappe(p, s));
         m.set(22, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());

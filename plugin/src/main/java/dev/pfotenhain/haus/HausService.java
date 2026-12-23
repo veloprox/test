@@ -484,7 +484,7 @@ public final class HausService implements Listener, Runnable {
                 staedte.speichern();
                 staedte.weltSichern();
                 if (!s.hausNeuigkeit() && besitzer != null) melden(besitzer, s);
-                if (draussen > 0) log.info(T.t("Ausbau bei {0}: {1} Stapel passten nicht ins Lager.", s.besitzerName(), draussen));
+                if (draussen > 0) log.info(T.t("Ausbau bei {0}: Stapel, die nicht ins Lager passten: {1}.", s.besitzerName(), draussen));
                 return true;
             } catch (RuntimeException ex) {
                 log.log(Level.SEVERE, T.t("Der Ausbau des Hauses von {0} ist fehlgeschlagen", s.besitzerName()), ex);

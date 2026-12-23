@@ -22,6 +22,7 @@ import dev.pfotenhain.tagebuch.Erlebnis;
 import dev.pfotenhain.tagebuch.Notiz;
 import dev.pfotenhain.wirtschaft.Eicheln;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
+import dev.pfotenhain.zeit.GameClock;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -68,6 +69,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -124,6 +126,7 @@ public final class PostService implements Listener, Runnable {
     private final DialogEngine dialogs;
     private final ItemFactory items;
     private final Supplier<ZonedDateTime> uhr;
+    private final Function<Player, ZoneId> zone;
     private final Function<Player, LocalDate> spieltag;
     private final BriefVorlagen vorlagen;
     private final Function<String, String> figurName;
@@ -144,7 +147,8 @@ public final class PostService implements Listener, Runnable {
     private final Set<String> fehlendGemeldet = new HashSet<>();
 
     /**
-     * @param uhr        jetzt (Zeitzone des Servers)
+     * @param uhr        jetzt (Zeitzone des Servers, nach ihr geht Otto seine Runden)
+     * @param zone       die eigene Zeitzone eines Spielers (so werden ihm die Zeiten gesagt)
      * @param spieltag   der Spieltag eines Spielers (beginnt um 5 Uhr), für „einmal am Tag“
      * @param figurName  Anzeigename einer Figur ("mira" → "Mira")
      * @param gegenstand "CAKE", "COOKIE 8" oder ein Pfotenhain-Gegenstand → Gegenstand (oder null)
@@ -152,6 +156,7 @@ public final class PostService implements Listener, Runnable {
      */
     public PostService(Plugin plugin, SpielstandService staende, StadtService staedte, BewohnerKatalog katalog,
                        Geldbeutel beutel, DialogEngine dialogs, ItemFactory items, Supplier<ZonedDateTime> uhr,
+                       Function<Player, ZoneId> zone,
                        Function<Player, LocalDate> spieltag, BriefVorlagen vorlagen, Function<String, String> figurName,
                        Function<String, ItemStack> gegenstand, BiConsumer<Player, ItemStack> geben, String dorf) {
         this.plugin = plugin;
@@ -164,6 +169,7 @@ public final class PostService implements Listener, Runnable {
         this.dialogs = dialogs;
         this.items = items;
         this.uhr = uhr;
+        this.zone = zone;
         this.spieltag = spieltag;
         this.vorlagen = vorlagen;
         this.figurName = figurName;
@@ -197,8 +203,8 @@ public final class PostService implements Listener, Runnable {
     }
 
     /** Wann Otto das nächste Mal kommt: "heute um 13 Uhr". */
-    public String naechsteRunde() {
-        return wann(zustellung.naechste(uhr.get()));
+    public String naechsteRunde(Player p) {
+        return wann(p, zustellung.naechste(uhr.get()));
     }
 
     private Instant jetzt() {
@@ -306,7 +312,7 @@ public final class PostService implements Listener, Runnable {
     }
 
     private Map<String, String> werte(UUID spieler, String spielerName, String npc, Bewohner b, int jahr) {
-        Map<String, String> w = new HashMap<>(platzhalter());
+        Map<String, String> w = new HashMap<>(platzhalter(Bukkit.getPlayer(spieler)));
         Optional<Stadt> s = staedte.stadt(spieler);
         w.put("spieler", spielerName);
         w.put("npc", npc);
@@ -705,7 +711,7 @@ public final class PostService implements Listener, Runnable {
         if (!unterwegs.isEmpty()) {
             info.add(Component.text(T.t("{0} unterwegs.", (unterwegs.size() == 1 ? T.t("Ein Brief ist") : T.t("{0} Briefe sind", unterwegs.size()))), GRAU));
         }
-        info.add(Component.text(T.t("Otto kommt {0}.", wann(zustellung.naechste(uhr.get()))), GRAU));
+        info.add(Component.text(T.t("Otto kommt {0}.", naechsteRunde(p)), GRAU));
         info.add(Component.text(T.t("Platz für {0} Briefe.", Postfach.GROESSE), GRAU));
         m.set(31, items.icon("brief", Component.text(T.t("Dein Briefkasten"), POST), info));
         if (!da.isEmpty()) {
@@ -864,7 +870,7 @@ public final class PostService implements Listener, Runnable {
             case "schreiben" -> schreiben(p);
             case "abholen" -> {
                 if (fach(p.getUniqueId()).angekommen(jetzt()).isEmpty()) {
-                    dialogs.setVar(p, "otto_kommt", wann(zustellung.naechste(uhr.get())));
+                    dialogs.setVar(p, "otto_kommt", naechsteRunde(p));
                     dialogs.redirect(p, "otto.abholen.leer");
                     return;
                 }
@@ -885,26 +891,35 @@ public final class PostService implements Listener, Runnable {
         }
     }
 
-    /** Platzhalter für Ottos Dialoge. */
-    public Map<String, String> platzhalter() {
+    /** Platzhalter für Ottos Dialoge und Briefe (ohne Spieler: Zeiten nach der Uhr des Servers). */
+    public Map<String, String> platzhalter(Player p) {
+        int versatz = versatz(p);
         Map<String, String> v = new HashMap<>();
         v.put("porto", Eicheln.format(porto));
         v.put("papier_preis", Eicheln.format(papierPreis));
-        v.put("runden", stunden(zustellung.runden()));
-        v.put("runden_sonntag", zustellung.sonntags().isEmpty() ? T.t("gar nicht") : stunden(zustellung.sonntags()));
+        v.put("runden", stunden(zustellung.runden(), versatz));
+        v.put("runden_sonntag", zustellung.sonntags().isEmpty() ? T.t("gar nicht") : stunden(zustellung.sonntags(), versatz));
         return v;
     }
 
-    /** [9, 13, 18] → "um 9, um 13 und um 18 Uhr" */
-    static String stunden(List<Integer> s) {
+    /** Um so viele Minuten geht die Uhr dieses Spielers der des Servers voraus (0 ohne Spieler). */
+    private int versatz(Player p) {
+        return p == null ? 0 : GameClock.versatz(uhr.get(), zone.apply(p));
+    }
+
+    /** [9, 13, 18] → "um 9, um 13 und um 18 Uhr", auf einer Uhr, die um versatz Minuten vorgeht */
+    static String stunden(List<Integer> s, int versatz) {
         if (s.isEmpty()) return T.t("sofort");
-        List<String> teile = s.stream().map(h -> T.t("um {0}", Formate.stunde(h))).toList();
+        List<String> teile = s.stream().map(h -> Math.floorMod(h * 60 + versatz, 24 * 60)).sorted()
+                .map(m -> T.t("um {0}", Formate.stunde(m / 60, m % 60))).toList();
         return T.t("{0} Uhr", Formate.aufzaehlung(teile));
     }
 
-    /** "heute um 13 Uhr", "morgen um 9 Uhr", "am Montag um 9 Uhr" */
-    public String wann(ZonedDateTime t) {
-        LocalDate heute = uhr.get().toLocalDate();
+    /** "heute um 13 Uhr", "morgen um 9 Uhr", "am Montag um 9 Uhr", so wie es auf der Uhr dieses Spielers steht */
+    public String wann(Player p, ZonedDateTime ankunft) {
+        ZoneId hier = zone.apply(p);
+        ZonedDateTime t = ankunft.withZoneSameInstant(hier);
+        LocalDate heute = uhr.get().withZoneSameInstant(hier).toLocalDate();
         String tag = t.toLocalDate().equals(heute) ? T.t("heute") : t.toLocalDate().equals(heute.plusDays(1)) ? T.t("morgen")
                 : T.t("am {0}", Formate.wochentag(t.getDayOfWeek()));
         return T.t("{0} um {1} Uhr", tag, Formate.stunde(t.getHour(), t.getMinute()));
@@ -1081,7 +1096,7 @@ public final class PostService implements Listener, Runnable {
                 Component.text(T.t("Der Brief bleibt bei dir."), GRAU))), ev -> p.closeInventory());
         m.set(15, items.icon("knopf_ok", Component.text(T.t("Abschicken"), Geldbeutel.FARBE), List.of(
                 Component.text(T.t("Porto: {0}", Eicheln.text(porto)), NamedTextColor.WHITE),
-                Component.text(T.t("Otto kommt {0}.", wann(zustellung.naechste(uhr.get()))), GRAU))), ev -> {
+                Component.text(T.t("Otto kommt {0}.", naechsteRunde(p)), GRAU))), ev -> {
             ItemStack beilage = anSpieler ? m.getInventory().getItem(13) : null;
             if (abschicken(p, e, beilage)) {
                 e.fertig = true;
@@ -1132,7 +1147,7 @@ public final class PostService implements Listener, Runnable {
             Brief b = new Brief(neueId(), p.getName(), p.getUniqueId(), e.titel, e.seiten,
                     beilage == null ? null : verpacken(beilage), jetzt.toInstant(), ankunft.toInstant(), spaet);
             einwerfen(e.an.spieler(), b);
-            nachricht = T.t("Otto bringt deinen Brief an {0} {1}.", e.an.name(), wann(zustellung.naechste(jetzt)));
+            nachricht = T.t("Otto bringt deinen Brief an {0} {1}.", e.an.name(), wann(p, zustellung.naechste(jetzt)));
         } else {
             Bewohner nb = e.an.bewohner();
             Spielstand.Beziehung bz = staende.get(p).beziehung(nb.id());
@@ -1183,7 +1198,7 @@ public final class PostService implements Listener, Runnable {
         int da = f.angekommen(jetzt).size();
         int unterwegs = f.unterwegs(jetzt).size();
         z.add(T.t("Im Briefkasten: {0}{1} (Platz für {2})", (da == 0 ? T.t("nichts") : da == 1 ? T.t("ein Brief") : T.t("{0} Briefe", da)), (unterwegs > 0 ? T.t(", unterwegs: {0}", unterwegs) : ""), Postfach.GROESSE));
-        z.add(T.t("Otto kommt {0}. Runden: {1}, sonntags {2}.", wann(zustellung.naechste(uhr.get())), stunden(zustellung.runden()), (zustellung.sonntags().isEmpty() ? T.t("keine") : stunden(zustellung.sonntags()))));
+        z.add(T.t("Otto kommt {0}. Runden: {1}, sonntags {2}.", naechsteRunde(p), stunden(zustellung.runden(), versatz(p)), (zustellung.sonntags().isEmpty() ? T.t("keine") : stunden(zustellung.sonntags(), versatz(p)))));
         z.add(T.t("Porto: {0}, Briefpapier bei Otto: {1}.", Eicheln.text(porto), Eicheln.text(papierPreis)));
         return z;
     }

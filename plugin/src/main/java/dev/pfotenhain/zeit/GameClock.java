@@ -35,6 +35,11 @@ public final class GameClock {
         return ZonedDateTime.now(clock).withZoneSameInstant(zone == null ? defaultZone : zone);
     }
 
+    /** Um so viele Minuten geht die Uhr in dieser Zeitzone der Uhr von {@code jetzt} voraus (negativ: nach). */
+    public static int versatz(ZonedDateTime jetzt, ZoneId zone) {
+        return (zone.getRules().getOffset(jetzt.toInstant()).getTotalSeconds() - jetzt.getOffset().getTotalSeconds()) / 60;
+    }
+
     /** Spieltag: vor 5 Uhr zählt noch zum Vortag. */
     public static LocalDate gameDay(ZonedDateTime time) {
         return time.minusHours(DAY_START_HOUR).toLocalDate();

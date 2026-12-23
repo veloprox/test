@@ -868,7 +868,7 @@ public final class WolkeninselService implements Listener, Runnable {
         for (Ausflug f : ausfluege.values()) {
             out.add(T.t("Insel {0} (Platz {1}): {2} · {3}{4} · noch {5}", f.plan.name(), f.plan.platz(), String.join(", ", f.namen.values()), f.aufgabe.stand(f.stand), (f.geschafft ? " ✔" : ""), restText(f.ende - jetzt)));
         }
-        if (abflug != null) out.add(T.t("Am Ballon warten {0} Spieler auf den Abflug.", abflug.mitglieder.size()));
+        if (abflug != null) out.add(T.t("Vor dem Abflug warten am Ballon: {0}.", abflug.mitglieder.size()));
         return out;
     }
 

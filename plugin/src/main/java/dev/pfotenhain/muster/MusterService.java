@@ -133,7 +133,7 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
             if (m.karte >= 0 && anbringen(m.karte, () -> eigenePunkte(id))) n++;
             if (m.buch != null && m.buch.karte >= 0 && anbringen(m.buch.karte, () -> buchPunkte(id))) n++;
         }
-        if (n > 0) log.info(T.t("Muster: {0} Karten bemalt.", n));
+        if (n > 0) log.info(T.t("Muster, bemalte Karten: {0}.", n));
         if (!e.aktiv()) {
             log.info(T.t("Muster-Designer ist in config.yml ausgeschaltet (muster.aktiv)."));
             return;

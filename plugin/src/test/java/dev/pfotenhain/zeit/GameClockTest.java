@@ -28,6 +28,18 @@ class GameClockTest {
         assertEquals(LocalDate.of(2026, 12, 7), GameClock.gameDay(ZonedDateTime.of(2026, 12, 7, 5, 0, 0, 0, berlin)));
     }
 
+    /** So viel geht die Uhr woanders vor oder nach, auch über die Sommerzeit hinweg und in halben Stunden. */
+    @Test
+    void offsetToAnotherZone() {
+        ZonedDateTime winter = ZonedDateTime.of(2026, 12, 7, 12, 0, 0, 0, ZoneId.of("Europe/Berlin"));
+        ZonedDateTime sommer = winter.withMonth(7);
+        assertEquals(0, GameClock.versatz(winter, ZoneId.of("Europe/Vienna")));
+        assertEquals(8 * 60, GameClock.versatz(winter, ZoneId.of("Asia/Tokyo")));
+        assertEquals(7 * 60, GameClock.versatz(sommer, ZoneId.of("Asia/Tokyo")));
+        assertEquals(-9 * 60, GameClock.versatz(winter, ZoneId.of("America/Los_Angeles")));
+        assertEquals(4 * 60 + 30, GameClock.versatz(winter, ZoneId.of("Asia/Kolkata")));
+    }
+
     @Test
     void phasesAndGreetings() {
         assertEquals(DayPhase.NACHT, DayPhase.of(4));

@@ -439,7 +439,7 @@ auf Bedrock aussieht, steht [unten](#bedrock).
      Fisch müder und ruht länger.
 
    Wer in Ruhe einholt und beim Ziehen abwartet, verliert keinen Fisch. Holt man ihn 45 Sekunden lang
-   nicht heran, reißt er sich los.
+   nicht heran, reißt er sich los; wer mittendrin verreist, lässt ihn ziehen.
 5. **Die Fangschau.** Ist er heran, springt er in hohem Bogen aus dem Wasser und schraubt sich dabei
    einmal um sich selbst. Dann zeigt er sich quer vor dir, und ein Maßband misst ihn aus; bei einem
    neuen Rekord leuchtet „Neuer Rekord!“ in Gold. Danach ist er in der Tasche und im Sammelbuch.
@@ -787,9 +787,10 @@ hat, holt die Post bei Otto in der Lindengasse ab („Post abholen“); das geht
 4. An Spieler kann ein Geschenk beiliegen: einfach ins freie Feld legen. Dann „Abschicken“; das
    Porto kostet 50 Eicheln.
 
-Otto bringt die Post um 9, 13 und 18 Uhr, sonntags nur um 13 Uhr (Serverzeit, einstellbar). Ein
-Brief, der vor einer Runde abgegeben wird, ist mit ihr da. In jedem zehnten Fall kommt er eine Runde
-später: Otto musste unterwegs etwas Glänzendes anschauen.
+Otto bringt die Post um 9, 13 und 18 Uhr, sonntags nur um 13 Uhr (Serverzeit, einstellbar; wer eine
+eigene Zeitzone hat, bekommt die Zeiten auf der eigenen Uhr gesagt). Ein Brief, der vor einer Runde
+abgegeben wird, ist mit ihr da. In jedem zehnten Fall kommt er eine Runde später: Otto musste unterwegs
+etwas Glänzendes anschauen.
 
 **Briefe an Nachbarn:** Der erste Brief am Tag an einen Nachbarn bringt einen Freundschaftspunkt,
 und der Nachbar antwortet mit der übernächsten Runde. Nach einem tollen oder guten Geschenk schreibt
@@ -1133,11 +1134,13 @@ hinunter in den **Sternenkeller**, einen Club für alle auf dem Server. Dort leg
 mit Kopfhörern und Bomberjacke.
 
 - **Wann:** Standard ist freitags und samstags von 20 bis 2 Uhr nach der Uhr des Servers (`club` in
-  `config.yml`). Öffnet der Club, sagt der Server allen Bescheid, egal wo sie gerade sind. Fünf Minuten
-  vor Schluss sagt es Lux im Keller an, dann geht es für alle hinaus in die Gasse. Ist zu, bleibt die
-  Tür zu, und es kommt eine Meldung mit den Zeiten und dem nächsten Abend. Das Schild neben der Tür und
-  der Aushang am Schwarzen Brett zeigen, wann offen ist; `/pfote club` sagt es auch, und wenn offen ist,
-  wie viele gerade da sind.
+  `config.yml`). Wer eine eigene Zeitzone eingestellt hat, liest und hört die Zeiten so, wie sie auf der
+  eigenen Uhr stehen; nur Schild und Aushang, die alle sehen, bleiben bei der Uhr des Servers. Öffnet
+  der Club, sagt der Server allen Bescheid, egal wo sie gerade sind. Fünf Minuten vor Schluss sagt es
+  Lux im Keller an, dann geht es für alle hinaus in die Gasse. Ist zu, bleibt die Tür zu, und es kommt
+  eine Meldung mit den Zeiten und dem nächsten Abend. Das Schild neben der Tür und der Aushang am
+  Schwarzen Brett zeigen, wann offen ist; `/pfote club` sagt es auch, und wenn offen ist, wie viele
+  gerade da sind.
 - **Hinein und hinaus:** Die Tür in der Gasse bringt einen hinunter, die Tür im Keller wieder hinauf.
   Einen Befehl dafür gibt es nicht, man geht hin.
 - **Musik:** Im Keller laufen die drei Disco-Stücke „Glitzerkugel“, „Mondscheintanz“ und

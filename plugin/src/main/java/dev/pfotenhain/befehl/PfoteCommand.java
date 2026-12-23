@@ -279,7 +279,7 @@ public final class PfoteCommand {
                         if (b == null) {
                             p.sendMessage(Component.text(T.t("Mira zählt dort gerade schon."), NamedTextColor.RED));
                         } else {
-                            p.sendMessage(Component.text(T.t("✿ {0}: {1} Bäume, {2} Blumen, {3} Treibgut, {4} Bauwerke = {5} Punkte, {6} Pfoten", s.name(), b.baeume(), b.blumen(), b.treibgut(), b.bauwerke(), b.summe(), b.pfoten()), ACCENT));
+                            p.sendMessage(Component.text(T.t("✿ {0}: Bäume {1}, Blumen {2}, Treibgut {3}, Bauwerke {4}. Punkte: {5}, Pfoten: {6}.", s.name(), b.baeume(), b.blumen(), b.treibgut(), b.bauwerke(), b.summe(), b.pfoten()), ACCENT));
                         }
                     });
                 })).orElse(0)))
@@ -437,7 +437,7 @@ public final class PfoteCommand {
                 }).orElse(0))
                 .then(w("zustellen", "deliver").requires(PfoteCommand::admin).executes(ctx -> {
                     int n = plugin.post().sofortZustellen();
-                    ctx.getSource().getSender().sendMessage(Component.text(T.t("✉ {0} Briefe sofort zugestellt.", n), ACCENT));
+                    ctx.getSource().getSender().sendMessage(Component.text(n == 1 ? T.t("✉ Ein Brief sofort zugestellt.") : T.t("✉ {0} Briefe sofort zugestellt.", n), ACCENT));
                     return 1;
                 }))
                 .then(w("briefkasten", "mailbox").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> {
@@ -755,7 +755,7 @@ public final class PfoteCommand {
 
         root.then(w("club", "club")
                 .executes(ctx -> {
-                    plugin.club().info().forEach(ctx.getSource().getSender()::sendMessage);
+                    plugin.club().info(player(ctx).orElse(null)).forEach(ctx.getSource().getSender()::sendMessage);
                     return 1;
                 })
                 .then(w("probe", "test").requires(PfoteCommand::admin).executes(ctx -> {

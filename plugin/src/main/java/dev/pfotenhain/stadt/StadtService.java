@@ -200,7 +200,7 @@ public final class StadtService implements Listener, Runnable {
         List<String> kaputt = new ArrayList<>(Bauplan.vorbereiten());
         kaputt.addAll(Innenausbau.vorbereiten(Bauplan.WAENDE));
         if (!kaputt.isEmpty()) log.severe(T.t("Diese Blöcke in den Bauplänen kennt Minecraft nicht: {0}", kaputt));
-        log.info(T.t("Stadtwelt bereit: {0} Städte.", staedte.size()));
+        log.info(T.t("Stadtwelt bereit. Städte: {0}.", staedte.size()));
     }
 
     /** Neue Jahreszeit: neue Chunks entstehen gleich im richtigen Biom. */

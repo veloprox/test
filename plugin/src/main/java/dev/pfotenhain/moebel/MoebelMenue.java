@@ -213,7 +213,7 @@ public final class MoebelMenue {
             List<Component> lore = new ArrayList<>();
             lore.add(Component.text(n + " × " + Eicheln.text(mo.preis()) + (porto > 0 ? T.t(" + {0} Porto", Eicheln.text(porto)) : ""), GRAU));
             lore.add(Component.text(T.t("Zusammen: {0}", Eicheln.text(preis(mo, n, porto))), Geldbeutel.FARBE));
-            lore.add(Component.text(perPost() ? T.t("Otto bringt es {0}.", post.naechsteRunde()) : T.t("Du bekommst es sofort."), GRAU));
+            lore.add(Component.text(perPost() ? T.t("Otto bringt es {0}.", post.naechsteRunde(p)) : T.t("Du bekommst es sofort."), GRAU));
             ItemStack knopf = items.icon(modell(mo), Component.text(n + "× " + mo.name(), NamedTextColor.WHITE), lore);
             knopf.editMeta(meta -> meta.setMaxStackSize(Math.max(1, n)));
             knopf.setAmount(n);
@@ -255,7 +255,7 @@ public final class MoebelMenue {
             beutel.toast(p, T.t("Otto konnte das Paket nicht mitnehmen. Du bekommst deine Eicheln zurück."));
             return;
         }
-        p.sendMessage(Component.text(T.t("✿ Bestellt: "), AKZENT).append(Component.text(T.t("{0}. Momo baut es, Otto bringt das Paket {1}.", was, post.wann(an.get())), SANFT)));
+        p.sendMessage(Component.text(T.t("✿ Bestellt: "), AKZENT).append(Component.text(T.t("{0}. Momo baut es, Otto bringt das Paket {1}.", was, post.wann(p, an.get())), SANFT)));
         seite(p, mo.set());
     }
 }

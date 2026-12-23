@@ -250,7 +250,7 @@ public final class ProjektService implements Listener, Runnable {
         }
         p.closeInventory();
         beutel.klang(p, "jingle.gegenstand");
-        p.sendMessage(Component.text(T.t("✿ Bruno gibt dir ein Bauschild für {0}.", pr.mitArtikel()), AKZENT));
+        p.sendMessage(Component.text(T.t("✿ Bruno gibt dir ein Bauschild für {0}.", pr.mitArtikelAkk()), AKZENT));
         p.sendMessage(Component.text(T.t("  Nimm es in die Hand und zeig auf eine freie Stelle: grün heißt, es passt. Rechtsklick steckt ab."), SANFT));
         if (pr.platz() == Projekt.Platz.BRUECKE) {
             p.sendMessage(Component.text(T.t("  Stell dich für eine Brücke ans Ufer und zeig auf den Boden direkt am Wasser."), SANFT));
@@ -445,7 +445,7 @@ public final class ProjektService implements Listener, Runnable {
         geaendert.accept(s);
         beutel.klang(p, "jingle.ausbau");
         p.sendMessage(Component.text(T.t("✿ Abgesteckt! Bruno hat einen Bauzaun und eine Spendenkasse aufgestellt."), AKZENT));
-        p.sendMessage(Component.text(T.t("  Für {0} fehlen {1}. Alle, die {2} besuchen dürfen, können an der Kasse etwas dazugeben.", pr.bestimmt(), Eicheln.text(preis), s.name()), SANFT));
+        p.sendMessage(Component.text(T.t("  Für {0} fehlen {1}. Alle, die {2} besuchen dürfen, können an der Kasse etwas dazugeben.", pr.bestimmtAkk(), Eicheln.text(preis), s.name()), SANFT));
     }
 
     // ---- Baustelle in der Welt -----------------------------------------------------------------------

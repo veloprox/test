@@ -118,7 +118,7 @@ public final class AtelierService {
         for (int id : List.copyOf(bilder.keySet())) {
             if (anbringen(id)) n++;
         }
-        if (n > 0) log.info(T.t("Atelier: {0} Porträts aufgehängt.", n));
+        if (n > 0) log.info(T.t("Atelier, aufgehängte Porträts: {0}.", n));
     }
 
     public void stop() {
@@ -228,7 +228,7 @@ public final class AtelierService {
         if (post.aktiv()) {
             Optional<ZonedDateTime> an = post.paket(p, "sasha", "portraet", Map.of("nachbar", b.name()), karte);
             if (an.isPresent()) {
-                p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("Sasha malt {0}. Otto bringt das Bild {1}.", b.name(), post.wann(an.get())), SANFT)));
+                p.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("Sasha malt {0}. Otto bringt das Bild {1}.", b.name(), post.wann(p, an.get())), SANFT)));
                 return;
             }
         }

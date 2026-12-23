@@ -847,7 +847,7 @@ public final class WettbewerbService implements Listener, Runnable {
                             "kuerbis_teilnehmer", String.valueOf(liste.size())));
         }
         if (!liste.isEmpty()) {
-            log.info(T.t("Kürbiswiegen {0}: {1} Kürbisse, vorn {2} mit {3}", (jahr == PROBE ? T.t("(Probe)") : jahr), liste.size(), liste.getFirst().name(), Riesenkuerbis.kg(liste.getFirst().kg())));
+            log.info(T.t("Kürbiswiegen {0} (Kürbisse: {1}), vorn {2} mit {3}", (jahr == PROBE ? T.t("(Probe)") : jahr), liste.size(), liste.getFirst().name(), Riesenkuerbis.kg(liste.getFirst().kg())));
         }
         // Was nicht gewogen wurde, bleibt als Deko stehen und darf abgebaut werden
         for (Kuerbis k : kuerbisse.values()) {
@@ -861,7 +861,7 @@ public final class WettbewerbService implements Listener, Runnable {
                 ? "wettbewerb.nacht.hell" : "wettbewerb.nacht";
         nachtSpieler.forEach((id, anzahl) -> post.figurBrief(id, nachtNamen.getOrDefault(id, "du"), "elio", anlass,
                 Map.of("nacht_anzahl", String.valueOf(anzahl), "nacht_gesamt", String.valueOf(nachtGesamt))));
-        log.info(T.t("Glühwürmchen-Nacht {0}: {1} Glühwürmchen von {2} Spielern", (jahr == PROBE ? T.t("(Probe)") : jahr), nachtGesamt, nachtSpieler.size()));
+        log.info(T.t("Glühwürmchen-Nacht {0}, Glühwürmchen: {1}, dabei waren: {2}", (jahr == PROBE ? T.t("(Probe)") : jahr), nachtGesamt, nachtSpieler.size()));
     }
 
     // ---- /pfote wettbewerb ----------------------------------------------------------------------------

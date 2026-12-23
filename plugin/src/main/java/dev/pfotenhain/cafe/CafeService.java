@@ -432,7 +432,7 @@ public final class CafeService implements Runnable, Listener {
         ItemDef def = items.catalog().item(g.id()).orElseThrow();
         Optional<ZonedDateTime> an = post.paket(p, FIGUR, BRIEF_ANLASS, Map.of("getraenk", Genus.satz(def.name())), items.create(g.id(), 1));
         an.ifPresent(t -> Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (p.isOnline()) meldung(p, T.t("Elio hat sich etwas gemerkt. Otto bringt dir {0} einen Brief.", post.wann(t)));
+            if (p.isOnline()) meldung(p, T.t("Elio hat sich etwas gemerkt. Otto bringt dir {0} einen Brief.", post.wann(p, t)));
         }, ZUBEREITUNG + 40));
     }
 

@@ -253,7 +253,7 @@ public final class MoebelService implements Listener, Runnable {
             }
             if (c.isEntitiesLoaded()) zeigenIn(c.getX(), c.getZ());
         }
-        if (n > 0) log.info(T.t("{0} Möbel in {1} Städten.", n, staedte.alle().stream().filter(s -> s.einrichtung().anzahl() > 0).count()));
+        if (n > 0) log.info(T.t("Möbel aufgestellt: {0}, Städte mit Möbeln: {1}.", n, staedte.alle().stream().filter(s -> s.einrichtung().anzahl() > 0).count()));
     }
 
     /** Entfernt alle Modelle und Vorschauen (Abschalten, Neuladen). Die Blöcke bleiben. */

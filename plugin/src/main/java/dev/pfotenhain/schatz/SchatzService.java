@@ -179,7 +179,7 @@ public final class SchatzService implements Listener, Runnable {
         for (int id : List.copyOf(karten.keySet())) {
             if (anbringen(id)) n++;
         }
-        if (n > 0) log.info(T.t("Schatzkarten: {0} Karten gezeichnet.", n));
+        if (n > 0) log.info(T.t("Gezeichnete Schatzkarten: {0}.", n));
     }
 
     public void stop() {

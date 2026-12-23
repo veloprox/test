@@ -277,7 +277,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             befehlsSprache = Sprache.aktiv();
             event.registrar().register(PfoteCommand.build(this), T.t("Pfotenhain: Stadt, Zeit, Musik, Dialoge"), List.of("pf"));
         });
-        getLogger().info(T.t("Pfotenhain ist bereit: {0} Musikstücke, {1} Dialoge, {2} Figuren, {3} Gegenstände, {4} Städte.", sounds.musicIds().size(), dialogs.dialogs().size(), npcs.registry().all().size(), catalog.items().size(), staedte.alle().size()));
+        getLogger().info(T.t("Pfotenhain ist bereit: {0} Musikstücke, {1} Dialoge, {2} Figuren, {3} Gegenstände. Städte: {4}.", sounds.musicIds().size(), dialogs.dialogs().size(), npcs.registry().all().size(), catalog.items().size(), staedte.alle().size()));
     }
 
     private void startServices() {
@@ -392,7 +392,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         ambience.drinnen(this::drinnen, p -> moebel != null && moebel.feuerNah(p, 12));
 
         // Post: Briefkasten vor dem Haus, Otto in der Lindengasse, Briefe von Figuren und Nachbarn
-        post = new PostService(this, staende, staedte, bewohner.katalog(), geldbeutel, dialogs, items, time.clock()::now,
+        post = new PostService(this, staende, staedte, bewohner.katalog(), geldbeutel, dialogs, items, time.clock()::now, time::zone,
                 p -> time.moment(p).gameDay(), ladeBriefe(), this::figurName, this::geschenk, this::geben, config.townName());
         bewohner.nachGeschenk(post::nachGeschenk);
 
@@ -596,7 +596,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         naturtage.tagebuch(tagebuch);
         fang.danach(naturtage::gefangen);
         // Der Sternenkeller: Club unter der Lindengasse, freitags und samstags abends, mit DJ Lux
-        club = new ClubService(this, gasse, music, npcs, dialogs, () -> time.clock().now(), staedte::baumodus);
+        club = new ClubService(this, gasse, music, npcs, dialogs, () -> time.clock().now(), time::zone, staedte::baumodus);
         // Sashas Muster-Designer: zeichnen im Browser (Einmal-Code), drucken als Karte, Musterbuch nach Prüfung
         muster = new MusterService(this, new MusterService.Einstellungen(getConfig().getBoolean("muster.aktiv", true),
                 getConfig().getInt("muster.hoechstens", 12), getConfig().getInt("muster.code-minuten", 60),
@@ -787,9 +787,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         Sprache.Code vorher = Sprache.aktiv();
         spracheLaden();
         if (Sprache.aktiv() != vorher) inhalteAbgleichen(); // legt die Dateien der anderen Sprache an
+        ResourcePackService bisher = packs;
         startServices();
+        if (bisher != null) packs.uebernehmen(bisher);
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (packs.active()) packs.send(p);
+            if (!packs.geladen(p)) packs.send(p);
             auffrischer.auffrischen(p.getInventory());
         }
         if (befehlsSprache != null && befehlsSprache != Sprache.aktiv()) {
@@ -925,7 +927,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             Map<String, Dialog> eigene = DialogLoader.loadDirectory(getDataFolder().toPath().resolve(ordner), problems);
             List<String> nurImPlugin = all.keySet().stream().filter(id -> !eigene.containsKey(id)).sorted().toList();
             if (!nurImPlugin.isEmpty()) {
-                getLogger().info(T.t("{0} Dialoge fehlen im Ordner {1} und kommen aus dem Plugin, z. B. {2}", nurImPlugin.size(), ordner, String.join(", ", nurImPlugin.subList(0, Math.min(5, nurImPlugin.size())))));
+                getLogger().info(T.t("Im Ordner {1} fehlen Dialoge, sie kommen aus dem Plugin (Anzahl: {0}), z. B. {2}", nurImPlugin.size(), ordner, String.join(", ", nurImPlugin.subList(0, Math.min(5, nurImPlugin.size())))));
             }
             all.putAll(eigene);
         } catch (IOException e) {
@@ -1177,7 +1179,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         v.put("konto", Eicheln.format(stand.konto()));
         v.put("kredit", Eicheln.format(stand.kredit()));
         v.put("zinssatz", bank.zinssatz());
-        v.putAll(post.platzhalter());
+        v.putAll(post.platzhalter(p));
         long moebelBekannt = moebelKatalog.alle().stream().filter(m -> stand.kenntMoebel(m.id())).count();
         v.put("moebel_katalog", T.t("{0} von {1}", moebelBekannt, moebelKatalog.groesse()));
         if (imkerei != null) v.putAll(imkerei.platzhalter(p));

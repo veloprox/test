@@ -53,14 +53,19 @@ public record Projekt(String id, String name, Genus genus, long preis, Platz pla
         }
     }
 
-    /** "eine Parkbank" */
-    public String mitArtikel() {
-        return genus.ein(name);
+    /** "einen Ziehbrunnen" (Akkusativ: "ein Bauschild für einen Ziehbrunnen") */
+    public String mitArtikelAkk() {
+        return genus.einen(name);
     }
 
-    /** "die Parkbank" */
+    /** "der Ziehbrunnen" */
     public String bestimmt() {
         return genus.der(name);
+    }
+
+    /** "den Ziehbrunnen" (Akkusativ: "Für den Ziehbrunnen fehlen …") */
+    public String bestimmtAkk() {
+        return genus.den(name);
     }
 
     /** Gehören Schilder zum Bauwerk (Stiftertafel, Wegweiser)? */

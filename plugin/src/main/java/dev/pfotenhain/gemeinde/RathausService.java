@@ -19,6 +19,7 @@ import dev.pfotenhain.stadt.Wiederaufbau;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -152,7 +153,7 @@ public final class RathausService implements Listener {
                     Baumfaeller.ausfuehren(w, weg);
                     bauen(w, s, k);
                     int gefaellt = (int) imWeg.stream().filter(b -> weg.holz().contains(fuss(s, l, b))).count();
-                    if (gefaellt > 0) plugin.getLogger().info(T.t("Stadt {0}: Für das Rathaus sind {1} Bäume gefallen.", s.name(), gefaellt));
+                    if (gefaellt > 0) plugin.getLogger().info(T.t("Stadt {0}: Für das Rathaus gefällte Bäume: {1}.", s.name(), gefaellt));
                     return gefaellt;
                 }
                 keinPlatz.add(s.besitzer());
@@ -530,7 +531,7 @@ public final class RathausService implements Listener {
             if (slot > 35) break;
             String name = o.getName();
             m.set(slot++, kopf(o, Component.text(name, AKZENT), List.of(Component.text(T.t("Gerade online."), SANFT),
-                    Component.text(T.t("Klick: als Freund eintragen"), GRUEN))), k -> freundUmschalten(p, s, o.getUniqueId(), name));
+                    Component.text(T.t("Klick: auf die Freundesliste setzen"), GRUEN))), k -> freundUmschalten(p, s, o.getUniqueId(), name));
         }
         if (slot == 9) {
             m.set(22, items.icon("unbekannt", Component.text(T.t("Gerade ist niemand sonst da."), SANFT), List.of(
@@ -548,7 +549,7 @@ public final class RathausService implements Listener {
     /** Einen Namen eintippen: Wer schon einmal hier war, kommt auf die Liste (oder wieder herunter). */
     private void freundEingeben(Player p, Stadt s) {
         p.closeInventory();
-        Eingabe.text(plugin, p, Component.text(T.t("Freund eintragen")),
+        Eingabe.text(plugin, p, Component.text(T.t("Freundesliste")),
                 Component.text(T.t("Mira schlägt die Freundesliste von {0} auf. Wie heißt die Person im Spiel?", s.name())),
                 Component.text(T.t("Name")), "", 16, Component.text(T.t("Eintragen")), Component.text(T.t("Doch nicht")), name -> {
                     if (!gruender(p, s)) return;
@@ -574,7 +575,10 @@ public final class RathausService implements Listener {
 
     private ItemStack kopf(OfflinePlayer o, Component name, List<Component> lore) {
         ItemStack st = items.symbol(Material.PLAYER_HEAD, name, lore);
-        st.editMeta(SkullMeta.class, meta -> meta.setOwningPlayer(o));
+        st.editMeta(SkullMeta.class, meta -> {
+            meta.setOwningPlayer(o);
+            meta.displayName(name.decoration(TextDecoration.ITALIC, false)); // sonst stünde dort „Kopf von …“
+        });
         return st;
     }
 
@@ -583,11 +587,11 @@ public final class RathausService implements Listener {
         boolean jetzt = s.freundUmschalten(wer);
         staedte.speichern();
         beutel.klang(p, "ui.auswahl");
-        p.sendMessage(Component.text(jetzt ? T.t("✿ {0} ist jetzt dein Freund und darf in {1} bauen und graben.", name, s.name())
+        p.sendMessage(Component.text(jetzt ? T.t("✿ {0} steht jetzt auf deiner Freundesliste und darf in {1} bauen und graben.", name, s.name())
                 : T.t("✿ {0} ist nicht mehr auf deiner Freundesliste.", name), AKZENT));
         Player f = Bukkit.getPlayer(wer);
         if (f != null && jetzt && !f.equals(p)) {
-            f.sendMessage(Component.text(T.t("✿ {0} hat dich in {1} als Freund eingetragen! Du darfst dort jetzt bauen und graben.", p.getName(), s.name()), AKZENT));
+            f.sendMessage(Component.text(T.t("✿ Du stehst jetzt bei {0} auf der Freundesliste und darfst in {1} bauen und graben.", p.getName(), s.name()), AKZENT));
         }
         beschriften(s);
         freunde(p, s);

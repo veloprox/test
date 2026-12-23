@@ -9,6 +9,7 @@ import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.musik.MusicDirector;
 import dev.pfotenhain.npc.NpcService;
 import dev.pfotenhain.sprache.T;
+import dev.pfotenhain.zeit.GameClock;
 import io.papermc.paper.math.Position;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -49,6 +50,7 @@ import org.joml.Vector3f;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -60,6 +62,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
@@ -133,6 +136,7 @@ public final class ClubService implements Listener, Runnable {
     private final NpcService npcs;
     private final DialogEngine dialogs;
     private final Supplier<ZonedDateTime> uhr;
+    private final Function<Player, ZoneId> zone;
     private final Predicate<Player> baumodus;
     private final boolean aktiv;
     private final Clubzeiten zeiten;
@@ -159,7 +163,7 @@ public final class ClubService implements Listener, Runnable {
     private final Set<UUID> begruesst = new HashSet<>();
 
     public ClubService(Plugin plugin, LindengasseService gasse, MusicDirector musik, NpcService npcs, DialogEngine dialogs,
-                       Supplier<ZonedDateTime> uhr, Predicate<Player> baumodus) {
+                       Supplier<ZonedDateTime> uhr, Function<Player, ZoneId> zone, Predicate<Player> baumodus) {
         this.plugin = plugin;
         this.log = plugin.getLogger();
         this.gasse = gasse;
@@ -167,6 +171,7 @@ public final class ClubService implements Listener, Runnable {
         this.npcs = npcs;
         this.dialogs = dialogs;
         this.uhr = uhr;
+        this.zone = zone;
         this.baumodus = baumodus;
         ConfigurationSection c = plugin.getConfig().getConfigurationSection("club");
         this.aktiv = c == null || c.getBoolean("aktiv", true);
@@ -212,10 +217,23 @@ public final class ClubService implements Listener, Runnable {
     }
 
     /** "gerade jetzt", "heute ab 20 Uhr", "morgen ab 20 Uhr", "am Freitag ab 20 Uhr" */
-    private String naechster(LocalDateTime jetzt) {
+    private String naechster(LocalDateTime jetzt, int versatz) {
         if (offen) return T.t("gerade jetzt");
         if (!aktiv) return T.t("erst nach der Pause");
-        return zeiten.naechsteOeffnung(jetzt).map(t -> Clubzeiten.wann(jetzt, t)).orElse("–");
+        return zeiten.naechsteOeffnung(jetzt)
+                .map(t -> Clubzeiten.wann(jetzt.plusMinutes(versatz), t.plusMinutes(versatz))).orElse("–");
+    }
+
+    /**
+     * Der Club richtet sich nach der Uhr des Servers, gesagt wird die Zeit aber so, wie sie auf der eigenen Uhr
+     * steht: Um so viele Minuten geht die Uhr dieses Spielers voraus (0 ohne Spieler).
+     */
+    private int versatz(Player p) {
+        return p == null ? 0 : GameClock.versatz(uhr.get(), zone.apply(p));
+    }
+
+    private static String uhrzeit(Optional<LocalDateTime> t, int versatz) {
+        return t.map(x -> Clubzeiten.uhr(x.plusMinutes(versatz))).orElse("–");
     }
 
     // ---- Jeden Tick -------------------------------------------------------------------------------
@@ -256,12 +274,11 @@ public final class ClubService implements Listener, Runnable {
         gewarnt = false;
         wunschBis = 0;
         begruesst.clear();
-        String bis = schluss(jetzt).map(Clubzeiten::uhr).orElse("–");
-        log.info(T.t("Sternenkeller: offen bis {0}{1}", bis, probeBis > 0 ? T.t(" (Probe)") : ""));
-        Component c = Component.text(T.t("✦ Der Sternenkeller hat geöffnet! "), FARBE).append(Component.text(
-                T.t("DJ Lux legt bis {0} auf. Die Tür ist in der Lindengasse, gegenüber vom Haus am Bach.", bis), SANFT));
+        Optional<LocalDateTime> bis = schluss(jetzt);
+        log.info(T.t("Sternenkeller: offen bis {0}{1}", uhrzeit(bis, 0), probeBis > 0 ? T.t(" (Probe)") : ""));
         for (Player p : Bukkit.getOnlinePlayers()) {
-            p.sendMessage(c);
+            p.sendMessage(Component.text(T.t("✦ Der Sternenkeller hat geöffnet! "), FARBE).append(Component.text(
+                    T.t("DJ Lux legt bis {0} auf. Die Tür ist in der Lindengasse, gegenüber vom Haus am Bach.", uhrzeit(bis, versatz(p))), SANFT)));
             p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.2f);
         }
     }
@@ -486,7 +503,8 @@ public final class ClubService implements Listener, Runnable {
     }
 
     private void zuMeldung(Player p) {
-        String text = aktiv ? T.t("Der Sternenkeller hat gerade zu. Offen ist {0}, das nächste Mal {1}.", zeiten.text(), naechster(jetzt()))
+        int v = versatz(p);
+        String text = aktiv ? T.t("Der Sternenkeller hat gerade zu. Offen ist {0}, das nächste Mal {1}.", zeiten.text(v), naechster(jetzt(), v))
                 : T.t("Der Sternenkeller macht gerade Pause.");
         p.sendMessage(Component.text("✦ ", FARBE).append(Component.text(text, SANFT)));
         p.playSound(p.getLocation(), Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE, 0.5f, 0.7f);
@@ -559,11 +577,11 @@ public final class ClubService implements Listener, Runnable {
      */
     public Map<String, String> platzhalter(Player p) {
         LocalDateTime jetzt = jetzt();
+        int versatz = versatz(p);
         Map<String, String> v = new HashMap<>();
-        v.put("club_zeiten", zeiten.text());
-        v.put("club_schluss", schluss(jetzt).or(() -> zeiten.naechsteOeffnung(jetzt).flatMap(zeiten::schluss))
-                .map(Clubzeiten::uhr).orElse("–"));
-        v.put("club_naechster", naechster(jetzt));
+        v.put("club_zeiten", zeiten.text(versatz));
+        v.put("club_schluss", uhrzeit(schluss(jetzt).or(() -> zeiten.naechsteOeffnung(jetzt).flatMap(zeiten::schluss)), versatz));
+        v.put("club_naechster", naechster(jetzt, versatz));
         return v;
     }
 
@@ -606,18 +624,19 @@ public final class ClubService implements Listener, Runnable {
 
     // ---- /pfote club ------------------------------------------------------------------------------
 
-    /** Öffnungszeiten, ob gerade offen ist und wie viele da sind. */
-    public List<Component> info() {
+    /** Öffnungszeiten, ob gerade offen ist und wie viele da sind. @param fragt wer fragt (null: die Konsole) */
+    public List<Component> info(Player fragt) {
         LocalDateTime jetzt = jetzt();
+        int v = versatz(fragt);
         List<Component> out = new ArrayList<>();
         if (offen) {
             Ort o = ort();
             long da = o == null ? 0 : o.welt().getPlayers().stream().filter(p -> o.drin(p.getLocation())).count();
             out.add(Component.text(T.t("✦ Sternenkeller: "), FARBE).append(Component.text(T.t("offen bis {0}, gerade {1} im Club. Die Tür ist in der Lindengasse, gegenüber vom Haus am Bach.",
-                    schluss(jetzt).map(Clubzeiten::uhr).orElse("–"), da), SANFT)));
+                    uhrzeit(schluss(jetzt), v), da), SANFT)));
         } else if (aktiv) {
             out.add(Component.text(T.t("✦ Sternenkeller: "), FARBE).append(Component.text(T.t("offen {0}. Das nächste Mal {1}.",
-                    zeiten.text(), naechster(jetzt)), SANFT)));
+                    zeiten.text(v), naechster(jetzt, v)), SANFT)));
         } else {
             out.add(Component.text(T.t("✦ Sternenkeller: "), FARBE).append(Component.text(T.t("macht gerade Pause."), SANFT)));
         }

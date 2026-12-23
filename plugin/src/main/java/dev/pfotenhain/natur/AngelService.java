@@ -29,6 +29,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -70,6 +71,8 @@ public final class AngelService implements Runnable, Listener {
     private static final int AUFTAUCHEN = 12;
     /** Aus so vielen Blöcken Umkreis kommt ein Fisch, den man schon im Wasser sieht, zum Köder. */
     private static final double NEUGIER = 7;
+    /** Bringt etwas den Spieler weiter weg als so viele Blöcke, ist die Schnur ab (Aufstehen vom Steg zählt nicht). */
+    private static final double RUCK = 4;
     private static final TextColor GRUEN = TextColor.color(0x8FD694), GELB = TextColor.color(0xF2C14E),
             ROT = TextColor.color(0xE8775A), GRAU = TextColor.color(0xA89A86), BLAU = TextColor.color(0x7EC8E3);
 
@@ -216,6 +219,19 @@ public final class AngelService implements Runnable, Listener {
             default -> {
             }
         }
+    }
+
+    /** Wer verreist, lässt den Fisch ziehen: Mit dem Spieler verschwindet auch der Haken. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onReise(PlayerTeleportEvent e) {
+        boolean weit = e.getFrom().getWorld() != e.getTo().getWorld() || e.getFrom().distanceSquared(e.getTo()) > RUCK * RUCK;
+        if (!weit) return;
+        runden.values().removeIf(r -> {
+            if (!r.spieler.getUniqueId().equals(e.getPlayer().getUniqueId())) return false;
+            schluss(r, r.zustand == Zustand.DRILL);
+            r.haken.remove();
+            return true;
+        });
     }
 
     /**

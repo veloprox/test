@@ -228,7 +228,7 @@ public final class ObstService implements Listener, Runnable {
                 staedte.speichern();
                 staedte.weltSichern();
                 if (n < StadtLayout.OBSTBAEUME) {
-                    plugin.getLogger().info(T.t("Stadt {0}: Auf der Obstwiese war nur Platz für {1} Obstbäume.", s.name(), n));
+                    plugin.getLogger().info(T.t("Stadt {0}: Auf der Obstwiese war nicht für alle Obstbäume Platz, gepflanzt: {1}.", s.name(), n));
                 }
                 return n;
             } finally {

@@ -27,6 +27,9 @@ import java.util.Set;
  */
 public record Clubzeiten(Set<DayOfWeek> tage, int von, int bis) {
 
+    /** Minuten eines Tages */
+    private static final int TAG = 24 * 60;
+
     public static final Clubzeiten STANDARD = new Clubzeiten(EnumSet.of(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY), 20, 2);
 
     public Clubzeiten {
@@ -93,17 +96,31 @@ public record Clubzeiten(Set<DayOfWeek> tage, int von, int bis) {
 
     // ---- Texte ------------------------------------------------------------------------------------
 
-    /** "freitags und samstags von 20 bis 2 Uhr" / "Fridays and Saturdays from 8 PM to 2 AM" */
-    public String text() {
+    /**
+     * "freitags und samstags von 20 bis 2 Uhr" / "Fridays and Saturdays from 8 PM to 2 AM"
+     *
+     * @param versatz um so viele Minuten geht die Uhr, nach der gefragt ist, der des Servers voraus
+     */
+    public String text(int versatz) {
         if (tage.isEmpty()) return T.t("gerade gar nicht");
-        return T.t("{0} von {1} bis {2} Uhr", tageText(), Formate.stunde(von), Formate.stunde(bis));
+        int ab = von * 60 + versatz;
+        int ende = bis * 60 + versatz;
+        String wann = tage.size() < 7 ? tageText(Math.floorDiv(ab, TAG)) : versatz == 0 ? T.t("jeden Abend") : T.t("jeden Tag");
+        return T.t("{0} von {1} bis {2} Uhr", wann, stunde(ab), stunde(ende));
     }
 
-    /** "freitags und samstags" / "Fridays and Saturdays", alle sieben Tage: "jeden Abend". */
-    public String tageText() {
-        if (tage.size() == 7) return T.t("jeden Abend");
+    /** Minuten seit Mitternacht (auch vor heute oder nach morgen) als "20" oder "20:30" / "8 PM". */
+    private static String stunde(int minuten) {
+        int m = Math.floorMod(minuten, TAG);
+        return Formate.stunde(m / 60, m % 60);
+    }
+
+    /** "freitags und samstags" / "Fridays and Saturdays", um so viele Tage verschoben. */
+    private String tageText(int verschoben) {
+        Set<DayOfWeek> dort = EnumSet.noneOf(DayOfWeek.class);
+        tage.forEach(d -> dort.add(d.plus(verschoben)));
         List<String> teile = new ArrayList<>();
-        for (DayOfWeek d : tage) {
+        for (DayOfWeek d : dort) {
             String n = Formate.wochentag(d);
             teile.add(Sprache.englisch() ? n + "s" : n.toLowerCase(Locale.GERMAN) + "s");
         }

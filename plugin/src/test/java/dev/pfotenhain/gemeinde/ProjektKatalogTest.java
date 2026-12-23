@@ -83,7 +83,9 @@ class ProjektKatalogTest {
             assertFalse(p.text().isBlank(), s + ": Text fürs Menü");
             assertTrue(p.text().length() <= 80, s + ": Text kurz halten");
             assertNotNull(Material.matchMaterial(p.symbol()), s + ": Symbol " + p.symbol());
-            assertTrue(p.mitArtikel().startsWith("ein"), s + ": " + p.mitArtikel());
+            assertTrue(p.mitArtikelAkk().startsWith("ein"), s + ": " + p.mitArtikelAkk());
+            assertEquals(p.bestimmt().startsWith("der "), p.mitArtikelAkk().startsWith("einen "), s + ": für " + p.mitArtikelAkk());
+            assertEquals(p.bestimmt().startsWith("der "), p.bestimmtAkk().startsWith("den "), s + ": für " + p.bestimmtAkk());
             int[] a = p.anker();
             boolean belegt = false;
             for (int y = 0; y < p.plan().hoehe(); y++) belegt |= p.plan().zeichen(a[0], y, a[1]) != ' ';

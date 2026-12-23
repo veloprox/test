@@ -109,6 +109,14 @@ public final class ResourcePackService {
         uri = null;
     }
 
+    /**
+     * Nach dem Neuladen: Wer genau dieses Paket schon geladen hat, behält es. Ein zweites Mal geschickt, zeigte
+     * es allen einen Ladebildschirm, obwohl sich nichts geändert hat.
+     */
+    public void uebernehmen(ResourcePackService vorher) {
+        if (sha1 != null && sha1.equals(vorher.sha1)) loaded.addAll(vorher.loaded);
+    }
+
     public void send(Player p) {
         if (!active() || platform.isBedrock(p)) {
             return;
