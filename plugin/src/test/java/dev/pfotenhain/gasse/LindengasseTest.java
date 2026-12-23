@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -73,6 +74,27 @@ class LindengasseTest {
                 int[] g = q.flaeche();
                 boolean getrennt = f[2] < g[0] || g[2] < f[0] || f[3] < g[1] || g[3] < f[1];
                 assertTrue(getrennt, p.id() + " und " + q.id() + " überschneiden sich");
+            }
+        }
+    }
+
+    @Test
+    void whatStoodInTheWayInOlderWorldsIsNoLongerInThePlan() {
+        LindengasseLayout l = LindengasseLayout.get();
+        LindengasseLayout.Bauplatz museum = LindengasseLayout.platz("museum").orElseThrow();
+        for (int[] b : LindengasseLayout.FRUEHERE_BAEUME) {
+            assertTrue(museum.enthaelt(b[0], b[1], 3), "am oder im Museum: " + Arrays.toString(b));
+            assertTrue(l.baeume().stream().noneMatch(n -> n.x() == b[0] && n.z() == b[1]), "steht noch im Plan: " + Arrays.toString(b));
+        }
+        int[] f = LindengasseLayout.FRUEHERE_LINDE;
+        for (int x = f[0]; x <= f[2]; x++) {
+            for (int z = f[1]; z <= f[3]; z++) {
+                int px = x;
+                int pz = z;
+                assertTrue(LindengasseLayout.PLAETZE.stream().noneMatch(p -> !p.keller() && p.enthaelt(px, pz, 0)),
+                        "dort steht ein Haus: " + x + ", " + z);
+                assertTrue(l.stuecke(x, z).stream().noneMatch(s -> s.block().contains("_log") || s.block().contains("leaves")),
+                        "dort steht noch ein Baum: " + x + ", " + z);
             }
         }
     }

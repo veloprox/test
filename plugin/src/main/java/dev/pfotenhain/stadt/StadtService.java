@@ -1060,6 +1060,35 @@ public final class StadtService implements Listener, Runnable {
         return out;
     }
 
+    /** Die Stellen, an denen in einer Stadt ihr Haus und das Bahnhofshäuschen stehen (für diese Fassade). */
+    private record Eigenbau(Hausstufe stufe, boolean altesHaus, Set<Long> stellen) {
+    }
+
+    /** Je Stadt (Besitzer) einmal berechnet, bis sich die Fassade ändert. */
+    private final Map<UUID, Eigenbau> eigenbau = new HashMap<>();
+
+    /** Gehört der Block zum eigenen Haus von außen (auch zu Brunos Gerüst) oder zum Bahnhofshäuschen? */
+    public boolean hausOderBahnhof(Stadt s, Block b) {
+        int[] m = hausMitte(s);
+        if (b.getType() == Material.SCAFFOLDING && Math.abs(b.getX() - m[0]) <= 7 && Math.abs(b.getZ() - m[1]) <= 7) return true;
+        Eigenbau e = eigenbau.get(s.besitzer());
+        if (e == null || e.stufe() != s.hausStufe() || e.altesHaus() != s.altesHaus()) {
+            Set<Long> stellen = new HashSet<>();
+            for (FassadenBlock f : fassadenBloecke(s, s.hausStufe(), s.altesHaus(), m[0], m[1])) {
+                if (!f.material().isAir()) stellen.add(blockKey(f.x(), f.y(), f.z()));
+            }
+            Bauplan bahnhof = Bauplan.bahnhof();
+            for (int[] c : bahnhof.zellen()) {
+                if (bahnhof.zeichen(c) != '.') {
+                    stellen.add(blockKey(s.zelle().mitteX() - 3 + c[0], StadtLayout.OBEN + c[1], s.zelle().mitteZ() + StadtLayout.GLEIS + 1 + c[2]));
+                }
+            }
+            e = new Eigenbau(s.hausStufe(), s.altesHaus(), stellen);
+            eigenbau.put(s.besitzer(), e);
+        }
+        return e.stellen().contains(blockKey(b.getX(), b.getY(), b.getZ()));
+    }
+
     /**
      * Baut das Haus außen von einer Stufe zur nächsten um. Was der Spieler im Weg gebaut hat (auch
      * Möbel im alten Häuschen), kommt samt Kisteninhalt in {@code fund}. Nur im Hauptthread mit

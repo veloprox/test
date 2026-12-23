@@ -6,6 +6,7 @@ import dev.pfotenhain.PfotenhainConfig;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.musik.AmbienceDirector;
 import dev.pfotenhain.ort.Place;
+import dev.pfotenhain.stadt.Baumfaeller;
 import dev.pfotenhain.stadt.Bauplan;
 import dev.pfotenhain.stadt.StadtBiome;
 import dev.pfotenhain.stadt.StadtService;
@@ -298,7 +299,9 @@ public final class LindengasseService implements Listener, Runnable {
         b.setDamageAmount(0);
         w.setSpawnLocation(ankunft(w));
         vorbereiten();
-        if (automatisch) bau = bauen(null, false);
+        if (!automatisch) return;
+        if (stand.getInt("aufgeraeumt") < 1 && plan.haus("museum").isPresent() && plan.haus("tafel").isPresent()) bau = aufraeumen();
+        bauen(null, false);
     }
 
     /** Erzeugt alle BlockData der Pläne vorab (Hauptthread); Unbekanntes wird zu Luft. */
@@ -388,6 +391,55 @@ public final class LindengasseService implements Listener, Runnable {
         });
         bau = neu;
         return neu;
+    }
+
+    /**
+     * Räumt einmal weg, was von 1.0 noch im Weg steht: die Bäume, wo jetzt das Museum ist (samt Laub, das
+     * ohne Stamm in der Luft hinge), und die Linde vor den Stiftertafeln. In einer neuen Welt ist davon
+     * nichts da.
+     */
+    private CompletableFuture<Integer> aufraeumen() {
+        World w = welt;
+        LindengasseLayout l = LindengasseLayout.get();
+        LindengasseLayout.Bauplatz museum = LindengasseLayout.platz("museum").orElseThrow();
+        boolean steht = stand.contains("haeuser.museum"); // dann gehört Holz auf dem Platz zum Museum
+        int[] m = museum.flaeche();
+        int[] linde = LindengasseLayout.FRUEHERE_LINDE;
+        int kronen = 8;
+        int weit = 16; // so weit reichen Äste und das Laub daran höchstens über die Kronen hinaus
+        return chunksLaden(w, new int[]{m[0] - kronen - weit, m[1] - kronen - weit, m[2] + kronen + weit, 0}).thenApply(geladen -> {
+            try {
+                Baumfaeller.Sicht sicht = Baumfaeller.sicht(w);
+                List<Baumfaeller.Pos> fuesse = LindengasseLayout.FRUEHERE_BAEUME.stream()
+                        .filter(b -> !steht || !museum.enthaelt(b[0], b[1], 0))
+                        .map(b -> new Baumfaeller.Pos(b[0], l.hoehe(b[0], b[1]) + 1, b[1])).toList();
+                // Holz gehört zu dem Baum, dessen Stamm am nächsten steht
+                Baumfaeller.ausfuehren(w, Baumfaeller.baeume(sicht, fuesse, (f, p) -> (!steht || !museum.enthaelt(p.x(), p.z(), 0))
+                        && l.baeume().stream().noneMatch(b -> abstand2(b.x(), b.z(), p) < abstand2(f.x(), f.z(), p))));
+                Baumfaeller.ausfuehren(w, new Baumfaeller.Faellung(Set.of(), Baumfaeller.losesLaub(sicht,
+                        new Baumfaeller.Pos(m[0] - kronen, LindengasseLayout.BODEN + 1, m[1] - kronen),
+                        new Baumfaeller.Pos(m[2] + kronen, LindengasseLayout.BODEN + Gassenplan.MAX_HOEHE, m[3]))));
+                for (Baumfaeller.Pos f : fuesse) {
+                    // unter einem Baum wird aus Gras Erde
+                    Block boden = w.getBlockAt(f.x(), f.y() - 1, f.z());
+                    if (boden.getType() == Material.DIRT) boden.setBlockData(daten(l.oben(f.x(), f.z())), false);
+                }
+                raeumen(w, linde);
+                stand.set("aufgeraeumt", 1);
+                speichern();
+            } finally {
+                geladen.forEach(c -> c.removePluginChunkTicket(plugin));
+            }
+            return 0;
+        }).whenComplete((n, fehler) -> {
+            if (fehler != null) log.severe(T.t("Lindengasse: Bauen fehlgeschlagen: {0}", fehler));
+        });
+    }
+
+    private static long abstand2(int x, int z, Baumfaeller.Pos p) {
+        long dx = x - p.x();
+        long dz = z - p.z();
+        return dx * dx + dz * dz;
     }
 
     private CompletableFuture<Void> hausBauen(Gassenplan.Haus h) {

@@ -144,7 +144,8 @@ man sich unter mehreren Gegenden eine aus.
   hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen: true` erlaubt wieder alles). Bäume
   [fällt man mit der Axt](#bäume-fällen-version-11), und Wege legt man mit der
   [Pflasterkelle](#wege-legen-version-11), die sie auch wieder aufnimmt. Wasser friert in den
-  Pfotenhain-Welten nicht zu.
+  Pfotenhain-Welten nicht zu. Was jemand vor Version 1.1 gebaut hat, lässt sich weiter abbauen: Das
+  Plugin erkennt es daran, dass es im Stadtplan nicht vorkommt.
 - **Name:** Den Namen gibst du deiner Stadt bei der Gründung (vorgeschlagen ist der Name auf dem
   Stadtplan). Einen neuen stempelt Mira im Rathaus (3 bis 20 Buchstaben, Leerzeichen und
   Bindestriche). Städte aus der Zeit vor Version 1.1 heißen zuerst nach der Gründer:in (aus

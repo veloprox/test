@@ -213,6 +213,46 @@ public final class Baumfaeller {
         return weg;
     }
 
+    /**
+     * Laub in einem Kasten, das an gar keinem Holz hängt: Reste von Bäumen, deren Stamm schon weg ist. Holz
+     * knapp außerhalb zählt mit; gesetztes Laub hält anderes, bleibt aber selbst immer stehen.
+     */
+    public static Set<Pos> losesLaub(Sicht sicht, Pos von, Pos bis) {
+        Map<Pos, Integer> weit = new HashMap<>();
+        Set<Pos> laub = new LinkedHashSet<>();
+        ArrayDeque<Pos> offen = new ArrayDeque<>();
+        for (int x = von.x() - LAUB_HAELT; x <= bis.x() + LAUB_HAELT; x++) {
+            for (int z = von.z() - LAUB_HAELT; z <= bis.z() + LAUB_HAELT; z++) {
+                for (int y = von.y() - LAUB_HAELT; y <= bis.y() + LAUB_HAELT; y++) {
+                    Art a = sicht.art(x, y, z);
+                    Pos p = new Pos(x, y, z);
+                    if (a == Art.HOLZ) {
+                        weit.put(p, 0);
+                        offen.add(p);
+                    } else if (a == Art.LAUB && x >= von.x() && x <= bis.x() && y >= von.y() && y <= bis.y()
+                            && z >= von.z() && z <= bis.z()) {
+                        laub.add(p);
+                    }
+                }
+            }
+        }
+        while (!offen.isEmpty()) {
+            Pos p = offen.poll();
+            int s = weit.get(p);
+            if (s >= LAUB_HAELT) continue;
+            for (int[] d : SECHS) {
+                Pos n = new Pos(p.x() + d[0], p.y() + d[1], p.z() + d[2]);
+                if (weit.containsKey(n)) continue;
+                Art a = sicht.art(n.x(), n.y(), n.z());
+                if (a != Art.LAUB && a != Art.FESTES_LAUB) continue;
+                weit.put(n, s + 1);
+                offen.add(n);
+            }
+        }
+        laub.removeAll(weit.keySet());
+        return laub;
+    }
+
     // ---- In der Welt --------------------------------------------------------------------------------
 
     /** Sicht auf die Welt (nur geladene Chunks; was nicht geladen ist, zählt wie Luft). */

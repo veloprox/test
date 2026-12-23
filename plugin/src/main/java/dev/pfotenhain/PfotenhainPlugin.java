@@ -432,10 +432,14 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         }
         faellen = new FaellService(this, staedte, gesetzt, obst, items, gruendungsbaum::istBaum, packs::geladen,
                 platform::isBedrock, laubImPaket);
+        // In Städten von vor 1.1 hat sich niemand gemerkt, was Spieler gesetzt haben: Dort zählt der Stadtplan
+        dev.pfotenhain.stadt.Altbestand altbestand = new dev.pfotenhain.stadt.Altbestand(staedte::lage, staedte::hausOderBahnhof,
+                b -> obst.baumAn(b).isPresent(), faellen::istBaum);
         // Wege legen mit der Pflasterkelle aus Kikos Laden; was darunter lag, merkt sich der Chunk.
         // Bauwerke, Tafel, Rathaus und Gründungsbaum überpflastert sie nie.
         dev.pfotenhain.stadt.Pflasterkelle kelle = new dev.pfotenhain.stadt.Pflasterkelle(this, staedte, items, geldbeutel,
-                new dev.pfotenhain.stadt.Wegboden(this), gesetzt::enthaelt, gruendungsbaum::istBaum, projekte::geschuetzt);
+                new dev.pfotenhain.stadt.Wegboden(this), b -> gesetzt.enthaelt(b) || altbestand.enthaelt(b),
+                gruendungsbaum::istBaum, projekte::geschuetzt);
 
         staedte.nachAnkunft((p, s) -> {
             gruendungsbaum.nachAnkunft(p, s);
@@ -601,7 +605,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
         registrieren(brettchen, seasons, items, auffrischer, angel, tiere, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
                 berichte, moebel, obst, faellen, kelle, nachbarhaus,
-                new StadtSchutz(staedte, gesetzt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
+                new StadtSchutz(staedte, gesetzt, altbestand::enthaelt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b) || nachbarhaus.oeffentlich(b),
                         gruendungsbaum::istBaum),
                 gasse, schatz, cafe, insel, tagebuch, ersteSchritte, wettbewerbe, naturtage, club, new MusterRahmen(this), melden,

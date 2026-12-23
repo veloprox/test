@@ -107,6 +107,20 @@ class BaumfaellerTest {
     }
 
     @Test
+    void leavesThatHangOnNoWoodAreLeftovers() {
+        Wald w = new Wald();
+        w.baum(0, 0, "eiche");
+        w.baum(12, 0, "birke");
+        for (int y = 1; y <= 5; y++) w.art.remove(new Pos(0, y, 0)); // der Stamm ist weg, die Krone hängt noch da
+        w.art.put(new Pos(0, 7, 0), Art.FESTES_LAUB);
+        var lose = Baumfaeller.losesLaub(w, new Pos(-4, 1, -4), new Pos(16, 20, 4));
+        assertEquals(3 * 25 - 2, lose.size(), "die ganze Krone (der Stamm steckte in zwei Schichten)");
+        assertTrue(lose.stream().allMatch(p -> p.x() <= 2), "die Birke behält ihr Laub");
+        assertFalse(lose.contains(new Pos(0, 7, 0)), "gesetztes Laub bleibt");
+        assertTrue(Baumfaeller.losesLaub(w, new Pos(6, 1, -4), new Pos(16, 20, 4)).isEmpty(), "nur im Kasten");
+    }
+
+    @Test
     void woodBelongingToAnotherTrunkIsLeftAlone() {
         Wald w = new Wald();
         w.baum(0, 0, "eiche");

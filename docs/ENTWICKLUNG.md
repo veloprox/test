@@ -22,7 +22,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     befehl/             /pfote
     stadt/              eigene Städte: Parzellen, Layout-Generator mit Fassungen und Varianten,
                         Chunk-Generator, Baupläne, Stadtwahl (Stadtplan, Namensvorschläge),
-                        Gründungsbaum, Schutz, Reisen, gemütliche Regeln, Wege (A*-Wegesuche für die
+                        Gründungsbaum, Schutz (Selbstgesetztes: Gesetzt, aus der Zeit vor 1.1:
+                        Altbestand), Reisen, gemütliche Regeln, Wege (A*-Wegesuche für die
                         Nachbarn), welche Bäume fallen (Baumfaeller), die Pflasterkelle mit ihren
                         Belägen und dem Boden unter den Wegen (Wegboden)
     bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
@@ -620,6 +621,11 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   Betreten auf dem Bahnsteig (Marke `pfotenhain:zug_ausstieg` im PDC). Die Displays sind nicht
   persistent und tragen das Tag `pfotenhain_zug`; ein Rest, auf dem jemand beim Betreten noch sitzt,
   wird entfernt.
+- **Schutz draußen**: `Gesetzt` merkt sich im Chunk, was Spieler in den Städten setzen; nur das lässt
+  sich abbauen. Das gibt es erst seit 1.1. In Städten der ersten Fassung vergleicht `Altbestand` den Block
+  deshalb mit dem Plan aus `StadtLayout`: Was dort nicht vorkommt, hat jemand gesetzt. Ausgenommen sind
+  Haus und Bahnhof (`StadtService.hausOderBahnhof`), Obstbäume, Holz an echten Bäumen, gewachsenes Laub
+  und die Höhe der Nachbarzimmer. Alles andere, was das Plugin baut, schützt sich selbst.
 - **Bäume fällen**: `Baumfaeller` arbeitet auf einer `Sicht` (Holz, Laub, gesetztes Laub, Sonstiges)
   und ist so ohne Server testbar. Holz gehört zum Baum, wenn es über die 26 Nachbarn am Fuß hängt,
   dieselbe Sorte hat und nicht näher an einem anderen Stamm aus dem Stadtplan steht. Laub fällt mit,
@@ -764,6 +770,9 @@ Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geb
   gebaut, eins nach dem anderen, sobald ihre Chunks geladen sind. Schilder mit den Zeichen `1` bis `5` sind Aushänge, deren Text
   andere Dienste liefern (`aushang(haus, zeichen, text)`); sie werden alle fünf Sekunden in geladenen
   Chunks aufgefrischt. Die Figuren der Gasse haben einen festen Platz aus dem Plan (`@`).
+  Ändert sich das `LindengasseLayout` um einen Bauplatz herum, bleibt in älteren Welten stehen, was dort
+  gewachsen ist. Für 1.1 räumt `aufraeumen()` das einmal weg (`FRUEHERE_BAEUME`, `FRUEHERE_LINDE`,
+  Merker `aufgeraeumt` in `lindengasse-stand.yml`).
   Bauplätze mit `unten` liegen unter der Erde (der Sternenkeller 24 Blöcke unter dem Eingang): Sie
   zählen nicht als Bauplatz der Gasse, und beim Räumen bleibt das Erdreich darüber, wie es ist.
 - **Sternenkeller**: Die Türen von Eingang und Keller bringen hinein und hinaus (`Gassenplan.vorn`

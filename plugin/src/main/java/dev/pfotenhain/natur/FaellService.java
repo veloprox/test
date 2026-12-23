@@ -259,6 +259,11 @@ public final class FaellService implements Listener, Runnable {
 
     // ---- Welcher Baum? -------------------------------------------------------------------------------
 
+    /** Gehört dieses Holz zu einem Baum? Gebautes Holz und kahle Stämme ohne Laub nicht. */
+    public boolean istBaum(Block b) {
+        return Tag.LOGS.isTagged(b.getType()) && (gruendungsbaum.test(b) || obst.baumAn(b).isPresent() || planen(b) != null);
+    }
+
     /** Der Baum, zu dem dieses Holz gehört, oder null, wenn es kein Baum ist (etwa gebautes Holz). */
     private Baum planen(Block b) {
         World w = b.getWorld();

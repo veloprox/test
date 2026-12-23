@@ -82,21 +82,24 @@ public final class StadtSchutz implements Listener {
     /** Blöcke, die niemand abbaut (der Gründungsbaum); nur im Baumodus geht es doch. */
     private final Predicate<Block> unantastbar;
     private final Gesetzt gesetzt;
+    private final Predicate<Block> altbestand;
     private final Map<UUID, Long> letzterHinweis = new HashMap<>();
 
     /** Pflanzen, die Besitzer und Freunde draußen immer pflücken oder ausgraben dürfen. */
     private static final Set<Material> PFLANZEN = pflanzen();
 
     /**
+     * @param altbestand  was in älteren Städten schon stand, bevor sich das Plugin Gesetztes gemerkt hat
      * @param gasse       die gemeinsamen Welten (Lindengasse, Wolkeninsel)
      * @param eigeneFigur Figuren und Insekten des Plugins, die nicht geschützt werden müssen
      * @param oeffentlich Blöcke, die alle anklicken dürfen (Stadttafel, Spendenkasse)
      * @param unantastbar Blöcke, die niemand abbaut (der Gründungsbaum)
      */
-    public StadtSchutz(StadtService staedte, Gesetzt gesetzt, Predicate<org.bukkit.World> gasse,
+    public StadtSchutz(StadtService staedte, Gesetzt gesetzt, Predicate<Block> altbestand, Predicate<org.bukkit.World> gasse,
                        Predicate<Entity> eigeneFigur, Predicate<Block> oeffentlich, Predicate<Block> unantastbar) {
         this.staedte = staedte;
         this.gesetzt = gesetzt;
+        this.altbestand = altbestand;
         this.gasse = gasse;
         this.eigeneFigur = eigeneFigur;
         this.oeffentlich = oeffentlich;
@@ -192,9 +195,9 @@ public final class StadtSchutz implements Listener {
         if (b.getBlockData() instanceof Bisected h) {
             Block andere = b.getRelative(h.getHalf() == Bisected.Half.TOP ? org.bukkit.block.BlockFace.DOWN
                     : org.bukkit.block.BlockFace.UP);
-            return gesetzt.enthaelt(andere);
+            if (gesetzt.enthaelt(andere)) return true;
         }
-        return false;
+        return altbestand.test(b);
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)

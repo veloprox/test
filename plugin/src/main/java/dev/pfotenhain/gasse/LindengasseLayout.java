@@ -129,6 +129,18 @@ public final class LindengasseLayout {
     }
 
     /**
+     * Bis 1.0 stand hinter dem Lindenplatz Wald, wo jetzt das Museum ist: die Stellen (x, z) der Bäume im
+     * Haus und dicht daran. In einer älteren Welt fallen sie einmal, bevor gebaut wird.
+     */
+    public static final List<int[]> FRUEHERE_BAEUME = List.of(new int[]{-1, -28}, new int[]{5, -27}, new int[]{-15, -30},
+            new int[]{-16, -28}, new int[]{-4, -33}, new int[]{2, -32}, new int[]{15, -33});
+    /**
+     * Bis 1.0 stand vor den heutigen Stiftertafeln eine Linde der Allee. In einer älteren Welt entsteht
+     * dieses Stück Gehweg [x1, z1, x2, z2] einmal neu nach Plan.
+     */
+    public static final int[] FRUEHERE_LINDE = {-21, -GEHWEG, -11, -1};
+
+    /**
      * Die Plätze für die Häuser aus lindengasse.yml: Nordseite von West nach Ost, das Museum am Kopf des
      * Lindenplatzes, dann die Südseite (mit dem Club im Keller); der Bahnhof steht zuerst, die Ballonwiese zuletzt.
      */
