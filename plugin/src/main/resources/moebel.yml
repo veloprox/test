@@ -356,7 +356,7 @@ moebel:
     genus: f
     set: wand_decke
     preis: 1600
-    text: "Rund und aus Eiche. Zeigt die Zeit von Pfotenhain."
+    text: "Rund und aus Eiche. Geht auf die Minute genau."
     aktion: uhr
   lichterkette:
     nr: 38

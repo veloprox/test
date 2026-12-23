@@ -97,13 +97,13 @@ lux.wunsch:
   seiten:
     - text: "Sure! What should play?"
       auswahl:
-        - text: "Glitzerkugel"
+        - text: "Glitter Ball"
           aktion: ["club:wunsch club_glitzerkugel"]
           weiter: lux.wunsch.los
-        - text: "Mondscheintanz"
+        - text: "Moonlight Dance"
           aktion: ["club:wunsch club_mondscheintanz"]
           weiter: lux.wunsch.los
-        - text: "Sternenfunk"
+        - text: "Star Funk"
           aktion: ["club:wunsch club_sternenfunk"]
           weiter: lux.wunsch.los
         - text: "Surprise me!"

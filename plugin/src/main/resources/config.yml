@@ -10,6 +10,8 @@
 sprache: "en"
 
 stadt:
+  # So heißt eure Welt in Gesprächen, Briefen und Menüs: nimm einen Namen, der dir gefällt.
+  # (Ihre eigene Stadt benennen die Gründer:innen selbst.)
   name: "Pfotenhain"
   # Welten, in denen Uhrzeit, Wetter, Musik und Ambiente von Pfotenhain gelten
   welten: ["world"]
@@ -270,7 +272,8 @@ ressourcenpaket:
     port: 8163
     # Adresse, unter der Spieler den Server erreichen, z. B. http://mein-server.de:8163
     oeffentliche-adresse: ""
-  hinweis: "Pfotenhain braucht sein Ressourcenpaket für Musik, Stimmen und die Dialogbox."
+  # Eigener Satz in der Abfrage zum Paket; leer = ein Satz in der eingestellten Sprache
+  hinweis: ""
 
 # Sashas Muster-Designer: Muster (32 × 32) im Browser zeichnen, als Karte drucken, im Musterbuch teilen.
 # Die Leinwand läuft auf dem eingebauten Webserver (ressourcenpaket.webserver, Adresse/Port siehe oben),

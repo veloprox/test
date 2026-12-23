@@ -1917,18 +1917,6 @@ def draw_gui():
     s.rect(11, 3, 12, 6, c("#8a8078"))
     out["haus"] = s
 
-    s = Sprite()
-    s.rect(2, 7, 13, 14, c("#efe2c4"))
-    s.poly([(1, 7.5), (7.5, 3), (14, 7.5)], c("#5a7bb5"))
-    s.rect(7, 1, 7, 4, c("#6a5a4a"))
-    s.rect(8, 1, 10, 2, c("#e07b39"))
-    s.ellipse(7.5, 9.5, 1.6, 1.6, c("#fbf6ea"))
-    s.set(7, 9, c("#3a3030"), keep=True)
-    s.rect(6, 12, 9, 14, c("#8a5a32"))
-    s.rect(3, 9, 4, 10, c("#8ec8e8"))
-    s.rect(11, 9, 12, 10, c("#8ec8e8"))
-    out["dorf"] = s
-
     # Lindengasse: eine Linde vor einem Ladenhaus mit gestreifter Markise
     s = Sprite()
     s.rect(7, 6, 14, 14, c("#f2e6cc"))

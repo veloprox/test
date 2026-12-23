@@ -5,20 +5,22 @@ Es läuft auf Paper 26.3 (bereit für 26.4) und unterstützt Java- und Bedrock-S
 Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 - Gesamtplan: [docs/PLAN.md](docs/PLAN.md)
-- Eigene Stadt, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, die Lindengasse, die Wolkeninsel, Tagebuch, Wettbewerbe, Muster und Melden: [docs/STADT.md](docs/STADT.md)
+- Eigene Stadt, Rathaus, Nachbarn, Zuhause, Läden, Museum, Post, Feste, Stadtprojekte, Möbel, Lindengasse und Sternenkeller, Wolkeninsel, Tagebuch, Wettbewerbe und Naturtage, Muster und Melden: [docs/STADT.md](docs/STADT.md)
 - Dialoge und Figuren selbst schreiben: [docs/DIALOGE.md](docs/DIALOGE.md)
 - Soundtrack: [docs/MUSIK.md](docs/MUSIK.md)
 - Entwicklung, Build und Tests: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Was schon drin ist
 
-### Version 1.1 (in Arbeit): Englisch, Rathaus, Lindengasse als Zentrum, Stadtwahl, Rundflüge, Natur, Dampfzug, Obstbäume, Wege, Nachbarzimmer, Tiere in 3D, Angeln mit Drill, Brettchen, Tapeten, Laternen, weiche Musik, Naturtage und der Sternenkeller
+### Version 1.1: Zwei Sprachen, Stadtwahl, Rathaus, Dampfzug, lebendige Nachbarn, Tiere in 3D, Naturtage und der Sternenkeller
+
+Wer schon Version 1.0 hat, liest zuerst [Update von 1.0 auf 1.1](#update-von-10-auf-11).
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
 | Bereich | Was es kann |
 |---|---|
-| **Englisch und Deutsch** | Englisch ist jetzt Standard, `sprache: "de"` in `config.yml` schaltet auf Deutsch. Alle Meldungen, Dialoge, Gegenstände, Nachbarn, Briefe, Feste, Möbel und die Tierarten der Figuren gibt es in beiden Sprachen, die Befehle heißen `/paw …` bzw. `/pfote …`. Eigene englische Texte kommen nach `sprache/en.yml` und `sprache/en/`. |
+| **Englisch und Deutsch** | Englisch ist jetzt Standard, `sprache: "de"` in `config.yml` schaltet auf Deutsch. Alle Meldungen, Dialoge, Gegenstände, Nachbarn, Briefe, Feste, Möbel, Musiktitel und die Tierarten der Figuren gibt es in beiden Sprachen, die Befehle heißen `/paw …` bzw. `/pfote …`. Nach einem Wechsel ziehen auch Gegenstände und Schilder nach, die es schon gibt. Eigene englische Texte kommen nach `sprache/en.yml` und `sprache/en/`. |
 | **Stadtwahl mit Stadtplan** | Vor der Gründung gibt Mira einen Stadtplan in die Hand. Darauf blättert man durch Gegenden mit Fluss, Teichen, Strand, dem eigenen Haus und den Grundstücken der Nachbarn, nimmt die schönste und gibt der Stadt einen eigenen Namen; vorgeschlagen ist einer wie „Kleebach“ oder „Otterbucht“. Gebaut wird erst die gewählte Gegend. |
 | **Gründungsbaum** | Mitten auf dem Dorfplatz pflanzt Mira einen Ableger der alten Linde. Wer ihn jeden Tag mit der Gießkanne gießt, sieht ihn in sechs Stufen zur prächtigen Linde wachsen. |
 | **Natur in neuen Städten** | Neue Städte wachsen mit Hainen aus Eichen, Birken, Kirschen oder Dunkeleichen statt verstreuter Einzelbäume, mit Wiesen voller Gras, Farn, Wildblumen und Flieder, Erdflecken, Findlingen und Totholz, Glühwürmchenbüschen am Wasser und Seegras im Meer. Trampelpfade führen vom Dorfplatz zum Haus, zu den Nachbarn, über die Brücken und zum Bahnhof. Das Gras ist in jeder Jahreszeit satter grün. Städte aus Version 1.0 bleiben Block für Block, wie sie sind. |
@@ -48,7 +50,8 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 | **Ein Rathaus in jeder Stadt** | Am Dorfplatz steht ein kleines Rathaus mit Glockenturm, Mira arbeitet hinter dem Tresen. Bei ihr benennt die Gründer:in die Stadt um (Eingabefeld, auf Bedrock ein Formular), stellt das Stadttor, führt die Freundesliste (auch für Leute, die gerade nicht da sind) und sieht, wer hier wohnt; einen Umzug kann Mira sanft anregen. Schilder zeigen Name, Nachbarn, Freunde, Tor und Gründer:in. Das Plugin sucht den Platz selbst, dicht an der Platzmitte; Bäume im Weg fällt Bruno. |
 | **Die Lindengasse ist das Zentrum** | Kikos Laden mit Momos Möbelecke, Junipers Gärtnerei, das Museum, Ottos Post, Bank und Bauamt und Rowans Lagerfeuer-Laube stehen jetzt in der Gasse, Mira wartet am Bahnhof. Das alte Dorf und `/pfote dorf` gibt es nicht mehr, und Figuren und Museumswände muss niemand mehr von Hand aufstellen. |
 | **Weniger Befehle** | Name, Tor und Freunde gibt es nur noch bei Mira im Rathaus statt über `/pfote stadt name`, `freund` und `tor`. |
-| **Schutz** | Draußen in der Stadt baut man nur ab, was man selbst gesetzt hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen`); Bäume fällt man mit der Axt, Wege legt man mit der Pflasterkelle. Auch Admins verändern Nachbarhäuser, Rathaus und Lindengasse nur im `/pfote baumodus`. Wasser friert nicht mehr zu, das Tagebuch lässt sich nicht fallen lassen, und Fische und Insekten stapeln sich nicht. |
+| **Eigener Name für eure Welt** | Wem „Pfotenhain“ nicht gefällt, der trägt bei `stadt.name` in `config.yml` einen anderen Namen ein: Gespräche, Briefe, Menüs und die Abfrage zum Ressourcenpaket nennen dann diesen. |
+| **Schutz** | Draußen in der Stadt baut man nur ab, was man selbst gesetzt hat, dazu Blumen, Gras und Setzlinge (`staedte.freies-bauen`); Bäume fällt man mit der Axt, Wege legt man mit der Pflasterkelle. Was in Version 1.0 gebaut wurde, lässt sich weiter abbauen. Auch Admins verändern Nachbarhäuser, Rathaus und Lindengasse nur im `/pfote baumodus`. Wasser friert nicht mehr zu, das Tagebuch lässt sich nicht fallen lassen, und Fische und Insekten stapeln sich nicht. |
 | **Kleinigkeiten** | Der Kamin knistert nur, wenn ein Kaminofen brennt, und bei Regen prasselt es leise aufs Dach. Alle Schilder des Plugins leuchten mit hellem Rand. Die Weltgrenze um die Städte ist unsichtbar. Das Packbild ist jetzt ein kleines Haus mit Baum am Abend, in Pixel-Art. |
 
 ![Vier Gegenden auf Miras Stadtplan, jede mit Namensvorschlag](docs/bilder/stadtwahl.png)
@@ -265,7 +268,7 @@ Die Nachbarn:
 | **Echtzeit** | Die Spielzeit folgt der echten Uhr. Jeder Spieler kann seine eigene Zeitzone setzen. Der neue Tag beginnt um 5 Uhr. |
 | **Jahreszeiten** | Frühling, Sommer, Herbst und Winter, dazu die Kirschblüte vom 1. bis 10. April. Auf Wunsch für die Südhalbkugel gespiegelt. Im Stadtbereich färben sich Gras, Laub, Wasser und Himmel passend (Datapack-Biome), und im Winter fällt Schnee statt Regen. Dort spawnen außerdem keine Monster (und auch keine wilden Tiere). |
 | **Wetter** | Deterministische Vorhersage: Alle Spieler sehen dasselbe Wetter. Im Winter schneit es. |
-| **Cozy-Musik** | 24 eigene Stundenstücke von „Mitternachtstee“ bis „Gute Nacht, Pfotenhain“, eine Glocke zur vollen Stunde, ruhige Nachtmusik sowie Stücke für Regen und Schnee, für Orte (Laden, Museum, Rathaus, Lagerfeuer …) und für die Ankunft. Zusammen 35 Stücke, gut 62 Minuten. Die Vanilla-Musik ist stumm geschaltet. |
+| **Cozy-Musik** | 24 eigene Stundenstücke von „Mitternachtstee“ bis „Gute Nacht, kleine Stadt“, eine Glocke zur vollen Stunde, ruhige Nachtmusik sowie Stücke für Regen und Schnee, für Orte (Laden, Museum, Rathaus, Lagerfeuer …) und für die Ankunft. Zusammen 35 Stücke, gut 62 Minuten. Die Vanilla-Musik ist stumm geschaltet. |
 | **Ambiente** | Vögel am Morgen und am Tag, Abendstimmung, Grillen in der Nacht, Regen, Wind, Meer und Fluss (erkennt Wasser in der Nähe), Kaminknistern an Orten. |
 | **Dialoge** | Eigene Dialogbox in der Actionbar: Holzrahmen, Namensschild, Schreibmaschinen-Text, Brabbelstimmen in fünf Stimmlagen und Antwortauswahl. Auf Bedrock erscheinen die Dialoge als Formulare. |
 | **Figuren** | 13 Figuren mit eigenen Skins und über 150 Dialogen. Jede Figur begrüßt passend zu Tageszeit, Jahreszeit, Wetter und Wochentag. Rowan spielt samstagabends am Lagerfeuer. |
@@ -299,14 +302,16 @@ Die Figuren:
    - **Sprache:** Englisch ist Standard (Befehle `/paw …`). Für Deutsch in `config.yml`
      `sprache: "de"` eintragen und den Server neu starten. Auf Englisch kommen die englischen Texte
      nach `sprache/en/` dazu.
-   - **Update:** Einfach die neue `.jar` einlegen. Beim Start bringt das Plugin seine Dateien selbst
-     auf den neuen Stand. Was du nicht verändert hast, wird ersetzt. Hast du eine Datei geändert,
-     bleibt sie, wie sie ist, und die neue Fassung liegt als `<datei>.neu` daneben. Übernimm daraus,
-     was du brauchst, und lösch die `.neu`-Datei. Bis dahin nimmt das Plugin fehlende Dialoge aus
+   - **Update:** Die alte `.jar` durch die neue ersetzen (nicht beide liegen lassen), dazu beide
+     Pakete (Schritt 3 und 4). Beim Start bringt das Plugin seine Dateien selbst auf den neuen Stand.
+     Was du nicht verändert hast, wird ersetzt. Hast du eine Datei geändert, bleibt sie, wie sie ist,
+     und die neue Fassung liegt als `<datei>.neu` daneben. Übernimm daraus, was du brauchst, und lösch
+     die `.neu`-Datei. Bis dahin nimmt das Plugin Dialoge und Einträge, die deiner Datei fehlen, aus
      der neuen Fassung. In `config.yml` und `npcs.yml` ergänzt es neue Einstellungen und Figuren
      direkt, deine Werte bleiben. Was es zuletzt mitgeliefert hat, merkt es sich in
-     `inhalte-stand.txt`. Das Ressourcenpaket gehört zum Update dazu (Schritt 3): Fehlt dem alten
-     Paket etwas Neues wie der Dampfzug, steht das beim Start im Log.
+     `inhalte-stand.txt`. Fehlt einem alten Ressourcenpaket etwas Neues wie der Dampfzug, steht das
+     beim Start im Log. Von 1.0 kommend:
+     [Update von 1.0 auf 1.1](#update-von-10-auf-11).
 3. **Ressourcenpaket**: `Pfotenhain-Java.zip` nach `plugins/Pfotenhain/` kopieren.
    - In `config.yml` unter `ressourcenpaket.webserver.oeffentliche-adresse` eintragen, wie
      Spieler den Server erreichen, z. B. `http://mein-server.de:8163`. Den Port 8163 in der
@@ -336,6 +341,40 @@ Die Figuren:
 
 Neue Spieler werden beim ersten Betreten automatisch von Mira begrüßt. Sie bietet ihnen auch gleich
 eine eigene Stadt an.
+
+### Update von 1.0 auf 1.1
+
+1. **Sichern.** Server stoppen und die Welten samt `plugins/Pfotenhain/` kopieren. Zurück auf 1.0 geht
+   es nur mit dieser Sicherung.
+2. **Dateien tauschen.** `Pfotenhain-1.0.0.jar` löschen und `Pfotenhain-1.1.0.jar` einlegen. Dazu gehören
+   die neuen Pakete: `Pfotenhain-Java.zip` nach `plugins/Pfotenhain/`, `Pfotenhain-Bedrock.mcpack` nach
+   `plugins/Geyser-Spigot/packs/`. Mit dem alten Java-Paket fehlen Dampfzug, 3D-Tiere, Brettchen,
+   Menüs, Tapeten und Laternen.
+3. **Sprache wählen.** Ab 1.1 ist Englisch der Standard, auch nach einem Update. Wer bei Deutsch bleiben
+   möchte, schreibt vor dem ersten Start `sprache: "de"` in `config.yml`; die Befehle heißen dann weiter
+   `/pfote …`. Später geht es auch, dann aber mit einem Neustart.
+4. **Starten.** Mit Geyser danach einmal neu starten, damit Bedrock die neuen Zuordnungen sieht.
+
+Das ändert sich in der Welt:
+
+- **Die Lindengasse wird zum Zentrum.** Alle Figuren ziehen dorthin um und bringen Laden, Post, Bank und
+  Museum mit; was ihr schon gespendet habt, hängt dort gleich an der Wand. Dafür entstehen beim ersten
+  Start neue Häuser, und ein paar alte Bäume verschwinden. Was jemand an den Häusern der Gasse von Hand
+  geändert hat, geht dabei verloren. Euer altes Dorf bleibt stehen, samt seinen Musik-Orten in
+  `config.yml`, ist aber kein Reiseziel mehr, und die Museumswände dort bleiben leer.
+- **Eure Städte behalten ihre Landschaft** und alles, was ihr gebaut habt. Bei der nächsten Ankunft kommt
+  das Rathaus dazu, die Häuschen der Nachbarn werden neu gebaut (mit Zimmer, Klingel und Schild), und
+  sobald die Gründer:in selbst da ist, auch die Obstwiese. Haine, Wiesen, Trampelpfade und der
+  Gründungsbaum gehören zu neuen Städten; nur das grünere Gras sehen alle.
+- **Draußen baut man nur noch Eigenes ab**, auch alles, was ihr in 1.0 gebaut habt. Den Boden und die
+  Landschaft gräbt niemand mehr um (`staedte.freies-bauen: true` erlaubt es wieder).
+- **Gegenstände und Schilder** ziehen in der eingestellten Sprache nach: Gegenstände beim Betreten des
+  Servers, beim Aufheben und sobald man ihre Truhe öffnet, Schilder nach dem Start. Briefe und alte
+  Tagebucheinträge bleiben, wie sie geschrieben wurden. Fische und Insekten stapeln sich nicht mehr; alte
+  Stapel bleiben, bis man sie verkauft, spendet oder teilt.
+- **Name, Stadttor und Freunde** stellt die Gründer:in jetzt bei Mira im Rathaus ein statt mit Befehlen.
+- **Geänderte Dateien:** Wer `lindengasse.yml` angepasst hat, übernimmt mindestens den `bahnhof` aus
+  `lindengasse.yml.neu`, sonst fehlt Mira dort.
 
 ## Befehle
 
@@ -442,37 +481,41 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   deshalb mit Standard-Skin.
 - Geyser übersetzt eigene Klänge nach Namen. Das Bedrock-Paket enthält jeden Klang daher unter
   zwei Namen; im echten Zusammenspiel ist das noch nicht getestet.
-- Ein Test mit echtem Server und Client steht noch aus. Automatisch geprüft sind Logik, Dialoginhalte,
-  Dialogbox, Stadtgenerator, Wege der Nachbarn, Freundschaft, Geschenke, Läden, Gegenstände,
-  Hausstufen, Innenräume, Bank, Briefe, Briefkasten-Speicher, Festkalender, Geburtstage, Bauplätze
-  und Baupläne der Stadtprojekte, Spenden, Charta, Stadtbericht, Treibgut, Möbelkatalog, Möbelmusik, Raster
-  und Aufstellregeln der Möbel, Einrichtung, Bestellungen, Lieblingsmöbel, Erinnerungen, Lieblingswörter
-  und Umzüge der Nachbarn, Abschiedsbriefe und Postkarten, die Baupläne der Lindengasse, wer dort wann
-  da ist, Honig und Wilmas Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe),
-  Porträts, Elios Karte, Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn,
-  Inseltiere, Aufgaben), die Haus-Bewertung samt Wegen durch die Zimmer, das Tagebuch (Kapitel und
-  Seiten), die Wettbewerbe (Wachstum, Kürbisform, Rangliste, Termine, Lichter der Glühwürmchen-Nacht),
-  der Muster-Designer (Kartenfarben, Codes, Musterbuch, Speicher, die Leinwand im Browser samt ihrer
-  Schutzregeln), das Melden (Gründe, Grenzen, Speicher), das Rathaus (Platz am Dorfplatz, Bäume
-  fällen), die Stadtwahl, der Gründungsbaum, die Rundflüge der Kamera (Abstand zu Dächern und Bäumen,
-  Landung vor der Tür), die ersten Schritte, die Natur neuer Städte (Haine, Wiesen, Pfade, Findlinge,
-  Abstand zum Gleis), der Dampfzug (Fahrplan, Modelle im Paket, Schienen und Bahnsteig), die Obstbäume
-  (Wuchs, Früchte, Plätze der Obstwiese, Speichern), das Fällen (Kippen, Landen an Wänden und Hängen,
-  welches Holz und Laub mitfällt, Laubfarben), die Beläge der Pflasterkelle und wo sie Wege legen darf,
-  das Geisterbild der Bauprojekte, die Zimmer der Nachbarn (Einrichtung, freie Wege, Schlafplatz, Empfang),
-  das Fensterlicht, die Nachtklingel, wann Nachbarn von Geburtstagen erzählen, die 3D-Tiere (Modelle im
+- Die Sprache gilt für den ganzen Server, nicht für einzelne Spieler. Briefe, die schon im Briefkasten
+  liegen, und alte Tagebucheinträge bleiben in der Sprache, in der sie geschrieben wurden.
+- Version 1.0 ist auf einem echten Server gespielt worden, für Version 1.1 steht das noch aus.
+  Automatisch geprüft sind Logik, Dialoginhalte, Dialogbox, Stadtgenerator, Wege der Nachbarn,
+  Freundschaft, Geschenke, Läden, Gegenstände, Hausstufen, Innenräume, Bank, Briefe,
+  Briefkasten-Speicher, Festkalender, Geburtstage, Bauplätze und Baupläne der Stadtprojekte, Spenden,
+  Charta, Stadtbericht, Treibgut, Möbelkatalog, Möbelmusik, Raster und Aufstellregeln der Möbel,
+  Einrichtung, Bestellungen, Lieblingsmöbel, Erinnerungen, Lieblingswörter und Umzüge der Nachbarn,
+  Abschiedsbriefe und Postkarten, die Baupläne der Lindengasse, wer dort wann da ist, Honig und Wilmas
+  Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe), Porträts, Elios Karte,
+  Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn, Inseltiere, Aufgaben), die
+  Haus-Bewertung samt Wegen durch die Zimmer, das Tagebuch (Kapitel und Seiten), die Wettbewerbe
+  (Wachstum, Kürbisform, Rangliste, Termine, Lichter der Glühwürmchen-Nacht), der Muster-Designer
+  (Kartenfarben, Codes, Musterbuch, Speicher, die Leinwand im Browser samt ihrer Schutzregeln), das
+  Melden (Gründe, Grenzen, Speicher), das Rathaus (Platz am Dorfplatz, Bäume fällen), die Stadtwahl,
+  der Gründungsbaum, die Rundflüge der Kamera (Abstand zu Dächern und Bäumen, Landung vor der Tür),
+  die ersten Schritte, die Natur neuer Städte (Haine, Wiesen, Pfade, Findlinge, Abstand zum Gleis),
+  der Dampfzug (Fahrplan, Modelle im Paket, Schienen und Bahnsteig), die Obstbäume (Wuchs, Früchte,
+  Plätze der Obstwiese, Speichern), das Fällen (Kippen, Landen an Wänden und Hängen, welches Holz und
+  Laub mitfällt, Laubfarben), die Beläge der Pflasterkelle und wo sie Wege legen darf, das Geisterbild
+  der Bauprojekte, die Zimmer der Nachbarn (Einrichtung, freie Wege, Schlafplatz, Empfang), das
+  Fensterlicht, die Nachtklingel, wann Nachbarn von Geburtstagen erzählen, die 3D-Tiere (Modelle im
   Paket, Lage im Raum und am Stamm, wohin sich jedes Insekt bewegt), das Angeln (Drill, Schwimmweg,
   Anzeige), die Scheu der Fische im Wasser, das Brettchen (gleich gesetzt wie in der Vorschau, Uhrzeit
   auf Deutsch und Englisch, Eicheln hochzählen), die Tapeten (eigener Block, Paket, Brunos Regal), die
   Laternen (Farben, Modelle, Licht, das mitwandert), die weichen Musikwechsel (Taktgrenze, Ausklang,
   Glocke nach dem Stückende, die Reihe `club`), das Ambiente (Ein- und Ausblenden, Wasser-Erkennung,
-  Klanganker, Unterwasser-Klänge im Paket), die Naturtage (Punkte, Rangliste, Termine, Tafel auf Deutsch
-  und Englisch), der Sternenkeller (Öffnungszeiten über Mitternacht, Schilder, Takt und Muster der
-  Tanzfläche, Raum und Wege im Keller, Discokugel im Paket) und der Abgleich der Dateien bei Updates
-  (615 Tests). Wie die 15 Bauwerke, die 85 Möbel, die 40 Nachbarn, die Lindengasse, die Wolkeninseln, die
-  Accessoires, die Tiere, das Brettchen, die Menüs, die Tapeten, die Laternen und der Sternenkeller in
-  der echten Welt aussehen, wie sich Angeln, Insekten und Tanzen dort anfühlen und wie Meer und Fluss
-  aus ihrer Richtung klingen, hat noch niemand ausprobiert; die Bilder oben stammen aus dem Paketbau und aus den Tests.
+  Klanganker, Unterwasser-Klänge im Paket), die Naturtage (Punkte, Rangliste, Termine, Tafel auf
+  Deutsch und Englisch), der Sternenkeller (Öffnungszeiten über Mitternacht, Schilder, Takt und Muster
+  der Tanzfläche, Raum und Wege im Keller, Discokugel im Paket), der Abgleich der Dateien bei Updates,
+  alte Gegenstände, die Namen und Sprache nachziehen, und was in Städten aus 1.0 abbaubar bleibt
+  (631 Tests). Wie das Neue in der echten Welt aussieht (Lindengasse, Rathaus, Zimmer der
+  Nachbarn, Tiere, Brettchen, Menüs, Tapeten, Laternen, Dampfzug, Sternenkeller), wie sich Angeln,
+  Insekten und Tanzen dort anfühlen und wie Meer und Fluss aus ihrer Richtung klingen, muss sich erst
+  noch zeigen; die Bilder oben stammen aus dem Paketbau und aus den Tests.
 - Meer und Fluss aus der Richtung des Wassers gibt es nur auf Java; Bedrock hört das Rauschen in
   Stereo. Einen laufenden Klang kann der Server nicht leiser drehen, nur stoppen. Die Musik wechselt
   deshalb auf einer Taktgrenze mit Ausklang statt mit einer Überblendung.

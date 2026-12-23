@@ -446,8 +446,6 @@ gui:
     name: Weiter
   haus:
     name: Nach Hause
-  dorf:
-    name: Nach Pfotenhain
   fahrkarte:
     name: Fahrkarte
   lindengasse:

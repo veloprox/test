@@ -27,7 +27,7 @@ def _t(**kw) -> T:
 
 TRACKS = [
     # ------------------------------------------------------------------ Hauptthema
-    _t(id="titel", title="Pfotenhain (Hauptthema)", key="C", bpm=100, mood="day",
+    _t(id="titel", title="Hauptthema", key="C", bpm=100, mood="day",
        prog={"A": THEME_A, "A_end": THEME_A_END, "B": THEME_B},
        melody=I("flute", lo=72, hi=89, vel=72), melody_alt=I("strings", lo=67, hi=86, vel=70),
        counter=I("glockenspiel", lo=79, hi=94, vel=40),
@@ -233,7 +233,7 @@ TRACKS = [
        bass=I("fretless_bass", "sustain", vel=44),
        melody_style="sparse", penta=True, lofi=0.35, reverb=0.55, loudness=-21),
 
-    _t(id="stunde_23", title="Gute Nacht, Pfotenhain", key="D", bpm=66, mood="night", theme_from="titel",
+    _t(id="stunde_23", title="Gute Nacht, kleine Stadt", key="D", bpm=66, mood="night", theme_from="titel",
        prog={"A": THEME_A, "A_end": THEME_A_END, "B": THEME_B},
        melody=I("mellow_grand", lo=62, hi=84, vel=54, lowpass=4000),
        counter=I("strings_slow", lo=55, hi=74, vel=30, style="guide"),

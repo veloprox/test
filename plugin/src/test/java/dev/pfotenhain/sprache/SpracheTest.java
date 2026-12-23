@@ -1,10 +1,12 @@
 package dev.pfotenhain.sprache;
 
 import dev.pfotenhain.item.Genus;
+import dev.pfotenhain.klang.SoundCatalog;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -47,9 +49,20 @@ class SpracheTest {
         }
     }
 
-    /** Alle Texte, die im Code mit T.t("…") oder T.k("…") stehen (ohne das Paket sprache selbst). */
+    private static SoundCatalog klaenge() throws IOException {
+        try (InputStream in = Files.newInputStream(RES.resolve("klang-manifest.json"))) {
+            return SoundCatalog.load(in);
+        }
+    }
+
+    /**
+     * Alle Texte, die im Code mit T.t("…") oder T.k("…") stehen (ohne das Paket sprache selbst), dazu die
+     * Titel der Musikstücke aus dem Klang-Manifest (Klang.titel).
+     */
     static Set<String> texteImCode() throws IOException {
         Set<String> out = new TreeSet<>();
+        SoundCatalog klaenge = klaenge();
+        for (String id : klaenge.musicIds()) out.add(klaenge.get("musik." + id).title());
         Path java = Path.of("src", "main", "java");
         try (Stream<Path> s = Files.walk(java)) {
             for (Path f : s.filter(p -> p.toString().endsWith(".java")).toList()) {
@@ -93,6 +106,14 @@ class SpracheTest {
         Set<String> imCode = texteImCode();
         List<String> veraltet = en.keySet().stream().filter(k -> !imCode.contains(k)).sorted().toList();
         assertEquals(List.of(), veraltet, "Diese Einträge in sprache/en.yml braucht der Code nicht mehr");
+    }
+
+    @Test
+    void musicTitlesFollowTheLanguage() throws IOException {
+        var stueck = klaenge().get("musik.stunde_07");
+        assertEquals("Frühstück im Grünen", stueck.titel());
+        Sprache.setzen(Sprache.Code.EN, tabelle());
+        assertEquals("Breakfast on the Grass", stueck.titel());
     }
 
     private static Set<String> zahlen(String s) {

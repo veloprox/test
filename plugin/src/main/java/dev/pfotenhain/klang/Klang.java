@@ -1,5 +1,6 @@
 package dev.pfotenhain.klang;
 
+import dev.pfotenhain.sprache.T;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 
@@ -22,6 +23,11 @@ public record Klang(String id, String file, String category, boolean stream, lon
 
     public Key key() {
         return Key.key(NAMESPACE, id);
+    }
+
+    /** Titel in der eingestellten Sprache (die englischen Musiktitel stehen in sprache/en.yml). */
+    public String titel() {
+        return T.t(title);
     }
 
     /** Länge in Server-Ticks (aufgerundet). */

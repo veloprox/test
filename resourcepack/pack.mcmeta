@@ -7,7 +7,8 @@
         "bold": true
       },
       {
-        "text": " – gemütliches Dorfleben",
+        "translate": "pfotenhain.paket",
+        "fallback": " – cozy town life",
         "color": "#7a5236"
       }
     ],

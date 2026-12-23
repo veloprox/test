@@ -73,6 +73,8 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
     private final Geldbeutel beutel;
     private final Supplier<LocalDate> spieltag;
     private final Predicate<Player> imDialog;
+    /** Name der Welt (config.yml: stadt.name), für alle, die noch keine Stadt haben. */
+    private final String welt;
     private final NamespacedKey key;
     /** Neue Kapitel, die noch angekündigt werden (sobald kein Dialog mehr offen ist). */
     private final Map<UUID, List<Kapitel>> ankuendigen = new HashMap<>();
@@ -80,7 +82,8 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
     private Function<Spielstand, List<String>> ersteSchritte = s -> List.of();
 
     public TagebuchService(Plugin plugin, SpielstandService staende, StadtService staedte, ItemCatalog catalog,
-                           Platform platform, Geldbeutel beutel, Supplier<LocalDate> spieltag, Predicate<Player> imDialog) {
+                           Platform platform, Geldbeutel beutel, Supplier<LocalDate> spieltag, Predicate<Player> imDialog,
+                           String welt) {
         this.plugin = plugin;
         this.staende = staende;
         this.staedte = staedte;
@@ -88,6 +91,7 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
         this.platform = platform;
         this.beutel = beutel;
         this.spieltag = spieltag;
+        this.welt = welt;
         this.imDialog = imDialog == null ? p -> false : imDialog;
         this.key = new NamespacedKey(plugin, "tagebuch");
     }
@@ -229,7 +233,7 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
     }
 
     private String stadtName(Player p) {
-        return staedte.stadt(p.getUniqueId()).map(Stadt::name).orElse("Pfotenhain");
+        return staedte.stadt(p.getUniqueId()).map(Stadt::name).orElse(welt);
     }
 
     // ---- Das Buch -----------------------------------------------------------------------------------

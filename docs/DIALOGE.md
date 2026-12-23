@@ -2,10 +2,11 @@
 
 Alle Texte liegen nach dem ersten Start in `plugins/Pfotenhain/`. Bei einem Plugin-Update kommen
 neue Gespräche von selbst dazu. Eine Datei, die du geändert hast, bleibt dabei, wie sie ist; die neue
-Fassung liegt als `<datei>.neu` daneben (Details im [README](../README.md#installation-auf-dem-server)).
+Fassung liegt als `<datei>.neu` daneben, und was deiner Datei noch fehlt, nimmt das Plugin so lange
+daraus (Details im [README](../README.md#installation-auf-dem-server)).
 
 - `npcs.yml`: die Figuren der Lindengasse; Mira steht außerdem im Rathaus jeder Stadt (Name, Tierart,
-  Stimme, Skin, Begrüßung). Die englischen Tierarten stehen in `sprache/en/npcs.yml`.
+  Stimme, Skin, Begrüßung)
 - `bewohner.yml`: die Nachbarn in den Städten der Spieler (siehe [STADT.md](STADT.md))
 - `dialoge/*.yml`: die Gespräche. Jede `.yml`-Datei im Ordner wird geladen, auch in Unterordnern.
   Die Gespräche der Nachbarn liegen in `dialoge/bewohner/`, eine Datei pro Charakter.
@@ -14,6 +15,23 @@ Fassung liegt als `<datei>.neu` daneben (Details im [README](../README.md#instal
 
 Nach Änderungen `/pfote neuladen`. Fehler (fehlende Ziele, kaputtes YAML) stehen in der Konsole.
 Mit `/pfote dialog <id>` startest du jeden Dialog direkt zum Testen.
+
+### Englisch und Deutsch
+
+Der Server spricht die Sprache aus `config.yml` (`sprache`), und davon hängt ab, welche Dateien zählen:
+
+| | `sprache: "de"` | `sprache: "en"` (Standard) |
+|---|---|---|
+| Gespräche | `dialoge/` | `sprache/en/dialoge/`, mit denselben Dateinamen und Dialog-IDs |
+| Namen, Beschreibungen, Briefe, Tierarten | `npcs.yml`, `bewohner.yml`, `briefe.yml`, `items.yml` … | dieselben Dateien, darüber die Texte aus `sprache/en/npcs.yml`, `sprache/en/bewohner.yml` … |
+| Meldungen und Menüs | im Plugin | im Plugin; ändern mit einer eigenen `sprache/en.yml` |
+
+- **Neue eigene Gespräche** schreibst du am besten in eine eigene Datei in `dialoge/`, z. B.
+  `dialoge/eigene.yml`. Sie gilt in beiden Sprachen, und kein Update fasst sie an.
+- Preise, Skins, Stimmen und alles andere, was kein Text ist, steht nur in `items.yml`, `npcs.yml` und den
+  anderen Dateien direkt im Datenordner. Gespräche dagegen stehen in beiden Ordnern vollständig, samt
+  Aktionen und Zielen.
+- Auf Englisch heißen die Befehle `/paw reload` und `/paw dialog <id>`.
 
 ## Eine Figur anlegen
 

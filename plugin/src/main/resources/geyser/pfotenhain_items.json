@@ -336,17 +336,6 @@
       },
       {
         "type": "definition",
-        "model": "pfotenhain:dorf",
-        "bedrock_identifier": "pfotenhain:dorf",
-        "display_name": "Nach Pfotenhain",
-        "bedrock_options": {
-          "icon": "pfotenhain.dorf",
-          "allow_offhand": true,
-          "display_handheld": false
-        }
-      },
-      {
-        "type": "definition",
         "model": "pfotenhain:dose",
         "bedrock_identifier": "pfotenhain:dose",
         "display_name": "Leere Dose",

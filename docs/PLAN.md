@@ -380,6 +380,11 @@ Welche Implementierung greift, entscheidet `FloodgateApi.isFloodgatePlayer(uuid)
 - Sprachdateien `lang/de_de.yml` und `lang/en_us.yml`. Deutsch zuerst, Englisch gleich mitdenken.
 - Die Sprache kommt aus dem Client-Locale, mit Override per Befehl.
 
+> **Umgesetzt in Version 1.1, etwas anders:** Der ganze Server spricht eine Sprache (`sprache` in
+> `config.yml`, Standard Englisch). Schilder, Gegenstände, Briefe und Tagebücher stehen fest in der Welt
+> und können nicht für jede Person anders aussehen. Wie die Texte aufgebaut sind, steht in
+> [ENTWICKLUNG.md](ENTWICKLUNG.md#texte-in-zwei-sprachen).
+
 ---
 
 ## 5. Technische Architektur
@@ -646,8 +651,9 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Café Gemächlich, 48 Möbel in zehn Sets) sind umgesetzt, ebenso Version 1.0: die Wolkeninsel mit
 > Greta, die Möbelsets Hobbyzimmer und Flohmarkt, 16 neue Nachbarn (zusammen 40), Hausbesuche mit
 > Haus-Bewertung, das Tagebuch, die Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht), der
-> Muster-Designer mit Musterbuch und das Melden mit Übersicht für Admins. Was noch fehlt, ist der
-> Test auf einem echten Server mit echten Spielern.
+> Muster-Designer mit Musterbuch und das Melden mit Übersicht für Admins. Version 1.1 setzt um, was nach
+> dem ersten Spielen auf einem echten Server aufgefallen ist (siehe [Version 1.1](#version-11)). Was noch
+> fehlt, ist der Test von 1.1 auf einem echten Server.
 
 ### Der Weg zu 1.0
 
@@ -780,6 +786,31 @@ So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
      [ENTWICKLUNG.md](ENTWICKLUNG.md#leistung)), gemessen auf einem echten Server noch nicht. Ein
      Chat-Filter bleibt eine Idee für später.
 
+### Version 1.1
+
+Version 1.0 wurde auf einem echten Server gespielt. Aus der Rückmeldung wurden diese Schritte, alle
+umgesetzt (was sie im Spiel bedeuten, steht im [README](../README.md) und in [STADT.md](STADT.md)):
+
+1. **Schutz und Fehler:** Draußen baut man nur Eigenes ab, Admins bauen im Baumodus, Schilder sind lesbar,
+   Wasser friert nicht zu, das Tagebuch lässt sich nicht verlieren, Tiere stapeln sich nicht.
+2. **Zwei Sprachen:** Englisch als Standard, Deutsch einstellbar.
+3. **Ein Zentrum statt zwei:** Die Lindengasse nimmt Laden, Museum, Post und Bank auf, das alte Dorf fällt
+   weg. Jede Stadt bekommt ein Rathaus, das die meisten Befehle ersetzt.
+4. **Ankommen:** Stadtwahl mit Miras Stadtplan, eigener Stadtname, Gründungsbaum, Rundflüge mit der Kamera
+   und die ersten Schritte.
+5. **Schönere Städte:** Haine, Wiesen, Findlinge, Trampelpfade, grüneres Gras und der Dampfzug.
+6. **Garten:** Obstbäume mit Heimatfrucht, Bäume fällen, Wege legen, Garten-Set, Geisterbild beim Abstecken.
+7. **Nachbarn:** eigene Zimmer hinter jeder Tür, Schlafen, Klingel und Türschild, Licht in den Fenstern,
+   Geburtstage zum Herausfinden.
+8. **Tiere:** Fische und Insekten als 3D-Modelle, die sich bewegen, und Angeln mit Drill.
+9. **Oberfläche:** Brettchen mit Uhrzeit und Eicheln, eigene Menüs, Truhen und Fässer, Tapeten, leuchtende
+   Laternen, neues Packbild.
+10. **Musik:** weiche Wechsel, Meer und Fluss aus Richtung des Wassers, drei Disco-Stücke.
+11. **Gemeinsam:** Naturtage mit Siegertafel und Pokalen, der Sternenkeller am Wochenende.
+
+Ideen für später: eine Sprache je Person (bei Schildern und Gegenständen schwierig), Kleidung und Flaggen
+mit Mustern, ein Chat-Filter, eine Stadt abgeben oder umziehen.
+
 ### Phase 0: Tech-Spikes (2–4 Wochen) ⚠️ Zuerst!
 Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.
 1. ASP für 26.3 verfügbar? Wenn nicht: Option C (Plot-Raster) prototypen. Ladezeiten messen.
@@ -853,9 +884,10 @@ Ziel: die riskanten Fragen klären, **bevor** Inhalte gebaut werden.
 ---
 
 ## 13. Offene Entscheidungen (für dich)
-1. **Name des Spiels**: „Pfotenhain“ behalten oder etwas anderes?
+1. **Name des Spiels**: „Pfotenhain“ behalten oder etwas anderes? (Seit 1.1 trägt jeder Server seinen
+   eigenen Namen bei `stadt.name` ein; so heißen nur noch Plugin, Pakete und Ordner.)
 2. **Welten-Modell**: Erst nach dem Phase-0-Spike entscheiden (siehe 5.3).
-3. **Sprache**: nur Deutsch, oder von Anfang an Deutsch und Englisch? (Empfehlung: beide)
+3. ~~**Sprache**: nur Deutsch, oder von Anfang an Deutsch und Englisch?~~ Beide, seit Version 1.1.
 4. **Server-Größe**: privater Freundeskreis oder öffentlicher Server? Davon hängen Skalierung,
    Moderation und Monetarisierung ab.
 5. **Altersfreigabe / Zielgruppe**: SFW-only (dringende Empfehlung, auch wegen Minecraft-Richtlinien).

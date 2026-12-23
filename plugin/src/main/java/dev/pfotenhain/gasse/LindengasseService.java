@@ -3,6 +3,7 @@ package dev.pfotenhain.gasse;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.sprache.Uebersetzung;
 import dev.pfotenhain.PfotenhainConfig;
+import dev.pfotenhain.inhalt.Inhalte;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.musik.AmbienceDirector;
 import dev.pfotenhain.ort.Place;
@@ -119,7 +120,7 @@ public final class LindengasseService implements Listener, Runnable {
     private void laden() {
         YamlConfiguration y;
         if (plaene.isFile()) {
-            y = YamlConfiguration.loadConfiguration(plaene);
+            y = Inhalte.laden(plaene);
         } else {
             y = new YamlConfiguration();
             try (InputStream in = plugin.getResource("lindengasse.yml")) {

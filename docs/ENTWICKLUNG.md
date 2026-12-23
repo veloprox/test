@@ -9,6 +9,10 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     musik/              Musik-Director (Stundenstücke, Glocke, Wetter, Orte) mit weichen Wechseln
                         (Musikablauf, rein), Ambiente mit Ein- und Ausblenden (Ambienteablauf), Meer
                         und Fluss aus Richtung des Wassers (Wasserlage, rein; Klanganker)
+    klang/              Verzeichnis aller Stücke, Jingles und Geräusche mit Längen und Taktraster
+                        (SoundCatalog liest klang-manifest.json)
+    sprache/            Englisch und Deutsch: Texte aus dem Code (T, Sprache), englische Inhaltsdateien
+                        über den deutschen (Uebersetzung), Zahlen, Daten und Uhrzeiten (Formate)
     dialog/             Dialog-Engine, Loader, Brabbelstimmen, Platzhalter
     dialog/hud/         Dialogbox als Actionbar-Bild (gleicher Algorithmus wie tools/pack/vorschau.py) und
                         das Brettchen als Bossbar-Titel (BrettComposer, wie tools/pack/brett.py)
@@ -83,13 +87,16 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
                         Rechnung, FaellService)
     obst/               Obstbäume: Sorten und Heimatfrucht, Stufen und Kronen (Obstplan, reine
                         Rechnung), Obstgarten je Stadt, Obstwiese, Pflücken, Pflanzen, Früchte am Baum
-    item/               Gegenstands-Katalog (items.yml + kreaturen.yml) und Item-Erzeugung
+    item/               Gegenstands-Katalog (items.yml + kreaturen.yml), Item-Erzeugung und das
+                        Auffrischen: Name, Tooltip, Modell und Stapelgröße alter Gegenstände ziehen
+                        nach Updates und Sprachwechseln nach (Auffrischer, Beschriftung)
     wirtschaft/         Eicheln, Geldbeutel, Läden (laden.yml)
     museum/             Spenden, Fossilien bestimmen, Ausstellungswände, Sammelbuch
     spieler/            Spielstand pro Spieler (plugins/Pfotenhain/spieler/<uuid>.yml)
     gui/                Truhen-Menüs (gehen auch auf Bedrock; ihr Bild malt tools/pack/menues.py)
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
                         briefe.yml, feste.yml, projekte.yml, moebel.yml, lindengasse.yml, cafe.yml,
+                        sprache/en.yml und sprache/en/ (die englischen Texte), stadt/rathaus.yml,
                         portraets/ (die Bilder der Porträts), web/muster/ (Leinwand und Prüfliste:
                         HTML, CSS, JavaScript ohne fremde Bibliotheken),
                         Datapack (Jahreszeiten-Biome und das Inselbiom), geyser/pfotenhain_items.json,
@@ -467,11 +474,18 @@ der Golden-Test fehl.
   bei Emojis), neueste zuerst, von den erledigten bleiben 300, Speichern und Laden (auch mit kaputten
   Einträgen), Orte mit Leerzeichen im Weltnamen und der Zeilenumbruch in der Übersicht. Miras
   Dankesbrief gibt es.
+- **Zwei Sprachen** (`SpracheTest`, `EnglischeDialogeTest`, `EnglischeInhalteTest`): Jeder Text im Code
+  hat eine englische Fassung mit denselben Platzhaltern. Jeder deutsche Dialog hat einen englischen mit
+  demselben Aufbau (Sprecher, Ziele, Aktionen, Antworten, Platzhalter), der in die Box passt. In den
+  Inhaltsdateien ist jeder Text übersetzt, jede Übersetzung trifft eine Stelle, die es gibt, und Briefe
+  passen auch auf Englisch ins Buch. Dazu Musiktitel, Artikel, Zahlen, Daten und Uhrzeiten, und der Satz
+  zum Ressourcenpaket kommt in der Sprache des Servers (`PfotenhainConfigTest`).
 - **Abgleich bei Updates**: Entscheidungstabelle, unveränderte Dateien werden ersetzt und geänderte
   behalten, frühere Fassungen werden auch ohne `inhalte-stand.txt` erkannt, `config.yml` bekommt
-  fehlende Einstellungen mit Kommentaren, ohne dass ein Wert des Admins angefasst wird,
-  `inhalte-fassungen.txt` ist gültig. Jede Dialogdatei im Plugin steht in der Lieferliste, und das
-  Prüfsummen-Werkzeug kennt jede Inhaltsdatei.
+  fehlende Einstellungen mit Kommentaren, ohne dass ein Wert des Admins angefasst wird, und was einer
+  geänderten Datei fehlt, kommt aus der `.neu` daneben (Baupläne nur als Ganzes).
+  `inhalte-fassungen.txt` ist gültig. Jede Dialogdatei im Plugin steht in der Lieferliste, eigene
+  Dialogdateien gelten in beiden Sprachen, und das Prüfsummen-Werkzeug kennt jede Inhaltsdatei.
 
 ## Leistung
 
@@ -492,11 +506,13 @@ absteckt. Früchte entstehen nur in geladenen Chunks: höchstens drei je Obstbau
 
 Beim Start gleicht `inhalt/Inhalte` die Dateien im Datenordner mit denen im Plugin ab
 (`config.yml`, `npcs.yml`, `dialoge/**`, `items.yml`, `kreaturen.yml`, `laden.yml`,
-`bewohner.yml`, `briefe.yml`, `feste.yml`, `projekte.yml`, `moebel.yml`). Eine neue Dialogdatei
-kommt in `DEFAULT_DIALOGS`, jede andere neue Datei in `INHALTE` (beide in `PfotenhainPlugin`) und
-in `FESTE` von `tools/inhalte_fassungen.py`; `MitgelieferteDateienTest` meldet, was fehlt. Das
-Plugin merkt sich in `plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe dessen, was es
-zuletzt hineingelegt hat. Damit entscheidet es:
+`bewohner.yml`, `briefe.yml`, `feste.yml`, `projekte.yml`, `moebel.yml`, `lindengasse.yml`,
+`cafe.yml`). Auf Englisch kommen statt der deutschen Dialoge die aus `sprache/en/dialoge/` und die
+Texte in `sprache/en/*.yml` dazu. Eine neue Dialogdatei kommt in `DEFAULT_DIALOGS`, jede andere neue
+Datei in `INHALTE` (beide in `PfotenhainPlugin`) und in `FESTE` von `tools/inhalte_fassungen.py`;
+`MitgelieferteDateienTest` meldet, was fehlt. Das Plugin merkt sich in
+`plugins/Pfotenhain/inhalte-stand.txt` die SHA-256-Summe dessen, was es zuletzt hineingelegt hat.
+Damit entscheidet es:
 
 | Datei im Datenordner | Was passiert |
 |---|---|
@@ -515,8 +531,45 @@ im Plugin `inhalte-fassungen.txt` mit den Summen aller Fassungen, die je mitgeli
 python tools/inhalte_fassungen.py
 ```
 
-Dialoge lädt das Plugin in zwei Schichten: zuerst die Dateien aus dem Plugin, darüber die aus dem
-Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geblieben ist.
+Dialoge lädt das Plugin in Schichten: zuerst die Dateien aus dem Plugin, darüber die aus dem
+Datenordner. So fehlt kein neuer Dialog, auch wenn eine geänderte Datei alt geblieben ist. Den anderen
+Dateien hilft `Inhalte.laden`: Solange die `.neu` daneben liegt, kommt aus ihr, was der geänderten Datei
+fehlt (neue Gegenstände, Briefe, Figuren …). Werte und Listen des Admins bleiben dabei, wie sie sind.
+In den Bauplänen (`lindengasse.yml`, `projekte.yml`) kommt ein fehlendes Haus nur als Ganzes dazu, damit
+sich nie zwei Fassungen eines Hauses mischen.
+
+## Texte in zwei Sprachen
+
+Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein Server spricht, steht in
+`config.yml` (`sprache`, Standard Englisch) und gilt für alle Spieler.
+
+| Text | Deutsch | Englisch |
+|---|---|---|
+| Meldungen im Code | `T.t("Hier wohnt {0}.", name)` | `sprache/en.yml`: der deutsche Text ist der Schlüssel, `{0}`, `{1}` … setzt das Plugin ein |
+| Texte in Konstanten und Feldern | `T.k("…")`, angezeigt mit `T.t(feld)` | ebenso `sprache/en.yml` |
+| Einzelne Wörter ohne Tabelle | `T.de("wieder", "")` | steht gleich daneben (hier: auf Englisch nichts) |
+| Titel der Musikstücke | `klang-manifest.json` (aus `tools/music/soundtrack.py`), angezeigt mit `Klang.titel()` | `sprache/en.yml` |
+| Untertitel und Beschreibung des Pakets | `SPRACHEN` in `tools/pack/build.py` | ebenda; hier zählt die Sprache des Clients |
+| Namen in den Geyser-Zuordnungen | aus den Katalogen (`tools/pack`) | setzt das Plugin ein, wenn es sie in Geysers Ordner kopiert (`plattform/GeyserNamen`) |
+| Dialoge | `dialoge/**` | `sprache/en/dialoge/**`: dieselben IDs, Ziele und Aktionen, eigene Texte |
+| Gegenstände, Nachbarn, Briefe, Feste, Läden, Möbel, Bauwerke, Häuser der Gasse, Tierarten der Figuren | `<datei>.yml` | `sprache/en/<datei>.yml`: nur die Texte, an derselben Stelle wie in der deutschen Datei; Preise und Regeln stehen nur dort |
+| Zahlen, Daten, Uhrzeiten | `Formate` | `Formate` |
+
+- Fehlt eine Übersetzung, erscheint der deutsche Text, und das Log nennt ihn einmal. Die Tests lassen es
+  so weit nicht kommen: Sie melden jeden Text ohne englische Fassung.
+- Admins überschreiben einzelne Texte mit denselben Dateien im Datenordner (`sprache/en.yml`,
+  `sprache/en/…`). Eigene Dialogdateien in `dialoge/`, die das Plugin nicht mitbringt, gelten in beiden
+  Sprachen.
+- Die Unterbefehle haben je einen deutschen und einen englischen Namen (`PfoteCommand.w`). Paper meldet
+  Befehle nur beim Start an, deshalb wechseln sie erst nach einem Neustart.
+- Englische Texte sprechen von Figuren und Nachbarn mit „they“, wenn ihr Geschlecht offen ist.
+  Kommentare in `sprache/en/` sind englisch, überall sonst deutsch.
+- Name und Tooltip stehen fest im Gegenstand, deshalb schreibt `item/Auffrischer` sie nach einem
+  Sprachwechsel neu. Für Gegenstände aus dem Katalog geht das von selbst. Hängt der Text von mehr ab als von
+  der ID (Schatzkarte, Porträt, Bauschild), meldet der Dienst seine `Beschriftung` mit
+  `Auffrischer.eigene` an.
+- Wie die Welt heißt, bestimmt `stadt.name`: Dialoge und Briefe schreiben `{stadt}`, der Code nimmt
+  `config.townName()`. Fest in einem Text steht „Pfotenhain“ nirgends (`MitgelieferteDateienTest`).
 
 ## Update auf Paper 26.4
 

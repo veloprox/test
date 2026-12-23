@@ -1493,6 +1493,8 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
 
 | Schlüssel | Standard | Bedeutung |
 |---|---|---|
+| `sprache` | `"en"` | Sprache aller Texte und Befehle, für den ganzen Server: `"en"` (Befehle `/paw …`) oder `"de"` (`/pfote …`). Texte wechseln mit `/pfote neuladen`, Befehle erst nach einem Neustart |
+| `stadt.name` | `"Pfotenhain"` | So heißt eure Welt in Gesprächen, Briefen und Menüs. Ihre eigene Stadt benennen die Gründer:innen selbst |
 | `staedte.aktiv` | `true` | Eigene Städte an oder aus |
 | `staedte.heim-beim-beitreten` | `true` | Beim Betreten zu Hause aufwachen |
 | `staedte.tor` | `freunde` | Wer neue Städte besuchen darf: `offen`, `freunde`, `zu` |

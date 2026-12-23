@@ -115,7 +115,7 @@ public final class MeldeService implements Listener {
         m.set(4, items.icon("melden", Component.text(T.t("Beim Team melden"), AKZENT), List.of(
                 Component.text(T.t("Wen oder was möchtest du melden?"), NamedTextColor.WHITE),
                 Component.text(T.t("Das sieht nur das Team. Danke,"), GRAU),
-                Component.text(T.t("dass du auf Pfotenhain achtest!"), GRAU))));
+                Component.text(T.t("dass du auf alle achtest!"), GRAU))));
         for (int i = 0; i < KOEPFE_JE_SEITE && s * KOEPFE_JE_SEITE + i < andere.size(); i++) {
             Player o = andere.get(s * KOEPFE_JE_SEITE + i);
             m.set(9 + i, kopf(o.getUniqueId(), Component.text(o.getName(), NamedTextColor.WHITE),

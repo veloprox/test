@@ -55,7 +55,7 @@ figuren:
       - titel: "Thanks for letting us know"
         seiten:
           - "Hi {spieler},\n\nthank you for letting the team know. Someone looked at your report and took care of it."
-          - "Pfotenhain should be a cozy place for everyone. Keeping an eye out like you did helps a lot.\n\nI put a gold star in your file. Well, in my head.\n\nYours,\nMira"
+          - "{stadt} should be a cozy place for everyone. Keeping an eye out like you did helps a lot.\n\nI put a gold star in your file. Well, in my head.\n\nYours,\nMira"
   juniper:
     fest.kirschbluetenfest:
       - titel: "Cherry blossoms"
@@ -94,7 +94,7 @@ figuren:
       - titel: "Into the pattern book!"
         seiten:
           - "Hi {spieler},\n\nyour pattern “{muster_name}” is in the pattern book now. I looked at it for a long time. Honestly: it's good. Really good."
-          - "Now anyone in Pfotenhain can have it printed at my place. Maybe it'll soon hang in a house you've never set foot in. Lovely thought, isn't it?\n\nSasha"
+          - "Now anyone in {stadt} can have it printed at my place. Maybe it'll soon hang in a house you've never set foot in. Lovely thought, isn't it?\n\nSasha"
       - titel: "Your pattern in the book"
         seiten:
           - "Hi {spieler}!\n\n“{muster_name}” got its own page in the pattern book. I hummed a little while gluing it in."
@@ -102,12 +102,12 @@ figuren:
     muster.abgelehnt:
       - titel: "About your pattern"
         seiten:
-          - "Hi {spieler},\n\nI'm sorry, your pattern “{muster_name}” won't go into the pattern book. The book is for everyone in Pfotenhain, and this pattern doesn't fit there."
+          - "Hi {spieler},\n\nI'm sorry, your pattern “{muster_name}” won't go into the pattern book. The book is for everyone in {stadt}, and this pattern doesn't fit there."
           - "You can still print it and hang it up for yourself, within the rules here. And maybe you'll paint a new one for the book? I'd love that.\n\nSasha"
     muster.entfernt:
       - titel: "One pattern fewer"
         seiten:
-          - "Hi {spieler},\n\nI had to take down your pattern “{muster_name}”, everywhere. The maps with it are blank now. It broke the rules of Pfotenhain."
+          - "Hi {spieler},\n\nI had to take down your pattern “{muster_name}”, everywhere. The maps with it are blank now. It broke the rules of {stadt}."
           - "If you have questions about it, please ask the people who look after this place. My canvas stays open for you, for new patterns that are good for everyone.\n\nSasha"
   elio:
     stammgast:

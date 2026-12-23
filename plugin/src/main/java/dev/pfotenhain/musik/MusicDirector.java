@@ -192,10 +192,10 @@ public final class MusicDirector implements Runnable {
     /** Titel eines Stücks, bei einer Reihe die Titel ihrer Stücke; leer, wenn es beides nicht gibt. */
     public Optional<String> titel(String id) {
         if (id == null) return Optional.empty();
-        if (sounds.has("musik." + id)) return Optional.of(sounds.get("musik." + id).title());
+        if (sounds.has("musik." + id)) return Optional.of(sounds.get("musik." + id).titel());
         List<String> r = reihe(id);
         if (r.isEmpty()) return Optional.empty();
-        return Optional.of(String.join(", ", r.stream().map(s -> sounds.get("musik." + s).title()).toList()));
+        return Optional.of(String.join(", ", r.stream().map(s -> sounds.get("musik." + s).titel()).toList()));
     }
 
     /** Stoppt sofort alles; beim nächsten Durchlauf startet die passende Musik neu. */

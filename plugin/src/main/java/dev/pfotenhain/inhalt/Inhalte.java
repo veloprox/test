@@ -1,10 +1,12 @@
 package dev.pfotenhain.inhalt;
 
 import dev.pfotenhain.sprache.T;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -41,6 +43,9 @@ import java.util.function.Function;
  * {@code inhalte-fassungen.txt} im Plugin; erzeugt mit {@code tools/inhalte_fassungen.py}.
  */
 public final class Inhalte {
+
+    /** Dateien voller Baupläne: Ein Haus oder Bauwerk kommt immer ganz aus einer Fassung, nie gemischt. */
+    private static final Set<String> BAUPLAENE = Set.of("lindengasse.yml", "projekte.yml");
 
     public static final String STAND = "inhalte-stand.txt";
     public static final String FASSUNGEN = "inhalte-fassungen.txt";
@@ -185,6 +190,32 @@ public final class Inhalte {
         }
         if (!dazu.isEmpty()) schreiben(datei, alt.saveToString().getBytes(StandardCharsets.UTF_8));
         return dazu;
+    }
+
+    /**
+     * Liest eine Inhaltsdatei aus dem Datenordner. Hat der Admin sie geändert und liegt die neue Fassung noch
+     * als {@code <datei>.neu} daneben, kommen Einträge dazu, die es nur dort gibt (neue Gegenstände, Briefe,
+     * Häuser der Lindengasse …). Was schon da ist, bleibt, auch Listen. Ohne .neu-Datei gilt die Datei allein.
+     */
+    public static YamlConfiguration laden(File datei) {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(datei);
+        File neu = new File(datei.getPath() + ".neu");
+        if (!neu.isFile() || y.getKeys(false).isEmpty()) return y;
+        fehlendesDazu(y, YamlConfiguration.loadConfiguration(neu), BAUPLAENE.contains(datei.getName()) ? 2 : Integer.MAX_VALUE);
+        return y;
+    }
+
+    /** Legt in {@code y} an, was es nur in {@code n} gibt; ab {@code ebenen} Schritten nach unten nur noch ganze Einträge. */
+    private static void fehlendesDazu(ConfigurationSection y, ConfigurationSection n, int ebenen) {
+        for (String k : n.getKeys(false)) {
+            ConfigurationSection s = n.getConfigurationSection(k);
+            if (!y.contains(k)) {
+                if (s == null) y.set(k, n.get(k));
+                else fehlendesDazu(y.createSection(k), s, Integer.MAX_VALUE);
+            } else if (s != null && ebenen > 1 && y.isConfigurationSection(k)) {
+                fehlendesDazu(y.getConfigurationSection(k), s, ebenen - 1);
+            }
+        }
     }
 
     /** Liest Zeilen "prüfsumme  pfad" (wie sha256sum); # beginnt einen Kommentar. */

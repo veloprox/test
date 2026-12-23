@@ -3,7 +3,7 @@ version: '${version}'
 main: dev.pfotenhain.PfotenhainPlugin
 bootstrapper: dev.pfotenhain.PfotenhainBootstrap
 api-version: '26.3'
-description: Gemütliches Dorfleben mit Furry-Nachbarn – für Java und Bedrock (Geyser).
+description: "Cozy town life with furry neighbors, for Java and Bedrock (Geyser). / Gemütliches Stadtleben mit Furry-Nachbarn."
 authors: [Pfotenhain]
 dependencies:
   server:

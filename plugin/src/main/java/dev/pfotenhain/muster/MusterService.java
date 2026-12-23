@@ -241,7 +241,7 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
                     Component.text(T.t("für die Leinwand im Browser."), GRAU))), ev -> neu(p));
         }
         m.set(unten + 5, items.icon("musterbuch", Component.text(T.t("Musterbuch"), Geldbeutel.FARBE), List.of(
-                Component.text(T.t("Geteilte Muster aus Pfotenhain"), GRAU),
+                Component.text(T.t("Geteilte Muster von allen"), GRAU),
                 Component.text(T.t("zum Nachdrucken."), GRAU))), ev -> buch(p, 0));
         m.set(unten + 8, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), ev -> p.closeInventory());
         beutel.klang(p, "ui.seite");

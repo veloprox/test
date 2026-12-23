@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -40,12 +41,18 @@ public final class DialogLoader {
     }
 
     public static Map<String, Dialog> loadDirectory(Path dir, List<String> problems) throws IOException {
+        return loadDirectory(dir, pfad -> true, problems);
+    }
+
+    /** Wie {@link #loadDirectory(Path, List)}, aber nur Dateien, deren Pfad im Ordner (mit '/') {@code welche} zulässt. */
+    public static Map<String, Dialog> loadDirectory(Path dir, Predicate<String> welche, List<String> problems) throws IOException {
         Map<String, Dialog> all = new LinkedHashMap<>();
         if (!Files.isDirectory(dir)) {
             return all;
         }
         try (Stream<Path> files = Files.walk(dir)) {
-            for (Path f : files.filter(p -> p.toString().endsWith(".yml")).sorted().toList()) {
+            for (Path f : files.filter(p -> p.toString().endsWith(".yml")
+                    && welche.test(dir.relativize(p).toString().replace('\\', '/'))).sorted().toList()) {
                 try (Reader r = Files.newBufferedReader(f)) {
                     YamlConfiguration yaml;
                     try {

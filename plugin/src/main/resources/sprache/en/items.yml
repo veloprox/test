@@ -265,8 +265,6 @@ gui:
     name: "Next"
   haus:
     name: "Home"
-  dorf:
-    name: "To Pfotenhain"
   fahrkarte:
     name: "Ticket"
   lindengasse:

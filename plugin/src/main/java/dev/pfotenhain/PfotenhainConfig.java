@@ -64,7 +64,17 @@ public record PfotenhainConfig(
         }
     }
 
+    /** So stand der Satz bis Version 1.0 in config.yml. Wer ihn nie geändert hat, bekommt den in der eigenen Sprache. */
+    private static final String HINWEIS_BIS_1_0 = "Pfotenhain braucht sein Ressourcenpaket für Musik, Stimmen und die Dialogbox.";
+
+    /** Der Satz in der Abfrage zum Ressourcenpaket: der eigene, sonst einer in der Sprache des Servers. */
+    private static String hinweis(String eigener, String name) {
+        return eigener.isBlank() || eigener.equals(HINWEIS_BIS_1_0)
+                ? T.t("{0} braucht sein Ressourcenpaket für Musik, Stimmen und die Dialogbox.", name) : eigener;
+    }
+
     public static PfotenhainConfig from(FileConfiguration c, Logger log) {
+        String name = c.getString("stadt.name", "Pfotenhain");
         ZoneId zone;
         try {
             zone = ZoneId.of(c.getString("zeit.zeitzone", "Europe/Berlin"));
@@ -74,11 +84,11 @@ public record PfotenhainConfig(
         }
         ConfigurationSection p = c.getConfigurationSection("ressourcenpaket");
         Pack pack = p == null
-                ? new Pack(false, "Pfotenhain-Java.zip", false, "", "0.0.0.0", 8163, "", "")
+                ? new Pack(false, "Pfotenhain-Java.zip", false, "", "0.0.0.0", 8163, "", hinweis("", name))
                 : new Pack(p.getBoolean("aktiv", true), p.getString("datei", "Pfotenhain-Java.zip"),
                 p.getBoolean("pflicht", true), p.getString("url", ""),
                 p.getString("webserver.host", "0.0.0.0"), p.getInt("webserver.port", 8163),
-                p.getString("webserver.oeffentliche-adresse", ""), p.getString("hinweis", ""));
+                p.getString("webserver.oeffentliche-adresse", ""), hinweis(p.getString("hinweis", ""), name));
         List<Integer> area = c.getIntegerList("jahreszeiten.bereich");
         int[] box = null;
         if (area.size() == 4) {
@@ -90,7 +100,7 @@ public record PfotenhainConfig(
         Seasons seasons = new Seasons(c.getString("jahreszeiten.welt", "world"), box,
                 Math.max(1, c.getInt("jahreszeiten.chunks-pro-tick", 2)));
         return new PfotenhainConfig(
-                c.getString("stadt.name", "Pfotenhain"),
+                name,
                 c.getStringList("stadt.welten"),
                 c.getStringList("stadt.inselwelten"),
                 zone,

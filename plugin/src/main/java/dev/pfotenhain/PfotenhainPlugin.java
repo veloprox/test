@@ -72,6 +72,7 @@ import dev.pfotenhain.melden.Meldungen;
 import dev.pfotenhain.muster.MusterRahmen;
 import dev.pfotenhain.muster.MusterService;
 import dev.pfotenhain.pack.ResourcePackService;
+import dev.pfotenhain.plattform.GeyserNamen;
 import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.post.BriefVorlagen;
 import dev.pfotenhain.post.PostService;
@@ -561,7 +562,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         });
 
         // Tagebuch: Was man erlebt, kommt als Eintrag hinein; nach und nach schlagen sich Kapitel auf
-        tagebuch = new TagebuchService(this, staende, staedte, catalog, platform, geldbeutel, this::spieltag, dialogs::inDialog);
+        tagebuch = new TagebuchService(this, staende, staedte, catalog, platform, geldbeutel, this::spieltag, dialogs::inDialog,
+                config.townName());
         fang.tagebuch(tagebuch);
         bewohner.tagebuch(tagebuch);
         insel.tagebuch(tagebuch);
@@ -827,7 +829,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             }
             if (!aktualisiert.isEmpty()) getLogger().info(T.t("Auf den neuen Stand gebracht: {0}", String.join(", ", aktualisiert)));
             if (!daneben.isEmpty()) {
-                getLogger().warning(T.t("Diese Dateien hast du geändert, deshalb bleiben sie, wie sie sind: {0}. Die neue Fassung liegt jeweils als <datei>.neu daneben; übernimm daraus, was du brauchst, und lösch die .neu-Datei. Fehlende Dialoge nimmt das Plugin bis dahin aus der neuen Fassung.", String.join(", ", daneben)));
+                getLogger().warning(T.t("Diese Dateien hast du geändert, deshalb bleiben sie, wie sie sind: {0}. Die neue Fassung liegt jeweils als <datei>.neu daneben; übernimm daraus, was du brauchst, und lösch die .neu-Datei. Fehlende Dialoge und Einträge nimmt das Plugin bis dahin aus der neuen Fassung.", String.join(", ", daneben)));
             }
         } catch (IOException | RuntimeException e) {
             getLogger().warning(T.t("Konnte die mitgelieferten Dateien nicht abgleichen: {0}", e.getMessage()));
@@ -840,11 +842,17 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         reloadConfig();
     }
 
+    /** Ob eine Datei in dialoge/ (Pfad im Ordner, mit '/') selbst angelegt ist und nicht vom Plugin kommt. */
+    static boolean eigeneDialogdatei(String pfad) {
+        return !DEFAULT_DIALOGS.contains("dialoge/" + pfad);
+    }
+
     /**
      * Lädt die Dialoge: erst die mitgelieferten aus dem Plugin, darüber die Dateien im Datenordner. So
      * fehlt nach einem Update kein Dialog, auch wenn eine Datei geändert wurde und deshalb alt blieb. Auf
      * Englisch liegen die englischen Dialoge über den deutschen (falls einer fehlt) und kommen aus
-     * sprache/en/dialoge/ im Datenordner.
+     * sprache/en/dialoge/ im Datenordner. Eigene Dateien in dialoge/, die das Plugin nicht mitbringt,
+     * gelten in beiden Sprachen.
      */
     private void loadDialogs() {
         List<String> problems = new ArrayList<>();
@@ -861,6 +869,10 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             }
         }
         try {
+            if (Sprache.englisch()) {
+                all.putAll(DialogLoader.loadDirectory(getDataFolder().toPath().resolve("dialoge"),
+                        PfotenhainPlugin::eigeneDialogdatei, problems));
+            }
             String ordner = (Sprache.englisch() ? Uebersetzung.ORDNER : "") + "dialoge/";
             Map<String, Dialog> eigene = DialogLoader.loadDirectory(getDataFolder().toPath().resolve(ordner), problems);
             List<String> nurImPlugin = all.keySet().stream().filter(id -> !eigene.containsKey(id)).sorted().toList();
@@ -876,13 +888,17 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     private YamlConfiguration yaml(String datei) {
-        File f = new File(getDataFolder(), datei);
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        YamlConfiguration y = Inhalte.laden(new File(getDataFolder(), datei));
         if (y.getKeys(false).isEmpty() && getResource(datei) != null) {
             getLogger().warning(T.t("{0} ist leer oder kaputt, nehme die eingebaute Fassung.", datei));
-            y = YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(datei), StandardCharsets.UTF_8));
+            y = eingebaut(datei);
         }
         return Uebersetzung.anwenden(this, datei, y);
+    }
+
+    /** Eine Datei, wie sie im Plugin steckt. */
+    private YamlConfiguration eingebaut(String datei) {
+        return YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(datei), StandardCharsets.UTF_8));
     }
 
     private ItemCatalog ladeKatalog() {
@@ -1056,18 +1072,22 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     /**
      * Legt die Geyser-Zuordnungen (Gegenstände, Möbel-Blöcke und Tapeten) in Geysers Ordner custom_mappings,
-     * falls Geyser da ist.
+     * falls Geyser da ist, mit den Namen in der Sprache des Servers.
      */
     private void geyserZuordnung() {
         for (String ordner : List.of("Geyser-Spigot", "Geyser-Paper", "Geyser")) {
             Path geyser = getDataFolder().toPath().getParent().resolve(ordner);
             if (!Files.isDirectory(geyser)) continue;
             List<String> kopiert = new ArrayList<>();
+            Map<String, String> namen = bedrockNamen();
             for (String datei : GEYSER) {
                 Path ziel = geyser.resolve("custom_mappings").resolve(datei);
                 try (InputStream in = getResource("geyser/" + datei)) {
                     if (in == null) continue;
                     byte[] neu = in.readAllBytes();
+                    if (!namen.isEmpty()) {
+                        neu = GeyserNamen.einsetzen(new String(neu, StandardCharsets.UTF_8), namen).getBytes(StandardCharsets.UTF_8);
+                    }
                     if (Files.exists(ziel) && Arrays.equals(Files.readAllBytes(ziel), neu)) continue;
                     Files.createDirectories(ziel.getParent());
                     Path tmp = ziel.resolveSibling(datei + ".tmp");
@@ -1083,6 +1103,16 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
             }
             return;
         }
+    }
+
+    /** Deutscher Name → englischer Name für die Geyser-Zuordnungen; leer, wenn der Server Deutsch spricht. */
+    private Map<String, String> bedrockNamen() {
+        if (!Sprache.englisch()) return Map.of();
+        Map<String, String> namen = new HashMap<>(Map.of("Laterne", T.t("Laterne")));
+        for (String datei : List.of("items.yml", "kreaturen.yml", "moebel.yml")) {
+            GeyserNamen.paare(eingebaut(datei), eingebaut(Uebersetzung.ORDNER + datei), namen);
+        }
+        return namen;
     }
 
     // ---- Dialog-Anbindung ---------------------------------------------------------------------------

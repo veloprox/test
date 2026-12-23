@@ -508,7 +508,7 @@
       "stream": false,
       "duration_ms": 5483,
       "weiter_ms": 4100,
-      "title": "Ausklang: Gute Nacht, Pfotenhain"
+      "title": "Ausklang: Gute Nacht, kleine Stadt"
     },
     "ausklang.titel": {
       "file": "ausklang/titel",
@@ -516,7 +516,7 @@
       "stream": false,
       "duration_ms": 4268,
       "weiter_ms": 2850,
-      "title": "Ausklang: Pfotenhain (Hauptthema)"
+      "title": "Ausklang: Hauptthema"
     },
     "ausklang.wolkeninsel": {
       "file": "ausklang/wolkeninsel",
@@ -2822,7 +2822,7 @@
       "duration_ms": 132847,
       "peak_db": -7.98,
       "lufs": -21.0,
-      "title": "Gute Nacht, Pfotenhain",
+      "title": "Gute Nacht, kleine Stadt",
       "bpm": 66,
       "key": "D major",
       "mood": "night",
@@ -2880,7 +2880,7 @@
       "duration_ms": 88320,
       "peak_db": -5.96,
       "lufs": -17.5,
-      "title": "Pfotenhain (Hauptthema)",
+      "title": "Hauptthema",
       "bpm": 100,
       "key": "C major",
       "mood": "day",

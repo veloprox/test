@@ -21,7 +21,7 @@ public final class Meldung {
         BELEIDIGT(Art.SPIELER, T.k("Beleidigt oder bedrängt andere")),
         STOERT(Art.SPIELER, T.k("Stört oder macht etwas kaputt")),
         NAME(Art.SPIELER, T.k("Unpassender Name oder Skin")),
-        UNPASSEND(Art.MUSTER, T.k("Passt nicht nach Pfotenhain")),
+        UNPASSEND(Art.MUSTER, T.k("Passt nicht hierher")),
         GEMEIN(Art.MUSTER, T.k("Beleidigend oder gemein")),
         ABGEMALT(Art.MUSTER, T.k("Von jemand anderem abgemalt")),
         ANDERES(null, T.k("Etwas anderes"));

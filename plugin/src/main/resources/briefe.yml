@@ -104,7 +104,7 @@ figuren:
       - titel: "Danke fürs Bescheidsagen"
         seiten:
           - "Hallo {spieler},\n\ndanke, dass du dem Team Bescheid gesagt hast. Jemand hat sich deine Meldung angesehen und sich darum gekümmert."
-          - "Pfotenhain soll für alle ein gemütlicher Ort sein. Dass du hinschaust, hilft dabei sehr.\n\nIch hab dir ein Fleißkärtchen in die Akte gelegt. Also, in Gedanken.\n\nDeine Mira"
+          - "{stadt} soll für alle ein gemütlicher Ort sein. Dass du hinschaust, hilft dabei sehr.\n\nIch hab dir ein Fleißkärtchen in die Akte gelegt. Also, in Gedanken.\n\nDeine Mira"
   juniper:
     fest.kirschbluetenfest:
       - titel: "Kirschblüten"
@@ -146,7 +146,7 @@ figuren:
       - titel: "Ins Musterbuch!"
         seiten:
           - "Hallo {spieler},\n\ndein Muster „{muster_name}“ steht jetzt im Musterbuch. Ich hab es mir lange angesehen. Ganz ehrlich: Es ist gut. Richtig gut."
-          - "Jetzt kann es jede:r in Pfotenhain bei mir nachdrucken. Vielleicht hängt es bald in einem Haus, das du noch nie betreten hast. Schöner Gedanke, oder?\n\nSasha"
+          - "Jetzt kann es jede:r in {stadt} bei mir nachdrucken. Vielleicht hängt es bald in einem Haus, das du noch nie betreten hast. Schöner Gedanke, oder?\n\nSasha"
       - titel: "Dein Muster im Buch"
         seiten:
           - "Hallo {spieler}!\n\n„{muster_name}“ hat seine eigene Seite im Musterbuch bekommen. Ich hab beim Einkleben ein bisschen gesummt."
@@ -154,12 +154,12 @@ figuren:
     muster.abgelehnt:
       - titel: "Über dein Muster"
         seiten:
-          - "Hallo {spieler},\n\ndein Muster „{muster_name}“ kommt leider nicht ins Musterbuch. Das Musterbuch ist für alle in Pfotenhain, und dieses Muster passt dort nicht hinein."
+          - "Hallo {spieler},\n\ndein Muster „{muster_name}“ kommt leider nicht ins Musterbuch. Das Musterbuch ist für alle in {stadt}, und dieses Muster passt dort nicht hinein."
           - "Für dich selbst kannst du es weiter drucken und aufhängen, im Rahmen der Regeln hier. Und vielleicht malst du für das Buch ein neues? Ich freu mich drauf.\n\nSasha"
     muster.entfernt:
       - titel: "Ein Muster weniger"
         seiten:
-          - "Hallo {spieler},\n\nich musste dein Muster „{muster_name}“ abhängen, und zwar überall. Die Karten damit sind jetzt leer. Es hat gegen die Regeln von Pfotenhain verstoßen."
+          - "Hallo {spieler},\n\nich musste dein Muster „{muster_name}“ abhängen, und zwar überall. Die Karten damit sind jetzt leer. Es hat gegen die Regeln von {stadt} verstoßen."
           - "Wenn du Fragen dazu hast, wende dich an die Leute, die hier aufpassen. Meine Leinwand bleibt für dich offen, für neue Muster, die allen guttun.\n\nSasha"
 
   # Elios Café: ein Becher aufs Haus, wenn sich Elio zum ersten Mal „das Übliche“ merkt

@@ -33,7 +33,7 @@
         credentials: 'omit'
       });
     } catch (e) {
-      throw new Error(T('Pfotenhain ist gerade nicht erreichbar.', 'Pfotenhain can\'t be reached right now.'));
+      throw new Error(T('Der Server ist gerade nicht erreichbar.', 'The server can\'t be reached right now.'));
     }
     let j = null;
     try {

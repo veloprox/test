@@ -12,11 +12,17 @@ Gemütliches Stadt- und Lebensspiel mit eigenen Furry-Figuren als Paper-Plugin (
 - **Eigenes Werk.** Gemütliche Lebenssimulationen sind nur die Inspiration: keine Namen, Figuren,
   Orte, Grafiken, Musik oder 1:1 übernommenen Mechaniken aus bestehenden Spielen (`docs/PLAN.md`,
   Abschnitt 0). Die Rolle der Spieler heißt „Gründer:in“.
-- **Deutsch** in Spieltexten, Doku, Kommentaren und Commit-Nachrichten. Mit dem Nutzer auf Deutsch
-  und mit kurzen Zwischenständen. Fakten aus dem Netz mit Quelle angeben.
+- **Deutsch** in Doku, Kommentaren und Commit-Nachrichten. Mit dem Nutzer auf Deutsch und mit kurzen
+  Zwischenständen. Fakten aus dem Netz mit Quelle angeben.
+- **Spieltexte in zwei Sprachen:** Geschrieben wird auf Deutsch, dazu gehört immer die englische Fassung
+  (`sprache/en.yml` für den Code, `sprache/en/` für Dialoge und Inhalte, dort auch englische
+  Kommentare). Im Spiel ist Englisch der Standard, `sprache: "de"` stellt um. Näheres in
+  `docs/ENTWICKLUNG.md`, „Texte in zwei Sprachen“.
+- **Kein fester Weltname:** Texte für Spieler sagen `{stadt}` (im Code `config.townName()`), nie
+  „Pfotenhain“; den Namen stellt `stadt.name` ein.
 - **Geschlechtsneutral:** Dialoge und Briefe sprechen Spieler und Nachbarn nie mit „Lieber“ oder
   „Liebe“ an und legen niemanden auf ein Geschlecht fest. „Deine Mira“ (die Figur über sich selbst)
-  und „Liebe Grüße“ sind in Ordnung.
+  und „Liebe Grüße“ sind in Ordnung. Auf Englisch: kein „Dear“, und „they“, wo es offen ist.
 - **Minecraft-EULA:** nie ohne ausdrückliche Zustimmung des Nutzers akzeptieren, also kein
   `eula=true` und auch kein Umweg wie `-Dcom.mojang.eula.agree=true`. „Weiter“ ist keine Zustimmung.
   Der Test auf einem echten Server wartet bis dahin.
@@ -39,6 +45,9 @@ nur, wenn die Abhängigkeiten schon geladen sind, denn dort stehen auch Proxy un
 
 ## Was die Tests verlangen
 
+- **Übersetzung:** Jeder Text aus `T.t("…")` und `T.k("…")` steht in `sprache/en.yml`, jeder Dialog
+  in `sprache/en/dialoge/` (gleiche IDs, Ziele, Aktionen), jeder Text der Inhaltsdateien in
+  `sprache/en/<datei>.yml`. Die Tests melden Fehlendes und Überflüssiges.
 - **Dialoge:** höchstens vier Antworten, jede höchstens 150 Pixel breit, eine Seite höchstens drei
   Bildschirme, alle Ziele und Platzhalter bekannt. Dialog-IDs, die der Java-Code als Text nennt
   (`"otto.post.aus"`), müssen existieren. Ein neuer Platzhalter braucht ein Beispiel in

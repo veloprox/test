@@ -55,7 +55,7 @@ stehen im Klang-Manifest.
 | 08 | Pfoten hoch! | 1:56 | | 20 | Abendbrot | 1:52 |
 | 09 | Gießkannen-Groove | 2:01 | | 21 | Kaminfeuer-Walzer | 1:23 |
 | 10 | Sonnige Lichtung | 1:53 | | 22 | Federleicht | 2:05 |
-| 11 | Kleine Pause | 1:49 | | 23 | Gute Nacht, Pfotenhain | 2:13 |
+| 11 | Kleine Pause | 1:49 | | 23 | Gute Nacht, kleine Stadt | 2:13 |
 
 Die Nachtstücke (21–4 Uhr) sind langsamer und leiser: Spieluhr, Celesta, E-Piano, gedämpftes Klavier, Kalimba und Besen am Schlagzeug.
 
@@ -63,7 +63,7 @@ Die Nachtstücke (21–4 Uhr) sind langsamer und leiser: Spieluhr, Celesta, E-Pi
 
 | ID | Titel | Länge | Wo |
 |---|---|---|---|
-| `titel` | Pfotenhain (Hauptthema) | 1:28 | Rowans kleines Lied, Admin-Test |
+| `titel` | Hauptthema | 1:28 | Rowans kleines Lied, Admin-Test |
 | `ankunft` | Ankunft | 1:02 | erste Minuten in der Stadt |
 | `regen_tag` | Regentropfen am Fenster | 1:50 | Regen 6–19 Uhr |
 | `regen_nacht` | Regen in der Nacht | 2:13 | Regen 19–6 Uhr |

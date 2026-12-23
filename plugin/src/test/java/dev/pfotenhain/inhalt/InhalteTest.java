@@ -91,6 +91,31 @@ class InhalteTest {
     }
 
     @Test
+    void whatAChangedFileLacksComesFromTheNewVersionUntilThatIsGone() throws Exception {
+        schreib("items.yml", "tee:\n  minze:\n    name: Meine Minze\nliste: [a]\nsorte: gut\n");
+        schreib("items.yml.neu", "tee:\n  minze:\n    name: Minztee\n    preis: 5\n  linde:\n    name: Lindentee\nliste: [a, b]\n"
+                + "sorte:\n  eins: 1\nobst:\n  apfel:\n    preis: 100\n");
+        YamlConfiguration y = Inhalte.laden(ordner.resolve("items.yml").toFile());
+        assertEquals("Meine Minze", y.getString("tee.minze.name"), "was der Admin geschrieben hat, gilt");
+        assertEquals(5, y.getInt("tee.minze.preis"));
+        assertEquals("Lindentee", y.getString("tee.linde.name"));
+        assertEquals(List.of("a"), y.getStringList("liste"), "eine Liste bleibt, wie sie ist");
+        assertEquals("gut", y.getString("sorte"), "ein Wert wird nie zu einem Abschnitt");
+        assertEquals(100, y.getInt("obst.apfel.preis"));
+        Files.delete(ordner.resolve("items.yml.neu"));
+        y = Inhalte.laden(ordner.resolve("items.yml").toFile());
+        assertFalse(y.contains("obst") || y.contains("tee.linde"), "aufgeräumt gilt die eigene Datei allein");
+
+        // Baupläne: ein Haus kommt ganz aus einer Fassung
+        schreib("lindengasse.yml", "haeuser:\n  brett:\n    name: Mein Brett\n");
+        schreib("lindengasse.yml.neu", "haeuser:\n  brett:\n    name: Schwarzes Brett\n    figur: mira\n  museum:\n    name: Museum\n");
+        y = Inhalte.laden(ordner.resolve("lindengasse.yml").toFile());
+        assertEquals("Mein Brett", y.getString("haeuser.brett.name"));
+        assertFalse(y.contains("haeuser.brett.figur"));
+        assertEquals("Museum", y.getString("haeuser.museum.name"));
+    }
+
+    @Test
     void recognisesOldVersionsFromBeforeTheStateFile() throws Exception {
         jar.put("items.yml", "neu: 1\n");
         jar.put(Inhalte.FASSUNGEN, "# alt\n" + Inhalte.summe("alt: 1\n".getBytes(StandardCharsets.UTF_8)) + "  items.yml\n");

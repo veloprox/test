@@ -63,7 +63,7 @@ public final class PfoteCommand {
 
     public static LiteralCommandNode<CommandSourceStack> build(PfotenhainPlugin plugin) {
         LiteralArgumentBuilder<CommandSourceStack> root = w("pfote", "paw")
-                .executes(ctx -> help(ctx.getSource()));
+                .executes(ctx -> help(plugin, ctx.getSource()));
 
         root.then(w("zeit", "time").executes(ctx -> player(ctx).map(p -> {
             Moment m = plugin.time().moment(p);
@@ -85,7 +85,7 @@ public final class PfoteCommand {
         root.then(w("musik", "music")
                 .executes(ctx -> player(ctx).map(p -> {
                     String now = plugin.music().playing(p).orElse(null);
-                    String title = now == null ? "–" : plugin.sounds().find("musik." + now).map(Klang::title).orElse(now);
+                    String title = now == null ? "–" : plugin.sounds().find("musik." + now).map(Klang::titel).orElse(now);
                     p.sendMessage(Component.text(T.t("♪ Es läuft: "), ACCENT).append(Component.text(title, NamedTextColor.WHITE)));
                     p.sendMessage(Component.text(T.t("  /pfote musik an|aus"), SOFT));
                     return 1;
@@ -957,8 +957,8 @@ public final class PfoteCommand {
         }).orElse(0);
     }
 
-    private static int help(CommandSourceStack src) {
-        src.getSender().sendMessage(Component.text(T.t("✿ Pfotenhain"), ACCENT));
+    private static int help(PfotenhainPlugin plugin, CommandSourceStack src) {
+        src.getSender().sendMessage(Component.text("✿ " + plugin.config().townName(), ACCENT));
         for (String line : List.of(T.t("/pfote stadt – deine Stadt auf einen Blick"),
                 T.t("/pfote stadt mappe – Stadtbericht, Bauprojekte, Charta, Bauwerke"),
                 T.t("/pfote bewohner – deine Nachbarn und eure Freundschaft"),

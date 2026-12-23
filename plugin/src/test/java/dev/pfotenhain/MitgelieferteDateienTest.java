@@ -1,10 +1,14 @@
 package dev.pfotenhain;
 
+import dev.pfotenhain.dialog.DialogLoader;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,6 +36,23 @@ class MitgelieferteDateienTest {
         assertEquals(yml(RES.resolve("sprache/en/dialoge")), PfotenhainPlugin.DIALOGE_EN.stream().sorted().toList());
     }
 
+    /** Auf Englisch kommen aus dialoge/ nur Dateien, die jemand selbst dazugelegt hat, auch aus Unterordnern. */
+    @Test
+    void ownDialogueFilesCountInEnglishToo(@TempDir Path ordner) throws Exception {
+        Files.createDirectories(ordner.resolve("bewohner"));
+        for (String d : List.of("mira", "eigene", "bewohner/sportlich", "bewohner/eigene")) {
+            Files.writeString(ordner.resolve(d + ".yml"),
+                    d.replace('/', '.') + ".gruss:\n  sprecher: mira\n  seiten:\n    - \"Hallo!\"\n");
+        }
+        Files.writeString(ordner.resolve("mira.yml.neu"), "kein YAML: [");
+        List<String> probleme = new ArrayList<>();
+        assertEquals(Set.of("mira.gruss", "eigene.gruss", "bewohner.sportlich.gruss", "bewohner.eigene.gruss"),
+                DialogLoader.loadDirectory(ordner, probleme).keySet());
+        assertEquals(Set.of("eigene.gruss", "bewohner.eigene.gruss"),
+                DialogLoader.loadDirectory(ordner, PfotenhainPlugin::eigeneDialogdatei, probleme).keySet());
+        assertEquals(List.of(), probleme);
+    }
+
     /** Die englischen Texte der Inhaltsdateien liegen unter sprache/en/ und sind alle in der Liste. */
     @Test
     void englishContentFilesAreShipped() throws Exception {
@@ -45,6 +66,27 @@ class MitgelieferteDateienTest {
             String deutsch = d.substring(d.lastIndexOf('/') + 1);
             assertTrue(PfotenhainPlugin.INHALTE.contains(deutsch) || deutsch.equals("npcs.yml"), d + ": keine deutsche Datei dazu");
         }
+    }
+
+    /**
+     * Wie die Welt heißt, steht in config.yml (stadt.name): Dialoge und Briefe sagen {stadt}, und auch
+     * sonst nennt kein Text, den Spieler lesen, den Namen „Pfotenhain“ fest.
+     */
+    @Test
+    void noTextForPlayersFixesTheNameOfTheWorld() throws Exception {
+        List<String> fest = new ArrayList<>();
+        try (Stream<Path> s = Files.walk(RES)) {
+            for (Path p : s.filter(Files::isRegularFile).toList()) {
+                String datei = RES.relativize(p).toString().replace('\\', '/');
+                boolean text = datei.startsWith("web/") || datei.endsWith(".yml")
+                        && !List.of("config.yml", "paper-plugin.yml", "sprache/en.yml").contains(datei);
+                if (!text) continue;
+                for (String zeile : Files.readAllLines(p)) {
+                    if (!zeile.strip().startsWith("#") && zeile.contains("Pfotenhain")) fest.add(datei + ": " + zeile.strip());
+                }
+            }
+        }
+        assertEquals(List.of(), fest);
     }
 
     private static List<String> yml(Path ordner) throws Exception {

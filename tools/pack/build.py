@@ -66,17 +66,19 @@ VERSION = plugin_version()
 RESOURCE_FORMAT = {"min_format": [97, 1], "max_format": 104}
 DATA_FORMAT = {"min_format": [121, 0], "max_format": 129}
 
+# Die Beschreibung folgt der Sprache des Clients (lang/ im Paket), sonst ist sie englisch
 DESCRIPTION = [{"text": "Pfotenhain", "color": "#e07b39", "bold": True},
-               {"text": " – gemütliches Dorfleben", "color": "#7a5236"}]
+               {"translate": f"{NS}.paket", "fallback": " – cozy town life", "color": "#7a5236"}]
 
 # Java-Kategorien aus dem Manifest → Bedrock-Kategorien
 BEDROCK_CATEGORY = {"music": "music", "record": "record", "master": "ui", "ambient": "ambient",
                     "neutral": "neutral", "voice": "neutral", "weather": "weather", "block": "block",
                     "player": "player"}
 
-SUBTITLES = {
-    "de_de": {"stimme": "Jemand plappert", "jingle": "Melodie erklingt"},
-    "en_us": {"stimme": "Someone babbles", "jingle": "Jingle plays"},
+# Texte im Paket: Untertitel der Klänge und die Beschreibung in der Paketliste
+SPRACHEN = {
+    "de_de": {"stimme": "Jemand plappert", "jingle": "Melodie erklingt", "paket": " – gemütliches Stadtleben"},
+    "en_us": {"stimme": "Someone babbles", "jingle": "Jingle plays", "paket": " – cozy town life"},
 }
 
 
@@ -150,10 +152,11 @@ def silence_vanilla_music() -> list[str]:
 
 
 def java_lang():
-    for lang, t in SUBTITLES.items():
+    for lang, t in SPRACHEN.items():
         dump(ASSETS / NS / "lang" / f"{lang}.json", {
             f"subtitles.{NS}.stimme": t["stimme"],
             f"subtitles.{NS}.jingle": t["jingle"],
+            f"{NS}.paket": t["paket"],
         })
 
 
@@ -282,7 +285,7 @@ def bedrock_pack(manifest: dict, silenced_java: list[str]) -> Path:
     ns_uuid = uuid.uuid5(uuid.NAMESPACE_URL, "https://pfotenhain.invalid/bedrock")
     dump(out / "manifest.json", {
         "format_version": 2,
-        "header": {"name": "Pfotenhain", "description": "Gemütliches Dorfleben – Musik, Klänge, Stimmen, Gegenstände und Möbel",
+        "header": {"name": "Pfotenhain", "description": "Cozy town life / Gemütliches Stadtleben",
                    "uuid": str(uuid.uuid5(ns_uuid, "header")), "version": list(VERSION),
                    "min_engine_version": [1, 21, 0]},
         "modules": [{"type": "resources", "uuid": str(uuid.uuid5(ns_uuid, "resources")),

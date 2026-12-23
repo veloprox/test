@@ -40,7 +40,7 @@ public final class MusterWeb implements HttpHandler {
     static final int MAX_ANFRAGEN = 240;
     static final String CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
             + "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-    static final String BESCHAEFTIGT = T.k("Pfotenhain ist gerade beschäftigt. Versuch es gleich noch mal.");
+    static final String BESCHAEFTIGT = T.k("Der Server ist gerade beschäftigt. Versuch es gleich noch mal.");
     private static final Set<String> API = Set.of("oeffnen", "speichern", "pruefliste", "entscheiden");
 
     /** Was die Leinwand vom Spiel braucht. Läuft auf dem Haupt-Thread des Servers. */
