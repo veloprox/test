@@ -15,6 +15,7 @@ import dev.pfotenhain.post.PostService;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Stadt;
+import dev.pfotenhain.stadt.StadtSchutz;
 import dev.pfotenhain.stadt.StadtService;
 import dev.pfotenhain.tagebuch.Erlebnis;
 import dev.pfotenhain.tagebuch.Notiz;
@@ -35,6 +36,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -406,6 +408,8 @@ public final class WettbewerbService implements Listener, Runnable {
                 return;
             }
             if (items.is(hand, SAMEN)) {
+                // Wer durch eine Tür geht oder eine Truhe öffnet, will gerade nicht säen
+                if (e.useItemInHand() == Event.Result.DENY || !p.isSneaking() && StadtSchutz.reagiert(b)) return;
                 e.setCancelled(true);
                 if (e.getBlockFace() == BlockFace.UP) pflanzen(p, b);
                 else leise(p, T.t("Säen kannst du nur oben auf die Wiese."));

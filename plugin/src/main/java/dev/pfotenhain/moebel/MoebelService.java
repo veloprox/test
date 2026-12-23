@@ -10,6 +10,7 @@ import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Stadt;
+import dev.pfotenhain.stadt.StadtSchutz;
 import dev.pfotenhain.stadt.StadtService;
 import dev.pfotenhain.stadt.Wiederaufbau;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
@@ -813,7 +814,6 @@ public final class MoebelService implements Listener, Runnable {
         if (bei != null) beutel.klang(p, "ui.seite");
     }
 
-    @SuppressWarnings("deprecation") // isInteractable: eine bessere Abfrage gibt es in der API noch nicht
     @EventHandler(priority = EventPriority.HIGH)
     public void onAufstellen(PlayerInteractEvent e) {
         if (e.getHand() != EquipmentSlot.HAND || e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
@@ -823,7 +823,7 @@ public final class MoebelService implements Listener, Runnable {
         if (m.isEmpty() || b == null) return;
         if (e.useItemInHand() == Event.Result.DENY) return;
         // Türen, Truhen und Schalter gehen vor (außer beim Schleichen), wie bei normalen Blöcken
-        if (!p.isSneaking() && b.getType().isInteractable() && b.getType() != Material.BARRIER) return;
+        if (!p.isSneaking() && StadtSchutz.reagiert(b)) return;
         e.setUseInteractedBlock(Event.Result.DENY);
         e.setUseItemInHand(Event.Result.DENY);
         if (welt == null || !b.getWorld().equals(welt)) {

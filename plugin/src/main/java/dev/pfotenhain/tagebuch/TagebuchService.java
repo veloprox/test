@@ -10,6 +10,7 @@ import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Stadt;
+import dev.pfotenhain.stadt.StadtSchutz;
 import dev.pfotenhain.stadt.StadtService;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import net.kyori.adventure.text.Component;
@@ -18,7 +19,12 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
+import org.bukkit.block.ChiseledBookshelf;
+import org.bukkit.block.DecoratedPot;
+import org.bukkit.block.Shelf;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -330,16 +336,22 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
 
     // ---- Ereignisse ---------------------------------------------------------------------------------
 
-    /** Java: Ein Rechtsklick auf das eigene Tagebuch schlägt immer den neuesten Stand auf. */
-    @EventHandler(priority = EventPriority.HIGH)
+    /**
+     * Java: Ein Rechtsklick auf das eigene Tagebuch schlägt immer den neuesten Stand auf. Als Letztes an der Reihe:
+     * Hat eine Tür, eine Klingel oder ein Obstbaum schon auf den Klick reagiert, bleibt das Buch zu.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onInteract(PlayerInteractEvent e) {
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer();
         ItemStack st = e.getItem();
         if (!eigenes(st, p)) return;
-        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null
-                && e.getClickedBlock().getType() == Material.LECTERN) {
-            return; // aufs Lesepult legen darf man es
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null) {
+            Block b = e.getClickedBlock();
+            if (e.useItemInHand() == Event.Result.DENY) return;
+            if (b.getType() == Material.LECTERN) return; // aufs Lesepult legen darf man es
+            // Truhen, Türen und Betten gehen vor. In Töpfe und Regale kommt es nicht: Da wäre es schnell vergessen
+            if (!p.isSneaking() && e.useInteractedBlock() != Event.Result.DENY && StadtSchutz.reagiert(b) && !schluckt(b)) return;
         }
         Spielstand s = staende.get(p);
         pruefen(p, s, true);
@@ -349,6 +361,12 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
         ItemStack frisch = e.getHand() == EquipmentSlot.OFF_HAND ? p.getInventory().getItemInOffHand()
                 : p.getInventory().getItemInMainHand();
         p.openBook(eigenes(frisch, p) ? frisch : buch(p, s));
+    }
+
+    /** Verziertes Tongefäß, Bücherregal mit Fächern und Wandregal nehmen jedes Buch auf, das man davor in der Hand hält. */
+    private static boolean schluckt(Block b) {
+        var zustand = b.getState(false);
+        return zustand instanceof DecoratedPot || zustand instanceof ChiseledBookshelf || zustand instanceof Shelf;
     }
 
     /** Wer das Tagebuch in die Hand nimmt, bekommt es frisch beschrieben (wichtig für Bedrock). */

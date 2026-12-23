@@ -18,6 +18,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Lightable;
 import org.bukkit.block.data.Openable;
 import org.bukkit.block.data.Powerable;
+import org.bukkit.block.data.type.Bed;
 import org.bukkit.block.data.type.Cake;
 import org.bukkit.block.data.type.Comparator;
 import org.bukkit.block.data.type.NoteBlock;
@@ -56,6 +57,7 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerTakeLecternBookEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
+import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
@@ -233,7 +235,7 @@ public final class StadtSchutz implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onWachsen(StructureGrowEvent e) {
         if (!staedte.istStadtwelt(e.getWorld())) return;
-        if (!gesetzt.enthaelt(e.getLocation().getBlock())) return;
+        if (!selbstGesetzt(e.getLocation().getBlock())) return; // auch Setzlinge von vor 1.1
         for (BlockState st : e.getBlocks()) gesetzt.merken(st.getBlock());
     }
 
@@ -332,6 +334,25 @@ public final class StadtSchutz implements Listener {
     /** Türen, Tore, Klingeln und Werkbänke dürfen alle benutzen. */
     private static boolean fuerAlle(Material t) {
         return Tag.DOORS.isTagged(t) || Tag.FENCE_GATES.isTagged(t) || t == Material.BELL || t == Material.CRAFTING_TABLE;
+    }
+
+    /**
+     * Tut der Block bei einem Rechtsklick selbst etwas? Türen, Truhen, Betten, Schilder, Schalter und Werkbänke gehen
+     * dem vor, was man gerade in der Hand hält (außer beim Schleichen), wie bei gewöhnlichen Gegenständen auch.
+     */
+    public static boolean reagiert(Block b) {
+        Material t = b.getType();
+        if (fuerAlle(t) || Tag.ALL_SIGNS.isTagged(t) || Tag.ANVIL.isTagged(t)) return true;
+        BlockData d = b.getBlockData();
+        if (d instanceof Openable || d instanceof Switch || d instanceof Bed || d instanceof Repeater
+                || d instanceof Comparator || d instanceof NoteBlock) {
+            return true;
+        }
+        return switch (t) {
+            case ENDER_CHEST, ENCHANTING_TABLE, BEACON, SMITHING_TABLE, LOOM, CARTOGRAPHY_TABLE, GRINDSTONE,
+                 STONECUTTER, DAYLIGHT_DETECTOR -> true;
+            default -> b.getState(false) instanceof BlockInventoryHolder;
+        };
     }
 
     /**
