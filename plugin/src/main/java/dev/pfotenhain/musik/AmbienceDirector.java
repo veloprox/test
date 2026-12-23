@@ -52,6 +52,7 @@ public final class AmbienceDirector implements Runnable {
         String wasser;
         /** Nur Java: Wasserart → Ziele der beiden Klanganker. */
         Map<String, double[][]> wasserZiele = Map.of();
+        final Freiluft freiluft = new Freiluft();
 
         Zustand(Ambienteablauf ablauf, boolean bedrock) {
             this.ablauf = ablauf;
@@ -121,11 +122,12 @@ public final class AmbienceDirector implements Runnable {
             z.gemessen = false;
             z.wasser = null;
             z.wasserZiele = Map.of();
+            z.freiluft.vergessen();
             return;
         }
         if (umschauen || !z.gemessen) {
             Map<String, Float> soll = new LinkedHashMap<>();
-            for (String layer : desired(p, z)) soll.put(layer, volume(layer));
+            for (String layer : desired(p, z, jetzt)) soll.put(layer, volume(layer));
             z.soll = soll;
             z.gemessen = true;
         }
@@ -175,11 +177,12 @@ public final class AmbienceDirector implements Runnable {
     }
 
     /** Gewünschte Schichten für den Spieler (höchstens drei); misst nebenbei das Wasser. */
-    private Set<String> desired(Player p, Zustand z) {
+    private Set<String> desired(Player p, Zustand z, long jetzt) {
         Set<String> out = new LinkedHashSet<>();
         Moment m = time.moment(p);
         if (drinnen.test(p)) {
             keinWasser(z);
+            z.freiluft.vergessen(); // durch die Tür hinaus: gleich wieder draußen
             if (feuer.test(p)) add(out, "kamin");
             if (m.weather() == WeatherForecast.Weather.REGEN && sounds.has("ambiente.regen")) out.add("regen_drinnen");
             return out;
@@ -197,7 +200,7 @@ public final class AmbienceDirector implements Runnable {
                 return out; // Innenräume: nur das Orts-Ambiente
             }
         }
-        boolean outdoors = l.getBlock().getLightFromSky() > 10;
+        boolean outdoors = z.freiluft.messen(l.getBlock().getLightFromSky(), jetzt);
         WeatherForecast.Weather w = m.weather();
         if (w == WeatherForecast.Weather.REGEN) {
             add(out, "regen");
@@ -275,6 +278,7 @@ public final class AmbienceDirector implements Runnable {
         if (z != null) {
             ausfuehren(p, z.ablauf.anhalten());
             z.gemessen = false;
+            z.freiluft.vergessen();
             keinWasser(z);
         }
         if (anker != null) anker.entfernen(p);

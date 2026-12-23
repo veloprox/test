@@ -208,6 +208,15 @@ class Plan:
         for (x, y, z), b in neu.items():
             self.s(x, y, z, b)
 
+    def pfade(self):
+        """Unter einem Block bleibt ein Trampelpfad nicht lange einer: Dort liegt gleich Erde."""
+        for y in range(self.H - 1):
+            for z in range(self.D):
+                for x in range(self.W):
+                    oben = self.block(x, y + 1, z)
+                    if self.block(x, y, z) == "minecraft:dirt_path" and oben and art(oben) not in PFLANZEN:
+                        self.s(x, y, z, "dirt")
+
     def schichten(self) -> list[list[str]]:
         schichten = [["".join(r) for r in schicht] for schicht in self.g]
         while len(schichten) > 2 and all(not r.strip() for r in schichten[-1]):
@@ -343,6 +352,13 @@ def bahnhof() -> Plan:
         p.f(x, 1, 8, x, 3, 8, "spruce_fence")
     p.f(0, 4, 0, 14, 4, 1, "dark_oak_slab[type=top]")
     p.f(0, 4, 7, 14, 4, 8, "dark_oak_slab[type=top]")
+    # Querbalken unter den Dächern: Sie liegen auf den Pfosten, und an ihnen hängen Laternen und Glocke
+    # (unter einer oberen Stufe hinge beides mit einem halben Block Abstand in der Luft). Das Zeichen ist fest
+    # vergeben, damit sich die Zeichen der Schilder nicht verschieben (sprache/en/lindengasse.yml nennt sie).
+    balken = p.eigen("stripped_dark_oak_log[axis=z]", "a")
+    for x in (1, 4, 10, 13):
+        p.f(x, 4, 0, x, 4, 1, balken)
+        p.f(x, 4, 7, x, 4, 8, balken)
     for x in (4, 10):
         laterne(p, x, 3, 1)
     laterne(p, 4, 3, 8)
@@ -1204,6 +1220,8 @@ def gaertnerei() -> Plan:
         for z in range(9, 13):
             p.s(x, 4, z, "flowering_azalea_leaves[persistent=true]" if (x + 2 * z) % 3
                 else "azalea_leaves[persistent=true]")
+    # ein Balken vorn an der Pergola trägt das Schild (Laub hält nichts)
+    p.f(3, 4, 12, 9, 4, 12, "stripped_spruce_wood[axis=x]")
     p.schild(6, 3, 12, "spruce_hanging_sign[attached=false,rotation=0]",
              ["Junipers", "Gärtnerei", "Blumen & Samen", ""], en=["Juniper's", "Garden Shop", "Flowers & Seeds", ""])
     for x in (0, 1, 2, 10, 11, 12):
@@ -1495,6 +1513,7 @@ def alle() -> list[Plan]:
               museum(), kaufladen(), gaertnerei(), post(), bank(), laube(), sternenkeller(), keller()]
     for p in plaene:
         p.verbinden()
+        p.pfade()
     return plaene
 
 

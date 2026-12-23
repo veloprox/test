@@ -45,6 +45,8 @@ public final class MusicDirector implements Runnable {
     private final Musikablauf.Katalog katalog;
     /** Orte, die nicht in places stehen, weil es sie in jeder Stadt gibt (z. B. das Rathaus). */
     private Function<Player, Optional<String>> ortMusik = p -> Optional.empty();
+    /** Wohin jemand gerade unterwegs ist (Zug, Rundflug). */
+    private Function<Player, Optional<Location>> reiseziel = p -> Optional.empty();
     private final Map<UUID, Musikablauf> ablaeufe = new HashMap<>();
     private final Map<String, List<String>> reihen = new HashMap<>();
     private long runde;
@@ -157,10 +159,18 @@ public final class MusicDirector implements Runnable {
         this.ortMusik = f == null ? p -> Optional.empty() : f;
     }
 
+    /**
+     * Unterwegs zählt für die Musik schon der Ort der Ankunft. Sonst begänne im Zug kurz das Stundenstück und
+     * klänge gleich wieder aus, sobald er in die Lindengasse einfährt.
+     */
+    public void reiseziel(Function<Player, Optional<Location>> f) {
+        this.reiseziel = f == null ? p -> Optional.empty() : f;
+    }
+
     /** Welches Stück soll für diesen Spieler laufen? */
     public String desired(Player p) {
         Moment m = time.moment(p);
-        Location l = p.getLocation();
+        Location l = reiseziel.apply(p).filter(z -> p.getWorld().equals(z.getWorld())).orElseGet(p::getLocation);
         String hier = ortMusik.apply(p).orElseGet(() -> places.at(p.getWorld().getName(), l.getX(), l.getY(), l.getZ(),
                 m.dayOfWeek(), m.hour()).map(Place::music).orElse(null));
         long firstVisit = prefs.firstVisit(p, System.currentTimeMillis());

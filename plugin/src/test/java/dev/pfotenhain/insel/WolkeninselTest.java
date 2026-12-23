@@ -4,6 +4,7 @@ import dev.pfotenhain.item.Genus;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.natur.Kreatur;
 import dev.pfotenhain.natur.Verfuegbarkeit;
+import dev.pfotenhain.stadt.Halt;
 import dev.pfotenhain.zeit.Moment;
 import dev.pfotenhain.zeit.Season;
 import dev.pfotenhain.zeit.WeatherForecast;
@@ -112,6 +113,39 @@ class WolkeninselTest {
             }
             assertTrue(amSteg, p.name() + ": eine Feder liegt am Ende des Stegs");
         }
+    }
+
+    /** Schilf wächst nur direkt neben dem Wasser, Blumen auf Erde: Nichts bricht beim nächsten Blockupdate ab. */
+    @Test
+    void aufDenInselnHatAllesHalt() {
+        List<String> fehler = new ArrayList<>();
+        int schilf = 0;
+        for (int i = 0; i < Inselplan.PLAETZE; i++) {
+            Inselplan p = Inselplan.von(i);
+            java.util.Map<Long, List<Inselplan.Stueck>> alle = new java.util.HashMap<>();
+            Halt.Sicht sicht = (x, y, z) -> {
+                Optional<Inselplan.Spalte> s = p.spalte(x, z);
+                List<Inselplan.Stueck> da = alle.computeIfAbsent((long) x << 32 | z & 0xFFFFFFFFL,
+                        k -> s.map(sp -> p.stuecke(x, z, sp)).orElseGet(() -> p.gebaut(x, z)));
+                for (Inselplan.Stueck st : da) if (st.y() == y) return st.block();
+                if (s.isEmpty() || y < s.get().unten()) return "minecraft:air";
+                if (y <= s.get().oben()) return y == s.get().oben() ? s.get().decke() : "minecraft:dirt";
+                return y <= s.get().wasser() ? "minecraft:water" : "minecraft:air";
+            };
+            for (int x = p.mitteX() - Inselplan.REICHWEITE; x <= p.mitteX() + Inselplan.REICHWEITE; x++) {
+                for (int z = p.mitteZ() - Inselplan.REICHWEITE; z <= p.mitteZ() + Inselplan.REICHWEITE; z++) {
+                    int px = x;
+                    int pz = z;
+                    List<Inselplan.Stueck> da = p.spalte(x, z).map(s -> p.stuecke(px, pz, s)).orElseGet(() -> p.gebaut(px, pz));
+                    for (Inselplan.Stueck s : da) {
+                        if (s.block().equals("minecraft:sugar_cane")) schilf++;
+                        if (!Halt.haelt(sicht, x, s.y(), z)) fehler.add(p.name() + ": " + s.block() + " bei " + x + ", " + s.y() + ", " + z);
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), fehler);
+        assertTrue(schilf > 200, "nur " + schilf + " Schilf auf allen Inseln");
     }
 
     @Test

@@ -62,6 +62,11 @@ public final class LindengasseLayout {
     private static final String ZAUN = "minecraft:spruce_fence";
     private static final String LATERNE = "minecraft:lantern[hanging=false]";
     private static final String GELAENDER = "minecraft:stone_brick_wall";
+    private static final String WIESENZAUN = "minecraft:oak_fence";
+    private static final String SCHILF = "minecraft:sugar_cane";
+    private static final String[] SEITEN = {"north", "east", "south", "west"};
+    private static final int[] SEITE_DX = {0, 1, 0, -1};
+    private static final int[] SEITE_DZ = {-1, 0, 1, 0};
     private static final String[] PFLASTER = {"minecraft:cobblestone", "minecraft:stone_bricks", "minecraft:andesite",
             "minecraft:mossy_cobblestone", "minecraft:cracked_stone_bricks", "minecraft:polished_andesite"};
     private static final String[] BLUMEN = {"minecraft:dandelion", "minecraft:poppy", "minecraft:cornflower",
@@ -229,6 +234,18 @@ public final class LindengasseLayout {
         return Collections.unmodifiableList(baeume);
     }
 
+    /** Der Block an einer Stelle des Plans (ohne Häuser und ohne die Waldbäume). */
+    public String block(int x, int y, int z) {
+        if (!imBereich(x, z)) return "minecraft:air";
+        for (Stueck s : stuecke(x, z)) {
+            if (s.y() == y) return s.block();
+        }
+        int h = hoehe(x, z);
+        if (y == h) return oben(x, z);
+        if (y < h) return y >= h - 3 ? unter(x, z) : "minecraft:stone";
+        return y <= wasser(x, z) ? "minecraft:water" : "minecraft:air";
+    }
+
     public static Optional<Bauplatz> platz(String id) {
         return PLAETZE.stream().filter(p -> p.id().equals(id)).findFirst();
     }
@@ -295,7 +312,9 @@ public final class LindengasseLayout {
         allee();
         laternenUndBaenke();
         bruecke();
+        schilf();
         wald();
+        verbinden();
         for (List<Stueck> l : stuecke.values()) l.sort((a, b) -> Integer.compare(a.y(), b.y()));
     }
 
@@ -372,10 +391,6 @@ public final class LindengasseLayout {
                     hoehe[i] = WASSER + 1;
                     oben[i] = zufall(x, z, 13) < 0.5 ? "minecraft:sand" : "minecraft:gravel";
                     unter[i] = "minecraft:sand";
-                    if (zufall(x, z, 14) < 0.08 && Math.abs(z) > GEHWEG + 2) {
-                        stueck(x, z, WASSER + 2, "minecraft:sugar_cane");
-                        stueck(x, z, WASSER + 3, "minecraft:sugar_cane");
-                    }
                 } else if (d < 14) {
                     // das Tal: sanft hinab zum Ufer
                     int talHoehe = (int) Math.round(BODEN + Math.max(0, d - breite - 2.5) * 0.55);
@@ -384,6 +399,20 @@ public final class LindengasseLayout {
                         if (talHoehe <= BODEN + 1) oben[i] = GRAS;
                     }
                 }
+            }
+        }
+    }
+
+    /** Schilf am Bach: auf Sand, der direkt neben dem Wasser und genauso hoch liegt (sonst wächst es nicht). */
+    private void schilf() {
+        for (int z = -R + 1; z < R - 1; z++) {
+            for (int x = -R + 1; x < R - 1; x++) {
+                int i = idx(x, z);
+                if (Math.abs(z) <= GEHWEG + 2 || zufall(x, z, 14) >= 0.16 || wasser[i] > 0 || hoehe[i] != WASSER + 1
+                        || frei[i] || stuecke.containsKey(i)) continue;
+                if (wasser[i - 1] == 0 && wasser[i + 1] == 0 && wasser[i - S] == 0 && wasser[i + S] == 0) continue;
+                setzen(x, z, WASSER, "minecraft:sand", "minecraft:sand");
+                for (int k = 1; k <= 2 + (int) (zufall(x, z, 15) * 2); k++) stueck(x, z, WASSER + k, SCHILF);
             }
         }
     }
@@ -458,7 +487,10 @@ public final class LindengasseLayout {
         }
         // ein Weg vom Bahnsteig um den Bahnhof herum zur Gasse
         for (int x = GLEIS + 7; x <= WEST; x++) {
-            for (int z = GEHWEG + 1; z <= GEHWEG + 2; z++) setzen(x, z, BODEN, "minecraft:dirt_path", ERDE);
+            for (int z = GEHWEG + 1; z <= GEHWEG + 2; z++) {
+                setzen(x, z, BODEN, "minecraft:dirt_path", ERDE);
+                frei[idx(x, z)] = true; // hier wächst nichts
+            }
         }
     }
 
@@ -543,7 +575,7 @@ public final class LindengasseLayout {
         // ein Zaun mit Tor am Eingang der Wiese
         for (int z = -GEHWEG - 2; z <= GEHWEG + 2; z++) {
             if (Math.abs(z) <= 2) continue;
-            stueck(WIESE_X, z, BODEN + 1, "minecraft:oak_fence");
+            stueck(WIESE_X, z, BODEN + 1, WIESENZAUN);
         }
         stueck(WIESE_X, -3, BODEN + 2, LATERNE);
         stueck(WIESE_X, 3, BODEN + 2, LATERNE);
@@ -700,7 +732,7 @@ public final class LindengasseLayout {
                 for (int k = 0; k < 3; k++) {
                     int fx = bx + (int) (zufall(bx, bz, 85 + k) * 7) - 3;
                     int fz = bz + (int) (zufall(bx, bz, 88 + k) * 7) - 3;
-                    if (!belegt(fx, fz) && Math.abs(fz) > KERN_Z - 4) {
+                    if (!belegt(fx, fz) && Math.abs(fz) > KERN_Z - 4 && waechst(fx, fz)) {
                         stueck(fx, fz, hoehe[idx(fx, fz)] + 1, k == 0 ? "minecraft:fern" : "minecraft:short_grass");
                     }
                 }
@@ -709,13 +741,49 @@ public final class LindengasseLayout {
         // ein paar Sträucher und Blumen in den Lücken zwischen den Häusern
         for (int z = -KERN_Z + 3; z <= KERN_Z - 3; z++) {
             for (int x = GLEIS + 8; x <= 96; x++) {
-                if (Math.abs(z) <= GEHWEG || belegt(x, z) || platz(x, z)) continue;
+                if (Math.abs(z) <= GEHWEG || belegt(x, z) || platz(x, z) || !waechst(x, z)) continue;
+                int y = hoehe[idx(x, z)] + 1;
                 double r = zufall(x, z, 91);
-                if (r < 0.025) stueck(x, z, BODEN + 1, "minecraft:azalea_leaves[persistent=true]");
-                else if (r < 0.07) stueck(x, z, BODEN + 1, BLUMEN[(int) (zufall(x, z, 92) * BLUMEN.length)]);
-                else if (r < 0.16) stueck(x, z, BODEN + 1, "minecraft:short_grass");
+                if (r < 0.025) stueck(x, z, y, "minecraft:azalea_leaves[persistent=true]");
+                else if (r < 0.07) stueck(x, z, y, BLUMEN[(int) (zufall(x, z, 92) * BLUMEN.length)]);
+                else if (r < 0.16) stueck(x, z, y, "minecraft:short_grass");
             }
         }
+    }
+
+    /** Liegt hier Erde obenauf, in der etwas wächst (nicht der Kies und Sand am Bach)? */
+    private boolean waechst(int x, int z) {
+        String o = oben[idx(x, z)];
+        return o.equals(GRAS) || o.equals("minecraft:podzol") || o.equals("minecraft:coarse_dirt") || o.equals("minecraft:moss_block");
+    }
+
+    /**
+     * Zäune und Mauern schließen an ihresgleichen daneben an, wie von Hand gesetzt. Gebaut wird ohne
+     * Blockupdates, sonst stünden sie als einzelne Pfosten nebeneinander.
+     */
+    private void verbinden() {
+        Map<Integer, Stueck> neu = new HashMap<>();
+        for (Map.Entry<Integer, List<Stueck>> e : stuecke.entrySet()) {
+            int x = e.getKey() % S - R;
+            int z = e.getKey() / S - R;
+            for (Stueck s : e.getValue()) {
+                boolean mauer = s.block().equals(GELAENDER);
+                if (!mauer && !s.block().equals(WIESENZAUN)) continue;
+                List<String> zustand = new ArrayList<>();
+                List<String> seiten = new ArrayList<>();
+                for (int k = 0; k < 4; k++) {
+                    String seite = SEITEN[k];
+                    if (stuecke(x + SEITE_DX[k], z + SEITE_DZ[k]).stream().noneMatch(n -> n.equals(s))) continue;
+                    seiten.add(seite);
+                    zustand.add(seite + (mauer ? "=low" : "=true"));
+                }
+                if (seiten.isEmpty()) continue;
+                // eine Mauer, die gerade durchläuft, hat keinen Pfosten
+                if (mauer) zustand.add("up=" + !(seiten.equals(List.of("north", "south")) || seiten.equals(List.of("east", "west"))));
+                neu.put(e.getKey(), new Stueck(s.y(), s.block() + "[" + String.join(",", zustand) + "]"));
+            }
+        }
+        neu.forEach((i, s) -> stueck(i % S - R, i / S - R, s.y(), s.block()));
     }
 
     private boolean belegtImUmkreis(int x, int z, int r) {

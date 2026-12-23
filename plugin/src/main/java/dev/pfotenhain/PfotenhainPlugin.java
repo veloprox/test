@@ -339,6 +339,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 () -> getConfig().getBoolean("staedte.zug", true));
         staedte.zug(zug);
         gasse.zug(zug);
+        // im Zug und beim Rundflug spielt schon die Musik vom Ziel
+        music.reiseziel(p -> zug.ziel(p).or(() -> kamerafahrt.ziel(p)));
         // ohne eigene Stadt beginnt man am Bahnhof der Lindengasse, vor Mira (oder wer sonst begrüßt)
         staedte.lindengasse(gasse.aktiv() ? gasse::reisen : null, gasse::istGlocke,
                 () -> gasse.aktiv() ? gasse.vorFigur(config.welcomeNpc(), 2.5) : null);

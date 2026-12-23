@@ -232,7 +232,10 @@ public final class Bauplan {
         return id;
     }
 
-    /** Baut den Plan mit der Nordwest-Ecke der untersten Schicht bei (x0, y0, z0). Nur im Hauptthread. */
+    /**
+     * Baut den Plan mit der Nordwest-Ecke der untersten Schicht bei (x0, y0, z0). Danach verschwinden Pflanzen,
+     * die dadurch ihren Boden verloren haben, und unter festen Blöcken wird aus Trampelpfad Erde. Nur im Hauptthread.
+     */
     public void bauen(World welt, int x0, int y0, int z0, Map<String, String> werte) {
         for (int y = 0; y < schichten.size(); y++) {
             List<String> schicht = schichten.get(y);
@@ -247,6 +250,7 @@ public final class Bauplan {
                 }
             }
         }
+        for (int[] c : zellen()) Halt.nachbessern(welt.getBlockAt(x0 + c[0], y0 + c[1], z0 + c[2]));
     }
 
     /** Zwei Blöcke hohe Pflanzen an Land (hohes Gras, Farn, Flieder …). */

@@ -620,7 +620,35 @@ public final class StadtLayout {
             sperren();
         } else {
             natur();
+            ohneHaltWeg();
         }
+    }
+
+    /**
+     * Zum Schluss fällt aus dem Plan, was keinen Halt hat: der Glühwürmchenbusch auf Kies, die Blume auf
+     * einem Trampelpfad. Bewusst erst hier: So bleibt alles andere in bestehenden Städten, wo es ist.
+     */
+    private void ohneHaltWeg() {
+        for (Map.Entry<Integer, List<Stueck>> e : stuecke.entrySet()) {
+            int i = e.getKey();
+            int x = i % S - R;
+            int z = i / S - R;
+            if (e.getValue().stream().noneMatch(s -> Halt.pflanze(s.block()) && !Halt.haelt(this::block, x, s.y(), z))) continue;
+            e.getValue().removeIf(s -> Halt.pflanze(s.block()) && s.y() > hoehe[i]);
+        }
+        stuecke.values().removeIf(List::isEmpty);
+    }
+
+    /** Der Block an einer Stelle des Plans (ohne die Bäume, die erst der Populator pflanzt). */
+    public String block(int x, int y, int z) {
+        if (!imBereich(x, z)) return "minecraft:air";
+        int i = idx(x, z);
+        for (Stueck s : stuecke.getOrDefault(i, List.of())) {
+            if (s.y() == y) return s.block();
+        }
+        if (y == hoehe[i]) return Boden.values()[oben[i]].id;
+        if (y < hoehe[i]) return y >= hoehe[i] - 3 ? Boden.values()[unter[i]].id : "minecraft:stone";
+        return y <= wasser[i] ? "minecraft:water" : "minecraft:air";
     }
 
     /** Verlauf des Flusses: von der Quelle auf der Anhöhe in Schlangenlinien bis ins Meer. */

@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Platz ({@link #PLAETZE} Stück, {@link #ABSTAND} Blöcke auseinander). Spieler können dort nichts
  * verändern, also bleibt jede Insel, wie sie ist, und wird für den nächsten Ausflug wiederverwendet.
  * Ändert sich der Plan, wird {@link #FASSUNG} erhöht: Dann liegen alle Plätze woanders und die Inseln
- * entstehen neu.</p>
+ * entstehen neu. Kleinigkeiten am Bewuchs brauchen das nicht, sie zeigen sich auf neuen Inseln.</p>
  */
 public final class Inselplan {
 
@@ -443,20 +443,14 @@ public final class Inselplan {
             return;
         }
         int y = s.oben() + 1;
-        if (s.decke().equals(SAND)) {
-            // am Teichrand wächst Schilf
-            double tdist = Math.hypot(x + 0.5 - teichX, z + 0.5 - teichZ);
-            if (tdist < teichR + 1.2 && n < 0.5) {
-                for (int i = 0; i < 2 + (int) (n2 * 2); i++) out.add(new Stueck(y + i, SCHILF));
-            }
-            return;
-        }
-        if (!s.decke().equals(GRAS)) return;
-        double tdist = Math.hypot(x + 0.5 - teichX, z + 0.5 - teichZ);
-        if (tdist < teichR + 1.2 && n < 0.45) {
+        boolean gras = s.decke().equals(GRAS);
+        if (!gras && !s.decke().equals(SAND)) return;
+        // Schilf wächst nur direkt neben dem Wasser des Quellteichs
+        if (n < 0.6 && s.oben() == teichH && (imTeich(x + 1, z) || imTeich(x - 1, z) || imTeich(x, z + 1) || imTeich(x, z - 1))) {
             for (int i = 0; i < 2 + (int) (n2 * 2); i++) out.add(new Stueck(y + i, SCHILF));
             return;
         }
+        if (!gras) return;
         if (Math.hypot(x + 0.5 - landeX, z + 0.5 - landeZ) < 5.5) {
             if (n < 0.25) out.add(new Stueck(y, "minecraft:short_grass"));
             return;
@@ -477,6 +471,10 @@ public final class Inselplan {
         } else if (n < 0.50) {
             out.add(new Stueck(y, "minecraft:short_grass"));
         }
+    }
+
+    private boolean imTeich(int x, int z) {
+        return Math.hypot(x + 0.5 - teichX, z + 0.5 - teichZ) < teichR;
     }
 
     // ---- Gebautes ------------------------------------------------------------------------------

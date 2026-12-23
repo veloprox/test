@@ -2,6 +2,7 @@ package dev.pfotenhain.gasse;
 
 import dev.pfotenhain.ort.Place;
 import dev.pfotenhain.stadt.Bauplan;
+import dev.pfotenhain.stadt.Halt;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -185,6 +186,58 @@ class LindengasseTest {
                 "Teppich", 10).entrySet()) {
             assertTrue(geprueft.getOrDefault(m.getKey(), 0) >= m.getValue(), m.getKey() + ": " + geprueft);
         }
+    }
+
+    /** Gelände und Häuser zusammen: Nichts bräche beim nächsten Blockupdate ab, fiele herunter oder welkte. */
+    @Test
+    void nothingBreaksAtTheNextBlockUpdate() {
+        List<String> fehler = new ArrayList<>();
+        int schilf = 0;
+        LindengasseLayout l = LindengasseLayout.get();
+        for (int x = -LindengasseLayout.R; x < LindengasseLayout.R; x++) {
+            for (int z = -LindengasseLayout.R; z < LindengasseLayout.R; z++) {
+                Set<Integer> hoehen = new TreeSet<>(List.of(l.hoehe(x, z)));
+                for (LindengasseLayout.Stueck s : l.stuecke(x, z)) hoehen.add(s.y());
+                for (int y : hoehen) {
+                    String b = WELT.block(x, y, z);
+                    if (b.equals("minecraft:sugar_cane")) schilf++;
+                    if (!Halt.haelt(WELT::block, x, y, z)) fehler.add(b + " bei " + x + ", " + y + ", " + z);
+                }
+            }
+        }
+        for (Map.Entry<Long, String> e : WELT.haeuser.entrySet()) {
+            int[] p = Welt.pos(e.getKey());
+            if (!Halt.haelt(WELT::block, p[0], p[1], p[2])) {
+                fehler.add(WELT.haus(e.getKey()) + ": " + e.getValue() + " bei " + p[0] + ", " + p[1] + ", " + p[2]);
+            }
+        }
+        assertEquals(List.of(), fehler);
+        assertTrue(schilf >= 30, "nur " + schilf + " Blöcke Schilf am Bach");
+    }
+
+    /** Der Wiesenzaun und das Geländer der Brücke sind verbunden, nicht lauter einzelne Pfosten. */
+    @Test
+    void fencesAndRailingsAreConnected() {
+        LindengasseLayout l = LindengasseLayout.get();
+        Map<String, Integer> art = new HashMap<>();
+        for (int x = -LindengasseLayout.R; x < LindengasseLayout.R; x++) {
+            for (int z = -LindengasseLayout.R; z < LindengasseLayout.R; z++) {
+                for (LindengasseLayout.Stueck s : l.stuecke(x, z)) {
+                    String n = Zustaende.name(s.block());
+                    if (!n.equals("oak_fence") && !n.equals("stone_brick_wall")) continue;
+                    Map<String, String> z1 = Zustaende.zustand(s.block());
+                    for (String seite : List.of("north", "east", "south", "west")) {
+                        int[] d = Zustaende.richtung(seite);
+                        boolean daneben = Zustaende.name(l.block(x + d[0], s.y(), z + d[1])).equals(n);
+                        boolean verbunden = !List.of("false", "none").contains(z1.getOrDefault(seite, "false"));
+                        assertEquals(daneben, verbunden, s.block() + " bei " + x + ", " + s.y() + ", " + z + " nach " + seite);
+                    }
+                    art.merge(n, 1, Integer::sum);
+                }
+            }
+        }
+        assertEquals(16, art.get("oak_fence"));
+        assertTrue(art.get("stone_brick_wall") >= 16, art.toString());
     }
 
     @Test

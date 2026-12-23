@@ -30,6 +30,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -121,6 +122,11 @@ public final class Kamerafahrt implements Listener, Runnable {
     public boolean faehrt(Player p) {
         UUID id = p.getUniqueId();
         return fahrten.containsKey(id) || wartend.contains(id);
+    }
+
+    /** Wo jemand nach dem Flug steht; leer, wenn keiner läuft. */
+    public Optional<Location> ziel(Player p) {
+        return Optional.ofNullable(fahrten.get(p.getUniqueId())).map(f -> (f.ende != null ? f.ende : f.vorher).clone());
     }
 
     /** Sind Kamerafahrten eingeschaltet (config.yml: tutorial.kamerafahrt)? */

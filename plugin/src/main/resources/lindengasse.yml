@@ -78,6 +78,7 @@ haeuser:
       "X": "minecraft:campfire[facing=south,lit=true,signal_fire=false]"
       "Y": "minecraft:glass_pane[east=true,west=true]"
       "Z": "minecraft:glass_pane[north=true,south=true]"
+      "a": "minecraft:stripped_dark_oak_log[axis=z]"
     schichten:
       - # Schicht 0
         - "AAAAAAAAAAAAAAA"
@@ -120,15 +121,15 @@ haeuser:
         - "       R       "
         - " O  N     Q  O "
       - # Schicht 4
-        - "PPPPPPPPPPPPPPP"
-        - "PPPPPPPPPPPPPPP"
+        - "PaPPaPPPPPaPPaP"
+        - "PaPPaPPPPPaPPaP"
         - "  BBBBBBBBBBB  "
         - "  B.........B  "
         - "  B....N....B  "
         - "  B.........B  "
         - "  BBBBBBBBBBB  "
-        - "PPPPPPPPPPPPPPP"
-        - "PPPPPPPPPPPPPPP"
+        - "PaPPaPPPPPaPPaP"
+        - "PaPPaPPPPPaPPaP"
       - # Schicht 5
         - "               "
         - " UUUUUUUUUUUUU "
@@ -1278,6 +1279,7 @@ haeuser:
       "Q": "minecraft:barrel[facing=north]"
       "R": "minecraft:spruce_fence"
       "S": "minecraft:spruce_sign[rotation=0]"
+      "T": "minecraft:dirt"
     schichten:
       - # Schicht 0
         - "               "
@@ -1286,13 +1288,13 @@ haeuser:
         - "               "
         - "    AAAAAAA    "
         - "    AAAAAAA    "
-        - "    AABBBAA    "
+        - "    ATBBBTA    "
         - " M  AABBBAA  M "
-        - "    AABBBAA    "
+        - "    ATBBBTA    "
         - "    AAAAAAA    "
         - "    AAAAAAA    "
         - "    AAAAAAA    "
-        - "    AAAAAAA    "
+        - "    TAAAAAA    "
         - "               "
         - "               "
       - # Schicht 1
@@ -2804,7 +2806,7 @@ haeuser:
         - "   jkkjkkj   "
         - "   kjkkjkk   "
         - "   kkjkkjk   "
-        - "   jkkjkkj   "
+        - "   fffffff   "
       - # Schicht 5
         - "             "
         - " ECCCCCCCCCE "

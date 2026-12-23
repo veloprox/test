@@ -10,6 +10,7 @@ import dev.pfotenhain.musik.AmbienceDirector;
 import dev.pfotenhain.ort.Place;
 import dev.pfotenhain.stadt.Baumfaeller;
 import dev.pfotenhain.stadt.Bauplan;
+import dev.pfotenhain.stadt.Halt;
 import dev.pfotenhain.stadt.StadtBiome;
 import dev.pfotenhain.stadt.StadtService;
 import dev.pfotenhain.stadt.Wiederaufbau;
@@ -27,6 +28,8 @@ import org.bukkit.WorldCreator;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Fence;
+import org.bukkit.block.data.type.Wall;
 import org.bukkit.block.sign.Side;
 import org.bukkit.block.sign.SignSide;
 import org.bukkit.configuration.ConfigurationSection;
@@ -343,6 +346,7 @@ public final class LindengasseService implements Listener, Runnable {
 
     private void geaendertesBauen() {
         if (stand.getInt("aufgeraeumt") < 1 && plan.haus("museum").isPresent() && plan.haus("tafel").isPresent()) bau = aufraeumen();
+        if (stand.getInt("gelaende") < 1) bau = bau.handle((n, fehler) -> 0).thenCompose(n -> gelaendeNachziehen());
         bauen(null, false);
     }
 
@@ -481,6 +485,67 @@ public final class LindengasseService implements Listener, Runnable {
         }).whenComplete((n, fehler) -> {
             if (fehler != null) log.severe(T.t("Lindengasse: Bauen fehlgeschlagen: {0}", fehler));
         });
+    }
+
+    /**
+     * Zieht einmal nach, was sich seit 1.1.0 am Gelände geändert hat: Das Schilf am Bach stand ohne Wasser und
+     * brach ab, am Ufer schwebten Blumen, und Wiesenzaun und Brückengeländer waren einzelne Pfosten. Angefasst
+     * wird nur, was keinen Halt hat oder genau so aus dem Lageplan stammt. In einer neuen Welt ist nichts zu tun.
+     */
+    private CompletableFuture<Integer> gelaendeNachziehen() {
+        World w = welt;
+        LindengasseLayout l = LindengasseLayout.get();
+        int r = LindengasseLayout.R;
+        return chunksLaden(w, new int[]{-r, -r, r - 1, r - 1}).thenApply(geladen -> {
+            try {
+                Halt.Sicht sicht = Halt.welt(w);
+                for (int x = -r; x < r; x++) {
+                    for (int z = -r; z < r; z++) spalteNachziehen(w, l, sicht, x, z);
+                }
+                stand.set("gelaende", 1);
+                sichern();
+            } finally {
+                geladen.forEach(c -> c.removePluginChunkTicket(plugin));
+            }
+            return 0;
+        }).whenComplete((n, fehler) -> {
+            if (fehler != null) log.severe(T.t("Lindengasse: Bauen fehlgeschlagen: {0}", fehler));
+        });
+    }
+
+    private void spalteNachziehen(World w, LindengasseLayout l, Halt.Sicht sicht, int x, int z) {
+        Block busch = w.getBlockAt(x, LindengasseLayout.BODEN + 1, z);
+        if (busch.getType() == Material.AZALEA_LEAVES && l.stuecke(x, z).stream().noneMatch(s -> s.y() == busch.getY())) {
+            // Büsche standen überall gleich hoch: am Ufer in der Luft und am Bahnhof mitten auf dem Weg
+            Material unten = busch.getRelative(0, -1, 0).getType();
+            if (unten.isAir() || unten == Material.DIRT_PATH) busch.setType(Material.AIR, false);
+        }
+        for (int y = LindengasseLayout.WASSER + 1; y <= LindengasseLayout.BODEN + 3; y++) {
+            Block b = w.getBlockAt(x, y, z);
+            Material m = b.getType();
+            if (m.isAir() || m.isOccluding()) continue;
+            boolean pfad = m == Material.DIRT_PATH;
+            if ((pfad || Halt.pflanze(b.getBlockData().getAsString())) && !Halt.haelt(sicht, x, y, z)) {
+                b.setType(pfad ? Material.DIRT : Material.AIR, false);
+            }
+        }
+        for (LindengasseLayout.Stueck s : l.stuecke(x, z)) {
+            BlockData soll = daten(s.block());
+            Block b = w.getBlockAt(x, s.y(), z);
+            if (soll.getMaterial() == b.getType()) {
+                if (!soll.equals(b.getBlockData()) && (soll instanceof Fence || soll instanceof Wall)) b.setBlockData(soll, false);
+            } else if (soll.getMaterial() == Material.SUGAR_CANE && (b.getType().isAir() || ufer(b.getType()))
+                    && (s.y() > l.hoehe(x, z) + 1 || ufer(b.getRelative(0, -1, 0).getType()))) {
+                // die Uferkante liegt für das Schilf jetzt einen Block tiefer, direkt neben dem Wasser
+                if (s.y() == l.hoehe(x, z) + 1) b.getRelative(0, -1, 0).setBlockData(daten(l.oben(x, z)), false);
+                else if (b.getRelative(0, -1, 0).getType() != Material.SUGAR_CANE) continue;
+                b.setBlockData(soll, false);
+            }
+        }
+    }
+
+    private static boolean ufer(Material m) {
+        return m == Material.SAND || m == Material.GRAVEL;
     }
 
     private static long abstand2(int x, int z, Baumfaeller.Pos p) {

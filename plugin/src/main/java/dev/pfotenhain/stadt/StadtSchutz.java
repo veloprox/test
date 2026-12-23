@@ -1,6 +1,7 @@
 package dev.pfotenhain.stadt;
 
 import dev.pfotenhain.sprache.T;
+import com.destroystokyo.paper.event.block.BlockDestroyEvent;
 import dev.pfotenhain.PfotenhainConfig;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -38,6 +39,7 @@ import org.bukkit.event.block.BlockFormEvent;
 import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockMultiPlaceEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.LeavesDecayEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.event.block.SignChangeEvent;
@@ -242,6 +244,24 @@ public final class StadtSchutz implements Listener {
         if (!stadtwelt(e.getBlock().getLocation())) return;
         Material neu = e.getNewState().getType();
         if (neu == Material.ICE || neu == Material.FROSTED_ICE) e.setCancelled(true);
+    }
+
+    /** Bricht in den gemeinsamen Welten etwas ab, weil ihm der Halt fehlt, liegt danach nichts herum. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onAbbrechen(BlockDestroyEvent e) {
+        if (gasse.test(e.getBlock().getWorld())) e.setWillDrop(false);
+    }
+
+    /**
+     * Laub, das zu weit weg vom Stamm hängt, verschwindet einfach, ohne dass Setzlinge und Stöcke im Gras liegen
+     * bleiben. Nur bei selbst gepflanzten Bäumen fällt etwas herunter wie gewohnt.
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onWelken(LeavesDecayEvent e) {
+        Block b = e.getBlock();
+        if (!stadtwelt(b.getLocation()) || (staedte.istStadtwelt(b.getWorld()) && gesetzt.enthaelt(b))) return;
+        e.setCancelled(true);
+        b.setType(Material.AIR);
     }
 
     /** Was schon zugefroren war (vor dieser Version), taut beim Laden des Chunks wieder auf. */

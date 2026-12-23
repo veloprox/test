@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
@@ -151,6 +152,11 @@ public final class Zugfahrt implements Listener, Runnable {
     /** Sitzt sie oder er gerade im Zug? */
     public boolean faehrt(Player p) {
         return mitfahrer.containsKey(p.getUniqueId());
+    }
+
+    /** Wo sie oder er gleich aussteigt; leer, wenn niemand fährt. */
+    public Optional<Location> ziel(Player p) {
+        return Optional.ofNullable(mitfahrer.get(p.getUniqueId())).map(f -> f.ausstieg.clone());
     }
 
     /**

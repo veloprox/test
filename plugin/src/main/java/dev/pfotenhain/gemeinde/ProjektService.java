@@ -8,6 +8,7 @@ import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Bauplan;
 import dev.pfotenhain.stadt.Baumfaeller;
+import dev.pfotenhain.stadt.Halt;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
@@ -473,7 +474,10 @@ public final class ProjektService implements Listener, Runnable {
             World w = staedte.welt();
             int[] k = kasse(s, b, pr);
             Block fass = w.getBlockAt(k[0], k[1], k[2]);
-            if (frei(fass)) fass.setBlockData(Bukkit.createBlockData("minecraft:barrel[facing=up]"), false);
+            if (frei(fass)) {
+                fass.setBlockData(Bukkit.createBlockData("minecraft:barrel[facing=up]"), false);
+                Halt.nachbessern(fass);
+            }
             Block oben = fass.getRelative(BlockFace.UP);
             if (frei(oben)) {
                 oben.setBlockData(Bukkit.createBlockData("minecraft:spruce_sign[rotation=" + (4 * b.drehung()) % 16 + "]"), false);

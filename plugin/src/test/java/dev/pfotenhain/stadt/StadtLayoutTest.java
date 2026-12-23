@@ -613,6 +613,25 @@ class StadtLayoutTest {
         assertEquals(java.util.Arrays.toString(damals), java.util.Arrays.toString(heute));
     }
 
+    /** Nichts im Plan bräche beim nächsten Blockupdate ab: Pflanzen haben Erde, Schilf hat Wasser, Laternen haben Halt. */
+    @Test
+    void everythingInNewTownsHasSomethingToHoldOn() {
+        List<String> fehler = new java.util.ArrayList<>();
+        for (long seed = 1; seed <= 40; seed++) {
+            StadtLayout l = StadtLayout.erzeugen(seed * 0x9E3779B97F4A7C15L);
+            for (int z = -StadtLayout.R; z < StadtLayout.R; z++) {
+                for (int x = -StadtLayout.R; x < StadtLayout.R; x++) {
+                    if (!Halt.haelt(l::block, x, l.hoehe(x, z), z)) fehler.add(seed + ": " + l.oben(x, z) + " bei " + x + ", " + z);
+                    for (StadtLayout.Stueck s : l.stuecke(x, z)) {
+                        if (!Halt.haelt(l::block, x, s.y(), z)) fehler.add(seed + ": " + s.block() + " bei " + x + ", " + s.y() + ", " + z
+                                + " auf " + l.block(x, s.y() - 1, z));
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), fehler);
+    }
+
     @Test
     void newTownsLeaveThePlazaCentreForTheFoundingTree() {
         for (long seed : SEEDS) {

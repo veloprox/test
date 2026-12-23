@@ -13,6 +13,7 @@ import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
+import dev.pfotenhain.stadt.Halt;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
@@ -592,6 +593,7 @@ public final class PostService implements Listener, Runnable {
         if (pfosten.getType() == PFOSTEN && fass.getType() == Material.BARREL) return;
         if (!boden.getType().isSolid() || !frei(pfosten) || !frei(fass)) return;
         pfosten.setType(PFOSTEN, false);
+        Halt.nachbessern(pfosten);
         fass.setBlockData(Bukkit.createBlockData("minecraft:barrel[facing=south]"), false);
     }
 
