@@ -27,7 +27,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     stadt/              eigene Städte: Parzellen, Layout-Generator mit Fassungen und Varianten,
                         Chunk-Generator, Baupläne, Stadtwahl (Stadtplan, Namensvorschläge),
                         Gründungsbaum, Schutz (Selbstgesetztes: Gesetzt, aus der Zeit vor 1.1:
-                        Altbestand), Reisen, gemütliche Regeln, Wege (A*-Wegesuche für die
+                        Altbestand), Verlorenes neu bauen (Wiederaufbau), Reisen, gemütliche
+                        Regeln, Wege (A*-Wegesuche für die
                         Nachbarn), welche Bäume fallen (Baumfaeller), die Pflasterkelle mit ihren
                         Belägen und dem Boden unter den Wegen (Wegboden)
     bewohner/           Nachbarn: Katalog (bewohner.yml), Einzug, Tagesablauf, Geschmack,
@@ -474,8 +475,12 @@ der Golden-Test fehl.
   bei Emojis), neueste zuerst, von den erledigten bleiben 300, Speichern und Laden (auch mit kaputten
   Einträgen), Orte mit Leerzeichen im Weltnamen und der Zeilenumbruch in der Übersicht. Miras
   Dankesbrief gibt es.
+- **Wiederaufbau** (`WiederaufbauTest`): Was als verloren gilt (in einem Chunk ist nichts mehr von einem
+  Bau da), was nicht (umgebaut, ein einzelner Block über die Chunkgrenze), Holz und Laub eines Baums
+  getrennt, und jeder eingebaute Bauplan hat Blöcke, an denen man ihn erkennt.
 - **Zwei Sprachen** (`SpracheTest`, `EnglischeDialogeTest`, `EnglischeInhalteTest`): Jeder Text im Code
-  hat eine englische Fassung mit denselben Platzhaltern. Jeder deutsche Dialog hat einen englischen mit
+  hat eine englische Fassung mit denselben Platzhaltern, auch wenn ein deutsches Wort als Wert in einen
+  anderen Text kommt. Jeder deutsche Dialog hat einen englischen mit
   demselben Aufbau (Sprecher, Ziele, Aktionen, Antworten, Platzhalter), der in die Box passt. In den
   Inhaltsdateien ist jeder Text übersetzt, jede Übersetzung trifft eine Stelle, die es gibt, und Briefe
   passen auch auf Englisch ins Buch. Dazu Musiktitel, Artikel, Zahlen, Daten und Uhrzeiten, und der Satz
@@ -633,6 +638,20 @@ Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein 
   `StadtPopulator` pflanzt die Bäume. Haus und Bahnhof setzt erst das Gründen über die Welt-API,
   damit Truhen, Schilder und Betten echte Block-Entities werden. Alle `BlockData` entstehen beim
   Start im Hauptthread, weil der Generator auf Worker-Threads läuft.
+- **Welt und Dateien im Gleichschritt**: Den Datenordner schreibt das Plugin sofort, Blöcke stehen aber
+  erst nach dem nächsten Speichern der Welt auf der Platte. Nach jedem Bau ruft der Dienst deshalb
+  `StadtService.weltSichern()` (sammelt zwei Sekunden lang, dann speichert Paper die Stadtwelt), und die
+  Lindengasse sichert ihre Welt, bevor sie sich merkt, welche Häuser stehen. Erst bauen, dann merken:
+  Ein Nachbar gilt erst als eingerichtet, wenn sein Häuschen steht.
+- **Wiederaufbau**: Geht trotzdem etwas verloren, baut `stadt/Wiederaufbau` es neu. Jeder Dienst, der
+  Blöcke in eine Stadt setzt, meldet mit `bauten(Stadt)`, was wo stehen soll und wie es neu entsteht;
+  **ein neuer Dienst trägt sich in `PfotenhainPlugin` bei `wiederaufbau.quelle(…)` ein**. Verglichen
+  wird einmal pro Serverstart und Stadt. Als verloren gilt ein Bau nur in Chunks, in denen an all seinen
+  Stellen nur noch Natur ist. Die Zimmer im Haus entstehen nur in diesen Chunks neu
+  (`Innenausbau.flicken`), damit Truhen nebenan ihren Inhalt behalten.
+- **Neuladen**: `/pfote neuladen` tauscht alle Dienste aus. Was gerade gebaut, geladen oder gezählt wird,
+  gehört noch den alten. Darum wartet `PfotenhainPlugin.neuLaden`, bis kein Dienst mehr `arbeitet()`
+  meldet, höchstens 30 Sekunden.
 - **Nachbarn**: Jede Stadt bekommt im Layout fünf oder sechs Grundstücke (13 × 13, eingezäunt,
   eben). `Wege` sucht mit A* auf dem Stadtplan (8 Richtungen, keine Ecken abschneiden, höchstens
   ein Block Höhenunterschied, Treppen und Brücken eingerechnet) und glättet den Weg mit

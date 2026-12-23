@@ -21,6 +21,8 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
@@ -65,6 +67,19 @@ public final class GruendungsbaumService implements Listener {
             staedte.baumPflanzen(s);
             staedte.speichern();
         }
+    }
+
+    /** Der Gründungsbaum in seiner jetzigen Größe (für den {@link Wiederaufbau}). */
+    public List<Wiederaufbau.Bau> bauten(Stadt s) {
+        int stufe = s.baumStufe();
+        int[] f = stufe < 0 ? null : staedte.baumFuss(s);
+        if (f == null) return List.of();
+        long seed = staedte.layout(s).seed();
+        List<Wiederaufbau.Stelle> baum = new ArrayList<>();
+        Gruendungsbaum.bloecke(stufe, seed).forEach((p, block) ->
+                baum.add(new Wiederaufbau.Stelle(f[0] + p.x(), f[1] + p.y(), f[2] + p.z(), Wiederaufbau.material(block))));
+        return Wiederaufbau.baum(T.t("Gründungsbaum"), baum,
+                fehlt -> Gruendungsbaum.setzen(staedte.welt(), f[0], f[1], f[2], -1, stufe, seed));
     }
 
     /** Die Stadt, zu deren Gründungsbaum dieser Block gehört (Stamm, Laub oder der Boden unter dem Stamm). */

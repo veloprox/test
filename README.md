@@ -423,7 +423,7 @@ Das ändert sich in der Welt:
 | `/pfote muster pruefen` · `liste` · `ansehen <id>` · `freigeben <id>` · `ablehnen <id>` · `entfernen <id>` | Admin | Geteilte Muster prüfen: Link zur Prüfliste im Browser; wartende Muster im Chat; eine Vorschau-Karte nehmen; ins Musterbuch lassen oder nicht (Sasha schreibt der Person); ein Muster ganz löschen, alle Karten davon werden leer |
 | `/pfote moebel geben <id> [Anzahl]` · `alle` · `zaehlen` · `pruefen` | Admin | Ein Möbel nehmen; von jedem eines (alle kommen in den Katalog); die Möbel der Stadt zählen, in der du stehst; Möbel, die nicht mehr stehen können, in die Lagerfässer räumen |
 | `/pfote eicheln <Spieler> <Anzahl>` · `item <id>` · `laden <id>` · `verkaufen` | Admin | Zum Testen: Eicheln, Gegenstände, Läden |
-| `/pfote neuladen` | Admin | Konfiguration, Figuren und Dialoge neu laden |
+| `/pfote neuladen` | Admin | Konfiguration, Figuren, Dialoge und Texte neu laden. Wird irgendwo gerade noch gebaut oder gezählt, wartet der Befehl, bis das fertig ist |
 
 Die Kurzform `/pf` funktioniert auch. Admin heißt: Berechtigung `pfotenhain.admin` (standardmäßig OPs).
 Auf Englisch (Standard) heißen die Befehle `/paw …` mit englischen Wörtern, etwa `/paw home`,
@@ -511,14 +511,18 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Klanganker, Unterwasser-Klänge im Paket), die Naturtage (Punkte, Rangliste, Termine, Tafel auf
   Deutsch und Englisch), der Sternenkeller (Öffnungszeiten über Mitternacht, Schilder, Takt und Muster
   der Tanzfläche, Raum und Wege im Keller, Discokugel im Paket), der Abgleich der Dateien bei Updates,
-  alte Gegenstände, die Namen und Sprache nachziehen, und was in Städten aus 1.0 abbaubar bleibt
-  (631 Tests). Wie das Neue in der echten Welt aussieht (Lindengasse, Rathaus, Zimmer der
-  Nachbarn, Tiere, Brettchen, Menüs, Tapeten, Laternen, Dampfzug, Sternenkeller), wie sich Angeln,
-  Insekten und Tanzen dort anfühlen und wie Meer und Fluss aus ihrer Richtung klingen, muss sich erst
-  noch zeigen; die Bilder oben stammen aus dem Paketbau und aus den Tests.
+  alte Gegenstände, die Namen und Sprache nachziehen, was in Städten aus 1.0 abbaubar bleibt und wann
+  ein Bau in der Welt als verloren gilt (641 Tests). Wie das Neue in der echten Welt aussieht
+  (Lindengasse, Rathaus, Zimmer der Nachbarn, Tiere, Brettchen, Menüs, Tapeten, Laternen, Dampfzug,
+  Sternenkeller), wie sich Angeln, Insekten und Tanzen dort anfühlen und wie Meer und Fluss aus ihrer
+  Richtung klingen, muss sich erst noch zeigen; die Bilder oben stammen aus dem Paketbau und aus den
+  Tests.
 - Meer und Fluss aus der Richtung des Wassers gibt es nur auf Java; Bedrock hört das Rauschen in
   Stereo. Einen laufenden Klang kann der Server nicht leiser drehen, nur stoppen. Die Musik wechselt
   deshalb auf einer Taktgrenze mit Ausklang statt mit einer Überblendung.
+- Stürzt der Server ab, baut das Plugin beim nächsten Besuch wieder auf, was einer Stadt an Häusern,
+  Bauwerken und Obstbäumen fehlt. Was jemand selbst gesetzt oder in Truhen gelegt hat, kommt nur mit
+  einer Sicherung der Welt zurück.
 - Das Haus ist von außen eine Hülle: Durch die Fenster sieht man Vorhänge, nicht die eingerichteten
   Zimmer. Die liegen tief darunter, und die Haustür bringt einen hinein. Bei den Häuschen der Nachbarn
   ist es genauso; dafür leuchten die Fenster so hell, wie drinnen Licht brennt.

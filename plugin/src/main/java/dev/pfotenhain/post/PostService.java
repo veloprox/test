@@ -15,6 +15,7 @@ import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.stadt.Wiederaufbau;
 import dev.pfotenhain.tagebuch.Erlebnis;
 import dev.pfotenhain.tagebuch.Notiz;
 import dev.pfotenhain.wirtschaft.Eicheln;
@@ -426,10 +427,22 @@ public final class PostService implements Listener, Runnable {
 
     /** Nach jeder Ankunft in einer Stadt: Briefkasten aufstellen (auch in Städten von vor 0.5). */
     public void nachAnkunft(Player p, Stadt s) {
-        if (!aktiv) return;
+        if (aktiv) kastenPruefen(s);
+    }
+
+    /** Stellt den Briefkasten auf, wenn er fehlt, und zündet die Kerze an, wenn Post da ist. */
+    private void kastenPruefen(Stadt s) {
         aufstellen(s);
         Player besitzer = Bukkit.getPlayer(s.besitzer());
         if (besitzer != null) kerze(s, !fach(s.besitzer()).angekommen(jetzt()).isEmpty());
+    }
+
+    /** Der Briefkasten, wie er stehen soll (für den Wiederaufbau). */
+    public List<Wiederaufbau.Bau> bauten(Stadt s) {
+        if (!aktiv) return List.of();
+        int[] o = ort(s);
+        return List.of(new Wiederaufbau.Bau(T.t("Briefkasten"), List.of(new Wiederaufbau.Stelle(o[0], StadtLayout.BODEN + 1, o[1], PFOSTEN),
+                new Wiederaufbau.Stelle(o[0], StadtLayout.BODEN + 2, o[1], Material.BARREL)), fehlt -> kastenPruefen(s)));
     }
 
     /** Was hier passiert, kommt ins Tagebuch. */
@@ -532,7 +545,7 @@ public final class PostService implements Listener, Runnable {
         }
         p.sendMessage(Component.text("  " + (staedte.stadt(p.getUniqueId()).isPresent()
                 ? T.t("Die Post liegt in deinem Briefkasten vor dem Haus. Auch Otto in der Lindengasse gibt sie dir.")
-                : T.t("Abholen kannst du sie bei Otto in der Lindengasse.")), GRAU));
+                : T.t("Die Post wartet bei Otto in der Lindengasse.")), GRAU));
         beutel.klang(p, "jingle.brief");
     }
 

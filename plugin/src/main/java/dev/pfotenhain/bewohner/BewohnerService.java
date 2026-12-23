@@ -25,6 +25,7 @@ import dev.pfotenhain.stadt.StadtLayout.Punkt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
 import dev.pfotenhain.stadt.Wege;
+import dev.pfotenhain.stadt.Wiederaufbau;
 import dev.pfotenhain.tagebuch.Erlebnis;
 import dev.pfotenhain.tagebuch.Notiz;
 import dev.pfotenhain.wirtschaft.Eicheln;
@@ -413,28 +414,52 @@ public final class BewohnerService implements Runnable {
         String k = s.besitzer() + "/" + n.id();
         if (!imUmbau.add(k)) return;
         int g = n.grundstueck();
-        staedte.grundstueckLaden(s, g).whenComplete((v, fehler) -> {
-            imUmbau.remove(k);
-            if (fehler != null) {
-                log.warning(T.t("Das Häuschen von {0} ließ sich nicht bauen: {1}", b.name(), fehler.getMessage()));
-                return;
-            }
+        staedte.grundstueckLaden(s, g).thenRun(() -> {
             Optional<Stadt.Nachbar> jetzt = s.nachbar(n.id());
             if (jetzt.isEmpty() || jetzt.get().grundstueck() != g || jetzt.get().zimmer() >= Nachbarzimmer.FASSUNG) return;
-            zimmermoebel.abbauen(s, n.id());
-            staedte.nachbarHausSetzen(s, g, werte(b), b.name());
-            s.aendern(n.id(), x -> x.mitZimmer(Nachbarzimmer.FASSUNG));
-            zimmermoebel.aufstellen(s, g, b);
-            staedte.speichern();
-            Leben l = leben.get(s.besitzer());
-            if (l == null) return;
-            l.figur(n.id()).ifPresent(f -> {
-                f.licht = null;
-                f.schild = null;
-                f.fensterStufe = -1;
-                f.zimmerStufe = -1;
-                if (f.zustand == Zustand.DAHEIM) f.nachHause();
-            });
+            hausNeu(s, g, b);
+        }).whenComplete((v, fehler) -> {
+            imUmbau.remove(k);
+            if (fehler != null) log.warning(T.t("Das Häuschen von {0} ließ sich nicht bauen: {1}", b.name(), fehler.getMessage()));
+        });
+    }
+
+    /** Setzt Häuschen, Zimmer und Möbel eines Nachbarn neu (Chunks müssen geladen sein). */
+    private void hausNeu(Stadt s, int g, Bewohner b) {
+        zimmermoebel.abbauen(s, b.id());
+        staedte.nachbarHausSetzen(s, g, werte(b), b.name());
+        zimmerSteht(s, g, b);
+    }
+
+    /**
+     * Häuschen und Zimmer der Nachbarn, wie sie stehen sollen (für den Wiederaufbau). Wer noch gar kein
+     * Zimmer hat, bekommt es von {@link #zimmerPruefen}.
+     */
+    public List<Wiederaufbau.Bau> bauten(Stadt s) {
+        List<Wiederaufbau.Bau> out = new ArrayList<>();
+        int grundstuecke = staedte.layout(s).grundstuecke().size();
+        for (Stadt.Nachbar n : s.nachbarn()) {
+            int g = n.grundstueck();
+            if (g >= grundstuecke || n.zimmer() < Nachbarzimmer.FASSUNG) continue;
+            katalog.bewohner(n.id()).ifPresent(b -> out.add(new Wiederaufbau.Bau(T.t("Häuschen von {0}", b.name()),
+                    staedte.nachbarHausStellen(s, g, werte(b)), fehlt -> hausNeu(s, g, b))));
+        }
+        return out;
+    }
+
+    /** Häuschen und Zimmer stehen: Die Möbel kommen hinein, und wer daheim ist, steht jetzt im Zimmer. */
+    private void zimmerSteht(Stadt s, int g, Bewohner b) {
+        s.aendern(b.id(), x -> x.mitZimmer(Nachbarzimmer.FASSUNG));
+        zimmermoebel.aufstellen(s, g, b);
+        staedte.speichern();
+        Leben l = leben.get(s.besitzer());
+        if (l == null) return;
+        l.figur(b.id()).ifPresent(f -> {
+            f.licht = null;
+            f.schild = null;
+            f.fensterStufe = -1;
+            f.zimmerStufe = -1;
+            if (f.zustand == Zustand.DAHEIM) f.nachHause();
         });
     }
 
@@ -465,16 +490,15 @@ public final class BewohnerService implements Runnable {
             // Wer aus einer anderen Stadt kommt, bringt das Lieblingswort mit, das man dort beigebracht hat
             String wort = alt.stream().map(o -> o.ehemalige().get(b.id())).filter(x -> x != null && x.spruch() != null)
                     .map(Stadt.Ehemalig::spruch).findFirst().orElse(null);
-            s.einziehen(new Stadt.Nachbar(b.id(), g, heute).mitSpruch(wort).mitZimmer(Nachbarzimmer.FASSUNG));
+            // Das Zimmer zählt erst, wenn es steht: Hält der Server vorher an, wird es beim nächsten Besuch gebaut
+            s.einziehen(new Stadt.Nachbar(b.id(), g, heute).mitSpruch(wort));
             neu.add(b);
             imUmzug.merge(s.besitzer(), 1, Integer::sum);
-            staedte.nachbarHausBauen(s, g, werte(b), b.name()).whenComplete((v, fehler) -> {
+            staedte.nachbarHausBauen(s, g, werte(b), b.name()).thenRun(() -> {
+                if (s.nachbar(b.id()).isPresent()) zimmerSteht(s, g, b);
+            }).whenComplete((v, fehler) -> {
                 imUmzug.computeIfPresent(s.besitzer(), (wer, n) -> n > 1 ? n - 1 : null);
-                if (fehler != null) {
-                    log.warning(T.t("Das Häuschen von {0} ließ sich nicht bauen: {1}", b.name(), fehler.getMessage()));
-                } else if (s.nachbar(b.id()).isPresent()) {
-                    Bukkit.getScheduler().runTask(plugin, () -> zimmermoebel.aufstellen(s, g, b));
-                }
+                if (fehler != null) log.warning(T.t("Das Häuschen von {0} ließ sich nicht bauen: {1}", b.name(), fehler.getMessage()));
             });
             // Ein Nachbar, der anderswo ausgezogen ist, hat hier ein neues Zuhause gefunden
             for (Stadt o : alt) {
@@ -735,6 +759,11 @@ public final class BewohnerService implements Runnable {
     /** Der Name eines Nachbarn (oder die ID, wenn er in bewohner.yml fehlt). */
     public String name(String id) {
         return katalog.bewohner(id).map(Bewohner::name).orElse(id);
+    }
+
+    /** Entsteht gerade irgendwo ein Häuschen oder Zimmer für Nachbarn? */
+    public boolean arbeitet() {
+        return !imUmzug.isEmpty() || !imUmbau.isEmpty();
     }
 
     /** Alle Figuren entfernen (Neuladen, Serverstopp). */

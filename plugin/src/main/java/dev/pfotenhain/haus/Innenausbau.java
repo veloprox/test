@@ -1,5 +1,6 @@
 package dev.pfotenhain.haus;
 
+import dev.pfotenhain.stadt.Wiederaufbau;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -19,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Baut die Innenräume eines Hauses in die Welt oder erweitert sie auf eine höhere Stufe. Was drinnen
@@ -64,8 +66,7 @@ public final class Innenausbau {
         for (Raumplan.Stein s : neu.huelle().values()) {
             Block b = block(w, ax, ay, az, s.pos());
             if (s.teil() == Raumplan.Teil.LAGER && b.getType() == Material.BARREL) continue;
-            String id = s.block().isEmpty() ? a.block(s.raum(), s.teil(), wandHolz) : s.block();
-            b.setBlockData(daten(id), false);
+            b.setBlockData(daten(stein(s, a, wandHolz)), false);
         }
         // Alte Hülle, die jetzt Zimmer ist, wird Luft; was gar nicht mehr gebraucht wird, wieder Stein
         if (alt != null) {
@@ -103,6 +104,46 @@ public final class Innenausbau {
             liegtVorDerTuer++;
         }
         return liegtVorDerTuer;
+    }
+
+    /** Der Block an einer Stelle der Hülle: fest oder aus der Ausstattung (Tapete, Boden, Decke). */
+    private static String stein(Raumplan.Stein s, Ausstattung a, String wandHolz) {
+        return s.block().isEmpty() ? a.block(s.raum(), s.teil(), wandHolz) : s.block();
+    }
+
+    /** Die Hülle der Innenräume in der Welt (für den {@link Wiederaufbau}). */
+    public static List<Wiederaufbau.Stelle> huelle(int ax, int az, Hausstufe stufe, Ausstattung a, String wandHolz) {
+        List<Wiederaufbau.Stelle> out = new ArrayList<>();
+        for (Raumplan.Stein s : Raumplan.fuer(stufe).huelle().values()) {
+            Material m = Wiederaufbau.material(stein(s, a, wandHolz));
+            if (Wiederaufbau.zaehlt(m)) {
+                out.add(new Wiederaufbau.Stelle(ax + s.pos().x(), Raumplan.Y + s.pos().y(), az + s.pos().z(), m));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Baut die Innenräume neu, aber nur in diesen Chunks (Schlüssel von {@link org.bukkit.Chunk}), in denen
+     * nichts mehr von ihnen da ist. Überall sonst bleibt alles stehen.
+     */
+    public static void flicken(World w, int ax, int az, Hausstufe stufe, Ausstattung a, String wandHolz, Set<Long> chunks) {
+        Raumplan plan = Raumplan.fuer(stufe);
+        Map<Raumplan.Pos, String> neu = new HashMap<>();
+        for (Raumplan.Box box : plan.raeume().values()) {
+            for (int y = box.y1(); y <= box.y2(); y++) {
+                for (int z = box.z1(); z <= box.z2(); z++) {
+                    for (int x = box.x1(); x <= box.x2(); x++) neu.put(new Raumplan.Pos(x, y, z), "minecraft:air");
+                }
+            }
+        }
+        for (Raumplan.Pos p : plan.durchgaenge()) neu.put(p, "minecraft:air");
+        for (Raumplan.Pos p : plan.lichter()) neu.put(p, Raumplan.LICHT);
+        for (Raumplan.Stein s : plan.huelle().values()) neu.put(s.pos(), stein(s, a, wandHolz));
+        neu.forEach((p, id) -> {
+            if (!chunks.contains(org.bukkit.Chunk.getChunkKey((ax + p.x()) >> 4, (az + p.z()) >> 4))) return;
+            block(w, ax, Raumplan.Y, az, p).setBlockData(daten(id), false);
+        });
     }
 
     /** Legt Gegenstände in die Lagerfässer. @return was nicht mehr hineinpasst */

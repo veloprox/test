@@ -513,6 +513,11 @@ public final class BerichtService implements Runnable, Listener {
         return b;
     }
 
+    /** Zählt Mira gerade irgendwo? */
+    public boolean arbeitet() {
+        return !zaehlt.isEmpty();
+    }
+
     /** Für Admins: sofort neu zählen (auch wenn es heute schon einen Bericht gibt). */
     public CompletableFuture<Stadtbericht> jetztZaehlen(Stadt s) {
         if (!zaehlt.add(s.besitzer())) return CompletableFuture.completedFuture(null);

@@ -6,6 +6,7 @@ import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.stadt.Wiederaufbau;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
@@ -161,6 +162,11 @@ public final class ObstService implements Listener, Runnable {
         ungespeichert = false;
     }
 
+    /** Wird gerade irgendwo eine Obstwiese gepflanzt? */
+    public boolean arbeitet() {
+        return !imBau.isEmpty();
+    }
+
     public boolean istFrucht(Entity e) {
         return e.getPersistentDataContainer().has(key, PersistentDataType.STRING);
     }
@@ -220,6 +226,7 @@ public final class ObstService implements Listener, Runnable {
                 }
                 s.obstgarten().angelegt(true);
                 staedte.speichern();
+                staedte.weltSichern();
                 if (n < StadtLayout.OBSTBAEUME) {
                     plugin.getLogger().info(T.t("Stadt {0}: Auf der Obstwiese war nur Platz für {1} Obstbäume.", s.name(), n));
                 }
@@ -250,6 +257,18 @@ public final class ObstService implements Listener, Runnable {
     }
 
     // ---- Bäume in der Welt --------------------------------------------------------------------------
+
+    /** Die Obstbäume einer Stadt in ihrer jetzigen Größe (für den Wiederaufbau). */
+    public List<Wiederaufbau.Bau> bauten(Stadt s) {
+        List<Wiederaufbau.Bau> out = new ArrayList<>();
+        for (Obstgarten.Baum b : s.obstgarten().alle()) {
+            List<Wiederaufbau.Stelle> baum = new ArrayList<>();
+            plan(b, b.stufe()).forEach((p, block) ->
+                    baum.add(new Wiederaufbau.Stelle(b.x() + p.x(), b.y() + p.y(), b.z() + p.z(), Wiederaufbau.material(block))));
+            out.addAll(Wiederaufbau.baum(T.t("Obstbäume"), baum, fehlt -> setzen(staedte.welt(), b, -1, b.stufe())));
+        }
+        return out;
+    }
 
     private BlockData daten(String block) {
         return daten.computeIfAbsent(block, Bukkit::createBlockData);

@@ -11,6 +11,7 @@ import dev.pfotenhain.stadt.Baumfaeller;
 import dev.pfotenhain.stadt.Bauplan;
 import dev.pfotenhain.stadt.StadtBiome;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.stadt.Wiederaufbau;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -91,6 +92,8 @@ public final class LindengasseService implements Listener, Runnable {
     private StadtBiome biome;
     private final Map<String, BlockData> daten = new HashMap<>();
     private CompletableFuture<Integer> bau = CompletableFuture.completedFuture(0);
+    /** Nach dem Neuladen baut die neue Fassung weiter, diese hier hört auf. */
+    private volatile boolean gestoppt;
     /** Der Dampfzug, mit dem man an den Bahnsteig fährt (null: direkt vor den Bahnhof). */
     private dev.pfotenhain.reise.Zugfahrt zug;
     /** Schilder, deren Text ein anderer Dienst liefert (Schwarzes Brett, Karte im Café …): "haus/zeichen". */
@@ -300,7 +303,46 @@ public final class LindengasseService implements Listener, Runnable {
         b.setDamageAmount(0);
         w.setSpawnLocation(ankunft(w));
         vorbereiten();
-        if (!automatisch) return;
+        if (automatisch) beimStartBauen();
+    }
+
+    /**
+     * Baut beim Start alles, was sich geändert hat. Vorher ein Blick in die Welt: Ist von dem ersten Haus, das
+     * laut Stand schon da ist, nichts zu sehen, dann ist die Welt neu (gelöscht oder ersetzt). In dem Fall
+     * gilt der ganze Stand nicht mehr.
+     */
+    private void beimStartBauen() {
+        World w = welt;
+        Gassenplan.Haus probe = plan.alle().stream()
+                .filter(h -> fingerabdruck(h).equals(stand.getString("haeuser." + h.id(), ""))).findFirst().orElse(null);
+        if (probe == null) {
+            geaendertesBauen();
+            return;
+        }
+        CompletableFuture<Integer> alles = new CompletableFuture<>();
+        bau = alles;
+        chunksLaden(w, Gassenplan.platz(probe).flaeche()).thenAccept(geladen -> {
+            try {
+                if (gestoppt) return;
+                Gassenplan.Stelle e = Gassenplan.ecke(probe);
+                if (Wiederaufbau.weg(w, Wiederaufbau.stellen(Gassenplan.gedreht(probe), e.x(), e.y(), e.z(), probe.werte()))) {
+                    log.info(T.t("Lindengasse: Die Welt ist neu, alle Häuser entstehen noch einmal."));
+                    stand = new YamlConfiguration();
+                }
+                bau = CompletableFuture.completedFuture(0);
+                geaendertesBauen();
+                bau.whenComplete((n, fehler) -> alles.complete(0));
+            } finally {
+                geladen.forEach(c -> c.removePluginChunkTicket(plugin));
+            }
+        }).whenComplete((v, fehler) -> {
+            if (fehler == null) return;
+            log.severe(T.t("Lindengasse: Bauen fehlgeschlagen: {0}", fehler));
+            alles.complete(0);
+        });
+    }
+
+    private void geaendertesBauen() {
         if (stand.getInt("aufgeraeumt") < 1 && plan.haus("museum").isPresent() && plan.haus("tafel").isPresent()) bau = aufraeumen();
         bauen(null, false);
     }
@@ -379,16 +421,21 @@ public final class LindengasseService implements Listener, Runnable {
         }
         if (!nurSchilder.isEmpty()) bau = bau.handle((n, fehler) -> 0).thenCompose(n -> beschriften(nurSchilder));
         if (liste.isEmpty()) {
-            if (!nurSchilder.isEmpty()) bau = bau.whenComplete((n, fehler) -> speichern());
+            if (!nurSchilder.isEmpty()) {
+                bau = bau.whenComplete((n, fehler) -> {
+                    if (!gestoppt) sichern();
+                });
+            }
             return CompletableFuture.completedFuture(0);
         }
         log.info(T.t("Lindengasse: baue {0}{1} …", liste.size(), (liste.size() == 1 ? T.t(" Haus") : T.t(" Häuser"))));
         CompletableFuture<Integer> kette = bau.handle((n, fehler) -> 0);
         for (Gassenplan.Haus h : liste) kette = kette.thenCompose(n -> hausBauen(h).thenApply(v -> n + 1));
         CompletableFuture<Integer> neu = kette.whenComplete((n, fehler) -> {
+            if (gestoppt) return;
             if (fehler != null) log.severe(T.t("Lindengasse: Bauen fehlgeschlagen: {0}", fehler));
             else log.info(T.t("Lindengasse: {0}{1} gebaut.", n, (n == 1 ? T.t(" Haus") : T.t(" Häuser"))));
-            speichern();
+            sichern();
         });
         bau = neu;
         return neu;
@@ -427,7 +474,7 @@ public final class LindengasseService implements Listener, Runnable {
                 }
                 raeumen(w, linde);
                 stand.set("aufgeraeumt", 1);
-                speichern();
+                sichern();
             } finally {
                 geladen.forEach(c -> c.removePluginChunkTicket(plugin));
             }
@@ -444,10 +491,12 @@ public final class LindengasseService implements Listener, Runnable {
     }
 
     private CompletableFuture<Void> hausBauen(Gassenplan.Haus h) {
+        if (gestoppt) return CompletableFuture.completedFuture(null);
         World w = welt;
         int[] f = Gassenplan.platz(h).flaeche();
         return chunksLaden(w, f).thenAccept(geladen -> {
             try {
+                if (gestoppt) return;
                 // Immer räumen: Auf dem Platz kann noch ein anderes Haus stehen (aus einer älteren Fassung)
                 LindengasseLayout.Bauplatz platz = Gassenplan.platz(h);
                 if (platz.keller()) raeumenUnten(w, f, platz.y());
@@ -657,6 +706,12 @@ public final class LindengasseService implements Listener, Runnable {
         }
     }
 
+    /** Erst die Welt, dann der Stand: Nach einem Absturz dazwischen baut der nächste Start einfach noch mal. */
+    private void sichern() {
+        if (welt.isAutoSave()) welt.save(true);
+        speichern();
+    }
+
     private void speichern() {
         try {
             stand.options().setHeader(List.of(T.t("Welches Haus der Lindengasse mit welchem Plan gebaut ist (vom Plugin verwaltet)."),
@@ -774,6 +829,7 @@ public final class LindengasseService implements Listener, Runnable {
     }
 
     public void stop() {
+        gestoppt = true;
         if (bau.isDone()) speichern();
     }
 }

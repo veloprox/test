@@ -69,7 +69,7 @@ public final class PfoteCommand {
             Moment m = plugin.time().moment(p);
             WeatherForecast f = plugin.time().forecast();
             int change = f.nextChange(m.time().toLocalDate(), m.hour(), m.season());
-            String wetter = m.weather() == WeatherForecast.Weather.KLAR ? "trocken" : m.weather().displayName();
+            String wetter = m.weather() == WeatherForecast.Weather.KLAR ? T.t("trocken") : m.weather().displayName();
             p.sendMessage(Component.text("✿ ", ACCENT)
                     .append(Component.text(Formate.uhr(m.hour(), m.minute()), NamedTextColor.WHITE))
                     .append(Component.text(" · " + Formate.wochentag(m.time().getDayOfWeek())
@@ -236,8 +236,9 @@ public final class PfoteCommand {
         }).orElse(0)));
 
         root.then(w("neuladen", "reload").requires(PfoteCommand::admin).executes(ctx -> {
-            plugin.reloadEverything();
-            ctx.getSource().getSender().sendMessage(Component.text(T.t("✿ Pfotenhain neu geladen."), ACCENT));
+            var wer = ctx.getSource().getSender();
+            boolean fertig = plugin.neuLaden(() -> wer.sendMessage(Component.text(T.t("✿ Pfotenhain neu geladen."), ACCENT)));
+            if (!fertig) wer.sendMessage(Component.text(T.t("Gerade wird noch etwas gebaut oder gezählt. Gleich danach lade ich neu."), SOFT));
             return 1;
         }));
 
@@ -272,8 +273,9 @@ public final class PfoteCommand {
                             : Component.text(T.t("Das ging nicht, siehe Server-Log."), NamedTextColor.RED)));
                 })).orElse(0)))
                 .then(w("zaehlen", "count").requires(PfoteCommand::admin).executes(ctx -> player(ctx).map(p -> mitStadt(plugin, p, s -> {
-                    p.sendMessage(Component.text(T.t("✿ Mira zählt nach …"), SOFT));
-                    plugin.berichte().jetztZaehlen(s).thenAccept(b -> {
+                    var zaehlung = plugin.berichte().jetztZaehlen(s);
+                    if (!zaehlung.isDone()) p.sendMessage(Component.text(T.t("✿ Mira zählt nach …"), SOFT));
+                    zaehlung.thenAccept(b -> {
                         if (b == null) {
                             p.sendMessage(Component.text(T.t("Mira zählt dort gerade schon."), NamedTextColor.RED));
                         } else {
@@ -400,10 +402,10 @@ public final class PfoteCommand {
                                 .executes(ctx -> player(ctx).map(p -> hierOderEigene(plugin, p).map(s -> {
                                     String id = StringArgumentType.getString(ctx, "id");
                                     if (!plugin.bewohner().ausziehen(s, id)) {
-                                        p.sendMessage(Component.text(T.t("{0} wohnt nicht in {1}.", id, s.name()), NamedTextColor.RED));
+                                        p.sendMessage(Component.text(T.t("{0} wohnt nicht in {1}.", plugin.bewohner().name(id), s.name()), NamedTextColor.RED));
                                         return 0;
                                     }
-                                    p.sendMessage(Component.text(T.t("✿ {0} ist aus {1} ausgezogen.", id, s.name()), ACCENT));
+                                    p.sendMessage(Component.text(T.t("✿ {0} ist aus {1} ausgezogen.", plugin.bewohner().name(id), s.name()), ACCENT));
                                     return 1;
                                 }).orElse(0)).orElse(0))))
                 .then(w("umzug", "relocate").requires(PfoteCommand::admin)
@@ -414,10 +416,10 @@ public final class PfoteCommand {
                                 .executes(ctx -> player(ctx).map(p -> hierOderEigene(plugin, p).map(s -> {
                                     String id = StringArgumentType.getString(ctx, "id");
                                     if (!plugin.bewohner().umzugFragen(s, id)) {
-                                        p.sendMessage(Component.text(T.t("{0} wohnt nicht in {1}.", id, s.name()), NamedTextColor.RED));
+                                        p.sendMessage(Component.text(T.t("{0} wohnt nicht in {1}.", plugin.bewohner().name(id), s.name()), NamedTextColor.RED));
                                         return 0;
                                     }
-                                    p.sendMessage(Component.text(T.t("✿ {0} möchte jetzt mit der Gründer:in von {1} über einen Umzug sprechen. Ohne Ja zieht niemand aus.", id, s.name()), ACCENT));
+                                    p.sendMessage(Component.text(T.t("✿ {0} möchte jetzt mit der Gründer:in von {1} über einen Umzug sprechen. Ohne Ja zieht niemand aus.", plugin.bewohner().name(id), s.name()), ACCENT));
                                     return 1;
                                 }).orElse(0)).orElse(0)))));
     }

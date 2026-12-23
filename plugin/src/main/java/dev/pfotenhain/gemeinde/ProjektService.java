@@ -7,9 +7,11 @@ import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Bauplan;
+import dev.pfotenhain.stadt.Baumfaeller;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.stadt.Wiederaufbau;
 import dev.pfotenhain.wirtschaft.Eicheln;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import net.kyori.adventure.text.Component;
@@ -146,6 +148,11 @@ public final class ProjektService implements Listener, Runnable {
     /** Beim Abschalten: alle Geisterbilder weg. */
     public void stop() {
         geister.alleWeg();
+    }
+
+    /** Baut Bruno gerade irgendwo ein Bauwerk? */
+    public boolean arbeitet() {
+        return !imBau.isEmpty();
     }
 
     /**
@@ -658,7 +665,8 @@ public final class ProjektService implements Listener, Runnable {
     }
 
     private void bezahlt(Stadt s, Bauwerk b, Projekt pr) {
-        Component text = Component.text(T.t("✿ {0} für {1} ist bezahlt! Bruno baut heute Nacht, morgen steht {2}.", capitalize(pr.bestimmt()), s.name(), (pr.genus() == dev.pfotenhain.item.Genus.F ? "sie" : pr.genus() == dev.pfotenhain.item.Genus.N ? "es" : "er")), AKZENT);
+        Component text = Component.text(T.t("✿ {0} für {1} ist bezahlt! Bruno baut heute Nacht, morgen steht {2}.", capitalize(pr.bestimmt()), s.name(),
+                T.de(pr.genus() == dev.pfotenhain.item.Genus.F ? "sie" : pr.genus() == dev.pfotenhain.item.Genus.N ? "es" : "er", "it")), AKZENT);
         Set<UUID> gesagt = new HashSet<>();
         for (Bauwerk.Spende sp : b.spenden()) {
             Player q = Bukkit.getPlayer(sp.wer());
@@ -789,6 +797,7 @@ public final class ProjektService implements Listener, Runnable {
                 boolean da = besitzer != null && staedte.istStadtwelt(besitzer.getWorld());
                 gem.neuigkeit(da ? 0 : fertig.nr());
                 staedte.speichern();
+                staedte.weltSichern();
                 schutz.remove(s.besitzer());
                 geaendert.accept(s);
                 if (da) melden(besitzer, s, pr);
@@ -945,6 +954,36 @@ public final class ProjektService implements Listener, Runnable {
                 return null;
             });
         }
+    }
+
+    /** Alle fertigen Bauwerke und die Spendenkasse der Baustelle, wie sie stehen sollen (für den Wiederaufbau). */
+    public List<Wiederaufbau.Bau> bauten(Stadt s) {
+        List<Wiederaufbau.Bau> out = new ArrayList<>();
+        StadtLayout l = staedte.layout(s);
+        for (Bauwerk b : s.gemeinde().fertige()) {
+            Projekt pr = katalog.projekt(b.projekt()).orElse(null);
+            if (pr == null) continue;
+            Bauplan g = pr.plan().gedreht(b.drehung());
+            int x0 = s.zelle().mitteX() + b.x();
+            int z0 = s.zelle().mitteZ() + b.z();
+            out.add(new Wiederaufbau.Bau(pr.name(), Wiederaufbau.stellen(g, x0, b.y(), z0, Map.of()), fehlt -> {
+                World w = staedte.welt();
+                // In neu erzeugten Chunks steht auch ein Baum wieder, der für das Bauwerk gefällt wurde
+                int[] f = Bauplatz.flaeche(b, pr);
+                List<StadtLayout.Baum> imWeg = l.baeume().stream()
+                        .filter(t -> t.x() >= f[0] && t.x() <= f[2] && t.z() >= f[1] && t.z() <= f[3]).toList();
+                Baumfaeller.ausfuehren(w, RathausService.faellung(s, l, Baumfaeller.sicht(w), imWeg));
+                g.bauen(w, x0, b.y(), z0, Map.of());
+                wasserAnstossen(w, g, x0, b.y(), z0);
+                beschriften(s, b, pr);
+            }));
+        }
+        s.gemeinde().baustelle().ifPresent(b -> katalog.projekt(b.projekt()).ifPresent(pr -> {
+            int[] k = kasse(s, b, pr);
+            out.add(new Wiederaufbau.Bau(T.t("Spendenkasse"), List.of(new Wiederaufbau.Stelle(k[0], k[1], k[2], Material.BARREL)),
+                    fehlt -> baustelleAufstellen(s, b, pr)));
+        }));
+        return out;
     }
 
     // ---- Abbrechen und Abreißen ----------------------------------------------------------------------
@@ -1104,7 +1143,8 @@ public final class ProjektService implements Listener, Runnable {
             lore.add(Component.text(T.t("Preis: {0}", Eicheln.text(preis)), Geldbeutel.FARBE));
             lore.add(Component.text(T.t("Größe: {0} × {1}, {2}", pr.plan().breite(), pr.plan().tiefe(), pr.platz().anzeige()), SANFT));
             long anzahl = g.fertige().stream().filter(b -> b.projekt().equals(pr.id())).count();
-            if (anzahl > 0) lore.add(Component.text(T.t("Steht schon {0} in der Stadt.", (anzahl == 1 ? "einmal" : anzahl + "-mal")), SANFT));
+            if (anzahl > 0) lore.add(Component.text(T.t("Steht schon {0} in der Stadt.",
+                    anzahl == 1 ? T.t("einmal") : T.t("{0}-mal", anzahl)), SANFT));
             if (gruender && offen.isEmpty()) lore.add(Component.text(T.t("Klick: Bauschild holen"), GRUEN));
             m.set(slot++, symbol(pr, Component.text(pr.name(), AKZENT), lore), k -> {
                 if (gruender && offen.isEmpty()) schildGeben(p, s, pr);

@@ -1,5 +1,6 @@
 package dev.pfotenhain.sprache;
 
+import dev.pfotenhain.dialog.TextTokens;
 import dev.pfotenhain.item.Genus;
 import dev.pfotenhain.klang.SoundCatalog;
 import org.junit.jupiter.api.AfterEach;
@@ -13,7 +14,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -106,6 +109,65 @@ class SpracheTest {
         Set<String> imCode = texteImCode();
         List<String> veraltet = en.keySet().stream().filter(k -> !imCode.contains(k)).sorted().toList();
         assertEquals(List.of(), veraltet, "Diese Einträge in sprache/en.yml braucht der Code nicht mehr");
+    }
+
+    /**
+     * Feste Wörter in den Werten eines T.t(…), dessen Klammer vor {@code ab} aufging: Texte hinter „?“, „:“,
+     * „+“ oder „,“, die nicht selbst in T.t(…), T.k(…) oder T.de(…) stehen. IDs wie in get("typ") zählen nicht.
+     */
+    private static List<String> festeWerte(String code, int ab) {
+        List<String> out = new ArrayList<>();
+        Deque<Boolean> klammern = new ArrayDeque<>(List.of(false)); // true: ein inneres T.…(…)
+        boolean vorlage = true; // der erste Wert ist der Text selbst
+        char davor = '(';
+        for (int i = ab; !klammern.isEmpty(); i++) {
+            char c = code.charAt(i);
+            if (Character.isWhitespace(c)) continue;
+            if (c == '"') {
+                int ende = i + 1;
+                while (code.charAt(ende) != '"') ende += code.charAt(ende) == '\\' ? 2 : 1;
+                String s = code.substring(i + 1, ende);
+                if (!vorlage && "?:+,".indexOf(davor) >= 0 && !klammern.contains(true) && s.matches(".*\\p{L}{2}.*")) out.add(s);
+                i = ende;
+            } else if (c == '(') {
+                klammern.push(code.substring(i - 4, i).matches(".*\\bT\\.(t|k|de)"));
+            } else if (c == ')') {
+                klammern.pop();
+            } else if (c == ',' && klammern.size() == 1) {
+                vorlage = false;
+            }
+            davor = c;
+        }
+        return out;
+    }
+
+    /** Ein Wert wie (n == 1 ? "einmal" : n + "-mal") bliebe auf englischen Servern deutsch. */
+    @Test
+    void valuesInsideTextsAreTranslatedToo() throws IOException {
+        assertEquals(List.of("einmal", "-mal"), festeWerte("\"Schon {0}.\", (n == 1 ? \"einmal\" : n + \"-mal\"))", 0));
+        assertEquals(List.of(), festeWerte("\"{0}{1}\", s.get(\"typ\"), n == 1 ? T.t(\"einmal\") : T.de(\"oft\", \"often\"))", 0));
+        List<String> fehler = new ArrayList<>();
+        Pattern aufruf = Pattern.compile("\\bT\\.t\\(");
+        try (Stream<Path> s = Files.walk(Path.of("src", "main", "java"))) {
+            for (Path f : s.filter(p -> p.toString().endsWith(".java")).sorted().toList()) {
+                if (f.getParent().getFileName().toString().equals("sprache")) continue;
+                String code = Files.readString(f);
+                Matcher m = aufruf.matcher(code);
+                while (m.find()) festeWerte(code, m.end()).forEach(w -> fehler.add(f.getFileName() + ": " + w));
+            }
+        }
+        assertEquals(List.of(), fehler, "Diese Wörter in T.t(…) brauchen selbst T.t(…) oder T.de(…):\n" + String.join("\n", fehler));
+    }
+
+    /** Bedrock zeigt statt der Icons Wörter und Zeichen; reine Verzierungen fallen weg. */
+    @Test
+    void iconsForBedrockFollowTheLanguage() throws IOException {
+        Map<String, String> icons = Map.of("eichel", "\uE001", "herz", "\uE002", "stempel", "\uE003");
+        Map<String, String> werte = Map.of("betrag", "500");
+        assertEquals("500 Eicheln! ♥", TextTokens.apply("{betrag} {eichel}! {herz} {stempel}", werte, icons, true));
+        Sprache.setzen(Sprache.Code.EN, tabelle());
+        assertEquals("500 acorns! ♥", TextTokens.apply("{betrag} {eichel}! {herz} {stempel}", werte, icons, true));
+        assertEquals("500 \uE001! \uE002 \uE003", TextTokens.apply("{betrag} {eichel}! {herz} {stempel}", werte, icons, false));
     }
 
     @Test

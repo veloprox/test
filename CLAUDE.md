@@ -45,7 +45,8 @@ nur, wenn die Abhängigkeiten schon geladen sind, denn dort stehen auch Proxy un
 
 ## Was die Tests verlangen
 
-- **Übersetzung:** Jeder Text aus `T.t("…")` und `T.k("…")` steht in `sprache/en.yml`, jeder Dialog
+- **Übersetzung:** Jeder Text aus `T.t("…")` und `T.k("…")` steht in `sprache/en.yml` (auch ein
+  deutsches Wort, das als Wert in einen anderen Text kommt, geht selbst durch `T.t`), jeder Dialog
   in `sprache/en/dialoge/` (gleiche IDs, Ziele, Aktionen), jeder Text der Inhaltsdateien in
   `sprache/en/<datei>.yml`. Die Tests melden Fehlendes und Überflüssiges.
 - **Dialoge:** höchstens vier Antworten, jede höchstens 150 Pixel breit, eine Seite höchstens drei

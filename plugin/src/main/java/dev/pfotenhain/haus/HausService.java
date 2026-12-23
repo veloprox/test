@@ -239,6 +239,7 @@ public final class HausService implements Listener, Runnable {
                 staedte.innenraumBauen(s, s.hausStufe(), fund);
                 umgebaut(s);
                 staedte.speichern();
+                staedte.weltSichern();
                 Player besitzer = Bukkit.getPlayer(s.besitzer());
                 if (umzug && sachen && besitzer != null) {
                     Bukkit.getScheduler().runTaskLater(plugin, () -> besitzer.sendMessage(Component.text(
@@ -476,6 +477,7 @@ public final class HausService implements Listener, Runnable {
                 Player besitzer = Bukkit.getPlayer(s.besitzer());
                 s.hausNeuigkeit(besitzer == null || !staedte.istStadtwelt(besitzer.getWorld()));
                 staedte.speichern();
+                staedte.weltSichern();
                 if (!s.hausNeuigkeit() && besitzer != null) melden(besitzer, s);
                 if (draussen > 0) log.info(T.t("Ausbau bei {0}: {1} Stapel passten nicht ins Lager.", s.besitzerName(), draussen));
                 return true;
@@ -487,6 +489,11 @@ public final class HausService implements Listener, Runnable {
                 imBau.remove(s.besitzer());
             }
         });
+    }
+
+    /** Baut Bruno gerade irgendwo ein Haus um? */
+    public boolean arbeitet() {
+        return !imBau.isEmpty();
     }
 
     /** Nach der Ankunft in der eigenen Stadt: Bruno ist fertig geworden, während man weg war. */

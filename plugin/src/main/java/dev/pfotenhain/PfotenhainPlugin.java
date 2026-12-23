@@ -220,6 +220,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private TafelService tafel;
     private RathausService rathaus;
     private ObstService obst;
+    private dev.pfotenhain.stadt.Wiederaufbau wiederaufbau;
     private FaellService faellen;
     private dev.pfotenhain.stadt.Stadtwahl stadtwahl;
     private dev.pfotenhain.stadt.GruendungsbaumService gruendungsbaum;
@@ -466,6 +467,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 getConfig().getInt("moebel.hoechstens", MoebelService.HOECHSTENS));
         moebelMenue = new MoebelMenue(moebel, items, geldbeutel, staende, staedte, post);
         haus.nachUmbau(moebel::pruefen);
+        // Fehlt in der Welt etwas, das dastehen sollte (Absturz, gelöschte Welt), kommt es wieder: erst die
+        // Häuser, dann die Möbel darin
+        wiederaufbau = new dev.pfotenhain.stadt.Wiederaufbau(this, staedte).quelle(staedte::bauten).quelle(gruendungsbaum::bauten)
+                .quelle(bewohner::bauten).quelle(rathaus::bauten).quelle(tafel::bauten).quelle(projekte::bauten)
+                .quelle(obst::bauten).quelle(post::bauten).quelle(moebel::bauten);
         // Möbel und Bauprojekte kommen sich nicht in die Quere
         moebel.baustelle(projekte::baustelleOderBauwerk);
         projekte.moebelImWeg(moebel::geschuetzt);
@@ -653,6 +659,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         obst.start();
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, obst, 100L, 100L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, faellen, 1L, 1L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, wiederaufbau, 60L, 20L));
         schatz.start();
         atelier.start();
         muster.start();
@@ -733,12 +740,45 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    public void reloadEverything() {
+    /** So lange wartet das Neuladen höchstens, bis Angefangenes fertig ist (in Ticks). */
+    private static final int NEULADEN_GEDULD = 30 * 20;
+
+    /**
+     * Lädt alles neu, sobald nichts mehr halb fertig ist: Die neuen Dienste lesen die gespeicherten
+     * Städte und wüssten nicht, was die alten erst danach fertig bauen oder zählen.
+     *
+     * @param danach läuft, wenn neu geladen ist
+     * @return false, wenn das Neuladen noch auf etwas wartet
+     */
+    public boolean neuLaden(Runnable danach) {
+        return neuLaden(danach, 0);
+    }
+
+    private boolean neuLaden(Runnable danach, int gewartet) {
+        if (arbeitet() && gewartet < NEULADEN_GEDULD) {
+            Bukkit.getScheduler().runTaskLater(this, () -> neuLaden(danach, gewartet + 5), 5L);
+            return false;
+        }
+        reloadEverything();
+        danach.run();
+        return true;
+    }
+
+    private boolean arbeitet() {
+        return !gasse.fertig() || staedte.arbeitet() || haus.arbeitet() || rathaus.arbeitet() || tafel.arbeitet()
+                || projekte.arbeitet() || obst.arbeitet() || bewohner.arbeitet() || berichte.arbeitet()
+                || wiederaufbau.arbeitet();
+    }
+
+    private void reloadEverything() {
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof dev.pfotenhain.gui.Menue) p.closeInventory();
         }
         stopServices();
         reloadConfig();
+        Sprache.Code vorher = Sprache.aktiv();
+        spracheLaden();
+        if (Sprache.aktiv() != vorher) inhalteAbgleichen(); // legt die Dateien der anderen Sprache an
         startServices();
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (packs.active()) packs.send(p);
@@ -1418,7 +1458,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         getConfig().set("jahreszeiten.welt", world);
         getConfig().set("jahreszeiten.bereich", area);
         saveConfig();
-        reloadEverything();
+        neuLaden(() -> { });
     }
 
     /** Speichert einen würfelförmigen Ort um eine Position in config.yml und lädt neu. */
@@ -1429,7 +1469,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         getConfig().set(base + "max", List.of(center.getBlockX() + radius, center.getBlockY() + radius, center.getBlockZ() + radius));
         getConfig().set(base + "musik", musicId);
         saveConfig();
-        reloadEverything();
+        neuLaden(() -> { });
     }
 
     // ---- Spieler-Ereignisse -------------------------------------------------------------------------

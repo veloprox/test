@@ -8,6 +8,7 @@ import dev.pfotenhain.stadt.Bauplan;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.stadt.Wiederaufbau;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -102,6 +103,19 @@ public final class TafelService implements Listener {
         return CompletableFuture.completedFuture(true);
     }
 
+    /** Die Stadttafel, wie sie stehen soll (für den Wiederaufbau). */
+    public List<Wiederaufbau.Bau> bauten(Stadt s) {
+        int[] k = s.gemeinde().tafel();
+        if (k == null) return List.of();
+        Bauplan plan = Tafel.plan(k[2]);
+        int x0 = s.zelle().mitteX() + k[0];
+        int z0 = s.zelle().mitteZ() + k[1];
+        return List.of(new Wiederaufbau.Bau(T.t("Stadttafel"), Wiederaufbau.stellen(plan, x0, StadtLayout.BODEN, z0, Map.of()), fehlt -> {
+            plan.bauen(staedte.welt(), x0, StadtLayout.BODEN, z0, Map.of());
+            beschriften(s);
+        }));
+    }
+
     /**
      * Sucht am Platz einen freien Ort und baut die Tafel. @return true, wenn sie jetzt steht
      * (oder schon stand)
@@ -121,6 +135,7 @@ public final class TafelService implements Listener {
                     Tafel.plan(k[2]).bauen(w, s.zelle().mitteX() + k[0], StadtLayout.BODEN, s.zelle().mitteZ() + k[1], Map.of());
                     s.gemeinde().tafel(k[0], k[1], k[2]);
                     staedte.speichern();
+                    staedte.weltSichern();
                     projekte.schutzNeu(s);
                     beschriften(s);
                     return true;
@@ -134,6 +149,11 @@ public final class TafelService implements Listener {
                 imBau.remove(s.besitzer());
             }
         });
+    }
+
+    /** Wird gerade irgendwo eine Stadttafel aufgestellt? */
+    public boolean arbeitet() {
+        return !imBau.isEmpty();
     }
 
     /** Ist in der Welt Platz für die Tafel an {x, z, drehung}? */

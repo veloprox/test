@@ -11,6 +11,7 @@ import dev.pfotenhain.plattform.Platform;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.stadt.Wiederaufbau;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import dev.pfotenhain.wirtschaft.Laden;
 import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
@@ -420,10 +421,31 @@ public final class MoebelService implements Listener, Runnable {
             } else if (z.licht() > 0) {
                 if (st.an()) b.setBlockData(licht(z.licht()), false);
                 else b.setBlockData(raumlicht(s, p) ? licht(RAUMLICHT) : daten("minecraft:air"), false);
-            } else if (b.getType() != Material.LIGHT && !b.getType().isAir()) {
-                b.setBlockData(daten("minecraft:air"), false); // Gras oder Schneedecke weicht
+            } else if (b.getType() != Material.LIGHT && b.getType() != Material.BARRIER && !b.getType().isAir()) {
+                // Gras oder Schneedecke weicht. Eine Barriere gehört dem Möbel, das auf diesem Teppich steht
+                b.setBlockData(daten("minecraft:air"), false);
             }
         }
+    }
+
+    /**
+     * Barrieren und Licht der eigenen Möbel, wie sie in der Welt stehen sollen (für den Wiederaufbau). Jeder
+     * Block zählt für sich, denn ein Sofa kann über eine Chunkgrenze ragen. Die Möbel der Nachbarn kommen mit
+     * deren Häuschen wieder.
+     */
+    public List<Wiederaufbau.Bau> bauten(Stadt s) {
+        List<Wiederaufbau.Bau> out = new ArrayList<>();
+        for (Einrichtung.Stueck st : s.einrichtung().alle()) {
+            Moebel m = moebel(st).orElse(null);
+            if (m == null || st.vonNachbar()) continue;
+            for (Moebel.Zelle z : m.zellen()) {
+                if (!z.fest() && (z.licht() <= 0 || !st.an())) continue;
+                Raster.Pos p = st.welt(z.pos());
+                out.add(new Wiederaufbau.Bau(T.t("Möbel"), List.of(new Wiederaufbau.Stelle(p.x(), p.y(), p.z(),
+                        z.fest() ? Material.BARRIER : Material.LIGHT)), fehlt -> bloeckeSetzen(s, m, st)));
+            }
+        }
+        return out;
     }
 
     /** Nimmt Barrieren und Licht eines Stücks weg (nur was von uns ist). */
@@ -1550,7 +1572,7 @@ public final class MoebelService implements Listener, Runnable {
             else welt.dropItem(staedte.tuer(s), st, it -> it.setUnlimitedLifetime(true));
         }
         if (besitzer != null) {
-            besitzer.sendMessage(Component.text(T.t("✿ {0}{1} beim Umbau im Weg. Bruno hat {2} in die Fässer neben der Haustür gelegt.", weg.size(), (weg.size() == 1 ? T.t(" Möbelstück stand") : T.t(" Möbelstücke standen")), (weg.size() == 1 ? "es" : "sie")), AKZENT));
+            besitzer.sendMessage(Component.text(T.t("✿ {0}{1} beim Umbau im Weg. Bruno hat {2} in die Fässer neben der Haustür gelegt.", weg.size(), (weg.size() == 1 ? T.t(" Möbelstück stand") : T.t(" Möbelstücke standen")), T.de(weg.size() == 1 ? "es" : "sie", weg.size() == 1 ? "it" : "them")), AKZENT));
         }
         return weg.size();
     }

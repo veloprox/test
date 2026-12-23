@@ -12,7 +12,7 @@ public final class TextTokens {
 
     /** Ersatz für Icons auf Bedrock (dort gibt es die Java-Bitmapschrift nicht). */
     public static final Map<String, String> BEDROCK_ICONS = Map.ofEntries(
-            Map.entry("eichel", T.k("Eicheln")), Map.entry("stempel", T.k("Pfotenstempel")), Map.entry("herz", "♥"),
+            Map.entry("eichel", T.k("Eicheln")), Map.entry("herz", "♥"),
             Map.entry("stern", "★"), Map.entry("note", "♪"), Map.entry("sonne", "☀"), Map.entry("wolke", "☁"),
             Map.entry("regen", "☂"), Map.entry("schnee", "❄"), Map.entry("blume", "✿"), Map.entry("brief", "✉"),
             Map.entry("mond", "☾"));
@@ -29,7 +29,7 @@ public final class TextTokens {
             if (vars.containsKey(name)) {
                 rep = vars.get(name);
             } else if (icons.containsKey(name)) {
-                rep = bedrock ? BEDROCK_ICONS.getOrDefault(name, "") : icons.get(name);
+                rep = !bedrock ? icons.get(name) : name.equals("eichel") ? T.t(BEDROCK_ICONS.get(name)) : BEDROCK_ICONS.getOrDefault(name, "");
             } else {
                 rep = m.group(0);
             }

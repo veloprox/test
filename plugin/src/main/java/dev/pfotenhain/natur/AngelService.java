@@ -175,7 +175,8 @@ public final class AngelService implements Runnable, Listener {
     public void onAuswerfen(PlayerFishEvent e) {
         if (e.getState() != PlayerFishEvent.State.FISHING || !pfotenhainWelt.test(e.getPlayer().getWorld())) return;
         FishHook haken = e.getHook();
-        haken.setWaitTime(NIE, NIE);
+        haken.setMaxWaitTime(NIE); // erst die Obergrenze, sonst läge die Untergrenze darüber
+        haken.setMinWaitTime(NIE);
         runden.values().removeIf(r -> {
             if (!r.spieler.getUniqueId().equals(e.getPlayer().getUniqueId())) return false;
             schluss(r, false);

@@ -1489,6 +1489,22 @@ Mit `melden.aktiv: false` ist `/pfote melden` aus, etwa wenn ein anderes Plugin 
    aus Version 1.0 liegt, steht beim Start ein Hinweis im Log, und bis zum Austausch reisen alle direkt
    an den Bahnhof.
 
+### Wenn in der Welt etwas fehlt
+
+Nach jedem Bau speichert das Plugin die Stadtwelt gleich mit. Fehlt nach einem Absturz trotzdem etwas,
+oder wurde die Welt gelöscht, baut es wieder auf, was nach seinen Dateien stehen soll: einmal pro
+Serverstart, sobald jemand in die Stadt kommt.
+
+- **Kommt wieder:** Haus und Zimmer, Bahnhof, Rathaus, Stadttafel, Briefkasten, die Häuschen der
+  Nachbarn samt Einrichtung, Gründungsbaum, Obstbäume, Bauwerke und aufgestellte Möbel. Im Log steht,
+  was gefehlt hat.
+- **Bleibt, wie es ist:** alles, was noch steht, auch wenn es jemand umgebaut hat. Neu entsteht nur, wo
+  in einem ganzen Chunk (16 × 16 Blöcke) nichts mehr von einem Bau da ist.
+- **Kommt nicht wieder:** was Spieler selbst gesetzt haben (Blumen, Wege, Truhen) und was in Truhen lag.
+  Dafür braucht es eine Sicherung der Welt.
+
+Fehlt die Welt der Lindengasse, entstehen beim nächsten Start alle ihre Häuser neu.
+
 ### Einstellungen (`config.yml`)
 
 | Schlüssel | Standard | Bedeutung |

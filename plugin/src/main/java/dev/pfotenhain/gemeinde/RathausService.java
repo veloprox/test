@@ -15,6 +15,7 @@ import dev.pfotenhain.stadt.Schild;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
+import dev.pfotenhain.stadt.Wiederaufbau;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -164,13 +165,18 @@ public final class RathausService implements Listener {
         });
     }
 
+    /** Wird gerade irgendwo ein Rathaus gebaut? */
+    public boolean arbeitet() {
+        return !imBau.isEmpty();
+    }
+
     /** Wo der Stamm eines Baums aus dem Stadtplan in der Welt steht. */
     private static Baumfaeller.Pos fuss(Stadt s, StadtLayout l, StadtLayout.Baum b) {
         return new Baumfaeller.Pos(s.zelle().mitteX() + b.x(), l.hoehe(b.x(), b.z()) + 1, s.zelle().mitteZ() + b.z());
     }
 
     /** Was Bruno für diese Bäume fällt. Holz gehört dabei zu dem Baum, dessen Stamm am nächsten steht. */
-    private static Baumfaeller.Faellung faellung(Stadt s, StadtLayout l, Baumfaeller.Sicht sicht, List<StadtLayout.Baum> baeume) {
+    static Baumfaeller.Faellung faellung(Stadt s, StadtLayout l, Baumfaeller.Sicht sicht, List<StadtLayout.Baum> baeume) {
         if (baeume.isEmpty()) return Baumfaeller.Faellung.NICHTS;
         int mx = s.zelle().mitteX();
         int mz = s.zelle().mitteZ();
@@ -205,9 +211,23 @@ public final class RathausService implements Listener {
         }
         s.gemeinde().rathaus(k[0], k[1], k[2]);
         staedte.speichern();
+        staedte.weltSichern();
         projekte.schutzNeu(s);
         beschriften(s);
         miraVormerken(s);
+    }
+
+    /** Das Rathaus, wie es stehen soll (für den Wiederaufbau). */
+    public List<Wiederaufbau.Bau> bauten(Stadt s) {
+        int[] k = s.gemeinde().rathaus();
+        if (k == null) return List.of();
+        World w = staedte.welt();
+        return List.of(new Wiederaufbau.Bau(T.t("Rathaus"), Wiederaufbau.stellen(Rathaus.plan(k[2]), s.zelle().mitteX() + k[0],
+                StadtLayout.BODEN, s.zelle().mitteZ() + k[1], Map.of()), fehlt -> {
+            StadtLayout l = staedte.layout(s);
+            Baumfaeller.ausfuehren(w, faellung(s, l, Baumfaeller.sicht(w), Rathaus.baeumeImWeg(l, k)));
+            bauen(w, s, k);
+        }));
     }
 
     /** Wer gerade auf dem Bauplatz steht, kommt vor die Tür statt in eine Wand. */

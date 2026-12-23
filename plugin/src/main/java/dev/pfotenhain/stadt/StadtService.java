@@ -106,6 +106,8 @@ public final class StadtService implements Listener, Runnable {
     private final Map<UUID, Stadt> staedte = new ConcurrentHashMap<>();
     private final Map<Long, Stadt> nachZelle = new ConcurrentHashMap<>();
     private final Set<UUID> imBau = ConcurrentHashMap.newKeySet();
+    /** Nach dem Neuladen gilt nur noch der Stand der neuen Fassung: Diese hier schreibt nichts mehr. */
+    private volatile boolean gestoppt;
     private final Map<UUID, Long> grenze = new HashMap<>();
     /** Admins, die gerade im Baumodus sind: Nur sie dürfen überall alles verändern. */
     private final Set<UUID> baumodus = ConcurrentHashMap.newKeySet();
@@ -309,6 +311,7 @@ public final class StadtService implements Listener, Runnable {
     }
 
     public synchronized void speichern() {
+        if (gestoppt) return;
         YamlConfiguration y = new YamlConfiguration();
         y.options().setHeader(List.of(T.t("Pfotenhain – die Städte der Spieler."), T.t("Nur bei gestopptem Server von Hand bearbeiten.")));
         y.set("naechste", naechste);
@@ -651,6 +654,7 @@ public final class StadtService implements Listener, Runnable {
         Bauplan.nachbarZimmer().bauen(welt, m[0] + Nachbarzimmer.ecke(), Nachbarzimmer.Y, m[1] + Nachbarzimmer.ecke(), werte);
         nachbarLicht(s, grundstueck, Nachbarzimmer.LICHT_WACH, 0);
         nachbarSchild(s, grundstueck, name, "");
+        weltSichern();
     }
 
     /**
@@ -876,6 +880,14 @@ public final class StadtService implements Listener, Runnable {
         nachZelle.put(z.key(), s);
         while (nachZelle.containsKey(Parzellen.spirale(naechste).key())) naechste++;
         speichern();
+        bauenUndEinziehen(p, s);
+    }
+
+    /**
+     * Baut die eben gegründete Stadt und lässt die Gründer:in einziehen. Bricht der Bau ab (Fehler oder
+     * Serverstopp mittendrin), geht es beim nächsten Heimweg hier weiter, siehe {@link #reisen}.
+     */
+    private void bauenUndEinziehen(Player p, Stadt s) {
         p.sendActionBar(Component.text(T.t("Deine Stadt wird vorbereitet …"), SANFT));
         bauen(s).whenComplete((v, fehler) -> {
             imBau.remove(p.getUniqueId());
@@ -885,6 +897,9 @@ public final class StadtService implements Listener, Runnable {
                 return;
             }
             if (p.isOnline()) einziehen(p, s, nachGruendung.apply(p, s));
+        }).exceptionally(fehler -> {
+            log.log(Level.SEVERE, T.t("Der Einzug von {0} ist fehlgeschlagen", p.getName()), fehler);
+            return null;
         });
     }
 
@@ -941,6 +956,7 @@ public final class StadtService implements Listener, Runnable {
                 baumPflanzen(s);
                 s.gebaut(true);
                 speichern();
+                weltSichern();
             } finally {
                 geladen.forEach(c -> c.removePluginChunkTicket(plugin));
             }
@@ -969,6 +985,25 @@ public final class StadtService implements Listener, Runnable {
 
     private static long chunkKey(int blockX, int blockZ) {
         return ((long) (blockX >> 4) << 32) | ((blockZ >> 4) & 0xFFFFFFFFL);
+    }
+
+    /** So bald nach einem Bau wird die Stadtwelt gespeichert (in Ticks). */
+    private static final long SICHERN_NACH = 40L;
+    private boolean sichertGleich;
+
+    /**
+     * Speichert die Stadtwelt kurz nach einem Bau. Was in staedte.yml steht, ist sofort auf der Platte; die
+     * Blöcke kämen sonst erst beim nächsten automatischen Speichern dran, also Minuten später. Stürzt der
+     * Server dazwischen ab, wäre die Stadt eingetragen, aber ihr Haus nicht in der Welt. Nur im Hauptthread.
+     */
+    public void weltSichern() {
+        World w = welt;
+        if (w == null || sichertGleich || !w.isAutoSave()) return;
+        sichertGleich = true;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            sichertGleich = false;
+            w.save();
+        }, SICHERN_NACH);
     }
 
     private void hausBauen(Stadt s, StadtLayout l) {
@@ -1265,6 +1300,41 @@ public final class StadtService implements Listener, Runnable {
         }
     }
 
+    /** Haus, Innenräume und Bahnhof, wie sie stehen sollen (für den {@link Wiederaufbau}). */
+    public List<Wiederaufbau.Bau> bauten(Stadt s) {
+        List<Wiederaufbau.Bau> out = new ArrayList<>();
+        int[] m = hausMitte(s);
+        if (!s.altesHaus()) { // das Häuschen aus 0.2 zieht beim nächsten Besuch ohnehin um
+            List<Wiederaufbau.Stelle> haus = new ArrayList<>();
+            for (FassadenBlock f : fassadenBloecke(s, s.hausStufe(), false, m[0], m[1])) {
+                if (Wiederaufbau.zaehlt(f.material())) haus.add(new Wiederaufbau.Stelle(f.x(), f.y(), f.z(), f.material()));
+            }
+            out.add(new Wiederaufbau.Bau(T.t("Haus"), haus, fehlt -> {
+                fassadeBauen(s, s.hausStufe(), m[0], m[1]);
+                fensterstand.remove(s.besitzer());
+            }));
+        }
+        Hausstufe innen = s.innenStufe();
+        if (innen != null) {
+            out.add(new Wiederaufbau.Bau(T.t("Zimmer im Haus"), Innenausbau.huelle(m[0], m[1], innen, s.ausstattung(), s.wand()),
+                    fehlt -> Innenausbau.flicken(welt, m[0], m[1], innen, s.ausstattung(), s.wand(), fehlt)));
+        }
+        out.add(new Wiederaufbau.Bau(T.t("Bahnhof"), Wiederaufbau.stellen(Bauplan.bahnhof(), s.zelle().mitteX() - 3, StadtLayout.OBEN,
+                s.zelle().mitteZ() + StadtLayout.GLEIS + 1, Map.of()), fehlt -> bahnhofBauen(s)));
+        return out;
+    }
+
+    /** Häuschen und Zimmer auf einem Grundstück, wie {@link #nachbarHausSetzen} sie baut. */
+    public List<Wiederaufbau.Stelle> nachbarHausStellen(Stadt s, int grundstueck, Map<String, String> werte) {
+        StadtLayout l = layout(s);
+        StadtLayout.Punkt g = l.grundstuecke().get(grundstueck);
+        int[] m = grundstueckMitte(s, grundstueck);
+        List<Wiederaufbau.Stelle> out = Wiederaufbau.stellen(Bauplan.bewohnerHaus(), m[0] - 3, l.hoehe(g.x(), g.z()), m[1] - 3, werte);
+        out.addAll(Wiederaufbau.stellen(Bauplan.nachbarZimmer(), m[0] + Nachbarzimmer.ecke(), Nachbarzimmer.Y,
+                m[1] + Nachbarzimmer.ecke(), werte));
+        return out;
+    }
+
     /** Lädt den Bahnhof und beschriftet sein Schild neu. */
     private void schildErneuern(Stadt s) {
         welt.getChunkAtAsync((s.zelle().mitteX()) >> 4, (s.zelle().mitteZ() + StadtLayout.GLEIS + 5) >> 4, true)
@@ -1288,8 +1358,10 @@ public final class StadtService implements Listener, Runnable {
     public CompletableFuture<Boolean> reisen(Player p, Stadt s, boolean zurTuer) {
         if (!aktiv()) return CompletableFuture.completedFuture(false);
         if (!s.gebaut()) {
-            p.sendActionBar(Component.text(T.t("Die Stadt wird vorbereitet …"), SANFT));
-            return bauen(s).thenCompose(v -> reisen(p, s, zurTuer));
+            // Die Gründung ist noch nicht fertig: Gäste warten, die Gründer:in zieht jetzt richtig ein
+            if (!s.besitzer().equals(p.getUniqueId())) p.sendActionBar(Component.text(T.t("Die Stadt wird vorbereitet …"), SANFT));
+            else if (imBau.add(p.getUniqueId())) bauenUndEinziehen(p, s);
+            return CompletableFuture.completedFuture(false);
         }
         Zugfahrt z = zug;
         if (!zurTuer && z != null) return z.fahren(p, welt, strecke(s), s.name(), bahnhof(s), () -> ankommen(p, s));
@@ -1315,7 +1387,7 @@ public final class StadtService implements Listener, Runnable {
             return;
         }
         if (!s.darfBesuchen(p.getUniqueId()) && !p.hasPermission(ADMIN)) {
-            fehler(p, T.t("{0} lässt gerade {1} nach {2}.", s.besitzerName(), (s.tor() == Stadt.Tor.ZU ? "niemanden" : T.t("nur Freunde")), s.name()));
+            fehler(p, T.t("{0} lässt gerade {1} nach {2}.", s.besitzerName(), s.tor() == Stadt.Tor.ZU ? T.t("niemanden") : T.t("nur Freunde"), s.name()));
             return;
         }
         reisen(p, s, false);
@@ -1551,6 +1623,12 @@ public final class StadtService implements Listener, Runnable {
         }
         grenze.clear();
         speichern();
+        gestoppt = true;
+    }
+
+    /** Wird gerade eine Stadt gegründet? */
+    public boolean arbeitet() {
+        return !imBau.isEmpty();
     }
 
     private static void fehler(Player p, String text) {
