@@ -3,6 +3,7 @@ package dev.pfotenhain.schatz;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
+import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.moebel.Moebel;
@@ -302,12 +303,21 @@ public final class SchatzService implements Listener, Runnable {
         ItemStack st = ItemStack.of(Material.FILLED_MAP);
         st.editMeta(MapMeta.class, meta -> {
             meta.setMapView(view);
-            meta.itemName(Component.text(T.t("Schatzkarte")));
+            text(k).schreiben(meta);
             meta.setColor(org.bukkit.Color.fromRGB(0xB0452F));
-            meta.lore(lore(k));
             meta.getPersistentDataContainer().set(kartenKey, PersistentDataType.INTEGER, k.id());
         });
         return st;
+    }
+
+    private Beschriftung text(Karte k) {
+        return new Beschriftung(Component.text(T.t("Schatzkarte")), lore(k));
+    }
+
+    /** Name und Tooltip einer Schatzkarte (leer bei allem anderen). */
+    public Optional<Beschriftung> beschriftung(ItemStack st) {
+        Integer id = kartenId(st);
+        return id == null ? Optional.empty() : Optional.ofNullable(karten.get(id)).map(this::text);
     }
 
     private List<Component> lore(Karte k) {

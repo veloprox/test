@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gui.Menue;
+import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.post.PostService;
 import dev.pfotenhain.web.Webserver;
@@ -470,14 +471,32 @@ public final class MusterService implements MusterWeb.Werkstatt, Runnable {
         ItemStack st = ItemStack.of(Material.FILLED_MAP);
         st.editMeta(MapMeta.class, meta -> {
             meta.setMapView(v);
-            meta.itemName(Component.text(name));
-            meta.lore(List.of(zeile(T.t("Muster von {0}{1}.", mu.besitzerName(), (zusatz == null ? "" : ", " + zusatz))),
-                    zeile(T.t("Für einen Rahmen an der Wand oder auf dem Boden.")),
-                    zeile(T.t("Der Rahmen verschwindet, außer beim Schleichen."))));
+            text(mu, Component.text(name), zusatz).schreiben(meta);
             meta.getPersistentDataContainer().set(keyMuster, PersistentDataType.INTEGER, mu.id());
             if (zusatz != null) meta.getPersistentDataContainer().set(keyBuch, PersistentDataType.BYTE, (byte) 1);
         });
         return st;
+    }
+
+    private static Beschriftung text(Muster mu, Component name, String zusatz) {
+        return new Beschriftung(name, List.of(
+                zeile(T.t("Muster von {0}{1}.", mu.besitzerName(), (zusatz == null ? "" : ", " + zusatz))),
+                zeile(T.t("Für einen Rahmen an der Wand oder auf dem Boden.")),
+                zeile(T.t("Der Rahmen verschwindet, außer beim Schleichen."))));
+    }
+
+    /**
+     * Name und Tooltip einer gedruckten Karte: Der Name bleibt, wie er gedruckt wurde. Leer bei Vorschauen
+     * und allem anderen.
+     */
+    public Optional<Beschriftung> beschriftung(ItemStack st) {
+        Muster mu = ausItem(st).orElse(null);
+        if (mu == null || !(st.getItemMeta() instanceof MapMeta m) || !m.hasItemName() || !m.hasMapView()
+                || m.getMapView() == null) return Optional.empty();
+        int karte = m.getMapView().getId();
+        boolean ausBuch = mu.buch != null && karte == mu.buch.karte;
+        if (!ausBuch && karte != mu.karte) return Optional.empty();
+        return Optional.of(text(mu, m.itemName(), ausBuch ? T.t("aus dem Musterbuch") : null));
     }
 
     private static Component zeile(String text) {

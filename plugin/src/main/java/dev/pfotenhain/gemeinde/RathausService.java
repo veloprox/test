@@ -195,6 +195,7 @@ public final class RathausService implements Listener {
         int mx = s.zelle().mitteX();
         int mz = s.zelle().mitteZ();
         Rathaus.plan(k[2]).bauen(w, mx + k[0], StadtLayout.BODEN, mz + k[1], Map.of());
+        vorDieTuer(w, mx, mz, k);
         // Blumen und Gras vor der Tür weg, damit man bequem hineinkommt
         for (int[] v : Rathaus.vorplatz(k)) {
             for (int y = 1; y <= 2; y++) {
@@ -207,6 +208,20 @@ public final class RathausService implements Listener {
         projekte.schutzNeu(s);
         beschriften(s);
         miraVormerken(s);
+    }
+
+    /** Wer gerade auf dem Bauplatz steht, kommt vor die Tür statt in eine Wand. */
+    private static void vorDieTuer(World w, int mx, int mz, int[] k) {
+        int[] f = Rathaus.flaeche(k);
+        int[] vor = Rathaus.vorplatz(k).get(2); // mitten vor der Tür
+        for (Player p : w.getPlayers()) {
+            Location l = p.getLocation();
+            int x = l.getBlockX() - mx;
+            int z = l.getBlockZ() - mz;
+            if (x < f[0] || x > f[2] || z < f[1] || z > f[3] || l.getY() < StadtLayout.BODEN
+                    || l.getY() > StadtLayout.BODEN + Rathaus.bauplan().hoehe()) continue;
+            p.teleportAsync(new Location(w, mx + vor[0] + 0.5, StadtLayout.BODEN + 1, mz + vor[1] + 0.5, l.getYaw(), l.getPitch()));
+        }
     }
 
     /**

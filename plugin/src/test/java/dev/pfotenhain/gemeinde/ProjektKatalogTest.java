@@ -92,6 +92,9 @@ class ProjektKatalogTest {
                 assertTrue(p.vorne(), s + ": Brücken steckt man vom Ufer aus ab");
                 assertEquals(p.plan().tiefe() - 1, a[1], s);
             }
+            // Wer Schilder hat, wird nach einem Sprachwechsel neu beschriftet
+            boolean tafel = p.plan().zellen().stream().anyMatch(c -> p.plan().zeichen(c) == ProjektKatalog.STIFTERTAFEL);
+            assertEquals(tafel || s.equals("wegweiser"), p.hatSchilder(), s + ": Schilder");
         }
     }
 

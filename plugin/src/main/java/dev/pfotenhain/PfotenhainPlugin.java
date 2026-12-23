@@ -37,6 +37,7 @@ import dev.pfotenhain.haus.Hausbewertung;
 import dev.pfotenhain.haus.Hausrundgang;
 import dev.pfotenhain.haus.SitzService;
 import dev.pfotenhain.inhalt.Inhalte;
+import dev.pfotenhain.item.Auffrischer;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.item.ItemFactory;
@@ -194,6 +195,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private SpielstandService staende;
     private ItemCatalog catalog;
     private ItemFactory items;
+    private Auffrischer auffrischer;
     private Geldbeutel geldbeutel;
     private LadenService laeden;
     private Fang fang;
@@ -307,6 +309,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         catalog = ladeKatalog();
         moebelKatalog = ladeMoebel();
         items = new ItemFactory(this, catalog);
+        auffrischer = new Auffrischer(items);
         geldbeutel = new Geldbeutel(staende, sounds, dialogs::inDialog);
         laeden = new LadenService(items, geldbeutel, ladeLaeden(), this::heute);
         laeden.nachVerkauf(this::nachVerkauf);
@@ -588,7 +591,15 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         // Das Brettchen oben in der Mitte: Uhrzeit, Tag und Eicheln (Holzschild aus dem Paket, sonst Text)
         brettchen = ladeBrettchen();
 
-        registrieren(brettchen, seasons, items, angel, tiere, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
+        // Gegenstände tragen Name und Tooltip fest in sich: Nach einem Sprachwechsel ziehen alte nach
+        auffrischer.eigene(kelle::beschriftung);
+        auffrischer.eigene(projekte::beschriftung);
+        auffrischer.eigene(schatz::beschriftung);
+        auffrischer.eigene(atelier::beschriftung);
+        auffrischer.eigene(muster::beschriftung);
+        auffrischer.eigene(post::beschriftung);
+
+        registrieren(brettchen, seasons, items, auffrischer, angel, tiere, insekten, fossilien, staedte, stadtwahl, gruendungsbaum, kamerafahrt, zug, haus, post, projekte, tafel, rathaus,
                 berichte, moebel, obst, faellen, kelle, nachbarhaus,
                 new StadtSchutz(staedte, gesetzt, w -> gasse.istGasse(w) || insel.istInsel(w), this::eigeneFigur,
                         b -> projekte.istKasse(b) || tafel.istTafel(b) || rathaus.istSchild(b) || nachbarhaus.oeffentlich(b),
@@ -725,6 +736,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         startServices();
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (packs.active()) packs.send(p);
+            auffrischer.auffrischen(p.getInventory());
         }
         if (befehlsSprache != null && befehlsSprache != Sprache.aktiv()) {
             getLogger().warning(T.t("Die Befehle wechseln die Sprache erst beim nächsten Serverstart."));
@@ -1348,6 +1360,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
 
     /** Gibt einen Gegenstand; was nicht ins Inventar passt, fällt vor die Füße. */
     public void geben(Player p, ItemStack st) {
+        auffrischer.auffrischen(st); // Geschenke können lange in einem Brief gelegen haben
         p.getInventory().addItem(st).values().forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
     }
 

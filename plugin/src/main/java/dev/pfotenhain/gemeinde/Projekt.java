@@ -5,6 +5,7 @@ import dev.pfotenhain.item.Genus;
 import dev.pfotenhain.stadt.Bauplan;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -60,6 +61,15 @@ public record Projekt(String id, String name, Genus genus, long preis, Platz pla
     /** "die Parkbank" */
     public String bestimmt() {
         return genus.der(name);
+    }
+
+    /** Gehören Schilder zum Bauwerk (Stiftertafel, Wegweiser)? */
+    public boolean hatSchilder() {
+        for (int[] c : plan.zellen()) {
+            char z = plan.zeichen(c);
+            if (z != '.' && plan.block(z, Map.of()).contains("_sign")) return true;
+        }
+        return false;
     }
 
     /** Wo man klickt, als Stelle im ungedrehten Plan: Mitte oder Mitte des vorderen Endes. */

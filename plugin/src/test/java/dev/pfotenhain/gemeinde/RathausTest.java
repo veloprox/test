@@ -77,6 +77,21 @@ class RathausTest {
         }
     }
 
+    /** Wer beim Bau auf dem Platz steht, landet mitten vor der Tür (RathausService). */
+    @Test
+    void theMiddleOfTheForecourtIsRightInFrontOfTheDoor() {
+        for (int v = 0; v < 4; v++) {
+            int[] k = {5, -7, v};
+            int[] t = Rathaus.tuer(v);
+            int[] r = Bauplatz.richtung(v);
+            int[] vor = Rathaus.vorplatz(k).get(2);
+            assertEquals(k[0] + t[0] + 2 * r[0], vor[0], "Drehung " + v);
+            assertEquals(k[1] + t[2] + 2 * r[1], vor[1], "Drehung " + v);
+            int[] f = Rathaus.flaeche(k);
+            assertFalse(vor[0] >= f[0] && vor[0] <= f[2] && vor[1] >= f[1] && vor[1] <= f[3], "vor dem Haus, nicht darin");
+        }
+    }
+
     @Test
     void insideIsTheFloorAroundMira() {
         int[] k = {0, 0, 0};

@@ -7,6 +7,7 @@ import dev.pfotenhain.bewohner.BewohnerKatalog;
 import dev.pfotenhain.bewohner.Freundschaft;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gui.Menue;
+import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.post.PostService;
 import dev.pfotenhain.spieler.Spielstand;
@@ -266,14 +267,26 @@ public final class AtelierService {
         ItemStack st = ItemStack.of(Material.FILLED_MAP);
         st.editMeta(MapMeta.class, meta -> {
             meta.setMapView(view);
-            meta.itemName(Component.text(T.t("Porträt von {0}", b.name())));
+            text(b, bild).schreiben(meta);
             TextColor c = farbe(b);
             meta.setColor(org.bukkit.Color.fromRGB(c.red(), c.green(), c.blue()));
-            meta.lore(List.of(zeile(T.t("Gemalt von Sasha am {0}.", Formate.datum(bild.gemalt()))),
-                    zeile(b.art() + " · " + b.charakter().name()), zeile(T.t("Am schönsten im Rahmen an der Wand."))));
             meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, b.id());
         });
         return st;
+    }
+
+    private static Beschriftung text(Bewohner b, Bild bild) {
+        return new Beschriftung(Component.text(T.t("Porträt von {0}", b.name())), List.of(
+                zeile(T.t("Gemalt von Sasha am {0}.", Formate.datum(bild.gemalt()))),
+                zeile(b.art() + " · " + b.charakter().name()), zeile(T.t("Am schönsten im Rahmen an der Wand."))));
+    }
+
+    /** Name und Tooltip eines Porträts (leer bei allem anderen). */
+    public Optional<Beschriftung> beschriftung(ItemStack st) {
+        if (st.getType() != Material.FILLED_MAP || !st.getPersistentDataContainer().has(key, PersistentDataType.STRING)
+                || !(st.getItemMeta() instanceof MapMeta m) || !m.hasMapView() || m.getMapView() == null) return Optional.empty();
+        Bild bild = bilder.get(m.getMapView().getId());
+        return bild == null ? Optional.empty() : katalog.bewohner(bild.bewohner()).map(b -> text(b, bild));
     }
 
     private static Component zeile(String text) {

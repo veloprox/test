@@ -8,6 +8,7 @@ import dev.pfotenhain.bewohner.Freundschaft;
 import dev.pfotenhain.bewohner.Geschmack;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gui.Menue;
+import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
@@ -53,6 +54,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.inventory.meta.WritableBookMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -101,6 +103,7 @@ public final class PostService implements Listener, Runnable {
     private static final TextColor POST = TextColor.color(0x7DA4D8);
     private static final TextColor GRAU = TextColor.color(0xA89A86);
     private static final TextColor NAME = TextColor.color(0xE8C9A0);
+    private static final String PAPIER_HINWEIS = T.k("Schreib hinein und gib es bei Otto ab.");
     private static final Material PFOSTEN = Material.SPRUCE_FENCE;
     private static final Material KERZE = Material.RED_CANDLE;
     private static final int RECHTS = 2;
@@ -134,6 +137,7 @@ public final class PostService implements Listener, Runnable {
     private final int verspaetung;
     private final int dankProzent;
     private final NamespacedKey briefKey;
+    private final NamespacedKey papierKey;
     private final Map<UUID, Postfach> faecher = new HashMap<>();
     private final Map<UUID, Entwurf> entwuerfe = new HashMap<>();
     /** Fehlende Vorlagen, die schon im Log stehen (damit es nicht bei jedem Versuch wieder kommt). */
@@ -167,6 +171,7 @@ public final class PostService implements Listener, Runnable {
         this.geben = geben;
         this.dorf = dorf;
         this.briefKey = new NamespacedKey(plugin, "brief");
+        this.papierKey = new NamespacedKey(plugin, "briefpapier");
         ConfigurationSection c = plugin.getConfig().getConfigurationSection("post");
         if (c == null) c = new YamlConfiguration();
         this.aktiv = c.getBoolean("aktiv", true);
@@ -896,10 +901,36 @@ public final class PostService implements Listener, Runnable {
     private ItemStack briefpapier() {
         ItemStack st = new ItemStack(Material.WRITABLE_BOOK);
         st.editMeta(m -> {
-            m.displayName(Component.text(T.t("Briefpapier"), NAME).decoration(TextDecoration.ITALIC, false));
-            m.lore(List.of(Component.text(T.t("Schreib hinein und gib es bei Otto ab."), GRAU).decoration(TextDecoration.ITALIC, false)));
+            papierText().schreiben(m);
+            m.getPersistentDataContainer().set(papierKey, PersistentDataType.BYTE, (byte) 1);
         });
         return st;
+    }
+
+    private static Beschriftung papierText() {
+        return new Beschriftung(Component.text(T.t("Briefpapier"), NAME).decoration(TextDecoration.ITALIC, false),
+                List.of(Component.text(T.t(PAPIER_HINWEIS), GRAU).decoration(TextDecoration.ITALIC, false)), true);
+    }
+
+    /**
+     * Name und Tooltip von Ottos Briefpapier (leer bei allem anderen, auch bei selbst gebastelten Büchern).
+     * Wer sein Papier am Amboss umbenannt hat, behält den Namen.
+     */
+    public Optional<Beschriftung> beschriftung(ItemStack st) {
+        if (st.getType() != Material.WRITABLE_BOOK) return Optional.empty();
+        ItemMeta meta = st.getItemMeta();
+        if (!meta.getPersistentDataContainer().has(papierKey, PersistentDataType.BYTE)) {
+            // Briefpapier aus 1.0 trägt noch keine Markierung, aber den deutschen Hinweis im Tooltip
+            List<Component> zeilen = meta.lore();
+            if (zeilen == null || zeilen.size() != 1
+                    || !PlainTextComponentSerializer.plainText().serialize(zeilen.getFirst()).equals(PAPIER_HINWEIS)) {
+                return Optional.empty();
+            }
+        }
+        Beschriftung heute = papierText();
+        Component name = meta.hasDisplayName() ? meta.displayName() : null;
+        boolean umbenannt = name != null && !NAME.equals(name.color());
+        return Optional.of(umbenannt ? new Beschriftung(name, heute.zeilen(), true) : heute);
     }
 
     private void schreiben(Player p) {

@@ -19,6 +19,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.joml.Quaternionf;
@@ -80,10 +81,9 @@ public final class ItemFactory implements Listener {
         ItemDef def = catalog.item(id).orElseThrow(() -> new IllegalArgumentException(T.t("Unbekannter Gegenstand {0}", id)));
         ItemStack st = ItemStack.of(BASIS, Math.max(1, Math.min(amount, def.stapel())));
         st.editMeta(meta -> {
-            meta.itemName(Component.text(def.name()));
+            beschriftung(def).schreiben(meta);
             meta.setItemModel(new NamespacedKey(NS, def.modell()));
             meta.setMaxStackSize(def.stapel());
-            meta.lore(lore(def));
             meta.getPersistentDataContainer().set(idKey, PersistentDataType.STRING, id);
             if (def.gruppe() == ItemDef.Gruppe.ACCESSOIRE) {
                 // Aufsetzbar wie ein Helm. Ohne eigenes Ausrüstungsmodell zeichnet der Client das
@@ -163,6 +163,33 @@ public final class ItemFactory implements Listener {
 
     public boolean isGui(ItemStack st) {
         return st != null && !st.isEmpty() && st.getPersistentDataContainer().has(guiKey, PersistentDataType.STRING);
+    }
+
+    /** Name und Tooltip eines Gegenstands in der eingestellten Sprache. */
+    public Beschriftung beschriftung(ItemDef def) {
+        return new Beschriftung(Component.text(def.name()), lore(def));
+    }
+
+    /** Zieht Modell und Stapelgröße eines vorhandenen Gegenstands nach. @return ob sich etwas geändert hat */
+    boolean form(ItemMeta meta, ItemDef def, int menge) {
+        NamespacedKey modell = new NamespacedKey(NS, def.modell());
+        boolean neu = !meta.hasItemModel() || !modell.equals(meta.getItemModel());
+        if (neu) meta.setItemModel(modell);
+        int bisher = meta.hasMaxStackSize() ? meta.getMaxStackSize() : BASIS.getMaxStackSize();
+        int stapel = stapelgroesse(menge, bisher, def.stapel());
+        if (stapel != bisher) {
+            meta.setMaxStackSize(stapel);
+            neu = true;
+        }
+        return neu;
+    }
+
+    /**
+     * Die Stapelgröße für einen vorhandenen Stapel: die heutige, sobald er hineinpasst. Zehn alte Fische
+     * bleiben also ein Stapel, bis sie verkauft, gespendet oder geteilt sind.
+     */
+    static int stapelgroesse(int menge, int bisher, int heute) {
+        return menge <= heute ? heute : bisher;
     }
 
     private List<Component> lore(ItemDef def) {

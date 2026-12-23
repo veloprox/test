@@ -1,6 +1,7 @@
 package dev.pfotenhain.stadt;
 
 import dev.pfotenhain.gui.Menue;
+import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.wirtschaft.Geldbeutel;
@@ -117,15 +118,24 @@ public final class Pflasterkelle implements Listener {
 
     /** Speichert Belag und Breite in der Kelle und schreibt sie oben in den Tooltip. */
     private void einstellen(ItemStack kelle, Belag belag, int breite) {
-        List<Component> lore = new ArrayList<>();
-        lore.add(Component.text(T.t("Belag: {0} · Breite: {1}", belag.anzeige(), breite), GOLD)
-                .decoration(TextDecoration.ITALIC, false));
-        List<Component> rest = items.create(ID, 1).lore();
-        if (rest != null) lore.addAll(rest);
         kelle.editMeta(meta -> {
             meta.getPersistentDataContainer().set(belagKey, PersistentDataType.STRING, belag.id());
             meta.getPersistentDataContainer().set(breiteKey, PersistentDataType.INTEGER, breite);
-            meta.lore(lore);
+        });
+        beschriftung(kelle).ifPresent(b -> kelle.editMeta(b::schreiben));
+    }
+
+    /** Name und Tooltip einer Kelle, an der schon ein Belag eingestellt ist (sonst leer). */
+    public Optional<Beschriftung> beschriftung(ItemStack kelle) {
+        if (!items.is(kelle, ID) || !kelle.getPersistentDataContainer().has(belagKey, PersistentDataType.STRING)) {
+            return Optional.empty();
+        }
+        return items.def(kelle).map(items::beschriftung).map(b -> {
+            List<Component> zeilen = new ArrayList<>();
+            zeilen.add(Component.text(T.t("Belag: {0} · Breite: {1}", belag(kelle).anzeige(), breite(kelle)), GOLD)
+                    .decoration(TextDecoration.ITALIC, false));
+            zeilen.addAll(b.zeilen());
+            return new Beschriftung(b.name(), zeilen);
         });
     }
 

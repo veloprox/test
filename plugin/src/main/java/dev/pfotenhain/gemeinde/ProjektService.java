@@ -3,6 +3,7 @@ package dev.pfotenhain.gemeinde;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.gui.Menue;
+import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.spieler.SpielstandService;
 import dev.pfotenhain.stadt.Bauplan;
@@ -106,6 +107,8 @@ public final class ProjektService implements Listener, Runnable {
     private final int hoechstens;
     private final NamespacedKey schildKey;
     private final Set<UUID> imBau = ConcurrentHashMap.newKeySet();
+    /** Städte, deren Schilder seit dem Serverstart schon neu beschriftet sind. */
+    private final Set<UUID> beschriftet = new HashSet<>();
     /** Geschützte Blöcke pro Stadt (Besitzer): Schlüssel → wozu sie gehören. */
     private final Map<UUID, Map<Long, String>> schutz = new HashMap<>();
     private BiConsumer<Player, Stadt> zurMappe = (p, s) -> { };
@@ -197,14 +200,22 @@ public final class ProjektService implements Listener, Runnable {
     public ItemStack bauschild(Projekt pr) {
         ItemStack st = items.create("bauschild", 1);
         st.editMeta(m -> {
-            m.itemName(Component.text(T.t("Bauschild: {0}", pr.name())));
-            m.lore(List.of(
-                    plain(Component.text(T.t("Rechtsklick auf den Boden: Hier soll {0} hin.", pr.bestimmt()), SANFT)),
-                    plain(Component.text(T.t("Die Vorderseite zeigt dann zu dir."), SANFT)),
-                    plain(Component.text(T.t("Wegwerfen gibt das Schild an Bruno zurück."), NamedTextColor.GRAY))));
+            schildText(pr).schreiben(m);
             m.getPersistentDataContainer().set(schildKey, PersistentDataType.STRING, pr.id());
         });
         return st;
+    }
+
+    private static Beschriftung schildText(Projekt pr) {
+        return new Beschriftung(Component.text(T.t("Bauschild: {0}", pr.name())), List.of(
+                plain(Component.text(T.t("Rechtsklick auf den Boden: Hier soll {0} hin.", pr.bestimmt()), SANFT)),
+                plain(Component.text(T.t("Die Vorderseite zeigt dann zu dir."), SANFT)),
+                plain(Component.text(T.t("Wegwerfen gibt das Schild an Bruno zurück."), NamedTextColor.GRAY))));
+    }
+
+    /** Name und Tooltip eines Bauschilds (leer bei allem anderen). */
+    public Optional<Beschriftung> beschriftung(ItemStack st) {
+        return schild(st).map(ProjektService::schildText);
     }
 
     private Optional<Projekt> schild(ItemStack st) {
@@ -918,6 +929,22 @@ public final class ProjektService implements Listener, Runnable {
             }, 70L));
         }
         g.baustelle().ifPresent(b -> katalog.projekt(b.projekt()).ifPresent(pr -> kasseBeschriften(s, b, pr)));
+        if (beschriftet.add(s.besitzer())) schilderAuffrischen(s);
+    }
+
+    /**
+     * Stiftertafeln und Wegweiser aller fertigen Bauwerke neu beschriften, einmal je Stadt und Serverstart:
+     * Sonst stünde darauf nach einem Sprachwechsel weiter, was beim Bau galt.
+     */
+    private void schilderAuffrischen(Stadt s) {
+        for (Bauwerk b : s.gemeinde().fertige()) {
+            Projekt pr = katalog.projekt(b.projekt()).orElse(null);
+            if (pr == null || !pr.hatSchilder()) continue;
+            chunks(s, Bauplatz.flaeche(b, pr)).thenAccept(geladen -> beschriften(s, b, pr)).exceptionally(ex -> {
+                log.log(Level.WARNING, T.t("Die Schilder am Bauwerk {0} in {1} ließen sich nicht beschriften", pr.id(), s.name()), ex);
+                return null;
+            });
+        }
     }
 
     // ---- Abbrechen und Abreißen ----------------------------------------------------------------------

@@ -835,6 +835,7 @@
 "Stadt {0}: Das Projekt \"{1}\" gibt es in projekte.yml nicht mehr. Die Baustelle wird aufgelöst, alle bekommen ihre Spende zurück.": "Town {0}: the project \"{1}\" no longer exists in projekte.yml. The construction site is cleared and everyone gets their donation back."
 "✿ {0} in {1} steht jetzt. Danke für deine Spende!": "✿ {0} in {1} is standing now. Thank you for your donation!"
 "Das Bauwerk {0} in {1} ließ sich nicht bauen": "The structure {0} in {1} could not be built"
+"Die Schilder am Bauwerk {0} in {1} ließen sich nicht beschriften": "The signs on the structure {0} in {1} could not be written"
 "✿ Gestiftet von": "✿ Donated by"
 "allen aus": "everyone from"
 "und {0} weiteren": "and {0} more"

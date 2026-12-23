@@ -130,7 +130,8 @@ Landschaft entsteht aus einem eigenen Seed, und bei der [Stadtwahl](#die-stadtwa
 man sich unter mehreren Gegenden eine aus.
 
 - **Zu Hause aufwachen:** Wer eine Stadt hat, wacht beim Betreten des Servers vor seiner Haustür auf
-  (abschaltbar mit `staedte.heim-beim-beitreten`).
+  (abschaltbar mit `staedte.heim-beim-beitreten`). Für die Stadt zählt das wie eine Ankunft: Was sich
+  „bei der nächsten Ankunft“ tut, geschieht auch dann, etwa Brunos Nachricht über das fertige Haus.
 - **Reisen:** Am Bahnhof jeder Stadt hängt eine Glocke. Läuten öffnet den Fahrplan: nach Hause, in
   die Lindengasse oder zu jeder Stadt, die du besuchen darfst. Dazu kommen die Befehle `/pfote heim`,
   `/pfote lindengasse` und `/pfote besuchen <Name>`. Du kommst mit dem
@@ -331,9 +332,9 @@ arbeitet dort hinter dem Tresen. Ein Gespräch mit ihr oder ein Rechtsklick auf 
   stehen, fällt Bruno vorher samt Ästen und dem Laub, das danach keinen Halt mehr hat; jeder Baum
   zählt dabei wie ein paar Schritte mehr Weg. In den Tests findet sich in 400 von 400 Städten ein
   Platz, im Schnitt fällt weniger als ein Baum.
-- **Ältere Städte** bekommen ihr Rathaus bei der nächsten Ankunft, noch vor der Stadttafel. Findet
-  sich wirklich kein Platz, gibt es Name, Tor, Freunde und Nachbarn in der Stadtmappe unter
-  „Stadtverwaltung“.
+- **Ältere Städte** bekommen ihr Rathaus bei der nächsten Ankunft, noch vor der Stadttafel. Wer gerade
+  auf dem Bauplatz steht, steht danach vor der Tür. Findet sich wirklich kein Platz, gibt es Name, Tor,
+  Freunde und Nachbarn in der Stadtmappe unter „Stadtverwaltung“.
 
 ### Obstbäume (Version 1.1)
 

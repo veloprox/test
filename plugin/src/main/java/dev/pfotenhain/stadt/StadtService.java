@@ -121,6 +121,8 @@ public final class StadtService implements Listener, Runnable {
     private int vorlageVersatz;
     private BiFunction<Player, Stadt, Runnable> nachGruendung = (p, s) -> () -> { };
     private BiConsumer<Player, Stadt> nachAnkunft = (p, s) -> { };
+    /** Städte, deren Bahnhofsschild seit dem Serverstart schon neu beschriftet ist. */
+    private final Set<UUID> beschriftet = new HashSet<>();
     /** Die Lindengasse: Reise dorthin und ihre Bahnhofsglocke (oder null, wenn sie aus ist). */
     private java.util.function.Consumer<Player> zurGasse;
     private java.util.function.Predicate<Location> gassenGlocke = l -> false;
@@ -805,7 +807,7 @@ public final class StadtService implements Listener, Runnable {
         this.gassenAnkunft = ankunft == null ? () -> null : ankunft;
     }
 
-    /** Wird nach jeder Ankunft in einer Stadt aufgerufen (Reise, Heimweg, Gründung). */
+    /** Wird nach jeder Ankunft in einer Stadt aufgerufen (Reise, Heimweg, Gründung, Aufwachen beim Betreten). */
     public void nachAnkunft(BiConsumer<Player, Stadt> handler) {
         this.nachAnkunft = handler;
     }
@@ -1234,14 +1236,17 @@ public final class StadtService implements Listener, Runnable {
         }
     }
 
+    /** Lädt den Bahnhof und beschriftet sein Schild neu. */
+    private void schildErneuern(Stadt s) {
+        welt.getChunkAtAsync((s.zelle().mitteX()) >> 4, (s.zelle().mitteZ() + StadtLayout.GLEIS + 5) >> 4, true)
+                .thenAccept(c -> schild(s));
+    }
+
     public boolean umbenennen(Stadt s, String name) {
         if (!Stadt.gueltigerName(name)) return false;
         s.name(name.trim().replaceAll("\\s+", " "));
         speichern();
-        if (s.gebaut() && welt != null) {
-            welt.getChunkAtAsync((s.zelle().mitteX()) >> 4, (s.zelle().mitteZ() + StadtLayout.GLEIS + 5) >> 4, true)
-                    .thenAccept(c -> schild(s));
-        }
+        if (s.gebaut() && welt != null) schildErneuern(s);
         return true;
     }
 
@@ -1313,6 +1318,13 @@ public final class StadtService implements Listener, Runnable {
                 besitzer.sendMessage(Component.text(T.t("✿ {0} ist in {1} zu Besuch!", p.getName(), s.name()), AKZENT));
             }
         }
+        angekommen(p, s);
+    }
+
+    /** Was in der Stadt geschieht, sobald jemand da ist (nach einer Reise oder beim Aufwachen). */
+    private void angekommen(Player p, Stadt s) {
+        // Einmal je Serverstart: Vielleicht ist seit dem Bau die Sprache eine andere
+        if (beschriftet.add(s.besitzer())) schildErneuern(s);
         nachAnkunft.accept(p, s);
     }
 
@@ -1388,13 +1400,21 @@ public final class StadtService implements Listener, Runnable {
         if (a != null && a.getWorld() != null) e.setSpawnLocation(a);
     }
 
+    /**
+     * Wer in einer Stadt aufwacht, ist dort auch angekommen, nur ohne Zug und Titel: So bekommen Städte von
+     * vor 1.1 gleich ihr Rathaus und ihre Obstwiese, und Bruno sagt, was über Nacht fertig geworden ist.
+     */
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
-        Stadt s = staedte.get(e.getPlayer().getUniqueId());
-        if (s != null && !s.besitzerName().equals(e.getPlayer().getName())) {
-            s.besitzerName(e.getPlayer().getName());
+        Player p = e.getPlayer();
+        Stadt s = staedte.get(p.getUniqueId());
+        if (s != null && !s.besitzerName().equals(p.getName())) {
+            s.besitzerName(p.getName());
             speichern();
         }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline()) stadtBei(p.getLocation()).filter(Stadt::gebaut).ifPresent(hier -> angekommen(p, hier));
+        }, 60L);
     }
 
     @EventHandler
