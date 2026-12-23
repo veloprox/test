@@ -1,5 +1,6 @@
 package dev.pfotenhain;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.sprache.Sprache;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.sprache.Uebersetzung;
@@ -33,6 +34,7 @@ import dev.pfotenhain.gui.MenueListener;
 import dev.pfotenhain.haus.BankService;
 import dev.pfotenhain.haus.Fensterlicht;
 import dev.pfotenhain.haus.HausService;
+import dev.pfotenhain.haus.Raumplan;
 import dev.pfotenhain.haus.Hausbewertung;
 import dev.pfotenhain.haus.Hausrundgang;
 import dev.pfotenhain.haus.SitzService;
@@ -579,6 +581,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         feste.tagebuch(tagebuch);
         post.tagebuch(tagebuch);
         post.keinBrief(tagebuch::istTagebuch);
+        bewohner.eigenes(tagebuch::istTagebuch);
         // Erste Schritte in neuen Städten: eine kleine Liste mit Lohn, die auch im Tagebuch steht
         ersteSchritte = new dev.pfotenhain.tutorial.ErsteSchritteService(staedte, staende, catalog, geldbeutel, tagebuch,
                 tagebuch::auffrischen, this::spieltag, p -> dialogs.inDialog(p) || kamerafahrt.faehrt(p) || zug.faehrt(p),
@@ -627,6 +630,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, music, 40L, 1L)); // jeden Tick: Wechsel auf dem Takt
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, ambience, 60L, 2L)); // Klanganker gleiten
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, dialogs, 1L, 1L));
+        Titel.einrichten(p -> dialogs.inDialog(p) || kamerafahrt.faehrt(p) || zug.faehrt(p));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(this, Titel::takt, 20L, Titel.TAKT));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, npcs, 20L, 2L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, seasons, 40L, 1L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(this, insekten, 80L, 1L));
@@ -1246,14 +1251,16 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     /**
-     * Legt das Umzugsgeschenk (config.yml: staedte.umzugsgeschenk) in die Truhe im neuen Haus und
-     * steckt das Startgeld in den Geldbeutel. Was nicht in die Truhe passt, bekommt der Spieler direkt.
+     * Legt das Umzugsgeschenk (config.yml: staedte.umzugsgeschenk) in ein Lagerfass im neuen Haus, stellt
+     * die ersten Möbel auf und steckt das Startgeld in den Geldbeutel. Was nicht ins Fass passt, bekommt der
+     * Spieler direkt.
      *
      * @return das ausgezahlte Startgeld
      */
     private long umzugsgeschenk(Player p, Stadt s) {
         ConfigurationSection c = getConfig().getConfigurationSection("staedte.umzugsgeschenk");
         if (c == null) return 0;
+        ersteMoebel(s, c.getStringList("moebel"));
         Inventory truhe = staedte.truhe(s).orElse(null);
         for (String eintrag : c.getStringList("gegenstaende")) {
             ItemStack st = geschenk(eintrag);
@@ -1267,6 +1274,26 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         long startgeld = Math.max(0, c.getLong("eicheln", 0));
         geldbeutel.geben(p, startgeld);
         return startgeld;
+    }
+
+    /**
+     * Die ersten Möbel im neuen Haus, geschrieben wie die Zimmer in bewohner.yml: "werkbank 3 1 -2 1", mit der
+     * Lage ab der Zimmermitte. Sie gehören der Gründer:in und lassen sich einpacken wie alle anderen.
+     */
+    private void ersteMoebel(Stadt s, List<String> eintraege) {
+        if (moebel == null || s.innenStufe() == null) return;
+        int[] m = staedte.hausMitte(s);
+        List<MoebelService.NachbarStueck> soll = new ArrayList<>();
+        for (String eintrag : eintraege) {
+            Optional<Zimmerstueck> z = Zimmerstueck.lesen(eintrag).filter(x -> moebelKatalog.moebel(x.moebel()).isPresent());
+            if (z.isEmpty()) {
+                getLogger().warning(T.t("staedte.umzugsgeschenk: unbekannter Gegenstand \"{0}\"", eintrag));
+                continue;
+            }
+            soll.add(new MoebelService.NachbarStueck(z.get().moebel(), m[0] + z.get().x(), Raumplan.Y + z.get().y(),
+                    m[1] + z.get().z(), z.get().drehung()));
+        }
+        moebel.ausstatten(s, soll);
     }
 
     /** "netz", "FISHING_ROD" oder "bread 8": erst Pfotenhain-Gegenstände, dann Minecraft-Materialien. */
@@ -1529,6 +1556,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
         music.forget(e.getPlayer());
         ambience.forget(e.getPlayer());
         packs.forget(e.getPlayer());
+        Titel.vergessen(e.getPlayer());
     }
 
     private void scheduleWelcome(Player p) {

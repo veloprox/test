@@ -10,7 +10,7 @@
 #          auf eine Stadt zum Besuchen), buch (ein Buch aus der Liste „buecher“ herausziehen),
 #          bienen (Bienenkasten: sammelt Honig aus den Blüten ringsum, siehe docs/STADT.md),
 #          walzer (spielt einen kleinen Walzer), trommeln (ein Trommelwirbel), mikroskop (zeigt etwas
-#          aus der Liste „mikroskop“)
+#          aus der Liste „mikroskop“), werkbank (öffnet das Handwerksfeld, 3 × 3)
 #
 # Ein Set mit „laden: <id>“ gibt es nicht in Momos Möbelecke, sondern nur in diesem Laden aus
 # laden.yml (oder als Geschenk). Wer ein Stück einmal hatte, kann es trotzdem bei Momo nachbestellen.
@@ -512,7 +512,8 @@ moebel:
     genus: f
     set: hobbyzimmer
     preis: 3200
-    text: "Hammer, Zange, Holzleim: Hier wird alles repariert."
+    text: "Hammer, Zange, Holzleim: zum Basteln und Reparieren."
+    aktion: werkbank
   mikroskop:
     nr: 59
     name: Mikroskop

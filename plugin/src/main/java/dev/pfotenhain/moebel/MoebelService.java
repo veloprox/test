@@ -64,6 +64,7 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MenuType;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -886,6 +887,7 @@ public final class MoebelService implements Listener, Runnable {
             case WALZER -> musik(p, tr, Moebelmusik.WALZER, T.t("Es knistert, dann spielt ein Walzer. Eins, zwei, drei …"));
             case TROMMELN -> musik(p, tr, Moebelmusik.WIRBEL, T.t("Bumm, bumm, ba-dumm!"));
             case MIKROSKOP -> mikroskop(p);
+            case WERKBANK -> werkbank(p);
             case KEINE, BIENEN -> hinweis(p, tr.moebel().name() + " · " + tr.moebel().text());
         }
     }
@@ -1135,6 +1137,12 @@ public final class MoebelService implements Listener, Runnable {
         if (funde.isEmpty()) return;
         hinweis(p, T.t("Unter dem Mikroskop: {0}", funde.get(ThreadLocalRandom.current().nextInt(funde.size()))));
         p.playSound(p.getLocation(), Sound.ITEM_SPYGLASS_USE, SoundCategory.BLOCKS, 0.8f, 1.2f);
+    }
+
+    /** An der Werkbank wird gebastelt: Sie öffnet das Handwerksfeld von Minecraft (3 × 3). */
+    private void werkbank(Player p) {
+        p.playSound(p.getLocation(), Sound.BLOCK_WOOD_HIT, SoundCategory.BLOCKS, 0.5f, 1.3f);
+        MenuType.CRAFTING.builder().checkReachable(false).build(p).open();
     }
 
     /** Der Globus dreht sich und zeigt auf eine Stadt, die man besuchen kann. */
@@ -1421,6 +1429,24 @@ public final class MoebelService implements Listener, Runnable {
         }
         if (alles) ohnePlatz.remove(s.besitzer() + "/" + nachbar);
         return alles;
+    }
+
+    /**
+     * Stellt Möbel der Stadt auf, ohne dass jemand sie in der Hand hält (die ersten Möbel im neuen Haus).
+     * Kleines also nach dem, worauf es steht. Was keinen Platz findet, bleibt weg.
+     *
+     * @return so viele Stücke stehen jetzt
+     */
+    public int ausstatten(Stadt s, List<NachbarStueck> stuecke) {
+        if (welt == null) return 0;
+        int n = 0;
+        for (NachbarStueck st : stuecke) {
+            Optional<Moebel> om = katalog.moebel(st.moebel());
+            if (om.isEmpty() || !nachbarPlatz(om.get(), st.x(), st.y(), st.z(), st.drehung()).ok()) continue;
+            aufstellen(s, om.get(), st.x(), st.y(), st.z(), st.drehung(), null);
+            n++;
+        }
+        return n;
     }
 
     /** Räumt ein Stück eines Nachbarn weg und was darauf steht (Fremdes vor die Haustür der Stadt). */

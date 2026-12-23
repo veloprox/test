@@ -1,6 +1,7 @@
 package dev.pfotenhain.tutorial;
 
 import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.sprache.T;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -168,7 +169,7 @@ public final class Kamerafahrt implements Listener, Runnable {
 
     /** Statt der Fahrt nur der Titel; {@code danach} folgt drei Sekunden später. */
     private void nurTitel(Player p, Component titel, Component untertitel, Runnable danach) {
-        p.showTitle(Title.title(titel, untertitel,
+        Titel.zeigen(p, Title.title(titel, untertitel,
                 Title.Times.times(Duration.ofMillis(500), Duration.ofMillis(2500), Duration.ofMillis(800))));
         if (danach != null) Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline()) danach.run();
@@ -194,7 +195,7 @@ public final class Kamerafahrt implements Listener, Runnable {
         } finally {
             f.eigenerSprung = false;
         }
-        p.showTitle(Title.title(titel, untertitel,
+        Titel.zeigen(p, Title.title(titel, untertitel,
                 Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(3500), Duration.ofMillis(900))));
     }
 
@@ -260,7 +261,7 @@ public final class Kamerafahrt implements Listener, Runnable {
             f.gezeigt = i;
             String text = w.get(i).text();
             if (text == null || text.isBlank()) continue;
-            f.p.showTitle(Title.title(Component.empty(), Component.text(text, HELL),
+            Titel.zeigen(f.p, Title.title(Component.empty(), Component.text(text, HELL),
                     Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3200), Duration.ofMillis(700))));
         }
     }
@@ -282,7 +283,7 @@ public final class Kamerafahrt implements Listener, Runnable {
             p.setAllowFlight(f.darfFliegen || f.modus == GameMode.CREATIVE);
             p.setFlying(p.getAllowFlight() && f.fliegt);
             p.setFallDistance(0);
-            if (f.ueberspringen) p.clearTitle();
+            if (f.ueberspringen) Titel.weg(p);
         } finally {
             f.eigenerSprung = false;
         }

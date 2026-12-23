@@ -165,6 +165,11 @@ bewohner.sportlich.geschenk.keins:
     - "Geschenk? Ich seh nix! Halt es einfach in der Hand, wenn du mich ansprichst. Zack, fertig!"
   danach: bewohner.sportlich.fragen.noch
 
+bewohner.sportlich.geschenk.behalten:
+  seiten:
+    - "Ey, das ist doch deine Ausrüstung! Die gibt man nicht weg. Behalt sie und leg los, {spruch}!"
+  danach: bewohner.sportlich.fragen.noch
+
 bewohner.sportlich.geschenk.schon:
   seiten:
     - "Ey, du hast mir heute schon was geschenkt! Ein Geschenk pro Tag, so wie ein Training pro Tag. Mindestens."

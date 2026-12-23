@@ -164,6 +164,11 @@ bewohner.froehlich.geschenk.keins:
     - "Ein Geschenk?! Wo, wo, wo? Oh … deine Pfoten sind leer. Halt es in der Hand, wenn du mich ansprichst!"
   danach: bewohner.froehlich.fragen.noch
 
+bewohner.froehlich.geschenk.behalten:
+  seiten:
+    - "Oh, wie lieb! Aber das brauchst du doch selbst, {spruch}! Was machst du denn ohne? Behalt es, ja? Ich freu mich auch so!"
+  danach: bewohner.froehlich.fragen.noch
+
 bewohner.froehlich.geschenk.schon:
   seiten:
     - "Noch eins?! Du bist so lieb! Aber heb es für morgen auf, dann freu ich mich zweimal, {spruch}!"

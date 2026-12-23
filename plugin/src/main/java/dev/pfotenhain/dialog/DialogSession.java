@@ -1,6 +1,7 @@
 package dev.pfotenhain.dialog;
 
 import dev.pfotenhain.npc.NpcDefinition;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayDeque;
@@ -40,10 +41,14 @@ public final class DialogSession {
     final java.util.Map<String, String> extraVars = new java.util.HashMap<>();
     /** Überschrift für Gespräche ohne Sprecher (Bedrock-Formular). */
     String title;
+    /** Wo der Spieler im letzten Tick stand (wer weggebracht wird, redet nicht weiter). */
+    Location ort;
+    final Mausrad rad = new Mausrad();
 
     DialogSession(Player player, boolean bedrock) {
         this.player = player;
         this.bedrock = bedrock;
+        this.ort = player.getLocation();
     }
 
     public Dialog dialog() {

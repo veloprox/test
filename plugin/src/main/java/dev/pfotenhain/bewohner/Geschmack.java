@@ -88,6 +88,14 @@ public final class Geschmack {
         };
     }
 
+    /**
+     * Eigene Sachen, die es nirgends zu kaufen gibt: Gießkanne, Bauschild und Wilmas Kürbissamen. Die nimmt
+     * niemand als Geschenk an, sonst fehlen sie nachher.
+     */
+    public static boolean unverschenkbar(ItemDef def) {
+        return def.preis() <= 0 && (def.gruppe() == ItemDef.Gruppe.WERKZEUG || def.id().equals("riesenkuerbis_samen"));
+    }
+
     /** Art eines Minecraft-Gegenstands, z. B. "poppy" oder "minecraft:poppy". */
     public static Art art(String material) {
         String m = material.startsWith("minecraft:") ? material.substring(10) : material.toLowerCase(java.util.Locale.ROOT);

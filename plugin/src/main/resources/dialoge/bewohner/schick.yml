@@ -164,6 +164,11 @@ bewohner.schick.geschenk.keins:
     - "Ein Geschenk? Wie reizend! Aber wo ist es? Halte es in der Hand, wenn du mich ansprichst."
   danach: bewohner.schick.fragen.noch
 
+bewohner.schick.geschenk.behalten:
+  seiten:
+    - "Wie großzügig! Aber das steht dir viel besser als mir. Behalt es, du brauchst es doch selbst, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
 bewohner.schick.geschenk.schon:
   seiten:
     - "Noch eins? Du verwöhnst mich! Aber eins am Tag ist eleganter. Bewahr es für morgen auf, {spruch}."

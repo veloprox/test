@@ -1,5 +1,6 @@
 package dev.pfotenhain.haus;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.item.Genus;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
@@ -261,7 +262,11 @@ public final class HausService implements Listener, Runnable {
     public void onBreak(BlockBreakEvent e) {
         if (!huelle(e.getBlock())) return;
         e.setCancelled(true);
-        hinweis(e.getPlayer(), T.t("Wände, Boden und Decke gehören zum Haus. Neu gestalten: Schleichen + Rechtsklick mit einem Block."));
+        Player p = e.getPlayer();
+        Optional<Stadt> s = staedte.stadtBei(e.getBlock().getLocation());
+        boolean gast = s.isPresent() && !staedte.darfBauen(p, e.getBlock().getLocation());
+        hinweis(p, gast ? T.t("Hier dürfen nur {0} und Freunde etwas verändern.", s.get().besitzerName())
+                : T.t("Wände, Boden und Decke gehören zum Haus. Neu gestalten: Schleichen + Rechtsklick mit einem Block."));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -508,10 +513,10 @@ public final class HausService implements Listener, Runnable {
     }
 
     private void melden(Player p, Stadt s) {
-        beutel.klang(p, "jingle.ausbau");
-        p.showTitle(Title.title(Component.text(T.t("Bruno ist fertig!"), AKZENT),
+        Titel.danach(p, Title.title(Component.text(T.t("Bruno ist fertig!"), AKZENT),
                 Component.text(T.t("Dein Haus ist jetzt: {0}", s.hausStufe().anzeigename()), SANFT),
-                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(3), Duration.ofMillis(800))));
+                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(3), Duration.ofMillis(800))),
+                () -> beutel.klang(p, "jingle.ausbau"));
         p.sendMessage(Component.text(T.t("✿ Bruno hat dir {0} gebaut.", s.hausStufe().neu()), AKZENT));
         long kredit = staende.get(p).kredit();
         if (kredit > 0) {

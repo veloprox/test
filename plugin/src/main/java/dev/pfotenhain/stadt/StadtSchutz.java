@@ -3,6 +3,7 @@ package dev.pfotenhain.stadt;
 import dev.pfotenhain.sprache.T;
 import com.destroystokyo.paper.event.block.BlockDestroyEvent;
 import dev.pfotenhain.PfotenhainConfig;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Location;
@@ -55,6 +56,7 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerTakeLecternBookEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.EnumSet;
@@ -305,18 +307,31 @@ public final class StadtSchutz implements Listener {
             if (b.getType() == Material.FARMLAND) e.setUseInteractedBlock(Event.Result.DENY);
             return;
         }
-        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || darf(e.getPlayer(), b.getLocation())) return;
+        Player p = e.getPlayer();
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || darf(p, b.getLocation())) return;
         if (oeffentlich.test(b)) return;
+        ItemStack item = e.getItem();
         boolean luke = Tag.WOODEN_TRAPDOORS.isTagged(b.getType()) && !gasse.test(b.getWorld()) && staedte.imInnenraum(b.getLocation());
         if (!luke && fuerGaesteGesperrt(b)) {
             e.setUseInteractedBlock(Event.Result.DENY);
-            erlaubt(e.getPlayer(), b.getLocation());
+            // Wer trinkt, isst oder liest, meint nicht das Fass dahinter. Die zweite Hand fragt nur noch einmal nach
+            if (e.getHand() == EquipmentSlot.HAND && !fuerSich(item)) erlaubt(p, b.getLocation());
         }
-        ItemStack item = e.getItem();
         if (item != null && veraendert(item.getType())) {
             e.setUseItemInHand(Event.Result.DENY);
-            erlaubt(e.getPlayer(), b.getLocation());
+            // Mit der Schaufel in der Hand durch eine Tür: Da geht es um die Tür, nicht um die Schaufel
+            if (p.isSneaking() || !fuerAlle(b.getType())) erlaubt(p, b.getLocation());
         }
+    }
+
+    /** Essen, Trinken und Lesen: Das tut man für sich, egal, worauf man dabei schaut. */
+    private static boolean fuerSich(ItemStack item) {
+        return item != null && (item.getType() == Material.WRITTEN_BOOK || item.hasData(DataComponentTypes.CONSUMABLE));
+    }
+
+    /** Türen, Tore, Klingeln und Werkbänke dürfen alle benutzen. */
+    private static boolean fuerAlle(Material t) {
+        return Tag.DOORS.isTagged(t) || Tag.FENCE_GATES.isTagged(t) || t == Material.BELL || t == Material.CRAFTING_TABLE;
     }
 
     /**
@@ -325,9 +340,7 @@ public final class StadtSchutz implements Listener {
      */
     static boolean fuerGaesteGesperrt(Block b) {
         Material t = b.getType();
-        if (Tag.DOORS.isTagged(t) || Tag.FENCE_GATES.isTagged(t) || t == Material.BELL || t == Material.CRAFTING_TABLE) {
-            return false;
-        }
+        if (fuerAlle(t)) return false;
         if (b.getState(false) instanceof TileState) return true;
         BlockData d = b.getBlockData();
         if (d instanceof Openable || d instanceof Switch || d instanceof Powerable || d instanceof Repeater

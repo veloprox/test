@@ -187,6 +187,11 @@ bewohner.gemuetlich.geschenk.keins:
     - "A gift? I don't see anything … Just hold it in your hand when you talk to me, okay?"
   danach: bewohner.gemuetlich.fragen.noch
 
+bewohner.gemuetlich.geschenk.behalten:
+  seiten:
+    - "That? Nah, you hang on to it. You'll still need it. A little something to nibble is plenty for me, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
 bewohner.gemuetlich.geschenk.schon:
   seiten:
     - "You already gave me something today! Keep that one. Otherwise I'll feel totally spoiled, {spruch}."

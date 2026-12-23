@@ -1,5 +1,6 @@
 package dev.pfotenhain.tagebuch;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.bewohner.BewohnerService;
 import dev.pfotenhain.bewohner.Freundschaft;
@@ -171,12 +172,13 @@ public final class TagebuchService implements Listener, Notiz, Runnable {
             List<Kapitel> neu = e.getValue();
             it.remove();
             Kapitel k = neu.getLast();
-            p.showTitle(Title.title(Component.text(T.t("Neues Kapitel"), AKZENT), Component.text("✿ " + k.titel() + " ✿", SANFT),
-                    Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(800))));
-            for (Kapitel x : neu) {
-                p.sendMessage(Component.text(T.t("✿ Neues Kapitel im Tagebuch: "), AKZENT).append(Component.text(x.titel(), SANFT)));
-            }
-            beutel.klang(p, "jingle.erfolg");
+            Titel.danach(p, Title.title(Component.text(T.t("Neues Kapitel"), AKZENT), Component.text("✿ " + k.titel() + " ✿", SANFT),
+                    Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(800))), () -> {
+                for (Kapitel x : neu) {
+                    p.sendMessage(Component.text(T.t("✿ Neues Kapitel im Tagebuch: "), AKZENT).append(Component.text(x.titel(), SANFT)));
+                }
+                beutel.klang(p, "jingle.erfolg");
+            });
         }
     }
 

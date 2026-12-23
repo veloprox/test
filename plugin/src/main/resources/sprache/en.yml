@@ -1995,6 +1995,8 @@
 "Gegossen! Noch einen Tag gießen, dann wächst er weiter.": "Watered! One more day of watering, then it grows again."
 "Gegossen! Noch {0} Tage gießen, dann wächst er weiter.": "Watered! {0} more days of watering, then it grows again."
 "Der Gründungsbaum wächst nur mit Wasser und Geduld.": "The founding tree only grows with water and patience."
+"Nimm die Gießkanne in die Hand, dann kannst du gießen.": "Hold the watering can in your hand, then you can water the tree."
+"Neben dem Baum steht noch eine Gießkanne. Die gehört jetzt dir!": "There's another watering can next to the tree. It's yours now!"
 # ---- stadt/Pflasterkelle.java
 "Belag: {0} · Breite: {1}": "Surface: {0} · Width: {1}"
 "Mit der Pflasterkelle legst du Wege in deiner Stadt.": "The paving trowel lays paths in your town."

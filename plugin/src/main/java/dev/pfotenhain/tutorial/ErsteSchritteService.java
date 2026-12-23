@@ -1,5 +1,6 @@
 package dev.pfotenhain.tutorial;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
 import dev.pfotenhain.natur.Kreatur;
@@ -180,10 +181,10 @@ public final class ErsteSchritteService implements Listener, Runnable {
         } else {
             s.notiz(FERTIG, heute.toString());
             beutel.geben(p, ErsteSchritte.BONUS);
-            p.showTitle(Title.title(Component.text(T.t("Erste Schritte geschafft!"), AKZENT),
+            Titel.danach(p, Title.title(Component.text(T.t("Erste Schritte geschafft!"), AKZENT),
                     Component.text(T.t("{0} fühlt sich schon nach Zuhause an.", stadt.name()), SANFT),
-                    Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(800))));
-            beutel.klang(p, "jingle.erfolg");
+                    Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(800))),
+                    () -> beutel.klang(p, "jingle.erfolg"));
             tagebuch.erlebt(p, Erlebnis.SCHRITTE, T.t("Die ersten Schritte in {0} geschafft.", stadt.name()));
         }
         buchAuffrischen.accept(p);

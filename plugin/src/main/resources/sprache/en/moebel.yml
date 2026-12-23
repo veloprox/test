@@ -234,7 +234,7 @@ moebel:
     text: "Balls of yarn in every color and two knitting needles."
   werkbank:
     name: "Workbench"
-    text: "Hammer, pliers, wood glue: everything gets fixed here."
+    text: "Hammer, pliers, wood glue: for crafting and repairs."
   mikroskop:
     name: "Microscope"
     text: "Turns every crumb into a whole landscape."

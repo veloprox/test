@@ -1,5 +1,6 @@
 package dev.pfotenhain.wettbewerb;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gasse.Gassenplan;
 import dev.pfotenhain.gasse.LindengasseService;
@@ -217,9 +218,9 @@ public final class NaturtagService implements Listener, Runnable {
         for (Player p : Bukkit.getOnlinePlayers()) {
             angesagt.add(p.getUniqueId());
             ansagen(p);
-            p.showTitle(Title.title(Component.text("✿ " + a.anzeige() + " ✿", FARBE),
+            Titel.danach(p, Title.title(Component.text("✿ " + a.anzeige() + " ✿", FARBE),
                     Component.text(T.t("Alles, was du heute fängst, zählt!"), SANFT),
-                    Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(800))));
+                    Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(800))), () -> { });
         }
     }
 

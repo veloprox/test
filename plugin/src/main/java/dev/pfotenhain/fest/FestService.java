@@ -1,5 +1,6 @@
 package dev.pfotenhain.fest;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.npc.NpcDefinition;
 import dev.pfotenhain.npc.NpcService;
@@ -176,11 +177,12 @@ public final class FestService implements Runnable {
         if (prefs.flag(p, key) || imDialog.test(p)) return;
         prefs.flag(p, key, true);
         Fest f = l.fest();
-        p.showTitle(Title.title(Component.text("✿ " + f.name() + " ✿", FEST), Component.text(f.text(), SANFT),
-                Title.Times.times(Duration.ofMillis(600), Duration.ofSeconds(4), Duration.ofSeconds(1))));
-        p.sendMessage(Component.text("✿ " + f.name() + (f.text().isBlank() ? "" : ": "), FEST)
-                .append(Component.text(f.text(), SANFT)));
-        beutel.klang(p, "jingle.erfolg");
+        Titel.danach(p, Title.title(Component.text("✿ " + f.name() + " ✿", FEST), Component.text(f.text(), SANFT),
+                Title.Times.times(Duration.ofMillis(600), Duration.ofSeconds(4), Duration.ofSeconds(1))), () -> {
+            p.sendMessage(Component.text("✿ " + f.name() + (f.text().isBlank() ? "" : ": "), FEST)
+                    .append(Component.text(f.text(), SANFT)));
+            beutel.klang(p, "jingle.erfolg");
+        });
         if (!test) tagebuch.erlebt(p, Erlebnis.FEST, T.t("„{0}“ mitgefeiert.", f.name()));
     }
 
@@ -190,15 +192,16 @@ public final class FestService implements Runnable {
         String key = "geburtstag.gefeiert." + heute.getYear();
         if (prefs.flag(p, key) || imDialog.test(p)) return;
         prefs.flag(p, key, true);
-        p.showTitle(Title.title(Component.text(T.t("Alles Gute zum Geburtstag!"), FEST), Component.text("✿ " + p.getName() + " ✿", SANFT),
-                Title.Times.times(Duration.ofMillis(600), Duration.ofSeconds(5), Duration.ofSeconds(1))));
-        p.sendMessage(Component.text(T.t("✿ Alles Gute zum Geburtstag, {0}! ", p.getName()), FEST)
-                .append(Component.text(T.t("Heute denken alle an dich. Schau mal in deinen Briefkasten."), SANFT)));
-        beutel.klang(p, "jingle.geburtstag");
+        Titel.danach(p, Title.title(Component.text(T.t("Alles Gute zum Geburtstag!"), FEST), Component.text("✿ " + p.getName() + " ✿", SANFT),
+                Title.Times.times(Duration.ofMillis(600), Duration.ofSeconds(5), Duration.ofSeconds(1))), () -> {
+            p.sendMessage(Component.text(T.t("✿ Alles Gute zum Geburtstag, {0}! ", p.getName()), FEST)
+                    .append(Component.text(T.t("Heute denken alle an dich. Schau mal in deinen Briefkasten."), SANFT)));
+            beutel.klang(p, "jingle.geburtstag");
+            if (pfotenhainWelt.test(p.getWorld())) {
+                p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 1.2, 0), 30, 0.8, 0.8, 0.8, 0);
+            }
+        });
         tagebuch.erlebt(p, Erlebnis.GEBURTSTAG, T.t("Heute hatte ich Geburtstag! Alle haben an mich gedacht."));
-        if (pfotenhainWelt.test(p.getWorld())) {
-            p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 1.2, 0), 30, 0.8, 0.8, 0.8, 0);
-        }
     }
 
     // ---- Effekte ------------------------------------------------------------------------------------
@@ -227,13 +230,13 @@ public final class FestService implements Runnable {
             int rest = (int) Math.ceil(Duration.between(t, mitternacht).toMillis() / 1000.0);
             if (rest >= 1 && rest <= 10 && !Integer.valueOf(rest).equals(countdown.get(id)) && !imDialog.test(p)) {
                 countdown.put(id, rest);
-                p.showTitle(Title.title(Component.text(String.valueOf(rest), FEST), Component.empty(),
+                Titel.zeigen(p, Title.title(Component.text(String.valueOf(rest), FEST), Component.empty(),
                         Title.Times.times(Duration.ZERO, Duration.ofMillis(900), Duration.ofMillis(100))));
                 beutel.klang(p, "ui.auswahl");
             }
         } else if (uhr.isBefore(LocalTime.of(0, 1)) && !Integer.valueOf(0).equals(countdown.get(id))) {
             countdown.put(id, 0);
-            p.showTitle(Title.title(Component.text(T.t("Frohes neues Jahr!"), FEST), Component.text("✿ " + t.getYear() + " ✿", SANFT),
+            Titel.zeigen(p, Title.title(Component.text(T.t("Frohes neues Jahr!"), FEST), Component.text("✿ " + t.getYear() + " ✿", SANFT),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(5), Duration.ofSeconds(1))));
             beutel.klang(p, "jingle.erfolg");
             for (int i = 0; i < 6; i++) rakete(p);

@@ -164,6 +164,11 @@ bewohner.fuersorglich.geschenk.keins:
     - "Ein Geschenk? Wie lieb! Aber ich sehe gar nichts. Halte es in der Hand, wenn du mit mir sprichst."
   danach: bewohner.fuersorglich.fragen.noch
 
+bewohner.fuersorglich.geschenk.behalten:
+  seiten:
+    - "Ach, das kann ich nicht annehmen. Das brauchst du doch selbst! Pack es gut ein, damit es nicht verloren geht, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
 bewohner.fuersorglich.geschenk.schon:
   seiten:
     - "Du hast mir heute schon etwas geschenkt! Behalte das lieber für dich. Du sollst ja auch was haben, {spruch}."

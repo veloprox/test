@@ -1,5 +1,6 @@
 package dev.pfotenhain.stadt;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.reise.Strecke;
@@ -1451,7 +1452,7 @@ public final class StadtService implements Listener, Runnable {
     private void ankommen(Player p, Stadt s) {
         grenzeSetzen(p, s.zelle());
         boolean eigene = s.besitzer().equals(p.getUniqueId());
-        p.showTitle(Title.title(Component.text(s.name(), AKZENT),
+        Titel.zeigen(p, Title.title(Component.text(s.name(), AKZENT),
                 Component.text(eigene ? T.t("Willkommen zu Hause!") : T.t("Die Stadt von {0}", s.besitzerName()), SANFT),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
         if (!eigene) {

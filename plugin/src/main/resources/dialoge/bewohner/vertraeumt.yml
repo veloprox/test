@@ -165,6 +165,11 @@ bewohner.vertraeumt.geschenk.keins:
     - "Ein Geschenk? … Oh. Deine Pfoten sind leer. Vielleicht ist es ein unsichtbares? Halt es lieber in der Hand, wenn du mich ansprichst."
   danach: bewohner.vertraeumt.fragen.noch
 
+bewohner.vertraeumt.geschenk.behalten:
+  seiten:
+    - "Oh … das gehört zu dir, das spüre ich. Behalt es. Ohne dich wäre es ganz verloren, {spruch}."
+  danach: bewohner.vertraeumt.fragen.noch
+
 bewohner.vertraeumt.geschenk.schon:
   seiten:
     - "Du hast mir heute schon etwas geschenkt. Ich bin noch ganz erfüllt davon. Heb das hier für einen anderen Tag auf, {spruch}."

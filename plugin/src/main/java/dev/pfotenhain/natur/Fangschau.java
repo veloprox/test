@@ -1,5 +1,6 @@
 package dev.pfotenhain.natur;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.sprache.T;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -78,7 +79,7 @@ final class Fangschau {
         if (bedrock) {
             Component unten = Component.text(T.t("{0} cm", cm), CREME);
             if (rekord) unten = unten.append(Component.text(" · " + T.t("Neuer Rekord!"), GOLD));
-            spieler.showTitle(Title.title(Component.text(art.name(), CREME), unten,
+            Titel.zeigen(spieler, Title.title(Component.text(art.name(), CREME), unten,
                     Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2200), Duration.ofMillis(500))));
         }
     }

@@ -187,6 +187,11 @@ bewohner.gemuetlich.geschenk.keins:
     - "Ein Geschenk? Ich seh gar nichts … Halte es einfach in der Hand, wenn du mich ansprichst, ja?"
   danach: bewohner.gemuetlich.fragen.noch
 
+bewohner.gemuetlich.geschenk.behalten:
+  seiten:
+    - "Das? Nee, das behalt mal schön selbst. Das brauchst du noch. Mir reicht auch was Kleines zum Knabbern, {spruch}."
+  danach: bewohner.gemuetlich.fragen.noch
+
 bewohner.gemuetlich.geschenk.schon:
   seiten:
     - "Du hast mir heute schon was geschenkt! Behalt das ruhig. Sonst fühl ich mich ganz verwöhnt, {spruch}."

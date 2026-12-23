@@ -164,6 +164,11 @@ bewohner.schick.geschenk.keins:
     - "A gift? How lovely! But where is it? Hold it in your hand when you talk to me."
   danach: bewohner.schick.fragen.noch
 
+bewohner.schick.geschenk.behalten:
+  seiten:
+    - "How generous! But it suits you so much better than me. Keep it, you need it yourself, {spruch}."
+  danach: bewohner.schick.fragen.noch
+
 bewohner.schick.geschenk.schon:
   seiten:
     - "Another one? You're spoiling me! But one a day is more elegant. Save it for tomorrow, {spruch}."

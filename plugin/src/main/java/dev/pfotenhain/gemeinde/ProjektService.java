@@ -1,5 +1,6 @@
 package dev.pfotenhain.gemeinde;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.gui.Menue;
@@ -924,10 +925,10 @@ public final class ProjektService implements Listener, Runnable {
     }
 
     private void melden(Player p, Stadt s, Projekt pr) {
-        beutel.klang(p, "jingle.ausbau");
-        p.showTitle(Title.title(Component.text(T.t("Bruno ist fertig!"), AKZENT),
+        Titel.danach(p, Title.title(Component.text(T.t("Bruno ist fertig!"), AKZENT),
                 Component.text(T.t("{0} steht jetzt in {1}", capitalize(pr.bestimmt()), s.name()), SANFT),
-                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(3), Duration.ofMillis(800))));
+                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(3), Duration.ofMillis(800))),
+                () -> beutel.klang(p, "jingle.ausbau"));
     }
 
     /** Nach der Ankunft in der eigenen Stadt: Bruno ist fertig geworden, während man weg war. */

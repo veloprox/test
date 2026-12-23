@@ -1,6 +1,7 @@
 package dev.pfotenhain.club;
 
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gasse.Gassenplan;
 import dev.pfotenhain.gasse.LindengasseService;
@@ -467,7 +468,7 @@ public final class ClubService implements Listener, Runnable {
             p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 14, 0, false, false, false));
             p.playSound(o.drinnen(), Sound.BLOCK_WOODEN_DOOR_CLOSE, 0.6f, 1f);
             if (begruesst.add(p.getUniqueId())) {
-                p.showTitle(Title.title(Component.text(T.t("✦ Sternenkeller ✦"), FARBE), Component.text(T.t("DJ Lux legt auf"), SANFT),
+                Titel.zeigen(p, Title.title(Component.text(T.t("✦ Sternenkeller ✦"), FARBE), Component.text(T.t("DJ Lux legt auf"), SANFT),
                         Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(2500), Duration.ofMillis(900))));
             }
         });

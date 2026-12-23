@@ -1,5 +1,6 @@
 package dev.pfotenhain.gasse;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.sprache.Uebersetzung;
@@ -833,7 +834,7 @@ public final class LindengasseService implements Listener, Runnable {
     }
 
     private void willkommen(Player p) {
-        p.showTitle(Title.title(Component.text(T.t("Lindengasse"), AKZENT), Component.text(T.t("Die Einkaufsstraße für alle"), SANFT),
+        Titel.zeigen(p, Title.title(Component.text(T.t("Lindengasse"), AKZENT), Component.text(T.t("Die Einkaufsstraße für alle"), SANFT),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
     }
 

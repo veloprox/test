@@ -111,11 +111,13 @@ staedte:
   # Vorlage führt in die Innenräume. Stufen ohne Datei nehmen das eingebaute Haus. Der Versatz
   # schiebt die Vorlagen nach oben oder unten, z. B. -1, wenn sie ein Fundament unter dem Boden haben.
   vorlage-versatz: 0
-  # Liegt beim Gründen in der Truhe im neuen Haus: Pfotenhain-Gegenstände (items.yml), Möbel
-  # (moebel.yml) oder Minecraft-Materialien, optional mit Anzahl. Mira erwähnt im Dialog Angel, Netz
-  # und Schaufel.
+  # Zur Gründung: „eicheln“ kommen in den Geldbeutel, „gegenstaende“ liegen in einem Lagerfass im neuen
+  # Haus (Pfotenhain-Gegenstände aus items.yml, Möbel aus moebel.yml oder Minecraft-Materialien, optional
+  # mit Anzahl), „moebel“ stehen schon im Zimmer: Möbel, x, y und z ab der Zimmermitte und Drehung, wie
+  # die Zimmer der Nachbarn in bewohner.yml. Mira erwähnt im Dialog Bett, Werkbank, Angel, Netz und Schaufel.
   umzugsgeschenk:
     eicheln: 1000
+    moebel: ["kirsch_bett -3 1 -2 0", "werkbank 3 1 -2 1"]
     gegenstaende: ["netz", "FISHING_ROD", "STONE_SHOVEL", "BREAD 8", "stammhocker", "sturmlaterne"]
 
 lindengasse:

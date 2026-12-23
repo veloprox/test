@@ -1,5 +1,6 @@
 package dev.pfotenhain.bewohner;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
@@ -78,6 +79,7 @@ import java.util.SplittableRandom;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
@@ -165,6 +167,8 @@ public final class BewohnerService implements Runnable {
     private final Map<String, LocalDate> bedenkzeit = new HashMap<>();
     private long tick;
     private GeschenkFolge nachGeschenk = (p, b, r) -> { };
+    /** Was niemand als Geschenk annimmt, obwohl es kein Pfotenhain-Gegenstand ist (das Tagebuch). */
+    private Predicate<ItemStack> eigenes = st -> false;
     private UmzugsPost umzugsPost = new UmzugsPost() {
         @Override
         public void abschied(Stadt alt, Bewohner b) {
@@ -299,6 +303,11 @@ public final class BewohnerService implements Runnable {
         this.nachGeschenk = f;
     }
 
+    /** Diese Gegenstände behält jede:r selbst: Die Nachbarn lehnen sie als Geschenk freundlich ab. */
+    public void eigenes(Predicate<ItemStack> eigenes) {
+        this.eigenes = eigenes;
+    }
+
     /** Was hier passiert, kommt ins Tagebuch. */
     public void tagebuch(Notiz tagebuch) {
         this.tagebuch = tagebuch == null ? Notiz.KEINE : tagebuch;
@@ -371,12 +380,13 @@ public final class BewohnerService implements Runnable {
         List<Bewohner> eingezogen = einziehen(s, neu, null);
         if (eingezogen.isEmpty()) return;
         String namen = BewohnerKatalog.aufzaehlung(eingezogen.stream().map(b -> b.name() + " (" + b.art() + ")").toList());
-        besitzer.showTitle(Title.title(Component.text(T.t("Neu in {0}!", s.name()), AKZENT),
+        Titel.danach(besitzer, Title.title(Component.text(T.t("Neu in {0}!", s.name()), AKZENT),
                 Component.text(T.t("{0} eingezogen.", (namen + (eingezogen.size() == 1 ? T.t(" ist") : T.t(" sind")))), SANFT),
-                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(4), Duration.ofMillis(800))));
-        besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("{0} jetzt in deiner Stadt. Sag doch mal Hallo!", (namen
-                + (eingezogen.size() == 1 ? T.t(" wohnt") : T.t(" wohnen")))), SANFT)));
-        sounds.find("jingle.willkommen").ifPresent(k -> besitzer.playSound(k.sound(Sound.Source.RECORD, 0.9f, 1f), Sound.Emitter.self()));
+                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(4), Duration.ofMillis(800))), () -> {
+            besitzer.sendMessage(Component.text("✿ ", AKZENT).append(Component.text(T.t("{0} jetzt in deiner Stadt. Sag doch mal Hallo!", (namen
+                    + (eingezogen.size() == 1 ? T.t(" wohnt") : T.t(" wohnen")))), SANFT)));
+            sounds.find("jingle.willkommen").ifPresent(k -> besitzer.playSound(k.sound(Sound.Source.RECORD, 0.9f, 1f), Sound.Emitter.self()));
+        });
         tagebuch.erlebt(besitzer, Erlebnis.EINZUG, T.t("Neu in der Nachbarschaft: {0}.", BewohnerKatalog.aufzaehlung(eingezogen.stream().map(Bewohner::name).toList())));
     }
 
@@ -1069,11 +1079,15 @@ public final class BewohnerService implements Runnable {
             dialogs.redirect(p, einladen(p, f, bz, heute));
             return;
         }
+        Optional<ItemDef> def = items.def(hand);
+        if (eigenes.test(hand) || def.map(Geschmack::unverschenkbar).orElse(false)) {
+            dialogs.redirect(p, b.dialog("geschenk.behalten"));
+            return;
+        }
         if (bz.heuteBeschenkt(heute)) {
             dialogs.redirect(p, b.dialog("geschenk.schon"));
             return;
         }
-        Optional<ItemDef> def = items.def(hand);
         // Vor dem Abziehen merken: Ein leerer Stapel heißt danach nur noch „Luft“.
         String material = hand.getType().getKey().toString();
         Geschmack.Art art = def.map(Geschmack::art).orElseGet(() -> Geschmack.art(hand.getType().getKey().getKey()));

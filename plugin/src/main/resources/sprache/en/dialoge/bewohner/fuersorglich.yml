@@ -164,6 +164,11 @@ bewohner.fuersorglich.geschenk.keins:
     - "A gift? How sweet! But I don't see anything. Hold it in your hand when you talk to me."
   danach: bewohner.fuersorglich.fragen.noch
 
+bewohner.fuersorglich.geschenk.behalten:
+  seiten:
+    - "Oh, I can't accept that. You need it yourself! Tuck it away safely so it doesn't get lost, {spruch}."
+  danach: bewohner.fuersorglich.fragen.noch
+
 bewohner.fuersorglich.geschenk.schon:
   seiten:
     - "You already gave me something today! Better keep that for yourself. You should have something too, {spruch}."

@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,6 +47,23 @@ class GeschmackTest {
         assertEquals(Art.BAU, Geschmack.art("oak_planks"));
         assertEquals(Art.BAU, Geschmack.art("iron_chain"));
         assertEquals(Art.SONSTIGES, Geschmack.art("ender_pearl"));
+    }
+
+    /** Gießkanne, Bauschild und Wilmas Samen gibt es nirgends zu kaufen: Die bleiben bei der Gründer:in. */
+    @Test
+    void ownToolsAreNoGifts() {
+        List<String> probleme = new ArrayList<>();
+        ItemCatalog katalog = ItemCatalog.load(YamlConfiguration.loadConfiguration(
+                Path.of("src", "main", "resources", "items.yml").toFile()),
+                YamlConfiguration.loadConfiguration(Path.of("src", "main", "resources", "kreaturen.yml").toFile()), probleme);
+        assertEquals(List.of(), probleme);
+        for (String id : List.of("giesskanne", "bauschild", "riesenkuerbis_samen")) {
+            assertTrue(Geschmack.unverschenkbar(katalog.item(id).orElseThrow()), id);
+        }
+        // Kescher und Pflasterkelle gibt es im Laden, Getränke aus dem Café kosten nichts beim Verkauf
+        for (String id : List.of("netz", "pflasterkelle", "laternenstab", "kakao", "fossil_unbestimmt", "einladungskarte")) {
+            assertFalse(Geschmack.unverschenkbar(katalog.item(id).orElseThrow()), id);
+        }
     }
 
     /** Jeder Name in den Listen von Geschmack muss ein echter Gegenstand sein (Tippfehler fallen sonst nie auf). */

@@ -164,6 +164,11 @@ bewohner.froehlich.geschenk.keins:
     - "A gift?! Where, where, where? Oh … your paws are empty. Hold it in your hand when you talk to me!"
   danach: bewohner.froehlich.fragen.noch
 
+bewohner.froehlich.geschenk.behalten:
+  seiten:
+    - "Aww, how sweet! But you need that yourself, {spruch}! What would you do without it? Keep it, okay? I'm happy anyway!"
+  danach: bewohner.froehlich.fragen.noch
+
 bewohner.froehlich.geschenk.schon:
   seiten:
     - "Another one?! You're so sweet! But save it for tomorrow, then I'll be happy twice, {spruch}!"

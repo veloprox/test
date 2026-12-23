@@ -29,8 +29,9 @@ import java.util.function.Supplier;
 
 /**
  * Pflege des Gründungsbaums: Gründer:in und Freunde gießen ihn einmal am Tag mit der Gießkanne, nach
- * genug Tagen wächst er eine Stufe (siehe {@link Gruendungsbaum}). Niemand kann ihn abbauen, mit
- * Knochenmehl beschleunigen oder als Setzling von selbst zu einer gewöhnlichen Eiche wachsen lassen.
+ * genug Tagen wächst er eine Stufe (siehe {@link Gruendungsbaum}). Ist die Kanne weg, steht am Baum eine
+ * neue. Niemand kann ihn abbauen, mit Knochenmehl beschleunigen oder als Setzling von selbst zu einer
+ * gewöhnlichen Eiche wachsen lassen.
  */
 public final class GruendungsbaumService implements Listener {
 
@@ -53,10 +54,17 @@ public final class GruendungsbaumService implements Listener {
 
     /** Nach der Gründung: eine Gießkanne, falls noch keine im Inventar ist. */
     public void nachGruendung(Player p, Stadt s) {
-        if (!s.hatGruendungsbaum()) return;
+        if (s.hatGruendungsbaum() && !hatKanne(p)) kanneGeben(p);
+    }
+
+    private boolean hatKanne(Player p) {
         for (ItemStack st : p.getInventory().getContents()) {
-            if (items.is(st, GIESSKANNE)) return;
+            if (items.is(st, GIESSKANNE)) return true;
         }
+        return false;
+    }
+
+    private void kanneGeben(Player p) {
         p.getInventory().addItem(items.create(GIESSKANNE, 1)).values()
                 .forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
     }
@@ -109,12 +117,17 @@ public final class GruendungsbaumService implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void giessen(PlayerInteractEvent e) {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null) return;
-        if (!items.is(e.getItem(), GIESSKANNE) || !staedte.istStadtwelt(e.getClickedBlock().getWorld())) return;
+        boolean leer = e.getItem() == null || e.getItem().getType().isAir();
+        if (!leer && !items.is(e.getItem(), GIESSKANNE) || !staedte.istStadtwelt(e.getClickedBlock().getWorld())) return;
         Optional<Stadt> st = naheAmBaum(e.getClickedBlock());
         if (st.isEmpty()) return;
-        e.setCancelled(true);
         Player p = e.getPlayer();
         Stadt s = st.get();
+        if (leer) {
+            if (s.darfBauen(p.getUniqueId())) ohneKanne(p);
+            return;
+        }
+        e.setCancelled(true);
         if (!s.darfBauen(p.getUniqueId())) {
             p.sendActionBar(Component.text(T.t("Gießen dürfen hier {0} und Freunde.", s.besitzerName()), SANFT));
             return;
@@ -145,6 +158,17 @@ public final class GruendungsbaumService implements Listener {
                 : T.t("Gegossen! Noch {0} Tage gießen, dann wächst er weiter.", fehlt);
         p.sendActionBar(Component.text(text, SANFT));
         staedte.speichern();
+    }
+
+    /** Mit leerer Hand am Baum: Wer seine Gießkanne verloren hat, findet hier eine neue. */
+    private void ohneKanne(Player p) {
+        if (hatKanne(p)) {
+            p.sendActionBar(Component.text(T.t("Nimm die Gießkanne in die Hand, dann kannst du gießen."), SANFT));
+            return;
+        }
+        kanneGeben(p);
+        p.sendActionBar(Component.text(T.t("Neben dem Baum steht noch eine Gießkanne. Die gehört jetzt dir!"), SANFT));
+        klang.accept(p, "ui.bestaetigen");
     }
 
     /** Ein Klick auf den Baum selbst oder den Boden direkt daneben (der Setzling ist klein). */

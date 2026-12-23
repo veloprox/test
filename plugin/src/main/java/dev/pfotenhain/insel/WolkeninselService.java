@@ -1,5 +1,6 @@
 package dev.pfotenhain.insel;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.PfotenhainConfig;
 import dev.pfotenhain.dialog.DialogEngine;
@@ -469,7 +470,7 @@ public final class WolkeninselService implements Listener, Runnable {
             st.notiz(FAHRTEN, String.valueOf(st.notizZahl(FAHRTEN) + 1));
             tagebuch.erlebt(p, Erlebnis.BALLON, T.t("Mit Greta im Ballon zur Wolkeninsel geflogen."));
             p.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 40, 1, false, false, false));
-            p.showTitle(Title.title(Component.text(T.t("Ab in die Wolken!"), AKZENT), Component.text(T.t("Greta heizt den Brenner an …"), SANFT),
+            Titel.zeigen(p, Title.title(Component.text(T.t("Ab in die Wolken!"), AKZENT), Component.text(T.t("Greta heizt den Brenner an …"), SANFT),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(1800), Duration.ofMillis(500))));
             p.playSound(Sound.sound(Key.key("minecraft:item.firecharge.use"), Sound.Source.MASTER, 0.8f, 0.8f), Sound.Emitter.self());
             p.playSound(Sound.sound(Key.key("minecraft:item.elytra.flying"), Sound.Source.MASTER, 0.35f, 1.2f), Sound.Emitter.self());
@@ -492,7 +493,7 @@ public final class WolkeninselService implements Listener, Runnable {
             p.teleportAsync(new Location(w, a.x(), a.y(), a.z(), a.yaw(), 0f)).thenAccept(ok -> {
                 if (!ok || !p.isOnline()) return;
                 p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 60, 0, false, false, false));
-                p.showTitle(Title.title(Component.text(T.t("Wolkeninsel"), AKZENT), Component.text(T.t("Insel {0}", f.plan.name()), HELL),
+                Titel.zeigen(p, Title.title(Component.text(T.t("Wolkeninsel"), AKZENT), Component.text(T.t("Insel {0}", f.plan.name()), HELL),
                         Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(900))));
                 p.showBossBar(f.leiste);
                 gretaAufstellen(f);
@@ -617,7 +618,7 @@ public final class WolkeninselService implements Listener, Runnable {
             Player p = Bukkit.getPlayer(u);
             if (p == null || !istInsel(p.getWorld())) continue;
             String geschenk = belohnen(p, f);
-            p.showTitle(Title.title(Component.text(T.t("Geschafft!"), AKZENT), Component.text(T.t("Greta schnattert vor Freude"), HELL),
+            Titel.zeigen(p, Title.title(Component.text(T.t("Geschafft!"), AKZENT), Component.text(T.t("Greta schnattert vor Freude"), HELL),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(700))));
             beutel.klang(p, "jingle.erfolg");
             wennFrei(p, f, () -> {
@@ -691,7 +692,7 @@ public final class WolkeninselService implements Listener, Runnable {
         p.teleportAsync(l).thenAccept(ok -> {
             if (!ok || !p.isOnline()) return;
             p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 40, 0, false, false, false));
-            p.showTitle(Title.title(Component.text(T.t("Zurück in der Lindengasse"), AKZENT), Component.text(T.t("Was für ein Ausflug!"), SANFT),
+            Titel.zeigen(p, Title.title(Component.text(T.t("Zurück in der Lindengasse"), AKZENT), Component.text(T.t("Was für ein Ausflug!"), SANFT),
                     Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(2), Duration.ofMillis(800))));
         });
     }

@@ -165,6 +165,11 @@ bewohner.grummelig.geschenk.keins:
     - "Geschenk? Wo? Halt es in der Hand, wenn du mit mir redest. Sonst seh ich ja nichts."
   danach: bewohner.grummelig.fragen.noch
 
+bewohner.grummelig.geschenk.behalten:
+  seiten:
+    - "Das da? Behalt es. Das brauchst du selbst noch. Nachher suchst du es überall, und ich bin schuld, {spruch}."
+  danach: bewohner.grummelig.fragen.noch
+
 bewohner.grummelig.geschenk.schon:
   seiten:
     - "Schon wieder? Eins am Tag reicht. Sonst gewöhn ich mich noch daran, {spruch}."

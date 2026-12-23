@@ -97,15 +97,7 @@ public final class DialogListener implements Listener {
         Player p = e.getPlayer();
         if (!engine.inDialog(p)) return;
         e.setCancelled(true);
-        if (!engine.choicesVisible(p)) return;
-        int delta = e.getNewSlot() - e.getPreviousSlot();
-        if (delta > 4) delta -= 9;
-        if (delta < -4) delta += 9;
-        if (Math.abs(delta) == 1) {
-            engine.moveSelection(p, delta);
-        } else {
-            engine.selectIndex(p, e.getNewSlot());
-        }
+        engine.mausrad(p, e.getPreviousSlot(), e.getNewSlot());
     }
 
     @EventHandler(ignoreCancelled = true)

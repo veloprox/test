@@ -161,6 +161,7 @@ class MoebelKatalogTest {
         assertEquals(Set.of("grammophon"), nachAktion.get(Moebel.Aktion.WALZER));
         assertEquals(Set.of("schlagzeug"), nachAktion.get(Moebel.Aktion.TROMMELN));
         assertEquals(Set.of("mikroskop"), nachAktion.get(Moebel.Aktion.MIKROSKOP));
+        assertEquals(Set.of("werkbank"), nachAktion.get(Moebel.Aktion.WERKBANK));
         assertTrue(katalog.buecher().size() >= 10);
         for (String b : katalog.buecher()) assertTrue(b.length() <= 45, "Buchtitel zu lang: " + b);
         // „Unter dem Mikroskop: …“: klein anfangen, mit Punkt oder Fragezeichen enden, kurz bleiben

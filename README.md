@@ -461,8 +461,7 @@ Getränk trinkst du mit gedrückter rechter Maustaste.
 
 **Steuerung im Gespräch (Java):** Rechtsklick auf eine Figur oder einen Nachbarn startet das Gespräch.
 Ein Geschenk hältst du dabei einfach in der Hand.
-Leertaste, Linksklick oder Schleichen blättern weiter. W/S, das Mausrad oder die Tasten 1–4
-wählen eine Antwort.
+Leertaste, Linksklick oder Schleichen blättern weiter, W/S oder das Mausrad wählen eine Antwort.
 
 ## Selbst bauen
 

@@ -365,7 +365,7 @@ mira.stadt.gegruendet:
     - text: "Pssst! Ich bin's, Mira! Ich bin heimlich mitgefahren, um dir alles zu zeigen. Willkommen in {meine_stadt}! {pfote}"
       aktion: jingle:willkommen
     - "{meine_stadt}, was für ein schöner Name! Und falls du ihn doch einmal ändern magst: Im Rathaus am Dorfplatz stempele ich dir gern einen neuen."
-    - "Das hier ist dein Haus! Drinnen warten ein Bett, eine Werkbank und eine Truhe mit einem kleinen Umzugsgeschenk von uns allen. {geschenk}"
+    - "Das hier ist dein Haus! Drinnen warten ein Bett und eine Werkbank, und im Fass neben der Tür liegt ein kleines Umzugsgeschenk von uns allen. {geschenk}"
     - "Damit kannst du gleich angeln, Insekten fangen und graben. Und {startgeld} {eichel} Startgeld hab ich dir in den Geldbeutel gesteckt!"
     - "Und mitten auf dem Dorfplatz hab ich dir einen Setzling gepflanzt: einen Ableger der alten Linde aus der Lindengasse! {herz}"
     - "Gieß ihn einmal am Tag mit der Gießkanne. Dann wächst er mit deiner Stadt, bis er so prächtig ist wie die alte Linde."

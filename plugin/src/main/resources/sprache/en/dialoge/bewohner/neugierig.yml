@@ -165,6 +165,11 @@ bewohner.neugierig.geschenk.keins:
     - "A gift? Where? I don't see anything. Is it invisible? Exciting! … Oh. Hold it in your hand when you talk to me."
   danach: bewohner.neugierig.fragen.noch
 
+bewohner.neugierig.geschenk.behalten:
+  seiten:
+    - "Interesting! But wait … you need that yourself! Better keep it. May I at least take a quick look? … Thank you!"
+  danach: bewohner.neugierig.fragen.noch
+
 bewohner.neugierig.geschenk.schon:
   seiten:
     - "Another one? I'm not even done examining the first one! Bring it to me tomorrow, {spruch}."

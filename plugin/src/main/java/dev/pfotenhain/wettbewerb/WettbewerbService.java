@@ -1,5 +1,6 @@
 package dev.pfotenhain.wettbewerb;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
@@ -697,7 +698,7 @@ public final class WettbewerbService implements Listener, Runnable {
     private void heller(int stufe) {
         String text = T.t(Gluehwuermchennacht.TEXTE[Math.min(stufe, Gluehwuermchennacht.TEXTE.length) - 1]);
         for (Player q : gasse.welt().getPlayers()) {
-            q.showTitle(Title.title(Component.text(T.t("✿ Es wird heller ✿"), NACHT_FARBE), Component.text(text, SANFT),
+            Titel.zeigen(q, Title.title(Component.text(T.t("✿ Es wird heller ✿"), NACHT_FARBE), Component.text(text, SANFT),
                     Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofMillis(800))));
             q.sendMessage(Component.text(T.t("✿ Glühwürmchen-Nacht: "), NACHT_FARBE).append(Component.text(T.t("{0} ({1} Glühwürmchen)", text, nachtGesamt), SANFT)));
             beutel.klang(q, "jingle.erfolg");

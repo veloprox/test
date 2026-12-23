@@ -75,7 +75,7 @@ class DialogContentTest {
     /** Gespräche, die jeder Charakter braucht, weil das Plugin sie startet oder dorthin weiterleitet. */
     private static final List<String> BEWOHNER_PFLICHT = List.of("kennenlernen", "gruss", "fragen", "fragen.noch",
             "tschuess", "schlaf", "klingel.nacht", "freunde", "wunsch", "wunsch.ja", "wunsch.vielleicht", "wunsch.offen",
-            "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig", "geschenk.keins", "geschenk.schon",
+            "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig", "geschenk.keins", "geschenk.behalten", "geschenk.schon",
             "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh", "geburtstag", "gruss.geburtstag",
             "gruss.fest.laternenfest", "gruss.fest.geschenketag", "gruss.fest.neujahr", "erinnerung.geschenk",
             "erinnerung.wunsch", "spruch.frage", "spruch.neu", "spruch.behalten", "umzug.frage", "umzug.bleiben",
@@ -84,8 +84,8 @@ class DialogContentTest {
     /** Startet das Plugin direkt, ohne dass ein anderer Dialog dorthin führt. */
     private static final List<String> BEWOHNER_CODE = List.of("kennenlernen", "freunde", "schlaf", "schlaf.2",
             "schlaf.3", "klingel.nacht", "wunsch", "wunsch.offen", "wunsch.keiner", "wunsch.erledigt", "wunsch.fertig",
-            "geschenk.keins", "geschenk.schon", "geschenk.toll", "geschenk.gut", "geschenk.naja", "geschenk.baeh",
-            "geburtstag", "erinnerung.geschenk", "erinnerung.wunsch", "spruch.frage", "spruch.neu", "umzug.frage",
+            "geschenk.keins", "geschenk.behalten", "geschenk.schon", "geschenk.toll", "geschenk.gut", "geschenk.naja",
+            "geschenk.baeh", "geburtstag", "erinnerung.geschenk", "erinnerung.wunsch", "spruch.frage", "spruch.neu", "umzug.frage",
             "umzug.bleiben", "umzug.gehen", "umzug.spaeter", "umzug.packen", "besuch.ja", "besuch.nein", "besuch.spaeter",
             "besuch.urteil.toll", "besuch.urteil.gut", "besuch.urteil.wenig", "plaudern.geburtstag", "plaudern.tratsch");
     private static final Pattern LITERAL = Pattern.compile("\"([a-z_]+(?:\\.[a-z_0-9]+)+)\"");

@@ -17,7 +17,8 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     dialog/hud/         Dialogbox als Actionbar-Bild (gleicher Algorithmus wie tools/pack/vorschau.py) und
                         das Brettchen als Bossbar-Titel (BrettComposer, wie tools/pack/brett.py)
     anzeige/            das Brettchen oben am Bildschirm: Uhrzeit, Tag, Eicheln und Wetter, die Eicheln
-                        zählen zum neuen Stand hin; auf Bedrock schlichter Text (Brettchen)
+                        zählen zum neuen Stand hin; auf Bedrock schlichter Text (Brettchen); große
+                        Titel nacheinander statt übereinander (Titel, Titelfolge)
     npc/                Figuren (Mannequin-Entities mit Skin aus dem Ressourcenpaket)
     ort/                Orte mit eigener Musik/Ambiente
     pack/               Ressourcenpaket: Prüfsumme, Auslieferung über den Webserver, Senden an Spieler
@@ -595,6 +596,15 @@ Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein 
   `ascent`-Werten verschieben Glyphen nach oben, Leerzeichen-Glyphen (±2ⁿ Pixel) setzen den Stift.
   So entstehen Rahmen, Namensschild, drei Textzeilen und das Auswahlschild. Alle Breiten stehen
   in `hud-layout.json`, damit Plugin und Vorschau exakt gleich rechnen.
+- **Antworten wählen**: Der Server erfährt vom Mausrad nur, welcher Platz der Schnellleiste gewählt
+  ist. Er stellt ihn jedes Mal zurück, und `Mausrad` zählt die Schritte, auch wenn jemand schneller
+  dreht, als das Zurückstellen ankommt. Zahlentasten melden genau dasselbe wie das Mausrad, deshalb
+  wählen sie keine Antwort. Ein Gespräch endet, wenn jemand die Welt wechselt oder in einem Tick mehr
+  als acht Blöcke weit kommt.
+- **Große Titel**: Alle gehen durch `anzeige/Titel`, nie direkt durch `showTitle`. `zeigen` ist für
+  das, was gerade passiert (Ankunft, Fang, Rundflug), `danach` für Neuigkeiten (Kapitel, Fest, Brunos
+  Nachricht): Die warten samt Klang und Nachricht, bis kein Titel mehr steht und weder Gespräch noch
+  Fahrt läuft. Die Reihenfolge rechnet `Titelfolge` aus, ohne Server.
 - **Brettchen**: der Titel einer weißen Bossbar. Das Paket macht deren Leiste (`white_background`,
   `white_progress`) durchsichtig, sodass nur das Holzschild aus derselben Art Bitmap-Schrift bleibt
   (`BrettComposer`, Maße im Abschnitt `brett` von `hud-layout.json`). Eine zweite, leere Bossbar hält
@@ -602,8 +612,8 @@ Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein 
   Brettchen wird alle zwei Ticks nur neu gesetzt, wenn sich etwas geändert hat (Minute, Eicheln,
   Funkeln der Sternchen).
 - **Menüs, Truhen und Fässer**: Das Paket ersetzt `gui/container/generic_54.png` (alle Truhenmenüs
-  von einer bis sechs Reihen) und `inventory.png`, die Truhen als Block (`entity/chest/normal*`, auch
-  die Weihnachtsfassung) und die Fässer (`block/barrel_*`). Die Plätze der Felder bleiben, wo
+  von einer bis sechs Reihen), `inventory.png` und `crafting_table.png` (die Werkbank), die Truhen als
+  Block (`entity/chest/normal*`, auch die Weihnachtsfassung) und die Fässer (`block/barrel_*`). Die Plätze der Felder bleiben, wo
   Minecraft sie erwartet; nur das Bild darum ist neu. Bedrock bekommt die Fässer, Truhen und Menüs
   bleiben dort, wie sie sind.
 - **Musik**: Der Client wiederholt Server-Klänge nicht. Der Director kennt deshalb die Länge jedes
@@ -854,7 +864,8 @@ Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein 
   Chunks aufgefrischt. Die Figuren der Gasse haben einen festen Platz aus dem Plan (`@`).
   Ändert sich das `LindengasseLayout` um einen Bauplatz herum, bleibt in älteren Welten stehen, was dort
   gewachsen ist. Für 1.1 räumt `aufraeumen()` das einmal weg (`FRUEHERE_BAEUME`, `FRUEHERE_LINDE`,
-  Merker `aufgeraeumt` in `lindengasse-stand.yml`).
+  Merker `aufgeraeumt` in `lindengasse-stand.yml`). Pflanzen ohne Halt und Zäune ohne Verbindung aus
+  1.1.0 bringt `Halt` einmal in Ordnung (Merker `gelaende`).
   Bauplätze mit `unten` liegen unter der Erde (der Sternenkeller 24 Blöcke unter dem Eingang): Sie
   zählen nicht als Bauplatz der Gasse, und beim Räumen bleibt das Erdreich darüber, wie es ist.
 - **Sternenkeller**: Die Türen von Eingang und Keller bringen hinein und hinaus (`Gassenplan.vorn`

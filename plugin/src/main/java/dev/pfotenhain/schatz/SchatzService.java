@@ -1,5 +1,6 @@
 package dev.pfotenhain.schatz;
 
+import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
@@ -670,7 +671,7 @@ public final class SchatzService implements Listener, Runnable {
             case KURIOS -> name;
             case EICHELN -> T.t("Ein Beutel mit {0}", name);
         };
-        p.showTitle(Title.title(Component.text(titel, AKZENT), Component.text(unter, SANFT),
+        Titel.zeigen(p, Title.title(Component.text(titel, AKZENT), Component.text(unter, SANFT),
                 Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2200), Duration.ofMillis(700))));
         beutel.klang(p, "jingle.gegenstand");
         String text = b.art() == Schatz.Art.KURIOS ? items.catalog().item(b.id()).map(ItemDef::text).orElse("") : "";

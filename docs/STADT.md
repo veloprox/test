@@ -47,12 +47,13 @@ Dorfplatz mit dem großen Baum, das eigene Haus (rot), die eingezäunten Grundst
    Darauf blätterst du durch Gegenden, bis dir eine gefällt, und gibst deiner Stadt einen Namen.
 3. **Umziehen.** Der [Zug](#mit-dem-zug-reisen-version-11) bringt dich in deine neue Stadt, und die
    Kamera fliegt einmal über alles bis vor deine Haustür. Mira ist heimlich mitgefahren und erzählt dir
-   den Rest. In der Truhe in deinem Haus liegt ein Umzugsgeschenk: Angel, Netz, Schaufel, etwas Brot
-   und die ersten Möbel, ein Baumstammhocker und eine Sturmlaterne. Dazu kommen 1.000 Eicheln
-   Startgeld. Beides lässt sich in der `config.yml` einstellen. Auf dem Dorfplatz hat Mira einen
-   [Gründungsbaum](#der-gründungsbaum-version-11) gepflanzt, die Gießkanne dafür hast du dabei. Nicht
-   weit vom Haus wartet eine kleine [Obstwiese](#obstbäume-version-11) mit der Heimatfrucht deiner
-   Stadt, und im Tagebuch stehen deine ersten Schritte.
+   den Rest. In deinem Haus stehen schon ein Bett und eine Werkbank, und im Fass neben der Tür liegt ein
+   Umzugsgeschenk: Angel, Netz, Schaufel, etwas Brot und zwei Möbel, ein Baumstammhocker und eine
+   Sturmlaterne. Dazu kommen 1.000 Eicheln Startgeld. Alles lässt sich in der `config.yml` einstellen.
+   Auf dem Dorfplatz hat Mira einen [Gründungsbaum](#der-gründungsbaum-version-11) gepflanzt, die
+   Gießkanne dafür hast du dabei. Nicht weit vom Haus wartet eine kleine
+   [Obstwiese](#obstbäume-version-11) mit der Heimatfrucht deiner Stadt, und im Tagebuch stehen deine
+   ersten Schritte.
 4. **Sammeln.**
    - **Obst** hängt an den Bäumen der Obstwiese. Ein Rechtsklick auf einen Baum pflückt eine Frucht,
      und nach zwei Tagen ist sie nachgewachsen. Aus einer Frucht wird in fünf Tagen ein neuer Baum.
@@ -109,17 +110,18 @@ GUI-Größe 3).*
   einer Bossbar, deren Leiste das Ressourcenpaket durchsichtig macht. Andere Leisten (Elios Getränke,
   die Wolkeninsel) erscheinen darunter. Auf Bedrock und ohne Ressourcenpaket stehen dieselben Angaben
   als schlichter Text in der Bossbar. Für alle ausschalten lässt es sich mit `anzeige.brettchen: false`.
-- **Menüs, Truhen und Fässer:** Truhen-, Fass- und Inventarmenü haben einen Holzrahmen mit
-  Messingecken und eine Papierfläche, die Felder sind leicht vertieft. Fässer und Truhen in der Welt
+- **Menüs, Truhen und Fässer:** Truhen-, Fass- und Inventarmenü und das Handwerksfeld der Werkbank
+  haben einen Holzrahmen mit Messingecken und eine Papierfläche, die Felder sind leicht vertieft. Fässer und Truhen in der Welt
   sind aus warmem Holz mit Messing. Wer lieber die Menüs von Minecraft behält, baut das Paket mit
   `python -m tools.pack.build --vanilla-menues` (Fass und Truhe sehen trotzdem neu aus). Bedrock
   zeichnet seine Menüs selbst und bekommt nur das neue Fass.
 - **Packbild:** In der Paketliste zeigt Pfotenhain jetzt ein kleines Haus mit Baum auf dem Hügel am
   Abend, in Pixel-Art (`tools/pack/packbild.py`).
 
-![Truhenmenü und Inventar im Pfotenhain-Stil](bilder/menues.png)
+![Truhenmenü, Inventar und Werkbank im Pfotenhain-Stil](bilder/menues.png)
 
-*Links eine Truhe, wie Minecraft sie aus `generic_54.png` zusammensetzt, rechts das eigene Inventar.*
+*Links eine Truhe, wie Minecraft sie aus `generic_54.png` zusammensetzt, in der Mitte das eigene Inventar,
+rechts die Werkbank.*
 
 ## Die eigene Stadt
 
@@ -216,7 +218,8 @@ jeder Stadt ihre Fassung, damit neu erzeugte Chunks zu den schon gebauten passen
 
 Mitten auf den Dorfplatz pflanzt Mira bei der Gründung einen Ableger der alten Linde aus der
 Lindengasse. Gegossen wird er mit der Gießkanne, die es dazu gibt: ein Rechtsklick auf den Baum oder
-den Boden direkt daneben, einmal am Tag. Die Gründer:in und Freunde dürfen gießen.
+den Boden direkt daneben, einmal am Tag. Die Gründer:in und Freunde dürfen gießen. Ist die Kanne
+abhandengekommen, gibt es am Baum eine neue: einfach mit leerer Hand anklicken.
 
 | Stufe | ab so vielen Tagen mit Gießen |
 |---|---|
@@ -521,7 +524,9 @@ Buchstaben bei Neugierigen.
   murmelt nur im Traum.
 - **Geschenke:** Halte etwas in der Hand und wähle „Ich hab ein Geschenk!“. Einmal am Tag pro Nachbar.
   Wie sehr sich jemand freut, hängt vom Charakter ab (Lieblingsarten, Abneigungen) und vom Wert:
-  Diamanten, goldene Äpfel und seltene Fische kommen fast immer gut an, Müll eher nicht.
+  Diamanten, goldene Äpfel und seltene Fische kommen fast immer gut an, Müll eher nicht. Was du noch
+  brauchst, nimmt niemand an: das Tagebuch, die Gießkanne und anderes Werkzeug, das es nicht zu kaufen
+  gibt.
 - **Wünsche:** Einmal am Tag kannst du fragen, ob jemand einen Wunsch hat: einen Fisch oder ein
   Insekt, das es gerade gibt, eine Blume oder etwas zu essen. Bringst du es noch am selben Tag
   vorbei, gibt es Eicheln (anderthalbmal so viel, wie Kiko dafür zahlt) und Freundschaftspunkte.
@@ -951,7 +956,7 @@ in der Stadt. Normale Minecraft-Blöcke gehen weiterhin.
   Bücherstapel blätterst du in einem Buch, und der Globus dreht sich und zeigt auf eine Stadt, in die
   du gleich reisen kannst. Das Grammophon spielt einen kleinen Walzer, das Schlagzeug einen
   Trommelwirbel (beides hören alle in der Nähe), und unter dem Mikroskop liegt jedes Mal etwas
-  anderes.
+  anderes. An der Werkbank bastelst du auf dem Handwerksfeld von Minecraft (3 × 3).
 - **Wer darf:** Aufstellen, drehen, einpacken und das Licht schalten dürfen die Gründer:in und ihre
   Freunde. Gäste dürfen sich setzen, auf die Uhr schauen, blättern, den Globus drehen, Musik machen
   und mikroskopieren.
@@ -1534,7 +1539,7 @@ Log, und eine Kopie bleibt als `<datei>.kaputt` daneben liegen.
 | `staedte.tor` | `freunde` | Wer neue Städte besuchen darf: `offen`, `freunde`, `zu` |
 | `staedte.fossilien-pro-tag` | `4` | Erdhügel pro Stadt und Tag (0 bis 8) |
 | `staedte.vorlage-versatz` | `0` | Höhenversatz für ein eigenes Haus (siehe unten) |
-| `staedte.umzugsgeschenk` | Angel, Netz, Schaufel, 8 Brot, Baumstammhocker, Sturmlaterne, 1.000 Eicheln | Inhalt der Truhe im neuen Haus und Startgeld |
+| `staedte.umzugsgeschenk` | Bett und Werkbank; Angel, Netz, Schaufel, 8 Brot, Baumstammhocker, Sturmlaterne; 1.000 Eicheln | `moebel`: was im neuen Haus schon steht (Lage wie bei den Zimmern in `bewohner.yml`), `gegenstaende`: was im Lagerfass liegt, `eicheln`: Startgeld |
 | `staedte.freies-bauen` | `false` | `true`: Besitzer und Freunde bauen draußen alles ab wie in Minecraft (sonst nur Selbstgesetztes, Blumen, Gras, Setzlinge, Bäume mit der Axt); die Pflasterkelle legt dann auf jeden Boden, und Wege lassen sich auch von Hand abbauen |
 | `staedte.zug` | `true` | Reisen mit dem Dampfzug (`false`: alle reisen direkt an den Bahnhof; ohne Ressourcenpaket und auf Bedrock geht es immer direkt) |
 | `tutorial.kamerafahrt` | `true` | Rundflüge beim ersten Besuch der Lindengasse und nach der Gründung (`false`: nur der Titel; Bedrock sieht immer nur den Titel) |
@@ -1595,7 +1600,7 @@ Häuschen, `haus-2.nbt` bis `haus-8.nbt` für die Ausbaustufen (höchstens 13 ×
 Süden). Für eine Stufe ohne eigene Datei nimmt das Plugin seine eingebaute Fassade. Eine Vorlage wird
 mittig auf das Grundstück gesetzt. Hat sie ein Fundament unter dem Boden, verschiebt
 `vorlage-versatz: -1` sie um einen Block nach unten. Bei einer Vorlage führt jede Tür auf dem
-Hausgrundstück in die Innenräume. Die erste Truhe im Häuschen bekommt das Umzugsgeschenk.
+Hausgrundstück in die Innenräume, und auch dort warten Bett, Werkbank und Umzugsgeschenk.
 
 ### Nachbarn (`bewohner.yml`)
 
@@ -1662,7 +1667,7 @@ der Grund steht beim Start im Log. Blöcke, die Minecraft nicht kennt, prüft da
 Unter `sets` stehen die 15 Sets mit `name` und `text` (eine Seite im Katalog), unter `moebel` jedes
 Möbel mit `nr` (Reihenfolge im Katalog), `name` (bis 20 Zeichen), `genus` (`m`, `f`, `n`), `set`,
 `preis` in Eicheln, einem `text` (bis 60 Zeichen) und optional `aktion` (`uhr`, `globus`, `buch`,
-`bienen`, `walzer`, `trommeln`, `mikroskop`). Ein Set mit `laden: <id>` gibt es nicht bei Momo, sondern nur in diesem Laden aus
+`bienen`, `walzer`, `trommeln`, `mikroskop`, `werkbank`). Ein Set mit `laden: <id>` gibt es nicht bei Momo, sondern nur in diesem Laden aus
 `laden.yml` (`laden: schatz` heißt: nur aus Zaras Schatztruhen, `laden: insel` nur als Gretas Dank
 auf der Wolkeninsel, `laden: naturtag` nur als Pokal von Dr. Tamsin). Was man einmal hatte, lässt
 sich trotzdem bei Momo nachbestellen, außer bei einem Set mit `nachbestellen: false` wie den Pokalen:

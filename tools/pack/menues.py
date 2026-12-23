@@ -1,6 +1,7 @@
 """Menüs, Truhen und Fässer im Stil von Pfotenhain (eigene Pixelbilder, keine fremden Assets).
 
-* Truhen- und Fassmenü (gui/container/generic_54.png) und das eigene Inventar (gui/container/inventory.png):
+* Truhen- und Fassmenü (gui/container/generic_54.png), das eigene Inventar (gui/container/inventory.png) und
+  das Handwerksfeld der Werkbank (gui/container/crafting_table.png):
   Holzrahmen mit Messingecken, Papierfläche, Felder als leicht vertiefte Mulden. Alle Felder liegen
   genau dort, wo Minecraft die Gegenstände zeichnet (Koordinaten aus ChestMenu/InventoryMenu):
   Truhe: Felder bei (8 + 18·Spalte, 18 + 18·Reihe), das Inventar darunter. Der Bildschirm zeichnet
@@ -8,6 +9,8 @@
   Inventar: Rüstung bei (8, 8 + 18·i), Zweithand (77, 62), Werkbank 2×2 bei (98 + 18·j, 18 + 18·i),
   Ergebnis (154, 28), Inventar (8 + 18·j, 84 + 18·i), Schnellleiste (8 + 18·j, 142), die Figur im
   Fenster (26, 8)–(75, 78).
+  Werkbank (CraftingMenu): Raster bei (30 + 18·j, 17 + 18·i), Ergebnis (124, 35), Inventar wie oben. Links
+  vom Raster, bei (5, 34), sitzt der Knopf fürs Rezeptbuch.
 * Fass (block/barrel_*.png) und Truhe (entity/chest/*.png): warmes Holz mit Messing. Die Truhe ist an
   allen Seiten gleich gestaltet (Rand rundum), damit es egal ist, wie Minecraft die Flächen dreht.
 
@@ -219,6 +222,43 @@ def inventar(seed=9) -> Image.Image:
     return img
 
 
+def _grosse_mulde(img: Image.Image, x: int, y: int):
+    """Das Ergebnisfeld der Werkbank für den Gegenstand bei (x, y): 24 × 24 Pixel mit Messing in den Ecken."""
+    x0, y0, x1, y1 = x - 4, y - 4, x + 19, y + 19
+    for yy in range(y0, y1 + 1):
+        for xx in range(x0, x1 + 1):
+            if xx in (x0, x1) and yy in (y0, y1):
+                continue
+            if yy == y0 or xx == x0:
+                col = MULDE_D
+            elif yy == y1 or xx == x1:
+                col = MULDE_H
+            elif yy == y0 + 1 or xx == x0 + 1:
+                col = _mischen(MULDE_D, MULDE, 0.55)
+            else:
+                col = MULDE
+            _px(img, xx, yy, col)
+    for (gx, gy) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        _px(img, gx, gy, MESSING)
+
+
+def werkbank(seed=13) -> Image.Image:
+    """Das Handwerksfeld der Werkbank (176 × 166)."""
+    img = Image.new("RGBA", (GUI, GUI), (0, 0, 0, 0))
+    rahmen(img, 0, 0, 175, 165, seed)
+    for i in range(3):
+        for j in range(3):
+            mulde(img, 30 + 18 * j, 17 + 18 * i)
+    _pfeil(img, 90, 42, 23)
+    _grosse_mulde(img, 124, 35)
+    for i in range(3):
+        for j in range(9):
+            mulde(img, 8 + 18 * j, 84 + 18 * i)
+    for j in range(9):
+        mulde(img, 8 + 18 * j, 142)
+    return img
+
+
 # ---- Fass ------------------------------------------------------------------------------------
 FASS_HOLZ = [(176, 118, 64), (190, 130, 72), (168, 112, 60), (184, 126, 70)]
 FASS_FUGE = (110, 70, 38)
@@ -362,17 +402,19 @@ def write_bedrock(bedrock: Path) -> int:
 
 
 def vorschau(out: Path, reihen=3, skala=3):
-    """docs/bilder/menues.png: eine Truhe (so, wie Minecraft sie aus generic_54 zusammensetzt) und das
-    eigene Inventar nebeneinander."""
+    """docs/bilder/menues.png: eine Truhe (so, wie Minecraft sie aus generic_54 zusammensetzt), das
+    eigene Inventar und die Werkbank nebeneinander."""
     g = generic_54()
     oben = reihen * 18 + 17
     kiste = Image.new("RGBA", (176, oben + 96), (0, 0, 0, 0))
     kiste.alpha_composite(g.crop((0, 0, 176, oben)), (0, 0))
     kiste.alpha_composite(g.crop((0, 126, 176, 222)), (0, oben))
     inv = inventar().crop((0, 0, 176, 166))
-    bild = Image.new("RGBA", (176 * 2 + 24, max(kiste.height, inv.height) + 16), (46, 40, 52, 255))
+    bank = werkbank().crop((0, 0, 176, 166))
+    bild = Image.new("RGBA", (176 * 3 + 32, max(kiste.height, inv.height) + 16), (46, 40, 52, 255))
     bild.alpha_composite(kiste, (8, 8))
     bild.alpha_composite(inv, (176 + 16, 8))
+    bild.alpha_composite(bank, (176 * 2 + 24, 8))
     out.parent.mkdir(parents=True, exist_ok=True)
     bild.resize((bild.width * skala, bild.height * skala), Image.Resampling.NEAREST).convert("RGB").save(out)
 
@@ -388,9 +430,10 @@ def build(assets: Path, bedrock: Path | None = None, menues=True) -> list[str]:
         container.mkdir(parents=True, exist_ok=True)
         generic_54().save(container / "generic_54.png")
         inventar().save(container / "inventory.png")
-        out += ["generic_54", "inventory"]
+        werkbank().save(container / "crafting_table.png")
+        out += ["generic_54", "inventory", "crafting_table"]
     else:
-        for n in ("generic_54", "inventory"):
+        for n in ("generic_54", "inventory", "crafting_table"):
             (container / f"{n}.png").unlink(missing_ok=True)
     faesser = _faesser()
     (mc / "block").mkdir(parents=True, exist_ok=True)

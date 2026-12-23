@@ -47,12 +47,14 @@ import java.util.logging.Logger;
 
 /**
  * Führt Gespräche: Schreibmaschinen-Text mit Brabbelstimme in der Dialogbox (Java) oder als
- * Formular (Bedrock), Auswahl mit W/S, Mausrad oder Zifferntasten, Bestätigen mit Leertaste/Klick.
+ * Formular (Bedrock), Auswahl mit W/S oder Mausrad, Bestätigen mit Leertaste/Klick.
  */
 public final class DialogEngine implements Runnable {
 
     private static final String[] WOCHENTAGE = {"montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag",
             "sonntag"};
+    /** Wer in einem Tick weiter kommt als so viele Blöcke, ist nicht gelaufen, sondern gereist. */
+    private static final double SPRUNG = 8;
 
     private final Plugin plugin;
     private final HudLayout layout;
@@ -327,7 +329,7 @@ public final class DialogEngine implements Runnable {
     public void run() {
         long now = Bukkit.getCurrentTick();
         for (DialogSession s : List.copyOf(sessions.values())) {
-            if (!s.player.isOnline()) {
+            if (!s.player.isOnline() || versetzt(s)) {
                 end(s.player, true);
                 continue;
             }
@@ -340,6 +342,13 @@ public final class DialogEngine implements Runnable {
             }
             render(s, false);
         }
+    }
+
+    /** Wurde der Spieler seit dem letzten Tick weggebracht (Reise, Befehl)? Dann ist das Gespräch zu Ende. */
+    private static boolean versetzt(DialogSession s) {
+        Location vorher = s.ort;
+        s.ort = s.player.getLocation();
+        return !s.ort.getWorld().equals(vorher.getWorld()) || s.ort.distanceSquared(vorher) > SPRUNG * SPRUNG;
     }
 
     private void typeTick(DialogSession s) {
@@ -434,20 +443,11 @@ public final class DialogEngine implements Runnable {
         render(s, true);
     }
 
-    /** Zifferntaste 1–4 wählt direkt. */
-    public void selectIndex(Player p, int index) {
+    /** Das Mausrad: Der Spieler hat einen anderen Platz der Schnellleiste gewählt. */
+    public void mausrad(Player p, int fest, int neu) {
         DialogSession s = sessions.get(p.getUniqueId());
         if (s == null || s.bedrock || !s.choicesVisible()) return;
-        if (index >= 0 && index < Math.min(layout.choiceMax(), s.page().choices().size())) {
-            s.selected = index;
-            ui(p, "ui.auswahl");
-            render(s, true);
-        }
-    }
-
-    public boolean choicesVisible(Player p) {
-        DialogSession s = sessions.get(p.getUniqueId());
-        return s != null && !s.bedrock && s.choicesVisible();
+        moveSelection(p, s.rad.schritte(fest, neu, System.currentTimeMillis()));
     }
 
     private void choose(DialogSession s, int index) {
