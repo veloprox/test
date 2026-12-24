@@ -348,15 +348,15 @@ bewohner.grummelig.besuch.spaeter:
 
 bewohner.grummelig.besuch.urteil.toll:
   seiten:
-    - "… Fine. I admit it: that's a really nice house. {pfoten} out of five paws. {pfote} Don't you dare spread it around."
+    - "… Fine. I admit it: that's a really nice house. {pfoten} out of 5 paws. {pfote} Don't you dare spread it around."
     - "What I liked best was {haus_lob}. And if I absolutely had to complain: {haus_tipp}"
 
 bewohner.grummelig.besuch.urteil.gut:
   seiten:
-    - "Hmph. Not bad at all, {spruch}. {pfoten} out of five paws. {pfote}"
+    - "Hmph. Not bad at all, {spruch}. {pfoten} out of 5 paws. {pfote}"
     - "I found {haus_lob} quite decent. But: {haus_tipp}"
 
 bewohner.grummelig.besuch.urteil.wenig:
   seiten:
-    - "Hmph. There's still a lot to do. {pfoten} out of five paws, that's all I can give. {pfote}"
+    - "Hmph. There's still a lot to do. {pfoten} out of 5 paws, that's all I can give. {pfote}"
     - "At least I liked {haus_lob}. And now listen carefully: {haus_tipp}"

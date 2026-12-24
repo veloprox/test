@@ -352,15 +352,15 @@ bewohner.neugierig.besuch.spaeter:
 
 bewohner.neugierig.besuch.urteil.toll:
   seiten:
-    - "Faszinierend! Ich habe alles genau untersucht: Dein Haus ist wunderbar. {pfoten} von fünf Pfoten! {pfote}"
+    - "Faszinierend! Ich habe alles genau untersucht: Dein Haus ist wunderbar. {pfoten} von 5 Pfoten! {pfote}"
     - "Am spannendsten fand ich {haus_lob}. Meine einzige Notiz: {haus_tipp}"
 
 bewohner.neugierig.besuch.urteil.gut:
   seiten:
-    - "Interessant, interessant! Ich vergebe {pfoten} von fünf Pfoten, {spruch}. {pfote}"
+    - "Interessant, interessant! Ich vergebe {pfoten} von 5 Pfoten, {spruch}. {pfote}"
     - "Genau untersucht habe ich {haus_lob}. Meine Beobachtung: {haus_tipp}"
 
 bewohner.neugierig.besuch.urteil.wenig:
   seiten:
-    - "Hmm, meine Untersuchung ergibt: Hier fehlt noch einiges. {pfoten} von fünf Pfoten. {pfote}"
+    - "Hmm, meine Untersuchung ergibt: Hier fehlt noch einiges. {pfoten} von 5 Pfoten. {pfote}"
     - "Interessant fand ich {haus_lob}. Und laut meinen Notizen: {haus_tipp}"

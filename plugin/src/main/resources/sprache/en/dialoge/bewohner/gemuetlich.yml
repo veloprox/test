@@ -374,15 +374,15 @@ bewohner.gemuetlich.besuch.spaeter:
 
 bewohner.gemuetlich.besuch.urteil.toll:
   seiten:
-    - "Aah … what a lovely home! I could take a nap right here. From me you get {pfoten} out of five paws! {pfote}"
+    - "Aah … what a lovely home! I could take a nap right here. From me you get {pfoten} out of 5 paws! {pfote}"
     - "What I liked best of all was {haus_lob}. And if I were being really strict: {haus_tipp}"
 
 bewohner.gemuetlich.besuch.urteil.gut:
   seiten:
-    - "It's cozy here, {spruch}! I'll give you {pfoten} out of five paws. {pfote}"
+    - "It's cozy here, {spruch}! I'll give you {pfoten} out of 5 paws. {pfote}"
     - "I especially liked {haus_lob}. A little tip: {haus_tipp}"
 
 bewohner.gemuetlich.besuch.urteil.wenig:
   seiten:
-    - "Hmm … there's still plenty of space here. For now you get {pfoten} out of five paws. {pfote}"
-    - "I liked {haus_lob}. And maybe … {haus_tipp} Then it'll be really snuggly!"
+    - "Hmm … there's still plenty of space here. For now you get {pfoten} out of 5 paws. {pfote}"
+    - "I liked {haus_lob}. And maybe … {haus_tipp} But it'll be really snuggly one day!"

@@ -348,15 +348,15 @@ bewohner.sportlich.besuch.spaeter:
 
 bewohner.sportlich.besuch.urteil.toll:
   seiten:
-    - "Wow! Your house is a real knockout! {pfoten} out of five paws, no discussion! {pfote}"
+    - "Wow! Your house is a real knockout! {pfoten} out of 5 paws, no discussion! {pfote}"
     - "My favorite: {haus_lob}. And for the finishing touch: {haus_tipp}"
 
 bewohner.sportlich.besuch.urteil.gut:
   seiten:
-    - "Strong performance, {spruch}! That earns {pfoten} out of five paws. {pfote}"
+    - "Strong performance, {spruch}! That earns {pfoten} out of 5 paws. {pfote}"
     - "I really liked {haus_lob}. Training tip: {haus_tipp}"
 
 bewohner.sportlich.besuch.urteil.wenig:
   seiten:
-    - "There's lots of room to warm up here! For the furnishings, though, it's only {pfoten} out of five paws so far. {pfote}"
+    - "There's lots of room to warm up here! For the furnishings, though, it's only {pfoten} out of 5 paws so far. {pfote}"
     - "I liked {haus_lob}. Next goal: {haus_tipp} You can do it!"

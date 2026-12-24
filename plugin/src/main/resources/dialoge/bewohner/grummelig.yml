@@ -348,15 +348,15 @@ bewohner.grummelig.besuch.spaeter:
 
 bewohner.grummelig.besuch.urteil.toll:
   seiten:
-    - "… Na gut. Ich geb's zu: Das ist ein richtig schönes Haus. {pfoten} von fünf Pfoten. {pfote} Erzähl's bloß nicht weiter."
+    - "… Na gut. Ich geb's zu: Das ist ein richtig schönes Haus. {pfoten} von 5 Pfoten. {pfote} Erzähl's bloß nicht weiter."
     - "Am besten fand ich {haus_lob}. Und wenn ich unbedingt meckern müsste: {haus_tipp}"
 
 bewohner.grummelig.besuch.urteil.gut:
   seiten:
-    - "Hmpf. Gar nicht übel, {spruch}. {pfoten} von fünf Pfoten. {pfote}"
+    - "Hmpf. Gar nicht übel, {spruch}. {pfoten} von 5 Pfoten. {pfote}"
     - "Ganz ordentlich fand ich {haus_lob}. Aber: {haus_tipp}"
 
 bewohner.grummelig.besuch.urteil.wenig:
   seiten:
-    - "Hmpf. Da ist noch viel zu tun. {pfoten} von fünf Pfoten, mehr ist nicht drin. {pfote}"
+    - "Hmpf. Da ist noch viel zu tun. {pfoten} von 5 Pfoten, mehr ist nicht drin. {pfote}"
     - "Immerhin mochte ich {haus_lob}. Und jetzt hör gut zu: {haus_tipp}"

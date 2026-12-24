@@ -347,15 +347,15 @@ bewohner.fuersorglich.besuch.spaeter:
 
 bewohner.fuersorglich.besuch.urteil.toll:
   seiten:
-    - "Ach, wie herrlich! Hier fühlt man sich sofort zu Hause. Von mir gibt es {pfoten} von fünf Pfoten! {pfote}"
+    - "Ach, wie herrlich! Hier fühlt man sich sofort zu Hause. Von mir gibt es {pfoten} von 5 Pfoten! {pfote}"
     - "Ins Herz geschlossen habe ich {haus_lob}. Und ganz vorsichtig gesagt: {haus_tipp}"
 
 bewohner.fuersorglich.besuch.urteil.gut:
   seiten:
-    - "Du hast es hier wirklich schön, {spruch}. Ich gebe dir {pfoten} von fünf Pfoten. {pfote}"
+    - "Du hast es hier wirklich schön, {spruch}. Ich gebe dir {pfoten} von 5 Pfoten. {pfote}"
     - "Besonders mochte ich {haus_lob}. Ein lieb gemeinter Tipp: {haus_tipp}"
 
 bewohner.fuersorglich.besuch.urteil.wenig:
   seiten:
-    - "Hier ist es noch ein bisschen kahl, nicht? Ich gebe dir erst mal {pfoten} von fünf Pfoten. {pfote}"
-    - "Schön fand ich {haus_lob}. Und ein Tipp von Herzen: {haus_tipp} Dann wird es ganz behaglich."
+    - "Hier ist es noch ein bisschen kahl, nicht? Ich gebe dir erst mal {pfoten} von 5 Pfoten. {pfote}"
+    - "Schön fand ich {haus_lob}. Und ein Tipp von Herzen: {haus_tipp} Aber das wird bestimmt noch ganz behaglich."

@@ -352,15 +352,15 @@ bewohner.neugierig.besuch.spaeter:
 
 bewohner.neugierig.besuch.urteil.toll:
   seiten:
-    - "Fascinating! I examined everything closely: your house is wonderful. {pfoten} out of five paws! {pfote}"
+    - "Fascinating! I examined everything closely: your house is wonderful. {pfoten} out of 5 paws! {pfote}"
     - "The most exciting thing was {haus_lob}. My only note: {haus_tipp}"
 
 bewohner.neugierig.besuch.urteil.gut:
   seiten:
-    - "Interesting, interesting! I award {pfoten} out of five paws, {spruch}. {pfote}"
+    - "Interesting, interesting! I award {pfoten} out of 5 paws, {spruch}. {pfote}"
     - "I examined {haus_lob} closely. My observation: {haus_tipp}"
 
 bewohner.neugierig.besuch.urteil.wenig:
   seiten:
-    - "Hmm, my investigation shows: quite a few things are still missing here. {pfoten} out of five paws. {pfote}"
+    - "Hmm, my investigation shows: quite a few things are still missing here. {pfoten} out of 5 paws. {pfote}"
     - "I found {haus_lob} interesting. And according to my notes: {haus_tipp}"

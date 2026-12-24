@@ -374,15 +374,15 @@ bewohner.gemuetlich.besuch.spaeter:
 
 bewohner.gemuetlich.besuch.urteil.toll:
   seiten:
-    - "Hach … so ein schönes Zuhause! Hier könnte ich glatt ein Nickerchen machen. Von mir gibt es {pfoten} von fünf Pfoten! {pfote}"
+    - "Hach … so ein schönes Zuhause! Hier könnte ich glatt ein Nickerchen machen. Von mir gibt es {pfoten} von 5 Pfoten! {pfote}"
     - "Am allerliebsten mochte ich {haus_lob}. Und wenn ich ganz streng wäre: {haus_tipp}"
 
 bewohner.gemuetlich.besuch.urteil.gut:
   seiten:
-    - "Gemütlich hast du es hier, {spruch}! Ich geb dir {pfoten} von fünf Pfoten. {pfote}"
+    - "Gemütlich hast du es hier, {spruch}! Ich geb dir {pfoten} von 5 Pfoten. {pfote}"
     - "Besonders schön fand ich {haus_lob}. Ein kleiner Tipp: {haus_tipp}"
 
 bewohner.gemuetlich.besuch.urteil.wenig:
   seiten:
-    - "Hmm … hier ist noch ganz schön viel Platz. Fürs Erste gibt es {pfoten} von fünf Pfoten. {pfote}"
-    - "Schön fand ich {haus_lob}. Und vielleicht … {haus_tipp} Dann wird es richtig kuschelig!"
+    - "Hmm … hier ist noch ganz schön viel Platz. Fürs Erste gibt es {pfoten} von 5 Pfoten. {pfote}"
+    - "Schön fand ich {haus_lob}. Und vielleicht … {haus_tipp} Aber das wird noch richtig kuschelig!"

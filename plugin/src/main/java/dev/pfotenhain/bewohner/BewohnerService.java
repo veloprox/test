@@ -1133,6 +1133,8 @@ public final class BewohnerService implements Runnable {
         p.getInventory().setItemInMainHand(hand.getAmount() <= 0 ? null : hand);
         st.notiz(BESUCH_TAG, heute.toString());
         f.besuch = new Besuch(p.getUniqueId(), karte);
+        // Wer gerade spazieren geht, kommt gleich mit, statt erst ans andere Ende der Stadt zu laufen
+        if (f.zustand == Zustand.GEHT) f.zustand = Zustand.STEHT;
         f.bis = tick + 40;
         log.info(T.t("{0} kommt in {1} zu Besuch bei {2}.", b.name(), s.name(), p.getName()));
         return b.dialog("besuch.ja");
