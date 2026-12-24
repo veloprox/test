@@ -652,8 +652,9 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Greta, die Möbelsets Hobbyzimmer und Flohmarkt, 16 neue Nachbarn (zusammen 40), Hausbesuche mit
 > Haus-Bewertung, das Tagebuch, die Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht), der
 > Muster-Designer mit Musterbuch und das Melden mit Übersicht für Admins. Version 1.1 setzt um, was nach
-> dem ersten Spielen auf einem echten Server aufgefallen ist (siehe [Version 1.1](#version-11)). Was noch
-> fehlt, ist der Test von 1.1 auf einem echten Server.
+> dem ersten Spielen auf einem echten Server aufgefallen ist (siehe [Version 1.1](#version-11)), und
+> Version 1.1.1 behebt, was der Test von 1.1 auf einem echten Paper-Server gezeigt hat. Was noch fehlt, ist
+> das Spielen mit mehreren Leuten und mit Bedrock.
 
 ### Der Weg zu 1.0
 
@@ -782,9 +783,9 @@ So wird 1.0 gebaut (Stand der Planung, Dezember 2026):
      direkt mit eigenen Worten), höchstens fünf offene Meldungen pro Person, nichts doppelt.
      Admins bekommen Hinweise und haben die Übersicht `/pfote meldungen` mit Hinreisen, Vorschau,
      „Muster entfernen“ und „Erledigt“; danach bedankt sich Mira per Brief (siehe
-     [STADT.md](STADT.md#melden-version-10)). Die Leistung ist im Code geprüft (siehe
-     [ENTWICKLUNG.md](ENTWICKLUNG.md#leistung)), gemessen auf einem echten Server noch nicht. Ein
-     Chat-Filter bleibt eine Idee für später.
+     [STADT.md](STADT.md#melden-version-10)). Die Leistung ist im Code geprüft und seit 1.1.1 auf einem
+     echten Server gemessen (siehe [ENTWICKLUNG.md](ENTWICKLUNG.md#leistung)). Ein Chat-Filter bleibt eine
+     Idee für später.
 
 ### Version 1.1
 
@@ -807,6 +808,11 @@ umgesetzt (was sie im Spiel bedeuten, steht im [README](../README.md) und in [ST
    Laternen, neues Packbild.
 10. **Musik:** weiche Wechsel, Meer und Fluss aus Richtung des Wassers, drei Disco-Stücke.
 11. **Gemeinsam:** Naturtage mit Siegertafel und Pokalen, der Sternenkeller am Wochenende.
+
+**Version 1.1.1** kam nach dem Test auf einem echten Paper-26.3-Server (frisch und als Update von 1.0.0 und
+1.1.0): 41 Funde, fast alle behoben, von schwebendem Schilf über verlorene Briefe bis zu Gesprächen, die
+mitten im Satz umblätterten. Die Liste steht im [README](../README.md), wie so ein Test abläuft, in
+[ENTWICKLUNG.md](ENTWICKLUNG.md#test-auf-einem-echten-server).
 
 Ideen für später: eine Sprache je Person (bei Schildern und Gegenständen schwierig), Kleidung und Flaggen
 mit Mustern, ein Chat-Filter, eine Stadt abgeben oder umziehen.

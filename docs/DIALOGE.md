@@ -346,7 +346,8 @@ Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Lie
 
 - ein Ziel (`weiter`, `danach`) oder ein Sprecher fehlt,
 - ein Platzhalter unbekannt ist oder ein Zeichen nicht in der Dialogschrift existiert,
-- eine Antwort breiter als 150 Pixel ist oder eine Seite mehr als drei Bildschirme füllt,
+- eine Antwort breiter als 150 Pixel ist oder eine Seite mehr als drei Bildschirme füllt (umgeblättert
+  wird am Satzende, bei langen Sätzen nach einem Komma, darum kümmert sich das Plugin),
 - eine Aktion auf einen Klang, ein Musikstück, einen Laden oder einen Gegenstand zeigt, den es nicht gibt,
 - ein Dialog nirgends erreichbar ist (Dialoge, die der Java-Code startet, zählen als erreichbar),
 - eine Dialog-ID im Java-Code steht, die es in keiner Datei gibt,
@@ -356,6 +357,9 @@ Niemanden auf ein Geschlecht festlegen. Grüße wie „Deine Mira“ oder „Lie
 - eine Dialogdatei im Plugin nicht in der Liste der mitgelieferten Dateien steht,
 - ein Brief einen unbekannten Platzhalter hat, mit den längsten Werten zu lang wird (230 Zeichen,
   zwölf Zeilen pro Seite, drei Seiten, 32 Zeichen Titel) oder ein Geschenk beilegt, das es nicht gibt,
+- ein Brief in `briefe.yml` beim Laden verloren geht. Das passiert, wenn ein Schlüssel zugleich der Anfang
+  eines anderen ist, etwa `wettbewerb.nacht` neben `wettbewerb.nacht.hell`: YAML liest den Punkt als
+  Ebene, und einer überschreibt den anderen. Dann lieber `wettbewerb.nacht.danke` nennen,
 - einem Abschiedsbrief das Lieblingsmöbel oder einer Postkarte `{neue_stadt}` fehlt,
 - eine Begrüßung `….fest.<fest>` oder ein Brief `fest.<fest>` zu einem Fest gehört, das nicht in
   `feste.yml` steht.

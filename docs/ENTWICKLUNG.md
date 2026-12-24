@@ -188,7 +188,9 @@ der Golden-Test fehl.
   Deutsch mit 24 Stunden, Englisch mit AM und PM, das Wetterbild nach Wetter und Tageszeit (nachts
   der Mond), tausend neue Eicheln sind in einer Sekunde hochgezählt, und die schlichte Fassung für
   Bedrock samt Tagesleiste stimmt.
-- Zeilenumbruch, Seiten und Schreibmaschinen-Effekt
+- Zeilenumbruch, Seiten und Schreibmaschinen-Effekt. Lange Seiten blättern am Satzende um
+  (`TextLayout.bildschirme`), sonst nach einem Komma, und nie auf mehr Bildschirme als nötig; „Dr.“ und „24.“
+  sind kein Satzende.
 - Brabbelsilben: identisch mit `tools/music/sfx.py`, Vokale klingen nach ihrem Vokal
 - Begrüßungsauswahl: Gewichtung und keine direkte Wiederholung, Feste und Geburtstage haben Vorrang
 - **Dialoginhalte**: alle Verweise, Sprecher, Platzhalter, Schriftzeichen, Antwortbreiten,
@@ -512,6 +514,32 @@ Kosten machen Möbel (ein Item-Display und eine Klickfläche pro Block), deshalb
 nach der Abfahrt ist er wieder weg. Ein fallender Baum hat höchstens 400 Displays und ist nach ein paar
 Sekunden fort, das Geisterbild beim Abstecken ebenfalls höchstens 400, und das nur für die Person, die
 absteckt. Früchte entstehen nur in geladenen Chunks: höchstens drei je Obstbaum und 48 Bäume je Stadt.
+
+Gemessen ist das auf einem echten Paper-26.3-Server mit einem und zwei Testspielern in Stadt und Lindengasse:
+Ein Tick des ganzen Servers dauerte im Mittel 1,5 bis 2,4 ms und in 95 von 100 Fällen höchstens 4,4 ms; 50 ms
+hat er Zeit. Während eine neue Stadt entsteht, waren es im Mittel 3 bis 4,5 ms, einzelne Ticks brauchten dabei
+bis zu 156 ms. Mit vielen Leuten gleichzeitig ist noch nichts gemessen.
+
+## Test auf einem echten Server
+
+Die JUnit-Tests laufen ohne Server. Sie kennen weder Halteregeln noch Nachbar-Updates, die Gruppen (Tags) einer
+neuen Minecraft-Version oder die Reihenfolge der Pakete beim Client. Vor einem Release lohnt sich deshalb eine
+Runde auf einem echten Server. Wer ihn startet, muss der [EULA](https://aka.ms/MinecraftEULA) selbst
+zustimmen; deshalb startet weder der Build noch ein Test einen Server.
+
+1. Neuer, leerer Ordner mit Paper 26.3, `Pfotenhain-<version>.jar` in `plugins/` und dem Java-Paket in
+   `plugins/Pfotenhain/`. Beim ersten Start entstehen Lindengasse, Stadtwelt und Wolkeninsel; im Log steht
+   keine Warnung vom Plugin.
+2. Als neue Person beitreten: Willkommen, Stadtwahl, Gründung, Rundflug, erste Schritte, Haus.
+3. Einen Tag spielen: angeln, Insekten und Fossilien, Läden, Bank, Post, Nachbarn, Rathaus, zu Besuch zu zweit.
+   Wettbewerbe, Feste und Club lassen sich als Admin probeweise starten (`/pfote wettbewerb`, `/pfote fest test`,
+   `/pfote club probe`, `/pfote wolkeninsel probeflug`).
+4. Dasselbe mit einer Kopie eines älteren Stands: Alle Städte stehen noch, nichts Selbstgebautes fehlt, eigene
+   Werte in `config.yml` bleiben.
+5. Server stoppen und neu starten: Spielstände, Möbel und Briefe sind da.
+
+Für 1.1.1 hat das ein kleines Testprogramm gespielt, das sich wie ein Java-Client anmeldet. Es benutzt
+Klassen von Mojang und liegt deshalb nicht in diesem Repository.
 
 ## Mitgelieferte Dateien und Updates
 
@@ -873,6 +901,9 @@ Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein 
   1.1.0 bringt `Halt` einmal in Ordnung (Merker `gelaende`).
   Bauplätze mit `unten` liegen unter der Erde (der Sternenkeller 24 Blöcke unter dem Eingang): Sie
   zählen nicht als Bauplatz der Gasse, und beim Räumen bleibt das Erdreich darüber, wie es ist.
+- **Boden**: Was eine Pflanze trägt, steht in `stadt/Halt`, ob etwas Erde ist, sagt `Halt.erde`. `Tag.DIRT`
+  ist dafür tabu (`HaltTest` sucht danach): In 26.3 gehören nur noch Erde, grobe Erde und Wurzelerde dazu,
+  Grasblöcke nicht mehr.
 - **Sternenkeller**: Die Türen von Eingang und Keller bringen hinein und hinaus (`Gassenplan.vorn`
   und `tuer`), offen nur zu den `Clubzeiten`; zum Schluss kommen alle wieder nach oben, außer im
   Baumodus. Lux ist eine Figur aus `npcs.yml`, die nur da ist, solange offen ist. Der Takt kommt aus

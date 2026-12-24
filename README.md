@@ -12,6 +12,29 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
+### Version 1.1.1: Nach dem Test auf einem echten Server
+
+Version 1.1 ist auf einem echten Paper-26.3-Server durchgespielt worden, frisch gestartet und als Update
+von 1.0.0 und 1.1.0. Gespielt hat ein Testprogramm, das sich wie ein Java-Spieler anmeldet, aber weder
+Bild noch Ton hat. Dabei sind 41 Kleinigkeiten und Fehler aufgefallen. Das Wichtigste, was jetzt besser ist:
+
+| Bereich | Was besser ist |
+|---|---|
+| **Gespräche** | Sie blättern am Satzende um statt mitten im Satz. Das Mausrad zählt jede Raste, auch bei schnellem Drehen. Zahlentasten wählen keine Antwort mehr, weil Minecraft sie genauso meldet wie das Mausrad: Es bleiben Mausrad und W/S. Wer mitten im Gespräch woanders hinkommt, beendet es. |
+| **Haus** | Im neuen Haus stehen Bett und Werkbank, wie Mira es verspricht. Mit dem Tagebuch in der Hand gehen Türen, Fässer und Betten normal auf. Eingeladene Nachbarn kommen sofort mit, statt erst ihren Spaziergang zu beenden. |
+| **Insekten** | Sie kommen auch auf Wiesen ohne Blumen, und höchstens zwei derselben Art leben beieinander, damit nicht überall nur Ameisen laufen. |
+| **Riesenkürbis** | Er lässt sich auf jeder Wiese säen. Minecraft 26.3 zählt Grasblöcke nicht mehr zur Erde, deshalb ging das nirgends; dasselbe hat Insekten ferngehalten. |
+| **Post** | Elios Einladung und Dank zur Glühwürmchen-Nacht kommen jetzt an. |
+| **Welt** | Schilf, Farne und Uferpflanzen stehen nur dort, wo sie auch halten, Laternen und Schilder hängen an festen Balken, und Zäune sind verbunden. Eine Lindengasse aus 1.1.0 richtet das Plugin beim ersten Start einmal her; eure Städte bleiben Block für Block, wie sie sind. |
+| **Klang** | Wind und Vögel gehen nicht mehr an und aus, wenn man unter Bäumen läuft, springt oder sitzt. Auf Zugfahrten und Rundflügen spielt gleich die Musik des Ziels. |
+| **Hinweise und Titel** | Große Titel kommen nacheinander statt übereinander. „Hier bleibt alles, wie es ist“ steht nur noch da, wenn wirklich etwas verändert würde. |
+| **Werkzeug** | Gießkanne und Tagebuch lassen sich nicht mehr verschenken, und eine verlorene Gießkanne gibt es am Gründungsbaum neu. |
+| **Zeiten** | Wer eine eigene Zeitzone gewählt hat, bekommt Ottos Postrunden und die Öffnungszeiten des Sternenkellers auf der eigenen Uhr gesagt. |
+| **Für Admins** | `/pfote neuladen` schickt das Ressourcenpaket nur noch, wenn es sich geändert hat. |
+
+Wer schon 1.1.0 hat, stoppt den Server und tauscht die JAR und beide Pakete gegen die neuen; an der
+`config.yml` ist nichts zu tun.
+
 ### Version 1.1: Zwei Sprachen, Stadtwahl, Rathaus, Dampfzug, lebendige Nachbarn, Tiere in 3D, Naturtage und der Sternenkeller
 
 Wer schon Version 1.0 hat, liest zuerst [Update von 1.0 auf 1.1](#update-von-10-auf-11).
@@ -347,7 +370,7 @@ eine eigene Stadt an.
 
 1. **Sichern.** Server stoppen und den ganzen Serverordner kopieren, mindestens die Welten samt
    `plugins/Pfotenhain/`. Zurück auf 1.0 geht es nur mit dieser Sicherung.
-2. **Dateien tauschen.** `Pfotenhain-1.0.0.jar` löschen und `Pfotenhain-1.1.0.jar` einlegen. Dazu gehören
+2. **Dateien tauschen.** `Pfotenhain-1.0.0.jar` löschen und `Pfotenhain-1.1.1.jar` einlegen. Dazu gehören
    die neuen Pakete: `Pfotenhain-Java.zip` nach `plugins/Pfotenhain/`, `Pfotenhain-Bedrock.mcpack` nach
    `plugins/Geyser-Spigot/packs/`. Mit dem alten Java-Paket fehlen Dampfzug, 3D-Tiere, Brettchen,
    Menüs, Tapeten und Laternen.
@@ -485,40 +508,13 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   zwei Namen; im echten Zusammenspiel ist das noch nicht getestet.
 - Die Sprache gilt für den ganzen Server, nicht für einzelne Spieler. Briefe, die schon im Briefkasten
   liegen, und alte Tagebucheinträge bleiben in der Sprache, in der sie geschrieben wurden.
-- Version 1.0 ist auf einem echten Server gespielt worden, für Version 1.1 steht das noch aus.
-  Automatisch geprüft sind Logik, Dialoginhalte, Dialogbox, Stadtgenerator, Wege der Nachbarn,
-  Freundschaft, Geschenke, Läden, Gegenstände, Hausstufen, Innenräume, Bank, Briefe,
-  Briefkasten-Speicher, Festkalender, Geburtstage, Bauplätze und Baupläne der Stadtprojekte, Spenden,
-  Charta, Stadtbericht, Treibgut, Möbelkatalog, Möbelmusik, Raster und Aufstellregeln der Möbel,
-  Einrichtung, Bestellungen, Lieblingsmöbel, Erinnerungen, Lieblingswörter und Umzüge der Nachbarn,
-  Abschiedsbriefe und Postkarten, die Baupläne der Lindengasse, wer dort wann da ist, Honig und Wilmas
-  Bestellungen, Schatzkarten (Kreuz, kalt und warm, Kartenbild, Truhe), Porträts, Elios Karte,
-  Stempelkarte und das Übliche, die Wolkeninseln (Form, Plätze, Federn, Inseltiere, Aufgaben), die
-  Haus-Bewertung samt Wegen durch die Zimmer, das Tagebuch (Kapitel und Seiten), die Wettbewerbe
-  (Wachstum, Kürbisform, Rangliste, Termine, Lichter der Glühwürmchen-Nacht), der Muster-Designer
-  (Kartenfarben, Codes, Musterbuch, Speicher, die Leinwand im Browser samt ihrer Schutzregeln), das
-  Melden (Gründe, Grenzen, Speicher), das Rathaus (Platz am Dorfplatz, Bäume fällen), die Stadtwahl,
-  der Gründungsbaum, die Rundflüge der Kamera (Abstand zu Dächern und Bäumen, Landung vor der Tür),
-  die ersten Schritte, die Natur neuer Städte (Haine, Wiesen, Pfade, Findlinge, Abstand zum Gleis),
-  der Dampfzug (Fahrplan, Modelle im Paket, Schienen und Bahnsteig), die Obstbäume (Wuchs, Früchte,
-  Plätze der Obstwiese, Speichern), das Fällen (Kippen, Landen an Wänden und Hängen, welches Holz und
-  Laub mitfällt, Laubfarben), die Beläge der Pflasterkelle und wo sie Wege legen darf, das Geisterbild
-  der Bauprojekte, die Zimmer der Nachbarn (Einrichtung, freie Wege, Schlafplatz, Empfang), das
-  Fensterlicht, die Nachtklingel, wann Nachbarn von Geburtstagen erzählen, die 3D-Tiere (Modelle im
-  Paket, Lage im Raum und am Stamm, wohin sich jedes Insekt bewegt), das Angeln (Drill, Schwimmweg,
-  Anzeige), die Scheu der Fische im Wasser, das Brettchen (gleich gesetzt wie in der Vorschau, Uhrzeit
-  auf Deutsch und Englisch, Eicheln hochzählen), die Tapeten (eigener Block, Paket, Brunos Regal), die
-  Laternen (Farben, Modelle, Licht, das mitwandert), die weichen Musikwechsel (Taktgrenze, Ausklang,
-  Glocke nach dem Stückende, die Reihe `club`), das Ambiente (Ein- und Ausblenden, Wasser-Erkennung,
-  Klanganker, Unterwasser-Klänge im Paket), die Naturtage (Punkte, Rangliste, Termine, Tafel auf
-  Deutsch und Englisch), der Sternenkeller (Öffnungszeiten über Mitternacht, Schilder, Takt und Muster
-  der Tanzfläche, Raum und Wege im Keller, Discokugel im Paket), der Abgleich der Dateien bei Updates,
-  alte Gegenstände, die Namen und Sprache nachziehen, was in Städten aus 1.0 abbaubar bleibt und wann
-  ein Bau in der Welt als verloren gilt, und dass von beschädigten Dateien eine Kopie bleibt (647 Tests).
-  Wie das Neue in der echten Welt aussieht (Lindengasse, Rathaus, Zimmer der Nachbarn, Tiere, Brettchen,
-  Menüs, Tapeten, Laternen, Dampfzug, Sternenkeller), wie sich Angeln, Insekten und Tanzen dort anfühlen
-  und wie Meer und Fluss aus ihrer Richtung klingen, muss sich erst noch zeigen; die Bilder oben stammen
-  aus dem Paketbau und aus den Tests.
+- Version 1.0 haben Menschen auf einem echten Server gespielt. Version 1.1.1 ist auf einem echten
+  Paper-26.3-Server geprüft, mit bis zu zwei Testspielern gleichzeitig: Gründen, Reisen, Gespräche, Läden,
+  Post, Angeln, Insekten, Haus, Nachbarn, Stadtprojekte, Feste, Wettbewerbe, Sternenkeller, Wolkeninsel,
+  Muster, Melden, Schutz und das Update von 1.0.0 und 1.1.0. Dazu laufen 684 automatische Tests (was sie
+  prüfen, steht in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md#tests)). Der Testspieler ist ein Programm ohne
+  Bild und Ton: Wie alles aussieht, klingt und sich anfühlt, muss sich beim Spielen zeigen. Mit vielen
+  Leuten gleichzeitig, bei hohem Ping und mit Bedrock ist 1.1 noch nicht gespielt worden.
 - Meer und Fluss aus der Richtung des Wassers gibt es nur auf Java; Bedrock hört das Rauschen in
   Stereo. Einen laufenden Klang kann der Server nicht leiser drehen, nur stoppen. Die Musik wechselt
   deshalb auf einer Taktgrenze mit Ausklang statt mit einer Überblendung.
@@ -553,8 +549,8 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   Getränke, Schatzkarten und Porträts sind mit Bedrock-Spielern noch nicht ausprobiert.
 - Ein Ausflug zur Wolkeninsel überdauert keinen Neustart: Beim Herunterfahren landen alle wieder in
   der Lindengasse, und wer noch auf den Abflug wartet, bekommt die Eicheln zurück. Die Wolkeninsel
-  braucht die Lindengasse, denn dort steht Gretas Ballon. Fliegen, Federn und das Einfangen sind mit
-  echten Spielern noch nicht ausprobiert, auf Bedrock auch nicht die Farben des Inselbioms.
+  braucht die Lindengasse, denn dort steht Gretas Ballon. Auf Bedrock sind der Flug und die Farben des
+  Inselbioms noch nicht ausprobiert.
 - Hausbesuche: Gäste gehen um Möbel herum, die einen Block belegen, aber über Teppiche und kleine Dinge
   ohne Barriere hinweg. Ist ein Zimmer ganz zugestellt, lassen sie es aus; ohne Weg in ein anderes
   Zimmer springen sie hinüber wie auf der Leiter. Ein Besuch überdauert keinen Neustart und endet,
@@ -567,8 +563,7 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Wettbewerbe: Ausgewertet wird zwölf Stunden nach dem Ende des Fests (Serverzeit), damit auch
   Spieler in anderen Zeitzonen ihr Fest haben; wer erst danach zur Waage kommt, ist zu spät. Ein
   Riesenkürbis, der nicht gewogen wurde, bleibt als Deko stehen. Die Lichter der Glühwürmchen-Nacht
-  sind Partikel, die Glühwürmchen fliegen nicht als Tiere herum. Säen, Gießen, Wiegen und Freilassen
-  sind mit echten Spielern noch nicht ausprobiert.
+  sind Partikel, die Glühwürmchen fliegen nicht als Tiere herum.
 - Naturtage: Der Tag gilt nach der Uhr des Servers von 5 Uhr früh bis 5 Uhr am nächsten Morgen, für
   alle gleich. Es zählt jeder Fang in dieser Zeit, ganz gleich, in welcher Stadt oder auf der
   Wolkeninsel. Wer beim Auswerten nicht online ist, findet Brief und Tagebucheintrag beim nächsten
@@ -581,43 +576,38 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Muster: Die Leinwand braucht den offenen Port des Webservers und die öffentliche Adresse in
   `config.yml`. Sie spricht nur HTTP; für HTTPS gehört ein Reverse-Proxy davor. Wer auf Bedrock spielt,
   tippt Adresse und Code im Browser ab, und ob Bedrock den Rahmen dann auch unsichtbar zeigt, ist offen.
-  Muster gibt es nur für Rahmen, nicht für Kleidung oder Flaggen. Drucken, Rahmen und Prüfen sind mit
-  echten Spielern noch nicht ausprobiert; die Leinwand selbst ist im Browser getestet.
+  Muster gibt es nur für Rahmen, nicht für Kleidung oder Flaggen.
 - Melden: Das Team sieht, wer was wann und wo gemeldet hat, aber keinen Chatverlauf. Einen Chat-Filter
-  und Strafen wie Stummschalten bringt Pfotenhain nicht mit. Mit echten Spielern ist das Melden noch
-  nicht ausprobiert.
+  und Strafen wie Stummschalten bringt Pfotenhain nicht mit.
 - Rundflüge: Die Kamera kennt nur, was der Stadtplan bzw. der Plan der Lindengasse kennt. Was dort
   jemand hoch hinaus gebaut hat, sieht sie nicht; über einer frisch gegründeten Stadt steht aber noch
   nichts Eigenes. Bedrock-Spieler sehen nur den Titel; ob das Mitfliegen über Geyser klappt, ist nicht
-  geprüft. Mit echten Spielern sind die Flüge und die Liste der ersten Schritte noch nicht ausprobiert.
+  geprüft.
 - Dampfzug: Er fährt nur für Java-Spieler mit geladenem Ressourcenpaket, und wer ihn ohne Paket
   vorbeifahren sieht, sieht nur Platzhalter. In Städten aus Version 1.0 können Baumkronen über das
   Gleis ragen; der Zug fährt dann durch die Blätter. Am Ende des Gleises verschwindet er in einer
-  Dampfwolke statt in einem Tunnel. Mit echten Spielern ist die Fahrt noch nicht ausprobiert, auch
-  nicht, wie weich sie bei hohem Ping wirkt.
+  Dampfwolke statt in einem Tunnel. Wie weich die Fahrt bei hohem Ping wirkt, ist noch nicht ausprobiert.
 - Obstbäume: Die Früchte sind Item-Anzeigen mit Klickflächen, deshalb passen höchstens 48 Obstbäume
-  in eine Stadt. Auf Bedrock fehlen die Früchte am Baum; gepflückt wird dort über das Laub. Pflücken,
-  Pflanzen und Wachsen sind mit echten Spielern noch nicht ausprobiert.
+  in eine Stadt. Auf Bedrock fehlen die Früchte am Baum; gepflückt wird dort über das Laub.
 - Bäume fällen: Ein fallender Baum besteht aus höchstens 400 Anzeigen. Bei sehr großen Bäumen fällt
   alles Holz und so viel Laub, wie noch hineinpasst; das übrige Laub verschwindet einfach. Wie der
   Fall bei hohem Ping aussieht, ist noch nicht ausprobiert.
 - Wege: Was unter einem Weg lag, merkt sich die Kelle im Chunk. Baut jemand im Baumodus darüber oder
   baut Bruno dort ein Bauwerk, gilt der alte Boden nicht mehr, und die Kelle nimmt dort nichts mehr
-  auf. Mit echten Spielern ist die Kelle noch nicht ausprobiert, auf Bedrock auch nicht.
+  auf. Auf Bedrock ist die Kelle noch nicht ausprobiert.
 - Geisterbild: Es gibt es nur auf Java. Bedrock-Spieler sehen beim Abstecken weiter die Funken.
 - Natur: Die neue Natur gibt es nur in Städten, die ab Version 1.1 gegründet werden. Alte Städte
   behalten ihre Landschaft, damit neue Chunks zu den schon gebauten passen; nur das grünere Gras
   sehen alle.
 - Brettchen: Es ist der Titel einer Bossbar, andere Bossbars stehen darunter. Wer das Ressourcenpaket
-  abgelehnt hat, sieht es nicht; Bedrock sieht Text statt Holzschild. Mit echten Spielern ist es noch
-  nicht ausprobiert, auch nicht, wie es neben den Bossbars anderer Plugins aussieht.
+  abgelehnt hat, sieht es nicht; Bedrock sieht Text statt Holzschild. Wie es neben den Bossbars anderer
+  Plugins aussieht, ist noch nicht ausprobiert.
 - Tapeten: Jedes Muster bemalt einen der elf gewachsten Kupferblöcke für das ganze Paket. Wer auf
   demselben Server auch normale Welten spielt, sieht dort an gewachstem Kupfer (etwa in den
   Prüfungskammern) die Muster. Für Bedrock gibt es eine eigene Geyser-Zuordnung; ausprobiert ist sie
-  noch nicht, ebenso wenig das Tapezieren mit echten Spielern.
+  noch nicht.
 - Laternen: Das Licht ringsum ist ein Lichtblock nur zum Schein, der alle Viertelsekunde mitwandert;
-  in Wasser und in Blöcken leuchtet nur das Papier. Mit echten Spielern ist das noch nicht
-  ausprobiert, auf Bedrock auch nicht.
+  in Wasser und in Blöcken leuchtet nur das Papier. Auf Bedrock ist das noch nicht ausprobiert.
 - Wer eine Stadt hat, kann sie noch nicht abgeben oder umziehen. Admins können eine Stadt bisher nur
   in `plugins/Pfotenhain/staedte.yml` löschen (bei gestopptem Server).
 

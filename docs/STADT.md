@@ -465,7 +465,7 @@ Jedes Insekt bewegt sich auf seine Art:
 
 | Wie | Wer |
 |---|---|
-| gaukeln umher und setzen sich auf Blüten | Kohlweißling, Zitronenfalter, Tagpfauenauge, Admiral, Schwalbenschwanz |
+| gaukeln umher und setzen sich auf Blüten; ohne Blumen in der Nähe fliegen sie über die Wiese | Kohlweißling, Zitronenfalter, Tagpfauenauge, Admiral, Schwalbenschwanz |
 | brummen von Blüte zu Blüte | Hummel |
 | krabbeln über Blüten oder den Boden | Marienkäfer, Rosenkäfer, Ameise; die Weinbergschnecke kriecht |
 | klettern am Baumstamm | Maikäfer, Hirschkäfer, Nashornkäfer, Zikade, Kreuzspinne |
@@ -478,6 +478,10 @@ Jedes Insekt bewegt sich auf seine Art:
 
 Die Insekten der Wolkeninsel machen es ihren Verwandten nach. Wer rennt, verscheucht sie: Was fliegt,
 fliegt davon, der Rest huscht weg. Ein gefangenes Insekt fliegt sichtbar ins Netz.
+
+Um jede Person leben bis zu vier Insekten, höchstens zwei davon von derselben Art. Welche es sind,
+hängt davon ab, was es ringsum gibt (Blüten, Stämme, Wasser, Wiese, nachts Lampen); seltene kommen
+seltener.
 
 ## Nachbarn (Version 0.3, 0.8 und 1.0)
 
@@ -731,7 +735,7 @@ Mit einer **Einladungskarte** in der Hand sprichst du Nachbarn an, mit denen du 
 „Freunde“, zwei Herzen). Die Karten gibt es bei Kiko, drei Stück für 150 Eicheln. Einladen kann, wer
 in der Stadt mit bauen darf, und zwar ins Haus der Stadt.
 
-- **Zusage:** Der Gast nimmt die Karte, spaziert zu deinem Haus, klopft und wartet drinnen an der
+- **Zusage:** Der Gast nimmt die Karte, spaziert gleich zu deinem Haus, klopft und wartet drinnen an der
   Tür. Bist du schon drinnen oder kommst du dazu, beginnt der Rundgang: Zimmer für Zimmer, auf Wegen um
   die Möbel herum, über die Leiter auch auf dem Dachboden und im Keller. Was dem Gast dabei durch
   den Kopf geht, steht unter dem Namen („Schön hell hier.“, „Mein Lieblingsstück!“).
