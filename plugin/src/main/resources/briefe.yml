@@ -28,7 +28,7 @@
 #   figuren.wilma.wettbewerb.kuerbis.dabei   … und für alle anderen ({kuerbis_gewicht}, {kuerbis_platz},
 #                                            {kuerbis_teilnehmer})
 #   figuren.elio.wettbewerb.nacht.einladung  14 Tage vor der Glühwürmchen-Nacht ({nacht_tag})
-#   figuren.elio.wettbewerb.nacht            nach der Nacht an alle, die mitgemacht haben, und
+#   figuren.elio.wettbewerb.nacht.danke      nach der Nacht an alle, die mitgemacht haben, und
 #   figuren.elio.wettbewerb.nacht.hell       … wenn es zusammen 50 oder mehr Glühwürmchen waren
 #                                            ({nacht_anzahl}: eigene, {nacht_gesamt}: alle zusammen)
 #   figuren.tamsin.wettbewerb.naturtag.einladung  einmal an alle mit eigener Stadt: was die Naturtage
@@ -185,7 +185,7 @@ figuren:
           - "Hallo {spieler} …\n\nbald ist Glühwürmchen-Nacht. Am {nacht_tag}, wenn es dunkel wird, an der alten Linde. Ich freu mich schon. Ganz in Ruhe natürlich."
           - "Fang bis dahin ein paar Glühwürmchen. An warmen Abenden blinken sie im Gras. Heb sie gut auf. In der Nacht lassen wir sie zusammen frei."
           - "Je mehr wir freilassen, desto heller leuchtet die Gasse. Ich bring Tee mit. Und eine Decke.\n\nLiebe Grüße aus dem Café,\nElio"
-    wettbewerb.nacht:
+    wettbewerb.nacht.danke:
       - titel: "Danke für dein Licht"
         geschenk: "lindenbluetentee 2"
         seiten:

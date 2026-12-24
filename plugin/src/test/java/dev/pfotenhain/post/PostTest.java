@@ -195,6 +195,16 @@ class PostTest {
                 dev.pfotenhain.melden.MeldeService.DANKE)) {
             assertTrue(v.hatFigur("mira", anlass), "mira." + anlass);
         }
+        // Einladungen und Ergebnisse der Wettbewerbe
+        for (String anlass : List.of("samen", "1", "2", "3", "dabei")) {
+            assertTrue(v.hatFigur("wilma", "wettbewerb.kuerbis." + anlass), "Riesenkürbis: " + anlass);
+        }
+        for (String anlass : List.of("einladung", "danke", "hell")) {
+            assertTrue(v.hatFigur("elio", "wettbewerb.nacht." + anlass), "Glühwürmchen-Nacht: " + anlass);
+        }
+        for (String anlass : List.of("einladung", "1", "2", "3", "dabei")) {
+            assertTrue(v.hatFigur("tamsin", "wettbewerb.naturtag." + anlass), "Naturtag: " + anlass);
+        }
         // Momos Pakete aus dem Möbelkatalog: das Möbel legt das Plugin bei, nicht die Vorlage
         assertTrue(v.hatFigur("momo", "bestellung"));
         for (BriefVorlagen.Vorlage f : v.alle().get("figuren.momo.bestellung")) {
@@ -240,6 +250,25 @@ class PostTest {
                 .fuellen(Map.of("spieler", "Lena", "meine_stadt", "Lenahain"));
         assertTrue(w.seiten().getFirst().startsWith("Hallo Lena!"));
         assertTrue(w.seiten().getLast().contains("Lenahain"));
+    }
+
+    /**
+     * Punkte in Schlüsseln trennen beim Laden Unterabschnitte. Steht „wettbewerb.nacht“ neben „wettbewerb.nacht.hell“,
+     * überschreiben sich die beiden, und ein Brief kommt nie an. Jede Fassung aus der Datei muss deshalb ankommen.
+     */
+    @Test
+    void everyLetterInTheFileIsLoaded() throws Exception {
+        for (String datei : List.of("briefe.yml", "sprache/en/briefe.yml")) {
+            long imText;
+            try (var in = PostTest.class.getClassLoader().getResourceAsStream(datei)) {
+                assertTrue(in != null, datei + " fehlt");
+                imText = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()
+                        .filter(z -> z.matches(" +- (titel|geschenk|seiten): ?.*")).count();
+            }
+            int geladen = BriefVorlagen.laden(yaml(datei), new ArrayList<>()).alle().values().stream().mapToInt(List::size).sum();
+            assertTrue(geladen > 50, datei + ": " + geladen);
+            assertEquals(imText, geladen, datei + ": Beim Laden gehen Briefe verloren");
+        }
     }
 
     @Test

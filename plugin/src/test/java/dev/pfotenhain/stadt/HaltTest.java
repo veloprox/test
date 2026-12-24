@@ -4,10 +4,14 @@ import dev.pfotenhain.gemeinde.Projekt;
 import dev.pfotenhain.gemeinde.ProjektKatalog;
 import dev.pfotenhain.gemeinde.Rathaus;
 import dev.pfotenhain.haus.Fassade;
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -69,6 +73,30 @@ class HaltTest {
         assertTrue(auf("water", "lily_pad"));
         assertFalse(auf("sand", "lily_pad"));
         assertTrue(auf("stone", "potted_poppy"), "ein Topf steht überall");
+    }
+
+    @Test
+    void wieseGiltAlsErde() {
+        for (Material m : List.of(Material.GRASS_BLOCK, Material.DIRT, Material.COARSE_DIRT, Material.ROOTED_DIRT, Material.PODZOL,
+                Material.MYCELIUM, Material.MOSS_BLOCK, Material.PALE_MOSS_BLOCK, Material.MUD, Material.MUDDY_MANGROVE_ROOTS)) {
+            assertTrue(Halt.erde(m), m + " ist Erde");
+        }
+        for (Material m : List.of(Material.DIRT_PATH, Material.FARMLAND, Material.SAND, Material.GRAVEL, Material.STONE, Material.AIR)) {
+            assertFalse(Halt.erde(m), m + " ist keine Erde");
+        }
+    }
+
+    /**
+     * In 26.3 gehören Grasblöcke nicht mehr zum Tag „dirt“. Auf dem echten Server ließ sich deshalb kein Riesenkürbis
+     * säen, und über Wiesen flog kaum ein Insekt. Wer Erde meint, fragt {@link Halt#erde}.
+     */
+    @Test
+    void niemandFragtDenTagDirt() throws IOException {
+        try (var dateien = Files.walk(Path.of("src/main/java"))) {
+            for (Path d : dateien.filter(p -> p.toString().endsWith(".java")).toList()) {
+                assertFalse(Files.readString(d).contains("Tag.DIRT"), d + ": Halt.erde(…) statt Tag.DIRT");
+            }
+        }
     }
 
     @Test

@@ -140,7 +140,7 @@ kiko.fragen:
 kiko.waren:
   sprecher: kiko
   seiten:
-    - "Nets, fishing rods, shovels, axes and paving trowels are always in stock! An axe fells trees, a trowel lays paths. Plus new deals every day: lanterns, building materials, odds and ends {haus} Momo makes the real furniture in her furniture corner."
+    - "Nets, fishing rods, shovels, axes and paving trowels are always in stock! An axe fells trees, a trowel lays paths. New deals every day: lanterns, building materials, odds and ends {haus} Momo makes the real furniture in her furniture corner."
     - text: "And I'll buy your fish, bugs, fossils or fruit! Only Momo isn't for sale. So, what can I get you?"
       auswahl:
         - text: "Show me!"

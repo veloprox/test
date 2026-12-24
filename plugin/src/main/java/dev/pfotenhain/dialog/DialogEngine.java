@@ -310,7 +310,7 @@ public final class DialogEngine implements Runnable {
             return;
         }
         text = TextLayout.sanitize(layout, text);
-        s.screens = TextLayout.paginate(TextLayout.wrap(layout, text, layout.textWidth()), layout.lines());
+        s.screens = TextLayout.bildschirme(layout, text, layout.textWidth(), layout.lines());
         s.screenIndex = 0;
         startTyping(s);
     }

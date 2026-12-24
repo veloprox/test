@@ -641,7 +641,7 @@ sasha.fragen:
 sasha.bilder:
   sprecher: sasha
   seiten:
-    - text: "A portrait from me? Or are you painting yourself today? Honestly: a pattern of your own on the wall is the most beautiful thing there is."
+    - text: "A portrait from me? Or are you doing the painting today? Honestly: a pattern of your own on the wall is the most beautiful thing there is."
       auswahl:
         - text: "A portrait, please!"
           aktion: atelier:portraet

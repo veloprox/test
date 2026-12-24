@@ -3,6 +3,7 @@ package dev.pfotenhain.natur;
 import dev.pfotenhain.cafe.Wirkung;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemFactory;
+import dev.pfotenhain.stadt.Halt;
 import dev.pfotenhain.zeit.Moment;
 import dev.pfotenhain.zeit.TimeService;
 import org.bukkit.Bukkit;
@@ -33,6 +34,7 @@ import io.papermc.paper.event.player.PlayerArmSwingEvent;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -46,16 +48,22 @@ import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
 /**
- * Insekten erscheinen in der Nähe der Spieler: Falter gaukeln um Blumen und setzen sich darauf, Hummeln
- * brummen um die Blüten, Käfer klettern an Baumstämmen, Ameisen und Schnecken krabbeln über den Boden,
- * Grashüpfer springen, Libellen stehen über dem Wasser, Wasserläufer flitzen darauf, Nachtfalter umkreisen
- * Laternen. Auf Java sind sie 3D-Modelle aus dem Ressourcenpaket in ihrer echten Größe (mit Flügelschlag),
- * auf Bedrock schwebende Bilder ({@link TierAnzeigen}); wie sie sich bewegen, rechnet {@link Insektenbahn}.
- * Gefangen werden sie mit dem Kescher: anvisieren und klicken. Wer rennt, verscheucht sie.
+ * Insekten erscheinen in der Nähe der Spieler: Falter gaukeln über die Wiese oder um Blumen und setzen
+ * sich darauf, Hummeln brummen um die Blüten, Käfer klettern an Baumstämmen, Ameisen und Schnecken
+ * krabbeln über den Boden, Grashüpfer springen, Libellen stehen über dem Wasser, Wasserläufer flitzen
+ * darauf, Nachtfalter umkreisen Laternen. Auf Java sind sie 3D-Modelle aus dem Ressourcenpaket in ihrer
+ * echten Größe (mit Flügelschlag), auf Bedrock schwebende Bilder ({@link TierAnzeigen}); wie sie sich
+ * bewegen, rechnet {@link Insektenbahn}. Gefangen werden sie mit dem Kescher: anvisieren und klicken. Wer
+ * rennt, verscheucht sie.
  */
 public final class InsektenService implements Runnable, Listener {
 
     private static final int MAX_IN_DER_NAEHE = 4;
+    /** So viele davon dürfen von derselben Art sein, sonst krabbelten auf der Wiese fast nur Ameisen. */
+    private static final int MAX_GLEICHE = 2;
+    /** So viele Stellen ringsum schaut sich ein Versuch an, nach Lampen nur bei den ersten (das Suchen kostet). */
+    private static final int STELLEN = 40;
+    private static final int STELLEN_LAMPEN = 6;
     private static final double REICHWEITE = 4.5;
     private static final double WINKEL = Math.toRadians(24);
     /** Ohne 3D-Modelle im Ressourcenpaket: Kantenlänge des flachen Bilds in Blöcken. */
@@ -246,8 +254,14 @@ public final class InsektenService implements Runnable, Listener {
     }
 
     private int inDerNaehe(Location l, double radius) {
+        return inDerNaehe(l, radius, null);
+    }
+
+    /** Wie viele Insekten (dieser Art, null: aller Arten) gerade in der Nähe leben. */
+    private int inDerNaehe(Location l, double radius, Kreatur art) {
         int n = 0;
         for (Insekt i : aktiv) {
+            if (art != null && !i.art.id().equals(art.id())) continue;
             if (i.anker.getWorld() == l.getWorld() && i.anker.distanceSquared(l) < radius * radius) n++;
         }
         return n;
@@ -255,32 +269,56 @@ public final class InsektenService implements Runnable, Listener {
 
     // ---- Erscheinen ---------------------------------------------------------------------------
 
+    /**
+     * Erst umsehen, was es ringsum gibt (Blüten, Stämme, Wasser, Wiese, Lampen), dann nach Seltenheit auslosen, wer
+     * davon kommt. Wiese gibt es fast überall: Entschiede die erstbeste Stelle, käme meist nur, was am Boden krabbelt.
+     */
     private void versuche(Player p) {
         Moment m = time.moment(p);
         var r = ThreadLocalRandom.current();
-        List<Kreatur> jetzt = new ArrayList<>();
-        Set<Kreatur.Ort> orte = EnumSet.noneOf(Kreatur.Ort.class);
-        boolean insel = inselWelt.test(p.getWorld());
-        for (Kreatur k : catalog.kreaturen(Kreatur.Art.INSEKT)) {
-            if (k.insel() == insel && Verfuegbarkeit.jetzt(k, m, sued)) {
-                jetzt.add(k);
-                orte.add(k.ort());
-            }
-        }
-        if (jetzt.isEmpty()) return;
         World w = p.getWorld();
-        for (int versuch = 0; versuch < 6; versuch++) {
+        boolean insel = inselWelt.test(w);
+        List<Kreatur> jetzt = new ArrayList<>();
+        Set<Kreatur.Ort> gesucht = EnumSet.noneOf(Kreatur.Ort.class);
+        for (Kreatur k : catalog.kreaturen(Kreatur.Art.INSEKT)) {
+            if (k.insel() != insel || !Verfuegbarkeit.jetzt(k, m, sued)) continue;
+            if (inDerNaehe(p.getLocation(), 32, k) >= MAX_GLEICHE) continue;
+            jetzt.add(k);
+            gesucht.add(k.ort());
+            if (gaukelt(k)) gesucht.add(Kreatur.Ort.LUFT);
+        }
+        Map<Kreatur.Ort, Platz> plaetze = new EnumMap<>(Kreatur.Ort.class);
+        for (int i = 0; i < STELLEN && !gesucht.isEmpty(); i++) {
+            if (i == STELLEN_LAMPEN) gesucht.remove(Kreatur.Ort.LICHT);
             double winkel = r.nextDouble(Math.PI * 2);
             double abstand = r.nextDouble(7, 19);
             int x = (int) Math.floor(p.getLocation().getX() + Math.cos(winkel) * abstand);
             int z = (int) Math.floor(p.getLocation().getZ() + Math.sin(winkel) * abstand);
             if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
-            Platz platz = platz(w.getHighestBlockAt(x, z), orte, r);
+            Platz platz = platz(w.getHighestBlockAt(x, z), gesucht, r);
             if (platz == null) continue;
-            List<Kreatur> hier = jetzt.stream().filter(k -> k.ort() == platz.ort()).toList();
-            Kreatur k = Verfuegbarkeit.gewichtet(hier, Kreatur::seltenheit, r);
-            if (k != null && erscheinen(k, platz, r)) return;
+            plaetze.put(platz.ort(), platz);
+            gesucht.remove(platz.ort());
         }
+        List<Kreatur> hier = jetzt.stream().filter(k -> ortFuer(k, gaukelt(k), plaetze.keySet()) != null).toList();
+        Kreatur k = Verfuegbarkeit.gewichtet(hier, Kreatur::seltenheit, r);
+        if (k != null) erscheinen(k, plaetze.get(ortFuer(k, gaukelt(k), plaetze.keySet())), r);
+    }
+
+    /** Wo eine Art jetzt erscheint: an ihrem Ort, ein Falter auch über der Wiese, wenn keine Blüte da ist; sonst null. */
+    static Kreatur.Ort ortFuer(Kreatur k, boolean gaukelt, Set<Kreatur.Ort> da) {
+        if (da.contains(k.ort())) return k.ort();
+        return gaukelt && da.contains(Kreatur.Ort.LUFT) ? Kreatur.Ort.LUFT : null;
+    }
+
+    /** Ein Falter, der sonst um Blüten gaukelt? */
+    private boolean gaukelt(Kreatur k) {
+        return k.ort() == Kreatur.Ort.BLUMEN && "flattern".equals(bewegung(k));
+    }
+
+    private String bewegung(Kreatur k) {
+        Kreaturmodell m = anzeigen.modell(k.id());
+        return m != null ? m.bewegung() : ersatzBewegung(k);
     }
 
     private Platz platz(Block oben, Set<Kreatur.Ort> orte, ThreadLocalRandom r) {
@@ -306,7 +344,7 @@ public final class InsektenService implements Runnable, Listener {
             return new Platz(Kreatur.Ort.WASSER, w, oben.getX() + 0.5, oben.getY() + WASSER_HOEHE, oben.getZ() + 0.5, 0, 0);
         }
         if (!t.isSolid() || !luft.isPassable() || luft.isLiquid()) return null;
-        boolean boden = Tag.DIRT.isTagged(t) || Tag.SAND.isTagged(t) || t == Material.SNOW_BLOCK || t == Material.GRAVEL
+        boolean boden = Halt.erde(t) || Tag.SAND.isTagged(t) || t == Material.SNOW_BLOCK || t == Material.GRAVEL
                 || t == Material.DIRT_PATH;
         if (!boden) return null;
         double decke = decke(luft);
@@ -406,9 +444,9 @@ public final class InsektenService implements Runnable, Listener {
         };
     }
 
-    private boolean erscheinen(Kreatur k, Platz platz, RandomGenerator r) {
+    private void erscheinen(Kreatur k, Platz platz, RandomGenerator r) {
         Kreaturmodell m = anzeigen.modell(k.id());
-        String bewegung = m != null ? m.bewegung() : ersatzBewegung(k);
+        String bewegung = bewegung(k);
         Insektenbahn.Halt halt = halt(platz.ort(), bewegung);
         double ay = platz.y();
         // Libellen stehen ein Stück über dem Wasser
@@ -420,7 +458,7 @@ public final class InsektenService implements Runnable, Listener {
                     platz.ort() == Kreatur.Ort.LICHT, m != null ? m.groesse() : 0.2, r);
             if (!b.fliegt() || gelaende.frei(b.x(), b.y(), b.z())) bahn = b;
         }
-        if (bahn == null) return false;
+        if (bahn == null) return;
         float skala = m != null ? m.skalierung() : FLACH;
         boolean seite = m != null && "seite".equals(m.ansicht());
         int vorne = m != null ? m.vorne() : 0;
@@ -438,7 +476,6 @@ public final class InsektenService implements Runnable, Listener {
                 });
         aktiv.add(new Insekt(k, a, bahn, gelaende, new Location(platz.welt(), platz.x(), ay, platz.z()), platz.nx(),
                 platz.nz(), vorne, seite, skala, bis));
-        return true;
     }
 
     /** Was die Welt einem Insekt erlaubt (für {@link Insektenbahn}). */

@@ -129,7 +129,7 @@ figuren:
           - "Hi {spieler} …\n\nFirefly Night is coming soon. On {nacht_tag}, when it gets dark, at the old linden tree. I'm already looking forward to it. Very calmly, of course."
           - "Until then, catch a few fireflies. On warm evenings they blink in the grass. Keep them safe. On the night, we'll set them free together."
           - "The more we release, the brighter the lane will glow. I'll bring tea. And a blanket.\n\nWarm wishes from the café,\nElio"
-    wettbewerb.nacht:
+    wettbewerb.nacht.danke:
       - titel: "Thank you for your light"
         seiten:
           - "Hi {spieler} …\n\nwhat a night. Together we set {nacht_gesamt} fireflies free. {nacht_anzahl} of them were yours. I counted along. Slowly, but carefully."

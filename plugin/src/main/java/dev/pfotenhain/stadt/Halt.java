@@ -5,6 +5,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -68,7 +69,10 @@ public final class Halt {
 
     private static final Seite[] RINGSUM = {Seite.NORTH, Seite.EAST, Seite.SOUTH, Seite.WEST};
 
-    /** Boden, in dem Pflanzen wachsen (die Tags supports_vegetation und substrate_overworld). */
+    /**
+     * Boden, in dem Pflanzen wachsen: der Tag {@code substrate_overworld}, hier als feste Liste. Der Tag {@code dirt}
+     * reicht nicht, Grasblöcke, Podsol, Moos und Schlamm gehören in 26.3 nicht mehr dazu.
+     */
     private static final Set<String> ERDE = Set.of("grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "moss_block", "pale_moss_block", "mud", "muddy_mangrove_roots");
     private static final Set<String> SAND = Set.of("sand", "red_sand", "suspicious_sand");
@@ -110,6 +114,11 @@ public final class Halt {
     /** Die Blöcke einer Welt (nur im Hauptthread, die Chunks müssen geladen sein). */
     public static Sicht welt(World w) {
         return (x, y, z) -> w.getBlockAt(x, y, z).getBlockData().getAsString();
+    }
+
+    /** Wiese, Erde, Podsol, Moos oder Schlamm: Boden, in dem etwas wächst (ohne Acker, Wege und Sand)? */
+    public static boolean erde(Material m) {
+        return ERDE.contains(m.name().toLowerCase(Locale.ROOT));
     }
 
     /** Eine Pflanze an Land, die man pflücken kann (Blumen, Gras, Farn, Pilze, Schilf …)? */

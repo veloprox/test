@@ -14,6 +14,7 @@ import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.post.PostService;
 import dev.pfotenhain.spieler.Spielstand;
 import dev.pfotenhain.spieler.SpielstandService;
+import dev.pfotenhain.stadt.Halt;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtSchutz;
 import dev.pfotenhain.stadt.StadtService;
@@ -502,7 +503,7 @@ public final class WettbewerbService implements Listener, Runnable {
 
     /** Wiese, Erde, Moos, Acker: Hier wächst ein Kürbis. */
     private static boolean erde(Block b) {
-        return Tag.DIRT.isTagged(b.getType()) || b.getType() == Material.FARMLAND;
+        return Halt.erde(b.getType()) || b.getType() == Material.FARMLAND;
     }
 
     private static boolean frei(Block b) {
@@ -862,7 +863,7 @@ public final class WettbewerbService implements Listener, Runnable {
     private void nachtBriefe(int jahr) {
         if (nachtJahr != jahr || nachtSpieler.isEmpty()) return;
         String anlass = Gluehwuermchennacht.stufe(nachtGesamt) >= Gluehwuermchennacht.STUFEN.length
-                ? "wettbewerb.nacht.hell" : "wettbewerb.nacht";
+                ? "wettbewerb.nacht.hell" : "wettbewerb.nacht.danke";
         nachtSpieler.forEach((id, anzahl) -> post.figurBrief(id, nachtNamen.getOrDefault(id, "du"), "elio", anlass,
                 Map.of("nacht_anzahl", String.valueOf(anzahl), "nacht_gesamt", String.valueOf(nachtGesamt))));
         log.info(T.t("Glühwürmchen-Nacht {0}, Glühwürmchen: {1}, dabei waren: {2}", (jahr == PROBE ? T.t("(Probe)") : jahr), nachtGesamt, nachtSpieler.size()));

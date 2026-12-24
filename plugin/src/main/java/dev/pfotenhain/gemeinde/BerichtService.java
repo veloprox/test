@@ -3,6 +3,7 @@ package dev.pfotenhain.gemeinde;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.plattform.Platform;
+import dev.pfotenhain.stadt.Halt;
 import dev.pfotenhain.stadt.Stadt;
 import dev.pfotenhain.stadt.StadtLayout;
 import dev.pfotenhain.stadt.StadtService;
@@ -118,7 +119,7 @@ public final class BerichtService implements Runnable, Listener {
         for (Material m : Material.values()) {
             if (m.isLegacy() || !m.isBlock()) continue;
             if (Tag.LOGS.isTagged(m)) stamm.add(m);
-            if (Tag.DIRT.isTagged(m)) boden.add(m);
+            if (Halt.erde(m)) boden.add(m);
             if (Tag.SAPLINGS.isTagged(m) && m != Material.FLOWERING_AZALEA) setzling.add(m);
             if (Tag.FLOWERS.isTagged(m) && !Tag.LEAVES.isTagged(m) && m != Material.MANGROVE_PROPAGULE
                     && m != Material.CHORUS_FLOWER && m != Material.SPORE_BLOSSOM && m != Material.WITHER_ROSE) {
