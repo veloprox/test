@@ -549,8 +549,8 @@ zustimmen; deshalb startet weder der Build noch ein Test einen Server.
    Werte in `config.yml` bleiben.
 5. Server stoppen und neu starten: Spielstände, Möbel und Briefe sind da.
 
-Für 1.1.1 hat das ein kleines Testprogramm gespielt, das sich wie ein Java-Client anmeldet. Es benutzt
-Klassen von Mojang und liegt deshalb nicht in diesem Repository.
+Für 1.1.1 und (mit den neuen Menüs) für 1.2.0 hat das ein kleines Testprogramm gespielt, das sich wie ein
+Java-Client anmeldet. Es benutzt Klassen von Mojang und liegt deshalb nicht in diesem Repository.
 
 ## Mitgelieferte Dateien und Updates
 

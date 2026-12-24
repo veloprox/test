@@ -531,10 +531,11 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 - Version 1.0 haben Menschen auf einem echten Server gespielt. Version 1.1.1 ist auf einem echten
   Paper-26.3-Server geprüft, mit bis zu zwei Testspielern gleichzeitig: Gründen, Reisen, Gespräche, Läden,
   Post, Angeln, Insekten, Haus, Nachbarn, Stadtprojekte, Feste, Wettbewerbe, Sternenkeller, Wolkeninsel,
-  Muster, Melden, Schutz und das Update von 1.0.0 und 1.1.0. Dazu laufen 684 automatische Tests (was sie
+  Muster, Melden, Schutz und das Update von 1.0.0 und 1.1.0. Für 1.2.0 kamen dort die neuen Menüs, Gespräche und
+  das Brettchen dazu und das Update von 1.1.1. Außerdem laufen 694 automatische Tests (was sie
   prüfen, steht in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md#tests)). Der Testspieler ist ein Programm ohne
   Bild und Ton: Wie alles aussieht, klingt und sich anfühlt, muss sich beim Spielen zeigen. Mit vielen
-  Leuten gleichzeitig, bei hohem Ping und mit Bedrock ist 1.1 noch nicht gespielt worden.
+  Leuten gleichzeitig, bei hohem Ping und mit Bedrock sind 1.1 und 1.2 noch nicht gespielt worden.
 - Meer und Fluss aus der Richtung des Wassers gibt es nur auf Java; Bedrock hört das Rauschen in
   Stereo. Einen laufenden Klang kann der Server nicht leiser drehen, nur stoppen. Die Musik wechselt
   deshalb auf einer Taktgrenze mit Ausklang statt mit einer Überblendung.
