@@ -14,8 +14,9 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     sprache/            Englisch und Deutsch: Texte aus dem Code (T, Sprache), englische Inhaltsdateien
                         über den deutschen (Uebersetzung), Zahlen, Daten und Uhrzeiten (Formate)
     dialog/             Dialog-Engine, Loader, Brabbelstimmen, Platzhalter
-    dialog/hud/         Dialogbox als Actionbar-Bild (gleicher Algorithmus wie tools/pack/vorschau.py) und
-                        das Brettchen als Bossbar-Titel (BrettComposer, wie tools/pack/brett.py)
+    dialog/hud/         Bilder aus Schriftzeichen, gesetzt wie in tools/pack/setzer.py: die Dialogbox in der
+                        Actionbar (FrameComposer), das Brettchen als Bossbar-Titel (BrettComposer, wie
+                        tools/pack/brett.py) und der Titel der Menüs mit Schild und Feldern (MenueTitel)
     anzeige/            das Brettchen oben am Bildschirm: Uhrzeit, Tag, Eicheln und Wetter, die Eicheln
                         zählen zum neuen Stand hin; auf Bedrock schlichter Text (Brettchen); große
                         Titel nacheinander statt übereinander (Titel, Titelfolge)
@@ -97,7 +98,9 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
     wirtschaft/         Eicheln, Geldbeutel, Läden (laden.yml)
     museum/             Spenden, Fossilien bestimmen, Ausstellungswände, Sammelbuch
     spieler/            Spielstand pro Spieler (plugins/Pfotenhain/spieler/<uuid>.yml)
-    gui/                Truhen-Menüs (gehen auch auf Bedrock; ihr Bild malt tools/pack/menues.py)
+    gui/                Truhen-Menüs, die auch auf Bedrock gehen (Menue): was unter einem Gegenstand zu sehen
+                        ist (Feldart) und wie eine Liste ihre Plätze verteilt (Liste, rein); die Tafel darunter
+                        malt tools/pack/menues.py
   src/main/resources/   config.yml, npcs.yml, bewohner.yml, dialoge/, items.yml, kreaturen.yml, laden.yml,
                         briefe.yml, feste.yml, projekte.yml, moebel.yml, lindengasse.yml, cafe.yml,
                         sprache/en.yml und sprache/en/ (die englischen Texte), stadt/rathaus.yml,
@@ -112,14 +115,17 @@ plugin/                 Paper-Plugin (Java 25, Gradle)
 resourcepack/           generiertes Java-Ressourcenpaket (Klänge, Schrift, Skins, HUD und Brettchen,
                         Gegenstände, Menüs, Truhen und Fässer, Tapeten)
 tools/music/            Komponist und Klang-Synthese (Python)
-tools/pack/             Schrift, Icons, Dialogbox, Skins (skins.py: Figuren, bewohner_skins.py:
-                        Nachbarn), Möbel (moebel.py: Modelle aus Quadern für Java und Bedrock),
+tools/pack/             Oberfläche: weiche Formen (formen.py), Schrift (schrift.py), Dialogbox und Menütitel
+                        (hud.py, gesetzt in setzer.py), Icons im Text (icons.py), Menüsymbole (knoepfe.py),
+                        Gesichter der Nachbarn (gesichter.py), das Bild der Menüs (menuebild.py),
+                        das Brettchen (brett.py), Tafeln, Schnellleiste, Truhen und Fässer (menues.py).
+                        Welt: Skins (skins.py: Figuren, bewohner_skins.py: Nachbarn), Gegenstände und Obst als
+                        3D-Modell (items.py), Möbel (moebel.py: Modelle aus Quadern für Java und Bedrock),
                         der Dampfzug (zug.py, nur Java), Accessoires (accessoires.py), Porträts
-                        (portraets.py), Obst als 3D-Modell (items.py), Fische und Insekten als
-                        3D-Modelle (kreaturen.py), Laub-Modelle für fallende Bäume (build.py), das
-                        Brettchen (brett.py), Menüs, Truhen und Fässer (menues.py), Tapeten und Böden
-                        (tapeten.py), Laternen in 3D (laterne.py), die Discokugel (discokugel.py, nur
-                        Java), das Paket-Icon als Pixelbild (packbild.py), Pakete (Python)
+                        (portraets.py), Fische und Insekten als 3D-Modelle (kreaturen.py), Laub-Modelle für
+                        fallende Bäume (build.py), Tapeten und Böden (tapeten.py), Laternen in 3D (laterne.py),
+                        die Discokugel (discokugel.py, nur Java). Dazu das Paket-Icon als Pixelbild
+                        (packbild.py) und die Pakete selbst (build.py)
 tools/lindengasse.py    schreibt die Baupläne der Lindengasse (lindengasse.yml)
 tools/rathaus.py        schreibt den Bauplan des Rathauses (stadt/rathaus.yml, nur im Plugin)
 tools/inhalte_fassungen.py  Prüfsummen aller früheren Fassungen der mitgelieferten Dateien (aus Git)
@@ -143,21 +149,19 @@ pip install -r tools/requirements.txt
 | Schritt | Befehl | Ergebnis |
 |---|---|---|
 | Musik und Klänge | `python -m tools.music.build` | `resourcepack/assets/pfotenhain/sounds/`, `klang-manifest.json`. Mit `--only ausklang` nur Taktraster und Ausklänge aus den fertigen Stücken, mit `--only ambiente` nur Ein- und Ausblenden, Mono-Kanäle für Meer und Fluss und die Unterwasser-Klänge |
-| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Brettchen, Menüs, Tapeten, Laternen, Paket-Icon, Skins, Gegenstandsbilder, Möbel-, Accessoire- und Zug-Modelle, Porträts, `moebel-modelle.json`, `zug-modelle.json`, Datapack, Geyser-Zuordnungen, die Bilder in `docs/bilder/` (Möbel, Gegenstände, Accessoires, Porträts, Nachbarn, Zug, Menüs, Tapeten, Laternen), `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack`. Mit `--vanilla-menues` bleiben Truhen- und Inventarmenü von Minecraft, mit `--vanilla-hud` Herzen, Hunger und Rüstung |
+| Pakete | `python -m tools.pack.build` | Schrift, Icons, Dialogbox, Brettchen, Menüs, Tapeten, Laternen, Paket-Icon, Skins, Gegenstandsbilder, Möbel-, Accessoire- und Zug-Modelle, Porträts, `moebel-modelle.json`, `zug-modelle.json`, Datapack, Geyser-Zuordnungen, die Bilder in `docs/bilder/` (Möbel, Gegenstände, Accessoires, Porträts, Nachbarn, Zug, Menüs, Tapeten, Laternen), `dist/Pfotenhain-Java.zip`, `dist/Pfotenhain-Bedrock.mcpack`. Mit `--vanilla-menues` bleiben Truhen- und Inventarmenü von Minecraft, mit `--vanilla-schrift` die Schrift in Menüs, Chat und Schildern, mit `--vanilla-hud` Herzen, Hunger und Rüstung |
 | Zug-Vorschau | `python -m tools.pack.zug` | nur `docs/bilder/zug.png`, ohne die Pakete neu zu bauen |
-| Weitere Vorschauen | `python -m tools.pack.tapeten`, `python -m tools.pack.laterne`, `python -m tools.pack.packbild` | nur `docs/bilder/tapeten.png`, `laternen.png` oder `packbild.png` |
+| Weitere Vorschauen | `python -m tools.pack.tapeten`, `python -m tools.pack.laterne`, `python -m tools.pack.packbild`, `python -m tools.pack.gesichter`, `python -m tools.pack.menuebild` | nur `docs/bilder/tapeten.png`, `laternen.png`, `packbild.png`, `gesichter.png` oder (aus dem fertigen Paket) `menues.png` |
 | Lindengasse | `python tools/lindengasse.py` | `plugin/src/main/resources/lindengasse.yml` (überschreibt Änderungen von Hand) |
 | Rathaus | `python tools/rathaus.py` | `plugin/src/main/resources/stadt/rathaus.yml` (überschreibt Änderungen von Hand) |
-| Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox und des Brettchens in `dist/vorschau/`, `hud-golden.json`, `brett-golden.json`, `docs/bilder/brettchen.png` |
+| Vorschau | `python -m tools.pack.vorschau` | Bilder der Dialogbox und des Brettchens in `dist/vorschau/`, `hud-golden.json`, `brett-golden.json`, `docs/bilder/dialog.png`, `brettchen.png` und `menues.png` |
 | Hörseite | `python -m tools.pack.hoerseite` | Webseite mit allen Stücken, Jingles, Ambiente und der Dialogbox zum Ausprobieren in `dist/hoerseite/` |
 | Frühere Fassungen | `python tools/inhalte_fassungen.py` | `plugin/src/main/resources/inhalte-fassungen.txt` (vor jedem Release, siehe unten) |
 | Plugin | `./gradlew build` | `plugin/build/libs/Pfotenhain-<version>.jar`, Tests |
 
 Die generierten Dateien liegen im Git, damit das Plugin auch ohne Python-Werkzeuge gebaut werden
-kann. Wer Schrift oder Dialogbox ändert, baut danach die Pakete und die Vorschau neu, sonst schlägt
-der Golden-Test fehl.
-
-`python -m tools.pack.build --vanilla-hud` lässt Herzen, Hunger und Rüstung sichtbar.
+kann. Wer Schrift, Dialogbox, Brettchen oder Menütitel ändert, baut danach die Pakete und die Vorschau neu
+(in dieser Reihenfolge, beide vor Gradle), sonst schlägt der Golden-Test fehl.
 
 ## Tests
 
@@ -182,6 +186,13 @@ der Golden-Test fehl.
 - Klang-Katalog: alle 24 Stunden, Jingles, Oberfläche und alle 80 Stimmsilben vorhanden
 - **Golden-Test der Dialogbox**: Der Java-Composer muss Zeichen für Zeichen dasselbe bauen wie die
   Python-Vorschau. Das gilt auch für den Zeilenumbruch.
+- **Menüs** (`MenueTitelTest`, `MenueTest`, `ListeTest`, `FeldartTest`): Auch den Titel der Menüs samt Feldern
+  bauen beide Seiten gleich. Kacheln gibt es nur, wo rundherum Platz ist, sonst bekommt die ganze Reihe
+  gewöhnliche Felder. Alle Titel passen auf das Schild, auf Deutsch und Englisch, mit jedem mitgelieferten Namen
+  und dem längsten Spielernamen. Reihen stehen spiegelgleich in der Mitte, und in einer Liste hat jeder
+  Eintrag seinen eigenen Platz.
+- **Paket und Plugin passen zusammen** (`HudLayoutTest`): Der Stand im Paket ist der aus `hud-layout.json`, und
+  jede Glyphe steht mit Bild in ihrer Schrift.
 - **Brettchen** (`BrettComposerGoldenTest`, `BrettchenTest`): Auch das Brettchen setzt Java Zeichen
   für Zeichen wie `tools/pack/brett.py` (`brett-golden.json`), die Breite immer auf vier Pixel gerundet.
   Die Uhr zappelt nicht, weil alle Ziffern gleich breit sind, und ein Zeichen ohne Glyphe fällt auf.
@@ -621,9 +632,17 @@ Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein 
 ## Technische Notizen
 
 - **Dialogbox**: Die Actionbar zeigt eine Zeile Text. Bitmap-Schriften mit verschiedenen
-  `ascent`-Werten verschieben Glyphen nach oben, Leerzeichen-Glyphen (±2ⁿ Pixel) setzen den Stift.
-  So entstehen Rahmen, Namensschild, drei Textzeilen und das Auswahlschild. Alle Breiten stehen
-  in `hud-layout.json`, damit Plugin und Vorschau exakt gleich rechnen.
+  `ascent`-Werten verschieben Glyphen nach oben, Leerzeichen-Glyphen setzen den Stift, vor und zurück, auch um
+  Viertelpixel. So entstehen Sprechblase, Namensschild, drei Textzeilen und die Antworten. Die Bilder haben vier
+  Texel je GUI-Pixel; was die Farbe der Figur trägt, ist weiß gezeichnet und wird über die Textfarbe gefärbt.
+  Alle Breiten stehen in `hud-layout.json`, damit Plugin und Vorschau exakt gleich rechnen.
+- **Schrift**: `schrift.py` rendert Zen Maru Gothic Bold als Bitmap-Glyphen. Minecraft rückt Bitmap-Glyphen nur um
+  ganze Pixel weiter, in den Gesprächen gleicht deshalb eine Leerzeichen-Glyphe nach jedem Buchstaben auf
+  Viertelpixel aus. Dieselben Buchstaben liegen auch in `assets/minecraft/font/default.json`, also in Menüs, Chat
+  und Schildern, dort mit ganzen Pixeln. Was dort fehlt, nimmt Minecraft aus seiner eigenen Schrift.
+- **Paket und Plugin gehören zusammen**: Die Zeichen in `hud-layout.json` (im JAR) und die Bilder im Paket müssen
+  aus demselben Bau stammen. `hud.py` schreibt deshalb eine Prüfsumme ins Paket (`hud-stand.txt`), die das Plugin
+  beim Start vergleicht. Passt sie nicht, warnt das Log, und Menütitel und Brettchen bleiben schlichter Text.
 - **Antworten wählen**: Der Server erfährt vom Mausrad nur, welcher Platz der Schnellleiste gewählt
   ist. Er stellt ihn jedes Mal zurück, und `Mausrad` zählt die Schritte, auch wenn jemand schneller
   dreht, als das Zurückstellen ankommt. Zahlentasten melden genau dasselbe wie das Mausrad, deshalb
@@ -634,16 +653,28 @@ Geschrieben wird auf Deutsch, übersetzt wird ins Englische. Welche Sprache ein 
   Nachricht): Die warten samt Klang und Nachricht, bis kein Titel mehr steht und weder Gespräch noch
   Fahrt läuft. Die Reihenfolge rechnet `Titelfolge` aus, ohne Server.
 - **Brettchen**: der Titel einer weißen Bossbar. Das Paket macht deren Leiste (`white_background`,
-  `white_progress`) durchsichtig, sodass nur das Holzschild aus derselben Art Bitmap-Schrift bleibt
+  `white_progress`) durchsichtig, sodass nur das Schild aus derselben Art Bitmap-Schrift bleibt
   (`BrettComposer`, Maße im Abschnitt `brett` von `hud-layout.json`). Eine zweite, leere Bossbar hält
   den Platz darunter frei. Andere Leisten des Plugins nehmen deshalb andere Farben als Weiß. Das
-  Brettchen wird alle zwei Ticks nur neu gesetzt, wenn sich etwas geändert hat (Minute, Eicheln,
-  Funkeln der Sternchen).
-- **Menüs, Truhen und Fässer**: Das Paket ersetzt `gui/container/generic_54.png` (alle Truhenmenüs
-  von einer bis sechs Reihen), `inventory.png` und `crafting_table.png` (die Werkbank), die Truhen als
-  Block (`entity/chest/normal*`, auch die Weihnachtsfassung) und die Fässer (`block/barrel_*`). Die Plätze der Felder bleiben, wo
-  Minecraft sie erwartet; nur das Bild darum ist neu. Bedrock bekommt die Fässer, Truhen und Menüs
-  bleiben dort, wie sie sind.
+  Brettchen wird alle zwei Ticks nur neu gesetzt, wenn sich etwas geändert hat (Minute, Eicheln, Wetter, der
+  Doppelpunkt der Uhr).
+- **Menüs**: Minecraft zeichnet den Titel eines Menüs über die Kiste, aber unter die Gegenstände (seit 1.21.6,
+  [MC-299417](https://mojira.dev/MC-299417)). `MenueTitel` setzt deshalb nicht nur das Namensschild, sondern deckt
+  leere Reihen mit der Farbe der Tafel zu und legt nur dort Felder und Kacheln hin, wo ein Gegenstand liegt. Neue
+  Menüs brauchen dafür nichts Besonderes: `Menue(reihen, titel, figur)`, dann `set(slot, item, aktion)`. Was
+  darunter zu sehen ist, entscheidet `Feldart` (Knöpfe und Überschriften ohne Feld, alles andere mit), große
+  Kacheln gibt es mit `set(Feldart.WAHL, …)`, leere Felder zum Hineinlegen mit `frei(von, bis)` und nur fürs Auge
+  mit `mulden(von, bis)`. Listen nehmen `Liste.von(anzahl)`: mittig, so viele Reihen wie nötig, Überschrift und
+  Blättern an festen Plätzen. Ändert sich, was im Menü liegt, setzt `oeffnen(p)` den Titel neu.
+- **Menüsymbole und Gesichter**: Symbole (Gruppe `gui` in `items.yml`) zeichnet `knoepfe.py`, flach und ohne
+  Umriss. Was man wirklich besitzt, bleibt ein Pixelbild aus `items.py`. Ein Nachbar bekommt sein Gesicht von
+  selbst aus seinem Skin (`gesichter.py`, im Code `ItemFactory.gesicht`).
+- **Tafeln, Truhen und Fässer**: Das Paket ersetzt `gui/container/generic_54.png` (alle Truhenmenüs
+  von einer bis sechs Reihen), `inventory.png` und `crafting_table.png` (die Werkbank), die Schnellleiste, das
+  Feld der zweiten Hand, die Markierung unter dem Mauszeiger und den Rahmen der Hinweise
+  (`gui/sprites/…`), die Truhen als Block (`entity/chest/normal*`, auch die Weihnachtsfassung) und die Fässer
+  (`block/barrel_*`). Die Plätze der Felder bleiben, wo Minecraft sie erwartet; nur das Bild darum ist neu. Bedrock
+  bekommt die Fässer, Truhen und Menüs bleiben dort, wie sie sind.
 - **Musik**: Der Client wiederholt Server-Klänge nicht. Der Director kennt deshalb die Länge jedes
   Stücks aus dem Manifest und startet es selbst neu. Die Lautstärke eines laufenden Klangs kann der
   Server nicht ändern, nur den Klang stoppen. Weich wird ein Wechsel deshalb im Klang selbst: Der

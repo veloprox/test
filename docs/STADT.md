@@ -96,32 +96,49 @@ Dein Sammelbuch öffnest du mit `/pfote sammlung`, deinen Geldbeutel mit `/pfote
 Stand von Haus, Konto und Kredit mit `/pfote haus`, den Möbelkatalog mit `/pfote katalog` und dein
 Tagebuch, das alles Schöne von selbst mitschreibt, mit `/pfote tagebuch`.
 
-## Brettchen, Menüs und Packbild (Version 1.1)
+## Gespräche, Brettchen, Menüs und Packbild
 
-![Das Brettchen am Tag und in der Nacht](bilder/brettchen.png)
+![Ein Gespräch mit Mira, daneben eine Antwortauswahl bei Kiko](bilder/dialog.png)
 
-*Das Brettchen oben in der Mitte, am Tag und in der Nacht (Vorschau aus `python -m tools.pack.vorschau`,
-GUI-Größe 3).*
+*Links spricht Mira, rechts wählt man bei Kiko eine Antwort (Vorschau aus `python -m tools.pack.vorschau`,
+GUI-Größe 4).*
 
-- **Das Brettchen:** Oben in der Mitte hängt an zwei Schnüren ein kleines Holzschild mit Uhrzeit, Tag
-  und deinen Eicheln. Tagsüber steht eine Sonne neben der Uhr, nachts ein Mond, und die zwei Sternchen
-  darunter funkeln abwechselnd. Bekommst oder zahlst du Eicheln, zählt die Zahl zum neuen Stand hin.
-  Mit `/pfote hud aus` blendest du es aus, mit `/pfote hud an` wieder ein. Das Brettchen ist der Titel
-  einer Bossbar, deren Leiste das Ressourcenpaket durchsichtig macht. Andere Leisten (Elios Getränke,
-  die Wolkeninsel) erscheinen darunter. Auf Bedrock und ohne Ressourcenpaket stehen dieselben Angaben
-  als schlichter Text in der Bossbar. Für alle ausschalten lässt es sich mit `anzeige.brettchen: false`.
-- **Menüs, Truhen und Fässer:** Truhen-, Fass- und Inventarmenü und das Handwerksfeld der Werkbank
-  haben einen Holzrahmen mit Messingecken und eine Papierfläche, die Felder sind leicht vertieft. Fässer und Truhen in der Welt
-  sind aus warmem Holz mit Messing. Wer lieber die Menüs von Minecraft behält, baut das Paket mit
-  `python -m tools.pack.build --vanilla-menues` (Fass und Truhe sehen trotzdem neu aus). Bedrock
-  zeichnet seine Menüs selbst und bekommt nur das neue Fass.
-- **Packbild:** In der Paketliste zeigt Pfotenhain jetzt ein kleines Haus mit Baum auf dem Hügel am
-  Abend, in Pixel-Art (`tools/pack/packbild.py`).
+- **Gespräche:** Unten öffnet sich eine helle Sprechblase. Der Streifen darunter und das Schild mit dem Namen
+  haben die Farbe der Figur. Ist der Text zu Ende, wippt unten rechts ein kleiner Pfeil. Antworten stehen in
+  einer eigenen Blase darüber, die gewählte liegt auf einem gelben Band.
 
-![Truhenmenü, Inventar und Werkbank im Pfotenhain-Stil](bilder/menues.png)
+![Das Brettchen am Nachmittag, in der Nacht, bei Regen am Morgen und bei Schnee am Abend](bilder/brettchen.png)
 
-*Links eine Truhe, wie Minecraft sie aus `generic_54.png` zusammensetzt, in der Mitte das eigene Inventar,
-rechts die Werkbank.*
+- **Das Brettchen:** Oben in der Mitte hängt ein kleines Schild mit Uhrzeit, Tag und Wetter, darunter eins mit
+  deinen Eicheln. Tagsüber steht eine Sonne neben der Uhr, nachts ein Mond, bei Regen und Schnee eine Wolke, und
+  der Streifen unter dem Schild wechselt mit der Tageszeit die Farbe. Bekommst oder zahlst du Eicheln, zählt die
+  Zahl zum neuen Stand hin. Mit `/pfote hud aus` blendest du es aus, mit `/pfote hud an` wieder ein. Das
+  Brettchen ist der Titel einer Bossbar, deren Leiste das Ressourcenpaket durchsichtig macht. Andere Leisten
+  (Elios Getränke, die Wolkeninsel) erscheinen darunter. Auf Bedrock und ohne Ressourcenpaket stehen dieselben
+  Angaben als schlichter Text in der Bossbar. Für alle ausschalten lässt es sich mit
+  `anzeige.brettchen: false`.
+
+![Stadtmappe, Nachbarn, Rathaus, Briefkasten, Bank und Musterheft, darunter Inventar, Werkbank und Schnellleiste](bilder/menues.png)
+
+*Oben sechs Menüs des Plugins, unten Inventar, Werkbank und Schnellleiste (Vorschau aus
+`python -m tools.pack.menuebild`). Gegenstände, die Minecraft selbst mitbringt, fehlen darauf.*
+
+- **Menüs:** Oben sitzt das Namensschild in der Farbe der Figur, zu der das Menü gehört. Darunter sind nur die
+  Felder zu sehen, die auch benutzt werden: große Kacheln für die Auswahl, gewöhnliche Felder für Waren und zum
+  Hineinlegen, runde Knöpfe für Ja, Nein und Blättern. Nachbarn erkennt man an ihrem Gesicht mit einem Streifen in
+  ihrer Farbe.
+- **Schnellleiste, Inventar, Truhen und Fässer:** Schnellleiste, zweite Hand, Inventar, Werkbank, Truhen, Fässer
+  und die Hinweise zu Gegenständen haben denselben hellen, weichen Stil. Fässer und Truhen in der Welt sind aus
+  warmem Holz mit Messing. Wer lieber die Menüs von Minecraft behält, baut das Paket mit
+  `python -m tools.pack.build --vanilla-menues` (Fass und Truhe sehen trotzdem neu aus). Bedrock zeichnet seine
+  Menüs selbst und bekommt nur das neue Fass, die Symbole und die Gesichter.
+- **Runde Schrift:** Menüs, Hinweise, Chat und Schilder nutzen auf Java dieselbe runde Schrift wie die Gespräche.
+  Zeichen, die sie nicht kennt, kommen weiter aus der Schrift von Minecraft. Wer die überall behalten möchte,
+  löscht im fertigen `Pfotenhain-Java.zip` die Datei `assets/minecraft/font/default.json`, legt das ZIP wieder nach
+  `plugins/Pfotenhain/` und gibt `/pfote neuladen` ein (oder baut das Paket mit `--vanilla-schrift`). Gespräche,
+  Brettchen und Namensschilder bleiben rund.
+- **Packbild:** In der Paketliste zeigt Pfotenhain ein kleines Haus mit Baum auf dem Hügel am Abend, in
+  Pixel-Art (`tools/pack/packbild.py`).
 
 ## Die eigene Stadt
 
@@ -1880,11 +1897,12 @@ Admins (`pfotenhain.admin`) dürfen in jeder Stadt bauen und jede Stadt betreten
 - **Karten:** Schatzkarten und Porträts sind Minecraft-Karten mit eigenem Bild. Ob Geyser sie auf
   Bedrock genauso zeigt, ist noch nicht ausprobiert, ebenso Accessoires und Getränke mit echten
   Bedrock-Spielern.
-- **Brettchen:** Bedrock bekommt das Holzschild nicht (die Schrift aus dem Java-Paket fehlt dort).
+- **Brettchen:** Bedrock bekommt das Bild nicht (die Schrift aus dem Java-Paket fehlt dort).
   Stattdessen stehen Uhrzeit, Tag und Eicheln als Text in der Bossbar, und die Leiste füllt sich über
   den Tag.
-- **Menüs und Truhen:** Bedrock zeichnet seine Menüs selbst; die Bilder aus dem Java-Paket gelten dort
-  nicht. Das neue Fass gibt es auch im Bedrock-Paket, die neue Truhe noch nicht.
+- **Menüs und Truhen:** Bedrock zeichnet seine Menüs selbst; Tafeln, Namensschilder, Kacheln und die runde
+  Schrift aus dem Java-Paket gelten dort nicht. Menüsymbole und die Gesichter der Nachbarn sind auch auf Bedrock
+  die neuen. Das neue Fass gibt es auch im Bedrock-Paket, die neue Truhe noch nicht.
 - **Tapeten:** Für Bedrock gibt es eine eigene Zuordnung `pfotenhain_tapeten.json` (Geyser: eigene
   Blöcke, Format 1), die jeden der elf Kupferblöcke mit seinem Muster als ganzen Block zeigt. Das
   Plugin kopiert sie wie die anderen nach `custom_mappings/`. Mit echten Bedrock-Spielern ausprobiert

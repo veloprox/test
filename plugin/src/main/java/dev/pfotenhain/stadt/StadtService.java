@@ -5,6 +5,7 @@ import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.reise.Strecke;
 import dev.pfotenhain.reise.Zugfahrt;
+import dev.pfotenhain.gui.Liste;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.haus.Fassade;
 import dev.pfotenhain.haus.Fensterlicht;
@@ -80,6 +81,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static dev.pfotenhain.gui.Feldart.SYMBOL;
+import static dev.pfotenhain.gui.Feldart.WAHL;
 
 /**
  * Die eigenen Städte: Jeder Spieler bekommt eine Parzelle in der Stadtwelt mit Fluss, Strand,
@@ -1480,7 +1484,14 @@ public final class StadtService implements Listener, Runnable {
 
     /** Das Reisemenü an der Bahnhofsglocke. */
     public void reiseMenue(Player p) {
-        Menue m = new Menue(6, Component.text(T.t("Wohin soll die Reise gehen?")));
+        List<Stadt> ziele = staedte.values().stream()
+                .filter(s -> !s.besitzer().equals(p.getUniqueId()) && s.darfBesuchen(p.getUniqueId()))
+                .sorted(Comparator.comparing((Stadt s) -> Bukkit.getPlayer(s.besitzer()) == null)
+                        .thenComparing(s -> s.name().toLowerCase(Locale.ROOT)))
+                .limit(27).toList();
+        // Die beiden großen Kacheln oben brauchen Platz: Darunter bleibt eine Reihe frei
+        Liste l = Liste.von(ziele.size());
+        Menue m = new Menue(l.reihen() + 1, T.t("Wohin soll die Reise gehen?"), "rowan");
         Stadt eigene = staedte.get(p.getUniqueId());
         boolean hatStadt = eigene != null;
         boolean daheim = hatStadt && istDort(p, eigene);
@@ -1488,16 +1499,16 @@ public final class StadtService implements Listener, Runnable {
         // oben zwei Ziele: nach Hause und in die Lindengasse; darunter die Städte der anderen
         String heimText = !hatStadt ? hindernis(p).orElseGet(() -> T.t("Mira am Bahnhof der Lindengasse hilft dir, eine Stadt zu gründen"))
                 : daheim ? T.t("Du bist schon da.") : T.t("Mit dem Zug zu deinem Bahnhof");
-        m.set(gasse == null ? 4 : 3, items.icon("haus", Component.text(T.t("Nach Hause"), AKZENT), List.of(Component.text(heimText, SANFT))), e -> {
+        m.set(WAHL, gasse == null ? 4 : 2, items.icon("haus", Component.text(T.t("Nach Hause"), AKZENT), List.of(Component.text(heimText, SANFT))), e -> {
             p.closeInventory();
             if (!daheim) heim(p); // ohne Stadt sagt heim, woran es liegt
         });
-        m.set(13, items.icon("fahrkarte", Component.text(T.t("Reiseziele"), AKZENT), List.of(
+        m.set(gasse == null ? 1 : 4, items.icon("fahrkarte", Component.text(T.t("Reiseziele"), AKZENT), List.of(
                 Component.text(T.t("Darunter alle Städte,"), SANFT),
                 Component.text(T.t("deren Tor für dich offen steht."), SANFT))));
         if (gasse != null) {
             boolean schonDa = p.getWorld().getName().equals(dev.pfotenhain.PfotenhainConfig.GASSE_WELT);
-            m.set(5, items.icon("lindengasse", Component.text(T.t("In die Lindengasse"), AKZENT), List.of(
+            m.set(WAHL, 6, items.icon("lindengasse", Component.text(T.t("In die Lindengasse"), AKZENT), List.of(
                     Component.text(T.t("Die Mitte für alle:"), SANFT),
                     Component.text(T.t("Laden, Museum, Post, Café und mehr"), SANFT),
                     Component.text(schonDa ? T.t("Du bist schon da.") : T.t("Abfahrt sofort"), SANFT))), e -> {
@@ -1505,15 +1516,10 @@ public final class StadtService implements Listener, Runnable {
                 if (!schonDa) gasse.accept(p);
             });
         }
-        List<Stadt> ziele = staedte.values().stream()
-                .filter(s -> !s.besitzer().equals(p.getUniqueId()) && s.darfBesuchen(p.getUniqueId()))
-                .sorted(Comparator.comparing((Stadt s) -> Bukkit.getPlayer(s.besitzer()) == null)
-                        .thenComparing(s -> s.name().toLowerCase(Locale.ROOT)))
-                .limit(27).toList();
         for (int i = 0; i < ziele.size(); i++) {
             Stadt s = ziele.get(i);
             boolean online = Bukkit.getPlayer(s.besitzer()) != null;
-            m.set(18 + i, items.icon("haus", Component.text(s.name(), AKZENT), List.of(
+            m.set(9 + l.feld(i), items.icon("haus", Component.text(s.name(), AKZENT), List.of(
                     Component.text(T.t("Stadt von {0}", s.besitzerName()), SANFT),
                     Component.text(online ? T.t("● gerade da") : T.t("○ nicht da"), online ? TextColor.color(0x6FB04A) : SANFT),
                     Component.text(s.istFreund(p.getUniqueId()) ? T.t("Ihr seid befreundet") : T.t("Tor offen"), SANFT))), e -> {
@@ -1522,11 +1528,11 @@ public final class StadtService implements Listener, Runnable {
             });
         }
         if (ziele.isEmpty()) {
-            m.set(31, items.icon("unbekannt", Component.text(T.t("Noch keine Reiseziele"), SANFT), List.of(
+            m.set(SYMBOL, 9 + Liste.HINWEIS, items.icon("unbekannt", Component.text(T.t("Noch keine Reiseziele"), SANFT), List.of(
                     Component.text(T.t("Freunde trägst du im Rathaus ein,"), SANFT),
                     Component.text(T.t("dort öffnest du auch dein Stadttor."), SANFT))));
         }
-        m.set(49, items.icon("knopf_nein", Component.text(T.t("Hierbleiben"), SANFT), List.of()), e -> p.closeInventory());
+        m.set(9 + l.unten() + 4, items.icon("knopf_nein", Component.text(T.t("Hierbleiben"), SANFT), List.of()), e -> p.closeInventory());
         m.oeffnen(p);
     }
 

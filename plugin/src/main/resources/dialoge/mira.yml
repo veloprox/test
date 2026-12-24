@@ -29,7 +29,7 @@
 mira.willkommen:
   sprecher: mira
   seiten:
-    - text: "Oh! Oh, hallo! Du musst {spieler} sein! Herzlich willkommen in {stadt}! {pfote}"
+    - text: "Oh! Oh, hallo! Du musst {spieler} sein! Herzlich willkommen in {stadt}!"
       aktion: ["flag:willkommen", "jingle:willkommen"]
     - "Ich bin Mira! Ich kümmere mich im Rathaus um alles, was so anfällt. Und um die Akten. Sehr, sehr viele Akten."
     - "Deine Anmeldung hatte ich gerade noch in der Pfote … Hm. Unter der Teetasse? Nein … In meinem Schweif? Auch nicht."
@@ -272,7 +272,7 @@ mira.bericht.zaehlen:
 mira.bericht.1:
   sprecher: mira
   seiten:
-    - "Mein Bericht über {meine_stadt}: eine von fünf Pfoten. {pfote} Da ist noch viel Platz nach oben! Aber jede Stadt fängt mal klein an."
+    - "Mein Bericht über {meine_stadt}: eine von fünf Pfoten. Da ist noch viel Platz nach oben! Aber jede Stadt fängt mal klein an."
     - "Gezählt hab ich {baeume} Bäume, {blumen} Blumen und {bauwerke} Bauwerke. Liegen geblieben ist Treibgut: {treibgut} Stück."
   aktion: stadt:tipp
   danach: mira.fragen.noch
@@ -280,7 +280,7 @@ mira.bericht.1:
 mira.bericht.2:
   sprecher: mira
   seiten:
-    - "Mein Bericht über {meine_stadt}: zwei von fünf Pfoten. {pfote} Es wird! Ein paar Blumen hier, ein Bänkchen da, und schon sieht alles ganz anders aus."
+    - "Mein Bericht über {meine_stadt}: zwei von fünf Pfoten. Es wird! Ein paar Blumen hier, ein Bänkchen da, und schon sieht alles ganz anders aus."
     - "Gezählt hab ich {baeume} Bäume, {blumen} Blumen und {bauwerke} Bauwerke. Liegen geblieben ist Treibgut: {treibgut} Stück."
   aktion: stadt:tipp
   danach: mira.fragen.noch
@@ -288,7 +288,7 @@ mira.bericht.2:
 mira.bericht.3:
   sprecher: mira
   seiten:
-    - "Mein Bericht über {meine_stadt}: drei von fünf Pfoten! {pfote} Eine richtig nette Stadt. So eine, in der man gern eine Tasse Tee trinkt."
+    - "Mein Bericht über {meine_stadt}: drei von fünf Pfoten! Eine richtig nette Stadt. So eine, in der man gern eine Tasse Tee trinkt."
     - "Gezählt hab ich {baeume} Bäume, {blumen} Blumen und {bauwerke} Bauwerke. Liegen geblieben ist Treibgut: {treibgut} Stück."
   aktion: stadt:tipp
   danach: mira.fragen.noch
@@ -306,7 +306,7 @@ mira.bericht.5:
   seiten:
     - "Mein Bericht über {meine_stadt}: fünf von fünf Pfoten! {stern} Die schönste Stadt weit und breit! Ich häng den Bericht im Rathaus auf. Falls ich ihn wiederfinde."
     - "Gezählt hab ich {baeume} Bäume, {blumen} Blumen und {bauwerke} Bauwerke. Liegen geblieben ist Treibgut: {treibgut} Stück."
-    - "Bruno hat übrigens einen ganz besonderen Bauplan für dich: das Pfotendenkmal. Schau mal in die Stadtmappe! {pfote}"
+    - "Bruno hat übrigens einen ganz besonderen Bauplan für dich: das Pfotendenkmal. Schau mal in die Stadtmappe!"
   danach: mira.fragen.noch
 
 mira.bericht.tipp.baeume:
@@ -362,7 +362,7 @@ mira.stadt.tipps:
 mira.stadt.gegruendet:
   sprecher: mira
   seiten:
-    - text: "Pssst! Ich bin's, Mira! Ich bin heimlich mitgefahren, um dir alles zu zeigen. Willkommen in {meine_stadt}! {pfote}"
+    - text: "Pssst! Ich bin's, Mira! Ich bin heimlich mitgefahren, um dir alles zu zeigen. Willkommen in {meine_stadt}!"
       aktion: jingle:willkommen
     - "{meine_stadt}, was für ein schöner Name! Und falls du ihn doch einmal ändern magst: Im Rathaus am Dorfplatz stempele ich dir gern einen neuen."
     - "Das hier ist dein Haus! Drinnen warten ein Bett und eine Werkbank, und im Fass neben der Tür liegt ein kleines Umzugsgeschenk von uns allen. {geschenk}"
@@ -468,7 +468,7 @@ mira.rathaus.tschuess:
 mira.gruss:
   sprecher: mira
   seiten:
-    - "{gruss}, {spieler}! Schön, dich zu sehen! {pfote}"
+    - "{gruss}, {spieler}! Schön, dich zu sehen!"
   danach: mira.fragen
 
 mira.gruss.2:

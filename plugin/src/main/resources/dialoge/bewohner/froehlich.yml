@@ -347,15 +347,15 @@ bewohner.froehlich.besuch.spaeter:
 
 bewohner.froehlich.besuch.urteil.toll:
   seiten:
-    - "Waaah! Dein Haus ist ja wunderwunderschön! Da muss ich gleich tanzen! {pfoten} von 5 Pfoten! {pfote}"
+    - "Waaah! Dein Haus ist ja wunderwunderschön! Da muss ich gleich tanzen! {pfoten} von 5 Pfoten!"
     - "Am tollsten fand ich {haus_lob}! Und wenn ich mir was wünschen dürfte: {haus_tipp}"
 
 bewohner.froehlich.besuch.urteil.gut:
   seiten:
-    - "Juhu, ist das schön bei dir! Dafür gibt es {pfoten} von 5 Pfoten, {spruch}! {pfote}"
+    - "Juhu, ist das schön bei dir! Dafür gibt es {pfoten} von 5 Pfoten, {spruch}!"
     - "Ich mochte besonders {haus_lob}! Kleine Idee: {haus_tipp}"
 
 bewohner.froehlich.besuch.urteil.wenig:
   seiten:
-    - "Hihi, hier hallt es so schön! Fürs Erste gibt es {pfoten} von 5 Pfoten. {pfote}"
+    - "Hihi, hier hallt es so schön! Fürs Erste gibt es {pfoten} von 5 Pfoten."
     - "Lustig fand ich {haus_lob}! Und weißt du was? {haus_tipp} Aber das wird bestimmt noch viel fröhlicher!"

@@ -465,7 +465,7 @@ def _zugeschnitten(bild: Image.Image) -> Image.Image:
 
 def vorschau(liste: list[Teil], out: Path):
     from PIL import ImageFont
-    from .hud import FONT_FILE
+    from .schrift import FONT_FILE
     kopf = ImageFont.truetype(str(FONT_FILE), 19)
     font = ImageFont.truetype(str(FONT_FILE), 14)
     alle = ganzer_zug(liste)

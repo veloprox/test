@@ -575,7 +575,7 @@ def zimmer(wand: Image.Image, boden: Image.Image, s=6) -> Image.Image:
 
 def vorschau(bilder: dict[str, Image.Image], kat: dict[str, dict], out: Path):
     from PIL import ImageFont
-    from .hud import FONT_FILE
+    from .schrift import FONT_FILE
     font = ImageFont.truetype(str(FONT_FILE), 16)
     head = ImageFont.truetype(str(FONT_FILE), 22)
     klein = ImageFont.truetype(str(FONT_FILE), 12)

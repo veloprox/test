@@ -352,15 +352,15 @@ bewohner.vertraeumt.besuch.spaeter:
 
 bewohner.vertraeumt.besuch.urteil.toll:
   seiten:
-    - "Oh … your house is like a dream you never want to wake up from. {pfoten} out of 5 paws … {pfote}"
+    - "Oh … your house is like a dream you never want to wake up from. {pfoten} out of 5 paws …"
     - "I fell in love with {haus_lob}. And maybe, just maybe: {haus_tipp}"
 
 bewohner.vertraeumt.besuch.urteil.gut:
   seiten:
-    - "Sigh … lovely dreams surely live here, {spruch}. I'll give you {pfoten} out of 5 paws. {pfote}"
+    - "Sigh … lovely dreams surely live here, {spruch}. I'll give you {pfoten} out of 5 paws."
     - "What I liked most was {haus_lob}. A quiet thought: {haus_tipp}"
 
 bewohner.vertraeumt.besuch.urteil.wenig:
   seiten:
-    - "There's so much room for dreams here … and for furniture too. For now, {pfoten} out of 5 paws. {pfote}"
+    - "There's so much room for dreams here … and for furniture too. For now, {pfoten} out of 5 paws."
     - "I liked {haus_lob}. And I have a feeling: {haus_tipp}"

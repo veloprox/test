@@ -302,7 +302,7 @@ public final class CafeService implements Runnable, Listener {
         String ueblich = ueblich(p).map(Karte.Getraenk::id).orElse(null);
         boolean frei = Karte.frei(st.notizZahl(BECHER), karte.stempelkarte());
         int reihen = Math.max(1, Math.min(4, (heute.size() + 6) / 7));
-        Menue m = new Menue(reihen + 2, Component.text(T.t("Café Gemächlich")));
+        Menue m = new Menue(reihen + 2, T.t("Café Gemächlich"), "elio");
         m.set(4, items.icon("cafe_tafel", Component.text(T.t("Elios Karte · {0}", s.displayName()), AKZENT), List.of(
                 Component.text(T.t("Alles zum Mitnehmen, ganz in Ruhe gemacht."), GRAU),
                 Component.text(T.t("Trinken: Rechtsklick gedrückt halten."), GRAU),
@@ -310,10 +310,9 @@ public final class CafeService implements Runnable, Listener {
                 Component.text(T.t("ein neues löst das alte ab."), GRAU))));
         for (int r = 0; r < reihen; r++) {
             List<Karte.Getraenk> reihe = heute.subList(r * 7, Math.min(heute.size(), r * 7 + 7));
-            int start = 9 * (r + 1) + (9 - reihe.size()) / 2;
             for (int i = 0; i < reihe.size(); i++) {
                 Karte.Getraenk g = reihe.get(i);
-                m.set(start + i, symbol(g, s, g.id().equals(ueblich), frei), e -> bestellen(p, g));
+                m.set(9 * (r + 1) + Menue.spalte(i, reihe.size()), symbol(g, s, g.id().equals(ueblich), frei), e -> bestellen(p, g));
             }
         }
         int unten = (reihen + 1) * 9;

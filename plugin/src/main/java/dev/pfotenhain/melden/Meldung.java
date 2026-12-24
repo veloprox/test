@@ -18,20 +18,27 @@ public final class Meldung {
 
     /** Gründe zum Anklicken (Truhen-Menü, geht auch auf Bedrock); der Text steht so in der Übersicht. */
     public enum Grund {
-        BELEIDIGT(Art.SPIELER, T.k("Beleidigt oder bedrängt andere")),
-        STOERT(Art.SPIELER, T.k("Stört oder macht etwas kaputt")),
-        NAME(Art.SPIELER, T.k("Unpassender Name oder Skin")),
-        UNPASSEND(Art.MUSTER, T.k("Passt nicht hierher")),
-        GEMEIN(Art.MUSTER, T.k("Beleidigend oder gemein")),
-        ABGEMALT(Art.MUSTER, T.k("Von jemand anderem abgemalt")),
-        ANDERES(null, T.k("Etwas anderes"));
+        BELEIDIGT(Art.SPIELER, "grund_beleidigt", T.k("Beleidigt oder bedrängt andere")),
+        STOERT(Art.SPIELER, "grund_kaputt", T.k("Stört oder macht etwas kaputt")),
+        NAME(Art.SPIELER, "grund_name", T.k("Unpassender Name oder Skin")),
+        UNPASSEND(Art.MUSTER, "grund_unpassend", T.k("Passt nicht hierher")),
+        GEMEIN(Art.MUSTER, "grund_beleidigt", T.k("Beleidigend oder gemein")),
+        ABGEMALT(Art.MUSTER, "grund_abgemalt", T.k("Von jemand anderem abgemalt")),
+        ANDERES(null, "grund_anderes", T.k("Etwas anderes"));
 
         private final Art art;
+        private final String symbol;
         private final String text;
 
-        Grund(Art art, String text) {
+        Grund(Art art, String symbol, String text) {
             this.art = art;
+            this.symbol = symbol;
             this.text = text;
+        }
+
+        /** Das Bild im Menü (aus items.yml). */
+        public String symbol() {
+            return symbol;
         }
 
         public String text() {

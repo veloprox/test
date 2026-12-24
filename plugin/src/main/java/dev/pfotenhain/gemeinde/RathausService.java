@@ -4,6 +4,7 @@ import dev.pfotenhain.bewohner.BewohnerService;
 import dev.pfotenhain.bewohner.Freundschaft;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gui.Eingabe;
+import dev.pfotenhain.gui.Liste;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.ItemFactory;
 import dev.pfotenhain.npc.NpcService;
@@ -51,6 +52,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+
+import static dev.pfotenhain.gui.Feldart.SYMBOL;
+import static dev.pfotenhain.gui.Feldart.WAHL;
 
 /**
  * Das Rathaus jeder Stadt: Es steht am Dorfplatz, Mira arbeitet drinnen hinter dem Tresen. Bei ihr
@@ -416,49 +420,49 @@ public final class RathausService implements Listener {
     /** Die Stadtverwaltung: Name, Tor, Freunde, Nachbarn und Stadtmappe (Gäste: nur ansehen). */
     public void menue(Player p, Stadt s) {
         boolean darf = gruender(p, s);
-        Menue m = new Menue(3, Component.text(T.t("Rathaus von {0}", s.name())));
+        Menue m = new Menue(darf ? 4 : 3, T.t("Rathaus von {0}", s.name()), "mira");
         List<Component> info = new ArrayList<>();
         info.add(Component.text(T.t("Gründer:in: {0}", s.besitzerName()), SANFT));
         info.add(Component.text(T.t("Gegründet am {0}", Formate.datum(s.gegruendet())), SANFT));
         info.add(Component.text(T.t("Nachbarn: {0}", s.nachbarn().size()), SANFT));
         info.add(Component.text(T.t("Tor: {0}", s.tor().text()), SANFT));
         m.set(4, items.icon("haus", Component.text(s.name(), AKZENT), info));
-        ItemStack nachbarn = items.symbol(Material.OAK_DOOR, Component.text(T.t("Nachbarn"), AKZENT), List.of(
+        ItemStack nachbarn = items.icon("haustuer", Component.text(T.t("Nachbarn"), AKZENT), List.of(
                 Component.text(s.nachbarn().isEmpty() ? T.t("Noch wohnt hier niemand.") : T.t("Bewohnte Grundstücke: {0}", s.nachbarn().size()), SANFT),
                 Component.text(T.t("Klick: ansehen"), GRUEN)));
         ItemStack mappe = items.icon("stadtbericht", Component.text(T.t("Stadtmappe"), AKZENT), List.of(
                 Component.text(T.t("Bericht, Bauprojekte, Charta, Bauwerke"), SANFT),
                 Component.text(T.t("Klick: aufschlagen"), GRUEN)));
         if (!darf) {
-            m.set(11, nachbarn, k -> nachbarn(p, s));
-            m.set(15, mappe, k -> tafel.mappe(p, s));
+            m.set(WAHL, 11, nachbarn, k -> nachbarn(p, s));
+            m.set(WAHL, 15, mappe, k -> tafel.mappe(p, s));
             m.set(22, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
             m.oeffnen(p);
             beutel.klang(p, "ui.seite");
             return;
         }
-        m.set(10, items.symbol(Material.NAME_TAG, Component.text(T.t("Stadt umbenennen"), AKZENT), List.of(
+        m.set(WAHL, 10, items.icon("ortsschild", Component.text(T.t("Stadt umbenennen"), AKZENT), List.of(
                 Component.text(T.t("Jetzt: {0}", s.name()), SANFT),
                 Component.text(T.t("Klick: neuen Namen eintragen"), GRUEN))), k -> umbenennen(p, s));
-        m.set(12, items.symbol(tor(s.tor()), Component.text(T.t("Stadttor"), AKZENT), List.of(
+        m.set(WAHL, 12, items.icon(tor(s.tor()), Component.text(T.t("Stadttor"), AKZENT), List.of(
                 Component.text(T.t("Jetzt: {0}", s.tor().text()), SANFT),
                 Component.text(T.t("Klick: umstellen"), GRUEN))), k -> torUmstellen(p, s));
-        m.set(14, items.symbol(Material.PLAYER_HEAD, Component.text(T.t("Freundesliste"), AKZENT), List.of(
+        m.set(WAHL, 14, items.icon("freunde", Component.text(T.t("Freundesliste"), AKZENT), List.of(
                 Component.text(T.t("Freunde dürfen hier bauen und graben."), SANFT),
                 Component.text(s.freunde().isEmpty() ? T.t("Noch niemand eingetragen.") : T.t("Eingetragen: {0}", s.freunde().size()), SANFT),
                 Component.text(T.t("Klick: eintragen oder austragen"), GRUEN))), k -> freunde(p, s));
-        m.set(16, nachbarn, k -> nachbarn(p, s));
-        m.set(20, mappe, k -> tafel.mappe(p, s));
-        m.set(24, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
+        m.set(WAHL, 16, nachbarn, k -> nachbarn(p, s));
+        m.set(WAHL, 31, mappe, k -> tafel.mappe(p, s));
+        m.set(35, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
         m.oeffnen(p);
         beutel.klang(p, "ui.seite");
     }
 
-    private static Material tor(Stadt.Tor t) {
+    private static String tor(Stadt.Tor t) {
         return switch (t) {
-            case OFFEN -> Material.OAK_FENCE_GATE;
-            case FREUNDE -> Material.SPRUCE_FENCE_GATE;
-            case ZU -> Material.IRON_BARS;
+            case OFFEN -> "tor_offen";
+            case FREUNDE -> "tor_freunde";
+            case ZU -> "tor_zu";
         };
     }
 
@@ -509,37 +513,38 @@ public final class RathausService implements Listener {
             menue(p, s);
             return;
         }
-        Menue m = new Menue(5, Component.text(T.t("Freunde von {0}", s.name())));
-        m.set(4, items.symbol(Material.PLAYER_HEAD, Component.text(T.t("Freundesliste"), AKZENT), List.of(
-                Component.text(T.t("Freunde dürfen in {0} bauen und graben.", s.name()), SANFT),
-                Component.text(T.t("Steht das Tor auf „Freunde“, dürfen nur sie zu Besuch."), SANFT))));
         List<UUID> eingetragen = new ArrayList<>(s.freunde());
         Set<UUID> schon = new HashSet<>(eingetragen);
         List<Player> online = Bukkit.getOnlinePlayers().stream()
                 .filter(o -> !o.getUniqueId().equals(s.besitzer()) && !schon.contains(o.getUniqueId()))
                 .sorted(Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER))
                 .map(o -> (Player) o).toList();
-        int slot = 9;
+        Liste l = Liste.von(Math.min(Liste.MIT_KOPF, eingetragen.size() + online.size()));
+        Menue m = new Menue(l.reihen(), T.t("Freunde von {0}", s.name()), "mira");
+        m.set(Liste.KOPF, items.icon("freunde", Component.text(T.t("Freundesliste"), AKZENT), List.of(
+                Component.text(T.t("Freunde dürfen in {0} bauen und graben.", s.name()), SANFT),
+                Component.text(T.t("Steht das Tor auf „Freunde“, dürfen nur sie zu Besuch."), SANFT))));
+        int i = 0;
         for (UUID u : eingetragen) {
-            if (slot > 35) break;
+            if (i == l.anzahl()) break;
             OfflinePlayer o = Bukkit.getOfflinePlayer(u);
             String name = o.getName() == null ? "?" : o.getName();
-            m.set(slot++, kopf(o, Component.text(name, GRUEN), List.of(Component.text(T.t("Ist eingetragen."), SANFT),
+            m.set(l.feld(i++), kopf(o, Component.text(name, GRUEN), List.of(Component.text(T.t("Ist eingetragen."), SANFT),
                     Component.text(T.t("Klick: austragen"), SANFT))), k -> freundUmschalten(p, s, u, name));
         }
         for (Player o : online) {
-            if (slot > 35) break;
+            if (i == l.anzahl()) break;
             String name = o.getName();
-            m.set(slot++, kopf(o, Component.text(name, AKZENT), List.of(Component.text(T.t("Gerade online."), SANFT),
+            m.set(l.feld(i++), kopf(o, Component.text(name, AKZENT), List.of(Component.text(T.t("Gerade online."), SANFT),
                     Component.text(T.t("Klick: auf die Freundesliste setzen"), GRUEN))), k -> freundUmschalten(p, s, o.getUniqueId(), name));
         }
-        if (slot == 9) {
-            m.set(22, items.icon("unbekannt", Component.text(T.t("Gerade ist niemand sonst da."), SANFT), List.of(
+        if (i == 0) {
+            m.set(SYMBOL, Liste.HINWEIS, items.icon("unbekannt", Component.text(T.t("Gerade ist niemand sonst da."), SANFT), List.of(
                     Component.text(T.t("Wen du kennst, trägst du unten mit Namen ein."), SANFT))));
         }
-        m.set(36, items.icon("pfeil_links", Component.text(T.t("Zum Rathaus"), SANFT), List.of()), k -> menue(p, s));
-        m.set(40, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
-        m.set(44, items.symbol(Material.WRITABLE_BOOK, Component.text(T.t("Mit Namen eintragen"), AKZENT), List.of(
+        m.set(l.unten(), items.icon("pfeil_links", Component.text(T.t("Zum Rathaus"), SANFT), List.of()), k -> menue(p, s));
+        m.set(l.unten() + 4, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
+        m.set(l.unten() + 8, items.symbol(Material.WRITABLE_BOOK, Component.text(T.t("Mit Namen eintragen"), AKZENT), List.of(
                 Component.text(T.t("Auch wer gerade nicht da ist."), SANFT),
                 Component.text(T.t("Klick: Namen eingeben"), GRUEN))), k -> freundEingeben(p, s));
         m.oeffnen(p);
@@ -601,7 +606,7 @@ public final class RathausService implements Listener {
     public void nachbarn(Player p, Stadt s) {
         boolean darf = gruender(p, s);
         List<BewohnerService.Eintrag> liste = bewohner.eintraege(s, p);
-        Menue m = new Menue(3, Component.text(T.t("Nachbarn in {0}", s.name())));
+        Menue m = new Menue(3, T.t("Nachbarn in {0}", s.name()), "mira");
         List<Component> kopf = new ArrayList<>();
         kopf.add(Component.text(liste.isEmpty() ? T.t("Noch wohnt hier niemand. Bald zieht jemand ein!")
                 : T.t("{0} von {1} Grundstücken sind bewohnt.", liste.size(), StadtLayout.GRUNDSTUECKE), SANFT));
@@ -611,10 +616,10 @@ public final class RathausService implements Listener {
         if (liste.stream().anyMatch(BewohnerService.Eintrag::geburtstagGeheim)) {
             kopf.add(Component.text(T.t("Wann jemand Geburtstag hat, erfährst du beim Plaudern."), SANFT));
         }
-        m.set(4, items.symbol(Material.OAK_DOOR, Component.text(T.t("Nachbarn"), AKZENT), kopf));
-        int slot = 10;
-        for (BewohnerService.Eintrag e : liste) {
-            if (slot > 16) break;
+        m.set(4, items.icon("haustuer", Component.text(T.t("Nachbarn"), AKZENT), kopf));
+        int zeigen = Math.min(liste.size(), 7);
+        for (int i = 0; i < zeigen; i++) {
+            BewohnerService.Eintrag e = liste.get(i);
             List<Component> lore = new ArrayList<>();
             lore.add(Component.text(e.beschreibung(), SANFT));
             lore.add(Component.text(Freundschaft.herzen(e.punkte()) + "  " + Freundschaft.name(e.punkte()), Geldbeutel.FARBE));
@@ -623,7 +628,7 @@ public final class RathausService implements Listener {
             else if (e.fragt()) lore.add(Component.text(T.t("Möchte mit dir über einen Umzug sprechen."), SANFT));
             else if (darf) lore.add(Component.text(T.t("Klick: Umzug anregen"), GRUEN));
             boolean klickbar = darf && !e.packt() && !e.fragt();
-            m.set(slot++, items.icon("haus", Component.text(e.name(), AKZENT), lore), k -> {
+            m.set(9 + Menue.spalte(i, zeigen), items.gesicht(e.id(), Component.text(e.name(), AKZENT), lore), k -> {
                 if (klickbar) umzugAnregen(p, s, e);
             });
         }
@@ -635,8 +640,8 @@ public final class RathausService implements Listener {
 
     /** Nachfrage, bevor Mira einem Nachbarn Wohnungsanzeigen hinlegt. */
     private void umzugAnregen(Player p, Stadt s, BewohnerService.Eintrag e) {
-        Menue m = new Menue(3, Component.text(T.t("Umzug anregen?")));
-        m.set(4, items.icon("haus", Component.text(e.name(), AKZENT), List.of(
+        Menue m = new Menue(3, T.t("Umzug anregen?"), "mira");
+        m.set(SYMBOL, 13, items.gesicht(e.id(), Component.text(e.name(), AKZENT), List.of(
                 Component.text(T.t("Mira legt {0} ein paar Wohnungsanzeigen hin.", e.name()), SANFT),
                 Component.text(T.t("Beim nächsten Plausch fragt {0} dich, ob ein Umzug in Ordnung wäre.", e.name()), SANFT),
                 Component.text(T.t("Dann kannst du immer noch Nein sagen."), SANFT))));

@@ -3,100 +3,241 @@
   {
    "type": "space",
    "advances": {
-    "\uf800": -1,
-    "\uf801": -2,
-    "\uf802": -4,
-    "\uf803": -8,
-    "\uf804": -16,
-    "\uf805": -32,
-    "\uf806": -64,
-    "\uf807": -128,
-    "\uf808": -256,
-    "\uf809": -512,
-    "\uf80a": -1024,
-    "\uf820": 1,
-    "\uf821": 2,
-    "\uf822": 4,
-    "\uf823": 8,
-    "\uf824": 16,
-    "\uf825": 32,
-    "\uf826": 64,
-    "\uf827": 128,
-    "\uf828": 256,
-    "\uf829": 512,
-    "\uf82a": 1024
+    "\uf800": -0.25,
+    "\uf820": 0.25,
+    "\uf801": -0.5,
+    "\uf821": 0.5,
+    "\uf802": -0.75,
+    "\uf822": 0.75,
+    "\uf803": -1.0,
+    "\uf823": 1.0,
+    "\uf804": -1.25,
+    "\uf824": 1.25,
+    "\uf805": -1.5,
+    "\uf825": 1.5,
+    "\uf806": -1.75,
+    "\uf826": 1.75,
+    "\uf807": -2.0,
+    "\uf827": 2.0,
+    "\uf808": -2.25,
+    "\uf828": 2.25,
+    "\uf809": -2.5,
+    "\uf829": 2.5,
+    "\uf80a": -2.75,
+    "\uf82a": 2.75,
+    "\uf80b": -3.0,
+    "\uf82b": 3.0,
+    "\uf80c": -3.25,
+    "\uf82c": 3.25,
+    "\uf80d": -3.5,
+    "\uf82d": 3.5,
+    "\uf80e": -3.75,
+    "\uf82e": 3.75,
+    "\uf80f": -4.0,
+    "\uf82f": 4.0,
+    "\uf810": -8.0,
+    "\uf830": 8.0,
+    "\uf811": -16.0,
+    "\uf831": 16.0,
+    "\uf812": -32.0,
+    "\uf832": 32.0,
+    "\uf813": -64.0,
+    "\uf833": 64.0,
+    "\uf814": -128.0,
+    "\uf834": 128.0,
+    "\uf815": -256.0,
+    "\uf835": 256.0,
+    "\uf816": -512.0,
+    "\uf836": 512.0
    }
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/dialog/panel.png",
-   "height": 58,
-   "ascent": 21,
+   "file": "pfotenhain:font/dialog/blase_hinten.png",
+   "height": 44,
+   "ascent": 1,
    "chars": [
-    "\ue000\ue001"
+    "\ue000\ue001\ue002\ue003"
    ]
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/dialog/plate.png",
+   "file": "pfotenhain:font/dialog/blase_vorn.png",
+   "height": 60,
+   "ascent": 24,
+   "chars": [
+    "\ue004\ue005\ue006\ue007"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/schild_rand.png",
+   "height": 31,
+   "ascent": 31,
+   "chars": [
+    "\ue008\ue009\ue00a\ue00b\ue00c\ue00d\ue00e\ue00f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/schild.png",
+   "height": 31,
+   "ascent": 31,
+   "chars": [
+    "\ue010\ue011\ue012\ue013\ue014\ue015\ue016\ue017"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/antwort1_hinten.png",
+   "height": 31,
+   "ascent": 31,
+   "chars": [
+    "\ue018\ue019\ue01a\ue01b\ue01c\ue01d\ue01e\ue01f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/antwort1_vorn.png",
+   "height": 31,
+   "ascent": 31,
+   "chars": [
+    "\ue020\ue021\ue022\ue023\ue024\ue025\ue026\ue027"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/antwort2_hinten.png",
+   "height": 42,
+   "ascent": 42,
+   "chars": [
+    "\ue028\ue029\ue02a\ue02b\ue02c\ue02d\ue02e\ue02f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/antwort2_vorn.png",
+   "height": 42,
+   "ascent": 42,
+   "chars": [
+    "\ue030\ue031\ue032\ue033\ue034\ue035\ue036\ue037"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/antwort3_hinten.png",
+   "height": 53,
+   "ascent": 53,
+   "chars": [
+    "\ue038\ue039\ue03a\ue03b\ue03c\ue03d\ue03e\ue03f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/antwort3_vorn.png",
+   "height": 53,
+   "ascent": 53,
+   "chars": [
+    "\ue040\ue041\ue042\ue043\ue044\ue045\ue046\ue047"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/antwort4_hinten.png",
+   "height": 64,
+   "ascent": 64,
+   "chars": [
+    "\ue048\ue049\ue04a\ue04b\ue04c\ue04d\ue04e\ue04f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/antwort4_vorn.png",
+   "height": 64,
+   "ascent": 64,
+   "chars": [
+    "\ue050\ue051\ue052\ue053\ue054\ue055\ue056\ue057"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/band1.png",
    "height": 28,
    "ascent": 28,
    "chars": [
-    "\ue002\ue003\ue004\ue005\ue006\ue007\ue008\ue009"
+    "\ue058\ue059\ue05a\ue05b\ue05c\ue05d\ue05e\ue05f"
    ]
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/dialog/choice1.png",
-   "height": 33,
-   "ascent": 33,
+   "file": "pfotenhain:font/dialog/zeiger1.png",
+   "height": 28,
+   "ascent": 28,
    "chars": [
-    "\ue00a\ue00b\ue00c\ue00d\ue00e\ue00f\ue010\ue011"
+    "\ue060"
    ]
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/dialog/choice2.png",
-   "height": 45,
-   "ascent": 45,
+   "file": "pfotenhain:font/dialog/band2.png",
+   "height": 39,
+   "ascent": 39,
    "chars": [
-    "\ue012\ue013\ue014\ue015\ue016\ue017\ue018\ue019"
+    "\ue061\ue062\ue063\ue064\ue065\ue066\ue067\ue068"
    ]
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/dialog/choice3.png",
-   "height": 57,
-   "ascent": 57,
+   "file": "pfotenhain:font/dialog/zeiger2.png",
+   "height": 39,
+   "ascent": 39,
    "chars": [
-    "\ue01a\ue01b\ue01c\ue01d\ue01e\ue01f\ue020\ue021"
+    "\ue069"
    ]
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/dialog/choice4.png",
-   "height": 69,
-   "ascent": 69,
+   "file": "pfotenhain:font/dialog/band3.png",
+   "height": 50,
+   "ascent": 50,
    "chars": [
-    "\ue022\ue023\ue024\ue025\ue026\ue027\ue028\ue029"
+    "\ue06a\ue06b\ue06c\ue06d\ue06e\ue06f\ue070\ue071"
    ]
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/dialog/arrow0.png",
-   "height": 6,
-   "ascent": -28,
+   "file": "pfotenhain:font/dialog/zeiger3.png",
+   "height": 50,
+   "ascent": 50,
    "chars": [
-    "\ue02a"
+    "\ue072"
    ]
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/dialog/arrow1.png",
-   "height": 6,
-   "ascent": -29,
+   "file": "pfotenhain:font/dialog/band4.png",
+   "height": 61,
+   "ascent": 61,
    "chars": [
-    "\ue02b"
+    "\ue073\ue074\ue075\ue076\ue077\ue078\ue079\ue07a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/zeiger4.png",
+   "height": 61,
+   "ascent": 61,
+   "chars": [
+    "\ue07b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/pfeil.png",
+   "height": 13,
+   "ascent": -21,
+   "chars": [
+    "\ue07c\ue07d"
    ]
   }
  ]

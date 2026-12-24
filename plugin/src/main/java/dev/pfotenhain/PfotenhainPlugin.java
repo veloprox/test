@@ -184,6 +184,8 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private PfotenhainConfig config;
     private SoundCatalog sounds;
     private HudLayout hud;
+    /** Gehört das Ressourcenpaket zu {@link #hud}? Sonst bleiben Menütitel und Brettchen schlichter Text. */
+    private boolean hudImPaket;
     private PlayerPrefs prefs;
     private TimeService time;
     private PlayerClockService clockService;
@@ -292,6 +294,11 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 getLogger());
         packs = new ResourcePackService(config.pack(), getDataFolder().toPath(), platform, web, getLogger());
         packs.start();
+        hudImPaket = packs.active() && hud.passtZu(packs.lesen(HudLayout.STAND_IM_PAKET));
+        if (packs.active() && !hudImPaket) {
+            getLogger().warning(T.t("Das Ressourcenpaket gehört zu einer anderen Fassung des Plugins: Gespräche sind damit nicht lesbar, Menüs und Uhrzeit bleiben schlichter Text. Bitte Pfotenhain-Java.zip aus demselben Download in den Plugin-Ordner kopieren und /pfote neuladen eingeben."));
+        }
+        dev.pfotenhain.gui.Menue.titelgeber(menuetitel(new dev.pfotenhain.dialog.hud.MenueTitel(hud)));
         music = new MusicDirector(sounds, places, prefs, time, config, packs::ready);
         ambience = new AmbienceDirector(sounds, places, prefs, time, config, packs::ready);
         ambience.anker(this, platform::isBedrock); // Meer und Fluss aus Richtung des Wassers (Java)
@@ -606,7 +613,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
                 new Meldungen(new java.io.File(getDataFolder(), "meldungen.yml"), getLogger()), items, geldbeutel, post,
                 muster, config.zone());
 
-        // Das Brettchen oben in der Mitte: Uhrzeit, Tag und Eicheln (Holzschild aus dem Paket, sonst Text)
+        // Das Brettchen oben in der Mitte: Uhrzeit, Tag und Eicheln (Bild aus dem Paket, sonst Text)
         brettchen = ladeBrettchen();
 
         // Gegenstände tragen Name und Tooltip fest in sich: Nach einem Sprachwechsel ziehen alte nach
@@ -963,26 +970,38 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     }
 
     /**
-     * Das Brettchen: Holzschild für Java-Spieler mit geladenem Paket, schlichter Text auf Bedrock und auf
-     * Servern ohne Paket. Liegt noch ein Paket ohne Brettchen im Ordner, sehen alle den Text.
+     * Titel der Menüs: Java-Spieler mit geladenem Paket sehen dasselbe Namensschild wie in den Gesprächen,
+     * in der Farbe der Figur, der das Menü gehört. Alle anderen sehen den Titel als Text.
+     */
+    private dev.pfotenhain.gui.Menue.Titelgeber menuetitel(dev.pfotenhain.dialog.hud.MenueTitel schild) {
+        return (p, m) -> hudImPaket && packs.geladen(p) && !platform.isBedrock(p)
+                ? schild.titel(m.titel(), figurFarbe(m.figur()), m.reihen(), m.felder(st -> items.menuesymbol(st).orElse(null)))
+                : net.kyori.adventure.text.Component.text(m.titel());
+    }
+
+    /** Die Farbe einer Figur der Lindengasse oder eines Nachbarn ("#rrggbb"), sonst null. */
+    private String figurFarbe(String figur) {
+        if (figur == null) return null;
+        return npcs.registry().get(figur).map(dev.pfotenhain.npc.NpcDefinition::color)
+                .or(() -> bewohner.katalog().bewohner(figur).map(dev.pfotenhain.bewohner.Bewohner::farbe)).orElse(null);
+    }
+
+    /**
+     * Das Brettchen: ein Bild für Java-Spieler mit geladenem Paket, schlichter Text auf Bedrock und auf
+     * Servern ohne (oder mit einem unpassenden) Paket.
      */
     private dev.pfotenhain.anzeige.Brettchen ladeBrettchen() {
-        boolean imPaket = hud.hatBrett() && packs.active() && packs.enthaelt(BRETT_IM_PAKET);
-        if (hud.hatBrett() && packs.active() && !imPaket) {
-            getLogger().info(T.t("Im Ressourcenpaket fehlt das Brettchen: Alle sehen Uhrzeit und Eicheln als Text, bis dist/Pfotenhain-Java.zip neu im Plugin-Ordner liegt."));
-        }
         dev.pfotenhain.dialog.hud.BrettComposer setzer = hud.hatBrett() ? new dev.pfotenhain.dialog.hud.BrettComposer(hud) : null;
         return new dev.pfotenhain.anzeige.Brettchen(setzer, time::moment, geldbeutel::stand, p -> {
             if (platform.isBedrock(p) || !packs.active()) return dev.pfotenhain.anzeige.Brettchen.Art.TEXT;
             if (!packs.geladen(p)) return dev.pfotenhain.anzeige.Brettchen.Art.KEINE;
-            return imPaket ? dev.pfotenhain.anzeige.Brettchen.Art.BILD : dev.pfotenhain.anzeige.Brettchen.Art.TEXT;
+            return hudImPaket ? dev.pfotenhain.anzeige.Brettchen.Art.BILD : dev.pfotenhain.anzeige.Brettchen.Art.TEXT;
         }, p -> prefs.flag(p, HUD_AUS) || kamerafahrt.faehrt(p),
                 () -> getConfig().getBoolean("anzeige.brettchen", true), hud.icon("eichel"));
     }
 
     /** Merker am Spieler: Brettchen ausgeblendet (/pfote hud aus). */
     public static final String HUD_AUS = "hud_aus";
-    private static final String BRETT_IM_PAKET = "assets/pfotenhain/font/hud/brett.json";
 
     public dev.pfotenhain.anzeige.Brettchen brettchen() {
         return brettchen;
@@ -1163,7 +1182,7 @@ public final class PfotenhainPlugin extends JavaPlugin implements Listener {
     private Map<String, String> bedrockNamen() {
         if (!Sprache.englisch()) return Map.of();
         Map<String, String> namen = new HashMap<>(Map.of("Laterne", T.t("Laterne")));
-        for (String datei : List.of("items.yml", "kreaturen.yml", "moebel.yml")) {
+        for (String datei : List.of("items.yml", "kreaturen.yml", "moebel.yml", "bewohner.yml")) {
             GeyserNamen.paare(eingebaut(datei), eingebaut(Uebersetzung.ORDNER + datei), namen);
         }
         return namen;

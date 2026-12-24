@@ -1589,38 +1589,6 @@ def draw_kurios():
 
 
 # ---- Menü-Symbole ----------------------------------------------------------------------------
-GLYPHS = {
-    "?": ["0110", "1001", "0001", "0010", "0100", "0000", "0100"],
-    "<": ["0001", "0011", "0111", "1111", "0111", "0011", "0001"],
-    ">": ["1000", "1100", "1110", "1111", "1110", "1100", "1000"],
-}
-
-
-def button(col, symbol=None, glyph=None):
-    s = Sprite()
-    s.ellipse(8, 8, 6.6, 6.6, col)
-    s.ellipse(8, 6.2, 4.6, 3.0, light(col, 0.18))
-    white = c("#ffffff")
-    if symbol == "ok":
-        s.line(4, 8, 7, 11, white, keep=True)
-        s.line(7, 11, 12, 5, white, keep=True)
-        s.line(4, 9, 7, 12, white, keep=True)
-        s.line(7, 12, 12, 6, white, keep=True)
-    elif symbol == "nein":
-        for d in (0, 1):
-            s.line(4 + d, 4, 11 + d, 11, white, keep=True)
-            s.line(11 + d, 4, 4 + d, 11, white, keep=True)
-    if glyph:
-        rows = GLYPHS[glyph]
-        ox, oy = 6, 5 if glyph == "?" else 4
-        for y, row in enumerate(rows):
-            for x, bit in enumerate(row):
-                if bit == "1":
-                    s.set(ox + x, oy + y, white, keep=True)
-    return s
-
-
-# ---- Wolkeninsel: tropische Fische und Insekten ------------------------------------------------
 def draw_inseltiere():
     out = {}
     tinte = c("#1d1420")
@@ -1892,78 +1860,9 @@ def gretas_feder() -> Image.Image:
 
 
 def draw_gui():
-    out = {}
-    s = Sprite()
-    s.ellipse(8, 10.5, 6.0, 4.6, c("#d2a868"))
-    s.poly([(5, 6.5), (11, 6.5), (12.5, 2.5), (3.5, 2.5)], c("#d2a868"))
-    s.line(5, 6, 11, 6, c("#7a4a26"), keep=True)
-    # kleine Eichel
-    s.ellipse(8, 11.4, 2.0, 2.1, c("#c8803a"))
-    s.ellipse(8, 9.4, 2.4, 1.2, c("#6a4226"))
-    s.set(8, 8, c("#4a2a16"), keep=True)
-    out["eichelbeutel"] = s
-    out["knopf_ok"] = button(c("#4fb04a"), "ok")
-    out["knopf_nein"] = button(c("#d8483e"), "nein")
-    out["unbekannt"] = button(c("#8a94a6"), glyph="?")
-    out["pfeil_links"] = button(c("#b07a44"), glyph="<")
-    out["pfeil_rechts"] = button(c("#b07a44"), glyph=">")
-
-    s = Sprite()
-    s.rect(3, 8, 12, 14, c("#f2e6cc"))
-    s.poly([(1.5, 8.5), (8, 2), (14.5, 8.5)], c("#d0483a"))
-    s.rect(7, 10, 8, 14, c("#8a5a32"))
-    s.rect(4, 10, 5, 11, c("#8ec8e8"))
-    s.rect(10, 10, 11, 11, c("#8ec8e8"))
-    s.rect(11, 3, 12, 6, c("#8a8078"))
-    out["haus"] = s
-
-    # Lindengasse: eine Linde vor einem Ladenhaus mit gestreifter Markise
-    s = Sprite()
-    s.rect(7, 6, 14, 14, c("#f2e6cc"))
-    s.poly([(6.5, 6.5), (10.5, 2.5), (14.5, 6.5)], c("#5a7bb5"))
-    for x in range(7, 15):
-        s.rect(x, 8, x, 9, c("#d0483a") if x % 2 else c("#fbf6ea"))
-    s.rect(8, 11, 9, 14, c("#8a5a32"))
-    s.rect(11, 11, 13, 12, c("#8ec8e8"))
-    s.rect(4, 9, 5, 14, c("#6a4a2a"))
-    s.ellipse(4.5, 6.0, 3.9, 4.2, c("#5f9a3e"))
-    s.ellipse(3.6, 4.8, 1.6, 1.4, c("#82bd5c"))
-    s.set(6, 7, c("#4c7f30"), keep=True)
-    s.rect(1, 14, 14, 14, c("#9a958c"))
-    out["lindengasse"] = s
-
-    s = Sprite()
-    s.rect(1, 4, 14, 11, c("#f6ecd2"))
-    s.rect(1, 4, 14, 5, c("#d0483a"))
-    s.line(3, 8, 9, 8, c("#a89a7e"), keep=True)
-    s.line(3, 10, 7, 10, c("#a89a7e"), keep=True)
-    s.ellipse(12, 9, 1.2, 1.2, None)
-    s.set(12, 9, None)
-    s.set(11, 9, c("#c8b896"), keep=True)
-    out["fahrkarte"] = s
-
-    def umschlag():
-        s = Sprite()
-        papier, falz = c("#f6ecd2"), c("#c8b28a")
-        s.rect(1, 4, 14, 12, papier)
-        s.poly([(1, 4.5), (7.5, 9.2), (14, 4.5)], c("#ebdcb8"))
-        s.line(1, 4, 7, 8, falz, keep=True)
-        s.line(8, 8, 14, 4, falz, keep=True)
-        s.line(1, 12, 5, 9, falz, keep=True)
-        s.line(14, 12, 10, 9, falz, keep=True)
-        s.ellipse(7.5, 8.6, 1.5, 1.5, c("#d0483a"))
-        s.set(7, 8, c("#f08a7a"), keep=True)
-        return s
-
-    out["brief"] = umschlag()
-    s = umschlag()
-    s.rect(9, 9, 15, 15, c("#5a9ad8"))
-    s.rect(11, 9, 12, 15, c("#ffd84a"))
-    s.rect(9, 11, 15, 12, c("#ffd84a"))
-    s.ellipse(10.5, 8.2, 1.2, 0.9, c("#ffd84a"))
-    s.ellipse(13, 8.2, 1.2, 0.9, c("#ffd84a"))
-    out["brief_geschenk"] = s
-
+    """Knöpfe und Symbole der Menüs (tools/pack/knoepfe.py), dazu zwei Bilder, die in der Welt stehen."""
+    from . import knoepfe
+    # Grabstelle: Riss im Boden, liegt flach auf dem Block
     s = Sprite()
     soil, crack = c("#7a5a3a", 150), c("#3e2a18")
     s.ellipse(8, 8, 4.2, 3.6, soil)
@@ -1976,160 +1875,7 @@ def draw_gui():
         s.line(8 + math.cos(side) * 0.8, 8 + math.sin(side) * 0.8, 8 + math.cos(rad) * length * 0.55,
                8 + math.sin(rad) * length * 0.55, crack, keep=True)
     s.rect(7, 7, 8, 8, c("#24160c"))
-    out["grabstelle"] = s
-
-    # Bauprojekte: eingerollter Bauplan mit Grundriss
-    s = Sprite()
-    blau, linie = c("#4a78b8"), c("#d8e8f8")
-    s.rect(2, 3, 13, 12, blau)
-    s.ellipse(2.5, 7.5, 1.6, 4.8, dark(blau, 0.15))
-    s.ellipse(13.5, 7.5, 1.6, 4.8, dark(blau, 0.15))
-    s.line(5, 5, 10, 5, linie, keep=True)
-    s.line(5, 5, 5, 10, linie, keep=True)
-    s.line(10, 5, 10, 10, linie, keep=True)
-    s.line(5, 10, 10, 10, linie, keep=True)
-    s.line(7, 7, 8, 7, linie, keep=True)
-    out["bauplan"] = s
-
-    # Stadt-Charta: Pergament mit rotem Siegel
-    s = Sprite()
-    perg = c("#f2e2b8")
-    s.rect(3, 2, 12, 13, perg)
-    s.rect(2, 1, 13, 2, dark(perg, 0.12))
-    s.rect(2, 13, 13, 14, dark(perg, 0.12))
-    for y in (4, 6, 8):
-        s.line(5, y, 10, y, c("#a89a7e"), keep=True)
-    s.ellipse(10, 11, 2.2, 2.2, c("#c83a3a"))
-    s.set(10, 11, c("#f07a6a"), keep=True)
-    out["charta"] = s
-
-    # Stadtbericht: Klemmbrett mit Pfotenabdruck
-    s = Sprite()
-    s.rect(3, 2, 12, 14, c("#a8743e"))
-    s.rect(4, 4, 11, 13, c("#fbf6ea"))
-    s.rect(6, 1, 9, 3, c("#8a94a6"))
-    pfote = c("#e07b39")
-    s.rect(7, 5, 8, 5, pfote)
-    s.rect(5, 6, 6, 7, pfote)
-    s.rect(9, 6, 10, 7, pfote)
-    s.rect(6, 9, 9, 12, pfote)
-    s.rect(5, 10, 10, 11, pfote)
-    out["stadtbericht"] = s
-
-    # Bauwerke: kleiner Springbrunnen
-    s = Sprite()
-    stein, wasser = c("#a8a8b0"), c("#5aa8e8")
-    s.rect(2, 11, 13, 14, stein)
-    s.rect(3, 11, 12, 12, wasser)
-    s.rect(7, 5, 8, 11, stein)
-    s.ellipse(7.5, 4, 3.4, 1.4, wasser)
-    s.dots([(3, 6), (12, 6), (4, 8), (11, 8)], light(wasser, 0.2))
-    out["bauwerke"] = s
-
-    # Möbelkatalog: Momos Heft mit einem kleinen Sofa auf dem Umschlag
-    s = Sprite()
-    deckel, seiten = c("#d9744a"), c("#f6ecd2")
-    s.rect(3, 2, 13, 13, deckel)
-    s.rect(4, 13, 13, 14, seiten)
-    s.rect(2, 2, 3, 14, dark(deckel, 0.25))
-    polster, kissen = c("#fbf6ea"), c("#f4b6c2")
-    s.rect(6, 5, 10, 7, polster)
-    s.rect(5, 7, 5, 10, polster)
-    s.rect(11, 7, 11, 10, polster)
-    s.rect(6, 8, 10, 9, kissen)
-    s.rect(6, 10, 10, 10, dark(polster, 0.15))
-    s.set(5, 11, c("#6a4226"))
-    s.set(11, 11, c("#6a4226"))
-    out["katalog"] = s
-
-    # Staffelei: Sashas Porträts (ein kleines Bild auf drei Holzbeinen)
-    s = Sprite()
-    holz_ = c("#a0703e")
-    s.line(4, 15, 6, 3, holz_)
-    s.line(11, 15, 9, 3, holz_)
-    s.line(8, 11, 8, 15, dark(holz_, 0.2))
-    s.rect(2, 2, 13, 10, c("#f3e6c8"))
-    s.rect(3, 3, 12, 9, c("#a8cce6"))
-    s.ellipse(8, 5.9, 2.2, 2.0, c("#e0a868"))
-    s.set(7, 5, c("#3a2a30"), keep=True)
-    s.set(9, 5, c("#3a2a30"), keep=True)
-    s.rect(5, 8, 10, 9, c("#d0583a"))
-    s.rect(1, 11, 14, 11, dark(holz_, 0.1))
-    s.dots([(12, 4)], c("#ffffff"))
-    out["staffelei"] = s
-
-    # Muster: ein kleines Musterbild im Holzrahmen (Karo mit Blüten)
-    s = Sprite()
-    rahmen = c("#a0703e")
-    s.rect(1, 1, 14, 14, rahmen)
-    s.rect(2, 2, 13, 13, c("#f7d9e0"))
-    rosa = c("#e88aa2")
-    for y in range(2, 14):
-        for x in range(2, 14):
-            if (x // 3 + y // 3) % 2 == 0:
-                s.set(x, y, rosa)
-    for (bx, by) in [(4, 4), (10, 4), (7, 7), (4, 10), (10, 10)]:
-        s.dots([(bx - 1, by), (bx + 1, by), (bx, by - 1), (bx, by + 1)], c("#fbf6ea"))
-        s.set(bx, by, c("#f0b84a"), keep=True)
-    s.rect(1, 1, 14, 1, light(rahmen, 0.15))
-    s.rect(1, 14, 14, 14, dark(rahmen, 0.2))
-    out["muster"] = s
-
-    # Musterbuch: ein Buch mit Musterproben auf dem Umschlag
-    s = Sprite()
-    deckel, seiten = c("#3f8f8a"), c("#f6ecd2")
-    s.rect(3, 2, 13, 13, deckel)
-    s.rect(4, 13, 13, 14, seiten)
-    s.rect(2, 2, 3, 14, dark(deckel, 0.25))
-    s.rect(5, 4, 7, 6, c("#e88aa2"))
-    s.rect(9, 4, 11, 6, c("#f0b84a"))
-    s.rect(5, 8, 7, 10, c("#8ec8e8"))
-    s.rect(9, 8, 11, 10, c("#9ccf6a"))
-    s.dots([(6, 5), (10, 9)], c("#fbf6ea"))
-    out["musterbuch"] = s
-
-    # Melden: ein Fähnchen mit Schwalbenschwanz an einem Holzstab, darauf ein kleines Herz
-    s = Sprite()
-    stab = c("#8a5a34")
-    s.line(4, 2, 4, 15, stab)
-    s.line(3, 15, 5, 15, dark(stab, 0.2))
-    s.set(4, 1, c("#f0b84a"))
-    fahne = c("#e0604a")
-    s.rect(5, 2, 14, 9, fahne)
-    for (x, y) in [(14, 5), (14, 6), (13, 5), (13, 6), (14, 4), (14, 7)]:
-        s.set(x, y, None)
-    s.rect(5, 2, 13, 2, light(fahne, 0.2))
-    s.rect(5, 9, 12, 9, dark(fahne, 0.2))
-    herz = c("#fbf6ea")
-    s.dots([(7, 4), (9, 4), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5), (7, 6), (8, 6), (9, 6), (8, 7)], herz)
-    out["melden"] = s
-
-    # Elios Karte: eine Kreidetafel mit einer gezeichneten Tasse
-    s = Sprite()
-    holz_ = c("#a0703e")
-    s.line(4, 12, 3, 15, holz_)
-    s.line(11, 12, 12, 15, holz_)
-    s.rect(2, 1, 13, 11, holz_)
-    s.rect(3, 2, 12, 10, c("#2f3b36"))
-    kreide = c("#eef0e6")
-    s.dots([(6, 5), (7, 5), (8, 5), (9, 5), (6, 6), (9, 6), (6, 7), (9, 7), (7, 8), (8, 8), (10, 6), (10, 7)], kreide)
-    s.dots([(7, 3), (8, 4)], c("#c9cfc2"))
-    s.line(4, 9, 11, 9, c("#9aa79c"), keep=True)
-    out["cafe_tafel"] = s
-
-    # Stempelkarte: zwei Reihen Stempel, die ersten schon gestempelt
-    s = Sprite()
-    s.rect(1, 4, 14, 12, c("#f6ecd2"))
-    s.line(2, 5, 8, 5, c("#c9a27e"), keep=True)
-    voll, leer = c("#9b5a32"), c("#e2cfa8")
-    for i, x in enumerate((3, 5, 7, 9, 11)):
-        s.set(x, 8, voll if i < 4 else leer, keep=True)
-        s.set(x, 10, voll if i < 1 else leer, keep=True)
-    s.set(12, 5, c("#d9822b"), keep=True)
-    out["stempelkarte"] = s
-    bilder = {k: finish(v, shade=k not in ("grabstelle",), outline=k != "grabstelle") for k, v in out.items()}
-    bilder["gretas_feder"] = gretas_feder()
-    return bilder
+    return {**knoepfe.symbole(), "grabstelle": finish(s, shade=False, outline=False), "gretas_feder": gretas_feder()}
 
 
 # ---- Inhalte lesen ----------------------------------------------------------------------------
@@ -2249,7 +1995,7 @@ def write_geyser(dist: Path, cat: dict[str, dict], extra: list[dict] = ()) -> Pa
 def preview(imgs: dict[str, Image.Image], cat: dict[str, dict], out: Path, scale=5):
     """Übersichtsbild aller Gegenstände, nach Gruppen sortiert."""
     from PIL import ImageFont
-    from .hud import FONT_FILE  # Varela Round aus dem Projekt
+    from .schrift import FONT_FILE
     font = ImageFont.truetype(str(FONT_FILE), 13)
     head = ImageFont.truetype(str(FONT_FILE), 18)
     groups = ["fische", "insekten", "fossilien", "kram", "werkzeug", "essen", "obst", "getraenke", "kurios", "tapeten",
@@ -2282,7 +2028,8 @@ def preview(imgs: dict[str, Image.Image], cat: dict[str, dict], out: Path, scale
             x = 10 + i * cell_w
             d.rounded_rectangle((x + 6, y + 2, x + cell_w - 6, y + cell_h - 6), radius=12,
                                 fill=(244, 234, 212, 255))
-            icon = imgs[key].resize((16 * scale, 16 * scale), Image.Resampling.NEAREST)
+            icon = imgs[key].resize((16 * scale, 16 * scale), Image.Resampling.NEAREST if imgs[key].width == 16
+                                    else Image.Resampling.LANCZOS)
             img.alpha_composite(icon, (x + (cell_w - 16 * scale) // 2, y + 4))
             name = cat[key]["name"]
             w = d.textlength(name, font=font)

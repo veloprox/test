@@ -17,7 +17,7 @@ public final class TextLayout {
     /** Kürzel und Ordnungszahlen („Dr. Tamsin“, „3. Dezember“): Hier endet kein Satz. */
     private static final Pattern KUERZEL = Pattern.compile("(?:Dr|Nr|St|Mr|Mrs|Ms|z|B|ca|bzw|\\d{1,2})\\.");
 
-    /** Ein Wort im Text: Anfang und Ende, Breite in Pixeln, harte Umbrüche davor. */
+    /** Ein Wort im Text: Anfang und Ende, Breite in Viertelpixeln, harte Umbrüche davor. */
     private record Wort(String text, int von, int bis, int breite, int umbrueche) {
 
         /** Ein Symbol wie die Eichel oder ein Gedankenstrich: Es gehört zum Wort davor. */
@@ -46,8 +46,12 @@ public final class TextLayout {
         return sb.toString();
     }
 
-    /** Bricht Text in Zeilen um; harte Umbrüche (\n) bleiben erhalten, überlange Wörter werden geteilt. */
+    /**
+     * Bricht Text in Zeilen von höchstens {@code width} GUI-Pixeln um; harte Umbrüche (\n) bleiben erhalten,
+     * überlange Wörter werden geteilt.
+     */
     public static List<String> wrap(HudLayout layout, String text, int width) {
+        int max = width * layout.teil;
         List<String> out = new ArrayList<>();
         for (String paragraph : text.split("\n", -1)) {
             StringBuilder line = new StringBuilder();
@@ -56,7 +60,7 @@ public final class TextLayout {
                     continue;
                 }
                 String candidate = line.isEmpty() ? word : line + " " + word;
-                if (layout.width(candidate) <= width) {
+                if (layout.breite(candidate) <= max) {
                     line.setLength(0);
                     line.append(candidate);
                     continue;
@@ -67,17 +71,13 @@ public final class TextLayout {
                 }
                 // Wort passt allein nicht: zeichenweise teilen
                 String rest = word;
-                while (layout.width(rest) > width) {
-                    int cut = 0;
-                    int w = 0;
+                while (layout.breite(rest) > max) {
+                    int cut = Character.charCount(rest.codePointAt(0));
                     while (cut < rest.length()) {
-                        int cp = rest.codePointAt(cut);
-                        int a = layout.advance(cp);
-                        if (w + a > width) break;
-                        w += a;
-                        cut += Character.charCount(cp);
+                        int weiter = cut + Character.charCount(rest.codePointAt(cut));
+                        if (layout.breite(rest.substring(0, weiter)) > max) break;
+                        cut = weiter;
                     }
-                    if (cut == 0) cut = Character.charCount(rest.codePointAt(0));
                     out.add(rest.substring(0, cut));
                     rest = rest.substring(cut);
                 }
@@ -104,17 +104,18 @@ public final class TextLayout {
         int ende = 0;
         while (m.find()) {
             int umbrueche = (int) text.substring(ende, m.start()).chars().filter(c -> c == '\n').count();
-            w.add(new Wort(m.group(), m.start(), m.end(), layout.width(m.group()), umbrueche));
+            w.add(new Wort(m.group(), m.start(), m.end(), layout.breite(m.group()), umbrueche));
             ende = m.end();
         }
-        if (w.stream().anyMatch(x -> x.breite() > width)) return paginate(alle, zeilen);
+        int max = width * layout.teil;
+        if (w.stream().anyMatch(x -> x.breite() > max)) return paginate(alle, zeilen);
 
         // Von hinten: Wie geht es ab Wort i am besten weiter? Erst zählen die Bildschirme, dann die Stellen.
         int n = w.size();
         int[] schirme = new int[n + 1];
         int[] kosten = new int[n + 1];
         int[] naechster = new int[n + 1];
-        int leerzeichen = layout.advance(' ');
+        int leerzeichen = layout.breite(" ");
         for (int i = n - 1; i >= 0; i--) {
             schirme[i] = Integer.MAX_VALUE;
             int zeile = 1;
@@ -124,7 +125,7 @@ public final class TextLayout {
                 Wort wort = w.get(j);
                 if (j == i) {
                     x = wort.breite();
-                } else if (wort.umbrueche() == 0 && x + leerzeichen + wort.breite() <= width) {
+                } else if (wort.umbrueche() == 0 && x + leerzeichen + wort.breite() <= max) {
                     x += leerzeichen + wort.breite();
                 } else {
                     zeile += Math.max(1, wort.umbrueche());
@@ -132,7 +133,7 @@ public final class TextLayout {
                 }
                 if (zeile > zeilen) break;
                 gefuellt += leerzeichen + wort.breite();
-                int leer = 100 - Math.min(100, 100 * gefuellt / (zeilen * width));
+                int leer = 100 - Math.min(100, 100 * gefuellt / (zeilen * max));
                 int s = 1 + schirme[j + 1];
                 int k = leer * leer / 200 + kosten[j + 1] + (j + 1 < n ? strafe(w, j) : 0);
                 if (s < schirme[i] || (s == schirme[i] && k < kosten[i])) {

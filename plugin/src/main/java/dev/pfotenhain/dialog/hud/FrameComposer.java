@@ -1,6 +1,5 @@
 package dev.pfotenhain.dialog.hud;
 
-import dev.pfotenhain.sprache.T;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -8,13 +7,12 @@ import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
- * Baut ein Bild der Dialogbox als Actionbar-Text: Holzrahmen, Namensschild, bis zu drei Textzeilen,
- * Weiter-Pfeil und Auswahlschild. Gleicher Algorithmus wie tools/pack/vorschau.py (Golden-Test).
+ * Baut ein Bild der Dialogbox als Actionbar-Text: Sprechblase mit einem Streifen in der Farbe der
+ * Figur, Namensschild, bis zu drei Textzeilen, Weiter-Pfeil und Antworten mit Markierung. Gleicher
+ * Algorithmus wie tools/pack/setzer.py (Golden-Test).
  */
 public final class FrameComposer {
 
@@ -22,17 +20,22 @@ public final class FrameComposer {
     public record Segment(String font, String text, String color) {
     }
 
-    /** Was in einem Bild zu sehen ist. */
+    /**
+     * Was in einem Bild zu sehen ist.
+     *
+     * @param arrow Phase der Bewegung (0 oder 1) für den Weiter-Pfeil, bei Antworten für den Zeiger;
+     *              null: noch kein Pfeil
+     */
     public record Frame(String name, String nameColor, List<String> lines, List<String> choices, int selected,
                         Integer arrow) {
     }
 
     private final HudLayout L;
-    private final List<Segment> segs = new ArrayList<>();
-    private int pen;
+    private final Stift s;
 
     public FrameComposer(HudLayout layout) {
         this.L = layout;
+        this.s = new Stift(layout, layout.hudFont, layout.glyphs, layout.strips, layout.strip);
     }
 
     public HudLayout layout() {
@@ -40,128 +43,92 @@ public final class FrameComposer {
     }
 
     public List<Segment> compose(Frame f) {
-        segs.clear();
-        pen = 0;
-        int pieces = L.panelPieces.size();
-        for (int i = 0; i < pieces; i++) {
-            moveTo(i * (L.panelWidth / pieces));
-            hud(L.panelPieces.get(i), "#ffffff");
+        s.neu();
+        int teil = L.teil;
+        String farbe = f.nameColor() == null ? L.color("ohne") : f.nameColor();
+        for (HudLayout.Stueck t : L.panelBack) {
+            s.bild(t.key(), t.x(), farbe);
         }
-        int end = pen;
+        for (HudLayout.Stueck t : L.panelFront) {
+            s.bild(t.key(), t.x(), Stift.WEISS);
+        }
         if (f.name() != null && !f.name().isEmpty()) {
             int w = L.width(f.name()) + 2 * L.platePad;
-            stripRow("plate", L.plateX, w, f.nameColor() == null ? "#e07b39" : f.nameColor());
-            moveTo(L.plateX + L.platePad);
-            text(L.nameFont, f.name(), L.color("name"));
+            s.streifen("schild_rand", L.plateX, w, Stift.WEISS);
+            s.streifen("schild", L.plateX, w, farbe);
+            s.text(L.nameFont, f.name(), L.plateX * teil + (w * teil - L.breite(f.name())) / 2, namensfarbe(farbe));
         }
         List<String> lines = f.lines() == null ? List.of() : f.lines();
         for (int i = 0; i < Math.min(lines.size(), L.lines); i++) {
-            moveTo(L.textX);
-            text(L.lineFonts.get(i), lines.get(i), L.color("text"));
-        }
-        if (f.arrow() != null) {
-            moveTo(L.arrowX);
-            hud(L.arrowFrames.get(f.arrow()), "#ffffff");
+            s.text(L.lineFonts.get(i), lines.get(i), L.textX * teil, L.color("text"));
         }
         List<String> choices = f.choices();
         if (choices != null && !choices.isEmpty()) {
-            int n = Math.min(choices.size(), L.choiceMax);
-            int cursorW = L.advance(L.cursor.codePointAt(0)) + L.cursorGap;
-            int maxW = 0;
-            for (int j = 0; j < n; j++) {
-                maxW = Math.max(maxW, L.width(choices.get(j)));
-            }
-            int w = L.choicePadLeft + cursorW + maxW + L.choicePadRight;
-            int x = L.choiceRight - w;
-            stripRow("choice" + n, x, w, "#ffffff");
-            for (int j = 0; j < n; j++) {
-                String font = L.choiceFonts.get(n - 1 - j);
-                if (j == f.selected()) {
-                    moveTo(x + L.choicePadLeft);
-                    text(font, L.cursor, L.color("choice_selected"));
-                    moveTo(x + L.choicePadLeft + cursorW);
-                    text(font, choices.get(j), L.color("choice_selected"));
-                } else {
-                    moveTo(x + L.choicePadLeft + cursorW);
-                    text(font, choices.get(j), L.color("choice"));
-                }
-            }
+            antworten(choices.subList(0, Math.min(choices.size(), L.choiceMax)), f.selected(), farbe,
+                    f.arrow() != null && f.arrow() == 1);
+        } else if (f.arrow() != null) {
+            s.bild(L.arrowFrames.get(f.arrow()), L.arrowX, kraeftig(farbe));
         }
-        moveTo(end);
-        return List.copyOf(segs);
+        s.zu(L.panelWidth * teil);
+        return s.fertig();
     }
 
-    /** Gesamtbreite (muss der Breite des Rahmens entsprechen, damit er mittig steht). */
+    private void antworten(List<String> choices, int selected, String farbe, boolean schritt) {
+        int n = choices.size();
+        int breit = 0;
+        for (String c : choices) {
+            breit = Math.max(breit, L.width(c));
+        }
+        int w = Math.max(L.choiceMin, L.choicePadLeft + breit + L.choicePadRight);
+        int x = L.choiceRight - w;
+        s.streifen("antwort" + n + "_hinten", x, w, farbe);
+        s.streifen("antwort" + n + "_vorn", x, w, Stift.WEISS);
+        if (selected >= 0 && selected < n) {
+            int k = n - selected;
+            s.streifen("band" + k, x + L.choiceBand, w - 2 * L.choiceBand, Stift.WEISS);
+            s.bild("zeiger" + k, x + L.choicePointer + (schritt ? L.choiceStep : 0), Stift.WEISS);
+        }
+        for (int j = 0; j < n; j++) {
+            s.text(L.choiceFonts.get(n - 1 - j), choices.get(j), (x + L.choicePadLeft) * L.teil,
+                    L.color(j == selected ? "choice_selected" : "choice"));
+        }
+    }
+
+    /** Gesamtbreite in GUI-Pixeln (muss der Breite der Blase entsprechen, damit sie mittig steht). */
     public int pen() {
-        return pen;
+        return s.pen() / L.teil;
     }
 
-    private void emit(String font, String text, String color, int adv) {
-        segs.add(new Segment(font, text, color));
-        pen += adv;
+    /** Schriftfarbe für ein Namensschild: weiß, auf hellen Farben ein sehr dunkler Ton derselben Farbe. */
+    static String namensfarbe(String schild) {
+        int[] c = rgb(schild);
+        if (helligkeit(c) < 168000) {
+            return Stift.WEISS;
+        }
+        return hex(c[0] * 38 / 100, c[1] * 34 / 100, c[2] * 34 / 100);
     }
 
-    private void moveTo(int x) {
-        int d = x - pen;
-        if (d == 0) {
-            return;
+    /** Helle Farben etwas dunkler, damit der Pfeil auf der hellen Blase gut zu sehen ist. */
+    static String kraeftig(String farbe) {
+        int[] c = rgb(farbe);
+        int hell = helligkeit(c);
+        if (hell <= 145000) {
+            return farbe;
         }
-        StringBuilder sb = new StringBuilder();
-        int rest = d;
-        // größte Leerzeichen-Glyphen zuerst (gleiches Vorzeichen wie d)
-        for (Map.Entry<Integer, String> e : (d < 0 ? L.spaces.headMap(0).entrySet() : L.spaces.descendingMap().headMap(0).entrySet())) {
-            int v = e.getKey();
-            while (Math.abs(rest) >= Math.abs(v) && (rest < 0) == (v < 0)) {
-                sb.append(e.getValue());
-                rest -= v;
-            }
-        }
-        if (rest != 0) {
-            throw new IllegalStateException(T.t("Abstand nicht darstellbar: {0}", d));
-        }
-        emit(L.hudFont, sb.toString(), "#ffffff", d);
+        return hex(c[0] * 145000 / hell, c[1] * 145000 / hell, c[2] * 145000 / hell);
     }
 
-    private void hud(String key, String color) {
-        HudLayout.Glyph g = L.glyph(key);
-        emit(L.hudFont, g.ch(), color, g.advance());
+    private static int[] rgb(String farbe) {
+        int v = Integer.parseInt(farbe.substring(1), 16);
+        return new int[]{v >> 16 & 255, v >> 8 & 255, v & 255};
     }
 
-    private void stripRow(String prefix, int x, int width, String color) {
-        moveTo(x);
-        hud(prefix + ".l", color);
-        moveTo(x + L.cap);
-        int rest = width - 2 * L.cap;
-        for (int s : L.strips) {
-            while (rest >= s) {
-                hud(prefix + ".m" + s, color);
-                rest -= s;
-                moveTo(x + width - L.cap - rest);
-            }
-        }
-        moveTo(x + width - L.cap);
-        hud(prefix + ".r", color);
+    private static int helligkeit(int[] c) {
+        return 299 * c[0] + 587 * c[1] + 114 * c[2];
     }
 
-    private void text(String font, String s, String color) {
-        StringBuilder cur = new StringBuilder();
-        String curColor = null;
-        for (int i = 0; i < s.length(); ) {
-            int cp = s.codePointAt(i);
-            String col = L.colored(cp) ? "#ffffff" : color;
-            if (curColor != null && !col.equals(curColor) && !cur.isEmpty()) {
-                String t = cur.toString();
-                emit(font, t, curColor, L.width(t));
-                cur.setLength(0);
-            }
-            curColor = col;
-            cur.appendCodePoint(cp);
-            i += Character.charCount(cp);
-        }
-        if (!cur.isEmpty()) {
-            String t = cur.toString();
-            emit(font, t, curColor, L.width(t));
-        }
+    private static String hex(int r, int g, int b) {
+        return String.format("#%02x%02x%02x", r, g, b);
     }
 
     /** Segmente → Adventure-Komponente ohne Schatten und Formatierung. */

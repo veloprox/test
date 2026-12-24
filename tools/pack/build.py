@@ -3,9 +3,10 @@
     python -m tools.pack.build                 # Java- und Bedrock-Pack, Datapack, Dialog-HUD
     python -m tools.pack.build --vanilla-hud   # Herzen/Hunger/Rüstung nicht ausblenden
     python -m tools.pack.build --vanilla-menues  # Truhen- und Inventarmenü von Minecraft behalten
+    python -m tools.pack.build --vanilla-schrift  # Menüs, Chat und Schilder in der Schrift von Minecraft
 
 Voraussetzung: die Klänge wurden mit `python -m tools.music.build` erzeugt
-(resourcepack/klang-manifest.json).
+(resourcepack/klang-manifest.json). Python-Pakete: siehe docs/ENTWICKLUNG.md.
 
 Ausgabe:
     resourcepack/                      Java-Pack (Quelle, eingecheckt)
@@ -34,7 +35,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import (accessoires, bewohner_skins, discokugel, hud, items, laterne, menues, moebel, packbild, portraets,
+from . import (accessoires, bewohner_skins, discokugel, gesichter, hud, items, laterne, menues, moebel, packbild, portraets,
                skins, tapeten, zug)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -367,12 +368,14 @@ Projekts. Sie werden mit den Werkzeugen in tools/music und tools/pack erzeugt.
 
 Fremdmaterial
 -------------
-1. Schrift der Dialogbox und des HUD-Brettchens
-   Die Bitmap-Glyphen (assets/pfotenhain/textures/font/text*.png und font/brett/ziffern.png) sind
-   aus der Schrift "Varela Round" gerendert: Copyright 2023 The Varela Round Project Authors
-   (https://github.com/alefalefalef/Varela-Round-Hebrew/). Sie stehen wie das Original unter der
-   SIL Open Font License 1.1 (siehe OFL-VarelaRound.txt). Die Schrift im Paket heißt
-   "pfotenhain:dialog" und trägt keinen der reservierten Namen "Varela" oder "Varela Round".
+1. Schrift der Gespräche, Menüs und des HUD-Brettchens
+   Die Bitmap-Glyphen (assets/pfotenhain/textures/font/text/*.png und font/brett/ziffern.png) sind aus
+   zwei Schriften gerendert:
+   "Zen Maru Gothic Bold", Copyright 2021 The Zen Maru Gothic Authors
+   (https://github.com/googlefonts/zen-marugothic), siehe OFL-ZenMaruGothic.txt.
+   "Rounded M+ 1c Bold" für Buchstaben anderer europäischer Sprachen, Copyright 2016 The Rounded M+
+   Project Authors, siehe OFL-MPlusRounded1c.txt.
+   Die Bilder stehen wie die Originale unter der SIL Open Font License 1.1.
 
 2. Instrumentenklänge
    Die Musik wurde mit dem SoundFont "MuseScore_General" gerendert:
@@ -405,8 +408,10 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 def licenses(dst: Path) -> list[Path]:
     """Lizenz- und Quellenhinweise, die in jedes Paket gehören."""
-    dst.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(Path(__file__).parent / "vendor" / "OFL-VarelaRound.txt", dst / "OFL-VarelaRound.txt")
+    shutil.rmtree(dst, ignore_errors=True)
+    dst.mkdir(parents=True)
+    for schrift in ("OFL-ZenMaruGothic.txt", "OFL-MPlusRounded1c.txt"):
+        shutil.copyfile(Path(__file__).parent / "vendor" / schrift, dst / schrift)
     (dst / "LIESMICH.txt").write_text(CREDITS, "utf-8")
     (dst / "MIT-MuseScoreGeneral.txt").write_text(MIT_SOUNDFONT, "utf-8")
     return sorted(dst.iterdir())
@@ -417,13 +422,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--vanilla-hud", action="store_true", help="Herzen/Hunger/Rüstung sichtbar lassen")
     ap.add_argument("--vanilla-menues", action="store_true", help="Truhen- und Inventarmenü von Minecraft behalten")
+    ap.add_argument("--vanilla-schrift", action="store_true",
+                    help="Menüs, Chat und Schilder in der Schrift von Minecraft lassen (Gespräche bleiben rund)")
     a = ap.parse_args(argv)
 
     manifest = load_manifest()
     events = java_sounds(manifest)
     silenced = silence_vanilla_music()
     java_lang()
-    layout = hud.build(ASSETS, PLUGIN_RES)
+    layout = hud.build(ASSETS, PLUGIN_RES, spielschrift=not a.vanilla_schrift)
     n_hud = cozy_hud(not a.vanilla_hud)
     unsichtbare_grenze()
     durchsichtige_bossbar()
@@ -436,7 +443,8 @@ def main(argv=None):
     acc = accessoires.build(ASSETS)
     zugteile = zug.build(ASSETS)
     n_kugel = discokugel.build(ASSETS)
-    gegenstaende = items.build(ASSETS, None, DIST, moebel_erg.geyser_items + acc.geyser_items)
+    gesichter_erg = gesichter.build(ASSETS)
+    gegenstaende = items.build(ASSETS, None, DIST, moebel_erg.geyser_items + acc.geyser_items + gesichter_erg.geyser_items)
     dump(RP / "pack.mcmeta", {"pack": {"description": DESCRIPTION, **RESOURCE_FORMAT}})
     pack_icon(128).save(RP / "pack.png")
     biomes = datapack()
@@ -447,7 +455,7 @@ def main(argv=None):
     java_files += files_under(ASSETS, "assets/")
     sha_java = deterministic_zip(java_files, DIST / "Pfotenhain-Java.zip")
     bedrock_dir = bedrock_pack(manifest, silenced)
-    items.write_bedrock(bedrock_dir, {**gegenstaende, **moebel_erg.symbole, **acc.symbole})
+    items.write_bedrock(bedrock_dir, {**gegenstaende, **moebel_erg.symbole, **acc.symbole, **gesichter_erg.symbole})
     n_bloecke = moebel.write_bedrock(bedrock_dir, moebel_erg.daten, tapeten.write_bedrock(bedrock_dir))
     accessoires.write_bedrock(bedrock_dir, acc.daten)
     menues.write_bedrock(bedrock_dir)
@@ -472,6 +480,7 @@ def main(argv=None):
     print(f"Laternen: {len(laterne.FARBEN)} Farben in 3D mit leuchtendem Papier (Bedrock: flach), "
           f"Vorschau: docs/bilder/laternen.png")
     print(f"Porträts: {len(bilder)} Bilder für Sashas Atelier (plugin/src/main/resources/portraets/)")
+    print(f"Gesichter: {len(gesichter_erg.symbole)} Bilder für Menüs, Vorschau: docs/bilder/gesichter.png")
     print(f"Discokugel: {n_kugel} Quader mit Spiegeln (nur Java), Vorschau: dist/vorschau/discokugel.png")
 
 

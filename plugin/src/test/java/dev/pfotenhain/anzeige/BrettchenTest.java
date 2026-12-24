@@ -70,7 +70,11 @@ class BrettchenTest {
         assertEquals("mond", Brettchen.inhalt(um(23, 0, WeatherForecast.Weather.KLAR), 0, "E", 0).wetter());
         assertEquals("regen", Brettchen.inhalt(um(23, 0, WeatherForecast.Weather.REGEN), 0, "E", 0).wetter());
         assertEquals("schnee", Brettchen.inhalt(um(12, 0, WeatherForecast.Weather.SCHNEE), 0, "E", 0).wetter());
-        assertTrue(Brettchen.inhalt(um(23, 0, WeatherForecast.Weather.KLAR), 0, "E", 0).nacht());
+        // der Streifen am Schild geht mit der Tageszeit
+        assertEquals("nacht", Brettchen.inhalt(um(23, 0, WeatherForecast.Weather.KLAR), 0, "E", 0).himmel());
+        assertEquals("morgen", Brettchen.inhalt(um(7, 0, WeatherForecast.Weather.KLAR), 0, "E", 0).himmel());
+        assertEquals("tag", Brettchen.inhalt(um(12, 0, WeatherForecast.Weather.REGEN), 0, "E", 0).himmel());
+        assertEquals("abend", Brettchen.inhalt(um(18, 0, WeatherForecast.Weather.KLAR), 0, "E", 0).himmel());
     }
 
     @Test

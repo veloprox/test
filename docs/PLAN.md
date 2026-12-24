@@ -349,7 +349,7 @@ nodes:
 - Hot-Reload per `/pfote reload dialogs`.
 
 ### 4.2 Darstellung Java
-- **Dialogbox unten** im Holz-/Papier-Look über eine **Resourcepack-Schrift** (Bitmap-Glyphen für den
+- **Dialogbox unten** als helle Sprechblase (bis 1.1 im Holz-/Papier-Look) über eine **Resourcepack-Schrift** (Bitmap-Glyphen für den
   Rahmen plus Negative-Space-Font). Angezeigt wird sie als Title/Subtitle oder Actionbar,
   zusätzlich ein Portrait-Glyph des Sprechers.
 - **Schreibmaschinen-Effekt**: Text wird Zeichen für Zeichen jeden Tick neu gesendet.
@@ -503,8 +503,9 @@ Das Vanilla-Inventar ist für dieses Spiel ungeeignet (Stacks, Crafting, Rüstun
   Vanilla-Blöcken (alles läuft über eigene Logik).
 
 > **Entschieden in Version 1.1:** Das Vanilla-Inventar bleibt, bekommt aber wie alle Truhenmenüs
-> einen eigenen Hintergrund aus Papier und Holz; Truhen und Fässer sehen ebenfalls anders aus. Oben in
-> der Mitte zeigt ein Holzbrettchen in der Bossbar Uhrzeit, Tag, Eicheln und Wetter.
+> einen eigenen Hintergrund; Truhen und Fässer sehen ebenfalls anders aus. Oben in der Mitte zeigt ein
+> Brettchen in der Bossbar Uhrzeit, Tag, Eicheln und Wetter. Seit Version 1.2 sind Dialogbox, Brettchen, Menüs
+> und Schnellleiste hell, weich und ohne Rahmen, und Menüs zeigen nur die Felder, die man braucht.
 
 ### 5.6 Vanilla deaktivieren
 - Gamerules: kein Mob-Spawning, kein Feuer, kein Mob-Griefing, kein Tageslichtzyklus
@@ -653,8 +654,9 @@ Biom-Farben, Inventar-Titel-Grafiken.
 > Haus-Bewertung, das Tagebuch, die Wettbewerbe (Riesenkürbis, Glühwürmchen-Nacht), der
 > Muster-Designer mit Musterbuch und das Melden mit Übersicht für Admins. Version 1.1 setzt um, was nach
 > dem ersten Spielen auf einem echten Server aufgefallen ist (siehe [Version 1.1](#version-11)), und
-> Version 1.1.1 behebt, was der Test von 1.1 auf einem echten Paper-Server gezeigt hat. Was noch fehlt, ist
-> das Spielen mit mehreren Leuten und mit Bedrock.
+> Version 1.1.1 behebt, was der Test von 1.1 auf einem echten Paper-Server gezeigt hat. Version 1.2 zeichnet
+> Gespräche, Brettchen, Menüs und Symbole neu (siehe [Version 1.2](#version-12)). Was noch fehlt, ist das Spielen
+> mit mehreren Leuten und mit Bedrock.
 
 ### Der Weg zu 1.0
 
@@ -813,6 +815,17 @@ umgesetzt (was sie im Spiel bedeuten, steht im [README](../README.md) und in [ST
 1.1.0): 41 Funde, fast alle behoben, von schwebendem Schilf über verlorene Briefe bis zu Gesprächen, die
 mitten im Satz umblätterten. Die Liste steht im [README](../README.md), wie so ein Test abläuft, in
 [ENTWICKLUNG.md](ENTWICKLUNG.md#test-auf-einem-echten-server).
+
+### Version 1.2
+
+Die Oberfläche von 1.1 sah mit Holzrahmen, Papierlinien und Pfoten nach Baukasten aus. 1.2 zeichnet sie neu:
+
+1. **Gespräche:** Sprechblase statt Rahmen, Namensschild und Streifen in der Farbe der Figur, eine runde Schrift,
+   Antworten auf einem gelben Band, keine Pfoten mehr.
+2. **Brettchen:** ein helles Schild, dessen Streifen mit der Tageszeit die Farbe wechselt.
+3. **Menüs:** Namensschild, nur noch benutzte Felder, große Kacheln, 44 neue Symbole und die Gesichter der
+   Nachbarn. Truhen, Inventar, Werkbank, Schnellleiste und Hinweise passen dazu.
+4. **Schrift:** dieselben Buchstaben auch in Menüs, Chat und Schildern (abschaltbar).
 
 Ideen für später: eine Sprache je Person (bei Schildern und Gegenständen schwierig), Kleidung und Flaggen
 mit Mustern, ein Chat-Filter, eine Stadt abgeben oder umziehen.

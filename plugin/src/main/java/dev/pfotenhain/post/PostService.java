@@ -8,6 +8,7 @@ import dev.pfotenhain.bewohner.BewohnerKatalog;
 import dev.pfotenhain.bewohner.Freundschaft;
 import dev.pfotenhain.bewohner.Geschmack;
 import dev.pfotenhain.dialog.DialogEngine;
+import dev.pfotenhain.gui.Liste;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
@@ -90,6 +91,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
+
+import static dev.pfotenhain.gui.Feldart.SYMBOL;
 
 /**
  * Die Post: ein Briefkasten vor jedem Haus, Ottos Post in der Lindengasse und Briefe von Spielern, Figuren
@@ -684,13 +687,14 @@ public final class PostService implements Listener, Runnable {
 
     /** Öffnet den eigenen Briefkasten (vor dem Haus oder bei Otto). */
     public void oeffnen(Player p) {
-        Menue m = new Menue(4, Component.text(T.t("Briefkasten")));
+        Menue m = new Menue(4, T.t("Briefkasten"), "otto");
         zeichnen(p, m);
         m.oeffnen(p);
     }
 
     private void zeichnen(Player p, Menue m) {
         for (int i = 0; i < 36; i++) m.set(i, null);
+        m.mulden(0, Postfach.GROESSE - 1);
         Instant jetzt = jetzt();
         Postfach f = fach(p.getUniqueId());
         List<Brief> da = f.angekommen(jetzt);
@@ -1037,20 +1041,22 @@ public final class PostService implements Listener, Runnable {
         Entwurf e = entwuerfe.get(p.getUniqueId());
         if (e == null) return;
         List<Empfaenger> alle = empfaenger(p);
-        int proSeite = 45;
-        int seiten = Math.max(1, (alle.size() + proSeite - 1) / proSeite);
+        int seiten = Math.max(1, Math.ceilDiv(alle.size(), Liste.JE_SEITE));
         int s = Math.max(0, Math.min(seite, seiten - 1));
-        Menue m = new Menue(6, Component.text(T.t("An wen geht der Brief?")));
-        for (int i = 0; i < proSeite && s * proSeite + i < alle.size(); i++) {
-            Empfaenger an = alle.get(s * proSeite + i);
-            m.set(i, symbol(an), ev -> {
+        Liste l = Liste.von(alle.size());
+        int unten = l.unten();
+        Menue m = new Menue(l.reihen(), T.t("An wen geht der Brief?"), "otto");
+        if (l.kopf()) m.set(Liste.KOPF, umschlag(p, e, List.of()));
+        for (int i = 0; i < Liste.JE_SEITE && s * Liste.JE_SEITE + i < alle.size(); i++) {
+            Empfaenger an = alle.get(s * Liste.JE_SEITE + i);
+            m.set(l.feld(i), symbol(an), ev -> {
                 e.an = an;
                 bestaetigen(p);
             });
         }
-        if (s > 0) m.set(45, items.icon("pfeil_links", Component.text(T.t("Zurück"), NAME), List.of()), ev -> empfaengerMenue(p, s - 1));
-        if (s < seiten - 1) m.set(53, items.icon("pfeil_rechts", Component.text(T.t("Weiter"), NAME), List.of()), ev -> empfaengerMenue(p, s + 1));
-        m.set(49, items.icon("knopf_nein", Component.text(T.t("Doch nicht"), NAME),
+        if (s > 0) m.set(unten, items.icon("pfeil_links", Component.text(T.t("Zurück"), NAME), List.of()), ev -> empfaengerMenue(p, s - 1));
+        if (s < seiten - 1) m.set(unten + 8, items.icon("pfeil_rechts", Component.text(T.t("Weiter"), NAME), List.of()), ev -> empfaengerMenue(p, s + 1));
+        m.set(unten + 4, items.icon("knopf_nein", Component.text(T.t("Doch nicht"), NAME),
                 List.of(Component.text(T.t("Der Brief bleibt bei dir."), GRAU))), ev -> {
             entwuerfe.remove(p.getUniqueId());
             p.closeInventory();
@@ -1058,9 +1064,16 @@ public final class PostService implements Listener, Runnable {
         m.oeffnen(p);
     }
 
+    /** Der fertige Brief als Bild: Titel und Zahl der Seiten, davor eigene Zeilen. */
+    private ItemStack umschlag(Player p, Entwurf e, List<Component> davor) {
+        List<Component> lore = new ArrayList<>(davor);
+        lore.add(Component.text(e.seiten.size() == 1 ? T.t("Eine Seite") : T.t("{0} Seiten", e.seiten.size()), GRAU));
+        return items.icon("brief", Component.text(e.titel.isBlank() ? T.t("Brief von {0}", p.getName()) : e.titel, NAME), lore);
+    }
+
     private ItemStack symbol(Empfaenger an) {
         if (an.bewohner() != null) {
-            return items.icon("haus", Component.text(an.name(), NAME), List.of(
+            return items.gesicht(an.bewohner().id(), Component.text(an.name(), NAME), List.of(
                     Component.text(BewohnerKatalog.kurz(an.bewohner()), GRAU),
                     Component.text(T.t("Wohnt in deiner Stadt und antwortet bestimmt."), GRAU)));
         }
@@ -1079,17 +1092,15 @@ public final class PostService implements Listener, Runnable {
         Entwurf e = entwuerfe.get(p.getUniqueId());
         if (e == null || e.an == null) return;
         boolean anSpieler = e.an.spieler() != null;
-        Menue m = new Menue(3, Component.text(T.t("Brief an {0}", e.an.name())));
-        m.set(4, items.icon("brief", Component.text(e.titel.isBlank() ? T.t("Brief von {0}", p.getName()) : e.titel, NAME), List.of(
-                Component.text(T.t("An {0}", e.an.name()), NamedTextColor.WHITE),
-                Component.text(e.seiten.size() == 1 ? T.t("Eine Seite") : T.t("{0} Seiten", e.seiten.size()), GRAU))));
+        Menue m = new Menue(3, T.t("Brief an {0}", e.an.name()), "otto");
+        m.set(4, umschlag(p, e, List.of(Component.text(T.t("An {0}", e.an.name()), NamedTextColor.WHITE))));
         if (anSpieler) {
             m.frei(13, 13);
             m.set(22, items.icon("brief_geschenk", Component.text(T.t("Geschenk beilegen?"), NAME), List.of(
                     Component.text(T.t("Leg etwas in das freie Feld darüber."), GRAU),
                     Component.text(T.t("Ohne Geschenk geht es auch."), GRAU))));
         } else {
-            m.set(22, items.icon("haus", Component.text(T.t("{0} freut sich über Post", e.an.name()), NAME), List.of(
+            m.set(SYMBOL, 13, items.gesicht(e.an.bewohner().id(), Component.text(T.t("{0} freut sich über Post", e.an.name()), NAME), List.of(
                     Component.text(T.t("Geschenke gibst du Nachbarn lieber persönlich."), GRAU))));
         }
         m.set(11, items.icon("knopf_nein", Component.text(T.t("Abbrechen"), NAME), List.of(
@@ -1105,7 +1116,7 @@ public final class PostService implements Listener, Runnable {
             p.closeInventory();
         });
         m.beimSchliessen(() -> {
-            ItemStack rest = m.getInventory().getItem(13);
+            ItemStack rest = anSpieler ? m.getInventory().getItem(13) : null; // sonst ist dort das Gesicht des Nachbarn
             if (rest != null && !rest.getType().isAir()) {
                 m.getInventory().setItem(13, null);
                 geben.accept(p, rest);

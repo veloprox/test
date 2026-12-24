@@ -796,7 +796,7 @@ def selbstpruefung(bauten: dict[str, Bau], imgs: dict[str, Image.Image]) -> list
 def vorschau(bauten: dict[str, Bau], cat: dict[str, dict], out: Path, zelle=150):
     """Übersicht aller Tiere als 3D-Modell (docs/bilder/kreaturen.png)."""
     from PIL import ImageFont
-    from .hud import FONT_FILE
+    from .schrift import FONT_FILE
     font = ImageFont.truetype(str(FONT_FILE), 13)
     head = ImageFont.truetype(str(FONT_FILE), 18)
     gruppen = [("fische", "Fische in 3D, Schwanzflosse in Bewegung"),

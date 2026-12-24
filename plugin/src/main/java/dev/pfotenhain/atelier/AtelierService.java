@@ -7,6 +7,7 @@ import dev.pfotenhain.bewohner.Bewohner;
 import dev.pfotenhain.bewohner.BewohnerKatalog;
 import dev.pfotenhain.bewohner.Freundschaft;
 import dev.pfotenhain.dialog.DialogEngine;
+import dev.pfotenhain.gui.Liste;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
@@ -53,6 +54,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
+
+import static dev.pfotenhain.gui.Feldart.SYMBOL;
 
 /**
  * Sashas Atelier in der Lindengasse, Teil 2: Porträts. (Die Accessoires verkauft Sasha über den
@@ -174,27 +177,27 @@ public final class AtelierService {
 
     private void auswahl(Player p) {
         List<Bewohner> freunde = besteFreunde(p);
-        int reihenFreunde = Math.max(1, Math.min(4, (freunde.size() + 6) / 7));
-        Menue m = new Menue(reihenFreunde + 2, Component.text(T.t("Sashas Atelier: Porträts")));
-        m.set(4, items.icon("staffelei", Component.text(T.t("Ein Porträt von Sasha"), Geldbeutel.FARBE), List.of(
+        int zeigen = Math.min(freunde.size(), Liste.MIT_KOPF);
+        Liste l = Liste.von(zeigen);
+        Menue m = new Menue(l.reihen(), T.t("Sashas Atelier: Porträts"), "sasha");
+        m.set(Liste.KOPF, items.icon("staffelei", Component.text(T.t("Ein Porträt von Sasha"), Geldbeutel.FARBE), List.of(
                 Component.text(T.t("Sasha malt Nachbarn, mit denen"), GRAU),
                 Component.text(T.t("du beste Freunde bist."), GRAU),
                 Component.text(T.t("Preis: {0}", Eicheln.text(PREIS)), Geldbeutel.FARBE),
                 Component.text(T.t("Otto bringt das Bild mit der Post."), GRAU))));
-        for (int i = 0; i < Math.min(freunde.size(), 7 * reihenFreunde); i++) {
+        for (int i = 0; i < zeigen; i++) {
             Bewohner b = freunde.get(i);
-            m.set(9 * (1 + i / 7) + 1 + i % 7, symbol(p, b, T.t("Klick: Porträt bestellen")), e -> bestaetigen(p, b));
+            m.set(l.feld(i), symbol(p, b, T.t("Klick: Porträt bestellen")), e -> bestaetigen(p, b));
         }
-        int unten = (reihenFreunde + 1) * 9;
-        geldbeutel(p, m, unten);
-        m.set(unten + 8, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
+        geldbeutel(p, m, l.unten());
+        m.set(l.unten() + 8, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
         beutel.klang(p, "ui.seite");
         m.oeffnen(p);
     }
 
     private void bestaetigen(Player p, Bewohner b) {
-        Menue m = new Menue(3, Component.text(T.t("Porträt von {0}", b.name())));
-        m.set(13, symbol(p, b, null));
+        Menue m = new Menue(3, T.t("Porträt von {0}", b.name()), b.id());
+        m.set(SYMBOL, 13, symbol(p, b, null));
         m.set(11, items.icon("knopf_ok", Component.text(T.t("Ja, bitte malen!"), NamedTextColor.GREEN), List.of(
                 Component.text(T.t("Kostet {0}.", Eicheln.text(PREIS)), Geldbeutel.FARBE),
                 Component.text(T.t("Otto bringt das Bild mit der Post."), GRAU))), e -> bestellen(p, b));
@@ -243,7 +246,7 @@ public final class AtelierService {
                 TextColor.color(0xE88AA2)));
         zuletzt(p.getUniqueId(), b.id()).ifPresent(d -> lore.add(Component.text(T.t("Zuletzt gemalt am {0}", Formate.datum(d)), GRAU)));
         if (klick != null) lore.add(Component.text(klick, Geldbeutel.FARBE));
-        return items.icon("staffelei", Component.text(b.name(), farbe(b)), lore);
+        return items.gesicht(b.id(), Component.text(b.name(), farbe(b)), lore);
     }
 
     private void geldbeutel(Player p, Menue m, int slot) {

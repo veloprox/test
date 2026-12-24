@@ -8,46 +8,86 @@
    "tag": "Mi. 17. Dez.",
    "eicheln": "\ue100 1.234",
    "phase": 0,
-   "nacht": false,
+   "himmel": "tag",
    "segments": [
     [
      "pfotenhain:hud/brett",
      "\ue400",
+     "#5fb0de"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\ue407",
+     "#5fb0de"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue408",
+     "\ue407",
+     "#5fb0de"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\ue406",
+     "#5fb0de"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue408",
+     "\ue405",
+     "#5fb0de"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\ue404",
+     "#5fb0de"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
      "\ue401",
+     "#5fb0de"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf814\uf80f\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf807\uf804\uf800",
+     "\ue408",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
@@ -57,72 +97,137 @@
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf821",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_gross",
-     "14:30",
-     "#4b3621"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf822\uf820",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue40a",
+     "\ue40f",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf822",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z1",
-     "Mi. 17. Dez.",
-     "#8a6446"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf805\uf804\uf802",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z2",
-     "\ue100",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z2",
-     " 1.234",
-     "#7a4a1e"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf806\uf805\uf804\uf803",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue40b",
+     "\ue40f",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf826\uf825\uf824\uf821\uf820",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue40c",
+     "\ue409",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf823\uf820",
+     "\uf813\uf812\uf811\uf810\uf80b",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue418",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf82f",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41e",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf823",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue421",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue427",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue420",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41d",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf82f\uf828",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_tag",
+     "M\uf804i\uf804.\uf805 1\uf8037\uf808.\uf805 D\uf804e\uf806z\uf806.\uf805",
+     "#97795f"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf813\uf811\uf802",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue410",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue417",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue411",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf812\uf810\uf80d",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_beutel",
+     "\ue100\uf804",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_beutel",
+     " 1\uf803.\uf8052\uf8053\uf8044\uf807",
+     "#6b4a2b"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf832\uf831\uf82c",
      "#ffffff"
     ]
    ]
@@ -135,16 +240,66 @@
    "tag": "Sa. 3. Mai",
    "eicheln": "\ue100 52.480",
    "phase": 1,
-   "nacht": true,
+   "himmel": "nacht",
    "segments": [
     [
      "pfotenhain:hud/brett",
      "\ue400",
+     "#6468b4"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\ue407",
+     "#6468b4"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue407",
+     "#6468b4"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue406",
+     "#6468b4"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue405",
+     "#6468b4"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue401",
+     "#6468b4"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf814\uf803",
      "#ffffff"
     ],
     [
@@ -154,112 +309,27 @@
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue407",
+     "\ue40f",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue406",
+     "\ue40f",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\ue405",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf800",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\ue404",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf800",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\ue401",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf807\uf803\uf802\uf800",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\ue410",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf821\uf820",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_gross",
-     "23:05",
-     "#4b3621"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf822\uf820",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\ue40a",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf822",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z1",
-     "Sa. 3. Mai",
-     "#8a6446"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf805\uf803\uf802\uf801",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z2",
-     "\ue100",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z2",
-     " 52.480",
-     "#7a4a1e"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf807\uf801",
+     "\uf803",
      "#ffffff"
     ],
     [
@@ -269,7 +339,7 @@
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf826\uf825\uf823\uf822\uf821",
+     "\uf803",
      "#ffffff"
     ],
     [
@@ -279,7 +349,147 @@
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf823\uf820",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue40c",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue409",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf813\uf812\uf811\uf80f\uf80b",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue419",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf82f",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41f",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf823",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue420",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue427",
+     "#d6c2a4"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41d",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue422",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf82f\uf828",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_tag",
+     "S\uf806a\uf806.\uf805 3\uf804.\uf805 M\uf804a\uf806i\uf804",
+     "#97795f"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf813\uf811\uf802",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue410",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue417",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue414",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue413",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue411",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf812\uf811\uf805",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_beutel",
+     "\ue100\uf804",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_beutel",
+     " 5\uf8042\uf805.\uf8054\uf8078\uf8070\uf807",
+     "#6b4a2b"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf832\uf830\uf82f\uf828",
      "#ffffff"
     ]
    ]
@@ -292,56 +502,231 @@
    "tag": "Wed, Dec 17",
    "eicheln": "\ue100 870",
    "phase": 0,
-   "nacht": false,
+   "himmel": "morgen",
    "segments": [
     [
      "pfotenhain:hud/brett",
      "\ue400",
+     "#f2a765"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\ue407",
+     "#f2a765"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue408",
+     "\ue407",
+     "#f2a765"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\ue407",
+     "#f2a765"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue408",
+     "\ue405",
+     "#f2a765"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
-     "#ffffff"
+     "\ue404",
+     "#f2a765"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue406",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf800",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
      "\ue401",
+     "#f2a765"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf814\uf811\uf80f\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf807\uf805\uf801",
+     "\ue408",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue40f",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue40f",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue40f",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue40e",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue409",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf814\uf810\uf80b",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41a",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf82f\uf823",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue426",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue427",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue421",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41e",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf828",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_tag",
+     "A\uf805M\uf804",
+     "#97795f"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf830\uf822",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_tag",
+     "W\uf808e\uf806d\uf804,\uf803 D\uf804e\uf806c\uf803 1\uf8037\uf806",
+     "#97795f"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf813\uf811\uf80f\uf802",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue410",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue416",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue415",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue413",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
@@ -351,82 +736,22 @@
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf821",
+     "\uf812\uf80f\uf804",
      "#ffffff"
     ],
     [
-     "pfotenhain:hud/brett_gross",
-     "9:41",
-     "#4b3621"
+     "pfotenhain:hud/brett_beutel",
+     "\ue100\uf804",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_beutel",
+     " 8\uf8077\uf8060\uf807",
+     "#6b4a2b"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf821",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_ampm",
-     "AM",
-     "#8a6446"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf822\uf820",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\ue40a",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf822",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z1",
-     "Wed, Dec 17",
-     "#8a6446"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf805\uf804\uf803\uf802\uf801",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z2",
-     "\ue100",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z2",
-     " 870",
-     "#7a4a1e"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf806\uf805\uf804\uf803",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\ue40b",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf827\uf821\uf820",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\ue40c",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf823\uf820",
+     "\uf832\uf831\uf830\uf82f\uf829",
      "#ffffff"
     ]
    ]
@@ -434,126 +759,231 @@
   {
    "id": "brett_schnee",
    "wetter": "schnee",
-   "zeit": "07:00",
+   "zeit": "18:00",
    "ampm": "",
    "tag": "Fr. 26. Dez.",
    "eicheln": "\ue100 0",
    "phase": 1,
-   "nacht": false,
+   "himmel": "abend",
    "segments": [
     [
      "pfotenhain:hud/brett",
      "\ue400",
+     "#e97f62"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\ue407",
+     "#e97f62"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue408",
+     "\ue407",
+     "#e97f62"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\ue406",
+     "#e97f62"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue408",
+     "\ue405",
+     "#e97f62"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf800",
+     "\ue404",
+     "#e97f62"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
      "\ue401",
+     "#e97f62"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf814\uf80f\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf807\uf804\uf801",
+     "\ue408",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue412",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf821",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_gross",
-     "07:00",
-     "#4b3621"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf822\uf820",
+     "\ue40f",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue40a",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf822",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z1",
-     "Fr. 26. Dez.",
-     "#8a6446"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf805\uf804\uf802\uf800",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z2",
-     "\ue100",
-     "#ffffff"
-    ],
-    [
-     "pfotenhain:hud/brett_z2",
-     " 0",
-     "#7a4a1e"
-    ],
-    [
-     "pfotenhain:hud/brett",
-     "\uf806\uf805\uf802",
+     "\ue40f",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue40c",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf826\uf825\uf824\uf821",
+     "\ue40f",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\ue40b",
+     "\uf803",
      "#ffffff"
     ],
     [
      "pfotenhain:hud/brett",
-     "\uf823\uf821",
+     "\ue409",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf813\uf812\uf811\uf810\uf80b",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41b",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf82f\uf823",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41e",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf823",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue425",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue427",
+     "#d6c2a4"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41d",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue41d",
+     "#5e4634"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf82f\uf828",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_tag",
+     "F\uf804r\uf80a.\uf805 2\uf8056\uf807.\uf805 D\uf804e\uf806z\uf806.\uf805",
+     "#97795f"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf813\uf810\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue410",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue416",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf803",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\ue411",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf811\uf810\uf80d",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_beutel",
+     "\ue100\uf804",
+     "#ffffff"
+    ],
+    [
+     "pfotenhain:hud/brett_beutel",
+     " 0\uf807",
+     "#6b4a2b"
+    ],
+    [
+     "pfotenhain:hud/brett",
+     "\uf832\uf831\uf830\uf82b",
      "#ffffff"
     ]
    ]

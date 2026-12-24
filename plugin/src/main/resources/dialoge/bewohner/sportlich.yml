@@ -348,15 +348,15 @@ bewohner.sportlich.besuch.spaeter:
 
 bewohner.sportlich.besuch.urteil.toll:
   seiten:
-    - "Wow! Dein Haus ist ein echter Volltreffer! {pfoten} von 5 Pfoten, ohne Diskussion! {pfote}"
+    - "Wow! Dein Haus ist ein echter Volltreffer! {pfoten} von 5 Pfoten, ohne Diskussion!"
     - "Mein Favorit: {haus_lob}. Und für den letzten Feinschliff: {haus_tipp}"
 
 bewohner.sportlich.besuch.urteil.gut:
   seiten:
-    - "Starke Leistung, {spruch}! Dafür gibt es {pfoten} von 5 Pfoten. {pfote}"
+    - "Starke Leistung, {spruch}! Dafür gibt es {pfoten} von 5 Pfoten."
     - "Richtig gut fand ich {haus_lob}. Trainingstipp: {haus_tipp}"
 
 bewohner.sportlich.besuch.urteil.wenig:
   seiten:
-    - "Hier hat man viel Platz zum Aufwärmen! Für die Einrichtung gibt es aber erst {pfoten} von 5 Pfoten. {pfote}"
+    - "Hier hat man viel Platz zum Aufwärmen! Für die Einrichtung gibt es aber erst {pfoten} von 5 Pfoten."
     - "Gut fand ich {haus_lob}. Nächstes Ziel: {haus_tipp} Du schaffst das!"

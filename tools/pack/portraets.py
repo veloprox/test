@@ -102,7 +102,7 @@ def rahmen(img: Image.Image):
 
 
 def _font(groesse: int) -> ImageFont.FreeTypeFont:
-    from .hud import FONT_FILE
+    from .schrift import FONT_FILE
     return ImageFont.truetype(str(FONT_FILE), groesse)
 
 

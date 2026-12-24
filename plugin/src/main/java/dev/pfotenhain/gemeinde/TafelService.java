@@ -44,6 +44,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
+import static dev.pfotenhain.gui.Feldart.FELD;
+import static dev.pfotenhain.gui.Feldart.SYMBOL;
+import static dev.pfotenhain.gui.Feldart.WAHL;
+
 /**
  * Die Stadttafel am Dorfplatz jeder Stadt und die Stadtmappe dahinter: Stadtbericht, Bauprojekte,
  * Charta und Bauwerke. Alle, die die Stadt besuchen, dürfen hineinschauen und spenden; abstecken,
@@ -261,7 +265,7 @@ public final class TafelService implements Listener {
     public void mappe(Player p, Stadt s) {
         Gemeinde g = s.gemeinde();
         LocalDate heute = spieltag.get();
-        Menue m = new Menue(3, Component.text(T.t("Stadtmappe von {0}", s.name())));
+        Menue m = new Menue(3, T.t("Stadtmappe: {0}", s.name()), "mira");
         List<Component> info = new ArrayList<>();
         info.add(Component.text(T.t("Gründer:in: {0}", s.besitzerName()), SANFT));
         info.add(Component.text(T.t("Gegründet am {0}", Formate.datum(s.gegruendet())), SANFT));
@@ -269,7 +273,7 @@ public final class TafelService implements Listener {
         m.set(4, items.icon("haus", Component.text(s.name(), AKZENT), info));
 
         Stadtbericht b = g.bericht();
-        m.set(10, items.icon("stadtbericht", Component.text(T.t("Stadtbericht"), AKZENT), b == null
+        m.set(WAHL, 10, items.icon("stadtbericht", Component.text(T.t("Stadtbericht"), AKZENT), b == null
                 ? List.of(Component.text(T.t("Mira kommt bald vorbei und zählt."), SANFT))
                 : List.of(Component.text(T.t("{0}  {1} von 5 Pfoten", Stadtbericht.pfotenText(b.pfoten()), b.pfoten()), Geldbeutel.FARBE),
                 Component.text(T.t("Klick: aufschlagen"), GRUEN))), k -> bericht(p, s));
@@ -278,19 +282,19 @@ public final class TafelService implements Listener {
         List<Component> bau = new ArrayList<>();
         bau.add(Component.text(offen.isPresent() ? T.t("Gerade wird gebaut. Hilf mit!") : T.t("Was soll Bruno als Nächstes bauen?"), SANFT));
         bau.add(Component.text(T.t("Klick: aufschlagen"), GRUEN));
-        m.set(12, items.icon("bauplan", Component.text(T.t("Bauprojekte"), AKZENT), bau), k -> projekte.katalogMenue(p, s));
+        m.set(WAHL, 12, items.icon("bauplan", Component.text(T.t("Bauprojekte"), AKZENT), bau), k -> projekte.katalogMenue(p, s));
 
         Charta regel = g.regel(heute);
-        m.set(14, items.icon("charta", Component.text(T.t("Stadt-Charta"), AKZENT), List.of(
+        m.set(WAHL, 14, items.icon("charta", Component.text(T.t("Stadt-Charta"), AKZENT), List.of(
                 Component.text(regel == null ? T.t("Noch gilt keine Regel.") : T.t("Es gilt: {0}", regel.anzeigename()), SANFT),
                 Component.text(T.t("Klick: aufschlagen"), GRUEN))), k -> charta(p, s));
 
-        m.set(16, items.icon("bauwerke", Component.text(T.t("Bauwerke"), AKZENT), List.of(
+        m.set(WAHL, 16, items.icon("bauwerke", Component.text(T.t("Bauwerke"), AKZENT), List.of(
                 Component.text(g.fertige().isEmpty() ? T.t("Noch steht keins.") : T.t("Es stehen {0}.", g.fertige().size()), SANFT),
                 Component.text(T.t("Klick: aufschlagen"), GRUEN))), k -> projekte.bauwerkeMenue(p, s));
         if (g.rathaus() == null && verwaltung != null) {
             // ohne Rathaus (kein Platz am Dorfplatz) gibt es Name, Tor, Freunde und Nachbarn hier
-            m.set(26, items.symbol(Material.NAME_TAG, Component.text(T.t("Stadtverwaltung"), AKZENT), List.of(
+            m.set(SYMBOL, 26, items.icon("ortsschild", Component.text(T.t("Stadtverwaltung"), AKZENT), List.of(
                     Component.text(T.t("Name, Tor, Freunde und Nachbarn"), SANFT),
                     Component.text(T.t("Klick: aufschlagen"), GRUEN))), k -> verwaltung.accept(p, s));
         }
@@ -303,7 +307,7 @@ public final class TafelService implements Listener {
     public void bericht(Player p, Stadt s) {
         Gemeinde g = s.gemeinde();
         Stadtbericht b = g.bericht();
-        Menue m = new Menue(3, Component.text(T.t("Stadtbericht von {0}", s.name())));
+        Menue m = new Menue(3, T.t("Stadtbericht: {0}", s.name()), "mira");
         if (b == null) {
             m.set(13, items.icon("stadtbericht", Component.text(T.t("Noch kein Bericht"), AKZENT), List.of(
                     Component.text(T.t("Mira schaut jeden Morgen vorbei, wenn jemand"), SANFT),
@@ -325,7 +329,7 @@ public final class TafelService implements Listener {
                     Component.text(b.treibgut() == 0 ? T.t("Kein Treibgut liegen geblieben") : b.treibgut() == 1
                             ? T.t("1 Stück Treibgut liegt seit gestern") : T.t("{0} Stück Treibgut liegen seit gestern", b.treibgut()), SANFT),
                     Component.text(T.t("Strand und Ufer sauber halten!"), SANFT))));
-            m.set(16, items.icon("bauwerke", titel(b, Stadtbericht.Kategorie.BAUWERKE),
+            m.set(FELD, 16, items.icon("bauwerke", titel(b, Stadtbericht.Kategorie.BAUWERKE),
                     zeilen(b, Stadtbericht.Kategorie.BAUWERKE, T.t("Fertig: {0}", b.bauwerke()), T.t("Bauwerk"), T.t("Bauwerke"))));
         }
         m.set(18, items.icon("pfeil_links", Component.text(T.t("Zur Stadtmappe"), SANFT), List.of()), k -> mappe(p, s));
@@ -364,7 +368,7 @@ public final class TafelService implements Listener {
         Charta jetzt = g.regel(heute);
         Charta morgen = g.beantragt(heute);
         boolean gruender = gruender(p, s);
-        Menue m = new Menue(3, Component.text(T.t("Stadt-Charta von {0}", s.name())));
+        Menue m = new Menue(3, T.t("Stadt-Charta: {0}", s.name()), "mira");
         List<Component> kopf = new ArrayList<>();
         kopf.add(Component.text(T.t("In jeder Stadt gilt genau eine Regel."), SANFT));
         kopf.add(Component.text(jetzt == null ? T.t("Noch gilt keine.") : T.t("Es gilt: {0}", jetzt.anzeigename()), SANFT));

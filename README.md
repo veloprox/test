@@ -12,6 +12,26 @@ Alle Figuren, Texte, Musikstücke und Grafiken sind eigene Werke.
 
 ## Was schon drin ist
 
+### Version 1.2: Gespräche und Menüs in neuem Gewand
+
+![Ein Gespräch mit Mira und eine Antwortauswahl bei Kiko](docs/bilder/dialog.png)
+
+| Bereich | Was neu ist |
+|---|---|
+| **Gespräche** | Statt Holzrahmen und Papier steht der Text in einer weichen, hellen Sprechblase, unter der ein Streifen in der Farbe der Figur hervorschaut. Der Name sitzt auf einem farbigen Schild, die Schrift ist größer und rund, und die gewählte Antwort liegt auf einem gelben Band. Die kleinen Pfoten im Text sind weg. |
+| **Brettchen** | Uhrzeit, Tag und Wetter stehen auf einem hellen Schild, dessen Streifen sich mit der Tageszeit färbt, die Eicheln auf einem gelben darunter. |
+| **Menüs** | Jedes Menü des Plugins trägt oben ein Namensschild in der Farbe der Figur, zu der es gehört. Zu sehen sind nur noch die Felder, die auch benutzt werden: große Kacheln für die Auswahl, runde Knöpfe für Ja, Nein und Blättern, und bei wenigen Einträgen bleibt keine leere Fläche. Bank, Rathaus, Stadtmappe, Fahrplan und alle Listen sind dafür neu geordnet. |
+| **Symbole und Gesichter** | Alle 44 Menüsymbole sind neu gezeichnet. Die 40 Nachbarn schauen im Rathaus, bei Otto und in Sashas Atelier mit ihrem eigenen Gesicht aus dem Menü. |
+| **Truhen, Inventar und Schnellleiste** | Heller, weicher und ohne Rahmen. Neu im gleichen Stil sind die Schnellleiste, das Feld für die zweite Hand und die Hinweise zu Gegenständen. |
+| **Runde Schrift im ganzen Spiel** | Auch Menüs, Hinweise, Chat und Schilder nutzen auf Java die runde Schrift. Wer lieber die von Minecraft behält, liest [in STADT.md](docs/STADT.md#gespräche-brettchen-menüs-und-packbild), wie das geht. |
+| **Behoben** | Ein Shift-Klick im Fenster für Ottos Briefe legt das Geschenk jetzt immer ins freie Feld. Vorher konnte es auf einem Feld ohne Funktion landen und verloren gehen. Und passen Paket und Plugin nicht zusammen, steht das beim Start im Log. |
+
+![Stadtmappe, Nachbarn, Rathaus, Briefkasten, Bank und Musterheft, darunter Inventar, Werkbank und Schnellleiste](docs/bilder/menues.png)
+
+Wer schon 1.1.0 oder 1.1.1 hat, stoppt den Server und tauscht die JAR **und beide Pakete** gegen die neuen.
+Diesmal gehören sie fest zusammen: Mit dem alten Paket sind die Gespräche nicht lesbar, und den Menüs fehlen
+Symbole. An der `config.yml` ist nichts zu tun.
+
 ### Version 1.1.1: Nach dem Test auf einem echten Server
 
 Version 1.1 ist auf einem echten Paper-26.3-Server durchgespielt worden, frisch gestartet und als Update
@@ -37,7 +57,7 @@ Wer schon 1.1.0 hat, stoppt den Server und tauscht die JAR und beide Pakete gege
 
 ### Version 1.1: Zwei Sprachen, Stadtwahl, Rathaus, Dampfzug, lebendige Nachbarn, Tiere in 3D, Naturtage und der Sternenkeller
 
-Wer schon Version 1.0 hat, liest zuerst [Update von 1.0 auf 1.1](#update-von-10-auf-11).
+Wer schon Version 1.0 hat, liest zuerst [Update von 1.0 auf 1.1 oder neuer](#update-von-10-auf-11-oder-neuer).
 
 ![Das Rathaus mit Glockenturm, von vorn, von der Seite, von hinten und aufgeschnitten](docs/bilder/rathaus.png)
 
@@ -61,8 +81,8 @@ Wer schon Version 1.0 hat, liest zuerst [Update von 1.0 auf 1.1](#update-von-10-
 | **Fische und Insekten in 3D** | Alle 71 Tiere sind kleine 3D-Modelle: Falter schlagen mit den Flügeln, Fische bewegen Flossen und Schwanz, und Fische haben ihre echte Länge. Jedes Insekt bewegt sich auf seine Art: Falter gaukeln umher und setzen sich auf Blüten, Hummeln brummen von Blüte zu Blüte, Käfer krabbeln oder klettern am Stamm, Grashüpfer springen im Bogen, Wasserläufer flitzen übers Wasser, Libellen stehen in der Luft. Ein gefangenes Insekt fliegt sichtbar ins Netz. Bedrock sieht schwebende Bilder, ohne neues Ressourcenpaket gibt es die flachen Bilder wie bisher. |
 | **Angeln mit Drill** | Man sieht den Fisch kommen: Er schwimmt im Bogen heran, hält kurz inne und beißt, der Schwimmer taucht weg. Wer jetzt einholt, hat ihn am Haken und drillt ihn: einholen, solange er ruht, locker lassen, wenn er zieht (vorher zuckt er und dreht sich weg), sonst reißt die Schnur. Zum Schluss springt er aus dem Wasser, ein Maßband misst ihn aus, und ein neuer Rekord leuchtet in Gold. `angeln.drill: false` lässt den Drill weg. |
 | **Fische im Wasser** | Um jede Gründer:in schwimmen ein paar Fische, genau die Arten, die dort gerade anbeißen könnten; Quallen und Seepferdchen treiben. Sie sind scheu und flitzen davon, wer zu nah kommt, ins Wasser steigt oder rennt. Wer still am Ufer angelt, an dessen Köder kommt oft einer von ihnen. |
-| **Brettchen** | Oben in der Mitte hängt ein kleines Holzschild mit Uhrzeit, Tag und Eicheln, tagsüber mit Sonne, nachts mit Mond, darunter funkeln zwei Sternchen. Neue Eicheln zählen sichtbar hoch. `/pfote hud aus` blendet es aus; Bedrock sieht dieselben Angaben als Text. |
-| **Menüs, Truhen und Fässer** | Truhen-, Fass- und Inventarmenü im Pfotenhain-Stil: Holzrahmen mit Messingecken, Papier und leicht vertiefte Felder. Fässer und Truhen in der Welt sind aus warmem Holz mit Messing. Wer die Menüs von Minecraft lieber mag, baut das Paket mit `--vanilla-menues`. |
+| **Brettchen** | Oben in der Mitte hängt ein kleines Schild mit Uhrzeit, Tag und Eicheln, tagsüber mit Sonne, nachts mit Mond. Neue Eicheln zählen sichtbar hoch. `/pfote hud aus` blendet es aus; Bedrock sieht dieselben Angaben als Text. |
+| **Menüs, Truhen und Fässer** | Truhen-, Fass- und Inventarmenü im eigenen Stil (seit 1.2 neu gezeichnet). Fässer und Truhen in der Welt sind aus warmem Holz mit Messing. Wer die Menüs von Minecraft lieber mag, baut das Paket mit `--vanilla-menues`. |
 | **Tapeten und Böden** | In Brunos Tapetenregal gibt es acht Tapeten und drei Böden mit eigenen Mustern, von Blümchen und Sternennacht bis Fischgrätparkett; jeden Tag schneidet er ein paar andere Rollen zu. Tapeziert wird wie bisher: schleichen, rechtsklicken, und die ganze Wand ist neu. |
 | **Leuchtende Laternen** | Am Laternenfest tragen Figuren und Nachbarn runde Papierlaternen auf einem Stab, in 3D, in fünf Farben und mit Sonne, Mond und Sternen. Das Papier leuchtet, und ringsum wird es hell. Mira schickt einen Laternenstab, der das ganze Jahr in der Hand leuchtet; manchmal hat Kiko ihn auch. |
 | **Weiche Musikwechsel** | Die Musik bricht nicht mehr mitten im Satz ab: Stundenstücke, Regen- und Schneemusik spielen zu Ende, erst dann klingt zur neuen Stunde die Glocke. Wer einen Laden, das Museum oder einen anderen Ort mit eigener Musik betritt oder verlässt, hört das Stück bis zum nächsten Takt; dort verklingt sein Schlussakkord, und das neue Stück beginnt. Wer vorher umkehrt, hört gar keinen Wechsel. Umgebungsgeräusche blenden über drei Sekunden ein und aus. |
@@ -294,7 +314,7 @@ Die Nachbarn:
 | **Wetter** | Deterministische Vorhersage: Alle Spieler sehen dasselbe Wetter. Im Winter schneit es. |
 | **Cozy-Musik** | 24 eigene Stundenstücke von „Mitternachtstee“ bis „Gute Nacht, kleine Stadt“, eine Glocke zur vollen Stunde, ruhige Nachtmusik sowie Stücke für Regen und Schnee, für Orte (Laden, Museum, Rathaus, Lagerfeuer …) und für die Ankunft. Zusammen 35 Stücke, gut 62 Minuten. Die Vanilla-Musik ist stumm geschaltet. |
 | **Ambiente** | Vögel am Morgen und am Tag, Abendstimmung, Grillen in der Nacht, Regen, Wind, Meer und Fluss (erkennt Wasser in der Nähe), Kaminknistern an Orten. |
-| **Dialoge** | Eigene Dialogbox in der Actionbar: Holzrahmen, Namensschild, Schreibmaschinen-Text, Brabbelstimmen in fünf Stimmlagen und Antwortauswahl. Auf Bedrock erscheinen die Dialoge als Formulare. |
+| **Dialoge** | Eigene Dialogbox in der Actionbar: Sprechblase, Namensschild, Schreibmaschinen-Text, Brabbelstimmen in fünf Stimmlagen und Antwortauswahl. Auf Bedrock erscheinen die Dialoge als Formulare. |
 | **Figuren** | 13 Figuren mit eigenen Skins und über 150 Dialogen. Jede Figur begrüßt passend zu Tageszeit, Jahreszeit, Wetter und Wochentag. Rowan spielt samstagabends am Lagerfeuer. |
 | **Ressourcenpaket** | Wird vom eingebauten Webserver ausgeliefert. Es enthält eine eigene Schrift mit Icons, eine aufgeräumte HUD-Anzeige (ohne Herzen, Hunger und Rüstung) und alle Klänge. |
 
@@ -335,7 +355,7 @@ Die Figuren:
      direkt, deine Werte bleiben. Was es zuletzt mitgeliefert hat, merkt es sich in
      `inhalte-stand.txt`. Fehlt einem alten Ressourcenpaket etwas Neues wie der Dampfzug, steht das
      beim Start im Log. Von 1.0 kommend:
-     [Update von 1.0 auf 1.1](#update-von-10-auf-11).
+     [Update von 1.0 auf 1.1 oder neuer](#update-von-10-auf-11-oder-neuer).
 3. **Ressourcenpaket**: `Pfotenhain-Java.zip` nach `plugins/Pfotenhain/` kopieren.
    - In `config.yml` unter `ressourcenpaket.webserver.oeffentliche-adresse` eintragen, wie
      Spieler den Server erreichen, z. B. `http://mein-server.de:8163`. Den Port 8163 in der
@@ -366,14 +386,14 @@ Die Figuren:
 Neue Spieler werden beim ersten Betreten automatisch von Mira begrüßt. Sie bietet ihnen auch gleich
 eine eigene Stadt an.
 
-### Update von 1.0 auf 1.1
+### Update von 1.0 auf 1.1 oder neuer
 
 1. **Sichern.** Server stoppen und den ganzen Serverordner kopieren, mindestens die Welten samt
    `plugins/Pfotenhain/`. Zurück auf 1.0 geht es nur mit dieser Sicherung.
-2. **Dateien tauschen.** `Pfotenhain-1.0.0.jar` löschen und `Pfotenhain-1.1.1.jar` einlegen. Dazu gehören
+2. **Dateien tauschen.** `Pfotenhain-1.0.0.jar` löschen und `Pfotenhain-1.2.0.jar` einlegen. Dazu gehören
    die neuen Pakete: `Pfotenhain-Java.zip` nach `plugins/Pfotenhain/`, `Pfotenhain-Bedrock.mcpack` nach
-   `plugins/Geyser-Spigot/packs/`. Mit dem alten Java-Paket fehlen Dampfzug, 3D-Tiere, Brettchen,
-   Menüs, Tapeten und Laternen.
+   `plugins/Geyser-Spigot/packs/`. Mit dem alten Java-Paket sind die Gespräche nicht lesbar, und
+   Menüsymbole, Dampfzug, 3D-Tiere, Tapeten und Laternen fehlen.
 3. **Sprache wählen.** Ab 1.1 ist Englisch der Standard, auch nach einem Update. Wer bei Deutsch bleiben
    möchte, schreibt vor dem ersten Start `sprache: "de"` in `config.yml`; die Befehle heißen dann weiter
    `/pfote …`. Später geht es auch, dann aber mit einem Neustart.
@@ -600,8 +620,12 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
   behalten ihre Landschaft, damit neue Chunks zu den schon gebauten passen; nur das grünere Gras
   sehen alle.
 - Brettchen: Es ist der Titel einer Bossbar, andere Bossbars stehen darunter. Wer das Ressourcenpaket
-  abgelehnt hat, sieht es nicht; Bedrock sieht Text statt Holzschild. Wie es neben den Bossbars anderer
+  abgelehnt hat, sieht es nicht; Bedrock sieht schlichten Text. Wie es neben den Bossbars anderer
   Plugins aussieht, ist noch nicht ausprobiert.
+- Neues Aussehen (1.2): Sprechblase, Menüs, Symbole und Schrift sind aus dem fertigen Paket nachgezeichnet,
+  und auf dem Testserver ist geprüft, was der Client geschickt bekommt. In einem echten Minecraft-Fenster hat
+  sie noch niemand angesehen. Bedrock zeichnet Menüs und Gespräche selbst und bekommt davon nur die neuen
+  Symbole und Gesichter.
 - Tapeten: Jedes Muster bemalt einen der elf gewachsten Kupferblöcke für das ganze Paket. Wer auf
   demselben Server auch normale Welten spielt, sieht dort an gewachstem Kupfer (etwa in den
   Prüfungskammern) die Muster. Für Bedrock gibt es eine eigene Geyser-Zuordnung; ausprobiert ist sie
@@ -613,8 +637,9 @@ die Pakete nach `dist/`. Musik neu komponieren und alle Details: siehe
 
 ## Quellen und Lizenzen
 
-- Schrift der Dialogbox: gerendert aus **Varela Round** (SIL Open Font License 1.1,
-  `tools/pack/vendor/OFL-VarelaRound.txt`).
+- Schrift in Gesprächen und Menüs: gerendert aus **Zen Maru Gothic Bold** und, für Buchstaben anderer
+  europäischer Sprachen, **Rounded M+ 1c Bold** (beide SIL Open Font License 1.1,
+  `tools/pack/vendor/OFL-ZenMaruGothic.txt` und `OFL-MPlusRounded1c.txt`).
 - Instrumentenklänge der Musik: **MuseScore_General** SoundFont (MIT, Teile gemeinfrei/CC0).
 - Alles andere (Kompositionen, Klänge, Stimmen, Icons, Skins, Texte) ist für dieses Projekt
   entstanden. Die Hinweise liegen auch in beiden Paketen unter `LIZENZEN/`.

@@ -8,7 +8,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -80,7 +79,7 @@ public final class LadenService {
     // ---- Verkaufen ----------------------------------------------------------------------------
 
     public void verkaufen(Player p) {
-        Menue m = new Menue(6, Component.text(T.t("Kiko kauft an")));
+        Menue m = new Menue(6, T.t("Kiko kauft an"), "kiko");
         m.frei(0, 44);
         long[] erloes = {0};
         boolean[] zu = {false};
@@ -131,7 +130,6 @@ public final class LadenService {
         }
         m.set(45, items.icon("eichelbeutel", Component.text(T.t("Dein Geldbeutel"), Geldbeutel.FARBE),
                 List.of(Component.text(Eicheln.text(beutel.stand(p)), NamedTextColor.WHITE))));
-        for (int s = 46; s <= 51; s++) m.set(s, items.filler(Material.BROWN_STAINED_GLASS_PANE));
         List<Component> lore = new ArrayList<>();
         long mit = mitAufschlag(p, summe);
         lore.add(Component.text(summe > 0 ? T.t("Kiko zahlt dir {0}", Eicheln.text(mit)) : T.t("Leg oben ab, was du verkaufen möchtest."),
@@ -166,13 +164,13 @@ public final class LadenService {
         if (laden == null) return false;
         List<Laden.Angebot> heute = laden.heute(this.heute.get());
         int reihenTag = Math.max(1, (heute.size() + 6) / 7);
-        Menue m = new Menue(3 + reihenTag, Component.text(laden.titel()));
+        Menue m = new Menue(3 + reihenTag, laden.titel(), ladenId);
         platzieren(p, m, laden.immer(), 1);
         for (int r = 0; r < reihenTag; r++) {
             platzieren(p, m, heute.subList(r * 7, Math.min(heute.size(), r * 7 + 7)), 2 + r);
         }
         int unten = (2 + reihenTag) * 9;
-        m.set(4, items.icon("fahrkarte", Component.text(laden.titel(), Geldbeutel.FARBE),
+        m.set(4, items.icon("preisschild", Component.text(laden.titel(), Geldbeutel.FARBE),
                 List.of(Component.text(T.t("Obere Reihe: immer da"), GRAU), Component.text(T.t("Darunter: heute im Angebot"), GRAU),
                         Component.text(T.t("Klick kauft eins, Shift-Klick fünf."), GRAU))));
         geldbeutelIcon(p, m, unten);
@@ -187,8 +185,7 @@ public final class LadenService {
     }
 
     private void platzieren(Player p, Menue m, List<Laden.Angebot> angebote, int reihe) {
-        int start = reihe * 9 + 1 + (7 - angebote.size()) / 2;
-        int unten = (m.getInventory().getSize() / 9 - 1) * 9;
+        int unten = (m.reihen() - 1) * 9;
         for (int i = 0; i < angebote.size(); i++) {
             Laden.Angebot a = angebote.get(i);
             ItemStack anzeige = ware(a);
@@ -198,7 +195,7 @@ public final class LadenService {
                         .decoration(TextDecoration.ITALIC, false));
                 meta.lore(lore);
             });
-            m.set(start + i, anzeige, e -> {
+            m.set(reihe * 9 + Menue.spalte(i, angebote.size()), anzeige, e -> {
                 int anzahl = e.isShiftClick() ? 5 : 1;
                 int gekauft = 0;
                 for (int n = 0; n < anzahl; n++) {

@@ -79,7 +79,7 @@ class HausVorschauTest {
 
     /** Die Schrift aus den Paket-Werkzeugen, falls vorhanden (ohne Schrift gibt es keine Beschriftung). */
     private static Optional<Font> schrift() {
-        File f = new File("../tools/pack/vendor/VarelaRound-Regular.ttf");
+        File f = new File("../tools/pack/vendor/ZenMaruGothic-Bold.ttf");
         if (!f.isFile()) return Optional.empty();
         try {
             return Optional.of(Font.createFont(Font.TRUETYPE_FONT, f).deriveFont(12.5f));

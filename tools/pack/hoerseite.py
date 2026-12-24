@@ -25,19 +25,18 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 import yaml
-from PIL import ImageFont
+from PIL import Image
 
 from tools.music.soundtrack import TRACKS
 
-from . import icons
-from .vorschau import Composer, LAYOUT
+from . import hud, icons
+from .setzer import Composer, kraeftig, namensfarbe
+from .vorschau import LAYOUT
 
 ROOT = Path(__file__).resolve().parents[2]
 SOUNDS = ROOT / "resourcepack" / "assets" / "pfotenhain" / "sounds"
-TEXTURES = ROOT / "resourcepack" / "assets" / "pfotenhain" / "textures"
 RES = ROOT / "plugin" / "src" / "main" / "resources"
 TEMPLATE = Path(__file__).resolve().parent / "hoerseite.html"
-FONT = Path(__file__).resolve().parent / "vendor" / "VarelaRound-Regular.ttf"
 OUT = ROOT / "dist" / "hoerseite"
 BITRATE = "96k"
 SPIELER = "Nova"  # Beispielname in den Dialogen der Seite
@@ -61,7 +60,7 @@ INSTRUMENT = {
 # Stücke außerhalb der Stundenuhr: (id, wann es im Spiel läuft, Icon)
 EXTRA = [
     ("titel", "Hauptthema, Rowans kleines Lied", "stern"),
-    ("ankunft", "die ersten Minuten nach dem allerersten Besuch", "pfote"),
+    ("ankunft", "die ersten Minuten nach dem allerersten Besuch", "herz"),
     ("regen_tag", "bei Regen von 6 bis 19 Uhr", "regen"),
     ("regen_nacht", "bei Regen von 19 bis 6 Uhr", "mond"),
     ("schnee", "wenn es schneit", "schnee"),
@@ -77,7 +76,7 @@ EXTRA = [
 ]
 JINGLES = [
     ("stunde", "Stundenglocke", "uhr"), ("neuer_tag", "Ein neuer Tag", "sonne"),
-    ("willkommen", "Willkommen daheim", "pfote"), ("fang", "Gefangen!", "fisch"),
+    ("willkommen", "Willkommen daheim", "blume"), ("fang", "Gefangen!", "fisch"),
     ("gegenstand", "Etwas gefunden", "stern"), ("museum", "Spende ans Museum", "muschel"),
     ("brief", "Post ist da", "brief"), ("erfolg", "Geschafft!", "stempel"),
     ("schade", "Entwischt …", "kaefer"), ("geburtstag", "Alles Gute!", "geschenk"),
@@ -175,23 +174,36 @@ def stimmen(out: Path) -> dict[str, list[list[float]]]:
 def bilder(out: Path, npcs: dict, icon_names: set[str]) -> None:
     (out / "bilder" / "figur").mkdir(parents=True, exist_ok=True)
     (out / "bilder" / "icon").mkdir(parents=True, exist_ok=True)
-    for nid in npcs:
+    (out / "bilder" / "blase").mkdir(parents=True, exist_ok=True)
+    for nid, n in npcs.items():
         shutil.copy(ROOT / "docs" / "bilder" / f"{nid}.png", out / "bilder" / "figur" / f"{nid}.png")
-    for name in ("panel", "arrow0", "arrow1"):
-        shutil.copy(TEXTURES / "font" / "dialog" / f"{name}.png", out / "bilder" / f"{name}.png")
+        blase(n["farbe"]).save(out / "bilder" / "blase" / f"{nid}.png", optimize=True)
     for name in sorted(icon_names):
         icons.render_icon(name, 9.0, 4).save(out / "bilder" / "icon" / f"{name}.png")
 
 
-def dialoge(npcs: dict, layout: dict) -> tuple[dict[str, list[list[str]]], float]:
+def blase(farbe: str) -> Image.Image:
+    """Die leere Sprechblase aus dem Paket, der Streifen in der Farbe der Figur (vier Texel je GUI-Pixel)."""
+    hinten, vorn = hud.blase_hinten(), hud.blase_vorn()
+    oben = min(hinten.y0, vorn.y0)
+    unten = max(b.y0 + b.bild.height / b.d for b in (hinten, vorn))
+    bild = Image.new("RGBA", (vorn.bild.width, round((unten - oben) * vorn.d)))
+    r, g, b = (int(farbe[i:i + 2], 16) for i in (1, 3, 5))
+    kanaele = hinten.bild.split()
+    bunt = Image.merge("RGBA", [k.point(lambda v, f=f: v * f // 255) for k, f in zip(kanaele, (r, g, b))] + [kanaele[3]])
+    bild.alpha_composite(bunt, (0, round((hinten.y0 - oben) * hinten.d)))
+    bild.alpha_composite(vorn.bild, (0, round((vorn.y0 - oben) * vorn.d)))
+    return bild
+
+
+def dialoge(npcs: dict, layout: dict) -> dict[str, list[list[str]]]:
     """Erste Begegnung jeder Figur, umgebrochen wie im Spiel (3 Zeilen pro Bildschirm)."""
     alle: dict = {}
     for f in sorted((RES / "dialoge").glob("*.yml")):
         alle.update(yaml.safe_load(f.read_text("utf-8")))
     comp = Composer(layout)
     icon_chars = layout["icons"]
-    font = ImageFont.truetype(str(FONT), 1000)
-    out, spare = {}, []
+    out = {}
 
     for nid, n in npcs.items():
         def fill(m: re.Match) -> str:
@@ -216,14 +228,8 @@ def dialoge(npcs: dict, layout: dict) -> tuple[dict[str, list[list[str]]], float
                 continue
             lines = comp.wrap(text)
             screens += [lines[i:i + 3] for i in range(0, len(lines), 3)]
-            for line in lines:
-                plain = "".join(ch for ch in line if ch not in icon_chars.values())
-                n_icons = len(line) - len(plain)
-                web = font.getlength(plain) / 100 + n_icons * 10  # Breite in GUI-Pixeln bei 10 px Schrift
-                spare.append((layout["text"]["width"] - web) / max(1, len(line)))
         out[nid] = screens
-    # Zeichenabstand wie im Spiel, aber nie breiter als die Textfläche
-    return out, round(max(0.0, min(0.55, min(spare))), 3)
+    return out
 
 
 def main() -> None:
@@ -235,7 +241,7 @@ def main() -> None:
     print("Kodiere Musik, Jingles und Ambiente …")
     laengen = audio(OUT)
     sprites = stimmen(OUT)
-    screens, ls = dialoge(npcs, layout)
+    screens = dialoge(npcs, layout)
 
     by_id = {t.id: t for t in TRACKS}
     def track(t, **extra):
@@ -247,6 +253,7 @@ def main() -> None:
     jingles = [{"id": j, "titel": t, "icon": ic, "dauer": laengen[f"jingle/{j}"]} for j, t, ic in JINGLES]
     ambiente = [{"id": a, "titel": t, "icon": ic} for a, t, ic in AMBIENTE]
     figuren = [{"id": nid, "name": n["name"], "art": n["art"], "rolle": ROLLE.get(nid, ""), "farbe": n["farbe"],
+                "schrift": namensfarbe(n["farbe"]), "pfeil": kraeftig(n["farbe"]),
                 "stimme": n.get("stimme", "mittel"), "pitch": n.get("tonhoehe", 1.0), "tempo": n.get("tempo", 1.0),
                 "screens": screens[nid]} for nid, n in npcs.items()]
     icon_by_char = {ch: name for name, ch in layout["icons"].items()}
@@ -254,14 +261,14 @@ def main() -> None:
     bilder(OUT, npcs, used)
 
     data = {"stunden": stunden, "extra": extra, "jingles": jingles, "ambiente": ambiente, "figuren": figuren,
-            "icons": icon_by_char, "stimmen": sprites, "ls": ls, "spieler": SPIELER}
+            "icons": icon_by_char, "stimmen": sprites, "spieler": SPIELER}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = TEMPLATE.read_text("utf-8").replace("/*DATA*/null", blob)
     (OUT / "index.html").write_text(html, "utf-8")
 
     total = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
     count = sum(1 for f in OUT.rglob("*") if f.is_file())
-    print(f"Hörseite geschrieben: {OUT.relative_to(ROOT)} ({count} Dateien, {total / 1e6:.1f} MB, Zeichenabstand {ls})")
+    print(f"Hörseite geschrieben: {OUT.relative_to(ROOT)} ({count} Dateien, {total / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

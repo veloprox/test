@@ -34,6 +34,7 @@ import math
 import shutil
 import zlib
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -85,7 +86,7 @@ class Stoff:
     def T(self) -> int:
         return self.bild.shape[0]
 
-    @property
+    @cached_property
     def durchsichtig(self) -> bool:
         return bool((self.bild[:, :, 3] < 255).any())
 
@@ -3533,13 +3534,13 @@ def _ecken(a, b, seite):
     }[seite]
 
 
-def verdeckt(st: Stueck, seite: str, alle: list[Stueck]) -> bool:
+def verdeckt(st: Stueck, seite: str, deckende: list[Stueck]) -> bool:
     """Liegt direkt vor dieser Seite ein deckender Quader, der sie ganz abdeckt?"""
     i, richtung = ACHSE[seite]
     p = st.b[i] if richtung > 0 else st.a[i]
     andere = [k for k in range(3) if k != i]
-    for o in alle:
-        if o is st or not o.deckend:
+    for o in deckende:
+        if o is st:
             continue
         if richtung > 0 and not (o.a[i] <= p + EPS and o.b[i] > p + EPS):
             continue
@@ -3553,6 +3554,7 @@ def verdeckt(st: Stueck, seite: str, alle: list[Stueck]) -> bool:
 def stuecke(m: Moebel) -> list[Stueck]:
     """Alle Stücke eines Möbels mit sichtbaren Seiten und ihren Java-UVs (Kachelpixel)."""
     alle = [st for q in m.quader for st in zerlegen(q)]
+    deckende = [st for st in alle if st.deckend]
     for st in alle:
         flach = st.flach
         for seite in SEITEN:
@@ -3562,7 +3564,7 @@ def stuecke(m: Moebel) -> list[Stueck]:
             i, _ = ACHSE[seite]
             if flach is not None and i != flach:
                 continue                       # eine Ebene hat nur Vorder- und Rückseite
-            if verdeckt(st, seite, alle):
+            if verdeckt(st, seite, deckende):
                 continue
             o, pu, pv = _ecken(st.a, st.b, seite)
             u1, v1 = kachel_uv(st, seite, o, s)
@@ -4202,7 +4204,7 @@ def symbol(teile: list[Stueck], groesse=64) -> Image.Image:
 def vorschau(daten: dict[str, list[Stueck]], kat: dict, out: Path, zelle=150):
     """Übersichtsbild aller Möbel, nach Sets geordnet (docs/bilder/moebel.png)."""
     from PIL import ImageFont
-    from .hud import FONT_FILE
+    from .schrift import FONT_FILE
     font = ImageFont.truetype(str(FONT_FILE), 14)
     kopf = ImageFont.truetype(str(FONT_FILE), 19)
     klein = ImageFont.truetype(str(FONT_FILE), 12)

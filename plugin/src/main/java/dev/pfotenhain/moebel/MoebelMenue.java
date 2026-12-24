@@ -12,7 +12,6 @@ import dev.pfotenhain.wirtschaft.Geldbeutel;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -21,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import static dev.pfotenhain.gui.Feldart.SYMBOL;
 
 /**
  * Momos Möbelkatalog: ein Reiter je Set. Was eine Gründer:in schon einmal hatte oder in einer anderen
@@ -96,7 +97,7 @@ public final class MoebelMenue {
         Spielstand sp = staende.get(p);
         List<String> sets = List.copyOf(katalog.sets().keySet());
         int index = Math.max(0, sets.indexOf(setId));
-        Menue m = new Menue(6, Component.text(T.t("Momos Möbelkatalog")));
+        Menue m = new Menue(6, T.t("Momos Möbelkatalog"), "momo");
 
         int proSeite = sets.size() <= REITER ? REITER : REITER - 1;
         int erster = index / proSeite * proSeite;
@@ -125,7 +126,7 @@ public final class MoebelMenue {
         int obenReihe = 1 + (4 - reihen) / 2;
         for (int i = 0; i < anzeigen; i++) {
             int reihe = i / 7;
-            int slot = (obenReihe + reihe) * 9 + spalte(i % 7, Math.min(7, anzeigen - reihe * 7));
+            int slot = (obenReihe + reihe) * 9 + Menue.spalte(i % 7, Math.min(7, anzeigen - reihe * 7));
             Moebel mo = liste.get(i);
             if (sp.kenntMoebel(mo.id()) && !katalog.nachbestellbar(mo)) {
                 m.set(slot, stueck(mo, daheim.getOrDefault(mo.id(), 0L), false)); // ein Preis: nur zu gewinnen
@@ -139,24 +140,12 @@ public final class MoebelMenue {
         }
 
         geldbeutel(p, m, 45);
-        for (int s = 46; s <= 52; s++) m.set(s, items.filler(Material.BROWN_STAINED_GLASS_PANE));
-        m.set(49, items.icon("unbekannt", Component.text(T.t("Wie kommt mehr in den Katalog?"), AKZENT), List.of(
+        m.set(SYMBOL, 49, items.icon("unbekannt", Component.text(T.t("Wie kommt mehr in den Katalog?"), AKZENT), List.of(
                 Component.text(T.t("Kauf Möbel in Momos Möbelecke: Jeden Tag gibt es andere."), GRAU),
                 Component.text(T.t("Klick Möbel in anderen Städten an: Momo zeichnet sie ab."), GRAU),
                 Component.text(T.t("Alles, was du einmal aufstellst, kommt auch hinein."), GRAU))));
         m.set(53, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
         m.oeffnen(p);
-    }
-
-    /**
-     * Die Spalte eines Möbels in seiner Reihe, schön mittig: bis zu vier mit Lücke dazwischen, mehr dicht.
-     *
-     * @param i     Platz in der Reihe (ab 0)
-     * @param inReihe wie viele in dieser Reihe stehen (1 bis 7)
-     */
-    static int spalte(int i, int inReihe) {
-        if (inReihe <= 4) return 4 - (inReihe - 1) + 2 * i;
-        return 4 - (inReihe - 1) / 2 + i;
     }
 
     private ItemStack reiter(Spielstand sp, String set, boolean offen) {
@@ -202,8 +191,8 @@ public final class MoebelMenue {
 
     private void bestellen(Player p, Moebel mo) {
         beutel.klang(p, "ui.seite");
-        Menue m = new Menue(3, Component.text(T.t("{0} bestellen", mo.name())));
-        m.set(4, items.icon(modell(mo), Component.text(mo.name(), AKZENT), List.of(
+        Menue m = new Menue(3, T.t("{0} bestellen", mo.name()), "momo");
+        m.set(SYMBOL, 4, items.icon(modell(mo), Component.text(mo.name(), AKZENT), List.of(
                 Component.text(mo.text(), GRAU),
                 Component.text(MoebelService.typHinweis(mo), GRAU))));
         int[] slots = {11, 13, 15};
@@ -220,7 +209,6 @@ public final class MoebelMenue {
             m.set(slots[i], knopf, e -> kaufen(p, mo, n));
         }
         geldbeutel(p, m, 18);
-        for (int s : new int[]{19, 20, 21, 23, 24, 25}) m.set(s, items.filler(Material.BROWN_STAINED_GLASS_PANE));
         m.set(22, items.icon("pfeil_links", Component.text(T.t("Zurück zum Katalog")), List.of()), e -> seite(p, mo.set()));
         m.set(26, items.icon("knopf_nein", Component.text(T.t("Schließen")), List.of()), e -> p.closeInventory());
         m.oeffnen(p);

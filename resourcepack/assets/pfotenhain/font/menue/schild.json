@@ -1,0 +1,289 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\uf800": -0.25,
+    "\uf820": 0.25,
+    "\uf801": -0.5,
+    "\uf821": 0.5,
+    "\uf802": -0.75,
+    "\uf822": 0.75,
+    "\uf803": -1.0,
+    "\uf823": 1.0,
+    "\uf804": -1.25,
+    "\uf824": 1.25,
+    "\uf805": -1.5,
+    "\uf825": 1.5,
+    "\uf806": -1.75,
+    "\uf826": 1.75,
+    "\uf807": -2.0,
+    "\uf827": 2.0,
+    "\uf808": -2.25,
+    "\uf828": 2.25,
+    "\uf809": -2.5,
+    "\uf829": 2.5,
+    "\uf80a": -2.75,
+    "\uf82a": 2.75,
+    "\uf80b": -3.0,
+    "\uf82b": 3.0,
+    "\uf80c": -3.25,
+    "\uf82c": 3.25,
+    "\uf80d": -3.5,
+    "\uf82d": 3.5,
+    "\uf80e": -3.75,
+    "\uf82e": 3.75,
+    "\uf80f": -4.0,
+    "\uf82f": 4.0,
+    "\uf810": -8.0,
+    "\uf830": 8.0,
+    "\uf811": -16.0,
+    "\uf831": 16.0,
+    "\uf812": -32.0,
+    "\uf832": 32.0,
+    "\uf813": -64.0,
+    "\uf833": 64.0,
+    "\uf814": -128.0,
+    "\uf834": 128.0,
+    "\uf815": -256.0,
+    "\uf835": 256.0,
+    "\uf816": -512.0,
+    "\uf836": 512.0
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/leer.png",
+   "height": 18,
+   "ascent": -4,
+   "chars": [
+    "\ue500"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/leer.png",
+   "height": 18,
+   "ascent": -22,
+   "chars": [
+    "\ue501"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/leer.png",
+   "height": 18,
+   "ascent": -40,
+   "chars": [
+    "\ue502"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/leer.png",
+   "height": 18,
+   "ascent": -58,
+   "chars": [
+    "\ue503"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/leer.png",
+   "height": 18,
+   "ascent": -76,
+   "chars": [
+    "\ue504"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/leer.png",
+   "height": 18,
+   "ascent": -94,
+   "chars": [
+    "\ue505"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/feld.png",
+   "height": 18,
+   "ascent": -4,
+   "chars": [
+    "\ue506"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/feld.png",
+   "height": 18,
+   "ascent": -22,
+   "chars": [
+    "\ue507"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/feld.png",
+   "height": 18,
+   "ascent": -40,
+   "chars": [
+    "\ue508"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/feld.png",
+   "height": 18,
+   "ascent": -58,
+   "chars": [
+    "\ue509"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/feld.png",
+   "height": 18,
+   "ascent": -76,
+   "chars": [
+    "\ue50a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/feld.png",
+   "height": 18,
+   "ascent": -94,
+   "chars": [
+    "\ue50b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel_rand.png",
+   "height": 26,
+   "ascent": 0,
+   "chars": [
+    "\ue50c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel_rand.png",
+   "height": 26,
+   "ascent": -18,
+   "chars": [
+    "\ue50d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel_rand.png",
+   "height": 26,
+   "ascent": -36,
+   "chars": [
+    "\ue50e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel_rand.png",
+   "height": 26,
+   "ascent": -54,
+   "chars": [
+    "\ue50f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel_rand.png",
+   "height": 26,
+   "ascent": -72,
+   "chars": [
+    "\ue510"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel_rand.png",
+   "height": 26,
+   "ascent": -90,
+   "chars": [
+    "\ue511"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel.png",
+   "height": 26,
+   "ascent": 0,
+   "chars": [
+    "\ue512"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel.png",
+   "height": 26,
+   "ascent": -18,
+   "chars": [
+    "\ue513"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel.png",
+   "height": 26,
+   "ascent": -36,
+   "chars": [
+    "\ue514"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel.png",
+   "height": 26,
+   "ascent": -54,
+   "chars": [
+    "\ue515"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel.png",
+   "height": 26,
+   "ascent": -72,
+   "chars": [
+    "\ue516"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/menue/kachel.png",
+   "height": 26,
+   "ascent": -90,
+   "chars": [
+    "\ue517"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/schild_rand.png",
+   "height": 31,
+   "ascent": 22,
+   "chars": [
+    "\ue008\ue009\ue00a\ue00b\ue00c\ue00d\ue00e\ue00f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/dialog/schild.png",
+   "height": 31,
+   "ascent": 22,
+   "chars": [
+    "\ue010\ue011\ue012\ue013\ue014\ue015\ue016\ue017"
+   ]
+  }
+ ]
+}

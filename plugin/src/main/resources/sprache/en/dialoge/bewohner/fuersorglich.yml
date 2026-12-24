@@ -347,15 +347,15 @@ bewohner.fuersorglich.besuch.spaeter:
 
 bewohner.fuersorglich.besuch.urteil.toll:
   seiten:
-    - "Oh, how delightful! You feel at home here right away. From me you get {pfoten} out of 5 paws! {pfote}"
+    - "Oh, how delightful! You feel at home here right away. From me you get {pfoten} out of 5 paws!"
     - "I've taken {haus_lob} to my heart. And, said very gently: {haus_tipp}"
 
 bewohner.fuersorglich.besuch.urteil.gut:
   seiten:
-    - "You really have it nice here, {spruch}. I'll give you {pfoten} out of 5 paws. {pfote}"
+    - "You really have it nice here, {spruch}. I'll give you {pfoten} out of 5 paws."
     - "I especially liked {haus_lob}. A well-meant tip: {haus_tipp}"
 
 bewohner.fuersorglich.besuch.urteil.wenig:
   seiten:
-    - "It's still a little bare here, isn't it? For now I'll give you {pfoten} out of 5 paws. {pfote}"
+    - "It's still a little bare here, isn't it? For now I'll give you {pfoten} out of 5 paws."
     - "I liked {haus_lob}. And a tip from the heart: {haus_tipp} But I'm sure it'll be really snug before long."

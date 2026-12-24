@@ -106,6 +106,7 @@ class ItemCatalogTest {
         Set<String> gemappt = new HashSet<>();
         Set<String> moebel = new HashSet<>();
         Set<String> laternen = new HashSet<>();
+        Set<String> gesichter = new HashSet<>();
         for (var e : root.getAsJsonObject("items").entrySet()) {
             JsonArray liste = e.getValue().getAsJsonArray();
             for (JsonElement el : liste) {
@@ -126,6 +127,13 @@ class ItemCatalogTest {
                     assertEquals("pfotenhain:" + id.replace('/', '_'), o.get("bedrock_identifier").getAsString());
                     assertEquals(1, o.getAsJsonObject("components").get("minecraft:max_stack_size").getAsInt(), id);
                     laternen.add(id.substring("laterne/".length()));
+                    continue;
+                }
+                if (id.startsWith("gesicht/")) {
+                    // Die Gesichter der Nachbarn in den Menüs (tools/pack/gesichter.py, ItemFactory.gesicht)
+                    assertEquals("pfotenhain:" + id.replace('/', '_'), o.get("bedrock_identifier").getAsString());
+                    assertTrue(Files.exists(Path.of("../resourcepack/assets/pfotenhain/items", id + ".json")), id + " fehlt im Paket");
+                    gesichter.add(id.substring("gesicht/".length()));
                     continue;
                 }
                 if (id.startsWith("accessoire/")) {
@@ -157,6 +165,11 @@ class ItemCatalogTest {
         }
         assertEquals(catalog.items().keySet(), gemappt);
         assertEquals(Set.copyOf(dev.pfotenhain.fest.Laternen.FARBEN), laternen);
+        // Jeder Nachbar hat ein Gesicht, und genau die mit Porträt bekommen es in den Menüs zu sehen
+        Set<String> nachbarn = YamlConfiguration.loadConfiguration(RES.resolve("bewohner.yml").toFile())
+                .getConfigurationSection("bewohner").getKeys(false);
+        assertEquals(nachbarn, gesichter);
+        for (String n : nachbarn) assertTrue(Files.exists(RES.resolve("portraets/" + n + ".png")), n);
         // Jedes Möbel aus moebel.yml hat ein Bild im Bedrock-Inventar
         assertEquals(YamlConfiguration.loadConfiguration(RES.resolve("moebel.yml").toFile())
                 .getConfigurationSection("moebel").getKeys(false), moebel);

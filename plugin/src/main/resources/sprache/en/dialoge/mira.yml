@@ -29,7 +29,7 @@
 mira.willkommen:
   sprecher: mira
   seiten:
-    - text: "Oh! Oh, hello! You must be {spieler}! A very warm welcome to {stadt}! {pfote}"
+    - text: "Oh! Oh, hello! You must be {spieler}! A very warm welcome to {stadt}!"
       aktion: ["flag:willkommen", "jingle:willkommen"]
     - "I'm Mira! I take care of everything that comes up at town hall. And the files. So, so many files."
     - "I had your registration in my paw just a second ago … Hm. Under the teacup? No … In my tail? Not there either."
@@ -272,7 +272,7 @@ mira.bericht.zaehlen:
 mira.bericht.1:
   sprecher: mira
   seiten:
-    - "My report on {meine_stadt}: one paw out of five. {pfote} Plenty of room to grow! But every town starts small."
+    - "My report on {meine_stadt}: one paw out of five. Plenty of room to grow! But every town starts small."
     - "I counted {baeume} trees, {blumen} flowers and {bauwerke} structures. Flotsam left lying around: {treibgut}."
   aktion: stadt:tipp
   danach: mira.fragen.noch
@@ -280,7 +280,7 @@ mira.bericht.1:
 mira.bericht.2:
   sprecher: mira
   seiten:
-    - "My report on {meine_stadt}: two paws out of five. {pfote} Getting there! A few flowers here, a little bench there, and everything looks quite different."
+    - "My report on {meine_stadt}: two paws out of five. Getting there! A few flowers here, a little bench there, and everything looks quite different."
     - "I counted {baeume} trees, {blumen} flowers and {bauwerke} structures. Flotsam left lying around: {treibgut}."
   aktion: stadt:tipp
   danach: mira.fragen.noch
@@ -288,7 +288,7 @@ mira.bericht.2:
 mira.bericht.3:
   sprecher: mira
   seiten:
-    - "My report on {meine_stadt}: three paws out of five! {pfote} A really nice town. The kind where you love to have a cup of tea."
+    - "My report on {meine_stadt}: three paws out of five! A really nice town. The kind where you love to have a cup of tea."
     - "I counted {baeume} trees, {blumen} flowers and {bauwerke} structures. Flotsam left lying around: {treibgut}."
   aktion: stadt:tipp
   danach: mira.fragen.noch
@@ -306,7 +306,7 @@ mira.bericht.5:
   seiten:
     - "My report on {meine_stadt}: five paws out of five! {stern} The most beautiful town far and wide! I'll hang the report up at town hall. If I can find it again."
     - "I counted {baeume} trees, {blumen} flowers and {bauwerke} structures. Flotsam left lying around: {treibgut}."
-    - "By the way, Bruno has a very special blueprint for you: the Paw Monument. Take a look in the town folder! {pfote}"
+    - "By the way, Bruno has a very special blueprint for you: the Paw Monument. Take a look in the town folder!"
   danach: mira.fragen.noch
 
 mira.bericht.tipp.baeume:
@@ -362,7 +362,7 @@ mira.stadt.tipps:
 mira.stadt.gegruendet:
   sprecher: mira
   seiten:
-    - text: "Psst! It's me, Mira! I secretly rode along to show you everything. Welcome to {meine_stadt}! {pfote}"
+    - text: "Psst! It's me, Mira! I secretly rode along to show you everything. Welcome to {meine_stadt}!"
       aktion: jingle:willkommen
     - "{meine_stadt}, what a lovely name! And if you ever want to change it: at the town hall on the square, I'll happily stamp you a new one."
     - "This is your house! Inside you'll find a bed and a workbench, and in the barrel next to the door there's a little housewarming gift from all of us. {geschenk}"
@@ -468,7 +468,7 @@ mira.rathaus.tschuess:
 mira.gruss:
   sprecher: mira
   seiten:
-    - "{gruss}, {spieler}! Great to see you! {pfote}"
+    - "{gruss}, {spieler}! Great to see you!"
   danach: mira.fragen
 
 mira.gruss.2:

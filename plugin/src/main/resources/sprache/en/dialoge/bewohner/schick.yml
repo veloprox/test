@@ -347,15 +347,15 @@ bewohner.schick.besuch.spaeter:
 
 bewohner.schick.besuch.urteil.toll:
   seiten:
-    - "Magnifique! This house has style, elegance and soul. {pfoten} out of 5 paws, with pleasure! {pfote}"
+    - "Magnifique! This house has style, elegance and soul. {pfoten} out of 5 paws, with pleasure!"
     - "I particularly admired {haus_lob}. Just a hint of criticism: {haus_tipp}"
 
 bewohner.schick.besuch.urteil.gut:
   seiten:
-    - "Very tasteful, {spruch}! That deserves {pfoten} out of 5 paws. {pfote}"
+    - "Very tasteful, {spruch}! That deserves {pfoten} out of 5 paws."
     - "I found {haus_lob} especially elegant. A little advice from me: {haus_tipp}"
 
 bewohner.schick.besuch.urteil.wenig:
   seiten:
-    - "Oh. Well now. It's a start. {pfoten} out of 5 paws. {pfote}"
+    - "Oh. Well now. It's a start. {pfoten} out of 5 paws."
     - "I thought {haus_lob} was pretty. But believe me: {haus_tipp} Style simply takes time."

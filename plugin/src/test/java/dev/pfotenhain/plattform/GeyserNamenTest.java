@@ -24,7 +24,7 @@ class GeyserNamenTest {
 
     private static Map<String, String> paare() {
         Map<String, String> out = new HashMap<>(Map.of("Laterne", "Lantern"));
-        for (String d : List.of("items.yml", "kreaturen.yml", "moebel.yml")) {
+        for (String d : List.of("items.yml", "kreaturen.yml", "moebel.yml", "bewohner.yml")) {
             GeyserNamen.paare(YamlConfiguration.loadConfiguration(RES.resolve(d).toFile()),
                     YamlConfiguration.loadConfiguration(RES.resolve("sprache/en/" + d).toFile()), out);
         }

@@ -7,12 +7,14 @@ Projekts. Sie werden mit den Werkzeugen in tools/music und tools/pack erzeugt.
 
 Fremdmaterial
 -------------
-1. Schrift der Dialogbox und des HUD-Brettchens
-   Die Bitmap-Glyphen (assets/pfotenhain/textures/font/text*.png und font/brett/ziffern.png) sind
-   aus der Schrift "Varela Round" gerendert: Copyright 2023 The Varela Round Project Authors
-   (https://github.com/alefalefalef/Varela-Round-Hebrew/). Sie stehen wie das Original unter der
-   SIL Open Font License 1.1 (siehe OFL-VarelaRound.txt). Die Schrift im Paket heißt
-   "pfotenhain:dialog" und trägt keinen der reservierten Namen "Varela" oder "Varela Round".
+1. Schrift der Gespräche, Menüs und des HUD-Brettchens
+   Die Bitmap-Glyphen (assets/pfotenhain/textures/font/text/*.png und font/brett/ziffern.png) sind aus
+   zwei Schriften gerendert:
+   "Zen Maru Gothic Bold", Copyright 2021 The Zen Maru Gothic Authors
+   (https://github.com/googlefonts/zen-marugothic), siehe OFL-ZenMaruGothic.txt.
+   "Rounded M+ 1c Bold" für Buchstaben anderer europäischer Sprachen, Copyright 2016 The Rounded M+
+   Project Authors, siehe OFL-MPlusRounded1c.txt.
+   Die Bilder stehen wie die Originale unter der SIL Open Font License 1.1.
 
 2. Instrumentenklänge
    Die Musik wurde mit dem SoundFont "MuseScore_General" gerendert:

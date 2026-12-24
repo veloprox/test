@@ -382,10 +382,8 @@ public final class DialogEngine implements Runnable {
     private void render(DialogSession s, boolean force) {
         long now = Bukkit.getCurrentTick();
         int count = (int) s.revealed;
-        Integer arrow = null;
-        if (!s.typing && !s.choicesVisible()) {
-            arrow = (int) ((now / 8) % 2);
-        }
+        // Weiter-Pfeil und Zeiger bei den Antworten wippen leicht
+        Integer arrow = s.typing ? null : (Integer) (int) ((now / 8) % 2);
         boolean changed = count != s.lastRenderedCount || (arrow == null ? -1 : arrow) != s.lastArrow;
         if (!force && !changed && now - s.lastRenderTick < 20) {
             return;

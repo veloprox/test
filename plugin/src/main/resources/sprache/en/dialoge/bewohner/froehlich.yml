@@ -347,15 +347,15 @@ bewohner.froehlich.besuch.spaeter:
 
 bewohner.froehlich.besuch.urteil.toll:
   seiten:
-    - "Waaah! Your house is so super-duper beautiful! I have to dance right now! {pfoten} out of 5 paws! {pfote}"
+    - "Waaah! Your house is so super-duper beautiful! I have to dance right now! {pfoten} out of 5 paws!"
     - "I loved {haus_lob} the most! And if I could wish for something: {haus_tipp}"
 
 bewohner.froehlich.besuch.urteil.gut:
   seiten:
-    - "Woohoo, it's so lovely at your place! That's {pfoten} out of 5 paws, {spruch}! {pfote}"
+    - "Woohoo, it's so lovely at your place! That's {pfoten} out of 5 paws, {spruch}!"
     - "I especially liked {haus_lob}! Little idea: {haus_tipp}"
 
 bewohner.froehlich.besuch.urteil.wenig:
   seiten:
-    - "Hee hee, it echoes so nicely in here! For now you get {pfoten} out of 5 paws. {pfote}"
+    - "Hee hee, it echoes so nicely in here! For now you get {pfoten} out of 5 paws."
     - "I thought {haus_lob} was fun! And you know what? {haus_tipp} But it'll get even more cheerful, I just know it!"

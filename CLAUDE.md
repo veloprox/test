@@ -58,8 +58,12 @@ nur, wenn die Abhängigkeiten schon geladen sind, denn dort stehen auch Proxy un
 - **Briefe** (`briefe.yml`): bekannte Platzhalter, höchstens drei Seiten zu 230 Zeichen, Titel bis
   32 Zeichen, nur Geschenke, die es gibt. Begrüßungen `….fest.<id>` und Briefe `fest.<id>` nur zu
   Festen aus `feste.yml`.
-- **Gegenstände:** Ein neuer Gegenstand braucht ein Bild in `tools/pack/items.py`; danach
-  `python3 -m tools.pack.build` (Modell, Item-Definition, Geyser-Eintrag).
+- **Gegenstände:** Ein neuer Gegenstand braucht ein Bild in `tools/pack/items.py`, ein Menüsymbol (Gruppe
+  `gui` in `items.yml`) eins in `tools/pack/knoepfe.py`; danach `python3 -m tools.pack.build` (Modell,
+  Item-Definition, Geyser-Eintrag).
+- **Oberfläche:** Dialogbox, Brettchen und Menütitel rechnen Python (`tools/pack/setzer.py`, `brett.py`) und Java
+  (`dialog/hud/`) gleich. Wer eins ändert, ändert beide und baut dann `python3 -m tools.pack.build` und
+  `python3 -m tools.pack.vorschau`, beide vor Gradle. Stil: hell, weich, ohne Rahmen, Maserung oder Pfoten.
 - **Mitgelieferte Dateien:** Eine neue Datei für den Datenordner kommt in `PfotenhainPlugin.INHALTE`
   und in `FESTE` von `tools/inhalte_fassungen.py`, eine neue Dialogdatei in
   `PfotenhainPlugin.DEFAULT_DIALOGS` (`MitgelieferteDateienTest` meldet, was fehlt). Vor einem

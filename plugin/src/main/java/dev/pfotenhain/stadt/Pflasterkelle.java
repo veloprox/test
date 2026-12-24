@@ -43,6 +43,8 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import static dev.pfotenhain.gui.Feldart.SYMBOL;
+
 /**
  * Die Pflasterkelle aus Kikos Laden: Wege legen in der eigenen Stadt und bei Freunden. Rechtsklick
  * auf den Boden legt den gewählten {@link Belag} (gedrückt halten und loslaufen zieht einen Weg),
@@ -377,7 +379,7 @@ public final class Pflasterkelle implements Listener {
     private void menue(Player p, int platz) {
         ItemStack kelle = p.getInventory().getItem(platz);
         if (!items.is(kelle, ID)) return;
-        Menue m = new Menue(4, Component.text(T.t("Pflasterkelle")));
+        Menue m = new Menue(4, T.t("Pflasterkelle"), null);
         zeichnen(m, p, platz);
         m.oeffnen(p);
         beutel.klang(p, "ui.seite");
@@ -391,7 +393,7 @@ public final class Pflasterkelle implements Listener {
         }
         Belag gewaehlt = belag(kelle);
         int breite = breite(kelle);
-        m.set(4, items.icon(ID, Component.text(T.t("Pflasterkelle"), AKZENT), List.of(
+        m.set(SYMBOL, 4, items.icon(ID, Component.text(T.t("Pflasterkelle"), AKZENT), List.of(
                 Component.text(T.t("Belag: {0} · Breite: {1}", gewaehlt.anzeige(), breite), GOLD),
                 Component.text(T.t("Rechtsklick legt, Linksklick nimmt wieder auf."), SANFT),
                 Component.text(T.t("Gedrückt halten und loslaufen zieht einen Weg."), SANFT))));

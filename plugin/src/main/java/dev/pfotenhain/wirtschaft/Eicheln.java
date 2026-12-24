@@ -19,4 +19,9 @@ public final class Eicheln {
     public static String text(long n) {
         return format(n) + (n == 1 ? T.t(" Eichel") : T.t(" Eicheln"));
     }
+
+    /** Das Menüsymbol für so viele Eicheln: eine, ein paar oder ein Berg. */
+    public static String symbol(long n) {
+        return n < 1_000 ? "eicheln_wenig" : n < 10_000 ? "eicheln_mittel" : "eicheln_viel";
+    }
 }

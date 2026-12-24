@@ -1968,7 +1968,7 @@ def uebersicht(skins: dict[str, Skin], out: Path = UEBERSICHT, scale: int = 4) -
     import yaml
     from PIL import ImageDraw, ImageFont
 
-    from .hud import FONT_FILE
+    from .schrift import FONT_FILE
     daten = yaml.safe_load((RES / "bewohner.yml").read_text("utf-8"))
     nachbarn = daten["bewohner"]
     spalten = [(c["name"], [i for i, b in nachbarn.items() if b["charakter"] == cid and i in skins])

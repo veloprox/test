@@ -1,38 +1,39 @@
-"""Dialog-HUD für Java: Schrift-Sheets, Rahmen-Glyphen, Font-JSONs und Layout fürs Plugin.
+"""Dialogbox für Java: Sprechblase, Namensschild, Antworten, Schriften und das Layout fürs Plugin.
 
-Die Dialogbox wird als Actionbar-Text angezeigt. Bitmap-Glyphen mit eigenem "ascent" verschieben
-Teile nach oben/unten, Leerzeichen-Glyphen mit negativer Breite schieben den Stift zurück.
+Die Box wird als Actionbar-Text angezeigt. Bitmap-Glyphen mit eigenem "ascent" verschieben Teile nach
+oben und unten, Leerzeichen-Glyphen mit negativer Breite schieben den Stift zurück.
 
 Regeln von Minecraft, die das Layout bestimmen:
   * Actionbar: Zeilen-Oberkante liegt 72 GUI-Pixel über dem unteren Bildschirmrand.
   * Bitmap-Glyphe: Oberkante = Zeile + 7 - ascent, und ascent <= height.
   * Vorschub einer Bitmap-Glyphe = (int)(0.5 + breite_texel * skala) + 1,
     breite_texel = rechteste nicht-transparente Spalte + 1.
+  * Eine Glyphenzelle passt nur in ein Schriftblatt von 256 x 256 Texeln. Bei 4 Texeln je Pixel sind
+    das 64 Pixel. Große Bilder bestehen deshalb aus mehreren Stücken.
+  * Texel mit weniger als 10 % Deckkraft zeichnet das Spiel gar nicht.
 Alle Zahlen landen in hud-layout.json, damit das Plugin exakt dieselben Breiten benutzt.
+
+Aussehen: eine weiche, helle Sprechblase ohne Rahmen. Unter ihr schaut ein Streifen in der Farbe der
+Figur hervor, dieselbe Farbe haben Namensschild und Weiter-Pfeil. Diese Teile sind im Bild weiß und
+werden erst im Spiel eingefärbt.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
-import random
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image
 
-from . import icons
-
-HERE = Path(__file__).resolve().parent
-FONT_FILE = HERE / "vendor" / "VarelaRound-Regular.ttf"
+from . import icons, schrift
+from .formen import Blatt, D, dreieck
+from .schrift import BASE, CELL, TEIL, VERSAL, mc_advance
 
 NS = "pfotenhain"
-TS = 3            # Texel pro GUI-Pixel (Text)
-GS = 2            # Texel pro GUI-Pixel (Grafik)
-CELL = 13         # Zellhöhe der Textglyphen in px (3 Akzentraum + 7 Versal + 3 Unterlänge)
-BASE = 10         # Grundlinie ab Zelloberkante in px
-FONT_SIZE = 30    # Varela Round in Texeln → Versalhöhe 21 Texel = 7 px
-SPACE_ADV = 3     # Wortabstand in px
-
+STAND = "hud-stand.txt"
 ACTIONBAR_TOP = -72  # Oberkante der Actionbar-Zeile relativ zum unteren Rand
 
 
@@ -41,313 +42,68 @@ def ascent_for(cell_top: int) -> int:
     return ACTIONBAR_TOP + 7 - cell_top
 
 
-# ---- Layout der Box (GUI-Pixel) -------------------------------------------------------------
-PANEL_W, PANEL_H, PANEL_TOP = 236, 58, -86
-LINE_CAPS = [-72, -60, -48]           # Oberkante der Großbuchstaben pro Zeile
-TEXT_X, TEXT_W = 12, 210
-PLATE_X, PLATE_TOP, PLATE_H, PLATE_PAD = 10, -93, 13, 6
-ARROW_X, ARROW_TOPS = 221, (-37, -36)
-CHOICE_BOTTOM, CHOICE_RIGHT = -80, PANEL_W - 8
-CHOICE_LINE_H, CHOICE_MAX = 12, 4
-CHOICE_PAD_L, CHOICE_PAD_R, CHOICE_CURSOR_GAP = 6, 7, 2
+# ---- Layout der Box (GUI-Pixel; x ab linkem Rand der Blase, y ab unterem Bildschirmrand) ---------
+BLASE_W, BLASE_TOP, BLASE_H = 246, -87, 57
+LIPPE = 2.4                           # so weit schaut die Farbe der Figur unten hervor
+LINE_CAPS = (-72, -60, -48)           # Oberkante der Großbuchstaben pro Zeile
+TEXT_X, TEXT_W = 18, 210
+SCHILD_X, SCHILD_TOP, SCHILD_H, SCHILD_PAD = 12, -94.5, 14, 9
+SCHILD_RAND = 1.5
+PFEIL_X, PFEIL_Y, PFEIL_HUB = 225, -37.5, (0.0, 1.0)
+ANTWORT_CAPS, ANTWORT_ZEILE, ANTWORT_MAX = -91, 11, 4   # unterste Zeile, Zeilenabstand, höchstens so viele
+ANTWORT_OBEN, ANTWORT_UNTEN = 5, 6    # Luft über den Großbuchstaben und unter der Grundlinie
+ANTWORT_RECHTS, ANTWORT_MIN = BLASE_W - 6, 56
+ANTWORT_PAD_L, ANTWORT_PAD_R = 21, 11
+BAND_RAND, BAND_H = 5, 11             # Markierung hinter der gewählten Antwort
+ZEIGER_X, ZEIGER_HUB = 9, 1
 STRIPS = (1, 2, 4, 8, 16, 32)
-CAP_W = 5
 
+# ---- Menütitel: dasselbe Namensschild auf dem oberen Rand eines Menüs ----------------------------
+# Minecraft schreibt den Titel ab (8, 6), gemessen von der linken oberen Ecke des Menüs, und ohne Schatten.
+# Zeilen-Oberkante und Schild liegen hier anders als in der Dialogbox, deshalb gibt es eigene Schriften mit
+# anderem ascent; die Bilder sind dieselben.
+MENUE_ZEILE = (8, 6)
+MENUE_SCHILD_X, MENUE_SCHILD_TOP = 10, -7.5     # linke und obere Kante des Schilds im Menü
+MENUE_SCHILD_MAX, MENUE_PAD_ENG = 156, 6        # so breit wird es höchstens; Rand links und rechts bei langen Titeln
+MENUE_FARBE = "#b98556"                         # Menüs, die zu keiner Figur gehören
+# Der Titel zeichnet auch die Felder: Er deckt die Reihen mit der Farbe der Tafel zu und setzt Felder und Kacheln
+# nur dorthin, wo etwas liegt. Minecraft zeichnet den Titel über den Hintergrund, die Gegenstände darüber.
+MENUE_FELD = (7, 17)                            # linke obere Ecke des ersten Felds
+MENUE_REIHEN = 6
+MENUE_KACHEL_HELL = {"rand": 40, "flaeche": 70}  # so viel Prozent Creme kommen zur Farbe der Figur
+assert (MENUE_SCHILD_TOP - SCHILD_TOP) % 1 == 0  # sonst passen die Bilder der Dialogbox nicht
+
+
+def menue_ascent(cell_top: int) -> int:
+    """ascent im Menütitel für eine Zelle, die in der Dialogbox bei cell_top beginnt."""
+    return MENUE_ZEILE[1] + 7 - (cell_top + int(MENUE_SCHILD_TOP - SCHILD_TOP))
+
+
+# ---- Farben --------------------------------------------------------------------------------------
+CREME_OBEN, CREME_UNTEN = (255, 253, 245), (255, 247, 228)
+MARKER, ZEIGER = (255, 224, 134), (226, 106, 62)
+WEISS = (255, 255, 255)
 COLORS = {
-    "text": "#4b3621",
-    "choice": "#4b3621",
-    "choice_selected": "#b4532a",
+    "text": "#5e4634",
+    "choice": "#5e4634",
+    "choice_selected": "#5e4634",
     "name": "#ffffff",
-    "hint": "#9c7a5b",
+    "ohne": "#d9b78c",                # Streifen und Pfeil, wenn niemand spricht
 }
 
 
 def choice_caps_top(k_from_bottom: int) -> int:
-    return -93 - CHOICE_LINE_H * k_from_bottom
+    return ANTWORT_CAPS - ANTWORT_ZEILE * k_from_bottom
 
 
-def choice_panel_top(n: int) -> int:
-    return choice_caps_top(n - 1) - 5
+def antwort_top(n: int) -> int:
+    return choice_caps_top(n - 1) - ANTWORT_OBEN
 
 
-PADDED_CELL = ascent_for(choice_caps_top(CHOICE_MAX - 1) - 3)  # Zellhöhe der hohen Sheets (px)
+ANTWORT_BOTTOM = ANTWORT_CAPS + VERSAL + ANTWORT_UNTEN
 
 
-# ---- Hilfen ---------------------------------------------------------------------------------
-def mc_advance(img: Image.Image, scale: float) -> int:
-    """Vorschub wie Minecraft ihn für eine Bitmap-Glyphe berechnet."""
-    a = img.getchannel("A")
-    w, h = img.size
-    px = a.load()
-    aw = 0
-    for x in range(w - 1, -1, -1):
-        if any(px[x, y] for y in range(h)):
-            aw = x + 1
-            break
-    return int(0.5 + aw * scale) + 1
-
-
-def _clean_alpha(img: Image.Image, cut=40, boost=1.2) -> Image.Image:
-    px = img.load()
-    w, h = img.size
-    for y in range(h):
-        for x in range(w):
-            r, g, b, a = px[x, y]
-            if a < cut:
-                px[x, y] = (0, 0, 0, 0)
-            elif a < 255:
-                px[x, y] = (r, g, b, min(255, int(a * boost)))
-    return img
-
-
-# ---- Textglyphen ----------------------------------------------------------------------------
-def glyph_set() -> list[str]:
-    chars = [chr(c) for c in range(0x21, 0x7F)]
-    chars += [chr(c) for c in range(0xA1, 0x100) if c != 0xAD]
-    chars += list("–—‘’‚“”„•…‹›€™")
-    for name, (ch, _fn, _col) in icons.ICONS.items():
-        if ch not in chars:
-            chars.append(ch)
-    return chars
-
-
-@dataclass
-class TextGlyph:
-    ch: str
-    img: Image.Image          # Tinte, Höhe CELL*TS, linksbündig ohne Rand
-    colored: bool = False
-    advance: int = 0
-    lsb: int = 0
-    cell: Image.Image | None = None
-
-
-def render_text_glyphs() -> list[TextGlyph]:
-    font = ImageFont.truetype(str(FONT_FILE), FONT_SIZE)
-    icon_by_char = {ch: (name, colored) for name, (ch, _fn, colored) in icons.ICONS.items()}
-    out = []
-    H = CELL * TS
-    for ch in glyph_set():
-        if ch in icon_by_char:
-            name, colored = icon_by_char[ch]
-            ic = icons.render_icon(name, 9.0, TS)
-            ink = Image.new("RGBA", (ic.width, H), (0, 0, 0, 0))
-            ink.alpha_composite(ic, (0, (BASE - 8) * TS))  # 1 px über Versalhöhe bis 1 px unter Grundlinie
-            bbox = ink.getbbox()
-            ink = ink.crop((bbox[0], 0, bbox[2], H))
-            out.append(TextGlyph(ch, ink, colored))
-            continue
-        best = None
-        for frac in (0.0, 1 / 3, 2 / 3):
-            canvas = Image.new("L", (FONT_SIZE * 3, H), 0)
-            d = ImageDraw.Draw(canvas)
-            d.text((FONT_SIZE + frac, BASE * TS), ch, font=font, fill=255, anchor="ls")
-            bbox = canvas.getbbox()
-            if bbox is None:
-                break
-            mask = canvas.crop((bbox[0], 0, bbox[2], H))
-            score = abs(((mask.width % TS) or TS) - TS)  # 0, wenn die Breite ein Vielfaches von 3 ist
-            if best is None or score < best[0]:
-                best = (score, mask)
-        if best is None:
-            continue
-        mask = best[1]
-        ink = Image.new("RGBA", mask.size, (255, 255, 255, 0))
-        ink.putalpha(mask)
-        out.append(TextGlyph(ch, _clean_alpha(ink, cut=48, boost=1.35)))
-    return out
-
-
-def layout_glyph_cells(glyphs: list[TextGlyph]) -> int:
-    """Setzt jede Glyphe in eine Zelle und sorgt für gleichmäßige Abstände.
-
-    Minecraft rechnet den Vorschub aus der rechtesten sichtbaren Spalte (+1 px). Ein unsichtbares
-    Marker-Pixel (Alpha 1) verlängert die Glyphe bei Bedarf, ein linker Rand zentriert die Tinte.
-    Gibt die Zellbreite in Texeln zurück."""
-    for g in glyphs:
-        ink = g.img.width
-        adv = max(2, round((ink + TS) / TS))
-        while TS * adv - ink < 2:
-            adv += 1
-        free = TS * adv - ink
-        g.lsb = {2: 0, 3: 1, 4: 1}.get(free, max(0, free - 3))
-        g.advance = adv
-    cw = max(g.advance for g in glyphs) * TS
-    for g in glyphs:
-        cell = Image.new("RGBA", (cw, CELL * TS), (0, 0, 0, 0))
-        cell.alpha_composite(g.img, (g.lsb, 0))
-        aw = g.lsb + g.img.width
-        if aw < TS * g.advance - 4:
-            cell.putpixel((TS * g.advance - 4, BASE * TS - 1), (255, 255, 255, 1))
-        got = mc_advance(cell, 1.0 / TS)
-        assert got == g.advance, (g.ch, got, g.advance)
-        g.cell = cell
-    return cw
-
-
-def build_text_sheets(glyphs, cw, out_dir: Path):
-    cols = 16
-    rows = math.ceil(len(glyphs) / cols)
-    normal = Image.new("RGBA", (cols * cw, rows * CELL * TS), (0, 0, 0, 0))
-    hoch = Image.new("RGBA", (cols * cw, rows * PADDED_CELL * TS), (0, 0, 0, 0))
-    grid = []
-    for r in range(rows):
-        row = ""
-        for c in range(cols):
-            i = r * cols + c
-            if i < len(glyphs):
-                g = glyphs[i]
-                normal.alpha_composite(g.cell, (c * cw, r * CELL * TS))
-                hoch.alpha_composite(g.cell, (c * cw, r * PADDED_CELL * TS))
-                row += g.ch
-            else:
-                row += "\u0000"
-        grid.append(row)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    normal.save(out_dir / "text.png", optimize=True)
-    hoch.save(out_dir / "text_hoch.png", optimize=True)
-    return grid
-
-
-# ---- Rahmen und Holz ------------------------------------------------------------------------
-WOOD_D = (110, 74, 47)
-WOOD = (150, 104, 66)
-WOOD_H = (190, 140, 92)
-PAPER = (252, 245, 228)
-PAPER_EDGE = (240, 226, 196)
-
-
-def _noise_strip(n, rng, octaves=3):
-    vals = [0.0] * n
-    for o in range(octaves):
-        step = max(2, n // (4 * (o + 1) ** 2))
-        pts = [rng.uniform(-1, 1) for _ in range(n // step + 2)]
-        for i in range(n):
-            t = i / step
-            a, b = pts[int(t)], pts[int(t) + 1]
-            f = t - int(t)
-            f = f * f * (3 - 2 * f)
-            vals[i] += (a + (b - a) * f) / (o + 1)
-    return vals
-
-
-def wooden_panel(w_px: int, h_px: int, seed: int, radius=6, frame=3, ruled: list[int] | None = None,
-                 grain_x=True, shadow=True, deco=False) -> Image.Image:
-    """Papierfläche mit Holzrahmen. Maße in GUI-Pixeln, Ausgabe in GS-Texeln."""
-    rng = random.Random(seed)
-    W, H = w_px * GS, h_px * GS
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sh = 2 * GS if shadow else 0
-    body = (0, 0, W - 1 - sh // 2, H - 1 - sh // 2)
-    if shadow:
-        s = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        ImageDraw.Draw(s).rounded_rectangle((sh // 2, sh, W - 1, H - 1), radius=radius * GS,
-                                            fill=(60, 36, 18, 90))
-        img.alpha_composite(s.filter(ImageFilter.GaussianBlur(1.2)))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle(body, radius=radius * GS, fill=WOOD_D + (255,))
-    inner = (body[0] + GS, body[1] + GS, body[2] - GS, body[3] - GS)
-    d.rounded_rectangle(inner, radius=(radius - 1) * GS, fill=WOOD + (255,))
-    # Maserung auf dem Rahmen
-    px = img.load()
-    grain = _noise_strip(W if grain_x else H, rng, 4)
-    for y in range(H):
-        for x in range(W):
-            r, g, b, a = px[x, y]
-            if a == 255 and (r, g, b) == WOOD:
-                v = grain[x] if grain_x else grain[y]
-                v += 0.35 * math.sin((y if grain_x else x) * 1.7 + v * 3)
-                k = 1.0 + 0.10 * v
-                px[x, y] = (int(min(255, r * k)), int(min(255, g * k)), int(min(255, b * k)), 255)
-    # Lichtkante oben
-    d.rounded_rectangle((inner[0] + GS, inner[1], inner[2] - GS, inner[1] + GS - 1),
-                        radius=GS, fill=WOOD_H + (255,))
-    paper = (body[0] + frame * GS, body[1] + frame * GS, body[2] - frame * GS, body[3] - frame * GS)
-    d.rounded_rectangle((paper[0] - 1, paper[1] - 1, paper[2] + 1, paper[3] + 1),
-                        radius=(radius - frame + 2) * GS, fill=WOOD_D + (255,))
-    d.rounded_rectangle(paper, radius=(radius - frame + 2) * GS, fill=PAPER + (255,))
-    # Papierstruktur und leichte Vignette
-    cx0, cy0, cx1, cy1 = paper
-    for y in range(cy0, cy1 + 1):
-        for x in range(cx0, cx1 + 1):
-            r, g, b, a = px[x, y]
-            if (r, g, b) != PAPER:
-                continue
-            ex = min(x - cx0, cx1 - x) / GS
-            ey = min(y - cy0, cy1 - y) / GS
-            e = min(ex, ey)
-            t = max(0.0, 1.0 - e / 4.0)
-            n = rng.uniform(-2.5, 2.5)
-            col = tuple(int(PAPER[i] + (PAPER_EDGE[i] - PAPER[i]) * t + n) for i in range(3))
-            px[x, y] = col + (255,)
-    if ruled:
-        for ly in ruled:
-            y = ly * GS
-            for x in range(cx0 + 6 * GS, cx1 - 6 * GS):
-                r, g, b, a = px[x, y]
-                px[x, y] = (int(r * 0.93), int(g * 0.92), int(b * 0.90), 255)
-    if deco:
-        _decorate(img, paper, rng)
-    return img
-
-
-def _decorate(img: Image.Image, paper, rng):
-    """Kleine Pfotenabdrücke unten rechts und ein Blattzweig oben rechts."""
-    x0, y0, x1, y1 = paper
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ld = ImageDraw.Draw(layer)
-    col = (150, 104, 66, 30)
-    for i, (dx, dy, rot) in enumerate(((52, 4.5, -20), (41, 2.5, -10), (30, 4.5, -25))):
-        cx = x1 - dx * GS
-        cy = y1 - dy * GS
-        s = GS * 0.75
-        ld.ellipse((cx - 2.2 * s, cy - 1.0 * s, cx + 2.2 * s, cy + 2.6 * s), fill=col)
-        for tx, ty in ((-2.6, -2.2), (-0.9, -3.6), (0.9, -3.6), (2.6, -2.2)):
-            ld.ellipse((cx + (tx - 0.8) * s, cy + (ty - 0.9) * s, cx + (tx + 0.8) * s, cy + (ty + 0.9) * s), fill=col)
-    img.alpha_composite(layer)
-    # Blattzweig auf der rechten oberen Rahmenecke
-    k = GS * 6
-    leaf = Image.new("RGBA", (14 * k, 9 * k), (0, 0, 0, 0))
-    l = ImageDraw.Draw(leaf)
-    l.line([(1 * k, 7.5 * k), (5 * k, 5.2 * k), (9.5 * k, 4.6 * k)], fill=(96, 66, 40, 255), width=int(1.0 * k))
-    for (cx, cy, ang, sc) in ((5.2, 3.0, -35, 1.0), (9.6, 3.2, 20, 1.05), (7.6, 7.0, 35, 0.8)):
-        pts = []
-        for t in range(32):
-            a = 2 * math.pi * t / 32
-            px_, py_ = 2.7 * math.cos(a) * sc, 1.25 * math.sin(a) * sc * (1 - 0.35 * math.cos(a))
-            ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-            pts.append(((cx + px_ * ca - py_ * sa) * k, (cy + px_ * sa + py_ * ca) * k))
-        l.polygon(pts, fill=(52, 104, 48, 255))
-        inner = [(cx * k + (x - cx * k) * 0.72, cy * k + (y - cy * k) * 0.62) for x, y in pts]
-        l.polygon(inner, fill=(104, 172, 80, 255))
-    leaf = leaf.resize((leaf.width // 6, leaf.height // 6), Image.Resampling.LANCZOS)
-    img.alpha_composite(_clean_alpha(leaf, cut=70, boost=1.4), (x1 - 13 * GS, max(0, y0 - 6 * GS)))
-
-
-def pill(w_px: int, h_px: int) -> Image.Image:
-    """Namensschild in Graustufen (wird im Spiel mit der Farbe der Figur eingefärbt)."""
-    W, H = w_px * GS, h_px * GS
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    r = H // 2
-    d.rounded_rectangle((0, 0, W - 1, H - 1), radius=r, fill=(96, 96, 96, 255))
-    d.rounded_rectangle((GS, GS, W - 1 - GS, H - 1 - GS), radius=r - GS, fill=(222, 222, 222, 255))
-    d.rounded_rectangle((GS + 2, GS, W - 1 - GS - 2, GS + 2), radius=1, fill=(250, 250, 250, 255))
-    d.rounded_rectangle((GS + 2, H - GS - 3, W - 1 - GS - 2, H - GS - 1), radius=1, fill=(196, 196, 196, 255))
-    return img
-
-
-def arrow_img() -> Image.Image:
-    W, H = 7 * GS * 4, 6 * GS * 4
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    k = GS * 4
-    d.polygon([(0.2 * k, 0.6 * k), (6.8 * k, 0.6 * k), (3.5 * k, 5.6 * k)], fill=(120, 60, 30, 255))
-    d.polygon([(1.4 * k, 1.3 * k), (5.6 * k, 1.3 * k), (3.5 * k, 4.4 * k)], fill=(232, 128, 58, 255))
-    img = img.resize((W // 4, H // 4), Image.Resampling.LANCZOS)
-    return _clean_alpha(img)
-
-
-# ---- Glyphen-Register ------------------------------------------------------------------------
+# ---- Glyphen-Register ----------------------------------------------------------------------------
 @dataclass
 class HudSheet:
     name: str
@@ -358,144 +114,286 @@ class HudSheet:
 
 
 class Hud:
-    def __init__(self):
-        self.next_char = 0xE000
+    """Vergibt Zeichen für Bildstücke und schreibt sie als Bitmap-Provider."""
+
+    def __init__(self, ordner: str, erstes: int = 0xE000, ascent=ascent_for):
+        self.ordner = ordner
+        self.next_char = erstes
+        self.ascent = ascent
         self.sheets: list[HudSheet] = []
         self.glyphs: dict[str, dict] = {}
 
-    def sheet(self, name, height, ascent, pieces: list[tuple[str, Image.Image]]):
+    def sheet(self, name: str, top: int, pieces: list[tuple[str, Image.Image]]):
+        """Bildstücke, deren Oberkante bei top liegt. Unten wird aufgefüllt, bis ascent <= height gilt."""
+        a = self.ascent(top)
         cell_w = max(img.width for _, img in pieces)
-        sheet = HudSheet(name, height, ascent, cell_w)
+        height = max(a, math.ceil(max(img.height for _, img in pieces) / D))
+        assert cell_w <= 256 and height * D <= 256, (name, cell_w, height * D)
+        sheet = HudSheet(name, height, a, cell_w)
         for key, img in pieces:
             ch = chr(self.next_char)
             self.next_char += 1
-            cell = Image.new("RGBA", (cell_w, height * GS), (0, 0, 0, 0))
+            cell = Image.new("RGBA", (cell_w, height * D), (0, 0, 0, 0))
             cell.alpha_composite(img, (0, 0))
-            adv = mc_advance(cell, 1.0 / GS)
             sheet.cells.append((ch, cell))
-            self.glyphs[key] = {"char": ch, "adv": adv, "width": img.width // GS}
+            self.glyphs[key] = {"char": ch, "adv": mc_advance(cell, 1 / D), "width": img.width // D}
         self.sheets.append(sheet)
 
-    def write(self, tex_dir: Path) -> list[dict]:
-        providers = []
-        tex_dir.mkdir(parents=True, exist_ok=True)
+    def write(self, tex: Path) -> list[dict]:
+        """Speichert die Bilder und gibt ihre Provider zurück."""
+        (tex / self.ordner).mkdir(parents=True, exist_ok=True)
         for s in self.sheets:
-            img = Image.new("RGBA", (s.cell_w * len(s.cells), s.height * GS), (0, 0, 0, 0))
+            img = Image.new("RGBA", (s.cell_w * len(s.cells), s.height * D), (0, 0, 0, 0))
             for i, (_, cell) in enumerate(s.cells):
                 img.alpha_composite(cell, (i * s.cell_w, 0))
-            img.save(tex_dir / f"{s.name}.png", optimize=True)
-            providers.append({"type": "bitmap", "file": f"{NS}:font/dialog/{s.name}.png",
-                              "height": s.height, "ascent": s.ascent,
-                              "chars": ["".join(ch for ch, _ in s.cells)]})
-        return providers
+            img.save(tex / self.ordner / f"{s.name}.png", optimize=True)
+        return [self.provider(s, s.ascent) for s in self.sheets]
+
+    def provider(self, s: HudSheet, ascent: int) -> dict:
+        assert ascent <= s.height, (s.name, ascent)
+        return {"type": "bitmap", "file": f"{NS}:font/{self.ordner}/{s.name}.png",
+                "height": s.height, "ascent": ascent, "chars": ["".join(ch for ch, _ in s.cells)]}
 
 
-def _cut_strips(full: Image.Image, prefix: str) -> list[tuple[str, Image.Image]]:
-    """Schneidet ein waagerecht kachelbares Element in Kappen und Mittelstreifen."""
-    W, H = full.size
-    cap = CAP_W * GS
-    pieces = [(f"{prefix}.l", full.crop((0, 0, cap, H))), (f"{prefix}.r", full.crop((W - cap, 0, W, H)))]
-    col = full.crop((W // 2, 0, W // 2 + GS, H))
-    for s in STRIPS:
-        strip = Image.new("RGBA", (s * GS, H), (0, 0, 0, 0))
-        for i in range(s):
-            strip.alpha_composite(col, (i * GS, 0))
-        pieces.append((f"{prefix}.m{s}", strip))
-    return pieces
+class Streifen:
+    """Ein Element mit fester Höhe und beliebiger Breite: linkes und rechtes Ende, dazwischen Streifen.
+
+    kappe: Breite der Enden, rand: so weit ragt das Bild (Schatten, Rand) auf beiden Seiten heraus."""
+
+    def __init__(self, hud: Hud, strips=STRIPS):
+        self.hud, self.strips = hud, strips
+        self.maße: dict[str, dict] = {}
+
+    def dazu(self, name: str, top: int, bild: Image.Image, kappe: int, rand: int):
+        W, H = bild.size
+        k = kappe * D
+        teile = [(f"{name}.l", bild.crop((0, 0, k, H))), (f"{name}.r", bild.crop((W - k, 0, W, H)))]
+        spalte = bild.crop((W // 2, 0, W // 2 + 1, H))
+        for s in self.strips:
+            st = Image.new("RGBA", (s * D, H), (0, 0, 0, 0))
+            for x in range(s * D):
+                st.paste(spalte, (x, 0))
+            teile.append((f"{name}.m{s}", st))
+        self.hud.sheet(name, top, teile)
+        self.maße[name] = {"cap": kappe, "rand": rand}
 
 
-def _space_maps():
-    neg, pos = {}, {}
-    for i in range(11):
-        neg[-(1 << i)] = chr(0xF800 + i)
-        pos[1 << i] = chr(0xF820 + i)
-    return neg, pos
+def stuecke(hud: Hud, name: str, blatt: Blatt, breite: int) -> list[list]:
+    """Zerlegt ein Bild in Stücke zu je breite Pixeln; gibt [Glyphe, x] für jedes Stück zurück."""
+    out, teile = [], []
+    for i in range(math.ceil(blatt.b / breite)):
+        b = min(breite, blatt.b - i * breite)
+        teile.append((f"{name}.{i}", blatt.ausschnitt(blatt.x0 + i * breite, blatt.y0, b, blatt.h)))
+        out.append([f"{name}.{i}", int(blatt.x0) + i * breite])
+    hud.sheet(name, int(blatt.y0), teile)
+    return out
 
 
-def build(assets: Path, plugin_resources: Path) -> dict:
-    """Erzeugt Texturen + Font-JSONs unter assets/pfotenhain und hud-layout.json fürs Plugin."""
+# ---- Formen --------------------------------------------------------------------------------------
+def blase_punkte(dy=0.0, schmaler=0.0):
+    """Umriss der Sprechblase: ein weiches Kissen, dessen Kanten ganz leicht schwingen."""
+    a, c = BLASE_W / 2, BLASE_H / 2
+    out = []
+    for i in range(1440):
+        w = 2 * math.pi * i / 1440
+        co, si = math.cos(w), math.sin(w)
+        n = 7 + .9 * math.sin(2 * w + .6)
+        x = math.copysign(abs(co) ** (2 / n), co) * a
+        y = math.copysign(abs(si) ** (2 / n), si) * c
+        u = x / a
+        y += (.55 * math.sin(2.6 * u + .4) + .35 * math.sin(5.1 * u + 1.7)) * (1 if si < 0 else -.8)
+        out.append((a + x * (1 - schmaler / a), BLASE_TOP + c + y + dy))
+    return out
+
+
+def blase_hinten() -> Blatt:
+    """Streifen in der Farbe der Figur (weiß, wird eingefärbt) mit weichem Schatten."""
+    b = Blatt(-1, -66, 248, 44)
+    b.schatten(b.flaeche(blase_punkte(LIPPE, schmaler=3)), dy=1.7, weich=1.2, alpha=.42)
+    b.farbe(b.flaeche(blase_punkte(LIPPE)), WEISS)
+    return b
+
+
+def blase_vorn() -> Blatt:
+    b = Blatt(-1, -89, 248, 60)
+    b.verlauf(b.flaeche(blase_punkte()), CREME_OBEN, CREME_UNTEN, BLASE_TOP, BLASE_TOP + BLASE_H)
+    return b
+
+
+def menue_felder(tex: Path) -> tuple[list[dict], dict[str, dict]]:
+    """Leere Reihe, Feld und Kachel für jede Reihe eines Menüs; gibt Provider und Glyphen zurück."""
+    from . import menues  # erst hier: menues.py benutzt Teile dieses Moduls
+    rand, innen = menues.kachel()
+    luft = (menues.KACHEL - 18) // 2
+    bilder = {"leer": (menues.leere_reihe(), 18, 0), "feld": (menues.feld(), 18, 0),
+              "kachel_rand": (rand, menues.KACHEL, luft), "kachel": (innen, menues.KACHEL, luft)}
+    provider, glyphen, cp = [], {}, 0xE500
+    (tex / "menue").mkdir(parents=True, exist_ok=True)
+    for name, (bild, hoch, hinaus) in bilder.items():
+        bild.save(tex / "menue" / f"{name}.png", optimize=True)
+        for r in range(MENUE_REIHEN):
+            oben = MENUE_FELD[1] + 18 * r - hinaus
+            provider.append({"type": "bitmap", "file": f"{NS}:font/menue/{name}.png", "height": hoch,
+                             "ascent": MENUE_ZEILE[1] + 7 - oben, "chars": [chr(cp)]})
+            glyphen[f"{name}{r}"] = {"char": chr(cp), "adv": mc_advance(bild, hoch / bild.height),
+                                     "width": round(bild.width * hoch / bild.height)}
+            cp += 1
+    return provider, glyphen
+
+
+def _antwort_form(b: Blatt, w: float, n: int, dy=0.0, schmaler=0.0):
+    top = antwort_top(n)
+    return b.kissen(schmaler, top + dy, w - 2 * schmaler, ANTWORT_BOTTOM - top, ex=15, ey=11, n=2.7)
+
+
+def antwort_bilder(n: int, w=60) -> tuple[Image.Image, Image.Image]:
+    """Antwortblase für n Zeilen: Streifen mit Schatten, davor die helle Fläche."""
+    top = antwort_top(n)
+    h = ANTWORT_BOTTOM - top + 7
+    hinten = Blatt(0, top, w, h)
+    hinten.schatten(_antwort_form(hinten, w, n, 1.9, schmaler=2.5), dy=1.5, weich=1.0, alpha=.40)
+    hinten.farbe(_antwort_form(hinten, w, n, 1.9), WEISS)
+    vorn = Blatt(0, top, w, h)
+    vorn.farbe(_antwort_form(vorn, w, n), CREME_OBEN)
+    return hinten.bild, vorn.bild
+
+
+def schild_bilder(w=48) -> tuple[Image.Image, Image.Image]:
+    """Namensschild: heller Rand mit Schatten, darin die eingefärbte Fläche."""
+    top = math.floor(SCHILD_TOP - SCHILD_RAND)
+    rand = Blatt(-4, top, w + 8, SCHILD_H + 8)
+    r = rand.rund(-SCHILD_RAND, SCHILD_TOP - SCHILD_RAND, w + 2 * SCHILD_RAND, SCHILD_H + 2 * SCHILD_RAND, 99)
+    rand.schatten(rand.rund(0, SCHILD_TOP - SCHILD_RAND, w, SCHILD_H + 2 * SCHILD_RAND, 99), dy=1.1, weich=.8, alpha=.34)
+    rand.farbe(r, CREME_OBEN)
+    innen = Blatt(0, top, w, SCHILD_H + 8)
+    innen.farbe(innen.rund(0, SCHILD_TOP, w, SCHILD_H, 99), WEISS)
+    return rand.bild, innen.bild
+
+
+def band_bild(w=24) -> Image.Image:
+    b = Blatt(0, 0, w, BAND_H)
+    b.farbe(b.rund(0, 0, w, BAND_H, 99), MARKER)
+    return b.bild
+
+
+def zeiger_bild() -> Image.Image:
+    b = Blatt(0, 0, 8, BAND_H)
+    b.farbe(b.vieleck(dreieck(3.6, BAND_H / 2, 2.1, 0), .95), ZEIGER)
+    return b.bild
+
+
+def pfeil_bild(hub: float) -> Blatt:
+    b = Blatt(PFEIL_X - 6, math.floor(PFEIL_Y) - 6, 12, 13)
+    b.farbe(b.vieleck(dreieck(PFEIL_X, PFEIL_Y + hub, 2.6, 90), 1.25), WEISS)
+    return b
+
+
+def build(assets: Path, plugin_resources: Path, spielschrift=True) -> dict:
+    """Erzeugt Texturen + Font-JSONs unter assets/pfotenhain und hud-layout.json fürs Plugin.
+
+    spielschrift=False lässt Menüs, Chat und Schildern die Schrift von Minecraft."""
     tex = assets / NS / "textures" / "font"
     fonts = assets / NS / "font" / "dialog"
-    fonts.mkdir(parents=True, exist_ok=True)
+    for alt in (tex, fonts, fonts.parent / "hud", fonts.parent / "menue"):   # nichts Altes übrig lassen
+        shutil.rmtree(alt, ignore_errors=True)
+    fonts.mkdir(parents=True)
 
-    # Text
-    glyphs = render_text_glyphs()
-    cw = layout_glyph_cells(glyphs)
-    grid = build_text_sheets(glyphs, cw, tex)
-    advances = {g.ch: g.advance for g in glyphs}
-    advances[" "] = SPACE_ADV
-    advances[" "] = SPACE_ADV
-    colored = sorted(g.ch for g in glyphs if g.colored)
+    # Text: ein Satz Glyphen, je Zeile eine Schrift mit eigenem ascent
+    glyphen = schrift.glyphen()
+    space_text = schrift.abstand_provider(True)
 
-    space_text = {"type": "space", "advances": {" ": SPACE_ADV, " ": SPACE_ADV}}
+    def text_font(datei: Path, blaetter: list[dict], ascent: int) -> str:
+        assert all(ascent <= b["height"] for b in blaetter), (datei, ascent)
+        _dump(datei, {"providers": [space_text] + [
+            {**b, "file": f"{NS}:font/text/{b['file']}", "ascent": ascent} for b in blaetter]})
+        return f"{NS}:{datei.parent.name}/{datei.stem}"
 
-    def text_font(file, height, ascent):
-        return {"providers": [space_text, {"type": "bitmap", "file": f"{NS}:font/{file}.png",
-                                           "height": height, "ascent": ascent, "chars": grid}]}
-
-    line_fonts = []
-    for i, caps in enumerate(LINE_CAPS, 1):
-        a = ascent_for(caps - (BASE - 7))
-        assert a <= CELL, (i, a)
-        _dump(fonts / f"z{i}.json", text_font("text", CELL, a))
-        line_fonts.append(f"{NS}:dialog/z{i}")
-    name_ascent = ascent_for(PLATE_TOP + (PLATE_H - 7) // 2 - (BASE - 7))
-    _dump(fonts / "name.json", text_font("text_hoch", PADDED_CELL, name_ascent))
+    flach = schrift.blaetter(glyphen, CELL, tex / "text", "zeile")
+    line_fonts = [text_font(fonts / f"z{i}.json", flach, ascent_for(caps - (BASE - VERSAL)))
+                  for i, caps in enumerate(LINE_CAPS, 1)]
     choice_fonts = []
-    for k in range(CHOICE_MAX):
-        a = ascent_for(choice_caps_top(k) - (BASE - 7))
-        assert a <= PADDED_CELL
-        _dump(fonts / f"c{k + 1}.json", text_font("text_hoch", PADDED_CELL, a))
-        choice_fonts.append(f"{NS}:dialog/c{k + 1}")
+    for k in range(ANTWORT_MAX):
+        oben = choice_caps_top(k) - (BASE - VERSAL)
+        a = ascent_for(oben)
+        blaetter = schrift.blaetter(glyphen, a, tex / "text", f"antwort{k + 1}")
+        choice_fonts.append(text_font(fonts / f"a{k + 1}.json", blaetter, a))
+        if k == 0:       # der Name im Schild steht so hoch wie die unterste Antwort
+            menue_text = text_font(assets / NS / "font" / "menue" / "titel.json", blaetter, menue_ascent(oben))
 
-    # Grafik
-    hud = Hud()
-    panel = wooden_panel(PANEL_W, PANEL_H, seed=7, ruled=[c + 7 - PANEL_TOP for c in LINE_CAPS], deco=True)
-    half = PANEL_W * GS // 2
-    hud.sheet("panel", PANEL_H, ascent_for(PANEL_TOP),
-              [("panel.0", panel.crop((0, 0, half, PANEL_H * GS))),
-               ("panel.1", panel.crop((half, 0, PANEL_W * GS, PANEL_H * GS)))])
-    plate_a = ascent_for(PLATE_TOP)
-    hud.sheet("plate", plate_a, plate_a, _cut_strips(pill(2 * CAP_W + 8, PLATE_H), "plate"))
-    for n in range(1, CHOICE_MAX + 1):
-        top = choice_panel_top(n)
-        h = CHOICE_BOTTOM - top
-        a = ascent_for(top)
-        full = wooden_panel(2 * CAP_W + 8, h, seed=11 + n, radius=4, frame=2, grain_x=False, shadow=False)
-        hud.sheet(f"choice{n}", a, a, _cut_strips(full, f"choice{n}"))
-    ar = arrow_img()
-    hud.sheet("arrow0", ar.height // GS, ascent_for(ARROW_TOPS[0]), [("arrow.0", ar)])
-    hud.sheet("arrow1", ar.height // GS, ascent_for(ARROW_TOPS[1]), [("arrow.1", ar)])
+    # Dieselben Buchstaben als Standardschrift des Spiels
+    spiel = assets / "minecraft" / "font" / "default.json"
+    if spielschrift:
+        _dump(spiel, schrift.spielschrift(tex / "text", f"{NS}:font/text/")[0])
+    else:
+        spiel.unlink(missing_ok=True)
 
-    neg, pos = _space_maps()
-    space_hud = {"type": "space", "advances": {**{c: v for v, c in neg.items()}, **{c: v for v, c in pos.items()}}}
-    providers = [space_hud] + hud.write(tex / "dialog")
-    _dump(fonts / "hud.json", {"providers": providers})
+    # Bilder
+    hud = Hud("dialog")
+    streifen = Streifen(hud)
+    hinten = stuecke(hud, "blase_hinten", blase_hinten(), 62)
+    vorn = stuecke(hud, "blase_vorn", blase_vorn(), 62)
+    top = math.floor(SCHILD_TOP - SCHILD_RAND)
+    rand, innen = schild_bilder()
+    streifen.dazu("schild_rand", top, rand, kappe=14, rand=4)
+    streifen.dazu("schild", top, innen, kappe=10, rand=0)
+    for n in range(1, ANTWORT_MAX + 1):
+        h, v = antwort_bilder(n)
+        streifen.dazu(f"antwort{n}_hinten", antwort_top(n), h, kappe=18, rand=0)
+        streifen.dazu(f"antwort{n}_vorn", antwort_top(n), v, kappe=16, rand=0)
+    for k in range(ANTWORT_MAX):
+        oben = choice_caps_top(k) - (BAND_H - VERSAL) // 2
+        streifen.dazu(f"band{k + 1}", oben, band_bild(), kappe=6, rand=0)
+        hud.sheet(f"zeiger{k + 1}", oben, [(f"zeiger{k + 1}", zeiger_bild())])
+    pfeile = [pfeil_bild(h) for h in PFEIL_HUB]
+    hud.sheet("pfeil", int(pfeile[0].y0), [(f"pfeil.{i}", p.bild) for i, p in enumerate(pfeile)])
+
+    abstand = schrift.abstand_provider(False)
+    _dump(fonts / "hud.json", {"providers": [abstand] + hud.write(tex)})
+    felder, feld_glyphen = menue_felder(tex)
+    _dump(assets / NS / "font" / "menue" / "schild.json", {"providers": [abstand] + felder + [
+        hud.provider(s, menue_ascent(ascent_for(0) - s.ascent)) for s in hud.sheets if s.name in ("schild_rand", "schild")]})
 
     layout = {
-        "version": 1,
-        "fonts": {"hud": f"{NS}:dialog/hud", "lines": line_fonts, "name": f"{NS}:dialog/name",
-                  "choices": choice_fonts},
-        "spaces": {str(v): c for v, c in sorted({**neg, **pos}.items())},
-        "advances": dict(sorted(advances.items())),
-        "colored": colored,
+        "version": 2,
+        "teil": TEIL,
+        "fonts": {"hud": f"{NS}:dialog/hud", "lines": line_fonts, "name": choice_fonts[0], "choices": choice_fonts},
+        "spaces": {str(v): c for v, c in sorted(schrift.abstaende().items())},
+        "advances": schrift_breiten(glyphen),
+        "kern": schrift.kern_kurz(schrift.unterschneidung([g.ch for g in glyphen])),
+        "vorlauf": schrift.VORLAUF,
+        "colored": sorted(g.ch for g in glyphen if g.farbig),
         "icons": {name: ch for name, (ch, _f, _c) in icons.ICONS.items() if name.isascii()},
         "glyphs": hud.glyphs,
         "strips": list(STRIPS),
-        "panel": {"width": PANEL_W, "pieces": ["panel.0", "panel.1"]},
+        "strip": streifen.maße,
+        "panel": {"width": BLASE_W, "back": hinten, "front": vorn},
         "text": {"x": TEXT_X, "width": TEXT_W, "lines": len(LINE_CAPS)},
-        "plate": {"x": PLATE_X, "pad": PLATE_PAD, "cap": CAP_W},
-        "arrow": {"x": ARROW_X, "frames": ["arrow.0", "arrow.1"]},
-        "choices": {"right": CHOICE_RIGHT, "max": CHOICE_MAX, "pad_left": CHOICE_PAD_L,
-                    "pad_right": CHOICE_PAD_R, "cursor": icons.ICONS["pfote"][0],
-                    "cursor_gap": CHOICE_CURSOR_GAP, "cap": CAP_W},
+        "plate": {"x": SCHILD_X, "pad": SCHILD_PAD},
+        "arrow": {"x": int(pfeile[0].x0), "frames": [f"pfeil.{i}" for i in range(len(pfeile))]},
+        "choices": {"right": ANTWORT_RECHTS, "max": ANTWORT_MAX, "min": ANTWORT_MIN, "pad_left": ANTWORT_PAD_L,
+                    "pad_right": ANTWORT_PAD_R, "band": BAND_RAND, "pointer": ZEIGER_X, "step": ZEIGER_HUB},
         "colors": COLORS,
+        "menue": {"fonts": {"schild": f"{NS}:menue/schild", "text": menue_text}, "x": MENUE_SCHILD_X - MENUE_ZEILE[0],
+                  "max": MENUE_SCHILD_MAX, "pad": SCHILD_PAD, "pad_eng": MENUE_PAD_ENG, "farbe": MENUE_FARBE,
+                  "glyphs": feld_glyphen, "feld_x": MENUE_FELD[0] - MENUE_ZEILE[0],
+                  "kachel": feld_glyphen["kachel0"]["width"], "creme": "#%02x%02x%02x" % CREME_OBEN,
+                  "hell": MENUE_KACHEL_HELL},
     }
     from . import brett  # erst hier: brett.py benutzt Teile dieses Moduls
-    layout["brett"] = brett.build(assets, grid, space_hud, space_text, advances)
+    layout["brett"] = brett.build(assets, flach, glyphen)
     plugin_resources.mkdir(parents=True, exist_ok=True)
-    _dump(plugin_resources / "hud-layout.json", layout)
+    datei = plugin_resources / "hud-layout.json"
+    _dump(datei, layout)
+    # Daran erkennt das Plugin beim Start, ob das Paket zu seinem Layout gehört
+    (assets / NS / STAND).write_text(hashlib.sha1(datei.read_bytes()).hexdigest() + "\n", "utf-8")
     return layout
+
+
+def schrift_breiten(glyphen) -> dict[str, list[int]]:
+    """Zeichen → [Breite, was nach der Glyphe noch nachzurücken ist], beides in Viertelpixeln."""
+    out = {g.ch: [g.breite, g.breite - TEIL * g.vorschub] for g in glyphen}
+    out[" "] = out["\u00a0"] = [schrift.leerzeichen(), 0]
+    return dict(sorted(out.items()))
 
 
 def _dump(path: Path, obj):

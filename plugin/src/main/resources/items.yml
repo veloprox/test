@@ -428,6 +428,36 @@ tapeten:
 gui:
   eichelbeutel:
     name: Geldbeutel
+  konto:
+    name: Konto
+  einzahlen:
+    name: Einzahlen
+  abheben:
+    name: Abheben
+  eicheln_wenig:
+    name: Eichel
+  eicheln_mittel:
+    name: Ein paar Eicheln
+  eicheln_viel:
+    name: Viele Eicheln
+  preisschild:
+    name: Preisschild
+  museum:
+    name: Museum
+  ortsschild:
+    name: Ortsschild
+  tor_offen:
+    name: Offenes Tor
+  tor_freunde:
+    name: Tor für Freunde
+  tor_zu:
+    name: Geschlossenes Tor
+  freunde:
+    name: Freunde
+  haustuer:
+    name: Haustür
+  papierkorb:
+    name: Papierkorb
   gretas_feder:
     name: Gretas Feder
   cafe_tafel:
@@ -472,5 +502,19 @@ gui:
     name: Muster
   musterbuch:
     name: Musterbuch
+  musterheft:
+    name: Musterheft
   melden:
     name: Melden
+  grund_beleidigt:
+    name: Beleidigung
+  grund_kaputt:
+    name: Kaputt gemacht
+  grund_name:
+    name: Name oder Skin
+  grund_unpassend:
+    name: Passt nicht hierher
+  grund_abgemalt:
+    name: Abgemalt
+  grund_anderes:
+    name: Etwas anderes

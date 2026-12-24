@@ -352,15 +352,15 @@ bewohner.vertraeumt.besuch.spaeter:
 
 bewohner.vertraeumt.besuch.urteil.toll:
   seiten:
-    - "Oh … dein Haus ist wie ein Traum, aus dem man nicht aufwachen möchte. {pfoten} von 5 Pfoten … {pfote}"
+    - "Oh … dein Haus ist wie ein Traum, aus dem man nicht aufwachen möchte. {pfoten} von 5 Pfoten …"
     - "Verliebt habe ich mich in {haus_lob}. Und vielleicht, nur vielleicht: {haus_tipp}"
 
 bewohner.vertraeumt.besuch.urteil.gut:
   seiten:
-    - "Hach … hier wohnen bestimmt schöne Träume, {spruch}. Ich gebe dir {pfoten} von 5 Pfoten. {pfote}"
+    - "Hach … hier wohnen bestimmt schöne Träume, {spruch}. Ich gebe dir {pfoten} von 5 Pfoten."
     - "Am meisten mochte ich {haus_lob}. Ein leiser Gedanke: {haus_tipp}"
 
 bewohner.vertraeumt.besuch.urteil.wenig:
   seiten:
-    - "Hier ist so viel Raum für Träume … und noch für Möbel. Fürs Erste {pfoten} von 5 Pfoten. {pfote}"
+    - "Hier ist so viel Raum für Träume … und noch für Möbel. Fürs Erste {pfoten} von 5 Pfoten."
     - "Schön fand ich {haus_lob}. Und ich hab da so ein Gefühl: {haus_tipp}"

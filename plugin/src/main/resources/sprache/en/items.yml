@@ -247,6 +247,36 @@ tapeten:
 gui:
   eichelbeutel:
     name: "Wallet"
+  konto:
+    name: "Account"
+  einzahlen:
+    name: "Deposit"
+  abheben:
+    name: "Withdraw"
+  eicheln_wenig:
+    name: "Acorn"
+  eicheln_mittel:
+    name: "A few acorns"
+  eicheln_viel:
+    name: "Lots of acorns"
+  preisschild:
+    name: "Price tag"
+  museum:
+    name: "Museum"
+  ortsschild:
+    name: "Town sign"
+  tor_offen:
+    name: "Open gate"
+  tor_freunde:
+    name: "Gate for friends"
+  tor_zu:
+    name: "Closed gate"
+  freunde:
+    name: "Friends"
+  haustuer:
+    name: "Front door"
+  papierkorb:
+    name: "Bin"
   gretas_feder:
     name: "Greta's feather"
   cafe_tafel:
@@ -291,5 +321,19 @@ gui:
     name: "Pattern"
   musterbuch:
     name: "Pattern book"
+  musterheft:
+    name: "Pattern folder"
   melden:
     name: "Report"
+  grund_beleidigt:
+    name: "Insult"
+  grund_kaputt:
+    name: "Broken things"
+  grund_name:
+    name: "Name or skin"
+  grund_unpassend:
+    name: "Doesn't fit here"
+  grund_abgemalt:
+    name: "Copied"
+  grund_anderes:
+    name: "Something else"

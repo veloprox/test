@@ -3,73 +3,97 @@
   {
    "type": "space",
    "advances": {
-    "\uf800": -1,
-    "\uf801": -2,
-    "\uf802": -4,
-    "\uf803": -8,
-    "\uf804": -16,
-    "\uf805": -32,
-    "\uf806": -64,
-    "\uf807": -128,
-    "\uf808": -256,
-    "\uf809": -512,
-    "\uf80a": -1024,
-    "\uf820": 1,
-    "\uf821": 2,
-    "\uf822": 4,
-    "\uf823": 8,
-    "\uf824": 16,
-    "\uf825": 32,
-    "\uf826": 64,
-    "\uf827": 128,
-    "\uf828": 256,
-    "\uf829": 512,
-    "\uf82a": 1024
+    "\uf800": -0.25,
+    "\uf820": 0.25,
+    "\uf801": -0.5,
+    "\uf821": 0.5,
+    "\uf802": -0.75,
+    "\uf822": 0.75,
+    "\uf803": -1.0,
+    "\uf823": 1.0,
+    "\uf804": -1.25,
+    "\uf824": 1.25,
+    "\uf805": -1.5,
+    "\uf825": 1.5,
+    "\uf806": -1.75,
+    "\uf826": 1.75,
+    "\uf807": -2.0,
+    "\uf827": 2.0,
+    "\uf808": -2.25,
+    "\uf828": 2.25,
+    "\uf809": -2.5,
+    "\uf829": 2.5,
+    "\uf80a": -2.75,
+    "\uf82a": 2.75,
+    "\uf80b": -3.0,
+    "\uf82b": 3.0,
+    "\uf80c": -3.25,
+    "\uf82c": 3.25,
+    "\uf80d": -3.5,
+    "\uf82d": 3.5,
+    "\uf80e": -3.75,
+    "\uf82e": 3.75,
+    "\uf80f": -4.0,
+    "\uf82f": 4.0,
+    "\uf810": -8.0,
+    "\uf830": 8.0,
+    "\uf811": -16.0,
+    "\uf831": 16.0,
+    "\uf812": -32.0,
+    "\uf832": 32.0,
+    "\uf813": -64.0,
+    "\uf833": 64.0,
+    "\uf814": -128.0,
+    "\uf834": 128.0,
+    "\uf815": -256.0,
+    "\uf835": 256.0,
+    "\uf816": -512.0,
+    "\uf836": 512.0
    }
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/brett/brett.png",
-   "height": 34,
-   "ascent": 10,
+   "file": "pfotenhain:font/brett/brett_hinten.png",
+   "height": 28,
+   "ascent": 6,
    "chars": [
-    "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407\ue408"
+    "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407"
    ]
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/brett/zweig.png",
-   "height": 9,
-   "ascent": 9,
+   "file": "pfotenhain:font/brett/brett_vorn.png",
+   "height": 28,
+   "ascent": 6,
    "chars": [
-    "\ue409"
+    "\ue408\ue409\ue40a\ue40b\ue40c\ue40d\ue40e\ue40f"
    ]
   },
   {
    "type": "bitmap",
-   "file": "pfotenhain:font/brett/trenner.png",
-   "height": 17,
-   "ascent": 1,
+   "file": "pfotenhain:font/brett/beutel.png",
+   "height": 21,
+   "ascent": -12,
    "chars": [
-    "\ue40a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "pfotenhain:font/brett/stern.png",
-   "height": 13,
-   "ascent": -21,
-   "chars": [
-    "\ue40b\ue40c\ue40d\ue40e"
+    "\ue410\ue411\ue412\ue413\ue414\ue415\ue416\ue417"
    ]
   },
   {
    "type": "bitmap",
    "file": "pfotenhain:font/brett/wetter.png",
    "height": 14,
-   "ascent": -1,
+   "ascent": 2,
    "chars": [
-    "\ue40f\ue410\ue411\ue412\ue413"
+    "\ue418\ue419\ue41a\ue41b\ue41c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "pfotenhain:font/brett/ziffern.png",
+   "height": 12,
+   "ascent": 1,
+   "chars": [
+    "\ue41d\ue41e\ue41f\ue420\ue421\ue422\ue423\ue424\ue425\ue426\ue427"
    ]
   }
  ]

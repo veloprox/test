@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Baut die Pfotenhain-Gegenstände. Alle liegen auf demselben Grundgegenstand (Feuerstein) und
@@ -60,11 +61,14 @@ public final class ItemFactory implements Listener {
     private final NamespacedKey guiKey;
     /** Weitere Tooltip-Zeilen, z. B. die Wirkung eines Getränks (kommt vom Café). */
     private Function<ItemDef, List<String>> zusatz = d -> List.of();
+    /** Von wem es ein Gesicht im Paket gibt: von allen, deren Porträt das Plugin mitbringt. */
+    private final Predicate<String> gesichter;
 
     public ItemFactory(Plugin plugin, ItemCatalog catalog) {
         this.catalog = catalog;
         this.idKey = new NamespacedKey(plugin, "item");
         this.guiKey = new NamespacedKey(plugin, "gui");
+        this.gesichter = id -> plugin.getClass().getResource("/portraets/" + id + ".png") != null;
     }
 
     public ItemCatalog catalog() {
@@ -126,6 +130,14 @@ public final class ItemFactory implements Listener {
         return st;
     }
 
+    /**
+     * Das Gesicht eines Nachbarn als Symbol. Wen ein Server selbst in bewohner.yml ergänzt hat, für den gibt es im Paket
+     * kein Bild, dort steht ein Haus.
+     */
+    public ItemStack gesicht(String bewohner, Component name, List<Component> lore) {
+        return icon(gesichter.test(bewohner) ? "gesicht/" + bewohner : "haus", name, lore);
+    }
+
     /** Ein Minecraft-Material als Menü-Symbol mit Namen und Tooltip (z. B. ein Brunnen im Baukatalog). */
     public ItemStack symbol(Material material, Component name, List<Component> lore) {
         ItemStack st = ItemStack.of(material.isItem() && !material.isAir() ? material : Material.BRICKS);
@@ -134,16 +146,6 @@ public final class ItemFactory implements Listener {
             meta.setMaxStackSize(1);
             meta.lore(lore.stream().map(ItemFactory::plain).toList());
             meta.getPersistentDataContainer().set(guiKey, PersistentDataType.STRING, "symbol");
-        });
-        return st;
-    }
-
-    /** Ein Minecraft-Material als Menü-Symbol (z. B. Glasscheiben als Füllung). */
-    public ItemStack filler(Material material) {
-        ItemStack st = ItemStack.of(material);
-        st.editMeta(meta -> {
-            meta.setHideTooltip(true);
-            meta.getPersistentDataContainer().set(guiKey, PersistentDataType.STRING, "fuellung");
         });
         return st;
     }
@@ -163,6 +165,12 @@ public final class ItemFactory implements Listener {
 
     public boolean isGui(ItemStack st) {
         return st != null && !st.isEmpty() && st.getPersistentDataContainer().has(guiKey, PersistentDataType.STRING);
+    }
+
+    /** ID eines eigens gezeichneten Menüsymbols; leer für Tiere, Möbel und Minecraft-Material in Menüs. */
+    public Optional<String> menuesymbol(ItemStack st) {
+        return isGui(st) ? catalog.item(st.getPersistentDataContainer().get(guiKey, PersistentDataType.STRING))
+                .filter(d -> d.gruppe() == ItemDef.Gruppe.GUI).map(ItemDef::id) : Optional.empty();
     }
 
     /** Name und Tooltip eines Gegenstands in der eingestellten Sprache. */

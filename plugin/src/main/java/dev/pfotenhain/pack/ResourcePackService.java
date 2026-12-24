@@ -26,6 +26,7 @@ import java.util.HexFormat;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
@@ -150,6 +151,20 @@ public final class ResourcePackService {
             return zip.getEntry(eintrag) != null;
         } catch (IOException e) {
             return false;
+        }
+    }
+
+    /** Der Inhalt einer kleinen Textdatei im Paket oder null, wenn es sie (oder das Paket) nicht gibt. */
+    public String lesen(String eintrag) {
+        if (sha1 == null || !Files.isRegularFile(file)) return null;
+        try (ZipFile zip = new ZipFile(file.toFile())) {
+            ZipEntry e = zip.getEntry(eintrag);
+            if (e == null) return null;
+            try (InputStream in = zip.getInputStream(e)) {
+                return new String(in.readNBytes(64 * 1024), StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            return null;
         }
     }
 

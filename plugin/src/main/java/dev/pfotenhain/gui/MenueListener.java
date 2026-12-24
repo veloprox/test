@@ -10,6 +10,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 /** Leitet Klicks in Pfotenhain-Menüs an die Knöpfe weiter und schützt alles, was kein freies Feld ist. */
@@ -44,7 +45,12 @@ public final class MenueListener implements Listener {
                 m.klick(raw, e);
             }
         } else {
-            // eigenes Inventar: frei, Shift-Klick landet in freien Feldern (alle anderen sind belegt)
+            // eigenes Inventar: frei. Shift-Klick verteilen wir selbst, Minecraft nähme auch leere Felder, die keine sind
+            if (e.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY && e.getCurrentItem() != null) {
+                e.setCancelled(true);
+                ItemStack st = e.getCurrentItem();
+                e.setCurrentItem(st.asQuantity(m.einlegen(st)));
+            }
             spaeter(m);
         }
     }
@@ -64,7 +70,7 @@ public final class MenueListener implements Listener {
 
     @EventHandler
     public void onClose(InventoryCloseEvent e) {
-        if (e.getInventory().getHolder(false) instanceof Menue m) m.geschlossen();
+        if (e.getInventory().getHolder(false) instanceof Menue m) m.geschlossen(e.getInventory());
     }
 
     private void spaeter(Menue m) {

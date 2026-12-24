@@ -631,7 +631,7 @@ def mit_kopf(aid: str) -> list[Stueck]:
 
 def vorschau(daten: dict[str, list[Stueck]], kat: dict, out: Path, zelle=170):
     from PIL import ImageFont
-    from .hud import FONT_FILE
+    from .schrift import FONT_FILE
     font = ImageFont.truetype(str(FONT_FILE), 14)
     kopf = ImageFont.truetype(str(FONT_FILE), 19)
     spalten = 6

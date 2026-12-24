@@ -3,6 +3,7 @@ package dev.pfotenhain.gemeinde;
 import dev.pfotenhain.anzeige.Titel;
 import dev.pfotenhain.sprache.Formate;
 import dev.pfotenhain.sprache.T;
+import dev.pfotenhain.gui.Liste;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.Beschriftung;
 import dev.pfotenhain.item.ItemFactory;
@@ -78,6 +79,8 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static dev.pfotenhain.gui.Feldart.SYMBOL;
 
 /**
  * Stadtprojekte: Die Gründer:in holt sich an der Stadttafel ein Bauschild und steckt damit eine
@@ -408,14 +411,14 @@ public final class ProjektService implements Listener, Runnable {
         Stadt s = v.stadt();
         long preis = Charta.preis(pr.preis(), s.gemeinde().regel(spieltag.get()));
         Bauplatz.Ergebnis e = v.ergebnis();
-        Menue m = new Menue(3, Component.text(T.t("{0} abstecken?", pr.name())));
+        Menue m = new Menue(3, T.t("{0} abstecken?", pr.name()), "bruno");
         List<Component> lore = new ArrayList<>();
         lore.add(Component.text(T.t("Preis: {0}", Eicheln.text(preis)), Geldbeutel.FARBE));
         if (preis < pr.preis()) lore.add(Component.text(T.t("(mit „Fleißige Hände“ {0} % weniger)", Charta.RABATT), SANFT));
         lore.add(Component.text(T.t("Größe: {0} × {1} Blöcke", e.plan().breite(), e.plan().tiefe()), SANFT));
         lore.add(Component.text(T.t("Vorderseite nach {0}", vorne(e.drehung())), SANFT));
         lore.add(Component.text(T.t("Gespendet wird an der Spendenkasse."), SANFT));
-        m.set(13, symbol(pr, Component.text(pr.name(), AKZENT), lore));
+        m.set(SYMBOL, 13, symbol(pr, Component.text(pr.name(), AKZENT), lore));
         m.set(11, items.icon("knopf_ok", Component.text(T.t("Ja, hier abstecken!"), GRUEN), List.of()), k -> {
             p.closeInventory();
             abstecken(p, v);
@@ -592,8 +595,8 @@ public final class ProjektService implements Listener, Runnable {
         Bauwerk b = ob.get();
         Projekt pr = katalog.projekt(b.projekt()).orElse(null);
         if (pr == null) return;
-        Menue m = new Menue(3, Component.text(T.t("Spendenkasse: {0}", pr.name())));
-        m.set(4, symbol(pr, Component.text(pr.name(), AKZENT), stand(b, p.getUniqueId())));
+        Menue m = new Menue(3, T.t("Spendenkasse: {0}", pr.name()), "bruno");
+        m.set(SYMBOL, 4, symbol(pr, Component.text(pr.name(), AKZENT), stand(b, p.getUniqueId())));
         if (b.status() == Bauwerk.Status.BAUSTELLE) {
             long fehlt = b.fehlt();
             long beutelStand = beutel.stand(p);
@@ -602,7 +605,7 @@ public final class ProjektService implements Listener, Runnable {
                 if (betrag >= fehlt) break;
                 m.set(slot++, spendenKnopf(betrag, beutelStand), k -> spenden(p, s, b.nr(), betrag));
             }
-            m.set(16, knopf(Component.text(T.t("Den Rest: {0}", Eicheln.text(fehlt)), Geldbeutel.FARBE),
+            m.set(16, items.icon("eichelbeutel", Component.text(T.t("Den Rest: {0}", Eicheln.text(fehlt)), Geldbeutel.FARBE),
                     List.of(Component.text(T.t("Dann ist alles bezahlt!"), SANFT),
                             Component.text(T.t("Im Beutel: {0}", Eicheln.text(beutelStand)), SANFT))), k -> spenden(p, s, b.nr(), fehlt));
         } else {
@@ -615,12 +618,8 @@ public final class ProjektService implements Listener, Runnable {
     }
 
     private ItemStack spendenKnopf(long betrag, long beutelStand) {
-        return knopf(Component.text("+ " + Eicheln.text(betrag), Geldbeutel.FARBE),
+        return items.icon(Eicheln.symbol(betrag), Component.text("+ " + Eicheln.text(betrag), Geldbeutel.FARBE),
                 List.of(Component.text(T.t("Im Beutel: {0}", Eicheln.text(beutelStand)), SANFT)));
-    }
-
-    private ItemStack knopf(Component name, List<Component> lore) {
-        return items.icon("eichelbeutel", name, lore);
     }
 
     private List<Component> stand(Bauwerk b, UUID wer) {
@@ -999,8 +998,8 @@ public final class ProjektService implements Listener, Runnable {
         Bauwerk b = ob.get();
         Projekt pr = katalog.projekt(b.projekt()).orElse(null);
         String name = pr == null ? b.projekt() : pr.name();
-        Menue m = new Menue(3, Component.text(T.t("Baustelle abbrechen?")));
-        m.set(13, items.icon("unbekannt", Component.text(name, AKZENT), List.of(
+        Menue m = new Menue(3, T.t("Baustelle abbrechen?"), "bruno");
+        m.set(SYMBOL, 13, symbol(pr, Component.text(name, AKZENT), List.of(
                 Component.text(T.t("Bruno räumt die Baustelle weg."), SANFT),
                 Component.text(T.t("Alle bekommen ihre Spende zurück"), SANFT),
                 Component.text(T.t("(zusammen {0}).", Eicheln.text(b.gespendet())), SANFT))));
@@ -1040,11 +1039,10 @@ public final class ProjektService implements Listener, Runnable {
     private void abreissenFragen(Player p, Stadt s, Bauwerk b) {
         Projekt pr = katalog.projekt(b.projekt()).orElse(null);
         String name = pr == null ? b.projekt() : pr.name();
-        Menue m = new Menue(3, Component.text(T.t("{0} abreißen?", name)));
-        m.set(13, pr == null ? items.icon("unbekannt", Component.text(name, AKZENT), List.of())
-                : symbol(pr, Component.text(name, AKZENT), List.of(
-                        Component.text(T.t("Bruno reißt es ab, der Boden wird wieder wie vorher."), SANFT),
-                        Component.text(T.t("Eicheln gibt es dafür nicht zurück."), SANFT))));
+        Menue m = new Menue(3, T.t("{0} abreißen?", name), "bruno");
+        m.set(SYMBOL, 13, symbol(pr, Component.text(name, AKZENT), pr == null ? List.of() : List.of(
+                Component.text(T.t("Bruno reißt es ab, der Boden wird wieder wie vorher."), SANFT),
+                Component.text(T.t("Eicheln gibt es dafür nicht zurück."), SANFT))));
         m.set(11, items.icon("knopf_ok", Component.text(T.t("Ja, abreißen"), FEHLER), List.of()), k -> {
             p.closeInventory();
             abreissen(s, b.nr()).thenAccept(ok -> {
@@ -1116,29 +1114,30 @@ public final class ProjektService implements Listener, Runnable {
         LocalDate heute = spieltag.get();
         Charta regel = g.regel(heute);
         int note = Math.max(1, g.bestePfoten());
-        Menue m = new Menue(6, Component.text(T.t("Bauprojekte von {0}", s.name())));
+        List<Projekt> auswahl = katalog.alle().stream().limit(Liste.MIT_KOPF).toList();
+        Liste l = Liste.von(auswahl.size());
+        Menue m = new Menue(l.reihen(), T.t("Bauprojekte: {0}", s.name()), "bruno");
         Optional<Bauwerk> offen = g.baustelle();
         if (offen.isPresent()) {
             Bauwerk b = offen.get();
             Projekt pr = katalog.projekt(b.projekt()).orElse(null);
             List<Component> lore = new ArrayList<>(stand(b, p.getUniqueId()));
             lore.add(Component.text(b.status() == Bauwerk.Status.BEZAHLT ? T.t("Bruno baut heute Nacht.") : T.t("Klick: spenden"), GRUEN));
-            m.set(4, pr == null ? items.icon("unbekannt", Component.text(b.projekt(), AKZENT), lore)
-                    : symbol(pr, Component.text(T.t("Baustelle: {0}", pr.name()), AKZENT), lore), k -> spendenMenue(p, s));
+            m.set(Liste.KOPF, symbol(pr, Component.text(pr == null ? b.projekt() : T.t("Baustelle: {0}", pr.name()), AKZENT), lore),
+                    k -> spendenMenue(p, s));
             if (gruender) {
                 m.set(8, items.icon("knopf_nein", Component.text(T.t("Baustelle abbrechen"), FEHLER),
                         List.of(Component.text(T.t("Alle bekommen ihre Spende zurück."), SANFT))), k -> abbrechenFragen(p, s));
             }
         } else {
-            m.set(4, items.icon("bauplan", Component.text(T.t("Noch keine Baustelle"), AKZENT), List.of(
+            m.set(Liste.KOPF, items.icon("bauplan", Component.text(T.t("Noch keine Baustelle"), AKZENT), List.of(
                     Component.text(gruender ? T.t("Such dir unten ein Bauwerk aus.") : T.t("Nur {0} kann ein Bauwerk abstecken.", s.besitzerName()), SANFT),
                     Component.text(gruender ? T.t("Bruno gibt dir dann ein Bauschild.") : T.t("Spenden können dann alle."), SANFT))));
         }
-        int slot = 9;
-        for (Projekt pr : katalog.alle()) {
-            if (slot > 44) break;
+        for (int i = 0; i < auswahl.size(); i++) {
+            Projekt pr = auswahl.get(i);
             if (pr.note() > note) {
-                m.set(slot++, items.icon("unbekannt", Component.text(pr.name(), SANFT), List.of(
+                m.set(l.feld(i), items.icon("unbekannt", Component.text(pr.name(), SANFT), List.of(
                         Component.text(T.t("Gibt es ab {0} Pfoten im Stadtbericht.", pr.note()), NamedTextColor.GRAY))));
                 continue;
             }
@@ -1151,12 +1150,12 @@ public final class ProjektService implements Listener, Runnable {
             if (anzahl > 0) lore.add(Component.text(T.t("Steht schon {0} in der Stadt.",
                     anzahl == 1 ? T.t("einmal") : T.t("{0}-mal", anzahl)), SANFT));
             if (gruender && offen.isEmpty()) lore.add(Component.text(T.t("Klick: Bauschild holen"), GRUEN));
-            m.set(slot++, symbol(pr, Component.text(pr.name(), AKZENT), lore), k -> {
+            m.set(l.feld(i), symbol(pr, Component.text(pr.name(), AKZENT), lore), k -> {
                 if (gruender && offen.isEmpty()) schildGeben(p, s, pr);
             });
         }
-        m.set(45, items.icon("pfeil_links", Component.text(T.t("Zur Stadtmappe"), SANFT), List.of()), k -> zurMappe.accept(p, s));
-        m.set(49, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
+        m.set(l.unten(), items.icon("pfeil_links", Component.text(T.t("Zur Stadtmappe"), SANFT), List.of()), k -> zurMappe.accept(p, s));
+        m.set(l.unten() + 4, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
         m.oeffnen(p);
     }
 
@@ -1164,10 +1163,11 @@ public final class ProjektService implements Listener, Runnable {
     public void bauwerkeMenue(Player p, Stadt s) {
         boolean gruender = s.besitzer().equals(p.getUniqueId()) || staedte.baumodus(p);
         List<Bauwerk> fertige = s.gemeinde().fertige();
-        Menue m = new Menue(6, Component.text(T.t("Bauwerke in {0}", s.name())));
-        int slot = 0;
-        for (Bauwerk b : fertige) {
-            if (slot > 44) break;
+        Liste l = Liste.von(fertige.size());
+        Menue m = new Menue(l.reihen(), T.t("Bauwerke in {0}", s.name()), "bruno");
+        if (l.kopf()) m.set(Liste.KOPF, items.icon("bauwerke", Component.text(T.t("Bauwerke"), AKZENT), List.of()));
+        for (int i = 0; i < Math.min(fertige.size(), Liste.JE_SEITE); i++) {
+            Bauwerk b = fertige.get(i);
             Projekt pr = katalog.projekt(b.projekt()).orElse(null);
             List<Component> lore = new ArrayList<>();
             lore.add(Component.text(T.t("Fertig seit dem {0}", Formate.datum(b.fertig())), SANFT));
@@ -1177,18 +1177,16 @@ public final class ProjektService implements Listener, Runnable {
             }
             if (gruender) lore.add(Component.text(T.t("Klick: abreißen lassen"), NamedTextColor.GRAY));
             String name = pr == null ? b.projekt() : pr.name();
-            ItemStack icon = pr == null ? items.icon("unbekannt", Component.text(name, AKZENT), lore)
-                    : symbol(pr, Component.text(name, AKZENT), lore);
-            m.set(slot++, icon, k -> {
+            m.set(l.feld(i), symbol(pr, Component.text(name, AKZENT), lore), k -> {
                 if (gruender) abreissenFragen(p, s, b);
             });
         }
         if (fertige.isEmpty()) {
-            m.set(22, items.icon("bauplan", Component.text(T.t("Noch nichts gebaut"), SANFT), List.of(
+            m.set(Liste.HINWEIS, items.icon("bauplan", Component.text(T.t("Noch nichts gebaut"), SANFT), List.of(
                     Component.text(T.t("Unter „Bauprojekte“ geht es los."), SANFT))));
         }
-        m.set(45, items.icon("pfeil_links", Component.text(T.t("Zur Stadtmappe"), SANFT), List.of()), k -> zurMappe.accept(p, s));
-        m.set(49, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
+        m.set(l.unten(), items.icon("pfeil_links", Component.text(T.t("Zur Stadtmappe"), SANFT), List.of()), k -> zurMappe.accept(p, s));
+        m.set(l.unten() + 4, items.icon("knopf_nein", Component.text(T.t("Schließen"), SANFT), List.of()), k -> p.closeInventory());
         m.oeffnen(p);
     }
 
@@ -1344,7 +1342,9 @@ public final class ProjektService implements Listener, Runnable {
 
     // ---- Hilfen -------------------------------------------------------------------------------------
 
+    /** @param pr null, wenn es das Projekt nicht mehr gibt */
     ItemStack symbol(Projekt pr, Component name, List<Component> lore) {
+        if (pr == null) return items.icon("unbekannt", name, lore);
         Material m = Material.matchMaterial(pr.symbol());
         return items.symbol(m == null ? Material.BRICKS : m, name, lore);
     }

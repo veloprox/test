@@ -28,11 +28,12 @@ import java.util.function.Predicate;
 import java.util.function.ToLongFunction;
 
 /**
- * Das HUD-Brettchen oben in der Mitte: Uhrzeit, Tag und Eicheln auf einem kleinen Holzschild an zwei
- * Schnüren, darunter zwei Sternchen, die abwechselnd funkeln (nachts leuchten sie). Es ist der Titel
- * einer weißen Bossbar, deren Leiste das Ressourcenpaket durchsichtig macht. Eine zweite, leere
- * Bossbar hält den Platz darunter frei, damit andere Leisten (Café, Wolkeninsel) nicht ins Brettchen
- * rutschen. Ändert sich der Eichelstand, zählt die Zahl zum neuen Stand hin.
+ * Das HUD-Brettchen oben in der Mitte: Uhrzeit und Tag auf einem kleinen hellen Schild, darunter die
+ * Eicheln. Ein Streifen am Schild hat die Farbe des Himmels (morgens, am Tag, abends, nachts), und der
+ * Doppelpunkt der Uhr blinkt. Es ist der Titel einer weißen Bossbar, deren Leiste das Ressourcenpaket
+ * durchsichtig macht. Eine zweite, leere Bossbar hält den Platz darunter frei, damit andere Leisten
+ * (Café, Wolkeninsel) nicht ins Brettchen rutschen. Ändert sich der Eichelstand, zählt die Zahl zum
+ * neuen Stand hin.
  *
  * <p>Auf Bedrock und auf Servern ohne Ressourcenpaket zeigt die Bossbar dieselben Angaben als
  * schlichten Text, und ihre Leiste füllt sich über den Tag. Wer das Paket nicht geladen hat, sieht
@@ -42,7 +43,7 @@ public final class Brettchen implements Runnable, Listener {
 
     /** Wie das Brettchen bei einem Spieler aussieht. */
     public enum Art {
-        /** Holzschild aus dem Ressourcenpaket */
+        /** Schild aus dem Ressourcenpaket */
         BILD,
         /** schlichter Text (Bedrock, Server ohne Paket) */
         TEXT,
@@ -52,8 +53,8 @@ public final class Brettchen implements Runnable, Listener {
 
     /** Ticks zwischen zwei Durchläufen (die Eicheln zählen in diesem Takt). */
     public static final int TAKT = 2;
-    /** So viele Ticks funkelt ein Sternchen, dann das andere. */
-    static final int FUNKELN = 40;
+    /** So viele Ticks ist der Doppelpunkt der Uhr zu sehen, dann genauso lange blass. */
+    static final int BLINKEN = 20;
     /** So oft (in Ticks) wird die Uhrzeit neu gelesen. */
     static final int UHR = 20;
 
@@ -87,10 +88,10 @@ public final class Brettchen implements Runnable, Listener {
     }
 
     /**
-     * @param composer     setzt das Holzschild; null, wenn das Layout kein Brettchen kennt (dann nur Text)
+     * @param composer     setzt das Schild; null, wenn das Layout kein Brettchen kennt (dann nur Text)
      * @param zeit         Uhrzeit, Tag und Wetter eines Spielers (seine Zeitzone)
      * @param eicheln      Eicheln im Beutel
-     * @param art          Holzschild, Text oder nichts (Paket, Bedrock)
+     * @param art          Schild, Text oder nichts (Paket, Bedrock)
      * @param ausgeblendet von der Gründer:in ausgeschaltet oder gerade auf einer Kamerafahrt
      * @param an           anzeige.brettchen in der config.yml
      * @param eichelIcon   das Eichel-Zeichen der Schrift
@@ -141,7 +142,7 @@ public final class Brettchen implements Runnable, Listener {
             s.momentTick = tick;
         }
         if (a == Art.BILD) {
-            BrettComposer.Inhalt i = inhalt(s.moment, s.gezeigt, eichelIcon, (int) ((tick / FUNKELN) % 2));
+            BrettComposer.Inhalt i = inhalt(s.moment, s.gezeigt, eichelIcon, (int) ((tick / BLINKEN) % 2));
             if (!i.equals(s.zuletzt)) {
                 s.brett.name(FrameComposer.toComponent(composer.compose(i)));
                 s.zuletzt = i;
@@ -204,7 +205,7 @@ public final class Brettchen implements Runnable, Listener {
         return gezeigt + Long.signum(d) * Math.min(Math.abs(d), schritt);
     }
 
-    /** Was das Holzschild zeigt: Wetterbild, Uhrzeit (Deutsch 24 Stunden, Englisch mit AM/PM), Tag, Eicheln. */
+    /** Was das Schild zeigt: Wetterbild, Uhrzeit (Deutsch 24 Stunden, Englisch mit AM/PM), Tag, Eicheln. */
     public static BrettComposer.Inhalt inhalt(Moment m, long eicheln, String eichelIcon, int phase) {
         String wetter = switch (m.weather()) {
             case REGEN -> "regen";
@@ -226,7 +227,7 @@ public final class Brettchen implements Runnable, Listener {
             tag = TAG_DE.format(m.time());
         }
         String beutel = (eichelIcon.isEmpty() ? "" : eichelIcon + " ") + Formate.zahl(Math.max(0, eicheln));
-        return new BrettComposer.Inhalt(wetter, zeit, ampm, tag, beutel, phase, m.night());
+        return new BrettComposer.Inhalt(wetter, zeit, ampm, tag, beutel, phase, m.phase().id());
     }
 
     /** Die schlichte Fassung: "14:30 Uhr · Mi. 17. Dez. · 1.234 Eicheln". */

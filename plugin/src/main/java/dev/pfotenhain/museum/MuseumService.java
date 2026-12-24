@@ -4,6 +4,7 @@ import dev.pfotenhain.inhalt.Standdatei;
 import dev.pfotenhain.sprache.T;
 import dev.pfotenhain.dialog.DialogEngine;
 import dev.pfotenhain.gasse.Gassenplan;
+import dev.pfotenhain.gui.Liste;
 import dev.pfotenhain.gui.Menue;
 import dev.pfotenhain.item.ItemCatalog;
 import dev.pfotenhain.item.ItemDef;
@@ -181,15 +182,16 @@ public final class MuseumService implements Runnable {
 
     private void spendenMenue(Player p) {
         Map<String, ItemDef> moeglich = spendbar(p);
-        Menue m = new Menue(Math.max(2, Math.min(6, (moeglich.size() + 8) / 9 + 1)), Component.text(T.t("Ans Museum spenden")));
+        Liste l = Liste.von(Math.min(Liste.MIT_KOPF, moeglich.size()));
+        Menue m = new Menue(l.reihen(), T.t("Ans Museum spenden"), "tamsin");
         boolean[] kaefer = {false};
         int[] anzahl = {0};
-        int slot = 0;
+        int i = 0;
         for (ItemDef d : moeglich.values()) {
-            if (slot >= m.getInventory().getSize() - 9) break;
+            if (i == l.anzahl()) break;
             ItemStack bild = items.icon(d.id(), Component.text(d.name()),
                     List.of(Component.text(d.gruppe().anzeige(), GRAU), Component.text(T.t("Klicken zum Spenden"), GRUEN)));
-            int s = slot++;
+            int s = l.feld(i++);
             m.set(s, bild, e -> {
                 if (spenden.containsKey(d.id()) || !entnehmen(p, d.id())) return;
                 spenden.put(d.id(), new Spende(d.id(), p.getUniqueId(), p.getName(), LocalDate.now(time.zone(p))));
@@ -201,9 +203,8 @@ public final class MuseumService implements Runnable {
                 wandAktualisieren(gruppeZuWand(d.gruppe()));
             });
         }
-        int unten = m.getInventory().getSize() - 9;
-        m.set(unten + 8, items.icon("knopf_nein", Component.text(T.t("Fertig")), List.of()), e -> p.closeInventory());
-        m.set(unten + 4, items.icon("unbekannt", Component.text(T.t("Ausstellungsstücke im Museum: {0}", spenden.size())),
+        m.set(l.unten() + 4, items.icon("knopf_nein", Component.text(T.t("Fertig")), List.of()), e -> p.closeInventory());
+        m.set(Liste.KOPF, items.icon("museum", Component.text(T.t("Ausstellungsstücke im Museum: {0}", spenden.size())),
                 List.of(Component.text(T.t("Jede Art wird nur einmal ausgestellt."), GRAU))));
         m.beimSchliessen(() -> {
             if (anzahl[0] > 0) {
@@ -301,7 +302,7 @@ public final class MuseumService implements Runnable {
             case INSEKT -> T.t("Sammlung: Insekten");
             default -> T.t("Sammlung: Fossilien");
         };
-        Menue m = new Menue(6, Component.text(titel));
+        Menue m = new Menue(6, titel, "tamsin");
         List<ItemDef> alle = catalog.gruppe(gruppe);
         Moment jetzt = time.moment(p);
         int gefunden = 0;
@@ -333,7 +334,7 @@ public final class MuseumService implements Runnable {
             m.set(i, bekannt ? items.icon(d.id(), Component.text(d.name()), lore)
                     : items.icon("unbekannt", Component.text("???"), lore));
         }
-        m.set(45, items.icon("eichelbeutel", Component.text(T.t("{0} von {1} entdeckt", gefunden, alle.size()), GOLD), List.of()));
+        m.set(45, items.icon("museum", Component.text(T.t("{0} von {1} entdeckt", gefunden, alle.size()), GOLD), List.of()));
         reiter(p, m, 48, ItemDef.Gruppe.FISCH, "rotfeder", T.t("Fische"), gruppe);
         reiter(p, m, 49, ItemDef.Gruppe.INSEKT, "tagpfauenauge", T.t("Insekten"), gruppe);
         reiter(p, m, 50, ItemDef.Gruppe.FOSSIL, "ammonit", T.t("Fossilien"), gruppe);

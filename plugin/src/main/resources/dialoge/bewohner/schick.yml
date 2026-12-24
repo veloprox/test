@@ -347,15 +347,15 @@ bewohner.schick.besuch.spaeter:
 
 bewohner.schick.besuch.urteil.toll:
   seiten:
-    - "Magnifique! Dieses Haus hat Stil, Eleganz und Seele. {pfoten} von 5 Pfoten, mit Vergnügen! {pfote}"
+    - "Magnifique! Dieses Haus hat Stil, Eleganz und Seele. {pfoten} von 5 Pfoten, mit Vergnügen!"
     - "Ganz besonders bewundert habe ich {haus_lob}. Nur ein Hauch Kritik: {haus_tipp}"
 
 bewohner.schick.besuch.urteil.gut:
   seiten:
-    - "Sehr geschmackvoll, {spruch}! Das verdient {pfoten} von 5 Pfoten. {pfote}"
+    - "Sehr geschmackvoll, {spruch}! Das verdient {pfoten} von 5 Pfoten."
     - "Besonders elegant fand ich {haus_lob}. Ein kleiner Rat von mir: {haus_tipp}"
 
 bewohner.schick.besuch.urteil.wenig:
   seiten:
-    - "Oh. Nun ja. Ein Anfang ist gemacht. {pfoten} von 5 Pfoten. {pfote}"
+    - "Oh. Nun ja. Ein Anfang ist gemacht. {pfoten} von 5 Pfoten."
     - "Hübsch fand ich {haus_lob}. Aber glaub mir: {haus_tipp} Stil braucht eben Zeit."
